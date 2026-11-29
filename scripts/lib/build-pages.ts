@@ -51,9 +51,10 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
   return { deps, api };
 }
 
-/** The headers of the files, for Cloudflare's file layer: one rule per family, the publication named on its pages. */
+/** The headers of the files, for Cloudflare's file layer: one rule per family, the dataset version on its pages and no publication time. */
 export function headersFile(meta: Meta, site: string = SITE): string {
-  const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`, `  X-Dataset-Generated-At: ${meta.generated_at}`];
+  // No publication time: a built file, and the headers of its family, change only when the data does.
+  const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`];
   return [
     "/*",
     "  X-Content-Type-Options: nosniff",

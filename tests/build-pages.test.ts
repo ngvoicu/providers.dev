@@ -139,21 +139,22 @@ describe("the built site", () => {
     expect(withoutPublication(withPublication(stored, meta), meta)).toBe(stored);
     const headers = readFileSync(join(site, "_headers"), "utf8");
     expect(headers).toBe(headersFile(meta));
-    expect(headers).toContain(`/entries/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n  X-Dataset-Version: ${meta.dataset_version}\n  X-Dataset-Generated-At: ${meta.generated_at}\n`);
+    expect(headers).toContain(`/entries/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n  X-Dataset-Version: ${meta.dataset_version}\n/`);
+    expect(headers).not.toContain("X-Dataset-Generated-At");
     expect(headers).toContain('/entries/*.md\n  Link: <https://providers.dev/entries/:splat>; rel="canonical"\n');
     expect(headers.split("\n").filter((line) => line.startsWith("/")).length).toBeLessThanOrEqual(100);
   });
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
-  // one day gives the same page files; only the home page, and what names the publication, differ.
+  // one day gives the same files; only the home page and its twin differ, which name the publication.
   it("gives every file byte-equal when the same data is built at another instant, but the home page's", async () => {
     const again = tempDataDir();
     await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
     const ours = files(site);
     expect(files(again).sort()).toEqual([...ours].sort());
     const differing = ours.filter((file) => !readFileSync(join(site, file)).equals(readFileSync(join(again, file))));
-    // _headers gives the pages of the three families the publication's headers (X-Dataset-Generated-At): it is the
-    // file layer's configuration, not a file of the site, and no file is uploaded again for it.
-    expect(differing.sort()).toEqual(["_headers", "index.html", "index.html.md"]);
+    // _headers and every data file among them: the publication time is on the home page and in /api/v1/meta only.
+    expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/listings.json", "data/index.json.gz"]));
+    expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
   }, 120_000);
 });
