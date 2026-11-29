@@ -1,5 +1,6 @@
-// "Works with" on pi-cache-keeper.providers.dev: the logins and providers whose figures (cache lifetimes, input
-// window, prices) pi-cache-keeper reads from providers.dev.
+// "Works with" on pi-cache-keeper.providers.dev: the logins and providers for whose matching models pi-cache-keeper
+// looks up cache lifetimes, input limits and prices on providers.dev. It is about model data, not about where cached
+// compaction works (the page's providers table says that).
 //
 // WRITTEN BY HAND, TO BE REPLACED. This is the list as it stood on 2026-11-29. The complete list is to be generated
 // from the match between Pi's provider ids and providers.dev's, once providers.dev publishes that match. The page
@@ -40,7 +41,7 @@ export const WORKS_WITH: WorksWith = {
       footer: "sub",
       items: ["Claude Pro and Max", "ChatGPT and Codex", "Meta", "GitHub Copilot"],
       more: null,
-      note: "A login is looked up as that subscription, not as the API: its cache can last differently.",
+      note: "The lookup follows the login where its model has a matching entry. For ChatGPT through Pi's OpenAI API route, the extension checks both possible entries.",
       link: null,
     },
     {
@@ -49,7 +50,7 @@ export const WORKS_WITH: WorksWith = {
       footer: "api",
       items: ["Anthropic", "OpenAI", "Google", "OpenRouter"],
       more: "and every other provider that providers.dev lists under the id Pi uses for it",
-      note: "A key is looked up as the provider's API.",
+      note: "A key is looked up as the provider's API, for each model with a matching entry.",
       link: { href: "https://providers.dev/providers/", label: "Providers on providers.dev" },
     },
     {
@@ -58,7 +59,7 @@ export const WORKS_WITH: WorksWith = {
       footer: null,
       items: ["Devin", "Antigravity"],
       more: null,
-      note: "Pi has no provider of its own for these logins; a gateway serves them, and the footer also names the account that answered.",
+      note: "Pi has no provider of its own for these logins; a gateway serves them. Through a gateway, the last answer's displayed figures can differ from the countdown.",
       link: { href: "https://provimux.providers.dev/", label: "Provimux" },
     },
   ],

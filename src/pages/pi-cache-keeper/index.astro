@@ -1,25 +1,29 @@
 ---
 // pi-cache-keeper.providers.dev/ (served at the subdomain's root; see src/core/pi-cache-keeper-site.ts). The page says
-// what the extension does for a Pi user on its own. Every statement is taken from pi-cache-keeper's
-// README as released (0.10.9); every measured number from the package's docs/live-tests.md and the README's
-// "What it costs", which are Nico Bailon's runs for pi-cached-compaction (2026-10-21) and are said to be his. The card
-// in the hero is that session's real card, drawn as text; the footer lines and the /cache-keeper output are drawn
-// samples, and say so.
+// what the extension does for a Pi user on its own, in the words of the package's README and docs. Every dollar
+// figure is Nico Bailon's, from his runs for pi-cached-compaction (2026-10-21), and is said to be his: the 667k chat
+// was replayed on a Claude subscription, so its dollars are its recorded token use at Anthropic API rates, and Pi's
+// side is his estimate. The card in the hero is drawn from that run (his bridge card compared tokens); the footer
+// lines, the diagrams and the /cache-keeper output are drawn examples, and each says so.
 import PiCacheKeeper from "../../layouts/PiCacheKeeper.astro";
 import { PI_CACHE_KEEPER_SITE } from "../../core/pi-cache-keeper-site.ts";
 import { WORKS_WITH } from "../../core/pi-cache-keeper-works-with.ts";
 import { productGraph } from "../../core/structured-data.ts";
 
 const github = "https://github.com/ngvoicu/pi-cache-keeper";
-const readme = `${github}#readme`;
 const npm = "https://www.npmjs.com/package/pi-cache-keeper";
 const original = "https://github.com/nicobailon/pi-cached-compaction";
 const author = "https://github.com/nicobailon";
-const liveTests = `${github}/blob/main/docs/live-tests.md`;
+const docs = `${github}/blob/main/docs`;
+// Nico Bailon's own pages, at the commit of his 0.2.0 release: the six rows of the table are his cost table's.
+const nico = `${original}/blob/e1e20de0a7e433070414602f1105cdcac258ef4f`;
+const nicoCosts = `${nico}/README.md#what-it-costs`;
+const nicoTests = `${nico}/docs/live-tests.md`;
+const nicoToolOutput = `${nicoTests}#how-much-tool-output-pis-compaction-shows`;
 const install = "pi install npm:pi-cache-keeper";
-const title = "pi-cache-keeper · Cheaper, better compaction for Pi";
+const title = "pi-cache-keeper · Summarize long Pi chats for less";
 const description =
-  "Cheaper, better compaction for Pi: the summary is read from the warm prompt cache, with full tool output. Compacts before the window fills or the cache expires, and keeps the cache warm through breaks. Based on pi-cached-compaction.";
+  "Pi can summarize long chats for less by reusing the conversation your provider saved. This fork of pi-cached-compaction adds early summaries, a model you can choose for fallback, and optional cache warming during breaks.";
 // The structured data says what the page says: a free MIT extension for Pi 1.6.0 or newer, based on Nico Bailon's
 // pi-cached-compaction (credited as #added credits it), published to npm. No offer, rating or review.
 const jsonLd = productGraph({
@@ -33,39 +37,42 @@ const jsonLd = productGraph({
   more: { applicationSubCategory: "Pi extension", softwareRequirements: "Pi 1.6.0 or newer", downloadUrl: npm },
 });
 
-/** What you get: the three that matter most, each with where it shows in Pi. HTML. */
-const core: { name: string; text: string; see: string; line: string }[] = [
+/** What you get: the three that matter most, each with where to look. `line` is a line as Pi shows it; `link` a source instead. */
+const core: { name: string; text: string; see: string; line: string | null; link: { href: string; label: string } | null }[] = [
   {
-    name: "Cheaper compaction on big sessions",
-    text: "The summary request repeats your conversation as it is, so the provider reads about 99% of it from the cache, at about a tenth of the input price. A 667k-token session compacted for $0.19 instead of about $1.40.",
-    see: "the card under each summary compares the cost with Pi's.",
+    name: "A cheaper summary on big chats",
+    text: "The summary request repeats your conversation as it is, so the provider can read most of it from what it saved, at its cache-read price. Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction. Its recorded token use works out to $0.19 at Anthropic API rates. He estimated about $1.40 for Pi's usual summary.",
+    see: "after a cached summary, the card compares its cost with an estimate for Pi.",
     line: "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4",
+    link: null,
   },
   {
-    name: "Better summaries",
-    text: "The model reads every tool result in full, not its first 2,000 characters, so it sees the end of the file and the failing tests at the bottom of the run. In that session, Pi's compaction would have cut 61% of the tool output.",
-    see: "the card says how much was read; ctrl+o expands it.",
-    line: "cached, 99% of 667k from cache, 3k out",
+    name: "More of your tool output reaches the summarizer",
+    text: "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. No test compared the summaries themselves.",
+    see: "the card reports cache use only. The count of what the cut leaves out is his:",
+    line: null,
+    link: { href: nicoToolOutput, label: "Nico Bailon's tool-output comparison" },
   },
   {
-    name: "No full-price restart after a break",
-    text: "It asks for the longer cache, an hour on Anthropic, and when you step away it compacts just before the cache expires. Your next message then writes a summary to the cache, not the whole session again, which at 667k tokens would have cost $5.33.",
+    name: "Less to resend after a break",
+    text: "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat shortly before expiry. The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, an unknown expiry or a closed Pi can still mean a cold restart.",
     see: "the last line of Pi's footer counts down.",
     line: "cache warm · 59m left",
+    link: null,
   },
 ];
 
 /** The rest: two on by default, two that wait until you turn them on. HTML. */
 const more: { on: boolean; state: string; name: string; text: string }[] = [
-  { on: true, state: "On", name: "Compacts in time", text: "At 90% of the model's window, or at a token cap you set, while a summary still fits and the cache is warm. A cap also keeps each request cheaper on a 1M-token model." },
-  { on: true, state: "On", name: "Knows your model", text: 'Cache lifetimes, input windows and prices Pi lacks come from providers.dev, for <a href="#works-with">the logins and providers it works with</a>. Public data, no key, and nothing about your sessions is sent.' },
-  { on: false, state: "Off until you pick one", name: "A cheaper model when the cache is cold", text: "When the cache can't be used, a model you pick writes the summary, and the session goes on with its own. It also steps in when your model is out of quota or the conversation no longer fits it." },
-  { on: false, state: "Off until you set it", name: "Keeps the cache warm through a break", text: "For as long as you choose, and it stops once refreshing has cost as much as one cache miss. <code>/cache-keeper-stop</code> ends it in every Pi window." },
+  { on: true, state: "On", name: "An earlier summary, at 90% or a limit you set", text: "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity, or a limit you set. One long turn can still pass the threshold." },
+  { on: true, state: "On", name: "Looks up your model's figures", text: 'For matching models, it looks up available cache lifetimes, input limits and prices on providers.dev, for <a href="#works-with">these logins and providers</a>. The lookup needs no key and sends nothing about your sessions.' },
+  { on: false, state: "Off until you pick one", name: "A model you choose for fallback", text: "For a manual or size-triggered summary, a model you selected can try first when the cache can't be used; your session keeps its own model. If you choose a model with another provider, that provider receives the conversation text being summarized." },
+  { on: false, state: "Off until you set it", name: "Optional cache warming during breaks", text: "You can set how long to try. On supported connections the extension sends a small refresh only when its estimated cost fits the remaining budget. A refresh that misses can take the total over budget. Claude through pi-claude-bridge, Codex and Gemini are left to Pi's own warmer." },
 ];
 
-/** The measured sessions of the README's "What it costs": Nico Bailon's runs for pi-cached-compaction, his losses included. */
+/** The six sessions of Nico Bailon's cost table for pi-cached-compaction, his losses included. The first row's dollars are re-priced token counts. */
 const runs: { session: string; model: string; piSent: string; piCost: string; sent: string; share: string; cost: string; less: "cache" | "pi" }[] = [
-  { session: "667k tokens, a real coding session", model: "claude-opus-5-5", piSent: "~328k sent", piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19", less: "cache" },
+  { session: "667k tokens, a real coding chat, replayed on a subscription", model: "claude-opus-5-5", piSent: "~328k sent, estimated", piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19 at API rates", less: "cache" },
   { session: "50k tokens, many small reads of source files", model: "gpt-6-luna", piSent: "26k sent", piCost: "$0.0032", sent: "50k sent", share: "99% cached", cost: "$0.0013", less: "cache" },
   { session: "44k tokens, ten whole docs read", model: "gpt-6-luna", piSent: "5.9k sent", piCost: "$0.00090", sent: "44k sent", share: "99% cached", cost: "$0.00097", less: "pi" },
   { session: "10k tokens, mostly long answers", model: "gpt-5.6-luna", piSent: "6.0k sent", piCost: "$0.00224", sent: "10k sent", share: "95% cached", cost: "$0.00123", less: "cache" },
@@ -75,18 +82,20 @@ const runs: { session: string; model: string; piSent: string; piCost: string; se
 
 /** Whose work is what: the original's, as the README's credit lists it, and what pi-cache-keeper added since the fork. HTML. */
 const theirs: string[] = [
-  "Compaction from the warm cache, with the check that the request repeats your last one",
-  "The compaction card, with its comparison against Pi's compaction",
-  "The cache countdown",
-  "Compacting before the cache expires",
+  "Compaction from the warm cache, with the check that the start of the request matches the previous one",
+  "The compaction card, with its comparison against an estimate for Pi",
+  "The cache countdown, also where Pi declares no lifetime: from reported cache writes, OpenAI's minimum and Kimi's defaults",
+  "Compacting before the cache expires, and automatic compaction near Pi's limit",
   "The longer cache: an hour on Anthropic and Kimi K3, a 12-hour shared prefix on GPT-5.6 and later",
+  "The summary that stops at the first kept message, pi-claude-bridge support and the log",
 ];
 const added: { name: string; text: string }[] = [
-  { name: "Compacting when the context is full", text: "At 90% of the window or at a token cap, with a summary sized to the model's window." },
-  { name: "A fallback compaction model", text: "A model you pick writes the summary when the cache can't be used." },
-  { name: "Keeping the cache warm", text: "While Pi is idle, for as long as you set, within the cost of one cache miss. <code>/cache-keeper-stop</code> ends it in every window." },
+  { name: "A threshold you can set", text: "Adds a configurable after-turn threshold (90% by default) and a token cap, with a summary sized to the model's window." },
+  { name: "A fallback compaction model", text: "A model you selected can try first when the cache can't be used." },
+  { name: "Optional cache warming", text: "While Pi is idle, for as long as you set, a refresh at a time while its estimated cost fits the budget." },
+  { name: "Stopping it", text: "<code>/cache-keeper-stop</code> stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there." },
   { name: "A settings menu", text: "<code>/cache-keeper-settings</code>, with values of a session's own over the defaults." },
-  { name: "Model data from providers.dev", text: "Input windows, cache lifetimes and prices, which also gives a countdown to models Pi declares no lifetime for." },
+  { name: "Model data from providers.dev", text: "Adds countdowns for further models by looking up lifetimes on providers.dev, with input limits and prices." },
   { name: "A footer line that says what it means for cost", text: "<code>cache warm · 59m left</code>, <code>cache cold · next message full price</code>, then the lifetimes, the price and what went wrong, fitted to the width." },
   { name: "Compacting before expiry, tried again", text: "Each second while Pi is busy, with a last check just before the request leaves." },
 ];
@@ -96,46 +105,46 @@ type Part = [string, string];
 const dot: Part = ["t-dim", " · "];
 const values = (price: Part[] = [["", "api $3/$15"], ["t-dim", " per M"]]): Part[] => [["", "long 1h"], ["t-dim", " (in use)"], dot, ["t-mut", "short 5m"], dot, ["t-dim", "sent 1h"], dot, ...price];
 const states: { caption: string; line: Part[] }[] = [
-  { caption: "Warm: a message now reads the conversation from the cache", line: [["", "cache warm · 59m left"], dot, ...values()] },
+  { caption: "Warm: a message now reads the conversation at the cache-read price", line: [["", "cache warm · 59m left"], dot, ...values()] },
   { caption: "The last 30 seconds, in the warning color", line: [["t-warn", "cache warm · 0:25 left"], dot, ...values()] },
   { caption: "Expired", line: [["t-mut", "cache cold · next message full price"], dot, ...values()] },
   { caption: "A subscription login", line: [["", "cache warm · 59m left"], dot, ...values([["", "sub, counted at $3/$15"], ["t-dim", " per M"]])] },
-  { caption: "Keep-warm on (2 h): the extension keeps the cache warm until 16:40 and has spent $0.36 of one cache miss", line: [["", "cache warm · 41m left"], dot, ["t-mut", "keep-warm 2h until 16:40, $0.36 spent of $2.07"], dot, ...values()] },
+  { caption: "Keep-warm on (2 h): trying until 16:40, $0.36 spent of an estimated budget of $2.07", line: [["", "cache warm · 41m left"], dot, ["t-mut", "keep-warm 2h until 16:40, $0.36 spent of $2.07"], dot, ...values()] },
   { caption: "providers.dev could not be reached: Pi's own values", line: [["", "cache warm · 58m left"], dot, ["t-warn", "⚠ providers.dev: no data, fetch failed"], dot, ...values()] },
 ];
 const html = (parts: Part[]) => parts.map(([cls, text]) => (cls ? `<span class="${cls}">${text}</span>` : text)).join("");
 
 const commands: { name: string; text: string }[] = [
   { name: "/cache-keeper", text: "How long the cache has left, whether the next compaction can read it, the settings and model data in use, and this session's latest log entries. It says what a <code>⚠</code> in the footer means." },
-  { name: "/cache-keeper-settings", text: "A menu for when sessions compact, which model writes the summary when the cache can't be used, and how long the cache is kept warm, for this session or for all." },
-  { name: "/cache-keeper-stop", text: "Before a long break: stops idle cache warming in every open Pi window, until you next send that window a message. A refresh already on its way can still cost." },
+  { name: "/cache-keeper-settings", text: "A menu for when sessions compact, which model can take over when the cache can't be used, and how long to try keeping the cache warm, for this session or for all." },
+  { name: "/cache-keeper-stop", text: "Before a long break: stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there. A request already sent can still cost, and warming during a run goes on." },
   { name: "/cache-keeper-warm", text: "Lets the extension warm a model's cache again after it left that model to Pi's own warming." },
   { name: "/cache-keeper-refresh", text: "Fetches your models' prices, input windows and cache lifetimes from providers.dev again, now." },
-  { name: "/compact", text: "Pi's own command; it goes through the extension and reads the warm cache where it can." },
+  { name: "/compact", text: "Pi's own command; it goes through the extension, which reuses the saved conversation where it can." },
 ];
 
 const settings: { name: string; value: string; text: string }[] = [
-  { name: "compactAtPercent", value: "90", text: "After a turn, compact once the context fills this share of the model's window; <code>0</code> turns it off." },
+  { name: "compactAtPercent", value: "90", text: "With Pi's automatic compaction on: after a turn, compact once the chat fills this share of the model's input capacity; <code>0</code> turns it off." },
   { name: "compactAtTokens", value: "0", text: "Also compact once the context holds this many tokens, on any model, whichever comes first; <code>0</code> turns it off." },
-  { name: "fallbackCompactionModel", value: '""', text: 'This model (<code>"provider/modelId"</code>) writes the summary when the cache can\'t be used; <code>""</code> turns it off.' },
-  { name: "compactBeforeExpiry", value: "true", text: "Compact 20 s before the cache expires, when idle." },
-  { name: "minContextTokens", value: "140000", text: "The smallest context compacted before the cache expires." },
-  { name: "keepWarmMinutes", value: "0", text: "Keep the cache warm up to this many minutes after Pi goes idle (up to 1440); it stops once refreshing has cost as much as one cache miss; <code>0</code> turns it off." },
+  { name: "fallbackCompactionModel", value: '""', text: 'This model (<code>"provider/modelId"</code>) can try first when the cache can\'t be used, for a manual or size-triggered summary; its provider then receives the text being summarized. <code>""</code> turns it off.' },
+  { name: "compactBeforeExpiry", value: "true", text: "Compact 20 s before the cache expires, when Pi is open and idle and the cache's lifetime is known. Skipped if the cache cannot be used." },
+  { name: "minContextTokens", value: "140000", text: "The smallest chat compacted before the cache expires; a smaller one is left to expire." },
+  { name: "keepWarmMinutes", value: "0", text: "Try to keep the cache warm for up to this many minutes after Pi goes idle (up to 1440). A refresh is sent only while its estimated cost fits what is left of a budget of one cache miss; one that misses can take the total over. <code>0</code> turns it off." },
   { name: "cacheRetention", value: '"long"', text: 'Ask for the longer cache in interactive sessions (2× writes on Anthropic and Kimi); <code>"short"</code> keeps Pi\'s default. The same for every session.' },
-  { name: "modelData", value: "true", text: "Read each model's input window, cache lifetimes and prices from providers.dev and put them into Pi's <code>models.json</code>; <code>false</code> takes them out again. The same for every session." },
+  { name: "modelData", value: "true", text: "Look up each matching model's available input limit, cache lifetimes and prices on providers.dev and put them into Pi's <code>models.json</code>; <code>false</code> takes them out again. The same for every session." },
 ];
 
-/** Where it works, from the README's table of providers. */
-const providers: { name: string; cached: string; countdown: string }[] = [
-  { name: "Anthropic API", cached: "Yes", countdown: "Yes, 1 hour" },
-  { name: "Claude via pi-claude-bridge", cached: "Yes, on a copy of the Claude Code conversation", countdown: "Yes, 1 hour" },
-  { name: "Claude on opencode-go", cached: "Yes", countdown: "Yes, 1 hour" },
-  { name: "GPT-5.6+ on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "Yes, 30 minutes" },
-  { name: "GPT-5.6+ on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>" },
-  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "Yes, 5 minutes or 1 hour" },
-  { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev, or one you declare" },
-  { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "Yes, not tested live yet", countdown: "With the lifetime providers.dev has for the model" },
-  { name: "Google and others", cached: "No, Pi's compaction runs", countdown: "No" },
+/** Where it works, from the package's docs/providers.md. Three questions a row answers apart: cached compaction, the countdown and its clock, compacting before expiry. */
+const providers: { name: string; cached: string; countdown: string; early: string }[] = [
+  { name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes" },
+  { name: "Claude via pi-claude-bridge", cached: "Yes, on a temporary copy of the conversation the bridge makes; the extension cannot inspect that request", countdown: "1 hour", early: "Yes" },
+  { name: "Claude on opencode-go", cached: "Yes", countdown: "1 hour", early: "Yes" },
+  { name: "GPT-5.6+ on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "The conversation cache is 30 minutes. The footer can show 12 hours when the model data describes the longer system-prompt cache.", early: "Yes" },
+  { name: "GPT-5.6+ on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>", early: "After the flag" },
+  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "5 minutes or 1 hour", early: "Yes" },
+  { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev, or one you declare", early: "With a known lifetime" },
+  { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "Yes, not tested live yet", countdown: "With the lifetime providers.dev has for the model", early: "With a known lifetime" },
+  { name: "Google and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "No cached pre-expiry summary on this API" },
 ];
 ---
 
@@ -145,10 +154,14 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <div class="pck-hero-grid">
         <div class="pck-hero-text">
           <p class="eyebrow pck-eyebrow"><span>An extension for <a href="https://pi.dev">Pi</a> · open source (MIT)</span></p>
-          <h1>Cheaper, better compaction for Pi.</h1>
+          <h1>Summarize long Pi chats for less.</h1>
           <p class="pck-lead">
-            Pi's own compaction re-sends your old messages at full price and cuts every tool result to its first 2,000 characters. pi-cache-keeper writes the summary from the
-            prompt cache your session already built: about 99% of it read at a tenth of the price, with all the tool output.
+            When a Pi chat gets long, Pi replaces older messages with a summary; Pi calls that compaction. On supported providers, pi-cache-keeper can lower the cost of that
+            summary by reusing the conversation your provider has temporarily saved. It gives the summarizer the tool text the model saw during the chat, including long test
+            logs.
+          </p>
+          <p class="pck-sub">
+            It is a fork of <a href="#added">pi-cached-compaction</a> by Nico Bailon. This fork also lets you choose how early to summarize and which model can take over.
           </p>
           <div class="pck-cta">
             <div class="pck-command" role="group" aria-label="Install in Pi">
@@ -161,32 +174,35 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         </div>
 
         <figure class="pck-proof" aria-labelledby="proof-title">
-          <p id="proof-title" class="pck-proof-kicker">Measured · one 667k-token session</p>
-          <p class="pck-proof-figure"><strong>$0.19</strong>{" "}<span>to compact it, instead of about $1.40</span></p>
+          <p id="proof-title" class="pck-proof-kicker">Nico Bailon's run · a reconstruction</p>
+          <p class="pck-proof-figure"><strong>$0.19</strong>{" "}<span>at Anthropic API rates, against an estimated $1.40 for Pi's usual summary</span></p>
           <dl class="pck-proof-bars">
             <div>
-              <dt>Pi's compaction</dt>
+              <dt>Estimated Pi cost</dt>
               <dd><span class="pck-cost is-full" aria-hidden="true"><span style="width: 100%"></span></span>{" "}<span class="pck-cost-n">~$1.40</span></dd>
             </div>
             <div>
-              <dt>From the warm cache</dt>
+              <dt>Recorded token use at API rates</dt>
               <dd><span class="pck-cost is-cached" aria-hidden="true"><span style="width: 13.6%"></span></span>{" "}<span class="pck-cost-n">$0.19</span></dd>
             </div>
           </dl>
+          <p class="pck-proof-how">
+            Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction. Its recorded token use works out to $0.19 at Anthropic API rates. He
+            estimated about $1.40 for Pi's usual summary.
+          </p>
           <ul class="pck-proof-facts">
-            <li><strong>99%</strong> of the 667k tokens were read from the cache.</li>
-            <li><strong>All</strong> the tool output reached the summary. Pi's compaction would have cut 109 of the 521 tool results, 61% of it.</li>
+            <li><strong>99%</strong> of that run's 667k tokens were read from the cache.</li>
+            <li><strong>109 of 521</strong> tool results in that chat ran past Pi's 2,000-character cut: 61% of the tool output, counted over the whole chat.</li>
           </ul>
           <figcaption>
-            Measured by <a href={author}>Nico Bailon</a> for <a href={original}>pi-cached-compaction</a>, which pi-cache-keeper is based on: a real Claude Opus 5.5 coding session,
-            2026-10-21, at Anthropic's API prices. Pi's side is the card's estimate. <a href="#numbers">The numbers</a>
+            Run on 2026-10-21 with Claude Opus 5.5. It has not been made again with pi-cache-keeper. <a href={nicoTests}>Nico's live tests</a>{" "}<a href="#numbers">The numbers</a>
           </figcaption>
         </figure>
       </div>
 
       <figure class="pck-shot">
-        <div class="pck-term pck-term-hero" role="img" aria-label="Pi after a compaction from the cache. The card reads: cached compaction (ctrl+o for details). 07:42:48 /compact: cached, 99% of 667k from cache, 3k out, 29.5s, summary 5791 chars. vs Pi's compaction: 86% less, $0.19 instead of ~$1.4 (it sends ~328k tokens, none from cache). 07:42:48 saved, 666k tokens summarized. Below the editor, Pi's footer, whose last line is pi-cache-keeper's: cache warm · 59m left · long 1h (in use) · short 5m · sent 1h · api $4/$20 per M.">
-          <div class="pck-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>pi</em></div>
+        <div class="pck-term pck-term-hero" role="img" aria-label="A compaction card drawn from Nico Bailon's recorded run, with its dollar amounts at Anthropic API rates; the original bridge card compared tokens. The card reads: cached compaction (ctrl+o for details). 07:42:48 /compact: cached, 99% of 667k from cache, 3k out, 29.5s, summary 5791 chars. vs Pi's compaction: 86% less, $0.19 instead of ~$1.4 (it sends ~328k tokens, none from cache). 07:42:48 saved, 666k tokens summarized. Below the editor, a drawn example of Pi's footer, whose last line is pi-cache-keeper's: cache warm · 59m left · long 1h (in use) · short 5m · sent 1h · api $4/$20 per M.">
+          <div class="pck-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>pi · drawn from a recorded run</em></div>
           <div class="pck-term-body" aria-hidden="true">
             <p class="t-line"><span class="t-acc">cached compaction</span>  <span class="t-dim">(ctrl+o for details)</span></p>
             <p class="t-line">07:42:48 /compact: cached, 99% of 667k from cache, 3k out, 29.5s, summary 5791 chars</p>
@@ -198,8 +214,9 @@ const providers: { name: string; cached: string; countdown: string }[] = [
           </div>
         </div>
         <figcaption>
-          <strong>What you see in Pi:</strong> a card under each summary compares its cost with Pi's compaction, and the last line of the footer counts down how long the cache stays
-          warm. The card is the measured session's, as pi-cached-compaction showed it; pi-cache-keeper keeps the card. The footer line is drawn.
+          <strong>What you see in Pi:</strong> after a cached summary, a card compares its cost with an estimate for Pi, and the last line of the footer counts down how long the
+          cache stays warm. This card is drawn from Nico Bailon's recorded run. Its dollar amounts use Anthropic API rates. The original bridge card compared tokens. The footer
+          is a drawn example.
         </figcaption>
       </figure>
     </div>
@@ -209,7 +226,7 @@ const providers: { name: string; cached: string; countdown: string }[] = [
     <div class="pck-page">
       <header class="pck-head">
         <h2 id="what-title">What you get</h2>
-        <p>Three things from the moment it loads, each with the place in Pi where you see it.</p>
+        <p>Three things it can do on supported providers, each with where to look.</p>
       </header>
       <ul class="pck-get">
         {core.map((item) => (
@@ -217,12 +234,13 @@ const providers: { name: string; cached: string; countdown: string }[] = [
             <h3>{item.name}</h3>
             <p>{item.text}</p>
             <p class="pck-see"><span class="pck-see-label">See it:</span>{" "}{item.see}</p>
-            <p class="pck-see-line"><code>{item.line}</code></p>
+            {item.line && <p class="pck-see-line"><code>{item.line}</code></p>}
+            {item.link && <p class="pck-see-link"><a href={item.link.href}>{item.link.label}</a></p>}
           </li>
         ))}
       </ul>
       <p class="hint pck-get-source">
-        The dollar figures and shares are from one measured session of the original extension; <a href="#numbers">the numbers</a> say how they were made.
+        The dollar figures are worked out from Nico Bailon's recorded run of the original extension, at Anthropic API rates; <a href="#numbers">the numbers</a> say how.
       </p>
 
       <h3 class="pck-group-title pck-more-title">And four more</h3>
@@ -236,8 +254,9 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         ))}
       </ul>
       <p class="pck-fair">
-        <strong>When it doesn't pay.</strong> On small sessions Pi's own compaction is often cheaper. The card shows both numbers every time, and when the cache can't be used,
-        Pi's compaction runs as before.
+        <strong>When it doesn't pay, and when the cache can't be used.</strong> On small chats Pi's own compaction is often cheaper. After a cached summary, the card compares its
+        cost with an estimate for Pi. If price data is missing, it compares token counts. A fallback summary shows its own result. For a manual or size-triggered summary, a
+        fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is skipped if the cache cannot be used.
       </p>
     </div>
   </section>
@@ -247,22 +266,22 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <header class="pck-head">
         <h2 id="numbers-title">The numbers</h2>
         <p>
-          Measured by <a href={author}>Nico Bailon</a> for pi-cached-compaction on 2026-10-21, with Pi 1.3.0. pi-cache-keeper compacts from the cache the way his extension does;
-          the runs have not been made again with it. The two sessions where Pi's compaction cost less are in the table.
+          Nico Bailon ran these for pi-cached-compaction on 2026-10-21, with Pi 1.3.0. pi-cache-keeper compacts from the cache the way his extension does; the runs have not
+          been made again with it. The two sessions where Pi's compaction cost less are in the table.
         </p>
       </header>
       <div class="pck-table-wrap pck-runs-wrap">
         <table class="pck-table pck-runs">
           <thead>
-            <tr><th scope="col">Session at compaction</th><th scope="col">Pi's compaction</th><th scope="col">From the cache</th><th scope="col">Cost less</th></tr>
+            <tr><th scope="col">Session at compaction</th><th scope="col">Pi's compaction</th><th scope="col">pi-cached-compaction (Nico's run)</th><th scope="col">Cost less</th></tr>
           </thead>
           <tbody>
             {runs.map((run) => (
               <tr>
                 <th scope="row">{run.session}{" "}<code>{run.model}</code></th>
                 <td data-label="Pi's compaction" class={run.less === "pi" ? "is-less" : ""}>{run.piSent}, <b>{run.piCost}</b></td>
-                <td data-label="From the cache" class={run.less === "cache" ? "is-less" : ""}>{run.sent}, {run.share}, <b>{run.cost}</b></td>
-                <td data-label="Cost less" class="pck-runs-less">{run.less === "cache" ? "From the cache" : "Pi's compaction"}</td>
+                <td data-label="pi-cached-compaction (Nico's run)" class={run.less === "cache" ? "is-less" : ""}>{run.sent}, {run.share}, <b>{run.cost}</b></td>
+                <td data-label="Cost less" class="pck-runs-less">{run.less === "cache" ? "pi-cached-compaction" : "Pi's compaction"}</td>
               </tr>
             ))}
           </tbody>
@@ -271,20 +290,22 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <div class="pck-notes pck-notes-3">
         <p>
           <strong>On small sessions, Pi's is often cheaper.</strong> Pi's compaction sends only the older part, with each tool result cut, so on small sessions and on sessions
-          that mostly read big files it has little to send. Once the older part is most of the session, reading everything at 0.1× costs less.
+          that mostly read big files it has little to send. Once the older part is most of the session, reading everything at the cache-read price costs less.
         </p>
         <p>
-          <strong>Pi's side of the first row is an estimate.</strong> Pi's compaction did not run there: the card works out what it would have sent. In his tests that estimate
-          came out 2–12% high, so the card's saving reads a few points better than the real one. The session ran on a subscription; the dollars are its token counts at
-          Anthropic's API prices.
+          <strong>The first row is a reconstruction.</strong> The chat was replayed on a Claude subscription, where the original's card compared tokens. The $0.19 is the
+          recorded token use at Anthropic API rates. Pi's compaction did not run: the ~$1.40 is his estimate. In his tests the estimate of the tokens Pi would send came
+          out 2–12% high, so the saving reads a few points better than the real one.
         </p>
         <p>
-          <strong>What the summary is written from.</strong> In 11 sessions that passed 700k tokens, Pi's compaction would have shown the summarizer 35–57% of the tool output,
-          leaving out 300k to 1M characters per session. Read from the cache, the summarizer sees all of it.
+          <strong>How much tool output the cut leaves out.</strong> In 11 chats that passed 700k tokens, Pi's 2,000-character cut would have left 35–57% of the tool output,
+          counted over whole chats, recent messages included. Through pi-claude-bridge a very large result is itself a 2 KB preview. The tests count what goes in; none
+          compared the summaries.
         </p>
       </div>
       <p class="hint pck-numbers-more">
-        <a href={liveTests}>Every run and how it was made</a>, in the package's docs. What pi-cache-keeper added since the fork has no live runs there yet.
+        The six rows are <a href={nicoCosts}>Nico's cost table</a>; the runs are in <a href={nicoTests}>Nico's live tests</a>. The $5.33 for a cold restart of the 667k chat is his
+        calculation at the one-hour write price. What pi-cache-keeper added since the fork has no live runs there yet.
       </p>
     </div>
   </section>
@@ -294,8 +315,8 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <header class="pck-head">
         <h2 id="works-title">Works with</h2>
         <p>
-          For these logins and providers, pi-cache-keeper reads each model's cache lifetimes, input window and prices from <a href="https://providers.dev">providers.dev</a>, so
-          the countdown, the compaction and the price in the footer are those of the access you use.
+          For matching models of these logins and providers, the extension looks up available cache lifetimes, input limits and prices
+          on <a href="https://providers.dev">providers.dev</a>. Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values.
         </p>
       </header>
       <div class="pck-works">
@@ -313,8 +334,8 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         ))}
       </div>
       <p class="hint pck-works-foot">
-        {!WORKS_WITH.generated && <Fragment>Listed by hand on {WORKS_WITH.asOf}.{" "}</Fragment>}For a login or provider that is not here, Pi's own values stay in use. Where compacting from
-        the cache and the countdown work is another list: <a href="#providers">the providers table</a>.
+        {!WORKS_WITH.generated && <Fragment>Listed by hand on {WORKS_WITH.asOf}.{" "}</Fragment>}This list is about model data. Where cached compaction works is another
+        list: <a href="#providers">the providers table</a>.
       </p>
     </div>
   </section>
@@ -335,6 +356,7 @@ const providers: { name: string; cached: string; countdown: string }[] = [
           <ul>
             {theirs.map((item) => <li>{item}</li>)}
           </ul>
+          <p class="hint pck-theirs-more"><a href={`${original}#readme`}>Watch Nico Bailon's demo in the original README.</a></p>
         </section>
         <section class="pck-ours" aria-labelledby="ours-title">
           <h3 id="ours-title" class="pck-group-title">Added in pi-cache-keeper</h3>
@@ -348,7 +370,12 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         </section>
       </div>
       <p class="hint pck-added-note">
-        One thing is easier in the original: its <code>cache-flag</code> command sets the flag GPT models on opencode-go need. Here you set it by hand in <code>models.json</code>.
+        These are the highlights; <a href={`${github}#added-to-pi-cached-compaction`}>the README has the full comparison</a>. One thing is easier in the original:
+        its <code>cache-flag</code> command sets the flag GPT models on opencode-go need. Here you set it by hand in <code>models.json</code>.
+      </p>
+      <p class="pck-fair">
+        <strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.6.0 or newer and displays its
+        own compaction cards. Earlier cards from the original stay in the session file but no longer appear.
       </p>
     </div>
   </section>
@@ -358,19 +385,19 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <header class="pck-head">
         <h2 id="how-title">How it works</h2>
         <p>
-          Pi's compaction swaps the system prompt, drops the tools, and flattens the messages into text. None of that matches what the provider has cached, so every token of
+          Pi's compaction swaps the system prompt, drops the tools, and flattens the messages into text. None of that matches what the provider has saved, so every token of
           the summary request is billed at full price, and each tool result is cut to its first 2,000 characters before the summarizer reads it.
         </p>
         <p>
           pi-cache-keeper keeps the system prompt, the tools and the messages as they are, and appends one instruction, as the next turn of the same conversation. The
-          provider reads nearly all of it from the cache, and the result looks like Pi's: its checkpoint format, its recent messages kept as they are, and the read and
-          modified file lists carried forward.
+          provider can read most of it from the cache, at its cache-read price, and the result looks like Pi's: its checkpoint format, its recent messages kept as they
+          are, and the read and modified file lists carried forward.
         </p>
       </header>
 
       <div class="pck-diagrams">
         <figure class="pck-diagram" aria-labelledby="sends-title">
-          <p id="sends-title" class="pck-diagram-title">What each compaction sends</p>
+          <p id="sends-title" class="pck-diagram-title">What each compaction sends · an illustration</p>
           <div class="pck-send">
             <p class="pck-send-label">Pi's compaction</p>
             <div class="pck-segs">
@@ -395,30 +422,31 @@ const providers: { name: string; cached: string; countdown: string }[] = [
                 <span class="pck-brace">new</span>
               </span>
             </div>
-            <p class="pck-send-result"><strong class="is-cached">~99%</strong> from the cache</p>
+            <p class="pck-send-result"><strong class="is-cached">most of it</strong> from the cache: 99% in the 667k run, from 76% in smaller ones</p>
           </div>
-          <p class="pck-legend"><span class="pck-key is-cached"></span>Read from the cache, at about a tenth of the input price <span class="pck-key is-full"></span>Full price</p>
+          <p class="pck-legend"><span class="pck-key is-cached"></span>Read from the cache, at your provider's cache-read price <span class="pck-key is-full"></span>Full price</p>
         </figure>
 
         <figure class="pck-diagram" aria-labelledby="sees-title">
-          <p id="sees-title" class="pck-diagram-title">One 40 KB test run, as the summarizer sees it</p>
+          <p id="sees-title" class="pck-diagram-title">Illustration using a 40 KB text log</p>
           <div class="pck-sees">
             <p class="pck-send-label">Pi's compaction</p>
             <div class="pck-bar is-cut" role="img" aria-label="The first 2,000 characters of 40 KB: one twentieth of the bar"><span style="width: 5%"></span></div>
             <p class="pck-sees-result">the first 2,000 characters</p>
-            <p class="pck-sees-note">the failures are down here ↑</p>
+            <p class="pck-sees-note">failures can be down here ↑</p>
           </div>
           <div class="pck-sees">
             <p class="pck-send-label">pi-cache-keeper</p>
-            <div class="pck-bar is-all" role="img" aria-label="All 40 KB: the whole bar"><span style="width: 100%"></span></div>
-            <p class="pck-sees-result is-cached">all of it, from the cache</p>
+            <div class="pck-bar is-all" role="img" aria-label="The log as it stands in the conversation: the whole bar"><span style="width: 100%"></span></div>
+            <p class="pck-sees-result is-cached">the text as it stands in the conversation</p>
           </div>
         </figure>
       </div>
 
       <p class="pck-fair">
-        <strong>It checks before it sends.</strong> Before sending, the extension checks that the request repeats your last one byte for byte up to the new part, on the exact
-        request Pi would send. When it can't prove that, Pi's own compaction runs as usual, or the fallback compaction model where you picked one.
+        <strong>It checks before it sends.</strong> On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With
+        pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request. When the check fails, a fallback model you selected
+        can try first; otherwise Pi uses its usual summarizer.
       </p>
     </div>
   </section>
@@ -429,12 +457,12 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         <h2 id="footer-title">The footer</h2>
         <p>
           The extension adds one line to Pi's footer: the cache countdown, then what keep-warm is doing or what went wrong, then the values in use for the current model.
-          While the cache is warm, a message reads the conversation from the cache at a fraction of the price; after it goes cold, the next message pays full price to write
-          the conversation again.
+          While the cache is warm, a message reads the conversation at the cache-read price; after it goes cold, the next message pays full price to write the conversation
+          again.
         </p>
       </header>
 
-      <figure class="pck-anatomy" aria-label="One footer line in its three parts">
+      <figure class="pck-anatomy" aria-labelledby="anatomy-title">
         <div class="pck-anatomy-line">
           <span class="pck-part"><code>cache warm · 41m left</code><span class="pck-part-label">The countdown</span></span>
           <span class="pck-part-sep" aria-hidden="true">·</span>
@@ -442,11 +470,12 @@ const providers: { name: string; cached: string; countdown: string }[] = [
           <span class="pck-part-sep" aria-hidden="true">·</span>
           <span class="pck-part is-values"><code>long 1h (in use) · short 5m · sent 1h · api $3/$15 per M</code><span class="pck-part-label">The values in use</span></span>
         </div>
+        <figcaption id="anatomy-title" class="pck-anatomy-caption">Example footer with illustrative prices: one line in its three parts.</figcaption>
       </figure>
 
       <div class="pck-footer-grid">
         <figure class="pck-term pck-states" aria-labelledby="states-title">
-          <div class="pck-term-bar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><em id="states-title">pi · the footer's last line, drawn</em></div>
+          <div class="pck-term-bar"><span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span><em id="states-title">pi · the footer's last line, drawn examples</em></div>
           <ol class="pck-term-body">
             {states.map((state) => (
               <li>
@@ -491,7 +520,7 @@ const providers: { name: string; cached: string; countdown: string }[] = [
               </div>
             ))}
           </dl>
-          <p class="hint pck-commands-more"><a href={`${github}#commands`}>Every command in full</a>, with an example of each.</p>
+          <p class="hint pck-commands-more"><a href={`${docs}/commands.md`}>Every command in full</a>, with an example of each.</p>
         </div>
         <div class="pck-status">
         <figure class="pck-term" role="img" aria-label="The start of /cache-keeper's output for a sample session on Claude Sonnet 4.6, a few seconds after an answer: the cache has 4 minutes left of its 5; the next compaction can read the cache as far as can be told now. One line each follows for compacting when full, the fallback compaction model, keep-warm, compacting before expiry, the cache retention, the model data, the settings and the log file. Then this session's latest log entry: a refresh kept the cache warm after 4 idle minutes for $0.036 of the $0.41 one cache miss costs.">
@@ -515,7 +544,7 @@ const providers: { name: string; cached: string; countdown: string }[] = [
 }`}</code></pre>
           </div>
           <p>
-            The defaults are the <code>cacheKeeper</code> key in <code>~/.pi/agent/settings.json</code>; this one keeps the cache warm for up to two hours. A session can set its own
+            The defaults are the <code>cacheKeeper</code> key in <code>~/.pi/agent/settings.json</code>; this one tries to keep the cache warm for up to two hours. A session can set its own
             compaction and keep-warm values over them.
           </p>
         </div>
@@ -540,7 +569,7 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         </table>
       </div>
       <p class="hint pck-settings-more">
-        <code>cacheRetention</code> and <code>modelData</code> are the same for every session; a session can set the other six. <a href={`${github}#settings`}>Every setting in full</a>
+        <code>cacheRetention</code> and <code>modelData</code> are the same for every session; a session can set the other six. <a href={`${docs}/settings.md`}>Every setting in full</a>
       </p>
     </div>
   </section>
@@ -551,14 +580,14 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         <p class="pck-kicker">From <a href="https://providers.dev">providers.dev</a></p>
         <h2 id="data-title">Model data</h2>
         <p>
-          Pi's model catalog doesn't say how long most providers keep a prompt cache, and for some models its input window is smaller than what the provider accepts. Without a
-          lifetime there is no countdown, no compacting before expiry and no warming. providers.dev publishes both, with prices, for each model at each provider and access
-          method, and the extension puts them into <code>~/.pi/agent/models.json</code>, so Pi's own warming and compaction use the same numbers as the countdown.
+          Pi's model catalog doesn't say how long most providers keep a prompt cache, and for some models its input limit is smaller than what the provider accepts. Without a
+          lifetime there is no countdown, no compacting before expiry and no warming. For matching models, the extension looks up available cache lifetimes, input limits
+          and prices on providers.dev and puts them into <code>~/.pi/agent/models.json</code>, so Pi's own warming and compaction use the same numbers as the countdown.
         </p>
       </div>
       <ul class="pck-facts">
-        <li><strong>What is written.</strong> providers.dev's input window replaces Pi's (one known only from an evaluation can raise Pi's, never lower it). Cache lifetimes only for a tier Pi has no lifetime for; prices and the output limit only where Pi has none. Values you set in <code>models.json</code> yourself are never touched.</li>
-        <li><strong>What is sent.</strong> The names of the providers Pi has credentials for, as query parameters to a public read-only API. No key, no account, nothing about your sessions or prompts.</li>
+        <li><strong>What is written.</strong> providers.dev's input limit replaces Pi's. Some input limits are the largest size tested: such a one can raise Pi's, never lower it. Cache lifetimes only for a tier Pi has no lifetime for; prices and the output limit only where Pi has none. Values you set in <code>models.json</code> yourself are never touched.</li>
+        <li><strong>What the lookup sends.</strong> The names of the providers Pi has credentials for, as query parameters to a public read-only API. No key, no account, nothing about your sessions or prompts. A fallback model is another matter: its provider receives the text being summarized.</li>
         <li><strong>When.</strong> At the start of an interactive session, when the saved data is a day old. Nothing is fetched on its own in print or JSON mode or with <code>PI_OFFLINE</code> set.</li>
         <li><strong>Off.</strong> <code>"modelData": false</code> takes the values it wrote out of <code>models.json</code>, which brings Pi's own back.</li>
       </ul>
@@ -577,8 +606,8 @@ const providers: { name: string; cached: string; countdown: string }[] = [
             <button type="button" class="copy" data-copy={install} aria-label="Copy the install command">Copy</button>
           </div>
           <p>
-            Then run <code>/reload</code>: Pi loads extensions only at startup or on <code>/reload</code>. Compacting from the cache, compacting when full, compacting before
-            expiry and model data from providers.dev are on by default; keeping the cache warm and the fallback compaction model wait until you set them. Update it
+            Then run <code>/reload</code>: Pi loads extensions only at startup or on <code>/reload</code>. Compacting from the cache, the after-turn threshold, compacting before
+            expiry and the model data lookup are on by default; cache warming and the fallback model wait until you set them. Update it
             with <code>pi update --extensions</code>.
           </p>
           <p class="pck-links">
@@ -601,22 +630,23 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       <div class="pck-table-wrap">
         <table class="pck-table pck-providers">
           <thead>
-            <tr><th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown and compacting before expiry</th></tr>
+            <tr><th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown, and its clock</th><th scope="col">Compacting before expiry</th></tr>
           </thead>
           <tbody>
             {providers.map((row) => (
               <tr>
                 <th scope="row" set:html={row.name} />
                 <td data-label="Cached compaction" set:html={row.cached} />
-                <td data-label="Countdown and compacting before expiry" set:html={row.countdown} />
+                <td data-label="Countdown, and its clock" set:html={row.countdown} />
+                <td data-label="Compacting before expiry" set:html={row.early} />
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <p class="hint pck-providers-note">
-        <a href={`${github}#providers`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Whose figures come from providers.dev is
-        under <a href="#works-with">Works with</a>; the <a href={readme}>README</a> has the rest.
+        <a href={`${docs}/providers.md`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Through a gateway, the figures shown for the last answer can
+        differ from the countdown, which follows the configured model. Whose model data is looked up is under <a href="#works-with">Works with</a>.
       </p>
     </div>
   </section>

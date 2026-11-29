@@ -13,7 +13,7 @@ import { TEAMVSSOLO } from "./teamvssolo-site.ts";
 /** The products named at the end of providers.dev's llms.txt, each with its own. */
 export const LLMS_PRODUCTS = [
   { name: "Provimux", site: PROVIMUX.site, what: "a self-hosted AI gateway, by providers.dev" },
-  { name: "pi-cache-keeper", site: PI_CACHE_KEEPER.site, what: "an extension for Pi: cheaper, better compaction, read from the warm prompt cache" },
+  { name: "pi-cache-keeper", site: PI_CACHE_KEEPER.site, what: "an extension for Pi that summarizes long chats for less, by reusing the conversation the provider saved" },
   { name: "Team vs Solo", site: TEAMVSSOLO.site, what: "a benchmark of coding models, one model alone against a chief model with workers, by providers.dev" },
 ] as const;
 

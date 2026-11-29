@@ -143,7 +143,7 @@ describe("pi-cache-keeper's page", () => {
     expect(layout).toContain('<link rel="canonical" href={canonical} />');
     expect(layout).toContain('<meta name="robots" content="noindex" />');
     expect(layout).toContain("<meta property=\"og:image\" content={`${PI_CACHE_KEEPER_SITE}/og.png`} />");
-    expect(home).toContain('const title = "pi-cache-keeper · Cheaper, better compaction for Pi";');
+    expect(home).toContain('const title = "pi-cache-keeper · Summarize long Pi chats for less";');
     expect(home).toContain('<PiCacheKeeper title={title} description={description} path="/" jsonLd={jsonLd}>');
     expect(missing).toContain("path={null}");
     expect(readdirSync(join(ROOT, "public", "pi-cache-keeper")).sort()).toEqual(["apple-touch-icon.png", "favicon.ico", "favicon.svg", "og.png", "robots.txt", "sitemap.xml"]);
@@ -158,20 +158,80 @@ describe("pi-cache-keeper's page", () => {
     expect(home.match(/data-copy=\{install\}/g)).toHaveLength(2);
   });
 
-  it("leads with what a Pi user gets, on its own: Provimux is one link, with no version of another product", () => {
-    expect(home).toContain("<h1>Cheaper, better compaction for Pi.</h1>");
+  it("opens on what Pi does and what the extension changes, in plain words, on its own", () => {
     for (const words of [
-      "Cheaper compaction on big sessions", "Better summaries", "No full-price restart after a break", "Compacts in time", "Knows your model",
-      "A cheaper model when the cache is cold", "Keeps the cache warm through a break", "Off until you pick one", "Off until you set it",
+      "<h1>Summarize long Pi chats for less.</h1>",
+      "When a Pi chat gets long, Pi replaces older messages with a summary; Pi calls that compaction. On supported providers, pi-cache-keeper can lower the cost of that summary by reusing the conversation your provider has temporarily saved. It gives the summarizer the tool text the model saw during the chat, including long test logs.",
+      "This fork also lets you choose how early to summarize and which model can take over.",
+      '"Pi can summarize long chats for less by reusing the conversation your provider saved. This fork of pi-cached-compaction adds early summaries, a model you can choose for fallback, and optional cache warming during breaks.";',
+      "A cheaper summary on big chats", "More of your tool output reaches the summarizer", "Less to resend after a break",
+      "An earlier summary, at 90% or a limit you set", "Looks up your model's figures", "A model you choose for fallback", "Optional cache warming during breaks",
+      "Off until you pick one", "Off until you set it",
       '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#works-with", "Works with"]', '["/#added", "What\'s added"]',
+      // More tool output, not a better summary: what goes in was counted, the summaries were not compared.
+      "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. No test compared the summaries themselves.",
+      "const nicoToolOutput = `${nicoTests}#how-much-tool-output-pis-compaction-shows`;", 'link: { href: nicoToolOutput, label: "Nico Bailon\'s tool-output comparison" }',
+      // The cache-read price is the provider's, not a tenth; 99% stays with the run it was recorded in.
+      "at its cache-read price", "Read from the cache, at your provider's cache-read price", "99% in the 667k run, from 76% in smaller ones",
     ]) expect(text, words).toContain(words);
+    for (const words of [
+      "Cheaper, better", "Better summaries", "a tenth", "0.1×", "~99%", "reads every tool result in full", "all the tool output", "all of it, from the cache", "sees all of it",
+      "the warm prompt cache", "Make the prompt cache pay off",
+    ]) expect([text, source("src", "core", "llms.ts")].join(" "), words).not.toContain(words);
     // Provimux is one link, in the group of what it serves under "Works with"; the page itself never names it, and
     // nothing else of a proxy is here: no state, command or version of one.
     expect(home.match(/provimux/gi)).toBeNull();
     expect(works.match(/https:\/\/provimux\.providers\.dev\//g)).toHaveLength(1);
-    for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with", "Make the prompt cache pay off"]) expect([text, works].join(" "), words).not.toContain(words);
+    for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
     // The site's footer lists providers.dev's other product, as every product site's footer does.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
+  });
+
+  it("says what a miss does and what the card shows, breaks and budgets as they are", () => {
+    for (const words of [
+      // The card: a comparison after a cached summary only.
+      "After a cached summary, the card compares its cost with an estimate for Pi. If price data is missing, it compares token counts. A fallback summary shows its own result.",
+      "For a manual or size-triggered summary, a fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is skipped if the cache cannot be used.",
+      "If you choose a model with another provider, that provider receives the conversation text being summarized.",
+      "The lookup needs no key and sends nothing about your sessions.", "A fallback model is another matter: its provider receives the text being summarized.",
+      "On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request.",
+      // A break: what can happen, and when it does not.
+      "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat shortly before expiry. The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages.",
+      "A smaller chat, an unknown expiry or a closed Pi can still mean a cold restart.",
+      "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity, or a limit you set.",
+      // Keep-warm: optional, on an estimated budget; the stop is for new idle refreshes.
+      "You can set how long to try. On supported connections the extension sends a small refresh only when its estimated cost fits the remaining budget. A refresh that misses can take the total over budget.",
+      "Claude through pi-claude-bridge, Codex and Gemini are left to Pi's own warmer.",
+      "stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there.",
+      "A request already sent can still cost, and warming during a run goes on.",
+    ]) expect(text, words).toContain(words);
+    for (const words of [
+      "both numbers every time", "runs as before", "No full-price restart", "while a summary still fits", "within the cost of one cache miss", "For as long as you choose",
+      "it stops once refreshing has cost as much as one cache miss", "in every Pi window", "in every open Pi window", "byte for byte", "nothing is lost",
+    ]) expect(text, words).not.toContain(words);
+  });
+
+  it("says which figures are looked up, which clock a countdown runs on, and where cached compaction works", () => {
+    for (const words of [
+      "For matching models of these logins and providers, the extension looks up available cache lifetimes, input limits and prices",
+      "Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values.",
+      "This list is about model data. Where cached compaction works is another list: <a href=\"#providers\">the providers table</a>.",
+      '<th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown, and its clock</th><th scope="col">Compacting before expiry</th>',
+      'countdown: "The conversation cache is 30 minutes. The footer can show 12 hours when the model data describes the longer system-prompt cache."',
+      '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "No cached pre-expiry summary on this API" }',
+      "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
+    ]) expect(text, words).toContain(words);
+    for (const words of [
+      "The lookup follows the login where its model has a matching entry. For ChatGPT through Pi's OpenAI API route, the extension checks both possible entries.",
+      "Through a gateway, the last answer's displayed figures can differ from the countdown.",
+    ]) expect(works, words).toContain(words);
+    for (const words of ["are those of the access you use", "not as the API", '"Yes, 30 minutes"']) expect([text, works].join(" "), words).not.toContain(words);
+    // The "in full" links go to the matching docs page, not to the README's short tables.
+    for (const words of [
+      "const docs = `${github}/blob/main/docs`;", "<a href={`${docs}/commands.md`}>Every command in full</a>", "<a href={`${docs}/settings.md`}>Every setting in full</a>",
+      "<a href={`${docs}/providers.md`}>Each provider in detail</a>",
+    ]) expect(text, words).toContain(words);
+    for (const words of ["#commands`}", "#settings`}", "#providers`}"]) expect(home, words).not.toContain(words);
   });
 
   it("lists what it works with from one file, written by hand until the list is generated", () => {
@@ -188,62 +248,83 @@ describe("pi-cache-keeper's page", () => {
     for (const words of [
       'import { WORKS_WITH } from "../../core/pi-cache-keeper-works-with.ts";', '<section id="works-with"', '<h2 id="works-title">Works with</h2>',
       "{WORKS_WITH.groups.map((group) => (", "{!WORKS_WITH.generated && <Fragment>Listed by hand on {WORKS_WITH.asOf}.",
-      "For a login or provider that is not here, Pi's own values stay in use.", '<a href="#providers">the providers table</a>',
+      '<a href="#providers">the providers table</a>',
     ]) expect(text, words).toContain(words);
     expect(home).toContain("{group.items.map((item) => <li>{item}</li>)}");
     for (const item of ["Claude Pro and Max", "ChatGPT and Codex", "GitHub Copilot", "Antigravity", "Devin"]) expect(home, item).not.toContain(item);
   });
 
-  it("credits pi-cached-compaction as the README does, and says what was added to it", () => {
+  it("credits pi-cached-compaction as the README does, says what was added to it, and what changes when switching", () => {
     for (const words of [
       "https://github.com/nicobailon/pi-cached-compaction", "pi-cache-keeper is based on",
       "released under the MIT licence, starting from its 0.2.0 release.",
       "Compaction from the warm cache, the compaction card, the cache countdown, compacting before the cache expires and the longer cache are his work",
       "This is a separate project; it is not maintained by Nico Bailon.",
       "What it adds to pi-cached-compaction", "From pi-cached-compaction", "Added in pi-cache-keeper",
-      "Compacting when the context is full", "A fallback compaction model", "Keeping the cache warm", "A settings menu", "Model data from providers.dev",
+      // What was his already is not counted as new: automatic compaction near the limit, countdowns without a declared lifetime.
+      "Compacting before the cache expires, and automatic compaction near Pi's limit",
+      "The cache countdown, also where Pi declares no lifetime: from reported cache writes, OpenAI's minimum and Kimi's defaults",
+      "The summary that stops at the first kept message, pi-claude-bridge support and the log",
+      "Adds a configurable after-turn threshold (90% by default) and a token cap", "Adds countdowns for further models by looking up lifetimes on providers.dev",
+      "A fallback compaction model", "Optional cache warming", "A settings menu", "Model data from providers.dev",
       "A footer line that says what it means for cost", "Compacting before expiry, tried again",
-      // What the original does better is said too.
+      "<a href={`${github}#added-to-pi-cached-compaction`}>the README has the full comparison</a>",
+      "<a href={`${original}#readme`}>Watch Nico Bailon's demo in the original README.</a>",
+      // What the original does better is said too, and what a user of it has to do.
       "One thing is easier in the original: its <code>cache-flag</code> command",
+      "<strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.6.0 or newer and displays its own compaction cards. Earlier cards from the original stay in the session file but no longer appear.",
     ]) expect(text, words).toContain(words);
+    for (const words of ["Compacting when the context is full", "gives a countdown to models Pi declares no lifetime for", "user-attachments"]) expect(text, words).not.toContain(words);
     expect(layout.replace(/\s+/g, " ")).toContain("It is based on <a href=\"https://github.com/nicobailon/pi-cached-compaction\" class=\"underline\">pi-cached-compaction</a> by Nico Bailon.");
   });
 
-  it("gives every measured number with whose measurement it is, and the sessions where Pi's compaction cost less", () => {
+  it("gives every dollar figure as what it is: Nico Bailon's run, re-priced at API rates, against his estimate", () => {
     for (const words of [
-      "README as released (0.10.9)", "Nico Bailon's runs for pi-cached-compaction (2026-10-21) and are said to be his",
-      "Measured by <a href={author}>Nico Bailon</a> for <a href={original}>pi-cached-compaction</a>, which pi-cache-keeper is based on:",
-      "2026-10-21, at Anthropic's API prices. Pi's side is the card's estimate.",
-      "Measured by <a href={author}>Nico Bailon</a> for pi-cached-compaction on 2026-10-21, with Pi 1.3.0.",
+      "figure is Nico Bailon's, from his runs for pi-cached-compaction (2026-10-21), and is said to be his",
+      // The reconstruction, said beside the prices in the hero and again where the figure is used.
+      "Nico Bailon's run · a reconstruction", "<strong>$0.19</strong>{\" \"}<span>at Anthropic API rates, against an estimated $1.40 for Pi's usual summary</span>",
+      "<dt>Estimated Pi cost</dt>", "<dt>Recorded token use at API rates</dt>",
+      "It has not been made again with pi-cache-keeper.",
+      "The first row is a reconstruction.", "The $0.19 is the recorded token use at Anthropic API rates. Pi's compaction did not run: the ~$1.40 is his estimate.",
+      "In his tests the estimate of the tokens Pi would send came out 2–12% high, so the saving reads a few points better than the real one.",
+      "The $5.33 for a cold restart of the 667k chat is his calculation at the one-hour write price.",
+      "counted over whole chats, recent messages included.", "The tests count what goes in; none compared the summaries.",
       "the runs have not been made again with it. The two sessions where Pi's compaction cost less are in the table.",
-      "In his tests that estimate came out 2–12% high, so the card's saving reads a few points better than the real one.",
-      "The dollar figures and shares are from one measured session of the original extension;",
-      "const liveTests = `${github}/blob/main/docs/live-tests.md`;", "<a href={liveTests}>Every run and how it was made</a>",
       "What pi-cache-keeper added since the fork has no live runs there yet.",
-      // The card's own line, and the six sessions of the README's table, the two Pi's compaction won among them.
+      // His own pages, at the commit of his release.
+      "const nico = `${original}/blob/e1e20de0a7e433070414602f1105cdcac258ef4f`;", "<a href={nicoCosts}>Nico's cost table</a>", "<a href={nicoTests}>Nico's live tests</a>",
+      "<th scope=\"col\">pi-cached-compaction (Nico's run)</th>",
+      // The card's own line, and the six sessions of his table, the two Pi's compaction won among them.
       "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4 (it sends ~328k tokens, none from cache)",
-      'piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19", less: "cache"',
+      'piSent: "~328k sent, estimated", piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19 at API rates", less: "cache"',
       'piCost: "$0.00090", sent: "44k sent", share: "99% cached", cost: "$0.00097", less: "pi"',
       'piCost: "$0.00009", sent: "2.2k sent", share: "83% cached", cost: "$0.00035", less: "pi"',
     ]) expect(text, words).toContain(words);
+    // The three sentences of the reconstruction, in the hero's card and in the first benefit.
+    expect(text.match(/Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction\. Its recorded token use works out to \$0\.19 at Anthropic API rates\. He estimated about \$1\.40 for Pi's usual summary\./g)).toHaveLength(2);
     expect(home.match(/, less: "cache" \}/g)).toHaveLength(4);
     expect(home.match(/, less: "pi" \}/g)).toHaveLength(2);
-    // The sample numbers of the first page are gone: no figure of a session nobody measured.
-    for (const words of ["904k", "$0.59", "$2.4 ", "75% less"]) expect(text, words).not.toContain(words);
+    // No figure of a session nobody recorded, and no dollar amount called measured.
+    for (const words of ["904k", "$0.59", "$2.4 ", "75% less", "Measured ·", "Measured by", "one measured session", "compacted for $0.19"]) expect(text, words).not.toContain(words);
   });
 
-  it("says which picture is measured and which is drawn, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
+  it("says of each picture that it is drawn, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
     for (const words of [
-      "The card is the measured session's, as pi-cached-compaction showed it; pi-cache-keeper keeps the card. The footer line is drawn.",
-      "pi · the footer's last line, drawn", "A sample session, shortened.",
-      // /cache-keeper's sample is the README's, cut to its start and its last entry.
+      // The card was not the one the original displayed: its bridge card compared tokens.
+      "This card is drawn from Nico Bailon's recorded run. Its dollar amounts use Anthropic API rates. The original bridge card compared tokens. The footer is a drawn example.",
+      "A compaction card drawn from Nico Bailon's recorded run, with its dollar amounts at Anthropic API rates; the original bridge card compared tokens.",
+      "<em>pi · drawn from a recorded run</em>",
+      "Illustration using a 40 KB text log", "What each compaction sends · an illustration", "Example footer with illustrative prices",
+      "pi · the footer's last line, drawn examples", "A sample session, shortened.",
+      // /cache-keeper's sample is the docs', cut to its start and its last entry.
       "next compaction: from the cache, as far as can be told now;", "This session (its latest 12 entries in the log, at most):",
     ]) expect(text, words).toContain(words);
+    for (const words of ["as pi-cached-compaction showed it", "The card is the measured session's"]) expect(text, words).not.toContain(words);
     for (const words of ["/Users/", "cheapest", "guaranteed", "always cheaper", "referral", "affiliate"]) expect(text.toLowerCase(), words).not.toContain(words.toLowerCase());
     expect(text, "a task number").not.toMatch(/\bT-\d+\b/);
     for (const address of text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? []) expect(address).toBe("office@providers.dev");
     // Where it is cheaper, the page says where it is not, under the claims and under the numbers.
-    expect(text).toContain("On small sessions Pi's own compaction is often cheaper.");
+    expect(text).toContain("On small chats Pi's own compaction is often cheaper.");
     expect(text).toContain("On small sessions, Pi's is often cheaper.");
   });
 });
