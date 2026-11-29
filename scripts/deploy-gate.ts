@@ -3,7 +3,7 @@
 // nothing new; any error while reading means deploy.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
-import { commitOfMessage, datasetOf, deployDecision, liveImportsOf, type GateInput } from "./lib/deploy-gate.ts";
+import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsOf, type GateInput } from "./lib/deploy-gate.ts";
 
 const env = process.env;
 const parts: Record<string, string> = {};
@@ -19,12 +19,13 @@ try {
 } catch (error) {
   console.log(`The build's dataset version could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
 }
-const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME ?? "", parts, committed: env.COMMITTED === "true", built, liveCommit: null, liveImports: null, builtDataset, liveDataset: null };
+const today = new Date().toISOString().slice(0, 10);
+const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME ?? "", parts, committed: env.COMMITTED === "true", built, liveCommit: null, liveImports: null, builtDataset, liveDataset: null, liveGeneratedAt: null, today };
 
 const wrangler = (...args: string[]): unknown => JSON.parse(execFileSync("npx", ["wrangler", ...args, "--json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60_000 }));
 
 // Only a run that could skip reads the live state.
-if (deployDecision({ ...input, liveCommit: built, liveImports: { models: true, pi: true, listed: true }, builtDataset: "same", liveDataset: "same" }).deploy === false) {
+if (deployDecision({ ...input, liveCommit: built, liveImports: { models: true, pi: true, listed: true }, builtDataset: "same", liveDataset: "same", liveGeneratedAt: `${today}T00:00:00Z` }).deploy === false) {
   try {
     const status = wrangler("deployments", "status") as { versions?: { version_id: string; percentage: number }[] };
     const versions = status.versions ?? [];
@@ -42,6 +43,7 @@ if (deployDecision({ ...input, liveCommit: built, liveImports: { models: true, p
       const body = await response.json();
       input.liveImports = liveImportsOf(body);
       input.liveDataset = datasetOf(body);
+      input.liveGeneratedAt = generatedAtOf(body);
     }
   } catch (error) {
     console.log(`The live /api/v1/meta could not be read: ${error instanceof Error ? error.message : String(error)}`);

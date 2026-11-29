@@ -4,8 +4,9 @@
 // deploys: a push, a run started by hand, a run that committed a snapshot, a run with a failed part (the site must say
 // so), a live site built from another commit (a push whose own run was replaced in the queue), a live site that still
 // reports a failed import, a build whose dataset differs from the live one (the same commit and data give another
-// dataset on another day where a price changes on a date: src/core/price-at.ts), and any case where the live state
-// cannot be read.
+// dataset on another day where a price changes on a date: src/core/price-at.ts), a live publication made on an earlier
+// UTC day (a built page marks evidence stale by the day of its build: docs/design/static-at-deploy.md, section 1), and
+// any case where the live state cannot be read.
 
 /** What the workflow knows when it decides, and what it read of the live site. */
 export interface GateInput {
@@ -27,6 +28,10 @@ export interface GateInput {
   builtDataset: string | null;
   /** dataset_version of the live /api/v1/meta; null = not read. */
   liveDataset: string | null;
+  /** generated_at of the live /api/v1/meta, when the live pages were built; null = not read. */
+  liveGeneratedAt: string | null;
+  /** The UTC day of this run, YYYY-MM-DD. */
+  today: string;
 }
 
 export interface GateDecision {
@@ -54,6 +59,9 @@ export function deployDecision(input: GateInput): GateDecision {
   if (live.models !== true || live.pi === false || live.listed === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
   if (input.builtDataset === null || input.liveDataset === null) return { deploy: true, reason: "the dataset version of the build or of the live site is not known" };
   if (input.builtDataset !== input.liveDataset) return { deploy: true, reason: `the build's dataset ${input.builtDataset} is not the live ${input.liveDataset} (a price that changes on a date, or another change of the data)` };
+  if (input.liveGeneratedAt === null) return { deploy: true, reason: "the publication time of the live site is not known" };
+  const builtOn = input.liveGeneratedAt.slice(0, 10);
+  if (builtOn < input.today) return { deploy: true, reason: `the live pages were built on ${builtOn}, before ${input.today}: their stale marks are by the day of the build` };
   return { deploy: false, reason: `nothing new: the live site is ${input.built.slice(0, 7)} with the same data` };
 }
 
@@ -62,6 +70,12 @@ export function datasetOf(body: unknown): string | null {
   const record = body as { data?: { dataset_version?: unknown }; dataset_version?: unknown } | null;
   const value = record?.data?.dataset_version ?? record?.dataset_version;
   return typeof value === "string" && value !== "" ? value : null;
+}
+
+/** generated_at of a /api/v1/meta answer; null where it is not a time. */
+export function generatedAtOf(body: unknown): string | null {
+  const value = (body as { data?: { generated_at?: unknown } } | null)?.data?.generated_at;
+  return typeof value === "string" && /^\d{4}-\d\d-\d\dT/.test(value) ? value : null;
 }
 
 /** The three import records of /api/v1/meta, as the gate reads them. Null where the answer is not the expected shape. */
