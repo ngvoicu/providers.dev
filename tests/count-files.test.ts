@@ -103,7 +103,7 @@ describe("the file count", () => {
   it("says the same in the log and the summary, the bundle included", () => {
     const count = { total: 1549, parts: { pages: 1, twins: 0, data: 1450, "product sites": 70, other: 28 } };
     const bundle = { bytes: 1_215_713, gzip: 231_150 };
-    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB (226 KiB gzipped).");
+    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB gzipped).");
     expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
     expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
     expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
