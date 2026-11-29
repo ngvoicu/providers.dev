@@ -9,7 +9,7 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { siteRoute } from "../src/core/product-site.ts";
 import type { AssetBinding } from "../src/core/api.ts";
-import { auditWords, boards, clock, endedWords, isSample, judgedInFull, median, MODEL_ENTRIES, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
+import { auditWords, boards, checkName, clock, endedWords, isSample, judgedInFull, median, MODEL_ENTRIES, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
 import { readResults, RESULTS_FILE, teamVsSoloBoards, teamVsSoloResults } from "../src/core/teamvssolo-data.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO, TEAMVSSOLO_PAGE_FAMILIES, TEAMVSSOLO_PAGES, TEAMVSSOLO_SITE } from "../src/core/teamvssolo-site.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -319,6 +319,12 @@ describe("Team vs Solo's pages", () => {
   it("describe each test in a paragraph, with the size of its checks", () => {
     expect(TESTS.map((test) => test.name)).toEqual(["tally", "conduit", "valkey", "ferry"]);
     for (const words of ["440 hidden tests and 67 harder probes", "157 through the API, 139 in a browser and 13 more", "1,707 cases", "the groups of behaviour held, out of the groups counted"]) expect(text, words).toContain(words);
+  });
+
+  it("give every check of a shown test a plain label, never the name its suite gives it", () => {
+    const names: Record<string, string[]> = { tally: ["hidden", "probes"], conduit: ["api", "browser", "own"], valkey: ["valkey-tests"], ferry: ["hidden"] };
+    for (const [test, checks] of Object.entries(names)) for (const check of checks) expect(checkName(check), `${test}: ${check}`).not.toBe(check);
+    expect(checkName("valkey-tests")).toBe("Valkey's integration tests");
   });
 
   it("keep to the public wording: the modes as the benchmark describes them, no other e-mail, no local paths, no board numbers, no promises", () => {

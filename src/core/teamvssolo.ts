@@ -176,7 +176,9 @@ export function whyNotRanked(run: RunRecord): string | null {
   return endedWords(run.ended_by);
 }
 
-const CHECK: Record<string, string> = { hidden: "Hidden tests", probes: "Probes", api: "API tests", browser: "Browser tests", own: "Extra tests" };
+// Every check a shown test has, by the name its suite gives it: Valkey's one check ("valkey-tests") is Valkey's own
+// integration tests, run against the build as an outside server, as the suite describes it.
+const CHECK: Record<string, string> = { hidden: "Hidden tests", probes: "Probes", api: "API tests", browser: "Browser tests", own: "Extra tests", "valkey-tests": "Valkey's integration tests" };
 export const checkName = (name: string): string => CHECK[name] ?? name;
 /** A part of a check, as the record names it: "first-part" is "First part". */
 export const partName = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1).replace(/-/g, " ");
