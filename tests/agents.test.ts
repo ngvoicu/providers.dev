@@ -7,13 +7,15 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
+import { placeData } from "../scripts/lib/build-pages.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownBase, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
 import type { Index } from "../src/core/entries.ts";
 import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
 import { htmlToMarkdown, pictureWords } from "../src/core/markdown.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
+import { pageFiles, sitePages } from "../src/core/site-files.ts";
+import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { AssetBinding } from "../src/core/snapshot.ts";
 import worker from "../worker/index.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -35,7 +37,7 @@ function teamVsSoloDataPages(): string[] {
 const SITE = "https://providers.dev";
 const MARKDOWN = "text/markdown; charset=utf-8";
 
-/** ASSETS over a folder as the build lays it out (current.json, snapshots/, site-shell/, product folders). */
+/** ASSETS over a folder as the build lays it out (data/, site-shell/, the pages, product folders). */
 function binding(root: string): AssetBinding {
   return {
     async fetch(request) {
@@ -172,13 +174,13 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     writeAuthored(dataDir);
     expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);
     const root = tempDataDir();
-    const id = stageSnapshot(join(dataDir, "published"), root);
+    placeData(join(dataDir, "published"), root);
     mkdirSync(join(root, "site-shell"));
     writeFileSync(join(root, "site-shell", "index.html"), '<html><head><title>%%PAGE_TITLE%%</title><meta name="description" content="%%PAGE_DESCRIPTION%%">%%PAGE_HEAD%%</head><body><nav>%%PAGE_NAV%%</nav><main>%%PAGE_HTML%%</main><footer><ul>%%PAGE_DATASET%%</ul></footer></body></html>');
     mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
     for (const document of DOCUMENTS) writeFileSync(join(root, "reference-content", "docs", `${document}.json`), JSON.stringify({ title: document, description: `About ${document}`, lead: document, toc: [{ id: "one", label: "One" }], body_html: '<h2 id="one">One</h2><p>Text with <code>code</code> and a <a href="/docs/api/">link</a>.</p><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>' }));
     ask = asker(root);
-    const index = JSON.parse(gunzipSync(readFileSync(join(root, "snapshots", id, "data", "index.json.gz"))).toString()) as Index;
+    const index = JSON.parse(gunzipSync(readFileSync(join(root, "data", "index.json.gz"))).toString()) as Index;
     refs = index.entries.map((summary) => summary.ref);
   });
 
@@ -344,34 +346,39 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 // real data, the docs, and the products' pages as built.
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "current.json")) && existsSync(join(built, "site-shell", "index.html"));
+  const ready = existsSync(join(built, "data", "meta.json")) && existsSync(join(built, "index.html.md"));
 
-  it.skipIf(!ready)("gives every page a markdown version that says what the page says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
-    const ask = asker(built);
-    const id = (JSON.parse(readFileSync(join(built, "current.json"), "utf8")) as { id: string }).id;
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "snapshots", id, "data", "index.json.gz"))).toString()) as Index;
-    const models = [...new Set(index.entries.flatMap((summary) => (summary.canonical_id ? [summary.canonical_id] : [])))];
-    const paths = [
-      "/", "/?offset=50", "/providers/", "/providers/?offset=50", "/models/", "/models/?offset=50", "/evidence/", "/docs/api/", "/docs/methodology/", "/docs/licensing/", "/docs/contributing/",
-      ...index.providers.map((provider) => providerHref(provider.id)),
-      ...models.map(modelHref),
-      ...index.entries.map((summary) => entryHref(summary.ref)),
-    ];
+  it.skipIf(!ready)("gives every page a markdown file that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
+    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const { pages } = sitePages(index);
     // The build's own pages, all of them: as many as it has entries, providers and models, whatever an import brought.
     expect(index.entries.length).toBeGreaterThan(0);
-    expect(paths.length).toBe(11 + index.providers.length + models.length + index.entries.length);
+    expect(pages.length).toBe(FIXED_PAGES.length + index.providers.length + new Set(index.entries.flatMap((summary) => (summary.canonical_id ? [summary.canonical_id] : []))).size + index.entries.length);
     const found: string[] = [];
-    for (const path of paths) {
-      const problem = await compare(ask, path);
-      if (problem) found.push(problem);
+    for (const page of pages) {
+      if (!page.twin) continue;
+      const problem = difference(htmlText(readFileSync(join(built, page.file), "utf8")), markdownText(readFileSync(join(built, page.twin.file), "utf8")));
+      if (problem) found.push(`${page.address}: ${problem}`);
       if (found.length >= 5) break;
     }
     expect(found).toEqual([]);
     // A provider's markdown links an entry only where the entry exists (Anthropic lists models it has no entry for).
     const refs = new Set(index.entries.map((summary) => entryHref(summary.ref)));
     for (const provider of index.providers) {
-      const markdown = await (await ask(markdownHref(providerHref(provider.id)))).text();
+      const markdown = readFileSync(join(built, pageFiles(providerHref(provider.id)).twin.file), "utf8");
       for (const [, path] of markdown.matchAll(/\]\(https:\/\/providers\.dev(\/entries\/[^)#?]+)/g)) expect([provider.id, refs.has(path!)]).toEqual([provider.id, true]);
+    }
+  });
+
+  it.skipIf(!ready)("has written the pages the Worker answers, byte for byte: each family, and a sample of the entries", { timeout: 600_000 }, async () => {
+    const ask = asker(built);
+    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const { pages } = sitePages(index);
+    const sample = pages.filter((page, at) => !page.address.startsWith("/entries/") || at % 97 === 0);
+    expect(sample.length).toBeGreaterThan(9);
+    for (const page of sample) {
+      expect(await (await ask(page.address)).text(), page.address).toBe(readFileSync(join(built, page.file), "utf8"));
+      if (page.twin) expect(await (await ask(page.twin.address)).text(), page.twin.address).toBe(readFileSync(join(built, page.twin.file), "utf8"));
     }
   });
 

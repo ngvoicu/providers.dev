@@ -30,6 +30,9 @@ import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, 
 import { piPart, type PiBlock, type PiCatalog, type PiModel, type PiReport, type PiSummary } from "../src/core/pi.ts";
 import { resolve, type ResolveInput, type ResolveResult } from "../src/core/resolve.ts";
 import { pretty, ROOT } from "../scripts/lib/files.ts";
+import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts";
+import { MARK } from "../src/core/page-shell.ts";
+import { DOCUMENTS } from "../src/core/resources.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 
 /** The cache record of an entry nothing is known about. */
@@ -567,7 +570,7 @@ export function depsFrom(publishedDir: string): LoadedDeps {
     meta,
     async asset(path) {
       if (/^\/reference-content\/docs\/(methodology|licensing|contributing|support)\.json$/.test(path)) {
-        return new Response(JSON.stringify({ title: "Reference fixture", description: "Reference", lead: "Reference", toc: [], body_html: "<p>Reference fixture</p>" }));
+        return new Response(JSON.stringify(FIXTURE_DOCUMENT));
       }
       const file = join(publishedDir, "site", path);
       return existsSync(file) ? new Response(readFileSync(file)) : null;
@@ -674,3 +677,25 @@ export async function contractProblems(dir: string): Promise<string[]> {
 }
 
 export { ROOT };
+
+/** The documents of a site built for a test: one stand-in text each, as `depsFrom` gives them. */
+export const FIXTURE_DOCUMENT = { title: "Reference fixture", description: "Reference", lead: "Reference", toc: [], body_html: "<p>Reference fixture</p>" };
+
+/**
+ * A site built as `npm run build` builds it (scripts/lib/build-pages.ts) from a published folder, into `dist`: the
+ * shell and the documents a template build would have left there (a test's own where `dist` has them already), then
+ * the data, every page and twin, 404.html, the sitemaps, llms.txt and _headers.
+ */
+export async function buildSite(published: string, dist: string, options: { shell?: string; now?: () => Date } = {}): Promise<BuildPagesReport> {
+  const shellFile = join(dist, "site-shell", "index.html");
+  if (!existsSync(shellFile)) {
+    mkdirSync(join(dist, "site-shell"), { recursive: true });
+    writeFileSync(shellFile, options.shell ?? `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`);
+  }
+  mkdirSync(join(dist, "reference-content", "docs"), { recursive: true });
+  for (const document of DOCUMENTS) {
+    const file = join(dist, "reference-content", "docs", `${document}.json`);
+    if (!existsSync(file)) writeFileSync(file, JSON.stringify(FIXTURE_DOCUMENT));
+  }
+  return buildPages({ published, dist, ...(options.now ? { now: options.now } : {}) });
+}

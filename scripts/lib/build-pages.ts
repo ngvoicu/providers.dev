@@ -1,0 +1,131 @@
+// The site built whole (docs/design/static-at-deploy.md, section 1, "The tool: a build script"). After `astro build` and
+// scripts/finalize-site.ts: the publication's data into dist/ (dist/data/, no snapshot folder and no pointer), then
+// every page and its markdown twin made by the same code the Worker runs (renderPage over handleApi, in this process),
+// the not-found page, the sitemaps, /llms.txt and _headers. The Worker still renders pages; it reads /data/ as placed.
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { handleApi, type LoadedDeps } from "../../src/core/api.ts";
+import { SITE, sitemapFiles } from "../../src/core/crawl.ts";
+import type { Index } from "../../src/core/entries.ts";
+import { llms } from "../../src/core/llms.ts";
+import { PAGE_SHELL } from "../../src/core/page-shell.ts";
+import { renderPage, type PageDeps } from "../../src/core/pages.ts";
+import type { Meta } from "../../src/core/schema.ts";
+import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
+
+/** The files of a publication that are never placed: raw copies of what is served from gzip, and its own _headers. */
+const NOT_PLACED = new Set(["api.json", "data/catalog.json", "data/index.json", "_headers"]);
+/** What a former build placed (a snapshot folder and its pointer) or this one places again. */
+const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
+
+/** The publication's files into dist/: /data/… and /api.json(.gz) at the root of the site, as the Worker reads them. */
+export function placeData(published: string, dist: string): void {
+  for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
+  const site = join(published, "site");
+  cpSync(site, dist, { recursive: true, filter: (file) => !NOT_PLACED.has(relative(site, file).split("\\").join("/")) });
+}
+
+/** The answers every page reads, kept once for the whole build. */
+const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets"]);
+
+/** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
+export function publishedApi(published: string, dist: string): { deps: LoadedDeps; api: (path: string) => Promise<Response> } {
+  const site = join(published, "site");
+  const index = JSON.parse(readFileSync(join(site, "data", "index.json"), "utf8")) as Index;
+  const meta = JSON.parse(readFileSync(join(site, "data", "meta.json"), "utf8")) as Meta;
+  const deps: LoadedDeps = {
+    index,
+    meta,
+    async asset(path) {
+      const file = path.startsWith("/reference-content/") ? join(dist, path) : join(site, path);
+      return existsSync(file) ? new Response(readFileSync(file)) : null;
+    },
+  };
+  const kept = new Map<string, Promise<{ status: number; headers: [string, string][]; body: string }>>();
+  const api = async (path: string): Promise<Response> => {
+    const ask = () => handleApi(new Request(new URL(path, SITE)), deps);
+    if (!REPEATED.has(path)) return ask();
+    let answer = kept.get(path);
+    if (!answer) {
+      answer = ask().then(async (response) => ({ status: response.status, headers: [...response.headers], body: await response.text() }));
+      kept.set(path, answer);
+    }
+    const { status, headers, body } = await answer;
+    return new Response(body, { status, headers });
+  };
+  return { deps, api };
+}
+
+/** The headers of the files, for Cloudflare's file layer: one rule per family, the publication named on its pages. */
+export function headersFile(meta: Meta, site: string = SITE): string {
+  const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`, `  X-Dataset-Generated-At: ${meta.generated_at}`];
+  return [
+    "/*",
+    "  X-Content-Type-Options: nosniff",
+    "  Content-Signal: search=yes, ai-input=yes, ai-train=yes",
+    "/_astro/*",
+    "  Cache-Control: public, max-age=31536000, immutable",
+    ...["/entries/*", "/providers/*", "/models/*"].flatMap((family) => [family, ...page]),
+    "/entries/*.md",
+    `  Link: <${site}/entries/:splat>; rel="canonical"`,
+    "/providers/:id/index.html.md",
+    `  Link: <${site}/providers/:id/>; rel="canonical"`,
+    "/models/:lab/:model/index.html.md",
+    `  Link: <${site}/models/:lab/:model/>; rel="canonical"`,
+    "",
+  ].join("\n");
+}
+
+export interface BuildPagesOptions {
+  /** data/published, as `npm run data` wrote it. */
+  published: string;
+  /** dist/, after `astro build` and scripts/finalize-site.ts: it holds the shell and the documents. */
+  dist: string;
+  now?: () => Date;
+}
+export interface BuildPagesReport {
+  pages: number;
+  twins: number;
+  sitemaps: number;
+  taken: TakenFile[];
+  seconds: number;
+  /** The largest resident memory of the process so far, in MB. */
+  peak_mb: number;
+}
+
+export async function buildPages(options: BuildPagesOptions): Promise<BuildPagesReport> {
+  const started = performance.now();
+  const { published, dist } = options;
+  const shellFile = join(dist, PAGE_SHELL, "index.html");
+  if (!existsSync(shellFile)) throw new Error(`No page shell at ${shellFile}: build the site's templates first (npm run build:site).`);
+  const shell = readFileSync(shellFile, "utf8");
+  placeData(published, dist);
+  const { deps, api } = publishedApi(published, dist);
+  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), site: SITE, now: options.now ?? (() => new Date()) };
+  const write = (file: string, text: string): void => {
+    const path = join(dist, file);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, text);
+  };
+
+  const { pages, taken } = sitePages(deps.index);
+  let twins = 0;
+  for (const page of pages) {
+    const built = await renderPage(page.address, pageDeps);
+    if (built.status !== 200) throw new Error(`The page ${page.address} answered ${built.status}.`);
+    write(page.file, built.html);
+    if (page.twin) {
+      write(page.twin.file, built.markdown);
+      twins++;
+    }
+  }
+  // The not-found page: what any address no file has gets, with status 404.
+  const missing = await renderPage("/nothing-at-this-address/", pageDeps);
+  if (missing.status !== 404) throw new Error(`The not-found page answered ${missing.status}.`);
+  write("404.html", missing.html);
+  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)));
+  for (const [name, text] of sitemaps) write(name, text);
+  write("llms.txt", await llms(api));
+  write("_headers", headersFile(deps.meta));
+  return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
+}

@@ -206,6 +206,13 @@ describe("the file count", () => {
     expect(scripts.build!.split(" && ").at(-1)).toBe("node scripts/count-files.ts");
   });
 
+  it("counts what the build wrote: the data, the templates, then the pages, then the count", () => {
+    expect(scripts.build!.split(" && ")).toEqual(["npm run data", "npm run build:site", "node scripts/build-pages.ts", "node scripts/count-files.ts"]);
+    // No staging of a snapshot folder and its pointer any more.
+    expect(scripts.stage).toBeUndefined();
+    expect(scripts["refresh:data"]).toBe("npm run data && node scripts/build-pages.ts");
+  });
+
   it("runs in Publish's build step, before the checks, the commit of the snapshot and the deploy", () => {
     const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
     expect(steps[build]!.run).toBe("npm run build");
@@ -214,6 +221,10 @@ describe("the file count", () => {
     for (const later of ["Lint, type-check and test", "Keep the new snapshot", "Decide whether to deploy", "Deploy to Cloudflare"]) {
       expect(steps.findIndex((step) => step.name === later), later).toBeGreaterThan(build);
     }
+  });
+
+  it("gives Publish half an hour: a day's first deploy with new data uploads every page", () => {
+    expect((parse(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")) as { jobs: { publish: { "timeout-minutes": number } } }).jobs.publish["timeout-minutes"]).toBe(30);
   });
 
   it("runs in Check's build step too", () => {

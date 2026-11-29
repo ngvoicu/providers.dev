@@ -8,7 +8,6 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { ENDPOINTS } from "../src/core/openapi.ts";
 import { FULL_LISTING_LIMIT, MAX_LIMIT } from "../src/core/query.ts";
@@ -16,12 +15,12 @@ import { DOCUMENTS } from "../src/core/resources.ts";
 import type { AssetBinding } from "../src/core/snapshot.ts";
 import type { Listing, ListingModel } from "../src/core/listings.ts";
 import worker from "../worker/index.ts";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 /** The most ASSETS reads one request may make: Cloudflare's cap is 50, and 5 are left for what comes next. */
 const BUDGET = 45;
 
-/** ASSETS over a staged folder (current.json, snapshots/, site-shell/, reference-content/), every read counted. */
+/** ASSETS over a built folder (data/, site-shell/, reference-content/, the pages), every read counted. */
 function binding(root: string): { assets: AssetBinding; reads: string[] } {
   const reads: string[] = [];
   const assets: AssetBinding = {
@@ -45,8 +44,7 @@ async function ask(root: string, path: string): Promise<{ status: number; reads:
 
 /** Every route of the Worker on a staged folder, with ids taken from its publication. */
 function routes(root: string): string[] {
-  const id = (JSON.parse(readFileSync(join(root, "current.json"), "utf8")) as { id: string }).id;
-  const data = join(root, "snapshots", id, "data");
+  const data = join(root, "data");
   const head = JSON.parse(gunzipSync(readFileSync(join(data, "index-parts", "head.json.gz"))).toString("utf8")) as { providers: { id: string }[] };
   const summaries = JSON.parse(gunzipSync(readFileSync(join(data, "index-parts", "0.json.gz"))).toString("utf8")) as { ref: string; provider: string; canonical_id: string | null }[];
   const listings = (JSON.parse(readFileSync(join(data, "listings.json"), "utf8")) as { data: Listing[] }).data;
@@ -97,13 +95,11 @@ describe("subrequests: no request reads ASSETS more than 45 times", () => {
     writeAuthored(dataDir);
     expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);
     root = tempDataDir();
-    const id = stageSnapshot(join(dataDir, "published"), root);
-    mkdirSync(join(root, "site-shell"));
-    writeFileSync(join(root, "site-shell", "index.html"), "<html><head><title>{{title}}</title></head><body>{{html}}</body></html>");
     mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
     for (const document of DOCUMENTS) writeFileSync(join(root, "reference-content", "docs", `${document}.json`), JSON.stringify({ title: document, description: document, lead: document, toc: [], body_html: "<p>…</p>" }));
+    await buildSite(join(dataDir, "published"), root, { shell: "<html><head><title>%%PAGE_TITLE%%</title></head><body>%%PAGE_HTML%%</body></html>" });
     // More listings than a page in full holds, twice over: a count that grows with the listings shows here.
-    const data = join(root, "snapshots", id, "data");
+    const data = join(root, "data");
     const model: ListingModel = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, listed_by: ["listed"], sources: { name: null, owner: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: { supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null }, web_search: null, aliases: null, variants: null, plans: null, hidden: null } };
     const listings = Array.from({ length: FULL_LISTING_LIMIT * 3 }, (_, i): Listing => ({ provider: `listed-${String(i).padStart(3, "0")}`, basis: "listed", listed_at: "2026-11-22", lists: { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": null, "pi.dev": null }, client: "provimux", client_label: "Provimux", evidence: [], model_count: 1, models: [model] }));
     mkdirSync(join(data, "listings"), { recursive: true });
@@ -128,23 +124,23 @@ describe("subrequests: no request reads ASSETS more than 45 times", () => {
     expect(statuses["/sitemap.xml"]).toBe(200);
   });
 
-  it("reads the pointer, the meta and the one file for a sitemap, and no index", async () => {
+  it("reads the meta and the one file for a sitemap, and no index", async () => {
     const { status, reads } = await ask(root, "/sitemap-entries-1.xml");
     expect(status).toBe(200);
-    expect(reads.length).toBe(3);
+    expect(reads).toEqual(["/data/meta.json", "/sitemap-entries-1.xml"]);
   });
 
-  it("reads exactly the pointer, the meta, the list and one file per listing for a page in full, and no index", async () => {
+  it("reads exactly the meta, the list and one file per listing for a page in full, and no index", async () => {
     const { status, reads } = await ask(root, `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}`);
     expect(status).toBe(200);
-    expect(reads.length).toBe(3 + FULL_LISTING_LIMIT);
+    expect(reads.length).toBe(2 + FULL_LISTING_LIMIT);
     expect(reads.some((path) => path.includes("/index-parts/"))).toBe(false);
   });
 
   // The publication `npm run build` made (Publish and Check build before they check): the real number of index parts,
   // listings and files. Without a build there is nothing to read.
   const built = join(ROOT, "dist");
-  it.skipIf(!existsSync(join(built, "current.json")))("holds on the publication in dist/", async () => {
+  it.skipIf(!existsSync(join(built, "data", "meta.json")))("holds on the publication in dist/", async () => {
     const { statuses, over, most } = await overBudget(built);
     expect(over).toEqual([]);
     expect(most).toBeGreaterThan(0);

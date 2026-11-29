@@ -1,6 +1,7 @@
 // What a search engine or an agent reads first on a page: its title, its description, its social tags and its
 // structured data (src/core/page-meta.ts, src/core/structured-data.ts). Every page type, on the fixture through
 // handlePage; titles and descriptions over the whole publication in dist/; the product pages as built in dist/.
+import { sitePages } from "../src/core/site-files.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -287,9 +288,8 @@ describe("titles and descriptions", () => {
 
   // The publication `npm run build` made: every entry, provider and model of the real data.
   const built = join(ROOT, "dist");
-  it.skipIf(!existsSync(join(built, "current.json")))("has no two pages with one title or one description in the publication in dist/", () => {
-    const id = (JSON.parse(readFileSync(join(built, "current.json"), "utf8")) as { id: string }).id;
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "snapshots", id, "data", "index.json.gz"))).toString()) as Index;
+  it.skipIf(!existsSync(join(built, "data", "meta.json")))("has no two pages with one title or one description in the publication in dist/", () => {
+    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
     const pages = metasOf(index);
     // The documents' own descriptions, as the build wrote them.
     for (const name of ["methodology", "licensing", "contributing"]) {
@@ -303,6 +303,15 @@ describe("titles and descriptions", () => {
       const seen = new Map<string, string>();
       const twice = pages.filter(([ref, meta]) => { const before = seen.get(meta[key]); seen.set(meta[key], ref); return before !== undefined; });
       expect(twice.map(([ref, meta]) => `${ref}: ${meta[key]}`), key).toEqual([]);
+    }
+    // The page files say the same: each built page's title and description, none twice.
+    const files = sitePages(index).pages.map((page) => {
+      const html = readFileSync(join(built, page.file), "utf8");
+      return { address: page.address, title: /<title>([^<]*)<\/title>/.exec(html)?.[1] ?? "", description: /<meta name="description" content="([^"]*)"/.exec(html)?.[1] ?? "" };
+    });
+    for (const key of ["title", "description"] as const) {
+      const seen = new Set<string>();
+      expect(files.filter((page) => (seen.has(page[key]) ? true : (seen.add(page[key]), false))).map((page) => page.address), key).toEqual([]);
     }
   });
 });

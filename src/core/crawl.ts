@@ -1,7 +1,7 @@
 // What search engines and agents' crawlers are told about providers.dev's pages: which address of a page is its
 // canonical one, which views of the catalog are kept out of the index, and the sitemaps that list every page.
-// The sitemaps are written when the data is built (scripts/lib/publish.ts), from the same index the pages read, and
-// served from the publication by the Worker; nothing here reads a request's data.
+// The sitemaps are written by the build with the pages (scripts/build-pages.ts), from the same index the pages read, at
+// the root of the site; nothing here reads a request's data.
 import { modelsFor } from "./api.ts";
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
@@ -65,12 +65,14 @@ function urlset(site: string, paths: readonly string[]): string {
  * the fixed pages, every provider, every canonical model and every entry. No lastmod: the data has no date at which
  * a page last changed. No priority or changefreq.
  */
-export function sitemapFiles(index: Index, site: string = SITE): Map<string, string> {
-  const entries = index.entries.map((summary) => entryHref(summary.ref));
+export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set()): Map<string, string> {
+  // A page that is not built (its address is another page's, src/core/site-files.ts) is not listed.
+  const kept = (paths: string[]): string[] => paths.filter((path) => !leftOut.has(path));
+  const entries = kept(index.entries.map((summary) => entryHref(summary.ref)));
   const files = new Map<string, string>([
-    ["sitemap-pages.xml", urlset(site, FIXED_PAGES)],
-    ["sitemap-providers.xml", urlset(site, index.providers.map((provider) => providerHref(provider.id)))],
-    ["sitemap-models.xml", urlset(site, modelsFor(index).map((model) => modelHref(model.id)))],
+    ["sitemap-pages.xml", urlset(site, kept([...FIXED_PAGES]))],
+    ["sitemap-providers.xml", urlset(site, kept(index.providers.map((provider) => providerHref(provider.id))))],
+    ["sitemap-models.xml", urlset(site, kept(modelsFor(index).map((model) => modelHref(model.id))))],
   ]);
   for (let start = 0, part = 1; start < Math.max(entries.length, 1); start += SITEMAP_ENTRIES, part += 1) {
     files.set(`sitemap-entries-${part}.xml`, urlset(site, entries.slice(start, start + SITEMAP_ENTRIES)));

@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parse, stringify } from "yaml";
 import { publish } from "../scripts/lib/publish.ts";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
+import { placeData } from "../scripts/lib/build-pages.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
@@ -510,20 +510,22 @@ describe("API response boundary", () => {
   });
 });
 
-it("publishes new data without rebuilding the shell, while in-flight API reads stay on their pinned publication", async () => {
+// A deploy puts the Worker and its files live together, so nothing is pinned: the data is placed at /data/, with no
+// snapshot folder and no pointer, and the next request reads what is there (docs/design/static-at-deploy.md, section 3).
+it("publishes new data without rebuilding the shell: the next request reads the new publication from /data/", async () => {
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  stageSnapshot(join(dataDir, "published"), destination);
+  placeData(join(dataDir, "published"), destination);
   const assets: AssetBinding = { async fetch(request) {
     const path = new URL(typeof request === "string" ? request : request.url).pathname;
     const file = join(destination, path.endsWith("/") ? `${path}index.html` : path);
     return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
   } };
-  const pinned = await readSnapshot(assets, "https://providers.dev");
-  // The index is staged as gzip only, well under the per-file limit of static assets, and served as plain JSON.
-  const staged = join(destination, "snapshots", (JSON.parse(readFileSync(join(destination, "current.json"), "utf8")) as { id: string }).id, "data");
-  expect([existsSync(join(staged, "index.json")), existsSync(join(staged, "index.json.gz"))]).toEqual([false, true]);
+  const before = await readSnapshot(assets, "https://providers.dev");
+  // The index is placed as gzip only, well under the per-file limit of static assets, and served as plain JSON.
+  const placed = join(destination, "data");
+  expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.gz")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, true, false, false]);
   const servedIndex = await worker.fetch(new Request("https://providers.dev/data/index.json"), { ASSETS: assets });
   expect(await servedIndex.json()).toEqual(JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "index.json"), "utf8")));
   const first = await worker.fetch(new Request("https://providers.dev/providers/provider-02/"), { ASSETS: assets });
@@ -534,13 +536,11 @@ it("publishes new data without rebuilding the shell, while in-flight API reads s
   changed["provider-02"]!.models["lab/model-4"]!.name = "Updated data entry";
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"next"' } }) });
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-15T00:00:00Z") }).ok).toBe(true);
-  stageSnapshot(join(dataDir, "published"), destination);
+  placeData(join(dataDir, "published"), destination);
   const current = await readSnapshot(assets, "https://providers.dev");
-  expect(current.meta.dataset_version).not.toBe(pinned.meta.dataset_version);
-  const oldProvider = await (await handleApi(new Request("https://providers.dev/api/v1/providers/provider-02?view=full"), pinned)).json() as { data: { provider: { name: string } } };
-  expect(oldProvider.data.provider.name).toBe("Provider 2");
-  const oldEntry = await (await handleApi(new Request("https://providers.dev/api/v1/entries/provider-02/lab/model-4"), pinned)).json() as { data: { entry: { name: string } } };
-  expect(oldEntry.data.entry.name).toBe("Model 4");
+  expect(current.meta.dataset_version).not.toBe(before.meta.dataset_version);
+  const entry = await (await worker.fetch(new Request("https://providers.dev/api/v1/entries/provider-02/lab/model-4"), { ASSETS: assets })).json() as { data: { entry: { name: string } } };
+  expect(entry.data.entry.name).toBe("Updated data entry");
   const second = await worker.fetch(new Request("https://providers.dev/providers/provider-02/", { headers: { "If-None-Match": etag } }), { ASSETS: assets });
   expect(second.status).toBe(200);
   const html = await second.text();
@@ -555,7 +555,7 @@ it("sends www and plain http at the edge to https://providers.dev in one step, a
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  stageSnapshot(join(dataDir, "published"), destination);
+  placeData(join(dataDir, "published"), destination);
   let reads = 0;
   const assets: AssetBinding = { async fetch(request) {
     reads += 1;
@@ -608,7 +608,7 @@ it("keeps a provider whose every entry a catalog rule leaves out, with no entrie
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  stageSnapshot(join(emptied, "published"), destination);
+  placeData(join(emptied, "published"), destination);
   const assets: AssetBinding = { async fetch(request) {
     const path = new URL(typeof request === "string" ? request : request.url).pathname;
     const file = join(destination, path.endsWith("/") ? `${path}index.html` : path);

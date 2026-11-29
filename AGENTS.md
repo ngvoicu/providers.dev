@@ -23,7 +23,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `data/published/` | the resolved snapshot (not in git) | `npm run data` only |
 | `data/teamvssolo/` | the results file of teamvssolo.providers.dev, in the Team vs Solo benchmark's published shape; absent until the first round is complete (README, "Team vs Solo's site") | copied from the benchmark, never edited by hand |
 | `src/core/` | pure logic shared by scripts, Worker, pages and browser: merge, resolve, entries, query, api, render | |
-| `scripts/` | sync, data build, staging | |
+| `scripts/` | sync, data build, the build of the pages | |
 | `worker/` | the Cloudflare Worker | |
 | `src/pages/`, `src/client/` | the site | |
 
@@ -175,16 +175,17 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ```
 npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
-npm run build       # data + stage + template build -> dist/, then the file count (fails at 19,500 files)
+npm run build       # data + template build + every page and twin -> dist/, then the file count (fails at 19,500 files)
 npm run build:site  # rebuild templates only
-npm run refresh:data # data + stage into public/ and dist/; no template build
+npm run refresh:data # data, then the data and the pages into dist/; no template build
 npm run dev         # build + Wrangler dev (all pages and API)
 npm run preview     # wrangler dev: the built site and the API as on Cloudflare
 npm run check       # eslint + tsc + astro check + vitest
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
 ```
 
-The Worker reads versioned snapshot assets at runtime; no dataset is bundled into its code.
+The Worker reads the publication's files at /data/ at runtime (no snapshot folder, no pointer); no dataset is bundled
+into its code. The build also writes every page and its twin (`scripts/build-pages.ts`), with the Worker's own code.
 Run `npm run build` before previewing a fresh clone. Data updates can use `npm run refresh:data` afterward.
 Before finishing a change: `npm run build && npm run check`, and look at the affected page in a browser.
 

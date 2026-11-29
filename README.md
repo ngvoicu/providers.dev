@@ -48,7 +48,10 @@ npm run build     # resolve the dataset and build the site into dist/
 npm run preview   # http://localhost:8787 : the site and the API, as on Cloudflare
 ```
 
-`npm run dev` builds and starts Wrangler locally. All public routes require the Worker.
+`npm run dev` builds and starts Wrangler locally. All public routes require the Worker. Both start Wrangler with
+`CHOKIDAR_USEPOLLING=1`: with every page built, `dist/` holds some 16,000 files, and Wrangler's watch of the folder,
+one handle per file on macOS, otherwise stops `wrangler dev` at its start (`spawn EBADF`). Polling every 2 seconds
+watches the same files without them. Start Wrangler by hand the same way (`CHOKIDAR_USEPOLLING=1 npx wrangler dev …`).
 After editing templates, run `npm run build:site`; Wrangler serves the new assets.
 `npm run check` runs ESLint, the type checks and the tests.
 
@@ -71,10 +74,10 @@ data/authored/    our providers, overrides, rules, listings  written by people
         ▼  npm run data   (src/core/resolve.ts: deterministic, no network)
 data/published/   the resolved snapshot                   not in git
         │
-        ▼  npm run stage
-versioned snapshot + current.json
+        ▼  npm run build:site, then scripts/build-pages.ts
+dist/data/ (the publication's files), every page and its markdown twin, 404.html, the sitemaps, llms.txt, _headers
         ▼
-public API responses ──▶ HTML pages rendered on request
+the Worker: the API from dist/data/; pages still rendered on request (the built files are the same bytes)
 ```
 
 The published dataset is always `upstream + our additions + our overrides`, computed from scratch. Nothing is
@@ -964,12 +967,12 @@ redirected. HSTS is not set.
   `Retry-After: 300`, also from the Worker when no publication can be read.
 - Sitemaps: `/sitemap.xml` is an index of `/sitemap-pages.xml`, `/sitemap-providers.xml`, `/sitemap-models.xml` and
   `/sitemap-entries-{n}.xml` (5,000 addresses each), all at the root (a sitemap lists only addresses under its own
-  folder). `npm run data` writes them into the publication (`data/sitemaps/`, from the same index as the pages) and the
-  Worker serves them from it, so they change with the data and never list a page the publication lacks. They have no
+  folder). `scripts/build-pages.ts` writes them at the root of `dist/`, from the same index as the pages and beside them,
+  and the Worker passes them through, so they change with the data and never list a page the build lacks. They have no
   `lastmod`: the data has no date at which a page last changed (an entry's `last_updated` is models.dev's, and a
   provider's page changes when an entry comes or goes). Each address is the page's canonical one; `tests/crawl.test.ts`
-  asks every address of the fixture's sitemaps for its canonical, and the counts of the build's sitemaps against its
-  meta. The product sites keep their own static `sitemap.xml`.
+  asks every address of the fixture's sitemaps for its canonical, checks that each has its page file and its twin, and
+  the counts of the build's sitemaps against its meta. The product sites keep their own static `sitemap.xml`.
 - `robots.txt` on each host (`public/robots.txt`, `public/provimux/robots.txt`, `public/pi-cache-keeper/robots.txt`):
   one group for every user agent, `Allow: /`, no `Disallow`, the content signals `search=yes, ai-input=yes,
   ai-train=yes` (search, AI input and AI training are all allowed), and the host's `Sitemap:`. Views of the catalog
@@ -1047,7 +1050,7 @@ rules every product site shares in `src/core/product-site.ts`). On
 providers.dev, `/support/` and `/docs/support/` get a 301 to `https://provimux.providers.dev/support/`, and anything
 under `/provimux/` a 301 to the same path on the subdomain, so the build is never a page of providers.dev. The support
 text is one component (`src/components/provimux/SupportBody.astro`), also published as `/api/v1/docs/support`. To
-preview the subdomain locally: `npx wrangler dev --port <port> --local-upstream provimux.providers.dev` (a second
+preview the subdomain locally: `CHOKIDAR_USEPOLLING=1 npx wrangler dev --port <port> --local-upstream provimux.providers.dev` (a second
 preview at the same time needs its own `--persist-to` folder).
 
 **pi-cache-keeper's site, `https://pi-cache-keeper.providers.dev`.** One static page, `/`, built the same way from
@@ -1057,7 +1060,7 @@ stylesheet (`src/styles/pi-cache-keeper.css`) and files (`public/pi-cache-keeper
 section; its terminal pictures are that README's sample sessions and the sample output of `/cache-keeper` there, drawn as
 text. Provimux's site says what pi-provimux's commands do from pi-provimux's README in the same way. On that host the Worker serves `dist/pi-cache-keeper/` as the root and nothing else, by the same rules
 as Provimux's site (`src/core/pi-cache-keeper-site.ts`); on providers.dev anything under `/pi-cache-keeper/` gets a 301
-to the same path on the subdomain. Preview: `npx wrangler dev --port <port> --local-upstream pi-cache-keeper.providers.dev`.
+to the same path on the subdomain. Preview: `CHOKIDAR_USEPOLLING=1 npx wrangler dev --port <port> --local-upstream pi-cache-keeper.providers.dev`.
 
 **Team vs Solo's site, `https://teamvssolo.providers.dev`.** The results of the Team vs Solo
 benchmark: one written request given to one coding model alone and to a chief model with workers, scored by hidden
@@ -1094,7 +1097,7 @@ of a test and of a run are told by the shape of their address (`families` of a `
   product sites have theirs; the deploy attaches the custom domain (its token needs the right to edit the zone's Workers
   routes and custom domains). providers.dev's `/llms.txt` lists the site under Optional, beside Provimux and
   pi-cache-keeper (`LLMS_PRODUCTS` of `worker/index.ts`).
-- Preview: `npx wrangler dev --port <port> --local-upstream teamvssolo.providers.dev`.
+- Preview: `CHOKIDAR_USEPOLLING=1 npx wrangler dev --port <port> --local-upstream teamvssolo.providers.dev`.
 
 A deploy takes its credentials from the environment, never from a file: `CLOUDFLARE_API_TOKEN` (an API token that
 can edit Workers scripts and their routes and custom domains on the zone) and `CLOUDFLARE_ACCOUNT_ID`. By hand:
@@ -1109,15 +1112,25 @@ deploy. It runs on GitHub only: its job has
 Forgejo server holding a copy of the repository does not read that folder at all: it runs only
 `.forgejo/workflows/` (see [Syncing](#syncing)). Only GitHub commits the daily snapshot.
 
-A deployment publishes the Worker and assets together. Each request reads `current.json` and pins its API calls
-and data files to one immutable snapshot directory. The parsed index is cached by publication id, not bundled in
-the Worker. A publication id includes all metadata, including its generated timestamp. No public request imports
-upstream data. The preceding local publication is retained for requests already using it.
+A deployment publishes the Worker and its files together, as one version. The build places the publication's
+files at `dist/data/` (and `/api.json.gz`): no snapshot folder and no pointer, since nothing needs pinning when the
+Worker and its files go live at once (`docs/design/static-at-deploy.md`, section 3). The Worker reads
+`/data/meta.json` on each request and keeps the parsed index of that publication; a local rebuild under
+`wrangler dev` is read on the next request. No public request imports upstream data.
+
+After `astro build` and `scripts/finalize-site.ts`, `scripts/build-pages.ts` writes every page of the sitemaps and its
+markdown twin (`entries/{provider}/{model}.html` and `.md`, `providers/{id}/index.html` and `index.html.md`, and so on,
+ids unencoded), `404.html`, the sitemaps at the root, `/llms.txt` and `_headers`, with the code the Worker runs
+(`renderPage` over `handleApi`, in one process). It states how many, how long it took and the most memory it held. Two
+files that would have one address (an entry whose id ends in `.md` or `.html`, or two ids that differ only in case)
+stop the one that came second, not the build: the page keeps its address, the other file is left out, and
+`/api/v1/meta` lists a `page-address-taken` warning. The Worker still renders the pages it answers; the built files
+are the same bytes (`tests/build-pages.test.ts`), and are served without it once the switch is made.
 
 To refresh data after the initial template build:
 
 ```sh
-npm run refresh:data  # resolve and stage into public/ and dist/; no Astro/template build
+npm run refresh:data  # resolve, then place the data and write the pages into dist/; no Astro/template build
 npm run deploy        # publish the prepared assets when ready
 ```
 
@@ -1127,8 +1140,8 @@ can retain responses for the advertised cache period (300 seconds, with stale re
 The sitemaps and `/llms.txt`, made from the publication too, have the same period; errors are `no-store`.
 Astro's files under `/_astro/`, whose names carry a hash of their content, are sent with
 `Cache-Control: public, max-age=31536000, immutable` on all three hosts, by the Worker itself (`withAssetCache` in
-`src/core/cache-control.ts`): `_headers` does not reach an answer the Worker makes, staging rewrites it, and the
-Worker must keep answering first so that `www` and plain http are still redirected. Only a 200 or 304 of a hashed
+`src/core/cache-control.ts`): `_headers` does not reach an answer the Worker makes, and the Worker must keep
+answering first so that `www` and plain http are still redirected. Only a 200 or 304 of a hashed
 name gets it; a missing file, any other file and each host's icons and pictures keep the asset layer's revalidation.
 The Worker keeps no answer of its own, and Cloudflare caches none of its answers on these custom domains, so the
 request after a deploy or an import reads the new publication (`tests/cache-control.test.ts`).

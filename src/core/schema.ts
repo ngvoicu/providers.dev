@@ -784,7 +784,8 @@ export interface Issue {
     | "listing-excluded-listed"
     | "listed-provider-unknown"
     | "listed-sync-failed"
-    | "unmapped-listing-client";
+    | "unmapped-listing-client"
+    | "page-address-taken";
   target: string;
   message: string;
 }

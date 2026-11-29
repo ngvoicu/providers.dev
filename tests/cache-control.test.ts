@@ -6,13 +6,12 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { IMMUTABLE_CACHE, isHashedAsset, PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import type { AssetBinding } from "../src/core/snapshot.ts";
 import worker from "../worker/index.ts";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const HOSTS = ["providers.dev", "provimux.providers.dev", "pi-cache-keeper.providers.dev"] as const;
@@ -83,17 +82,17 @@ beforeAll(async () => {
   second = await publication(29, "2026-11-15T12:00:00Z");
 }, 120_000);
 
-function site(published = first) {
+async function site(published = first) {
   const destination = tempDataDir();
   const binding = build(destination);
-  stageSnapshot(published, destination);
+  await buildSite(published, destination);
   const get = (url: string, init: RequestInit = {}) => worker.fetch(new Request(url, init), { ASSETS: binding });
   return { destination, binding, get };
 }
 
 describe("Astro's hashed files", () => {
   it("are kept a year, immutable, on all three hosts, for GET, HEAD and a 304, with the file's own bytes", async () => {
-    const { get } = site();
+    const { get } = await site();
     for (const host of HOSTS) {
       for (const path of [CSS, FONT]) {
         const response = await get(`https://${host}${path}`);
@@ -109,7 +108,7 @@ describe("Astro's hashed files", () => {
   });
 
   it("never gives a year to a missing file, a name without a hash, a redirect, or a host's own files", async () => {
-    const { get } = site();
+    const { get } = await site();
     for (const host of HOSTS) {
       // A missing hashed name: 404, and never cacheable for a year (the product sites answer no-store).
       const missing = await get(`https://${host}/_astro/global.Zzzzzzzz.css`);
@@ -159,7 +158,7 @@ describe("Astro's hashed files", () => {
 
 describe("what is made from the publication", () => {
   it("has the pages' lifetime, varies by Accept where the address answers both, and errors are never kept", async () => {
-    const { get } = site();
+    const { get } = await site();
     for (const path of ["/", "/providers/provider-01/", "/entries/provider-01/lab/model-2", "/entries/provider-01/lab/model-2.md", "/providers/index.html.md", "/sitemap.xml", "/sitemap-entries-1.xml", "/llms.txt"]) {
       const response = await get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 200, PUBLICATION_CACHE]);
@@ -175,8 +174,8 @@ describe("what is made from the publication", () => {
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, "no-store"]);
     }
     // No publication: 503, never kept.
-    const empty = site();
-    rmSync(join(empty.destination, "current.json"));
+    const empty = await site();
+    rmSync(join(empty.destination, "data", "meta.json"));
     for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v1/meta"]) {
       const response = await empty.get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 503, "no-store"]);
@@ -184,14 +183,14 @@ describe("what is made from the publication", () => {
   });
 
   it("is the new publication's on the next request after an import: the Worker keeps no answer", async () => {
-    const { destination, get } = site(first);
+    const { destination, get } = await site(first);
     const before = { sitemap: await (await get("https://providers.dev/sitemap-providers.xml")).text(), llms: await get("https://providers.dev/llms.txt"), page: await get("https://providers.dev/providers/provider-29/") };
     expect(before.sitemap).toContain("/providers/provider-29/");
     expect(before.page.status).toBe(200);
-    stageSnapshot(second, destination);
+    await buildSite(second, destination);
     const sitemap = await (await get("https://providers.dev/sitemap-providers.xml")).text();
     expect(sitemap).not.toContain("/providers/provider-29/");
-    expect(sitemap).toBe(readFileSync(join(second, "site", "data", "sitemaps", "sitemap-providers.xml"), "utf8"));
+    expect(sitemap).toBe(readFileSync(join(destination, "sitemap-providers.xml"), "utf8"));
     const llms = await get("https://providers.dev/llms.txt");
     expect(llms.headers.get("X-Dataset-Version")).not.toBe(before.llms.headers.get("X-Dataset-Version"));
     expect(await llms.text()).toContain(JSON.parse(readFileSync(join(second, "site", "data", "meta.json"), "utf8")).dataset_version);

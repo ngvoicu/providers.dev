@@ -6,7 +6,6 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type LoadedDeps } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
@@ -17,7 +16,8 @@ import { handlePage, type PageDeps } from "../src/core/pages.ts";
 import type { AssetBinding } from "../src/core/snapshot.ts";
 import type { Meta } from "../src/core/schema.ts";
 import worker from "../worker/index.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -184,12 +184,25 @@ function checkSitemaps(files: Map<string, string>, meta: Meta, models: number): 
   return all;
 }
 
-describe("sitemaps", () => {
-  const read = (dir: string) => new Map(readdirSync(dir).map((name) => [name, readFileSync(join(dir, name), "utf8")]));
+/** The sitemaps a build wrote at the root of its folder. */
+const read = (dir: string) => new Map(readdirSync(dir).filter((name) => SITEMAP_PATH.test(`/${name}`)).map((name) => [name, readFileSync(join(dir, name), "utf8")]));
+/** Every address the sitemaps name that has no page file or no markdown file in the build. */
+const unbuilt = (dir: string, addresses: readonly string[]): string[] => addresses.flatMap((loc) => {
+  const { page, twin } = pageFiles(loc.slice("https://providers.dev".length));
+  return [page, twin].filter((file) => !existsSync(join(dir, file.file))).map((file) => file.address);
+});
 
-  it("list every page of the publication once, at the canonical address the page itself states", async () => {
-    const files = read(join(dataDir, "published", "site", "data", "sitemaps"));
+describe("sitemaps", () => {
+  let site: string;
+  beforeAll(async () => {
+    site = tempDataDir();
+    await buildSite(join(dataDir, "published"), site, { shell, now });
+  }, 120_000);
+
+  it("list every page of the publication once, at the canonical address the page itself states, each built with its twin", async () => {
+    const files = read(site);
     expect(files).toEqual(sitemapFiles(deps.index as Index));
+    expect(unbuilt(site, [...files.values()].flatMap((text) => (text.includes("<urlset") ? locs(text) : [])))).toEqual([]);
     const models = (await (await api("/api/v1/models?limit=1")).json() as { total: number }).total;
     const all = checkSitemaps(files, deps.meta, models);
     // Every address answers 200 with itself as canonical, and is indexed.
@@ -200,8 +213,7 @@ describe("sitemaps", () => {
   }, 120_000);
 
   it.skipIf(!xmllint)("are well-formed XML (xmllint)", () => {
-    const dir = join(dataDir, "published", "site", "data", "sitemaps");
-    for (const name of readdirSync(dir)) execFileSync("xmllint", ["--noout", join(dir, name)]);
+    for (const name of read(site).keys()) execFileSync("xmllint", ["--noout", join(site, name)]);
   });
 
   it("escape what XML needs escaped and split the entries at the most a file holds", () => {
@@ -213,11 +225,8 @@ describe("sitemaps", () => {
   });
 
   it("are served at the root of providers.dev from the current publication, and not on the product sites", async () => {
-    const destination = tempDataDir();
-    mkdirSync(join(destination, "site-shell"));
-    writeFileSync(join(destination, "site-shell", "index.html"), shell);
-    stageSnapshot(join(dataDir, "published"), destination);
-    mkdirSync(join(destination, "provimux"));
+    const destination = site;
+    mkdirSync(join(destination, "provimux"), { recursive: true });
     writeFileSync(join(destination, "provimux", "sitemap.xml"), "provimux's own");
     const assets: AssetBinding = { async fetch(request) {
       const path = new URL(typeof request === "string" ? request : request.url).pathname;
@@ -225,10 +234,10 @@ describe("sitemaps", () => {
       return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
     } };
     const get = (url: string, method = "GET") => worker.fetch(new Request(url, { method }), { ASSETS: assets });
-    for (const name of readdirSync(join(dataDir, "published", "site", "data", "sitemaps"))) {
+    for (const name of read(site).keys()) {
       const response = await get(`https://providers.dev/${name}`);
       expect([name, response.status, response.headers.get("Content-Type"), response.headers.get("Cache-Control")]).toEqual([name, 200, "application/xml; charset=utf-8", PUBLICATION_CACHE]);
-      expect(await response.text()).toBe(readFileSync(join(dataDir, "published", "site", "data", "sitemaps", name), "utf8"));
+      expect(await response.text()).toBe(readFileSync(join(site, name), "utf8"));
       const headOnly = await get(`https://providers.dev/${name}`, "HEAD");
       expect([headOnly.status, await headOnly.text()]).toEqual([200, ""]);
     }
@@ -239,13 +248,13 @@ describe("sitemaps", () => {
 
   // The publication `npm run build` made: the real counts.
   const built = join(ROOT, "dist");
-  it.skipIf(!existsSync(join(built, "current.json")))("list every page of the publication in dist/", () => {
-    const id = (JSON.parse(readFileSync(join(built, "current.json"), "utf8")) as { id: string }).id;
-    const data = join(built, "snapshots", id, "data");
-    const meta = JSON.parse(readFileSync(join(data, "meta.json"), "utf8")) as Meta;
+  it.skipIf(!existsSync(join(built, "sitemap.xml")))("list every page of the publication in dist/, each built with its twin, as many as meta counts", () => {
+    const meta = JSON.parse(readFileSync(join(built, "data", "meta.json"), "utf8")) as Meta;
     expect(meta.counts.models).toBeGreaterThan(0);
-    checkSitemaps(read(join(data, "sitemaps")), meta, meta.counts.models);
-    if (xmllint) for (const name of readdirSync(join(data, "sitemaps"))) execFileSync("xmllint", ["--noout", join(data, "sitemaps", name)]);
+    const files = read(built);
+    const all = checkSitemaps(files, meta, meta.counts.models);
+    expect(unbuilt(built, all)).toEqual([]);
+    if (xmllint) for (const name of files.keys()) execFileSync("xmllint", ["--noout", join(built, name)]);
   });
 });
 
@@ -262,7 +271,7 @@ describe("robots.txt", () => {
 
   // The build: each host's robots.txt is served on that host, and the sitemap it names answers there.
   const built = join(ROOT, "dist");
-  it.skipIf(!existsSync(join(built, "current.json")))("is served on each host from the build, and the sitemap it names answers", async () => {
+  it.skipIf(!existsSync(join(built, "sitemap.xml")))("is served on each host from the build, and the sitemap it names answers", async () => {
     const assets: AssetBinding = { async fetch(request) {
       const path = new URL(typeof request === "string" ? request : request.url).pathname;
       const file = join(built, path.endsWith("/") ? `${path}index.html` : path);

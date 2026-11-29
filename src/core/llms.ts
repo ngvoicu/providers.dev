@@ -1,0 +1,34 @@
+// providers.dev's /llms.txt, made from the API of one publication (src/core/agents.ts writes it). The build writes it
+// beside the pages (scripts/build-pages.ts); the Worker answers the same text until it passes the built file through.
+import { llmsTxt } from "./agents.ts";
+import { SITE } from "./crawl.ts";
+import type { Summary } from "./entries.ts";
+import { PI_CACHE_KEEPER } from "./pi-cache-keeper-site.ts";
+import { PROVIMUX } from "./provimux-site.ts";
+import type { CanonicalModel } from "./resources.ts";
+import type { Meta } from "./schema.ts";
+import { TEAMVSSOLO } from "./teamvssolo-site.ts";
+
+/** The products named at the end of providers.dev's llms.txt, each with its own. */
+export const LLMS_PRODUCTS = [
+  { name: "Provimux", site: PROVIMUX.site, what: "a self-hosted AI gateway, by providers.dev" },
+  { name: "pi-cache-keeper", site: PI_CACHE_KEEPER.site, what: "an extension for Pi that makes the prompt cache pay off" },
+  { name: "Team vs Solo", site: TEAMVSSOLO.site, what: "a benchmark of coding models, one model alone against a chief model with workers, by providers.dev" },
+] as const;
+
+/**
+ * providers.dev's /llms.txt, from the publication that serves it: its meta, and as examples an entry with the newest
+ * providers.dev evidence and that entry's model, so that every link of it answers (src/core/agents.ts).
+ */
+export async function llms(api: (path: string) => Promise<Response>): Promise<string> {
+  const data = async <T>(path: string): Promise<T> => ((await (await api(path)).json()) as { data: T }).data;
+  const meta = await data<Meta>("/api/v1/meta");
+  // An entry reached by API key with the newest providers.dev evidence, whose model has a page of its own.
+  const entries = await data<Summary[]>("/api/v1/entries?sort=verified&order=desc&access=api&limit=50");
+  const entry = entries.find((item) => item.canonical_id !== null) ?? entries[0];
+  const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
+  // The entry's markdown address is its page's own `.md`, unless that is another entry's page.
+  const twin = entry ? (await api(`/api/v1/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}.md`)).ok : false;
+  const entryMarkdown = entry ? (twin ? `/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}?format=markdown` : null) : null;
+  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown, model, products: LLMS_PRODUCTS });
+}

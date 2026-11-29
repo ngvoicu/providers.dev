@@ -4,7 +4,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { stageSnapshot } from "../scripts/lib/stage.ts";
+import { placeData } from "../scripts/lib/build-pages.ts";
 import { INDEX_PART_SIZE, indexPartSize, MAX_INDEX_PARTS, publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { brief, handleApi, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
@@ -107,7 +107,7 @@ describe("the Worker loads the index in parts", () => {
 
   it("reads the head and the parts one after another, never the whole index, and gets the index", async () => {
     const destination = tempDataDir();
-    stageSnapshot(published, destination);
+    placeData(published, destination);
     const reads: string[] = [];
     let open = 0;
     let most = 0;
@@ -128,15 +128,15 @@ describe("the Worker loads the index in parts", () => {
       },
     };
     const snapshot = await readSnapshot(assets, "https://providers.dev");
-    // The index is read only when a request reads it: until then the pointer and the meta.
-    expect(reads.map((path) => path.replace(/^\/snapshots\/[a-f0-9]+/, ""))).toEqual(["/current.json", "/data/meta.json"]);
+    // The index is read only when a request reads it: until then the meta alone.
+    expect(reads).toEqual(["/data/meta.json"]);
     const index = await snapshot.index();
     expect(index).toEqual(JSON.parse(readFileSync(join(published, "site", "data", "index.json"), "utf8")));
     expect(reads.some((path) => path.endsWith("/data/index.json.gz") || path.endsWith("/data/index.json"))).toBe(false);
     expect(most).toBe(1);
-    // The same publication is read once: a second request reads the pointer alone.
+    // The same publication is read once: a second request reads the meta alone.
     reads.length = 0;
     expect(await (await readSnapshot(assets, "https://providers.dev")).index()).toBe(index);
-    expect(reads).toEqual(["/current.json"]);
+    expect(reads).toEqual(["/data/meta.json"]);
   });
 });

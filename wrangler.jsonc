@@ -1,5 +1,6 @@
 {
-  // The Worker renders pages from API responses; static assets hold templates and versioned snapshots.
+  // The Worker renders pages from API responses; static assets hold the shell, the publication under /data/ and every
+  // page built by scripts/build-pages.ts (served by the Worker for now: run_worker_first stays true).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "providers-dev",
   "main": "worker/index.ts",
