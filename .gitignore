@@ -28,3 +28,5 @@ worker/generated/
 *.tmp
 *.tmp-*
 data/*.old-*
+# the configuration scripts/compare-site.ts starts wrangler dev with, while it runs
+.compare-wrangler.jsonc
