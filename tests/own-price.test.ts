@@ -1,7 +1,7 @@
 // A subscription entry with a price of its own: the price the provider documents for the entry itself, declared in
 // its override with the provider's page as evidence (billing per_use). Devin's SWE-2 and SWE-2.1 are free in Devin
 // Desktop and CLI for a time; the entries say Free, name the page, and carry the dated rates that follow.
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
@@ -61,6 +61,13 @@ const ENTRIES = {
   "swe-2-1": { free_until: "December 8, 2026", reduced_from: "2026-12-09T08:00:00Z", list_from: "2027-01-31T08:00:00Z", list: [2, 10, 0.2] },
 } as const;
 
+type Published = { canonical_id?: string; cost?: unknown; providers_dev: { origin: string; pricing: { billing: string; reference_ref: string | null; rules: { meter: string; when: unknown; amount: number }[]; evidence: { url: string }[] }; safe: { price: { source: string | null; agreement: string; sources: { input: number | null; output: number | null; evidence_url: string | null }[] } } } };
+/** Devin's published entries, from every shard of the provider. */
+const devinEntries = (): Record<string, Published> => {
+  const dir = join(ROOT, "data/published/site/data/entries/devin");
+  return Object.assign({}, ...readdirSync(dir).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as Record<string, Published>));
+};
+
 describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Devin's models page", () => {
   const overrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
 
@@ -79,10 +86,9 @@ describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Dev
     expect(docs?.note.replace(/\s+/g, " ")).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${expected.free_until} (Pacific time)`);
   });
 
-  const published = join(ROOT, "data/published/site/data/entries/devin/0.json");
+  const published = join(ROOT, "data/published/site/data/entries/devin");
   it.skipIf(!existsSync(published)).each(Object.keys(ENTRIES))("%s: published billed per use at 0, providers.dev's price with Devin's page as its source", (id) => {
-    type Published = { providers_dev: { pricing: { billing: string; reference_ref: string | null; rules: { when: unknown; amount: number }[]; evidence: { url: string }[] }; safe: { price: { source: string | null; sources: { input: number | null; output: number | null; evidence_url: string | null }[] } } } };
-    const entry = (JSON.parse(readFileSync(published, "utf8")) as Record<string, Published>)[id]!;
+    const entry = devinEntries()[id]!;
     const { pricing, safe } = entry.providers_dev;
     expect(pricing.billing).toBe("per_use");
     expect(pricing.reference_ref).toBeNull();
@@ -114,5 +120,29 @@ describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Dev
     expect(price).toContain("| Input | Free |");
     expect(price).toContain(`| From ${expected.reduced_from.slice(0, 10)} 08:00 UTC | Input | $0.50 / 1M tokens |`);
     expect(price).not.toContain("$0 /");
+  });
+});
+
+describe("devin: the models Devin's own list names and its models page prices (the rule of 2026-11-29)", () => {
+  const published = join(ROOT, "data/published/site/data/entries/devin");
+  it.skipIf(!existsSync(published))("claude-fable-5-2 has Devin's own price and Anthropic's model as its reference model", () => {
+    const entry = devinEntries()["claude-fable-5-2"]!;
+    expect(entry.canonical_id).toBe("anthropic/claude-fable-5-2");
+    expect(entry.cost).toBeUndefined();
+    const { pricing, safe } = entry.providers_dev;
+    expect(pricing).toMatchObject({ billing: "per_use", reference_ref: null });
+    expect(pricing.rules.filter((rule) => rule.when === null).map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 8], ["text.cache_read", 0.2], ["text.cache_write", 10], ["text.output", 40]]);
+    expect(pricing.evidence.map((item) => item.url)).toContain(DOCS);
+    expect(safe.price).toMatchObject({ source: "providers.dev", agreement: "single" });
+  });
+  it.skipIf(!existsSync(published))("SWE-2 Flash is free until 2026-12-04 18:00 UTC, then Devin's dated price", () => {
+    const rules = devinEntries()["swe-2-flash"]!.providers_dev.pricing.rules;
+    expect(rules.filter((rule) => rule.when === null).map((rule) => rule.amount)).toEqual([0, 0, 0, 0]);
+    expect(rules.filter((rule) => rule.when !== null).map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 0.1], ["text.cache_read", 0.01], ["text.cache_write", 0.125], ["text.output", 0.5]]);
+    expect(rules.filter((rule) => rule.when !== null).every((rule) => JSON.stringify(rule.when).includes("2026-12-04T18:00:00Z"))).toBe(true);
+  });
+  it.skipIf(!existsSync(published))("a model Devin lists without a price on its page has no entry: swe-2-1-lightning, gemini-4-carbon", () => {
+    const entries = devinEntries();
+    for (const id of ["swe-2-1-lightning", "gemini-4-carbon", "gemini-4-hydrogen", "gpt-6-2-sol", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
   });
 });

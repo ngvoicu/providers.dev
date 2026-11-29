@@ -40,6 +40,53 @@ rules:
         url: https://cognition.com/blog/swe-2
         date: "2026-11-25"
         note: 'Dated 2026.09.10: "Today we''re introducing SWE-2, our most advanced coding model yet." and "SWE-2 is available starting today in Devin Desktop and CLI."'
+  - models: [glm-5-2, glm-5-2-1m]
+    set: { release_date: "2026-06-16" }
+    reason: >-
+      Z.ai's release notes and announcement give the day GLM-5.2 was released; the date the entries inherit from
+      models.dev's zhipuai/glm-5.2, 2026-06-13, is three days earlier. Devin lists glm-5-2-1m as "GLM-5.2 High 1M", the
+      same model with its 1M-token context.
+    evidence:
+      - kind: documented
+        url: https://docs.z.ai/release-notes/new-released
+        date: "2026-11-25"
+        note: 'Entry "2026-06-16 GLM-5.2": "Supports 1M lossless context".'
+      - kind: documented
+        url: https://z.ai/blog/glm-5.2
+        date: "2026-11-25"
+        note: 'Dated 2026-06-16: "We''re introducing GLM-5.2, our latest flagship model for long-horizon tasks."'
+  - models: [nemotron-3-ultra]
+    set: { release_date: "2026-06-04" }
+    reason: NVIDIA's Nemotron research page gives the day Nemotron 3 Ultra was released.
+    evidence:
+      - kind: documented
+        url: https://research.nvidia.com/labs/nemotron/Nemotron-3-Ultra/
+        date: "2026-11-25"
+        note: '"Published: June 04, 2026"; the projects page says of it: "We are releasing NVIDIA Nemotron 3 Ultra - our largest and most capable model yet."'
+  - models: [swe-1-6]
+    set: { release_date: "2026-04-07" }
+    reason: Cognition's announcement gives the day SWE-1.6 was released.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-1-6
+        date: "2026-11-25"
+        note: 'Dated 2026.04.07: "We''re releasing SWE-1.6, our latest model built for software engineering agents, and we''re making it generally available in Windsurf."'
+  - models: [swe-1-7]
+    set: { release_date: "2026-07-08" }
+    reason: Cognition's announcement gives the day SWE-1.7 was released.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-1-7
+        date: "2026-11-25"
+        note: 'Dated 2026.07.08: "Today, we''re launching SWE-1.7, the most capable model we''ve trained so far."'
+  - models: [swe-2-flash]
+    set: { release_date: "2026-11-04" }
+    reason: Cognition's announcement gives the day SWE-2 Flash was released.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-2-flash
+        date: "2026-11-25"
+        note: 'Dated 2026.11.04: "We''re introducing SWE-2 Flash ... It is available today in Devin Desktop and CLI".'
   - models: [swe-2-1]
     set: { release_date: "2026-11-24" }
     reason: Cognition's announcement gives the day SWE-2.1 was released.
