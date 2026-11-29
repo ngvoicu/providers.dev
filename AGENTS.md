@@ -108,6 +108,14 @@ The baseline is imported from models.dev; our additions, corrections and measure
   "evaluation". Pages use the full width of the home page (`.page`).
 - Results by age use the API's exact ages and counts, short and long apart, per client. A cell shows the hit
   percentage rounded to a whole number; the exact percentage is in the API and in the hover text. Do not generate narrative lifetime verdicts. Individual evaluations are collapsed by default.
+- The Cache evaluations table of an entry reads from the answer down (`evaluationsTable` in `src/core/render.ts`). Each
+  retention's band says first what a measured value rests on: the measured statement of `safe.cache_short` or
+  `safe.cache_long` (its `value`, `below`, `client_label` and `date`) in fixed words (`restsOn`), the line the value's
+  warning prints; it is no verdict and works nothing out. Then one short row per client and setting: the lifetime, its
+  date, the client, `Counted` or `Not counted` (`chosen`), the first miss and the checks, and the results by age, those
+  that do not count drawn fainter. Everything else is under the row, out of sight until it is opened: the age it was
+  tested from, the ages without a column, and each evaluation with its settings, raw result, own results and note.
+  Nothing is left out of the page or of its markdown; a note never goes back into the row.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the
   price) is worked out once, in `safeValues` (`src/core/safe.ts`), by one order of sources: the most direct
   measurement, providers.dev, models.dev, pi.dev; the first that states a value gives it. It is published as

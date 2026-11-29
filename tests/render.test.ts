@@ -300,37 +300,70 @@ describe("prompt caching on an entry page", () => {
     expect(page(CASES.opus)).not.toContain("warn-sign");
   });
 
-  it("lists the lifetime each client held, those that count first and the others marked as not counted; no documented lifetime", () => {
+  it("says first, in each retention's band, what its value rests on: what the checks did, who measured it and when", () => {
+    // anthropic/claude-opus-5-5, long: measured directly through the hour, a miss at 65 minutes. Short: nothing measured.
+    const opus = bodies(page(CASES.opus));
+    expect(opus[0]).toBe("profile: Short retention No evaluation");
+    expect(opus[1]).toBe("profile: Long retention Every check hit up to 1 h. The first miss came at 1 h 5 min. Measured · Requests sent through direct · 2026-11-17 2 clients and settings");
+    // meta-subscription/muse-wonder-1.0: the vendor's own client never hit, the immediate re-send included; long, 4 h.
+    const wonder = bodies(page(CASES.wonder));
+    expect(wonder[0]).toBe("profile: Short retention A check missed when the prompt was sent again at once. Measured · Requests sent through muse-code · 2026-11-04 3 clients and settings");
+    expect(wonder[4]).toBe("profile: Long retention Every check hit up to 4 h. The first miss came at 12 h. Measured · Requests sent through agent+cliproxyapi · 2026-11-04 1 client and setting");
+    // A control that hit and a miss at the youngest tested age; and a run in which no check missed.
+    expect(bodies(page(CASES.flash))[0]).toBe("profile: Short retention A check already missed at 2.5 min. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
+    const held = cacheOf(undefined, [run("lab-direct/H1", "direct", "short", [[0, 1, 1], [150, 3, 3], [300, 3, 3]])]);
+    expect(bodies(page(held))[0]).toBe("profile: Short retention Every check hit up to 5 min. No check missed. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
+    // An API-key entry evaluated through the proxy only: its value is the documented one, and the band says that none counts.
+    const proxied = bodies(page(cacheOf({ explicit: { ttl: ["5m", "1h"] } }, [K1_BETA, K1_NOBETA])));
+    expect(proxied[1]).toBe("profile: Long retention No evaluation counts 1 client and setting");
+    expect(proxied[2]).toMatch(/^item measured not-counted: 10 min /);
+    // The band is the measured statement of the safe value and nothing of its own: the line its warning prints.
+    const safe = lifetimeSafe(CASES.opus.lifetime, CASES.opus.evaluations).cache_long;
+    expect(safe.sources.find((item) => item.source === "measured")).toMatchObject({ value: 3600, below: 3900, client_label: "Requests sent through direct", date: "2026-11-17" });
+  });
+
+  it("lists the lifetime each client held on one short row, those that count first and marked Counted, the others Not counted; no documented lifetime", () => {
     // anthropic/claude-opus-5-5, an API-key entry: requests straight to the provider count; the proxy's do not.
     const opus = bodies(page(CASES.opus));
-    expect(opus.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured", "item measured not-counted"]);
-    expect(opus[0]).toBe("profile: Short retention No evaluation");
-    expect(opus[1]).toBe("profile: Long retention 2 clients and settings");
-    expect(opus[2]).toMatch(/^item measured: 1 h 2026-11-17 Requests sent through direct Sent cache_control\.ttl=1h · 4 of 7 checks hit/);
-    expect(opus[3]).toContain("item measured not-counted: 10 min 2026-11-04 Requests sent through cliproxyapi Not counted Sent cache_control.ttl=1h · 13 of 20 checks hit Tested from 10 min · First miss 30 min · Also checked: 1 h 5 min 0% (0/6) 2 evaluations");
+    expect(opus.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted", "item measured not-counted"]);
+    expect(opus[2]).toMatch(/^item measured counted: 1 h 2026-11-17 Requests sent through direct Counted Sent cache_control\.ttl=1h · First miss 1 h 5 min · 4 of 7 checks hit 1 evaluation · raw result /);
+    expect(opus[3]).toMatch(/^item measured not-counted: 10 min 2026-11-04 Requests sent through cliproxyapi Not counted Sent cache_control\.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results /);
+    // The row in sight is the lifetime's first: what it was tested from, the ages without a column and the notes are under it.
+    // Its cells apart (a dot is an age not checked), the row is: the lifetime, its date, the client, the mark, one line of facts, what it opens.
+    const first = (html: string, item: string): string => text(section(html).split(`<tbody class="${item}">`)[1]!.split("</tr>")[0]!.replace(/<td class="heat[\s\S]*$/, ""));
+    expect(first(page(CASES.opus), "item measured not-counted")).toBe("10 min 2026-11-04 Requests sent through cliproxyapi Not counted Sent cache_control.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results");
+    expect(first(page(CASES.wonder), "item measured counted")).toBe("No safe lifetime 2026-11-04 Requests sent through muse-code Counted First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result");
     expect(section(page(CASES.opus))).not.toMatch(/item documented|Safe lifetime|Documentation (not )?contradicted|class="basis/);
   });
 
-  it("gives each client its own lifetime and keeps an evaluation's note in sight with it; on a login the vendor's own client counts first", () => {
+  it("gives each client its own lifetime; on a login the vendor's own client counts first; a note is under its evaluation, out of the row", () => {
     const rows = bodies(page(CASES.wonder));
-    expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "item measured", "item measured not-counted", "item measured not-counted", "profile", "item measured"]);
-    expect(rows[1]).toMatch(/^item measured: No safe lifetime .* Requests sent through muse-code .* First miss at once Note Muse Code caches its own system prompt but never the conversation 1 evaluation/);
-    expect(rows[2]).toMatch(/^item measured not-counted: 2 h .* Requests sent through agent\+cliproxyapi Not counted/);
+    expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "item measured counted", "item measured not-counted", "item measured not-counted", "profile", "item measured counted"]);
+    expect(rows[1]).toMatch(/^item measured counted: No safe lifetime .* Requests sent through muse-code Counted First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result .* Note Muse Code caches its own system prompt but never the conversation$/);
+    expect(rows[2]).toMatch(/^item measured not-counted: 2 h .* Requests sent through agent\+cliproxyapi Not counted No miss · 7 of 7 checks hit 1 evaluation · raw result /);
     expect(rows[3]).toMatch(/^item measured not-counted: 10 min .* Requests sent through cliproxyapi Not counted/);
-    expect(rows[5]).toMatch(/^item measured: 4 h .* Sent prompt_cache_retention=24h · 4 of 10 checks hit Tested from 4 h · First miss 12 h Note No age under 4 h was tested in this run 1 evaluation/);
-    // The note is on the lifetime's row, not only in its evaluation, which is collapsed.
-    const item = section(page(CASES.wonder)).split('<tbody class="item measured">')[1]!;
-    expect(item.indexOf("Muse Code caches its own")).toBeLessThan(item.indexOf('<tr class="run">'));
+    expect(rows[5]).toMatch(/^item measured counted: 4 h .* Counted Sent prompt_cache_retention=24h · First miss 12 h · 4 of 10 checks hit 1 evaluation · note and raw result .* Tested from 4 h meta-24h-2026-11-10\/M2 .* Raw result .* Note No age under 4 h was tested in this run$/);
+    // The note is on a row of its own, after its evaluation's row: reachable, and not in the lifetime's row.
+    const item = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!.split("</tbody>")[0]!;
+    expect(item.indexOf('<tr class="run">')).toBeLessThan(item.indexOf("Muse Code caches its own"));
+    expect(item).toContain(`<tr class="run-text"><td colspan="${2 + 1 + CACHE_AGES_S.length}"><p class="run-note"><b>Note</b> Muse Code caches its own system prompt but never the conversation</p></td></tr>`);
+    expect(count(section(page(CASES.wonder)), '<tr class="run-text">')).toBe(2);
   });
 
-  it("opens from a lifetime onto each evaluation: its setting, date, raw result and own results by age", () => {
+  it("opens from a lifetime onto the rest: what it was tested from, the ages without a column, then each evaluation with its setting, date, raw result and own results by age", () => {
     const item = section(page(CASES.opus)).split('<tbody class="item measured not-counted">')[1]!.split("</tbody>")[0]!;
-    expect(count(item, '<details class="runs"><summary>2 evaluations</summary></details>')).toBe(1);
+    expect(count(item, '<details class="runs"><summary>2 evaluations · raw results</summary></details>')).toBe(1);
+    // Every row under the first is one the open lifetime shows: the styles hide these three kinds until then.
+    expect([...item.matchAll(/<tr( class="([^"]+)")?>/g)].map((match) => match[2] ?? "")).toEqual(["", "run-more", "run", "run"]);
+    expect(text(item.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("Tested from 10 min · Also checked: 1 h 5 min 0% (0/6)");
     const runs = item.split('<tr class="run">').slice(1);
     expect(runs).toHaveLength(2);
     expect(text(runs[0]!)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 1 h 5 min 0% (0/3) Raw result");
     expect(runs[0]).toContain('<a href="https://example.com/results/cpa-8.0.53/K1-beta.json" rel="noopener">Raw result</a>');
     expect(text(runs[1]!)).toContain("cpa-8.0.53/K1-nobeta 2026-11-04 Lab API key · format=messages, ttl=1h");
+    // A lifetime whose requests asked for none says so there.
+    const wonder = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!;
+    expect(text(wonder.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("No lifetime asked for · Tested from 2.5 min");
   });
 
   it("labels a lifetime asked by prompt_cache_options.ttl as sent, on the entry page and in the evidence strip", () => {
@@ -338,9 +371,9 @@ describe("prompt caching on an entry page", () => {
     const sol = run("openai-12h/S1", "direct", "long", [[0, 1, 1], [1800, 3, 3], [43200, 3, 3], [86400, 0, 3]], { parameter: "prompt_cache_options.ttl", value: "12h", request_settings: { prompt_cache_options: { ttl: "12h" } } });
     const html = page(cacheOf({ explicit: { ttl: ["30m", "12h"] } }, [sol]));
     const rows = bodies(html);
-    expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured"]);
-    expect(rows[2]).toMatch(/^item measured: 12 h .* Requests sent through direct Sent prompt_cache_options\.ttl=12h · 7 of 10 checks hit Tested from 30 min · First miss 24 h/);
-    const item = section(html).split('<tbody class="item measured">')[1]!;
+    expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted"]);
+    expect(rows[2]).toMatch(/^item measured counted: 12 h .* Requests sent through direct Counted Sent prompt_cache_options\.ttl=12h · First miss 24 h · 7 of 10 checks hit 1 evaluation · raw result .* Tested from 30 min /);
+    const item = section(html).split('<tbody class="item measured counted">')[1]!;
     expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · prompt_cache_options.ttl=12h");
     const strip = evaluationStrip(sol, CACHE_AGES_S);
     expect(strip).toContain('title="Long retention: the requests sent prompt_cache_options.ttl=12h. Evaluated on 2026-11-04."');
@@ -360,7 +393,7 @@ describe("prompt caching on an entry page", () => {
     expect(bodies(page(CASES.unknown))).toEqual(["profile: Short retention No evaluation", "profile: Long retention No evaluation"]);
     expect(rows(page(CASES.unknown))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown");
     expect(rows(page(CASES.none))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No safe lifetime");
-    expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured: No safe lifetime 2026-11-04/);
+    expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured counted: No safe lifetime 2026-11-04/);
     expect(section(page(CASES.flash))).not.toContain(">0 s<");
   });
 });
@@ -385,8 +418,9 @@ describe("stale evidence", () => {
     const fresh = page(CASES.flash, 90);
     expect(fresh).not.toContain("· stale");
     const stale = page(CASES.flash, 10);
-    // The lifetime the client held, its evaluation, and the measured line of the warning.
+    // The lifetime the client held, the date in its retention's band, its evaluation, and the measured line of the warning.
     expect(stale).toContain('title="The newest evaluation, more than 10 days ago.">2026-11-04 · stale</span>');
+    expect(stale).toContain('<span class="rests-source">Measured</span> · Requests sent through direct · <span class="stale" title="More than 10 days ago.">2026-11-04 · stale</span>');
     expect(stale).toContain('title="Evaluated more than 10 days ago."');
     expect(stale).toContain('<span class="warn-date stale" title="More than 10 days ago.">2026-11-04 · stale</span>');
     expect(stale).not.toMatch(/90 days/);
@@ -451,9 +485,9 @@ describe("the age columns of results by age", () => {
 
   it("still shows a result at an age that has no column, in words beside its lifetime and its evaluation", () => {
     const html = page(CASES.opus, [600, 3900]);
-    // 30 minutes has no column here: the lifetime (5 of 6) and each evaluation (2 of 3, 3 of 3) say it in words.
+    // 30 minutes has no column here: the lifetime (5 of 6) and each evaluation (2 of 3, 3 of 3) say it in words, under the lifetime's row.
     expect(heads(html)).not.toContain("30 min");
-    expect(text(html)).toContain("First miss 30 min · Also checked: 30 min 83% (5/6) 2 evaluations");
+    expect(text(html)).toContain("First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results 100 2/2 100 6/6 0 0/6 Tested from 10 min · Also checked: 30 min 83% (5/6) cpa-8.0.53/K1-beta");
     expect(text(html)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 30 min 67% (2/3) Raw result");
     expect(text(html)).toContain("Also checked: 30 min 100% (3/3) Raw result");
     // 1 h 5 has a column, so it is no longer in words.

@@ -416,11 +416,12 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       route reports cache hits, so that a later miss means the cache is gone and not that nothing was cached. Older evaluations keep the ages they were made with, and some start at 5 minutes.
     </p>
     <p>
-      Results are shown per client. On an entry's page each lifetime in the <em>Cache evaluations</em> table is one client and one request setting, with its results by age, and
-      opens onto each of its evaluations with their own results. The columns are the control and the ages above. A cell is the share of re-sends at exactly that age that were served
+      Results are shown per client. On an entry's page each lifetime in the <em>Cache evaluations</em> table is one client and one request setting, on one row with its results by
+      age. The row opens onto the rest: the age it was tested from, and each of its evaluations with its settings, its own results, its note and its raw result. The columns are the
+      control and the ages above. A cell is the share of re-sends at exactly that age that were served
       from the cache, in percent rounded to a whole number, with the hits and checks under it; the hover text has the exact percentage. Nothing is rounded into a neighbouring age:
       7.5 minutes and 10 minutes are two cells. A cell with no check shows a dot; it is not a miss. A check made at an age that has no column (an older evaluation at 3 hours, say) is in
-      the data at its exact age and is listed in words on the entry's page. The evidence page lists every evaluation, each with its percentages by age, rounded the same way.
+      the data at its exact age and is listed in words under its lifetime's row. The evidence page lists every evaluation, each with its percentages by age, rounded the same way.
     </p>
     <p>There are two retention profiles, because a request can ask for the cache in two ways, and the two answer different questions:</p>
     <ul>
@@ -473,9 +474,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>Where no source states a lifetime it is not known and is shown as <em>Unknown</em>, never as 0.</li>
     </ul>
     <p>
-      On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> lists, for each retention profile, the lifetime each
-      client held with each request setting, with its checks and its results by age, those that count first; it opens onto each evaluation. Lifetimes are shown in minutes and
-      hours (<em>5 min</em>, <em>24 h</em>); the exact seconds are in the hover text and in the API.
+      On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> says first, for each retention profile whose value is
+      measured, what that value rests on: the age up to which every check hit and the age of the first miss, then the client that measured it and the date. It then lists the
+      lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, marked <em>Counted</em>, then the others,
+      marked <em>Not counted</em> and drawn fainter. Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
+      are in the hover text and in the API.
     </p>
     <p>
       A lifetime has limits. A measurement is a sample: a few requests from one account, on some days. An age between two tested ages is not known: a cache that hit at 30

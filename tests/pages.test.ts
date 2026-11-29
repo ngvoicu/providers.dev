@@ -211,6 +211,7 @@ describe("API response boundary", () => {
       "the client's own system prompt and tool definitions included", "it is what the route accepts, the client's own prompt and tools included, not what is left after them",
       "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>", "<strong>pi.dev</strong>",
       "only requests sent straight to the provider count", "the vendor's own client counts first", "<em>Not counted</em>",
+      "says first, for each retention profile whose value is measured, what that value rests on", "marked <em>Counted</em>", "Each opens onto its evaluations",
       "A price is taken whole from one source, never mixed", "Pi's 0 states nothing", "the cap is the value",
       "at or below 99 %", "at or above 101 %", "A source that states nothing does not disagree", "prices agree only when exactly equal",
       "<code>agreement: \"differ\"</code>", "<code>disagree</code>", "<code>safe.input_window.window_tokens</code>", "rounded down, never up",

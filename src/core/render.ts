@@ -31,7 +31,7 @@ import {
 import type { Json, JsonObject } from "./merge.ts";
 import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
-import type { PricePart, SafeQuantity, SafeValue } from "./safe.ts";
+import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
 import { lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
@@ -490,9 +490,43 @@ function otherAges(results: readonly CacheResult[], columns: readonly Column[]):
   return `Also checked: ${others.map((result) => `${ageText(result.age_s)} ${Math.round(result.hit_rate_pct)}% (${result.hits}/${result.checks})`).join(", ")}`;
 }
 
-/** A retention profile in the table of cache evaluations: its name, over the lifetimes measured for it. */
-function profileRow(profile: RetentionProfile, items: number, columns: readonly Column[]): string {
-  return `<tbody class="profile"><tr><th scope="rowgroup" title="${PROFILE_TITLE[profile]}">${PROFILE_WORD[profile]} retention</th><td class="profile-facts" colspan="${1 + columns.length}">${items === 0 ? '<span class="muted">No evaluation</span>' : `<span class="muted">${items === 1 ? "1 client and setting" : `${exact(items)} clients and settings`}</span>`}</td></tr></tbody>`;
+/**
+ * What a measured lifetime rests on, in fixed words: the measured statement of the safe value (`sources` of
+ * `safe.cache_short` or `safe.cache_long`), its value and `below`, the youngest age with a miss. The same line the
+ * value's warning prints, written out. Nothing is compared or worked out.
+ */
+function restsOn(measured: SourceValue): string {
+  const value = measured.value ?? 0;
+  if (value === 0) {
+    if (measured.below === null) return "No tested age up to which every check hit.";
+    return measured.below === 0 ? "A check missed when the prompt was sent again at once." : `A check already missed at ${span(measured.below)}.`;
+  }
+  return `Every check hit up to ${span(value)}. ${measured.below === null ? "No check missed." : `The first miss came at ${span(measured.below)}.`}`;
+}
+
+/**
+ * A retention profile in the table of cache evaluations: its name, then what its value rests on where a measurement
+ * gives it (the measured statement of `safe`: what the checks did, the client and the date), and how many clients and
+ * settings were evaluated. With no evaluation, or none that counts, it says so.
+ */
+function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], safe: SafeValue, columns: readonly Column[], today: Today): string {
+  const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
+  const count = `<div class="profile-count">${items.length === 1 ? "1 client and setting" : `${exact(items.length)} clients and settings`}</div>`;
+  let facts: string;
+  if (items.length === 0) facts = '<span class="muted">No evaluation</span>';
+  else if (measured) {
+    const date = measured.date === null
+      ? "Date unknown"
+      : isStale(measured.date, today)
+        ? `<span class="stale" title="More than ${plural(today.stale_after_days, "day")} ago.">${e(measured.date)} · stale</span>`
+        : `<span class="date">${e(measured.date)}</span>`;
+    facts = `<div class="profile-line"><div class="rests"><div class="rests-on">${restsOn(measured)}</div><div class="rests-by"><span class="rests-source">Measured</span> · ${e(measured.client_label ?? measured.client ?? "Client unknown")} · ${date}</div></div>${count}</div>`;
+  } else {
+    // Evaluations, and none of a kind that counts on this entry: the value above is not from them.
+    const none = items.some((item) => item.chosen) ? "" : '<div class="rests"><div class="rests-on no-count">No evaluation counts</div></div>';
+    facts = `<div class="profile-line">${none}${count}</div>`;
+  }
+  return `<tbody class="profile"><tr><th scope="rowgroup" title="${PROFILE_TITLE[profile]}">${PROFILE_WORD[profile]} retention</th><td class="profile-facts" colspan="${1 + columns.length}">${facts}</td></tr></tbody>`;
 }
 
 /** The lifetime one client held, and the date of its newest evaluation: the first cell of each lifetime. */
@@ -505,59 +539,66 @@ function lifetimeHead(item: CacheLifetimeItem, today: Today): string {
   return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s)}</span>${date}</td>`;
 }
 
-/** The note of an evaluation, where it has one, named by the evaluation where the note could be read as another's. */
-const runNote = (run: CacheEvaluation, named: boolean): string => (run.note ? `<p class="run-note"><b>Note${named ? ` <code>${e(run.id)}</code>` : ""}</b> ${e(run.note)}</p>` : "");
+/** The note of an evaluation, on a row of its own under the evaluation, as wide as the table. */
+const noteRow = (run: CacheEvaluation, columns: readonly Column[]): string =>
+  run.note ? `<tr class="run-text"><td colspan="${2 + columns.length}"><p class="run-note"><b>Note</b> ${e(run.note)}</p></td></tr>` : "";
 
 /**
- * One evaluation under its lifetime: the run, its settings, the raw result, and its own results by age. Its note is on
- * the lifetime's row, in sight before the evaluations are opened; an evaluation in no lifetime carries its own.
+ * One evaluation under its lifetime: the run, its settings, the raw result, and its own results by age; then its note,
+ * on a row of its own. Both are out of sight until the lifetime is opened; an evaluation in no lifetime is always shown.
  */
-function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[], withNote = false): string {
+function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]): string {
   const settings = settingsText(run.request_settings);
   const other = otherAges(run.results, columns);
   const date = isStale(run.date, today) ? `<span class="stale" title="Evaluated more than ${plural(today.stale_after_days, "day")} ago.">${e(run.date)} · stale</span>` : `<span class="muted date" title="The date of this evaluation.">${e(run.date)}</span>`;
-  return `<tr class="run"><td class="run-head" colspan="2">${withNote ? runNote(run, false) : ""}<code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)}${settings ? ` · <code>${e(settings)}</code>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>`;
+  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)}${settings ? ` · <code>${e(settings)}</code>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
+const COUNTED = '<span class="chip counted" title="A client of the kind that counts on this entry. Within that kind the lowest lifetime is the value. The methodology says which counts.">Counted</span>';
 const NOT_COUNTED = '<span class="chip not-counted" title="On this entry another kind of client counts: what this one held gives no value. The methodology says which counts.">Not counted</span>';
 const NOT_COUNTED_LIMIT = '<span class="chip not-counted" title="On this entry another kind of client counts: the window this evaluation gives is no value of the entry. The methodology says which counts.">Not counted</span>';
 
 /**
- * The lifetime one client held with one request setting: its client and setting, its checks and results by age, the
- * notes of its evaluations, and each evaluation under it. One that does not feed the value (`chosen: false`) says so.
+ * The lifetime one client held with one request setting, on one row: the lifetime and its date, the client and whether
+ * it counts (`chosen`), the setting where one was sent, the first miss and the checks, and its results by age. The row
+ * opens onto the rest, out of sight until then: the ages it was tested from and those without a column, then each
+ * evaluation with its settings, raw result, own results by age and note.
  */
 function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation[], today: Today, columns: readonly Column[]): string {
   const runs = item.evaluation_ids.flatMap((id) => evaluations.filter((run) => run.id === id));
-  const setting = item.parameter && item.value ? `Sent <code>${e(item.parameter)}=${e(item.value)}</code>` : "No lifetime asked for";
+  const sent = item.parameter && item.value ? `Sent <code>${e(item.parameter)}=${e(item.value)}</code>` : "";
+  const miss = item.first_miss_s === null ? "No miss" : `First miss ${ageText(item.first_miss_s)}`;
   const checks = `<span title="Re-sends served from the cache, of those made, the control included.">${exact(item.hits)} of ${exact(item.checks)} checks hit</span>`;
-  const ages = `${item.tested_from_s === null ? "No timed check" : `Tested from ${span(item.tested_from_s)}`} · ${item.first_miss_s === null ? "No miss" : `First miss ${ageText(item.first_miss_s)}`}`;
   const other = item.results ? otherAges(item.results, columns) : "";
-  const notes = runs.map((run) => runNote(run, runs.length > 1)).join("");
-  const what = `<strong class="client">${e(item.client_label ?? item.client ?? "")}</strong>${item.chosen ? "" : ` ${NOT_COUNTED}`}<div class="hint">${setting} · ${checks}</div><div class="hint">${ages}${other ? ` · ${e(other)}` : ""}</div>${notes}<details class="runs"><summary>${plural(item.evaluations, "evaluation")}</summary></details>`;
+  const more = [sent ? "" : "No lifetime asked for", item.tested_from_s === null ? "No timed check" : `Tested from ${span(item.tested_from_s)}`, e(other)].filter(Boolean).join(" · ");
+  const notes = runs.filter((run) => run.note).length;
+  const opens = `${plural(item.evaluations, "evaluation")} · ${notes === 0 ? "" : notes === 1 ? "note and " : "notes and "}raw result${runs.length > 1 ? "s" : ""}`;
+  const what = `<strong class="client">${e(item.client_label ?? item.client ?? "")}</strong> ${item.chosen ? COUNTED : NOT_COUNTED}<div class="hint">${[sent, miss, checks].filter(Boolean).join(" · ")}</div><details class="runs"><summary>${opens}</summary></details>`;
   const results = item.results ?? [];
-  return `<tbody class="item measured${item.chosen ? "" : " not-counted"}"><tr>${lifetimeHead(item, today)}<td class="through" data-label="Client">${what}</td>${heatCells(results, columns)}</tr>${runs.map((run) => runRow(run, today, columns)).join("")}</tbody>`;
+  return `<tbody class="item measured${item.chosen ? " counted" : " not-counted"}"><tr>${lifetimeHead(item, today)}<td class="through" data-label="Client">${what}</td>${heatCells(results, columns)}</tr><tr class="run-more"><td colspan="${2 + columns.length}">${more}</td></tr>${runs.map((run) => runRow(run, today, columns)).join("")}</tbody>`;
 }
 
 /**
- * The cache evaluations of an entry, one table for all: per retention profile the lifetime each client held with each
- * request setting, those that feed the value (`chosen`) first and the others marked as not counted, each opening onto
- * its evaluations. Both profiles on every entry. The age columns are the published ones (`cache_ages_s` of
- * /api/v1/meta). What the ages and the cells are is said to a screen reader by the heading over the ages, and in sight
- * by the legend under the table: one sample cell and its words.
+ * The cache evaluations of an entry, one table for all. Per retention profile: first what its value rests on, where a
+ * measurement gives it; then the lifetime each client held with each request setting, one short row each, those that
+ * feed the value (`chosen`) first and marked Counted, the others marked Not counted and drawn quieter. A row opens
+ * onto its evaluations, their notes and raw results. Both profiles on every entry. The age columns are the published
+ * ones (`cache_ages_s` of /api/v1/meta). What the ages and the cells are is said to a screen reader by the heading over
+ * the ages, and in sight by the legend under the table: one sample cell and its words.
  */
-function evaluationsTable(cache: EntryCache, today: Today, ages: CacheAges): string {
+function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, SafeValue>, today: Today, ages: CacheAges): string {
   const record = cache.lifetime;
   const columns = columnsOf(ages);
   const body = RETENTION_PROFILES.map((profile) => {
     const measured = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "measured");
     const ordered = [...measured.filter((item) => item.chosen), ...measured.filter((item) => !item.chosen)];
-    return profileRow(profile, ordered.length, columns) + ordered.map((item) => itemRows(item, cache.evaluations, today, columns)).join("");
+    return profileRow(profile, ordered, safe[profile], columns, today) + ordered.map((item) => itemRows(item, cache.evaluations, today, columns)).join("");
   }).join("");
   // An evaluation that is in no lifetime (no timed result, and a control that hit) is still on the page.
   const named = new Set(record.lifetimes.flatMap((item) => item.evaluation_ids));
   const others = cache.evaluations.filter((run) => !named.has(run.id));
   const rest = others.length
-    ? `<tbody class="profile"><tr><th scope="rowgroup">Other evaluations</th><td class="profile-facts" colspan="${1 + columns.length}"><span class="muted">In no lifetime</span></td></tr></tbody><tbody class="item others">${others.map((run) => runRow(run, today, columns, true)).join("")}</tbody>`
+    ? `<tbody class="profile"><tr><th scope="rowgroup">Other evaluations</th><td class="profile-facts" colspan="${1 + columns.length}"><span class="muted">In no lifetime</span></td></tr></tbody><tbody class="item others">${others.map((run) => runRow(run, today, columns)).join("")}</tbody>`
     : "";
   return `<div class="scroll"><table class="facts heat lifetimes stack-tablet"><caption class="sr-only">The cache evaluations of this entry, by retention</caption><thead><tr><th scope="col" rowspan="2">Lifetime</th><th scope="col" rowspan="2">Client</th><th scope="colgroup" colspan="${columns.length}" class="span"><span class="sr-only">Time since the prompt was cached · served from the cache, in percent, with hits/checks</span></th></tr><tr>${heatHead(columns)}</tr></thead>${body}${rest}</table></div>
 <p class="legend"><span class="legend-head"><span class="heat-key most" aria-hidden="true">67<small>2/3</small></span> Checks served from the cache, in percent and as hits/checks, by time since the prompt was cached</span><span><span class="heat-key all">100</span> All</span><span><span class="heat-key most">67</span> Half or more</span><span><span class="heat-key few">33</span> Fewer</span><span><span class="heat-key none">0</span> None</span><span><span class="heat-key skip">·</span> Not checked at that age</span><span><a href="/docs/methodology/#evaluations">Methodology</a></span></p>`;
@@ -842,7 +883,7 @@ export function entryHtml(view: EntryView): string {
   <h2 id="cache">Prompt caching</h2>
   ${valueTable("Lifetime", row("cache_short") + row("cache_long"))}
   <h3>Cache evaluations</h3>
-  ${evaluationsTable(cache, today, cache_ages_s)}
+  ${evaluationsTable(cache, { short: safe.cache_short, long: safe.cache_long }, today, cache_ages_s)}
   <h3>Cache modes</h3>
   ${cacheDocumented(cache.documented, sourceOf("capabilities.cache", provenance, extension.origin))}
   <h3>Retention</h3>

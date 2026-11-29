@@ -1376,7 +1376,7 @@
   }
   table.lifetimes td.through {
     min-width: 15rem;
-    max-width: 26rem;
+    max-width: 32rem;
     vertical-align: top;
   }
   table.lifetimes td.life {
@@ -1420,12 +1420,53 @@
     font-weight: 650;
     white-space: nowrap;
   }
+  /* What the retention's value rests on, in the band, before any row: what the checks did, then who measured it and
+     when; the number of clients at the far end */
+  table.lifetimes tbody.profile > tr > * {
+    vertical-align: baseline;
+  }
+  .profile-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+  }
+  .rests-on {
+    color: var(--fg);
+    font-size: 0.94rem;
+    font-weight: 520;
+    line-height: 1.4;
+  }
+  .rests-on.no-count {
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .rests-by {
+    margin-top: 0.1rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .rests-source {
+    color: var(--measured);
+    font-weight: 560;
+  }
+  .profile-count {
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  /* A lifetime that counts: the line down its side in the colour of a measurement */
+  table.lifetimes > tbody.counted {
+    --tie: linear-gradient(var(--measured), var(--measured)) 0.9rem 0 / 2px 100% no-repeat;
+  }
   @media (min-width: 1024px) {
     table.lifetimes > tbody.item > tr > td.life {
       padding-left: 1.85rem;
       background: var(--tie);
     }
-    table.lifetimes > tbody.item > tr.run > td.run-head {
+    table.lifetimes > tbody.item > tr.run > td.run-head,
+    table.lifetimes > tbody.item > tr:is(.run-more, .run-text) > td {
       padding-left: 2.8rem;
       background: var(--tie), var(--bg-subtle);
     }
@@ -1652,18 +1693,42 @@
     border: 1px dashed var(--line-strong);
     color: var(--muted);
   }
+  .chip.counted {
+    font-family: var(--font-sans);
+    background: var(--measured-bg);
+    color: var(--measured);
+  }
+  /* One that does not count is drawn quieter: its lifetime and client in a softer colour, its results by age faded
+     until the row is pointed at or opened */
   table.lifetimes tbody.not-counted td.life .life-value {
     color: var(--muted);
+    font-weight: 500;
   }
-  /* The note of an evaluation, in sight with the lifetime it belongs to */
+  table.lifetimes tbody.not-counted .client {
+    color: var(--fg-soft);
+    font-weight: 450;
+  }
+  table.lifetimes tbody.not-counted > tr:first-child > td.heat {
+    opacity: 0.45;
+    transition: opacity 0.12s;
+  }
+  table.lifetimes tbody.not-counted:is(:hover, :focus-within, :has(details.runs[open])) > tr:first-child > td.heat {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    table.lifetimes tbody.not-counted > tr:first-child > td.heat {
+      transition: none;
+    }
+  }
+  /* The note of an evaluation, under the evaluation it belongs to, at a width that reads */
   .run-note {
-    margin-top: 0.4rem;
+    max-width: 88ch;
     padding: 0.3rem 0.55rem;
     border-left: 2px solid var(--line-strong);
     background: var(--bg-subtle);
     color: var(--fg-soft);
     font-size: 0.8rem;
-    line-height: 1.45;
+    line-height: 1.5;
   }
   .run-note b {
     font-weight: 600;
@@ -1691,13 +1756,28 @@
   details.runs[open] > summary::before {
     content: "▾";
   }
-  table.lifetimes > tbody.measured:not(:has(details.runs[open])) > tr.run {
+  table.lifetimes > tbody.measured:not(:has(details.runs[open])) > tr:is(.run, .run-more, .run-text) {
     display: none;
   }
-  table.lifetimes tr.run > * {
+  table.lifetimes tr:is(.run, .run-more, .run-text) > * {
     background: var(--bg-subtle);
     border-bottom: 1px dashed var(--line);
     font-size: 0.85rem;
+  }
+  /* What the lifetime was tested from, and the ages without a column: one quiet line over its evaluations */
+  table.lifetimes tr.run-more > td {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  /* An evaluation and its note are one: no line between them */
+  table.lifetimes tr.run:has(+ tr.run-text) > * {
+    border-bottom: 0;
+  }
+  table.lifetimes tr.run-text > td {
+    padding-top: 0;
+    padding-bottom: 0.8rem;
   }
   /* A line between two lifetimes; a dashed one between a lifetime and its evaluations */
   @media (min-width: 1024px) {
@@ -1712,7 +1792,8 @@
     vertical-align: middle;
     font-size: 0.82rem;
   }
-  table.lifetimes tr.run > td.run-head {
+  table.lifetimes tr.run > td.run-head,
+  table.lifetimes tr:is(.run-more, .run-text) > td {
     padding-left: 1.6rem;
   }
   table.lifetimes tr.run code {
@@ -2223,7 +2304,7 @@
     table.lifetimes.stack-tablet > tbody > tr > td.heat.unchecked {
       display: none;
     }
-    table.lifetimes.stack-tablet > tbody > tr.run {
+    table.lifetimes.stack-tablet > tbody > tr:is(.run, .run-more, .run-text) {
       background: var(--bg-subtle);
     }
     table.lifetimes.stack-tablet > tbody.profile > tr {
@@ -2236,6 +2317,20 @@
       padding-left: 0.9rem;
       box-shadow: inset 2px 0 var(--line-strong);
     }
+    table.lifetimes.stack-tablet > tbody.counted > tr {
+      box-shadow: inset 2px 0 var(--measured);
+    }
+    /* The lifetime and the client say what they are: no column name over them */
+    table.lifetimes.stack-tablet > tbody.item > tr > :is(td.life, td.through)::before {
+      content: none;
+    }
+    /* One that does not count keeps to its three lines; its results by age open with its evaluations */
+    table.lifetimes.stack-tablet > tbody.not-counted:not(:has(details.runs[open])) > tr:first-child > td.heat {
+      display: none;
+    }
+    table.lifetimes.stack-tablet > tbody.item > tr:first-child {
+      row-gap: 0.4rem;
+    }
     table.lifetimes.stack-tablet > tbody.profile:first-of-type > tr {
       border-top: 0;
     }
@@ -2244,9 +2339,20 @@
       border: 0;
       background: none;
     }
-    table.lifetimes.stack-tablet > tbody > tr.run {
+    table.lifetimes.stack-tablet > tbody > tr:is(.run, .run-more, .run-text) {
       padding-left: 1.6rem;
       border-bottom: 1px dashed var(--line);
+    }
+    table.lifetimes.stack-tablet > tbody > tr.run:has(+ tr.run-text) {
+      border-bottom: 0;
+      padding-bottom: 0.4rem;
+    }
+    table.lifetimes.stack-tablet > tbody > tr.run-text {
+      padding-top: 0;
+    }
+    /* An evaluation's lines start where its results and its note do */
+    table.lifetimes.stack-tablet > tbody > tr.run > td.run-head {
+      padding-left: 0;
     }
     table.lifetimes.stack-tablet td.through {
       max-width: none;
@@ -2256,9 +2362,6 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 0.2rem 0.7rem;
-    }
-    table.lifetimes.stack-tablet td.life::before {
-      flex-basis: 100%;
     }
     /* Code and JSON wrap instead of running off the side */
     pre {
