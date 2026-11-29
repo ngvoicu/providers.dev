@@ -8,6 +8,9 @@ import type { MeasuredLimit } from "../src/core/schema.ts";
 
 import { extensionOf, limitOf } from "./helpers.ts";
 
+/** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
+const PUBLISHED = "2026-11-14T00:00:00Z";
+
 describe("ages", () => {
   it("keeps age headings short", () => {
     expect([150, 3600, 4500, 86400].map(shortAge)).toEqual(["2.5 min", "1 h", "1 h 15", "24 h"]);
@@ -30,13 +33,13 @@ describe("prices", () => {
   it("takes the base price per token and nothing in another unit", async () => {
     const { summarize } = await import("../src/core/entries.ts");
     const model = (cost: unknown) => ({ id: "m", name: "M", cost, providers_dev: extensionOf({ pricing: pricingOf({ cost } as JsonObject, "api", null, []) }) }) as never;
-    const priced = summarize("p", model({ text: { input: { price: 10, overrides: [{ when: { context: { gt: 1 } }, price: 20 }] }, output: { price: 50 } } }), 0);
+    const priced = summarize("p", model({ text: { input: { price: 10, overrides: [{ when: { context: { gt: 1 } }, price: 20 }] }, output: { price: 50 } } }), 0, PUBLISHED);
     expect([priced.price_in, priced.price_out]).toEqual([10, 50]);
-    const perCharacter = summarize("p", model({ text: { input: { price: 15, unit: "character" } } }), 0);
+    const perCharacter = summarize("p", model({ text: { input: { price: 15, unit: "character" } } }), 0, PUBLISHED);
     expect([perCharacter.price_in, perCharacter.price_out]).toEqual([null, null]);
-    expect(summarize("p", model(undefined), 0).price_in).toBeNull();
+    expect(summarize("p", model(undefined), 0, PUBLISHED).price_in).toBeNull();
     // A listed 0 is kept as 0: the page says "Free" or "In plan" by the access method, never "Unknown".
-    expect(summarize("p", model({ text: { input: { price: 0 }, output: { price: 0 } } }), 0).price_in).toBe(0);
+    expect(summarize("p", model({ text: { input: { price: 0 }, output: { price: 0 } } }), 0, PUBLISHED).price_in).toBe(0);
   });
 });
 
@@ -44,10 +47,10 @@ describe("measured input", () => {
   it("puts the bounds of an evaluated input limit in the summary", async () => {
     const { summarize } = await import("../src/core/entries.ts");
     const model = (measured: MeasuredLimit[]) => ({ id: "m", name: "M", providers_dev: extensionOf({ origin: "added", access: "subscription", limits: { measured, from_measurement: [], input_window: emptyInputWindow() } }) }) as never;
-    const two = summarize("p", model([limitOf({ input_accepted: 915011, input_refused: 922500 }), limitOf({ input_accepted: 920870, input_refused: 921875 })]), 0);
+    const two = summarize("p", model([limitOf({ input_accepted: 915011, input_refused: 922500 }), limitOf({ input_accepted: 920870, input_refused: 921875 })]), 0, PUBLISHED);
     // The widest accepted and the narrowest refused: the real limit is between them.
     expect([two.measured_input_accepted, two.measured_input_refused, two.context]).toEqual([920870, 921875, null]);
-    const none = summarize("p", model([limitOf({ context: 1000000, output: 128000 })]), 0);
+    const none = summarize("p", model([limitOf({ context: 1000000, output: 128000 })]), 0, PUBLISHED);
     expect([none.measured_input_accepted, none.measured_input_refused]).toEqual([null, null]);
   });
 });

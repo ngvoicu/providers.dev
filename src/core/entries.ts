@@ -144,11 +144,22 @@ export function basePrice(pricing: Pricing, side: "input" | "output"): number | 
 }
 
 /**
- * The summary of an entry. `at` is the publication time (generated_at): price_in and price_out are the text prices in
- * effect then, the base rates with the rules on the date of the request that hold at it applied (src/core/price-at.ts).
- * Without it, the base rates.
+ * The instant a summary's price is read at: the publication time (`generated_at` of the index and of /api/v1/meta).
+ * Null where it is not a time, and then the base rates.
  */
-export function summarize(providerId: string, model: JsonObject, shard: number, at: number | null = null): Summary {
+export function publicationInstant(generatedAt: string): number | null {
+  const at = Date.parse(generatedAt);
+  return Number.isNaN(at) ? null : at;
+}
+
+/**
+ * The summary of an entry, as published at `generatedAt`, the publication time: price_in and price_out are the text
+ * prices in effect then, the base rates with the rules on the date of the request that hold at it applied
+ * (src/core/price-at.ts). The time is required, so that a summary made again from a published entry, by a test or a
+ * script, is the summary the index holds: one function, one instant.
+ */
+export function summarize(providerId: string, model: JsonObject, shard: number, generatedAt: string): Summary {
+  const at = publicationInstant(generatedAt);
   const extension = model[NS] as unknown as ModelExtension;
   const limit = isObject(model.limit) ? model.limit : {};
   const runs = extension.cache.evaluations;
@@ -204,7 +215,7 @@ export function buildIndex(catalog: Catalog, datasetVersion: string, generatedAt
     const shards = shardsOf(Object.entries(provider.models));
     let with_evidence = 0;
     models.forEach((model, position) => {
-      const summary = summarize(id, model, shards[position]!, Number.isNaN(Date.parse(generatedAt)) ? null : Date.parse(generatedAt));
+      const summary = summarize(id, model, shards[position]!, generatedAt);
       if (summary.origin !== "upstream") with_evidence += 1;
       entries.push(summary);
     });

@@ -8,15 +8,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
-import type { Summary } from "../src/core/entries.ts";
+import { buildIndex, summarize, type Summary } from "../src/core/entries.ts";
+import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { handlePage } from "../src/core/pages.ts";
-import { derivePricing } from "../src/core/policies.ts";
+import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { Condition, PricingInput, PricingRuleInput } from "../src/core/policy-contract.ts";
 import { dateSpan, holdsAt, priceAt } from "../src/core/price-at.ts";
 import { conditionText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
-import { depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -112,6 +113,23 @@ const DAYS = [
   { instant: "2026-12-02T04:17:00Z", tile: "$0.50 / $2.50", words: "price $0.50 / $2.50 per 1M input / output tokens (the provider's price)", price: [0.5, 2.5] },
   { instant: "2027-01-02T04:17:00Z", tile: "$3 / $15", words: "price $3 / $15 per 1M input / output tokens (the provider's price)", price: [3, 15] },
 ] as const;
+
+describe("one price at the publication time, in the index and in a summary made again", () => {
+  // opencode's Gemini 4 Argon in models.dev on 2026-11-29: half price before 2026-12-01. The index is built at the
+  // publication time; a summary made again from the published entry, as a test or a script makes it, must be the same.
+  const cost = { text: { input: { price: 4, cache: { read: 0.2 } }, output: { price: 20 } }, multipliers: [{ when: { date: { lt: "2026-12-01" } }, factor: 0.5 }] };
+  const model = { id: "m", name: "M", cost, providers_dev: extensionOf({ pricing: pricingOf({ cost } as JsonObject, "api", null, []) }) } as never;
+  const catalog = { p: { id: "p", name: "P", models: { m: model }, providers_dev: { access: "api" } } } as never;
+
+  it("gives the price in effect then, and the same summary from the exported entry", () => {
+    for (const [generatedAt, input, output] of [["2026-11-29T13:20:00.000Z", 2, 10], ["2026-12-01T00:00:00.000Z", 4, 20]] as const) {
+      const index = buildIndex(catalog, "v", generatedAt, generatedAt);
+      const [entry] = index.entries;
+      expect(entry).toMatchObject({ price_in: input, price_out: output });
+      expect(summarize("p", model, entry!.shard, index.generated_at)).toEqual(entry);
+    }
+  });
+});
 
 describe("devin/swe-2's schedule, built on several days", () => {
   const builds = new Map<string, Deps>();

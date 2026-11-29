@@ -16,6 +16,9 @@ import type { ResolveInput } from "../src/core/resolve.ts";
 import { ext, PiAliases, UpstreamModel, type AccessRules, type Catalog, type CatalogRules, type Evidence, type Meta, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 import { fetchReturning, fixturePi, fixtureUpstream, piShort, resolveWithPi, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
+/** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
+const PUBLISHED = "2026-11-14T00:00:00Z";
+
 const evidence: Evidence[] = [{ kind: "documented", url: "https://example.com/docs", date: "2026-11-01" }];
 const access: AccessRules = { default: "api", default_basis: "default", patterns: [], providers: {} };
 
@@ -55,7 +58,7 @@ const withPi = (pi: PiCatalog, more: Partial<ResolveInput> = {}) => resolveWithP
 
 const blockOf = (catalog: Catalog, provider: string, model: string) => ext(catalog[provider]!.models[model]!).pi;
 /** A summary as the build publishes it: summarize() writes pi null, the build the block in short. */
-const summaryWithPi = (provider: string, model: Catalog[string]["models"][string]): Summary => ({ ...summarize(provider, model, 0), pi: piShort(ext(model).pi) });
+const summaryWithPi = (provider: string, model: Catalog[string]["models"][string]): Summary => ({ ...summarize(provider, model, 0, PUBLISHED), pi: piShort(ext(model).pi) });
 const summaries = (catalog: Catalog): Summary[] => Object.entries(catalog).flatMap(([id, provider]) => Object.values(provider.models).map((model) => summaryWithPi(id, model)));
 
 /** The facts of an entry as pi's code is handed them: an API entry with no correction and no documented lifetime, unless `more` says otherwise. */

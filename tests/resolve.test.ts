@@ -8,6 +8,9 @@ import { listsPrice, resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { inputWindowRuleBreaks } from "./helpers.ts";
 import { MeasurementLabels, OverrideFile as OverrideFileSchema, ext, providerExt, type AccessRules, type AuthoredProvider, type Evidence, type ObservedFile, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 
+/** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
+const PUBLISHED = "2026-11-14T00:00:00Z";
+
 const evidence: Evidence[] = [{ kind: "documented", url: "https://example.com/docs", date: "2026-11-01" }];
 
 const access: AccessRules = {
@@ -73,7 +76,7 @@ describe("resolve: overrides", () => {
     const { catalog } = resolve(input([override]));
     const model = catalog.lab!.models["model-a"]!;
     expect(ext(model).cache.retention).toEqual(declaration);
-    expect(summarize("lab", model, 0)).toMatchObject({ cache_retention: "supported", origin: "modified", verified: "2026-11-14" });
+    expect(summarize("lab", model, 0, PUBLISHED)).toMatchObject({ cache_retention: "supported", origin: "modified", verified: "2026-11-14" });
     expect(ext(catalog.lab!.models["model-b"]!).cache.retention.support).toBe("unknown");
     expect(ext(catalog["lab-coding-plan"]!.models["model-a"]!).cache.retention.support).toBe("unknown");
     const withoutEvidence = { ...declaration, evidence: [] };
@@ -106,7 +109,7 @@ describe("resolve: overrides", () => {
       profiles: [{ profile: "short", value: null }, { profile: "long", value: "1h" }], conditions: [], evidence: [source],
     });
     // It is a statement about the provider's API, not evidence about the entry: the entry stays as imported.
-    expect(summarize("lab", a, 0)).toMatchObject({ cache_retention: "supported", origin: "upstream", verified: null });
+    expect(summarize("lab", a, 0, PUBLISHED)).toMatchObject({ cache_retention: "supported", origin: "upstream", verified: null });
     expect(ext(a).evidence).toEqual([]);
     // One lifetime only, the lifetimes under the other mode, or another provider: not selected.
     for (const model of [catalog.lab!.models["model-b"]!, catalog.lab!.models["model-c"]!, catalog["lab-coding-plan"]!.models["model-a"]!]) expect(ext(model).cache.retention.support).toBe("unknown");
@@ -116,7 +119,7 @@ describe("resolve: overrides", () => {
     const own = { ...control, options: [{ value: "5m", attributes: { profile: "short" }, settings: null, when: null }], default: { value: "5m" } };
     const both = resolve(input([OverrideFileSchema.parse({ provider: "lab", rules: [rule, { models: ["model-a"], request_controls: [own], reason: "Checked for this model", evidence }] })], { upstream: documented }));
     expect(ext(both.catalog.lab!.models["model-a"]!).cache.retention.accepted_values).toEqual(["5m"]);
-    expect(summarize("lab", both.catalog.lab!.models["model-a"]!, 0)).toMatchObject({ origin: "modified", verified: "2026-11-14" });
+    expect(summarize("lab", both.catalog.lab!.models["model-a"]!, 0, PUBLISHED)).toMatchObject({ origin: "modified", verified: "2026-11-14" });
     // The same source is listed once.
     expect(ext(both.catalog.lab!.models["model-a"]!).evidence).toEqual([source]);
 
@@ -130,7 +133,7 @@ describe("resolve: overrides", () => {
     for (const id of ["model-a", "model-b"]) wider.lab!.models[id]!.capabilities = { cache: { explicit: { ttl: ["5m", "1h"] } } };
     const narrowed = resolve(input([OverrideFileSchema.parse({ provider: "lab", rules: [{ ...rule, select: { ...rule.select, models: ["model-a", "model-gone"] } }] })], { upstream: wider }));
     expect(ext(narrowed.catalog.lab!.models["model-a"]!).cache.retention.support).toBe("supported");
-    expect(summarize("lab", narrowed.catalog.lab!.models["model-a"]!, 0)).toMatchObject({ origin: "upstream", verified: null });
+    expect(summarize("lab", narrowed.catalog.lab!.models["model-a"]!, 0, PUBLISHED)).toMatchObject({ origin: "upstream", verified: null });
     expect(ext(narrowed.catalog.lab!.models["model-b"]!).cache.retention.support).toBe("unknown");
     expect(narrowed.issues).toEqual([expect.objectContaining({ level: "warning", code: "orphan-override", target: "lab/model-gone" })]);
 
@@ -305,10 +308,10 @@ describe("resolve: access and additions", () => {
     const models = catalog["lab-subscription"]!.models;
     expect(models.a!.cost).toEqual({ text: { input: { price: 4, cache: { read: 0.4 } }, output: { price: 25 } } });
     expect(ext(models.a!).inherited?.fields).toContain("cost");
-    expect(summarize("lab-subscription", models.a!, 0)).toMatchObject({ price_in: 4, price_out: 25, price_from: "lab/model-a", access: "subscription" });
+    expect(summarize("lab-subscription", models.a!, 0, PUBLISHED)).toMatchObject({ price_in: 4, price_out: 25, price_from: "lab/model-a", access: "subscription" });
     // A price of its own is kept and is not marked.
     expect(models.own!.cost).toEqual({ text: { input: { price: 1 }, output: { price: 2 } } });
-    expect(summarize("lab-subscription", models.own!, 0).price_from).toBeNull();
+    expect(summarize("lab-subscription", models.own!, 0, PUBLISHED).price_from).toBeNull();
     // Nothing is taken from another plan, from an entry without a price, or without a named entry.
     for (const id of ["from-plan", "unpriced", "alone"]) {
       expect(models[id]!.cost).toBeUndefined();
@@ -339,19 +342,19 @@ describe("resolve: access and additions", () => {
     expect(plan["model-a"]!.cost).toEqual(zero);
     expect(ext(plan["model-a"]!).inherited).toBeNull();
     expect(ext(plan["model-a"]!).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/model-a", rule_order: "listed" });
-    expect(summarize("lab-coding-plan", plan["model-a"]!, 0)).toMatchObject({ price_in: 4, price_out: 20, price_from: "lab/model-a", origin: "upstream" });
+    expect(summarize("lab-coding-plan", plan["model-a"]!, 0, PUBLISHED)).toMatchObject({ price_in: 4, price_out: 20, price_from: "lab/model-a", origin: "upstream" });
     // The conditional rates come with it: base prices first, then the override.
     expect(ext(plan["model-a"]!).pricing.rules!.map((rule) => rule.amount)).toEqual([4, 20, 8]);
     // No API entry of the same model: no price per token, whatever is listed (design/sources-side-by-side.md, 2.4); the
     // listed figures stay in the entry's own cost, and a listed zero is the plan.
     expect(ext(plan.listed!).pricing).toMatchObject({ billing: "not_applicable", coverage: "not_applicable", reference_ref: null, rules: null });
     expect(plan.listed!.cost).toEqual({ text: { input: { price: 0.2 }, output: { price: 1.2 } } });
-    expect(summarize("lab-coding-plan", plan.listed!, 0)).toMatchObject({ price_in: null, price_out: null, price_from: null });
+    expect(summarize("lab-coding-plan", plan.listed!, 0, PUBLISHED)).toMatchObject({ price_in: null, price_out: null, price_from: null });
     expect(ext(plan.free!).pricing).toMatchObject({ billing: "not_applicable", coverage: "not_applicable", rules: null });
-    expect(summarize("lab-coding-plan", plan.free!, 0)).toMatchObject({ price_in: null, price_out: null, price_from: null });
+    expect(summarize("lab-coding-plan", plan.free!, 0, PUBLISHED)).toMatchObject({ price_in: null, price_out: null, price_from: null });
     // The API entries are billed by their own rates and refer to nothing.
     expect(ext(catalog.lab!.models["model-a"]!).pricing).toMatchObject({ billing: "per_use", reference_ref: null });
-    expect(summarize("lab", catalog.lab!.models["model-a-0101"]!, 0)).toMatchObject({ price_in: 9, price_from: null });
+    expect(summarize("lab", catalog.lab!.models["model-a-0101"]!, 0, PUBLISHED)).toMatchObject({ price_in: 9, price_from: null });
   });
 
   it("flags an addition that upstream now has too", () => {
@@ -415,7 +418,7 @@ describe("resolve: the base model of a measured entry, and the lab's price it re
     expect(ext(flash).inherited).toBeNull();
     // No entry has the dated id itself: the first by id serves it.
     expect(ext(flash).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/lab-flash" });
-    expect(summarize("lab-login", flash, 0)).toMatchObject({ price_in: 0.15, price_out: 0.6, price_from: "lab/lab-flash" });
+    expect(summarize("lab-login", flash, 0, PUBLISHED)).toMatchObject({ price_in: 0.15, price_out: 0.6, price_from: "lab/lab-flash" });
   });
 
   it("warns where the base model is neither an entry nor a canonical id, and refers to no price", () => {
@@ -433,7 +436,7 @@ describe("resolve: the base model of a measured entry, and the lab's price it re
     const free = catalog["lab-login"]!.models.free!;
     expect(free.canonical_id).toBe("trial/free-model-120b");
     expect(ext(free).pricing).toMatchObject({ coverage: "not_applicable", billing: "not_applicable", reference_ref: null, rules: null });
-    expect(summarize("lab-login", free, 0)).toMatchObject({ price_in: null, price_out: null, price_from: null });
+    expect(summarize("lab-login", free, 0, PUBLISHED)).toMatchObject({ price_in: null, price_out: null, price_from: null });
   });
 
   it("reads a cost as listing a price where any price in it is above 0; conditions and factors are no prices", () => {
@@ -757,7 +760,7 @@ describe("resolve: measurements", () => {
       const model = catalog.lab!.models["model-a"]!;
       expect(Object.keys(ext(model).cache)).toEqual(["documented", "retention", "lifetime", "evaluations"]);
       expect(ext(model).verified).toBe("2026-11-05");
-      expect(summarize("lab", model, 0).origin).toBe("modified");
+      expect(summarize("lab", model, 0, PUBLISHED).origin).toBe("modified");
       expect(issues.filter((issue) => ["lifetime-differs", "unparsed-lifetime", "retention-lifetime-differs"].includes(issue.code))).toEqual([]);
     });
 
@@ -772,7 +775,7 @@ describe("resolve: measurements", () => {
       expect(lifetime.short).toMatchObject({ safe_s: 300, basis: "documented", source: "models.dev", date: "2026-11-15" });
       expect(lifetime.long).toMatchObject({ safe_s: 3600, basis: "documented", source: "models.dev", date: "2026-11-15" });
       // A documented lifetime is not providers.dev's evidence: the entry stays as imported.
-      expect(summarize("lab", a, 0)).toMatchObject({ origin: "upstream", verified: null });
+      expect(summarize("lab", a, 0, PUBLISHED)).toMatchObject({ origin: "upstream", verified: null });
       const b = ext(catalog.lab!.models["model-b"]!).cache.lifetime;
       expect(b.lifetimes.map((item) => [item.retention_profile, item.lifetime_s, item.mode, item.documented_as, item.source])).toEqual([["short", 0, null, null, "models.dev"], ["long", 0, null, null, "models.dev"]]);
       expect([b.short.safe_s, b.short.basis, b.long.safe_s, b.long.basis]).toEqual([0, "documented", 0, "documented"]);

@@ -228,7 +228,7 @@ describe("GET /api/v1/entries", () => {
     for (const entry of deps.index.entries) {
       const model = structuredClone(exported[entry.provider]!.models[entry.model]!);
       delete (model.providers_dev as unknown as { cache: Partial<ModelExtension["cache"]> }).cache.lifetime;
-      const { cache_lifetime: _without, ...rest } = summarize(entry.provider, model, entry.shard);
+      const { cache_lifetime: _without, ...rest } = summarize(entry.provider, model, entry.shard, deps.index.generated_at);
       const { cache_lifetime: _with, ...published } = entry;
       expect(rest).toEqual(published);
     }
@@ -262,7 +262,7 @@ describe("GET /api/v1/entries", () => {
     for (const entry of deps.index.entries) {
       const model = structuredClone(exported[entry.provider]!.models[entry.model]!);
       delete (model.providers_dev as unknown as { limits: Partial<ModelExtension["limits"]> }).limits.input_window;
-      const { input_window: _without, ...rest } = summarize(entry.provider, model, entry.shard);
+      const { input_window: _without, ...rest } = summarize(entry.provider, model, entry.shard, deps.index.generated_at);
       const { input_window: _with, ...published } = entry;
       expect(rest).toEqual(published);
     }
@@ -1179,9 +1179,8 @@ describe("one dataset for the website and the API", () => {
     for (const entry of local.index.entries) {
       refs.add(entry.ref);
       const model = exported[entry.provider]!.models[entry.model]!;
-      // summarize() writes pi null; the build writes the block in short from the entry's checked block. The price is
-      // the one in effect at the publication time, as the build works it out (src/core/price-at.ts).
-      expect({ ...summarize(entry.provider, model, entry.shard, Date.parse(local.index.generated_at)), pi: piShort(ext(model).pi) }).toEqual(entry);
+      // summarize() writes pi null; the build writes the block in short from the entry's checked block.
+      expect({ ...summarize(entry.provider, model, entry.shard, local.index.generated_at), pi: piShort(ext(model).pi) }).toEqual(entry);
     }
     const total = Object.values(exported).reduce((sum, provider) => sum + Object.keys(provider.models).length, 0);
     expect(refs.size).toBe(total);
