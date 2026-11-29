@@ -80,13 +80,16 @@ export const CacheEvaluationSchema = z
     tools: z
       .strictObject({
         probe: z.string().nullable().describe("The version of groundtruth's probe that sent plain requests, for example 0.3.4."),
+        client: z.string().nullable().describe("Since 1.9.0. The version of the vendor's own client that sent the requests (client names it), for example 0.171.0 for codex-cli: the number alone."),
         pi: z.string().nullable().describe("Pi's version, for example 1.6.0."),
+        pi_extension: z.string().nullable().describe("Since 1.9.0. The name of Pi's extension that took the requests to the proxy: pi-provimux, or before 22 November 2026 pi-cliproxyapi-provider, the extension pi-provimux was forked from."),
         pi_provimux: z.string().nullable().describe("The version of pi-provimux, Pi's extension for Provimux, for example 105.0.7."),
         provimux: z.string().nullable().describe("Provimux's version, for example 8.1.7-pmx.3."),
+        cliproxyapi: z.string().nullable().describe("Since 1.9.0. CLIProxyAPI's version, where the proxy was CLIProxyAPI before it became Provimux on 22 November 2026, for example 8.0.53."),
         transport: z.string().nullable().describe("How Pi talked to Provimux, for example sse."),
         cache_warming: z.string().nullable().describe("Pi's cache warming setting, for example off: Pi kept no cache warm, and no extension that warms one was loaded."),
       })
-      .describe("Since 1.7.0. What sent the requests, with versions, as the raw result records them. Every key is on every evaluation; null = not recorded. The probe records its version from 4 November 2026; the runs through Pi record theirs from 27 November 2026; the vendors' own clients record none in their published results."),
+      .describe("Since 1.7.0. What sent the requests, with versions, as the raw result records them. Every key is on every evaluation; null = not recorded. The probe records its version from 4 November 2026; the runs through Pi record theirs from 27 November 2026, and those of 7 to 11 November name Pi's extension and the proxy with no version of Pi; the vendors' own clients give theirs from the night of 23 November 2026 (since 1.9.0)."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 

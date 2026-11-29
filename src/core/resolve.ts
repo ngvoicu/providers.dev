@@ -676,7 +676,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     // What sent a run's requests, with versions: the measurements file's, every key present, null where it gives none.
     const toolsOf = (tools: Record<string, string | null> | undefined): EvaluationTools => {
       const one = (key: keyof EvaluationTools): string | null => tools?.[key] ?? null;
-      return { probe: one("probe"), pi: one("pi"), pi_provimux: one("pi_provimux"), provimux: one("provimux"), transport: one("transport"), cache_warming: one("cache_warming") };
+      return { probe: one("probe"), client: one("client"), pi: one("pi"), pi_extension: one("pi_extension"), pi_provimux: one("pi_provimux"), provimux: one("provimux"), cliproxyapi: one("cliproxyapi"), transport: one("transport"), cache_warming: one("cache_warming") };
     };
 
     for (const run of observed.cache) {

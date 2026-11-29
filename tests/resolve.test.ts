@@ -506,11 +506,11 @@ describe("resolve: measurements", () => {
   });
 
   it("carries what sent the requests, with versions, every key on every evaluation, null where the file gives none", () => {
-    const tools = { pi: "1.6.0", pi_provimux: "105.0.7", provimux: "8.1.7-pmx.3", transport: "sse", cache_warming: "off" };
+    const tools = { pi: "1.6.0", pi_extension: "pi-provimux", pi_provimux: "105.0.7", provimux: "8.1.7-pmx.3", transport: "sse", cache_warming: "off" };
     const withTools: ObservedFile = { ...observed, cache: observed.cache.map((run) => run.id === "run-1" ? { ...run, tools } : run) };
     const { catalog } = resolve(input([], { observed: withTools, routes, labels: directLabel, additions: [login] }));
-    expect(ext(catalog.lab!.models["model-a"]!).cache.evaluations[0]!.tools).toEqual({ probe: null, ...tools });
-    expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations[0]!.tools).toEqual({ probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null });
+    expect(ext(catalog.lab!.models["model-a"]!).cache.evaluations[0]!.tools).toEqual({ probe: null, client: null, cliproxyapi: null, ...tools });
+    expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations[0]!.tools).toEqual({ probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null });
   });
 
   it("files a run by the lifetime that reached the provider, and says where the proxy asked for it (added_by_proxy)", () => {

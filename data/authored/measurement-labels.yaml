@@ -13,8 +13,9 @@
 # owner's word of 2026-11-29: Pi with pi-provimux, and groundtruth's probe for plain requests. Their versions are not
 # in a label: each evaluation carries the versions its raw result records (`tools`), and says where it records none.
 # No run so far loaded pi-cache-keeper or had Pi's cache warming on (`cache_warming: off`), so no label names it.
-# The Pi runs of 7 to 11 November 2026 went through the extension pi-provimux was forked from
-# (pi-cliproxyapi-provider) and record no versions.
+# The Pi runs of 7 to 11 November 2026 went through Pi with pi-cliproxyapi-provider (the extension pi-provimux was
+# forked from) and CLIProxyAPI 8.0.53, which their tools say; no version of Pi was recorded. An own client's version
+# is in tools too (from the night of 23 November 2026).
 # The ids stay `cliproxyapi` and `agent+cliproxyapi`, as the measurements file writes them.
 clients:
   direct:

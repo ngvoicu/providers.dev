@@ -698,6 +698,11 @@ by that lifetime since 2026-11-29: where a proxy added it, the run's `options` h
 it (Provimux asks Anthropic for the 1-hour cache on every Claude login), so the evaluation is a long one with
 `asked_by: "proxy"`, and an item holds evaluations of one `asked_by` only. The page says "Provimux asked for 1 h" on
 such a lifetime and its evaluations, where one the client asked for says "Sent".
+1.9.0 added `client`, `pi_extension` and `cliproxyapi` to the `tools` of a cache evaluation: the version of the
+vendor's own client (the number alone, Codex CLI 0.171.0 and Devin CLI 3000.14.30821 on the nights of 23 and 24
+November 2026), the name of Pi's extension (`pi-provimux`; `pi-cliproxyapi-provider` on the Pi runs of 7 to 11
+November 2026), and CLIProxyAPI's version where the proxy was still CLIProxyAPI (`8.0.53`). Such a Pi run reads "Pi
+with pi-cliproxyapi-provider, through CLIProxyAPI 8.0.53; versions of Pi and its extension not recorded".
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

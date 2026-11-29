@@ -92,9 +92,15 @@ export interface CacheEvaluation {
 export interface EvaluationTools {
   /** groundtruth's probe, for plain requests. */
   probe: string | null;
+  /** The vendor's own client's version. Since 1.9.0. */
+  client: string | null;
   pi: string | null;
+  /** The name of Pi's extension that reached the proxy: pi-provimux, or before it pi-cliproxyapi-provider. Since 1.9.0. */
+  pi_extension: string | null;
   pi_provimux: string | null;
   provimux: string | null;
+  /** CLIProxyAPI's version, where the proxy was CLIProxyAPI before it became Provimux. Since 1.9.0. */
+  cliproxyapi: string | null;
   /** How Pi talked to Provimux, for example sse. */
   transport: string | null;
   /** Pi's cache warming setting, for example off. */
@@ -629,16 +635,19 @@ export function settingsText(settings: JsonObject | undefined): string {
 
 /**
  * What sent an evaluation's requests, with versions, in one line, from its `tools` alone:
- * `Pi 1.6.0 with pi-provimux 105.0.7 over SSE, cache warming off, through Provimux 8.1.7-pmx.3`, `groundtruth's probe
- * 0.3.4`. "Versions not recorded" where the raw result records none.
+ * `Pi 1.6.0 with pi-provimux 105.0.7 over SSE, cache warming off, through Provimux 8.1.7-pmx.3`, `Pi with
+ * pi-cliproxyapi-provider, through CLIProxyAPI 8.0.53; versions of Pi and its extension not recorded`, `groundtruth's
+ * probe 0.3.4`, `Version 0.171.0` (the own client the row names). "Versions not recorded" where none is recorded.
  */
 export function toolsText(tools: EvaluationTools): string {
-  const through = tools.provimux === null ? "" : `, through Provimux ${tools.provimux}`;
-  if (tools.pi !== null) {
-    const extension = tools.pi_provimux === null ? "" : ` with pi-provimux ${tools.pi_provimux}`;
+  const through = tools.provimux !== null ? `, through Provimux ${tools.provimux}` : tools.cliproxyapi !== null ? `, through CLIProxyAPI ${tools.cliproxyapi}` : "";
+  if (tools.client !== null) return `Version ${tools.client}`;
+  if (tools.pi !== null || tools.pi_extension !== null) {
+    const extension = tools.pi_extension === null ? "" : ` with ${tools.pi_extension}${tools.pi_provimux === null ? "" : ` ${tools.pi_provimux}`}`;
     const transport = tools.transport === null ? "" : ` over ${tools.transport.toUpperCase()}`;
     const warming = tools.cache_warming === null ? "" : `, cache warming ${tools.cache_warming}`;
-    return `Pi ${tools.pi}${extension}${transport}${warming}${through}`;
+    const unrecorded = tools.pi === null ? "; versions of Pi and its extension not recorded" : "";
+    return `Pi${tools.pi === null ? "" : ` ${tools.pi}`}${extension}${transport}${warming}${through}${unrecorded}`;
   }
   if (tools.probe !== null) return `groundtruth's probe ${tools.probe}${through}`;
   return "Versions not recorded";

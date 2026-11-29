@@ -29,7 +29,7 @@ function run(id: string, client: string, profile: RetentionProfile, results: [nu
     retention_profile: profile, parameter: null, value: null, asked_by: null, late_excluded: 0, note: null, source: `https://example.com/results/${id}.json`,
     results: results.map(([age, hits, checks]) => cacheResult(age === 0 ? "control" : "timed", age, hits, checks)),
     client_kind: client === "direct" ? "direct" : client === "muse-code" ? "own_client" : "proxy",
-    tools: { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null },
+    tools: { probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null },
     ...more,
   };
 }
@@ -460,10 +460,13 @@ describe("stale evidence", () => {
 });
 
 describe("the tools of an evaluation", () => {
-  const none = { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null };
+  const none = { probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null };
   it("names them with their versions, from tools alone, and says so where none is recorded", () => {
-    expect(toolsText({ ...none, pi: "1.6.0", pi_provimux: "105.0.7", provimux: "8.1.7-pmx.3", transport: "sse", cache_warming: "off" }))
+    expect(toolsText({ ...none, pi: "1.6.0", pi_extension: "pi-provimux", pi_provimux: "105.0.7", provimux: "8.1.7-pmx.3", transport: "sse", cache_warming: "off" }))
       .toBe("Pi 1.6.0 with pi-provimux 105.0.7 over SSE, cache warming off, through Provimux 8.1.7-pmx.3");
+    expect(toolsText({ ...none, pi_extension: "pi-cliproxyapi-provider", cliproxyapi: "8.0.53" }))
+      .toBe("Pi with pi-cliproxyapi-provider, through CLIProxyAPI 8.0.53; versions of Pi and its extension not recorded");
+    expect(toolsText({ ...none, client: "0.171.0" })).toBe("Version 0.171.0");
     expect(toolsText({ ...none, probe: "0.3.4" })).toBe("groundtruth's probe 0.3.4");
     expect(toolsText(none)).toBe("Versions not recorded");
   });

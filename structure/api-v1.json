@@ -2827,7 +2827,15 @@
               "type": "string",
               "nullable": true
             },
+            "client": {
+              "type": "string",
+              "nullable": true
+            },
             "pi": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi_extension": {
               "type": "string",
               "nullable": true
             },
@@ -2836,6 +2844,10 @@
               "nullable": true
             },
             "provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "cliproxyapi": {
               "type": "string",
               "nullable": true
             },
@@ -5349,7 +5361,15 @@
               "type": "string",
               "nullable": true
             },
+            "client": {
+              "type": "string",
+              "nullable": true
+            },
             "pi": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi_extension": {
               "type": "string",
               "nullable": true
             },
@@ -5358,6 +5378,10 @@
               "nullable": true
             },
             "provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "cliproxyapi": {
               "type": "string",
               "nullable": true
             },

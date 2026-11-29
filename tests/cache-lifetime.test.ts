@@ -69,7 +69,7 @@ function evaluation(id: string, client: string, date: string, text: string, more
     note: null,
     source: `https://example.com/${id}`,
     client_kind: kindOf(client),
-    tools: { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null },
+    tools: { probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null },
     ...more,
   };
 }
