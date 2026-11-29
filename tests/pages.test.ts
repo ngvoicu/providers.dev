@@ -1,17 +1,19 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parse, stringify } from "yaml";
 import { publish } from "../scripts/lib/publish.ts";
 import { stageSnapshot } from "../scripts/lib/stage.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
-import { escapeHtml } from "../src/core/format.ts";
+import { markdownHref } from "../src/core/agents.ts";
+import { FIXED_PAGES } from "../src/core/crawl.ts";
+import { entryHref, escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
 import { handlePage, type PageDeps } from "../src/core/pages.ts";
 import { openapi } from "../src/core/openapi.ts";
-import { PARAMS } from "../src/core/query.ts";
+import { SITE_DEFAULT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { readSnapshot, type AssetBinding } from "../src/core/snapshot.ts";
 import worker from "../worker/index.ts";
@@ -56,9 +58,9 @@ describe("API response boundary", () => {
   it("renders every public page family from API responses, without access to an index or catalog", async () => {
     const routes = [
       ["/?provider=provider-02&limit=2&offset=2", "/api/v1/entries?"],
-      ["/providers/?q=Provider", "/api/v1/providers?q="],
+      ["/providers/", "/api/v1/providers?"],
       ["/providers/provider-02/", "/api/v1/providers/provider-02"],
-      ["/models/?q=model", "/api/v1/models?q="],
+      ["/models/", "/api/v1/models?"],
       ["/models/lab/model-4/", "/api/v1/models/lab/model-4"],
       ["/entries/provider-02/lab/model-4", "/api/v1/entries/provider-02/lab/model-4"],
       ["/evidence/", "/api/v1/corrections?"],
@@ -73,7 +75,9 @@ describe("API response boundary", () => {
       expect(response.status, path).toBe(200);
       const html = await response.text();
       expect(html).not.toContain("%%PAGE_");
-      expect(html).toContain(deps.meta.dataset_version);
+      // The dataset version is on the home page only (docs/design/static-at-deploy.md, D3).
+      if (path === "/?provider=provider-02&limit=2&offset=2") expect(html).toContain(deps.meta.dataset_version);
+      else expect(html, path).not.toContain(deps.meta.dataset_version);
       expect(calls.some((call) => call.startsWith(endpoint!)), path).toBe(true);
       expect(calls.every((call) => call.startsWith("/api/v1/"))).toBe(true);
     }
@@ -137,13 +141,13 @@ describe("API response boundary", () => {
       const response = await api(path);
       const body = await response.json() as { data: { name: string; entry_count: number; generated_at: string } };
       if (path === "/api/v1/models/lab/model-4") { body.data.name = "API response only"; body.data.entry_count = 12345; }
-      if (path === "/api/v1/meta") body.data.generated_at = "2030-01-02T03:04:00Z";
+      if (path === "/api/v1/meta") (body.data as unknown as Meta).upstream.fetched_at = "2030-01-02T03:04:00Z";
       return Response.json(body);
     });
     const html = await response.text();
     expect(html).toContain("<h1>API response only</h1>");
     expect(html).toContain("12,345");
-    expect(html).toContain("Published 2030-01-02 03:04 UTC");
+    expect(html).toContain("<li>models.dev imported 2030-01-02</li>");
   });
 
   it("prints cache lifetimes from safe, and the lifetime each client held under them", async () => {
@@ -364,16 +368,16 @@ describe("API response boundary", () => {
     expect(text).not.toMatch(/pull_request_target|secrets\.|npm run sync|wrangler|deploy:|git push/);
   });
 
-  it("renders the requested homepage filters and page before JavaScript runs", async () => {
-    const path = "/?provider=provider-02&limit=2&offset=2&sort=model";
-    const html = await (await page(path)).text();
-    const result = await (await api("/api/v1/entries?provider=provider-02&limit=2&offset=2&sort=model")).json() as { data: { ref: string }[] };
-    expect(html.match(/<tr>/g)?.length).toBe(3); // header + two requested rows
-    for (const entry of result.data) expect(html).toContain(entry.ref);
-    expect(html).toContain("Page 2 of 10");
-    expect(html).toContain('href="/?provider=provider-02&amp;limit=2&amp;offset=4&amp;sort=model"');
-    // A known filter with a value the API refuses is left out on the page (the API still refuses it).
-    expect((await page("/?min_context=nope")).status).toBe(200);
+  it("is page one of the catalog in the site's order at every address, and says that filters need JavaScript", async () => {
+    const plain = await (await page("/")).text();
+    const result = await (await api(`/api/v1/entries?${SITE_DEFAULT}`)).json() as { total: number; data: { ref: string }[] };
+    expect([...plain.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(result.data.map((item) => item.ref));
+    expect(plain).toContain(`<code>/api/v1/entries?${escapeHtml(SITE_DEFAULT)}</code>`);
+    expect(plain).toContain(`Page 1 of ${Math.ceil(result.total / 50)}`);
+    expect(plain).toContain("<noscript><p class=\"note mt-3\">Filters, sorting and further pages need JavaScript. Without it, this page lists the first 50 entries; each provider's page lists all of its entries.</p></noscript>");
+    for (const path of ["/?provider=provider-02&limit=2&offset=2&sort=model", "/?min_context=nope", "/?sort=cache_long&order=desc&lifetime_basis=documented"]) {
+      expect(await (await page(path)).text(), path).toBe(plain);
+    }
   });
 
   it("shows the version and the Stability section of the OpenAPI document on /docs/api/", async () => {
@@ -403,21 +407,6 @@ describe("API response boundary", () => {
     expect(html).toContain("new-value");
   });
 
-  it("takes the cache lifetime sorts and the basis filter through the catalog's address, as the API does", async () => {
-    const response = await page("/?sort=cache_long&order=desc&lifetime_basis=documented");
-    expect(response.status).toBe(200);
-    const html = await response.text();
-    const answer = await (await api("/api/v1/entries?lifetime_basis=documented&sort=cache_long&order=desc")).json() as { total: number; data: { ref: string }[] };
-    expect(html).toContain(`<code>/api/v1/entries?lifetime_basis=documented&amp;sort=cache_long&amp;order=desc</code>`);
-    expect(html).toContain(`${answer.total.toLocaleString("en-US")} entries`);
-    // The rows in the API's order (each row's copy button carries its entry id).
-    expect([...html.matchAll(/aria-label="Copy entry id"/g)].length).toBe(Math.min(answer.total, 50));
-    expect([...html.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(answer.data.map((item) => item.ref));
-    // No header is marked as sorted: the table has no cache lifetime sort control.
-    expect(html).not.toContain("aria-sort");
-    expect((await page("/?lifetime_basis=none")).status).toBe(200);
-  });
-
   it("the home page's lead names no count, and its facts line carries the counts from /api/v1/meta and the facets", async () => {
     const { data: meta } = (await (await api("/api/v1/meta")).json()) as { data: Meta };
     expect(meta.pi.snapshot).toBeNull();
@@ -430,24 +419,10 @@ describe("API response boundary", () => {
     expect(facts).toBe(`<span>${n(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${n(facets.evidence_entries)} corrected or evaluated</a></span><span>${n(meta.counts.providers)} providers, <a href="/?access=subscription">${n(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${n(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${n(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${meta.generated_at.slice(0, 10)}</span>`);
   });
 
-  it("keeps the basis filter in the catalog's form, with one value and with both", async () => {
-    const form = (html: string): string => html.match(/<form id="filters"[\s\S]*?<\/form>/)?.[0] ?? "";
-    const one = form(await (await page("/?lifetime_basis=measured&sort=cache_long&order=desc&limit=100")).text());
-    expect(one).toContain('<input type="hidden" name="lifetime_basis" value="measured">');
-    expect(one).toContain('<input type="hidden" name="sort" value="cache_long"><input type="hidden" name="order" value="desc"><input type="hidden" name="limit" value="100">');
-    const both = form(await (await page("/?lifetime_basis=documented,measured")).text());
-    expect(both).toContain('<input type="hidden" name="lifetime_basis" value="documented,measured">');
-    expect(form(await (await page("/")).text())).not.toContain('name="lifetime_basis"');
-  });
-
-  it("has every declared filter of the entry list in the catalog's form, as a control or carried, once", async () => {
-    // A query that sets every parameter, so that a carried one is written.
-    const all = "q=model&provider=provider-02&family=f&canonical_id=lab/model-1&type=chat&access=api&origin=upstream&cache=yes&cache_mode=implicit&lifetime_basis=measured&min_context=1&min_output=1&min_input_window=1&max_age_months=600&evaluated=false&disagree=false&sort=cache_short&order=desc&limit=10&offset=0"; // offset 0: a later page of a list this query leaves empty is not a page
-    expect(PARAMS.map(({ name }) => name).filter((name) => !all.includes(`${name}=`))).toEqual([]);
-    const html = (await (await page(`/?${all}`)).text()).match(/<form id="filters"[\s\S]*?<\/form>/)?.[0] ?? "";
+  it("has a control in the catalog's form for each filter a visitor sets, and carries the site's order", async () => {
+    const html = (await (await page("/")).text()).match(/<form id="filters"[\s\S]*?<\/form>/)?.[0] ?? "";
     const names = [...html.matchAll(/<(?:input|select)\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]);
-    // offset is left out on purpose: a new filter starts again at the first page.
-    expect([...names].sort()).toEqual(PARAMS.map(({ name }) => name).filter((name) => name !== "offset").sort());
+    expect(names).toEqual(["q", "provider", "access", "type", "cache", "cache_mode", "origin", "evaluated", "min_input_window", "min_output", "max_age_months", "disagree", "sort", "order", "limit"]);
   });
 
   it("takes the stale threshold from the published meta, on the pages and in the methodology", async () => {
@@ -653,10 +628,10 @@ it("keeps a provider whose every entry a catalog rule leaves out, with no entrie
   const html = await page.text();
   expect(html).toContain('<details class="more-models" open><summary><span class="count">2 models</span>');
   expect(html).toContain('<span class="listed-name">Oldfam 1.5</span>');
-  const catalog = await get("/?provider=old-router");
-  expect(catalog.status).toBe(200);
-  expect(await catalog.text()).toMatch(/<div id="empty" class="empty">/);
-  expect((await get("/providers/")).status).toBe(200);
+  expect((await get("/")).status).toBe(200);
+  const providersPage = await get("/providers/");
+  expect(providersPage.status).toBe(200);
+  expect(await providersPage.text()).toContain('<a href="/providers/old-router/">Old router</a>');
 });
 
 // pi's catalog on the pages (design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:
@@ -697,7 +672,7 @@ describe("pi's catalog on the pages", () => {
     expect(piDeps.meta.pi.snapshot?.fetched_at).toBe("2026-11-20T14:19:45.000Z");
   });
 
-  it("an entry page with a block: the request format, the address, each stated flag and level, whose data it is and when it was fetched and checked", async () => {
+  it("an entry page with a block: the request format, the address, each stated flag and level, whose data it is and when it was fetched", async () => {
     const { entry } = (await (await piApi("/api/v1/entries/provider-02/lab/model-0")).json() as { data: { entry: JsonObject } }).data;
     const block = (entry.providers_dev as JsonObject).pi as JsonObject;
     expect(block).toMatchObject({ api: "anthropic-messages", base_url: "https://api.provider-02.example/v1", differences: [] });
@@ -709,9 +684,10 @@ describe("pi's catalog on the pages", () => {
     for (const [name, value] of Object.entries(block.compat as JsonObject)) expect(section.split(`<code>${name}: ${escapeHtml(JSON.stringify(value))}</code>`).length - 1, name).toBe(1);
     expect(section).toContain("The <code>store</code> request field<div class=\"hint\"><code>supportsStore: false</code></div></dt><dd>Not accepted</dd>");
     for (const [level, value] of Object.entries(block.thinking_level_map as JsonObject)) expect(section).toContain(`<dt>${level}</dt><dd>${value === null ? '<span class="muted" title="Pi marks this level as not supported.">not supported</span>' : `<code>${value}</code>`}</dd>`);
-    // Whose data it is, and as of when: fetched from pi, last checked unchanged, its values in the rows, pi's list.
+    // Whose data it is, and as of when: fetched from pi, its values in the rows, pi's list. When pi's feed was last
+    // checked is on the home page only: it changes with every publication.
     expect(section).toContain("Fetched <span class=\"date\" title=\"2026-11-20 14:19 UTC\">2026-11-20</span> from <a href=\"https://pi.dev/api/models\"");
-    expect(section).toContain("Last checked <span class=\"date\" title=\"2026-11-21 04:17 UTC\">2026-11-21</span>, unchanged");
+    expect(html).not.toMatch(/Last checked|last checked|2026-11-21/);
     expect(section).toContain("Not verified by providers.dev");
     expect(section).toContain("Its limits, prices and cache lifetimes: the last source of each value above");
     expect(section).toContain('href="https://pi.dev/models?provider=provider-02"');
@@ -803,14 +779,15 @@ describe("pi's catalog on the pages", () => {
     // The date of the import that wrote pi's data (fetched_at), the kind of date the models.dev mark has; not the check.
     const [fetched, checked] = [snapshot!.fetched_at.slice(0, 10), snapshot!.checked_at.slice(0, 10)];
     expect(fetched).not.toBe(checked);
-    for (const path of ["/?q=model-4&limit=200", "/providers/provider-02/", "/models/lab/model-4/"]) {
+    // The home page draws its rows with the same rowHtml, in the browser too (tests/render.test.ts).
+    for (const path of ["/providers/provider-02/", "/models/lab/model-4/"]) {
       const html = await piPage(path);
       const listed = rowOf(html, "provider-02/lab/model-4");
       expect(listed, path).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry.');
       // Three sources, each a mark and its date, pi's last.
       const sources = listed.split('<td class="nowrap source-col" data-label="Source">')[1]!.split("</td>")[0]!;
       expect(sources.replace(/<[^>]+>/g, " ").trim().split(/\s+/), path).toEqual(["models.dev", expect.stringMatching(/^\d{4}-\d\d-\d\d$/), "providers.dev", "2026-11-01", "pi.dev", fetched]);
-      expect(sources, path).toMatch(new RegExp(`>pi\\.dev</span><span class="muted date" title="Fetched from Pi&#39;s catalog ${fetched} \\d\\d:\\d\\d UTC\\. Last checked ${checked} \\d\\d:\\d\\d UTC: unchanged since the fetch\\.">${fetched}</span></span>$`));
+      expect(sources, path).toMatch(new RegExp(`>pi\\.dev</span><span class="muted date" title="Fetched from Pi&#39;s catalog ${fetched} \\d\\d:\\d\\d UTC\\.">${fetched}</span></span>$`));
       expect(listed).not.toMatch(/\d differs?|otherwise/i);
       expect(listed).not.toContain("pi-differ");
       // The pi.dev mark and what follows it show fetched_at, not checked_at. Only that part is searched: the models.dev
@@ -846,7 +823,7 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("the home page says nothing about differences in anything about pi: not in a row, not in a column's title", async () => {
-    for (const path of ["/", "/?q=model-4&limit=200"]) {
+    for (const path of ["/"]) {
       const html = await piPage(path);
       // Every text and every attribute value of the page, and of them those that speak of pi.
       const aboutPi = html.split(/[<>"]/).filter((piece) => /\bpi\b|pi\.dev|Pi&#39;s/i.test(piece));
@@ -857,14 +834,14 @@ describe("pi's catalog on the pages", () => {
   });
 
   it("the pi.dev mark is a mark like the other sources, not a link, on rows and on the entry page", async () => {
-    for (const path of ["/?q=model-4&limit=200", "/providers/provider-02/", "/entries/provider-02/lab/model-4", "/entries/provider-02/lab/model-0"]) {
+    for (const path of ["/", "/providers/provider-02/", "/entries/provider-02/lab/model-4", "/entries/provider-02/lab/model-0"]) {
       const html = await piPage(path);
       expect(html, path).toContain('<span class="origin pi"');
       expect(html, path).not.toMatch(/<a [^>]*class="origin pi"|href="(?:\/entries\/[^"]*)?#pi"/);
     }
   });
 
-  it("7. the footer says \"last checked\" only after a check later than the fetch, and no last good snapshot without one", async () => {
+  it("7. the home page's footer says \"last checked\" only after a check later than the fetch, and no last good snapshot without one", async () => {
     /** The pages read /api/v1/meta with `pi` replaced. */
     const withMeta = (pi: (meta: Meta["pi"]) => Meta["pi"]) => async (path: string) => {
       const response = await piApi(path);
@@ -872,7 +849,7 @@ describe("pi's catalog on the pages", () => {
       const body = (await response.json()) as { meta: unknown; data: Meta };
       return new Response(JSON.stringify({ ...body, data: { ...body.data, pi: pi(body.data.pi) } }), { status: 200, headers: { "Content-Type": "application/json" } });
     };
-    const footer = async (read: (path: string) => Promise<Response>) => (await (await handlePage(new Request("https://providers.dev/providers/"), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
+    const footer = async (read: (path: string) => Promise<Response>) => (await (await handlePage(new Request("https://providers.dev/"), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
     const fetchedOnly = await footer(withMeta((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, checked_at: pi.snapshot!.fetched_at } })));
     expect(fetchedOnly).toContain("<li>Pi's catalog fetched 2026-11-20</li>");
     expect(fetchedOnly).not.toContain("last checked");
@@ -890,9 +867,184 @@ describe("pi's catalog on the pages", () => {
     expect(later).toContain("<li>Pi's catalog fetched 2026-11-21, last checked 2026-11-22</li>");
   });
 
-  it("dates pi's catalog in the footer of every page, and says when its last import failed", async () => {
-    const html = await piPage("/providers/");
-    expect(html).toContain("<li>Pi's catalog fetched 2026-11-20, last checked 2026-11-21</li>");
-    expect(html).not.toContain("The last import of Pi's catalog failed");
+  it("dates pi's catalog in the footer of every page; the check and a failed import on the home page's only", async () => {
+    const home = (await piPage("/")).split("<footer>")[1]!;
+    expect(home).toContain("<li>Pi's catalog fetched 2026-11-20, last checked 2026-11-21</li>");
+    expect(home).not.toContain("The last import of Pi's catalog failed");
+    expect(home).not.toContain('href="/#dataset"');
+    for (const path of ["/providers/", "/providers/provider-02/", "/models/lab/model-4/", "/entries/provider-02/lab/model-4", "/evidence/", "/docs/methodology/"]) {
+      const footer = (await piPage(path)).split("<footer>")[1]!;
+      expect(footer, path).toMatch(/^<li>models\.dev imported \d{4}-\d\d-\d\d<\/li><li>Pi's catalog fetched 2026-11-20<\/li><li><a href="\/#dataset">Version and publication<\/a><\/li><\/footer>/);
+    }
+    // A failed import is said on the home page and nowhere else in the footer.
+    const failing = async (path: string) => {
+      const response = await piApi(path);
+      if (!path.startsWith("/api/v1/meta")) return response;
+      const body = (await response.json()) as { meta: unknown; data: Meta };
+      const data = { ...body.data, sync: { ...body.data.sync, last_attempt_ok: false }, pi: { ...body.data.pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } } };
+      return Response.json({ ...body, data });
+    };
+    const footerOf = async (path: string) => (await (await handlePage(new Request(`https://providers.dev${path}`), { api: failing, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
+    expect(await footerOf("/")).toContain('<li class="stale">The last import failed. This is the last good snapshot.</li>');
+    expect(await footerOf("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
+    expect(await footerOf("/providers/")).not.toMatch(/failed/);
+  });
+});
+
+// The lists are built whole (docs/design/static-at-deploy.md, D2): the page reads every page of the API's list, here
+// three items at a time so that it must follow next_offset many times, and shows every row with no page links.
+describe("the lists, whole", () => {
+  const small = (path: string) => api(path.replace("limit=200", "limit=3"));
+  const rows = (html: string): string[] => [...html.matchAll(/<tr><th scope="row"><a href="([^"]+)"/g)].map((match) => match[1]!);
+  const all = async <T>(path: string): Promise<T[]> => (await (await api(`${path}${path.includes("?") ? "&" : "?"}limit=200`)).json() as { data: T[] }).data;
+
+  it("/providers/ and /models/ have every row, in the API's order", async () => {
+    const providers = await all<{ id: string }>("/api/v1/providers");
+    const models = await all<{ id: string }>("/api/v1/models");
+    expect(providers.length).toBeGreaterThan(3);
+    const providersPage = await (await page("/providers/", small)).text();
+    expect(rows(providersPage)).toEqual(providers.map((provider) => providerHref(provider.id)));
+    const modelsPage = await (await page("/models/", small)).text();
+    expect(rows(modelsPage)).toEqual(models.map((model) => modelHref(model.id)));
+    for (const html of [providersPage, modelsPage]) expect(html).not.toMatch(/aria-label="Pages"|Page \d+ of|<form/);
+  });
+
+  it("/evidence/ has every correction and every evaluation", async () => {
+    const html = await (await page("/evidence/", small)).text();
+    const corrections = await all<{ change: { reason: string } }>("/api/v1/corrections");
+    const cache = await all<{ entry_ref: string }>("/api/v1/evaluations/cache");
+    const limits = await all<{ entry_ref: string }>("/api/v1/evaluations/limits");
+    // The fixture has few; tests/render.test.ts shows 250 of each on one page.
+    expect(corrections.length + cache.length + limits.length).toBeGreaterThan(0);
+    expect(html.split('<div class="change !max-w-none">').length - 1).toBe(corrections.length);
+    expect(html.split("#cache\">").length - 1).toBe(cache.length);
+    expect(html.split("#limits\">").length - 1).toBe(limits.length);
+    expect(html).not.toMatch(/aria-label="Pages"|Page \d+ of|_offset=/);
+  });
+});
+
+// A page carries nothing of the publication as a whole (docs/design/static-at-deploy.md, section 1): the same data and
+// templates give the same page whenever they are built. Two publications of one dataset at two instants of one day: a
+// scheduled run that found nothing new, whose publication time, models.dev check, Pi check and last attempt moved; and
+// two runs at which Pi's import failed, each at its own attempt time, over the same last good Pi data.
+describe("two builds of one dataset at two instants", () => {
+  const FIRST = "2026-11-14T04:17:12.000Z";
+  const SECOND = "2026-11-14T22:51:40.000Z";
+  type Build = { deps: LoadedDeps; now: () => Date };
+  const cases: Record<"unchanged" | "pi failing", Build[]> = { unchanged: [], "pi failing": [] };
+
+  beforeAll(async () => {
+    for (const [name, builds] of Object.entries(cases)) {
+      const dir = tempDataDir();
+      writeAuthored(dir);
+      for (const instant of [FIRST, SECOND]) {
+        const now = () => new Date(instant);
+        await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())), now });
+        // A failed Pi import leaves the last good data and its times as they were, and records the attempt.
+        const failing = name === "pi failing";
+        writePiSnapshot(dir, fixturePi(12, 30), { fetched_at: "2026-11-12T14:19:45.000Z", checked_at: failing ? "2026-11-13T10:43:00.000Z" : instant }, failing ? { last_attempt_at: instant, status: "failed", error: "pi.dev answered HTTP 503" } : { last_attempt_at: instant, status: "unchanged" });
+        expect(publish({ dataDir: dir, rootDir: ROOT, now }).errors).toEqual([]);
+        const copy = join(tempDataDir(), "published");
+        cpSync(join(dir, "published"), copy, { recursive: true });
+        builds.push({ deps: depsFrom(copy), now });
+      }
+    }
+  });
+
+  it("differ in what changes with every publication, and not in the data", () => {
+    const [first, second] = cases.unchanged.map(({ deps }) => deps.meta) as [Meta, Meta];
+    expect(first.dataset_version).toBe(second.dataset_version);
+    expect([first.generated_at, second.generated_at]).toEqual([FIRST, SECOND]);
+    expect([first.pi.snapshot?.checked_at, second.pi.snapshot?.checked_at]).toEqual([FIRST, SECOND]);
+    expect(first.upstream.checked_at).not.toBe(second.upstream.checked_at);
+    expect(first.upstream.fetched_at).toBe(second.upstream.fetched_at);
+    const [failedFirst, failedSecond] = cases["pi failing"].map(({ deps }) => deps.meta) as [Meta, Meta];
+    expect([failedFirst.pi.sync, failedSecond.pi.sync].map((sync) => [sync.last_attempt_ok, sync.last_attempt_at])).toEqual([[false, FIRST], [false, SECOND]]);
+    expect(failedFirst.dataset_version).toBe(failedSecond.dataset_version);
+    expect(failedFirst.pi.snapshot?.fetched_at).toBe("2026-11-12T14:19:45.000Z");
+  });
+
+  it.each(["unchanged", "pi failing"] as const)("give every page and its markdown byte-equal, but the home page (%s)", async (name) => {
+    const builds = cases[name];
+    const { index } = builds[0]!.deps;
+    const pages = [
+      ...FIXED_PAGES,
+      ...index.providers.map((provider) => providerHref(provider.id)),
+      ...[...new Set(index.entries.flatMap((entry) => (entry.canonical_id ? [entry.canonical_id] : [])))].map((id) => modelHref(id)),
+      ...index.entries.map((entry) => entryHref(entry.ref)),
+    ];
+    const addresses = [...pages, ...pages.map((path) => markdownHref(path))];
+    const differing: string[] = [];
+    for (const path of addresses) {
+      const [a, b] = await Promise.all(builds.map(async ({ deps, now }) => {
+        const read = (api: string) => handleApi(new Request(`https://providers.dev${api}`), deps);
+        const response = await handlePage(new Request(`https://providers.dev${path}`), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
+        expect(response.status, path).toBe(200);
+        return response.text();
+      }));
+      if (a !== b) differing.push(path);
+    }
+    expect(addresses.length).toBeGreaterThan(1000);
+    expect(differing).toEqual(["/", "/index.html.md"]);
+    // Where Pi failed, the home page says so, and no other page does.
+    if (name === "pi failing") {
+      const read = (api: string) => handleApi(new Request(`https://providers.dev${api}`), builds[0]!.deps);
+      const at = async (path: string) => (await handlePage(new Request(`https://providers.dev${path}`), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
+      expect(await at("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
+      for (const path of ["/providers/provider-02/", "/entries/provider-02/lab/model-0"]) expect(await at(path), path).not.toMatch(/failed|last good/);
+    }
+  }, 180_000);
+});
+
+// The home page's script (src/client/explorer.ts), run over a stand-in for the page: the built page is page one of the
+// catalog in the site's order, so an address that asks for another view is shown from the API when the page opens.
+describe("the home page's script", () => {
+  /** An element of the stand-in page: what the script reads and writes, and nothing more. */
+  const element = () => {
+    const attributes = new Map<string, string>();
+    return {
+      dataset: {} as Record<string, string>, hidden: false, innerHTML: "", textContent: "", href: "", value: "",
+      elements: { namedItem: () => null },
+      setAttribute: (name: string, value: string) => void attributes.set(name, value),
+      removeAttribute: (name: string) => void attributes.delete(name),
+      hasAttribute: (name: string) => attributes.has(name),
+      addEventListener: () => undefined, querySelector: () => null, focus: () => undefined, scrollIntoView: () => undefined,
+    };
+  };
+  const open = async (search: string): Promise<{ fetched: string[]; rows: string; count: string; address: string }> => {
+    const elements = new Map<string, ReturnType<typeof element>>();
+    const byId = (id: string) => elements.get(id) ?? elements.set(id, element()).get(id)!;
+    Object.assign(byId("entries").dataset, { now: "2026-11-14", staleAfterDays: "90", version: deps.meta.dataset_version, publication: deps.meta.generated_at });
+    const fetched: string[] = [];
+    let address = `/${search}`;
+    const globals = {
+      document: { getElementById: byId, querySelectorAll: () => [], addEventListener: () => undefined },
+      window: { addEventListener: () => undefined, setTimeout },
+      location: { search, pathname: "/", reload: () => { throw new Error("reloaded"); } },
+      history: { replaceState: (_: unknown, __: string, to: string) => { address = to; } },
+      fetch: async (path: string) => { fetched.push(path); return api(path); },
+    };
+    for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value);
+    vi.resetModules();
+    try {
+      await import("../src/client/explorer.ts");
+      for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 0));
+    } finally {
+      vi.unstubAllGlobals();
+    }
+    return { fetched, rows: byId("rows").innerHTML, count: byId("count").textContent, address };
+  };
+
+  it("asks the API for the view an address names, and draws its rows", async () => {
+    const view = await open("?provider=provider-02&limit=2&offset=2&sort=model");
+    expect(view.fetched).toEqual(["/api/v1/entries?provider=provider-02&sort=model&limit=2&offset=2"]);
+    const answer = await (await api(view.fetched[0]!)).json() as { total: number; data: { ref: string }[] };
+    expect([...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(answer.data.map((item) => item.ref));
+    expect(view.count).toBe(`${answer.total} entries`);
+    expect(view.address).toBe("?provider=provider-02&sort=model&limit=2&offset=2");
+  });
+
+  it("asks nothing at the plain address, nor where the address carries only what is not a filter", async () => {
+    for (const search of ["", "?utm_source=chatgpt.com"]) expect((await open(search)).fetched, search).toEqual([]);
   });
 });

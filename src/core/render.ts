@@ -56,22 +56,22 @@ function dateTag(date: string | null, today: Today): string {
 }
 
 /**
- * When providers.dev fetched pi's catalog, and when it last found it unchanged: `meta.pi.snapshot.fetched_at` moves only
- * when pi's feed changed, `checked_at` on every successful check, so the second says the data is current as of then.
- * Whether the last import failed is `meta.pi.sync`. All three are the API's; nothing here compares them.
+ * When providers.dev fetched the pi data a page shows: `meta.pi.snapshot.fetched_at`, the last good import, which moves
+ * only when an import brought a change. When the feed was last checked and whether the last import failed are of the
+ * publication, not of an entry: they are said on the home page only, in its footer. Each changes with publications
+ * whose data is the same, and a page that carried it would differ between two builds of that data
+ * (docs/design/static-at-deploy.md, section 1).
  */
 export interface PiDates {
   fetched: string | null;
-  checked: string | null;
-  failed_at: string | null;
-  failed: boolean;
 }
 export function piDates(meta: MetaPi | undefined): PiDates {
-  const day = (stamp: string | null | undefined): string | null => (stamp ? stamp.slice(0, 10) : null);
-  // A check is said only where there was one after the fetch: on the fetch itself, checked_at is fetched_at.
-  return { fetched: day(meta?.snapshot?.fetched_at), checked: piRechecked(meta) ? day(meta?.snapshot?.checked_at) : null, failed_at: day(meta?.sync.last_attempt_at), failed: meta?.sync.last_attempt_ok === false };
+  return { fetched: meta?.snapshot?.fetched_at ? meta.snapshot.fetched_at.slice(0, 10) : null };
 }
-/** Whether pi's feed was checked again after the fetch: `checked_at` a later instant than `fetched_at`, however spelled. */
+/**
+ * Whether pi's feed was checked again after the fetch: `checked_at` a later instant than `fetched_at`, however spelled.
+ * The home page's footer says the check only then: on the fetch itself, checked_at is fetched_at.
+ */
 export function piRechecked(meta: MetaPi | undefined): boolean {
   const snapshot = meta?.snapshot;
   return snapshot ? Date.parse(snapshot.checked_at) > Date.parse(snapshot.fetched_at) : false;
@@ -79,11 +79,7 @@ export function piRechecked(meta: MetaPi | undefined): boolean {
 const UTC = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, 16)} UTC`;
 function piDatesSaid(meta: MetaPi | undefined): string {
   const snapshot = meta?.snapshot;
-  const lastFailed = meta?.sync.last_attempt_ok === false ? ` The last import${meta.sync.last_attempt_at ? `, ${UTC(meta.sync.last_attempt_at)},` : ""} failed` : "";
-  if (!snapshot) return `This dataset has no Pi data.${lastFailed ? `${lastFailed}.` : ""}`;
-  const failed = lastFailed ? `${lastFailed}: this is the last good one.` : "";
-  const checked = piRechecked(meta) ? ` Last checked ${UTC(snapshot.checked_at)}: unchanged since the fetch.` : "";
-  return `Fetched from Pi's catalog ${UTC(snapshot.fetched_at)}.${checked}${failed}`;
+  return snapshot ? `Fetched from Pi's catalog ${UTC(snapshot.fetched_at)}.` : "This dataset has no Pi data.";
 }
 
 /**
@@ -100,10 +96,9 @@ function piMark(pi: PiSummary): string {
  * One line per source with its own date: the models.dev import, the newest providers.dev evidence, and, where pi's
  * catalog lists the entry, the pi.dev mark with the import of pi's catalog (`fetched_at` of `pi.snapshot` in
  * /api/v1/meta: like the models.dev date, it moves only when the data changed). The date is there wherever `pi` is
- * given: in a row and on the entry's own page. Only the entry's page (`entry`) has the date say that the last import
- * failed; in a row the date is plain like the models.dev one, and its title says the rest.
+ * given: in a row and on the entry's own page, the same in both.
  */
-function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi">, options: { today: Today; imported?: string; pi?: MetaPi; entry?: boolean }, inline = false, first = ""): string {
+function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi">, options: { today: Today; imported?: string; pi?: MetaPi }, inline = false, first = ""): string {
   // `first`: pairs a provider's page puts before the entry's own sources (the vendor's list that names the entry).
   const parts: string[] = first ? [first] : [];
   if (entry.origin !== "added") {
@@ -117,10 +112,7 @@ function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fi
   if (entry.pi) {
     // Without pi's data in /api/v1/meta there is no date, and the mark ends the list.
     const dates = piDates(options.pi);
-    const failed = options.entry === true && dates.failed;
-    const date = !options.pi || dates.fetched === null
-      ? ""
-      : `<span class="${failed ? "stale" : "muted date"}" title="${e(piDatesSaid(options.pi))}">${e(dates.fetched)}${failed ? " · last import failed" : ""}</span>`;
+    const date = !options.pi || dates.fetched === null ? "" : `<span class="muted date" title="${e(piDatesSaid(options.pi))}">${e(dates.fetched)}</span>`;
     parts.push(`${piMark(entry.pi)}${date}`);
   }
   return `<span class="sources${inline ? " side" : ""}">${parts.join("")}</span>`;
@@ -712,15 +704,12 @@ function piSection(block: PiBlock | null, meta: MetaPi | undefined): string {
   const dates = piDates(meta);
   const source = `<a href="${e(meta?.source ?? "https://pi.dev/api/models")}" rel="noopener">${e(shortUrl(meta?.source ?? "https://pi.dev/api/models"))}</a>`;
   const fetched = dates.fetched ? `<span>Fetched <span class="date" title="${e(UTC(meta!.snapshot!.fetched_at))}">${e(dates.fetched)}</span> from ${source}</span>` : `<span>From ${source}</span>`;
-  const checked = dates.checked ? `<span title="Pi's feed was checked again on this date and had not changed since the fetch.">Last checked <span class="date" title="${e(UTC(meta!.snapshot!.checked_at))}">${e(dates.checked)}</span>, unchanged</span>` : "";
-  // "The last good one" only where there is one: after a first import that failed, the dataset has no pi data.
-  const failed = dates.failed ? `<span class="stale" title="${e(piDatesSaid(meta))}">The last import${dates.failed_at ? `, ${e(dates.failed_at)},` : ""} failed${meta?.snapshot ? ": this is the last good one" : ""}</span>` : "";
   if (block === null) {
-    if (meta && meta.snapshot === null) return `<p class="muted">This dataset is built without Pi's catalog (${source}).${failed ? ` ${failed}` : ""}</p>`;
-    return `<p class="muted">Pi's model catalog does not list this entry.</p><p class="pi-facts muted">${fetched}${checked}${failed}</p>`;
+    if (meta && meta.snapshot === null) return `<p class="muted">This dataset is built without Pi's catalog (${source}).</p>`;
+    return `<p class="muted">Pi's model catalog does not list this entry.</p><p class="pi-facts muted">${fetched}</p>`;
   }
   const list = `https://pi.dev/models?provider=${encodeURIComponent(block.provider)}`;
-  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${fetched}${checked}${failed}<span>Not verified by providers.dev</span><span>Its limits, prices and cache lifetimes: the last source of each value above</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
+  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${fetched}<span>Not verified by providers.dev</span><span>Its limits, prices and cache lifetimes: the last source of each value above</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
 ${piCallTable(block)}
 <p class="hint"><a href="/docs/methodology/#pi">How Pi's catalog is used</a></p>`;
 }
@@ -764,7 +753,7 @@ export function entryHtml(view: EntryView): string {
   const safe = summary.safe;
   const api = `/api/v1${entryHref(summary.ref)}`;
   // The sources of the entry, the pi.dev mark among them where pi lists it, dated by the pi import.
-  const sources = sourcesHtml(summary, { today, imported: view.imported, pi: view.pi, entry: true }, true);
+  const sources = sourcesHtml(summary, { today, imported: view.imported, pi: view.pi }, true);
   // The note under the context window: exactly where the API publishes `window_tokens`.
   const window = safe.input_window.window_tokens;
   const note = window === null ? "" : `<div class="window-note" title="${exact(window)} tokens: the window the input shares with the response.">${windowNote(window)}</div>`;

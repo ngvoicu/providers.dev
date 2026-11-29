@@ -19,7 +19,8 @@ export const FIXED_PAGES: readonly string[] = [
 ];
 
 /**
- * The canonical query of a list page and whether the page is one to index. `params` is what the page kept of the
+ * No page calls this since the lists read no query (docs/design/static-at-deploy.md, D2); it goes with the Worker's
+ * page rendering (section 8 there). The canonical query of a list page and whether the page is one to index. `params` is what the page kept of the
  * request (its known parameters, each valid). A plain list and its pages at the default size are indexed, each its own
  * canonical: `offset` stays (written as a number), an offset of 0 and a limit equal to the default are left out, so
  * page one has one address. Anything else (a search, a filter, a sort, another page size, an offset between two pages)

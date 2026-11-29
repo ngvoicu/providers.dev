@@ -4,7 +4,6 @@ import { PUBLICATION_CACHE } from "./cache-control.ts";
 import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { API_LINKS, CONTENT_SIGNAL, entryMarkdownQuery, linkHeader, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, MARKDOWN_TYPE, markdownBase, markdownHref, prefersMarkdown } from "./agents.ts";
-import { listIndexing } from "./crawl.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
 import { apiDocsMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta } from "./page-meta.ts";
 import { catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
@@ -14,7 +13,7 @@ import { entryHref, escapeHtml as e, modelHref, providerHref, type Today } from 
 import type { Listing } from "./listings.ts";
 import type { JsonObject } from "./merge.ts";
 import { fillShell, PAGE_SHELL } from "./page-shell.ts";
-import { MODEL_PARAMS, PARAMS, parseParams, parseQuery, PROVIDER_PARAMS, serializeQuery, SITE_DEFAULT, type ParamDoc } from "./query.ts";
+import { parseParams, parseQuery, serializeQuery, SITE_DEFAULT, type ParamDoc } from "./query.ts";
 import { entryHtml, piRechecked } from "./render.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
@@ -45,11 +44,9 @@ class ApiError extends Error {
   constructor(status: number) { super(`API response ${status}`); this.status = status; }
 }
 
-/** The page offsets of the evidence page, one per paged section. */
-const EVIDENCE_PARAMS: ParamDoc[] = (["corrections_offset", "cache_offset", "limits_offset"] as const).map((name) => ({ name, kind: "integer", description: "Items to skip." }));
-
 /**
- * The pages' own lenient step in front of the API's validator, which stays strict. A page is often reached by a link
+ * No page calls this since the lists read no query (docs/design/static-at-deploy.md, D2); it goes with the Worker's
+ * page rendering (section 8 there). The pages' own lenient step in front of the API's validator, which stays strict. A page is often reached by a link
  * that carries more than its filters (utm_source=chatgpt.com, fbclid, ref, …) or a filter a person mistyped: the page
  * keeps of the query only the parameters `docs` describes whose value the API accepts (the first, where a name is
  * repeated) and leaves out everything else, as if it were not in the address. The browser's explorer does the same
@@ -101,18 +98,14 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
     }
     return items;
   };
-  /** A page past the last one of a list is not a page of it: the not-found page. */
-  const within = <T>(result: Envelope<T>): Envelope<T> => {
-    if (result.offset > 0 && result.data.length === 0) throw new ApiError(404);
-    return result;
-  };
   const now = new Date(`${deps.now().toISOString().slice(0, 10)}T00:00:00Z`);
 
   /** The page at `pathname`, with the request's query: its status, the meta it read, and what it shows. */
+  // A list is one page, whatever the query: page one of the catalog in the site's order (the browser shows any other
+  // view of it from the API, src/client/explorer.ts), and the providers, the models and the evidence whole. A query in
+  // the address is not read, so each list is the same page at every address with a query, as a built file will be.
   const pageAt = async (pathname: string): Promise<{ status: number; meta: Meta | undefined; view: View }> => {
     const path = pathname.replace(/\/+$/, "") || "/";
-    /** The page's address with only the parameters it uses: what its own links and forms carry on. */
-    const kept = (params: URLSearchParams): URL => new URL(`${pathname}${params.toString() ? `?${params}` : ""}`, url.origin);
     let meta: Meta | undefined;
     try {
       meta = await one<Meta>("/api/v1/meta");
@@ -121,24 +114,16 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
       const today: Today = { date: now, stale_after_days: meta.stale_after_days };
       let view: View;
       if (path === "/") {
-        const own = pageParams(url.searchParams, PARAMS);
-        const params = new URLSearchParams(own);
-        if (!params.has("sort")) for (const [name, value] of new URLSearchParams(SITE_DEFAULT)) if (!params.has(name)) params.set(name, value);
-        const parsed = parseQuery(params, true);
+        const parsed = parseQuery(new URLSearchParams(SITE_DEFAULT), true);
         if (!parsed.ok) throw new ApiError(400);
-        const [result, facets] = await Promise.all([read<Envelope<Summary>>(`/api/v1/entries?${serializeQuery(parsed.query)}`).then(within), one<Facets>("/api/v1/facets")]);
-        const listing = listIndexing(own);
-        const about = catalogMeta(meta, result, listing.index);
-        const canonical = `/${listing.search}`;
-        view = { ...about, html: catalogHtml(result, parsed.query, facets, meta, kept(own), today), canonical, index: listing.index, ld: canonical === "/" ? homeGraph(meta, about) : catalogPage(absolute(canonical), about, { type: "CollectionPage" }), links: canonical === "/" ? API_LINKS : [] };
+        const [result, facets] = await Promise.all([read<Envelope<Summary>>(`/api/v1/entries?${serializeQuery(parsed.query)}`), one<Facets>("/api/v1/facets")]);
+        const about = catalogMeta(meta, result, true);
+        view = { ...about, html: catalogHtml(result, parsed.query, facets, meta, new URL("/", url.origin), today), canonical: "/", ld: homeGraph(meta, about), links: API_LINKS };
       } else if (path === "/providers") {
-        const params = pageParams(url.searchParams, PROVIDER_PARAMS);
-        const own = kept(params);
-        const listing = listIndexing(params);
-        const result = within(await read<Envelope<ProviderSummary>>(`/api/v1/providers${own.search}`));
-        const about = providersMeta(result, listing.index);
-        const canonical = `/providers/${listing.search}`;
-        view = { ...about, html: providersHtml(result, own), canonical, index: listing.index, ld: catalogPage(absolute(canonical), about, { type: "CollectionPage" }) };
+        const providers = await all<ProviderSummary>("/api/v1/providers");
+        const about = providersMeta(providers);
+        const canonical = "/providers/";
+        view = { ...about, html: providersHtml(providers), canonical, ld: catalogPage(absolute(canonical), about, { type: "CollectionPage" }) };
       } else if (path.startsWith("/providers/")) {
         // The provider's model list, where a source has one: the API answers 404 for a provider it has no listing for.
         const [{ provider, entries }, listing, facets] = await Promise.all([
@@ -154,13 +139,10 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
         const canonical = providerHref(provider.id);
         view = { ...about, html: providerHtml(provider, entries, listing, imported, today, meta.pi), canonical, ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(canonical)]] }) };
       } else if (path === "/models") {
-        const params = pageParams(url.searchParams, MODEL_PARAMS);
-        const own = kept(params);
-        const listing = listIndexing(params);
-        const result = within(await read<Envelope<CanonicalModel>>(`/api/v1/models${own.search}`));
-        const about = modelsMeta(result, listing.index);
-        const canonical = `/models/${listing.search}`;
-        view = { ...about, html: modelsHtml(result, own), canonical, index: listing.index, ld: catalogPage(absolute(canonical), about, { type: "CollectionPage" }) };
+        const models = await all<CanonicalModel>("/api/v1/models");
+        const about = modelsMeta(models);
+        const canonical = "/models/";
+        view = { ...about, html: modelsHtml(models), canonical, ld: catalogPage(absolute(canonical), about, { type: "CollectionPage" }) };
       } else if (path.startsWith("/models/")) {
         if (!refFromPath(path.slice("/models/".length))) throw new ApiError(404);
         const [model, facets] = await Promise.all([one<CanonicalModelDetail>(`/api/v1${path}`), one<Facets>("/api/v1/facets")]);
@@ -180,19 +162,15 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
         const twin = (await deps.api(`/api/v1${canonical}.md`)).ok;
         view = { ...about, canonical, markdown: twin ? entryMarkdownQuery(summary.ref) : undefined, html: entryHtml({ summary, provider, model: entry, imported, today, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
-        const own = pageParams(url.searchParams, EVIDENCE_PARAMS);
-        const offset = (name: string): string => own.get(name) ?? "0";
         const [corrections, added, cache, measured] = await Promise.all([
-          read<Envelope<Correction>>(`/api/v1/corrections?offset=${offset("corrections_offset")}`).then(within),
+          all<Correction>("/api/v1/corrections"),
           all<ProviderSummary>("/api/v1/providers?origin=added"),
-          read<Envelope<CacheEvaluationRecord>>(`/api/v1/evaluations/cache?offset=${offset("cache_offset")}`).then(within),
-          read<Envelope<LimitEvaluationRecord>>(`/api/v1/evaluations/limits?offset=${offset("limits_offset")}`).then(within),
+          all<CacheEvaluationRecord>("/api/v1/evaluations/cache"),
+          all<LimitEvaluationRecord>("/api/v1/evaluations/limits"),
         ]);
-        // Its three sections page apart, so a later page of one repeats the first page of the others: only /evidence/ is indexed.
-        const listing = listIndexing(own, EVIDENCE_PARAMS.map(({ name }) => name), false);
-        const about = evidenceMeta(meta, listing.index);
-        const canonical = `/evidence/${listing.search}`;
-        view = { ...about, html: evidenceHtml(meta, corrections, added, cache, measured, kept(own), today), canonical, index: listing.index, ld: catalogPage(absolute(canonical), about) };
+        const about = evidenceMeta(meta);
+        const canonical = "/evidence/";
+        view = { ...about, html: evidenceHtml(meta, corrections, added, cache, measured, today), canonical, ld: catalogPage(absolute(canonical), about) };
       } else if (path === "/docs/api") {
         const openapi = await read<OpenApiDocument>("/api/v1/openapi.json");
         const about = apiDocsMeta(openapi.info);
@@ -248,9 +226,9 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
   const html = fillShell(await shell.text(), {
     title: e(view.title), description: e(view.description), head, html: view.html,
     nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),
-    dataset: meta ? `<li>Version <code>${e(meta.dataset_version)}</code></li><li>Published ${e(meta.generated_at.slice(0, 10))} ${e(meta.generated_at.slice(11, 16))} UTC</li><li>models.dev imported ${e(meta.upstream.fetched_at.slice(0, 10))}${meta.upstream.commit ? ` (<a href="https://github.com/anomalyco/models.dev/commit/${e(meta.upstream.commit)}"><code>${e(meta.upstream.commit.slice(0, 7))}</code></a>)` : ""}</li>${meta.sync.last_attempt_ok === false ? '<li class="stale">The last import failed. This is the last good snapshot.</li>' : ""}${meta.pi.snapshot ? `<li>Pi's catalog fetched ${e(meta.pi.snapshot.fetched_at.slice(0, 10))}${piRechecked(meta.pi) ? `, last checked ${e(meta.pi.snapshot.checked_at.slice(0, 10))}` : ""}</li>` : ""}${meta.pi.sync.last_attempt_ok === false ? `<li class="stale">${meta.pi.snapshot ? "The last import of Pi's catalog failed. Its data is the last good snapshot." : "The last import of Pi's catalog failed. This dataset has no Pi data."}</li>` : ""}` : '<li>Metadata unavailable</li>',
+    dataset: meta ? datasetLines(meta, path === "/") : '<li>Metadata unavailable</li>',
   });
-  const body = markdown ? pageMarkdown(html, view, status, meta, absolute) : html;
+  const body = markdown ? pageMarkdown(html, view, status, absolute) : html;
   const etag = await representationTag(body);
   const headers = new Headers({ "Content-Type": markdown ? MARKDOWN_TYPE : "text/html; charset=utf-8", "X-Content-Type-Options": "nosniff", ETag: etag, "Cache-Control": status === 200 ? PUBLICATION_CACHE : "no-store", "Content-Signal": CONTENT_SIGNAL });
   if (negotiated) headers.set("Vary", "Accept");
@@ -270,11 +248,11 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
 }
 
 /**
- * The markdown of a page: a few lines of front matter (its title and description, the HTML page it is a version of,
- * the publication), then the page's `<main>` and its footer, written as markdown. The raw JSON a page folds away is
+ * The markdown of a page: a few lines of front matter (its title and description, the HTML page it is a version of),
+ * then the page's `<main>` and its footer, written as markdown. The raw JSON a page folds away is
  * left out; the page's markdown links the API that serves it.
  */
-function pageMarkdown(html: string, view: View, status: number, meta: Meta | undefined, absolute: (address: string) => string): string {
+function pageMarkdown(html: string, view: View, status: number, absolute: (address: string) => string): string {
   const base = absolute(status === 200 ? view.canonical : "/");
   const options = { base, omit: (summary: string) => RAW_JSON_FOLDS.has(summary) };
   const front = [
@@ -282,12 +260,26 @@ function pageMarkdown(html: string, view: View, status: number, meta: Meta | und
     `title: ${JSON.stringify(view.title)}`,
     `description: ${JSON.stringify(view.description)}`,
     ...(status === 200 ? [`canonical: ${base}`] : []),
-    ...(meta ? [`dataset_version: ${meta.dataset_version}`, `dataset_generated_at: ${meta.generated_at}`] : []),
     "---",
   ].join("\n");
   const main = htmlToMarkdown(elementHtml(html, "main") ?? view.html, options);
   const footer = elementHtml(html, "footer");
   return `${front}\n\n${main}\n${footer ? `\n---\n\n${htmlToMarkdown(footer, options)}\n` : ""}`;
 }
+
+/**
+ * The footer's Dataset column. What changes with every publication (the dataset version, the publication time, the
+ * models.dev commit, when Pi's catalog was last checked, a failed import) is on the home page only, so that every other
+ * page is the same file whenever the same data is built (docs/design/static-at-deploy.md, section 1). Every page keeps
+ * the two import dates, which move only when the data does, and links to the home page's column.
+ */
+function datasetLines(meta: Meta, home: boolean): string {
+  const imported = `<li>models.dev imported ${e(meta.upstream.fetched_at.slice(0, 10))}${home && meta.upstream.commit ? ` (<a href="https://github.com/anomalyco/models.dev/commit/${e(meta.upstream.commit)}"><code>${e(meta.upstream.commit.slice(0, 7))}</code></a>)` : ""}</li>`;
+  const pi = meta.pi.snapshot ? `<li>Pi's catalog fetched ${e(meta.pi.snapshot.fetched_at.slice(0, 10))}${home && piRechecked(meta.pi) ? `, last checked ${e(meta.pi.snapshot.checked_at.slice(0, 10))}` : ""}</li>` : "";
+  if (!home) return `${imported}${pi}<li><a href="/#dataset">${DATASET_LINK}</a></li>`;
+  return `<li>Version <code>${e(meta.dataset_version)}</code></li><li>Published ${e(meta.generated_at.slice(0, 10))} ${e(meta.generated_at.slice(11, 16))} UTC</li>${imported}${meta.sync.last_attempt_ok === false ? '<li class="stale">The last import failed. This is the last good snapshot.</li>' : ""}${pi}${meta.pi.sync.last_attempt_ok === false ? `<li class="stale">${meta.pi.snapshot ? "The last import of Pi's catalog failed. Its data is the last good snapshot." : "The last import of Pi's catalog failed. This dataset has no Pi data."}</li>` : ""}`;
+}
+/** The words of the link from every other page's footer to the home page's Dataset column. */
+export const DATASET_LINK = "Version and publication";
 
 export { PAGE_SHELL };

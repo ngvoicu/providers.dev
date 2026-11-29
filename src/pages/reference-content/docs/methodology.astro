@@ -316,7 +316,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       Four times a day a scheduled job, at 04:17, 10:43, 16:29 and 22:51 UTC, fetches models.dev once per run, with a conditional request; a run that finds nothing new changes nothing. The import is validated before it replaces anything: it must be valid JSON in the expected structure, ids
       must match their keys, and it must not be empty or have lost a large share of its entries since the previous import. If validation fails or models.dev is unavailable, the previous
-      snapshot stays in place and keeps being served; the footer and <code>/api/v1/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
+      snapshot stays in place and keeps being served; the home page's footer and <code>/api/v1/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
     </p>
     <p>
       The same run fetches Pi's model catalog from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>, automatically and on its own: it is checked in the same way, and a
@@ -358,8 +358,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         then shows Pi's own spelling.
       </li>
       <li>
-        The page dates Pi's data twice: when providers.dev fetched it, which moves only when Pi's catalog changed, and when it was last checked and found unchanged. Pi's values are
-        imported, so they are never marked stale. When the last import failed, the page and the footer say so, and the last good catalog stays published.
+        The page dates Pi's data by when providers.dev fetched it, which moves only when Pi's catalog changed; the home page's footer also says when it was last checked and found
+        unchanged. Pi's values are imported, so they are never marked stale. When the last import failed, the home page's footer says so, and the last good catalog stays published, with its date.
       </li>
     </ul>
     <p>The page's words for Pi's request formats and flags:</p>

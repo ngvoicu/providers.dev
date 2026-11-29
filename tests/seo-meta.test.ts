@@ -168,7 +168,7 @@ describe("titles and descriptions", () => {
   it("gives every page of the fixture its own title and description, the same in the title, og:title and structured data", async () => {
     const { providers, models, entries } = await pagePaths();
     const paths = [
-      "/", "/?offset=50", "/providers/", "/models/", "/evidence/", "/docs/api/", "/docs/methodology/", "/docs/licensing/", "/docs/contributing/",
+      "/", "/providers/", "/models/", "/evidence/", "/docs/api/", "/docs/methodology/", "/docs/licensing/", "/docs/contributing/",
       ...providers.map((id) => `/providers/${encodeURIComponent(id)}/`),
       ...models.map((id) => `/models/${id.split("/").map(encodeURIComponent).join("/")}/`),
       ...entries.map((summary) => `/entries/${summary.ref.split("/").map(encodeURIComponent).join("/")}`),
@@ -403,7 +403,7 @@ describe("structured data", () => {
   });
 
   it("marks the lists and the evidence as pages of the catalog, and gives an error page none", async () => {
-    for (const path of ["/providers/", "/models/", "/?offset=50", "/evidence/", "/?q=model"]) {
+    for (const path of ["/providers/", "/models/", "/evidence/"]) {
       const result = await read(path);
       expect(pageNode(result)["@type"], path).toBe(path === "/evidence/" ? "WebPage" : "CollectionPage");
       claimsNothingElse(result.graph);

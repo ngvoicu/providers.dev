@@ -4,10 +4,11 @@ import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
 import { entryHtml, evaluationStrip, piRechecked, rowHtml, tableHead } from "../src/core/render.ts";
-import { DOCUMENTS_FOLD_TITLE, modelHtml, modelsTableHtml, providerHtml } from "../src/core/detail-view.ts";
+import { DOCUMENTS_FOLD_TITLE, evidenceHtml, modelHtml, modelsTableHtml, providerHtml } from "../src/core/detail-view.ts";
+import { modelsHtml, providersHtml } from "../src/core/catalog-view.ts";
 import type { ProviderSummary } from "../src/core/entries.ts";
 import type { Listing, ListingLists, ListingModel, ListingReasoning, ListingSource, ListingSources } from "../src/core/listings.ts";
-import { canonicalModels } from "../src/core/resources.ts";
+import { canonicalModels, type CacheEvaluationRecord, type CanonicalModel, type Correction, type LimitEvaluationRecord } from "../src/core/resources.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { NS, UpstreamModel, type ModelExtension } from "../src/core/schema.ts";
 import { pricingOf } from "../src/core/policies.ts";
@@ -15,7 +16,7 @@ import { finishLifetime, finishWindow, layPiOver, lifetimeSafe, limitOf, NO_CACH
 import { exact, usdUnrounded } from "../src/core/format.ts";
 import { span } from "../src/core/safe-view.ts";
 import type { PiBlock, PiCatalog, PiModel } from "../src/core/pi.ts";
-import type { MetaPi } from "../src/core/schema.ts";
+import type { Meta, MetaPi } from "../src/core/schema.ts";
 import { emptySafeValues, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 
 const row = (more: Partial<Summary>): string => rowHtml(summaryOf(more), { today: { date: new Date("2026-11-13T00:00:00Z"), stale_after_days: 90 } });
@@ -959,19 +960,22 @@ describe("pi's catalog on an entry's page and in a row", () => {
     for (const model of LISTED) expect(skeleton(page(model)), model).toEqual(skeleton(page("full")));
     expect(skeleton(page("full"))).toEqual(["In Pi's catalog", "As Pi states it", "Model", "Request format", "Address", "Input", "Reasoning", "Thinking levels", "What the provider accepts", "What Pi does", "Other flags", "Request limits"]);
     const unlisted = section(page("unlisted"));
-    expect(text(unlisted).trim()).toBe("How Pi calls the model Pi's model catalog does not list this entry. Fetched 2026-11-12 from pi.dev/api/models Last checked 2026-11-14 , unchanged");
+    expect(text(unlisted).trim()).toBe("How Pi calls the model Pi's model catalog does not list this entry. Fetched 2026-11-12 from pi.dev/api/models");
   });
 
-  it("says when pi's catalog was fetched and last checked, and that the last import failed when /meta says so", () => {
+  it("says when the pi data it shows was fetched, never when the feed was last checked nor that an import failed", () => {
     const fine = page("full");
-    expect(text(section(fine))).toContain("Fetched 2026-11-12 from pi.dev/api/models Last checked 2026-11-14 , unchanged");
-    expect(fine).toMatch(/>pi\.dev<\/span><span class="muted date" title="Fetched from Pi&#39;s catalog 2026-11-12 14:19 UTC\. Last checked 2026-11-14 04:17 UTC: unchanged since the fetch\.">2026-11-12<\/span>/);
+    expect(text(section(fine))).toContain("Fetched 2026-11-12 from pi.dev/api/models Not verified by providers.dev");
+    expect(fine).toMatch(/>pi\.dev<\/span><span class="muted date" title="Fetched from Pi&#39;s catalog 2026-11-12 14:19 UTC\.">2026-11-12<\/span>/);
+    // The check moves with every publication: it is on the home page's footer only (docs/design/static-at-deploy.md).
+    expect(fine).not.toMatch(/Last checked|last checked|unchanged since the fetch|2026-11-14/);
     expect(fine).toContain("It is the last source of each value.");
     expect(fine).not.toContain("failed");
+    // A failed import is of the publication, not of the entry: said on the home page's footer only. The page shows the
+    // date of the last good import, and is the same page whether the last attempt failed or not.
     const failed = page("full", meta({ last_attempt_at: "2026-11-15T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" }));
-    expect(text(section(failed))).toContain("The last import, 2026-11-15, failed: this is the last good one");
-    expect(failed).toContain(">2026-11-12 · last import failed</span>");
-    expect(text(section(page("unlisted", meta({ last_attempt_ok: false }))))).toContain("failed: this is the last good one");
+    expect(failed).toBe(fine);
+    expect(page("unlisted", meta({ last_attempt_ok: false }))).toBe(page("unlisted"));
   });
 
   it("6. a price in a warning is never rounded, a part and a tier alike", () => {
@@ -997,7 +1001,7 @@ describe("pi's catalog on an entry's page and in a row", () => {
     expect(usdUnrounded(1234.56789)).toBe("$1,234.56789");
   });
 
-  it("7. says \"last checked, unchanged\" only after a check later than the fetch, and calls nothing the last good one without a snapshot", () => {
+  it("7. says nothing of a check, after the fetch or not, nor of a failed import, with or without a snapshot", () => {
     const fetchedOnly: MetaPi = { ...meta(), snapshot: { ...meta().snapshot!, checked_at: "2026-11-12T14:19:45.000Z" } };
     for (const model of ["full", "unlisted"]) {
       const html = page(model, fetchedOnly);
@@ -1007,9 +1011,9 @@ describe("pi's catalog on an entry's page and in a row", () => {
     // A first import that failed: no snapshot, so nothing is the last good one.
     const failedFirst: MetaPi = { source: "https://pi.dev/api/models", snapshot: null, sync: { last_attempt_at: "2026-11-15T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" }, counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 } };
     const unlisted = page("unlisted", failedFirst);
-    expect(text(section(unlisted))).toContain("This dataset is built without Pi's catalog ( pi.dev/api/models ). The last import, 2026-11-15, failed");
-    expect(unlisted).not.toMatch(/last good/);
-    expect(unlisted).toContain("This dataset has no Pi data. The last import, 2026-11-15 04:17 UTC, failed.");
+    expect(text(section(unlisted)).trim()).toBe("How Pi calls the model This dataset is built without Pi's catalog ( pi.dev/api/models ).");
+    expect(unlisted).not.toMatch(/last good|failed|2026-11-15/);
+    expect(page("full", failedFirst)).not.toMatch(/last good|failed|2026-11-15/);
   });
 
   it("7, second review: a check is later by time, not by spelling", () => {
@@ -1019,10 +1023,10 @@ describe("pi's catalog on an entry's page and in a row", () => {
       expect(piRechecked(said)).toBe(false);
       expect(page("full", said)).not.toMatch(/Last checked|unchanged since the fetch/);
     }
-    // A later instant (05:00:01 UTC) that sorts before the fetch as text.
+    // A later instant (05:00:01 UTC) that sorts before the fetch as text: a check, said on the home page's footer only.
     const later = at("2026-11-21T05:00:00.000Z", "2026-11-21T03:00:01-02:00");
     expect(piRechecked(later)).toBe(true);
-    expect(text(section(page("full", later)))).toContain("Last checked 2026-11-21 , unchanged");
+    expect(page("full", later)).not.toMatch(/Last checked|unchanged since the fetch/);
   });
 
   it("a row prints the safe values pi gives and the warnings it causes, and no standing", () => {
@@ -1055,7 +1059,8 @@ describe("pi's catalog on an entry's page and in a row", () => {
     /** The source cell of a row, and what a reader sees in it. */
     const cell = (more: Partial<Summary>, pi?: MetaPi): string => rowHtml(summaryOf(more), { today, imported: "2026-11-13", pi }).split('data-label="Source">')[1]!.split("</td>")[0]!;
     const seen = (html: string): string[] => html.replace(/<[^>]+>/g, " ").trim().split(/\s+/);
-    const said = "Fetched from Pi&#39;s catalog 2026-11-12 14:19 UTC. Last checked 2026-11-14 04:17 UTC: unchanged since the fetch.";
+    // The fetch only: when pi's feed was last checked is said on the home page's footer.
+    const said = "Fetched from Pi&#39;s catalog 2026-11-12 14:19 UTC.";
 
     // models.dev and pi: the date of pi's data is fetched_at (2026-11-12), not the last check (2026-11-14).
     const two = cell(listed, meta());
@@ -1080,13 +1085,10 @@ describe("pi's catalog on an entry's page and in a row", () => {
     // No check after the fetch: the title says the fetch only.
     const once = { ...meta(), snapshot: { ...meta().snapshot!, checked_at: meta().snapshot!.fetched_at } };
     expect(cell(listed, once)).toContain('title="Fetched from Pi&#39;s catalog 2026-11-12 14:19 UTC.">2026-11-12</span>');
-    // The last import failed: in a row the date stays as plain as the models.dev one, and its title says so; the
-    // entry's page says it in words beside the date.
+    // The last import failed: the row and the entry's page show the date of the last good import, as they did.
     const failed = meta({ last_attempt_at: "2026-11-15T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" });
-    const after = cell(listed, failed);
-    expect(seen(after)).toEqual(["models.dev", "2026-11-13", "pi.dev", "2026-11-12"]);
-    expect(after).toContain(`<span class="muted date" title="${said} The last import, 2026-11-15 04:17 UTC, failed: this is the last good one.">2026-11-12</span>`);
-    expect(page("full", failed).split('<p class="id">')[1]!.split("</p>")[0]).toContain(">2026-11-12 · last import failed</span>");
+    expect(cell(listed, failed)).toBe(cell(listed, meta()));
+    expect(page("full", failed).split('<p class="id">')[1]!.split("</p>")[0]).toContain(`<span class="muted date" title="${said}">2026-11-12</span>`);
   });
 });
 
@@ -1288,5 +1290,54 @@ describe("the models of a provider", () => {
   it("puts in the fold, linked to its entry, a model of the list whose entry the page has no row for", () => {
     const html = table([], listing([model({ id: "swe-3", name: "SWE-3", entry: { provider: "devin", model: "swe-3" } })]));
     expect(rowOf(html, "swe-3")).toContain('<a href="/entries/devin/swe-3">SWE-3</a>');
+  });
+});
+
+// The lists are built whole (docs/design/static-at-deploy.md, D2): every row on one page, no page links, no search form,
+// and the API named at its plain address. More rows than one page of the API holds (200), to show nothing pages them.
+describe("the lists, whole", () => {
+  const MANY = 250;
+  const ids = Array.from({ length: MANY }, (_, i) => `p-${String(i).padStart(3, "0")}`);
+  const rowsOf = (html: string): string[] => [...html.matchAll(/<tr><th scope="row"><a href="([^"]+)"/g)].map((match) => match[1]!);
+  const noPaging = (html: string): void => {
+    expect(html).not.toMatch(/aria-label="Pages"|Page \d+ of|offset=|id="prev"|id="next"/);
+    expect(html).not.toContain("<form");
+  };
+
+  it("lists every provider, in the order given, with the API at its plain address", () => {
+    const providers = ids.map((id, at) => ({ id, name: `Provider ${at}`, access: at % 3 === 0 ? "subscription" : "api", access_reviewed: true, entry_count: at, evidence_entry_count: 0, origin: at % 5 === 0 ? "added" : "upstream" }) as unknown as ProviderSummary);
+    const html = providersHtml(providers);
+    expect(rowsOf(html)).toEqual(ids.map((id) => `/providers/${id}/`));
+    expect(html).toContain('<p class="lead mt-3">250 providers. Access describes how each provider is reached.</p>');
+    expect(html).toContain('<a href="/api/v1/providers"><code>GET /api/v1/providers</code></a>');
+    noPaging(html);
+    expect(providersHtml([])).toContain('<p class="empty">No providers.</p>');
+  });
+
+  it("lists every canonical model, in the order given, with the API at its plain address", () => {
+    const models = ids.map((id, at) => ({ id: `lab/${id}`, name: `Model ${at}`, entry_count: 2, subscription_entry_count: 1, evidence_entry_count: 0 }) as unknown as CanonicalModel);
+    const html = modelsHtml(models);
+    expect(rowsOf(html)).toEqual(ids.map((id) => `/models/lab/${id}/`));
+    expect(html).toContain("250 canonical models.");
+    expect(html).toContain('<a href="/api/v1/models"><code>GET /api/v1/models</code></a>');
+    noPaging(html);
+  });
+
+  it("lists every correction and every evaluation on the evidence page, the cache evaluations folded as before", () => {
+    const meta = { counts: { corrected_entries: MANY, added_providers: 0, cache_evaluations: MANY, limit_evaluations: MANY }, cache_ages_s: CACHE_AGES_S, issues: [], exclusions: [] } as unknown as Meta;
+    const corrections = ids.map((id) => ({ provider: id, entry_refs: [`${id}/m`], change: { path: "limit.context", op: "set", value: 1000, had_upstream: false, upstream: null, reason: `Reason ${id}`, evidence: [] } }) as Correction);
+    const of = (id: string) => ({ entry_ref: `${id}/m`, entry_name: `M ${id}` });
+    const cache = ids.map((id) => ({ kind: "cache", ...of(id), ...run(`run-${id}`, "direct", "short", [[0, 1, 1], [300, 3, 3]]) }) as unknown as CacheEvaluationRecord);
+    const limits = ids.map((id) => ({ kind: "limit", ...of(id), ...limitOf({ context: 1000, date: "2026-11-04" }) }) as unknown as LimitEvaluationRecord);
+    const html = evidenceHtml(meta, corrections, [], cache, limits, { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 });
+    for (const id of ids) {
+      expect(html).toContain(`Reason ${id}`);
+      expect(html).toContain(`<a href="/entries/${id}/m#cache">`);
+      expect(html).toContain(`<a href="/entries/${id}/m#limits">`);
+    }
+    expect(html).toContain("<details><summary>250 cache evaluations</summary>");
+    for (const path of ["/api/v1/corrections", "/api/v1/evaluations/cache", "/api/v1/evaluations/limits"]) expect(html).toContain(`<a href="${path}"><code>GET ${path}</code></a>`);
+    noPaging(html);
+    expect(evidenceHtml(meta, [], [], [], [], { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 })).toContain('<p class="muted">No corrections.</p>');
   });
 });

@@ -956,11 +956,10 @@ redirected. HSTS is not set.
   (`/entries/{provider}/{model}`). The other form of the final slash gets a 301 to it, with the query. The canonical
   link of a page is built from the ids the API returns (`providerHref`, `modelHref`, `entryHref`), never from the
   address as it was asked, so `/providers/%61nthropic/` states `/providers/anthropic/`.
-- The catalog, `/providers/` and `/models/`, and their pages at the default size (`?offset=50`, `?offset=100`, …), are
-  indexed, each page canonical to itself; page one has one address (no `offset=0`). A search, a filter, a sort,
-  another page size, or an offset between two pages is a view: `<meta name="robots" content="noindex, follow">`, and a
-  canonical that keeps every parameter choosing its rows, in name order. Of the evidence page, whose three sections
-  page apart, only `/evidence/` is indexed.
+- A list is one page, whatever the query in its address (`docs/design/static-at-deploy.md`, D2). `/` is page one of
+  the catalog in the site's order; its script shows any other view (a filter, a sort, a later page) from the API, at
+  once when the address names one. `/providers/`, `/models/` and `/evidence/` hold every row, with no paging. Each
+  states its plain address as canonical, so an address with a query is a copy of it.
 - An error page (404, 400, 503) has no canonical and `noindex`, in the page and in `X-Robots-Tag`. A 503 says
   `Retry-After: 300`, also from the Worker when no publication can be read.
 - Sitemaps: `/sitemap.xml` is an index of `/sitemap-pages.xml`, `/sitemap-providers.xml`, `/sitemap-models.xml` and
@@ -1008,15 +1007,15 @@ redirected. HSTS is not set.
 - Every page has a markdown version: `index.html.md` after an address that ends in `/` (`/index.html.md`,
   `/providers/anthropic/index.html.md`, `/models/openai/gpt-6.1-terra/index.html.md`, `/evidence/index.html.md`,
   `/docs/methodology/index.html.md`), `.md` after an entry's address (`/entries/anthropic/claude-opus-5-5.md`). A
-  list's query carries over (`/providers/index.html.md?offset=50`). The page's own address also answers in markdown
+  list's markdown is the whole list, as its page. The page's own address also answers in markdown
   to an `Accept` header that names `text/markdown` with a quality above 0 and not below that of `text/html` (in
   either order; `*/*` alone, no header, or `text/markdown;q=0` get HTML), with `Vary: Accept`. An address that is a
   page of its own stays that page: an entry whose id ends in `.md` keeps its address, and the entry whose `.md`
   address that would be names its markdown at `?format=markdown` (which every page answers). No `index.md` aliases
   and no `llms-full.txt`.
 - The markdown is the page: `handlePage` makes the HTML page for the request, then writes its `<main>` and its footer
-  as markdown, after a few lines of front matter (title, description, `canonical`, `dataset_version`,
-  `dataset_generated_at`). Every word, figure and label is the page's, in its order: "at least", Measured,
+  as markdown, after a few lines of front matter (title, description, `canonical`). The publication it is of is in
+  the answer's `X-Dataset-Version` and `X-Dataset-Generated-At`. Every word, figure and label is the page's, in its order: "at least", Measured,
   documented, "API list price of", In plan, Unknown, the warnings and each source's value in them, the evaluations
   and their dates. What it leaves out is not text of the page: forms, buttons, drawings marked `aria-hidden`, what
   the page hides, and the raw JSON a page folds away that the API serves whole ("Show the full entry as published",
@@ -1137,7 +1136,15 @@ A browser filter response from a new publication triggers a page reload so its c
 No model/provider HTML files are generated or maintained individually.
 
 `/api/v1/facets` exposes catalog filter options and counts. `/api/v1/corrections` exposes grouped corrections and
-their entry references. Evidence pages use those responses and independently paginated cache/limit evaluations.
+their entry references. The evidence page shows those responses and every cache and limit evaluation, whole.
+
+A page carries nothing that changes with every publication (`docs/design/static-at-deploy.md`, section 1): the
+dataset version, the publication time, the models.dev commit, when Pi's catalog was last checked and a failed import
+(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every other footer gives
+the models.dev import date and the date Pi's catalog was fetched, which move only when the data does, and links to the
+home page's. An entry dates its Pi data by that last good import, whether or not the latest attempt failed. So the
+same data and templates give the same page whenever they are built, while Pi's import fails too (`tests/pages.test.ts`,
+"two builds of one dataset").
 The scheduled workflow currently runs the full build on clean CI checkouts; local data refreshes can reuse built
 templates. The site is live at `https://providers.dev`; a change reaches it only through a deploy (the `Publish` run
 that a push to `main` on GitHub starts, or `npm run deploy` by hand), never by editing a local file.

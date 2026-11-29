@@ -221,4 +221,7 @@ document.addEventListener("keydown", (event) => {
 document.getElementById("retry")?.addEventListener("click", () => { void render(); });
 window.addEventListener("popstate", () => { query = readUrl(); fillForm(); void render(); });
 fillForm();
-// The first filtered page is already rendered from the API. No second fetch on hydration.
+// The page is page one of the catalog in the site's order, whatever its address. An address that asks for another view
+// (a shared link, a filter, a sort, a later page) is shown from the API, as a change of a filter is; the plain address
+// needs no second fetch.
+if (serializeQuery(query) !== serializeQuery(siteDefault())) void render();

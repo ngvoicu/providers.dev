@@ -58,20 +58,14 @@ export function catalogMeta(meta: Meta, result: Pick<Page<unknown>, "offset" | "
   };
 }
 
-/** The list of providers and its pages. */
-export function providersMeta(result: Pick<Page<unknown>, "offset" | "limit" | "total"> & { data: readonly unknown[] }, indexed: boolean): PageMeta {
-  const page = pageOf(result);
-  const title = full(`Providers and access methods${indexed ? "" : ": search"}${page ? `, ${page}` : ""}`);
-  if (result.offset === 0 && indexed) return { title, description: `${plural(result.total, "provider")} in the providers.dev catalog, each with how it is reached (API key, subscription or unclassified) and its number of model entries.` };
-  return { title, description: `${result.total === 0 ? "No providers" : rowsOf("Providers", result)} in the providers.dev catalog${indexed ? "" : " that match this search"}: how each is reached and its number of model entries.` };
+/** The list of providers, whole. */
+export function providersMeta(providers: readonly unknown[]): PageMeta {
+  return { title: full("Providers and access methods"), description: `${plural(providers.length, "provider")} in the providers.dev catalog, each with how it is reached (API key, subscription or unclassified) and its number of model entries.` };
 }
 
-/** The list of canonical models and its pages. */
-export function modelsMeta(result: Pick<Page<unknown>, "offset" | "limit" | "total"> & { data: readonly unknown[] }, indexed: boolean): PageMeta {
-  const page = pageOf(result);
-  const title = full(`Models across providers${indexed ? "" : ": search"}${page ? `, ${page}` : ""}`);
-  if (result.offset === 0 && indexed) return { title, description: `${plural(result.total, "canonical model")} in the providers.dev catalog. Each model's page compares its entries across providers and access methods.` };
-  return { title, description: `${result.total === 0 ? "No canonical models" : rowsOf("Canonical models", result)} in the providers.dev catalog${indexed ? "" : " that match this search"}, each with its entries across providers and access methods.` };
+/** The list of canonical models, whole. */
+export function modelsMeta(models: readonly unknown[]): PageMeta {
+  return { title: full("Models across providers"), description: `${plural(models.length, "canonical model")} in the providers.dev catalog. Each model's page compares its entries across providers and access methods.` };
 }
 
 /**
@@ -343,9 +337,9 @@ export function entryMeta(summary: Summary, found: readonly Summary[], labels: R
 }
 
 /** The evidence page: the four counts it shows at its top. */
-export function evidenceMeta(meta: Meta, indexed: boolean): PageMeta {
+export function evidenceMeta(meta: Meta): PageMeta {
   return {
-    title: full(`Evidence: corrections and evaluations${indexed ? "" : ", a later page"}`),
+    title: full("Evidence: corrections and evaluations"),
     description: `Corrections and evaluations published by providers.dev, each with its source and date: ${exact(meta.counts.corrected_entries)} corrected entries, ${exact(meta.counts.added_providers)} added providers, ${exact(meta.counts.cache_evaluations)} cache evaluations and ${exact(meta.counts.limit_evaluations)} measured limits.`,
   };
 }

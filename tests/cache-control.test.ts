@@ -170,7 +170,7 @@ describe("what is made from the publication", () => {
       const revalidated = await get("https://providers.dev/entries/provider-01/lab/model-2", { headers: { Accept: accept, "If-None-Match": response.headers.get("ETag")! } });
       expect([accept, revalidated.status, revalidated.headers.get("Vary"), revalidated.headers.get("Cache-Control")]).toEqual([accept, 304, "Accept", PUBLICATION_CACHE]);
     }
-    for (const path of ["/entries/nope/nope", "/entries/nope/nope.md", "/providers/nope/", "/sitemap-entries-99.xml", "/models/?offset=999999"]) {
+    for (const path of ["/entries/nope/nope", "/entries/nope/nope.md", "/providers/nope/", "/sitemap-entries-99.xml", "/models/nope/nope/"]) {
       const response = await get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, "no-store"]);
     }

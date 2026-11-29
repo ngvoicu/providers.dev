@@ -1,5 +1,5 @@
-// The pages read their query leniently (an address carrying utm_source, fbclid, ref… still opens the page); the API
-// stays strict. A page past the last one of a list is the not-found page.
+// A page opens whatever its address carries (utm_source, fbclid, ref…, a filter, a bad value): the lists read no query
+// (docs/design/static-at-deploy.md, D2), and no other page has parameters. The API stays strict.
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
@@ -53,24 +53,22 @@ describe("an HTML page ignores a query parameter it does not know", () => {
     });
   }
 
-  it("keeps the known filters beside an unknown parameter, with their meaning", async () => {
+  it("is the plain list beside a filter it would once have kept: the browser shows that view from the API", async () => {
     const html = await (await page("/?provider=provider-02&limit=2&offset=2&sort=model&utm_source=chatgpt.com")).text();
-    expect(html).toBe(await (await page("/?provider=provider-02&limit=2&offset=2&sort=model")).text());
-    expect(html).toContain("Page 2 of 10");
-    expect(html).toContain('href="/?provider=provider-02&amp;limit=2&amp;offset=4&amp;sort=model"');
-    const providers = await (await page("/providers/?q=Provider%202&ref=x")).text();
-    expect(providers).toBe(await (await page("/providers/?q=Provider%202")).text());
+    expect(html).toBe(await (await page("/")).text());
+    expect(html).not.toContain("Page 2 of");
+    expect(await (await page("/providers/?q=Provider%202&ref=x")).text()).toBe(await (await page("/providers/")).text());
   });
 });
 
-describe("a known filter with a value the API refuses: the page leaves that one filter out", () => {
+describe("a known filter with a value the API refuses: the page is the plain list", () => {
   for (const [path, plain] of [
     ["/?min_context=nope", "/"],
-    ["/?access=everything&provider=provider-02", "/?provider=provider-02"],
+    ["/?access=everything&provider=provider-02", "/"],
     ["/?limit=100000", "/"],
     ["/?lifetime_basis=none", "/"],
-    ["/?provider=provider-02&provider=provider-03", "/?provider=provider-02"],
-    ["/providers/?limit=0&access=api", "/providers/?access=api"],
+    ["/?provider=provider-02&provider=provider-03", "/"],
+    ["/providers/?limit=0&access=api", "/providers/"],
     ["/providers/?offset=-1", "/providers/"],
     ["/models/?offset=abc", "/models/"],
     ["/evidence/?corrections_offset=abc&cache_offset=-3", "/evidence/"],
@@ -88,26 +86,14 @@ describe("a known filter with a value the API refuses: the page leaves that one 
   });
 });
 
-describe("a page past the last one of a list is the not-found page", () => {
-  for (const path of ["/?offset=999999", "/?provider=provider-02&offset=20", "/providers/?offset=999999", "/models/?offset=999999", "/evidence/?corrections_offset=999999", "/evidence/?cache_offset=999999", "/evidence/?limits_offset=999999"]) {
-    it(`${path}: 404, noindex, a way back to the catalog`, async () => {
+describe("a page past the last one of a list, and an empty view, are the plain list", () => {
+  for (const path of ["/?offset=999999", "/?provider=provider-02&offset=20", "/?q=no-such-model-anywhere", "/providers/?offset=999999", "/providers/?q=no-such-provider", "/models/?offset=999999", "/evidence/?corrections_offset=999999", "/evidence/?cache_offset=999999", "/evidence/?limits_offset=999999"]) {
+    it(`${path}: 200, the page at its plain address`, async () => {
       const response = await page(path);
-      expect(response.status).toBe(404);
-      expect(response.headers.get("X-Robots-Tag")).toBe("noindex");
-      expect(response.headers.get("Cache-Control")).toBe("no-store");
-      const html = await response.text();
-      expect(html).toContain("<h1>Nothing at this address</h1>");
-      expect(html).toContain('<a class="button" href="/">Search the catalog</a>');
-      expect(html).not.toMatch(/Page \d+ of/);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe(await (await page(new URL(path, "https://providers.dev").pathname)).text());
     });
   }
-
-  it("the last page itself, and an empty list's first page, are pages", async () => {
-    expect((await page("/?provider=provider-02&limit=2&offset=18")).status).toBe(200);
-    expect((await page("/?q=no-such-model-anywhere")).status).toBe(200);
-    expect((await page("/providers/?q=no-such-provider")).status).toBe(200);
-    expect((await page("/providers/?offset=30&limit=1")).status).toBe(200);
-  });
 });
 
 describe("the JSON API stays strict", () => {

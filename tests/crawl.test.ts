@@ -114,26 +114,26 @@ describe("one address per page", () => {
 });
 
 describe("lists and their views", () => {
-  it("indexes the plain catalog and its pages, each canonical to itself", async () => {
-    expect(await head("/?offset=0")).toEqual({ status: 200, canonical: "https://providers.dev/", robots: null });
-    expect(await head("/?offset=50")).toEqual({ status: 200, canonical: "https://providers.dev/?offset=50", robots: null });
-    expect(await head("/?utm_source=chatgpt.com&offset=50&fbclid=x")).toEqual({ status: 200, canonical: "https://providers.dev/?offset=50", robots: null });
+  // A list is one page, as a built file will be (docs/design/static-at-deploy.md, D2): a query in its address is not
+  // read, and the page states its plain address as canonical, so an address with a query is a copy of it.
+  it("answers every address of a list with its one page, canonical to the plain address and indexed", async () => {
+    const lists: [string, string[]][] = [
+      ["/", ["/?offset=0", "/?offset=50", "/?q=model", "/?provider=provider-02&access=api", "/?sort=price_in&order=asc&offset=50", "/?limit=200", "/?offset=999999", "/?q=nothing-matches-this", "/?utm_source=chatgpt.com"]],
+      ["/providers/", ["/providers/?q=Provider", "/providers/?offset=999999", "/providers/?access=api&limit=5"]],
+      ["/models/", ["/models/?q=model&limit=5", "/models/?offset=5000"]],
+      ["/evidence/", ["/evidence/?corrections_offset=50", "/evidence/?cache_offset=999999", "/evidence/?limits_offset=7"]],
+    ];
+    for (const [plain, addresses] of lists) {
+      const html = await (await page(plain)).text();
+      for (const path of addresses) {
+        expect([path, await head(path)]).toEqual([path, { status: 200, canonical: `https://providers.dev${plain}`, robots: null }]);
+        expect(await (await page(path)).text(), path).toBe(html);
+      }
+    }
   });
 
-  it("follows but does not index a filtered, sorted or searched view, and its canonical keeps what chooses its rows", async () => {
-    expect(await head("/?q=model")).toEqual({ status: 200, canonical: "https://providers.dev/?q=model", robots: "noindex, follow" });
-    expect(await head("/?provider=provider-02&access=api")).toEqual({ status: 200, canonical: "https://providers.dev/?access=api&provider=provider-02", robots: "noindex, follow" });
-    expect(await head("/?sort=price_in&order=asc&offset=50")).toEqual({ status: 200, canonical: "https://providers.dev/?offset=50&order=asc&sort=price_in", robots: "noindex, follow" });
-    expect(await head("/?limit=200")).toEqual({ status: 200, canonical: "https://providers.dev/?limit=200", robots: "noindex, follow" });
-    expect(await head("/?offset=7")).toEqual({ status: 200, canonical: "https://providers.dev/?offset=7", robots: "noindex, follow" });
-    expect(await head("/providers/?q=Provider")).toEqual({ status: 200, canonical: "https://providers.dev/providers/?q=Provider", robots: "noindex, follow" });
-    expect(await head("/models/?q=model&limit=5")).toEqual({ status: 200, canonical: "https://providers.dev/models/?limit=5&q=model", robots: "noindex, follow" });
-    // A search with no result is a view like any other: 200, not indexed.
-    expect(await head("/?q=nothing-matches-this")).toEqual({ status: 200, canonical: "https://providers.dev/?q=nothing-matches-this", robots: "noindex, follow" });
-  });
-
-  it("answers a page past the end with a real 404, not indexed and with no canonical", async () => {
-    for (const path of ["/?offset=999999", "/providers/?offset=999999", "/models/?offset=5000", "/nope", "/entries/nope/nope"]) {
+  it("answers an address that is no page with a real 404, not indexed and with no canonical", async () => {
+    for (const path of ["/nope", "/entries/nope/nope", "/providers/nope/"]) {
       const response = await page(path);
       const html = await response.text();
       expect([path, response.status, response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "noindex"]);

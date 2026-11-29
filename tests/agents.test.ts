@@ -207,7 +207,10 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     expect(markdown.headers.get("Cache-Control")).toBe(page.headers.get("Cache-Control"));
     expect(markdown.headers.get("Vary")).toBeNull();
     const text = await markdown.text();
-    expect(text).toMatch(/^---\ntitle: ".+"\ndescription: ".+"\ncanonical: https:\/\/providers\.dev\/entries\/provider-01\/lab\/model-2\ndataset_version: \w+\ndataset_generated_at: \S+\n---\n\n/);
+    // No dataset version or publication time: the answer's X-Dataset-Version says which publication it is of.
+    expect(text).toMatch(/^---\ntitle: ".+"\ndescription: ".+"\ncanonical: https:\/\/providers\.dev\/entries\/provider-01\/lab\/model-2\n---\n\n/);
+    expect(text).not.toMatch(/dataset_version|dataset_generated_at/);
+    expect(markdown.headers.get("X-Dataset-Version")).toMatch(/^\w+$/);
     expect(text).toContain("\n# Model 2\n");
     // The home page and the API guide also name where the API is described.
     for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v1/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
@@ -268,18 +271,17 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
       expect([path, response.status, response.headers.get("Cache-Control"), response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "no-store", "noindex"]);
       expect(response.headers.get("Content-Type")).toBe(path.endsWith(".md") ? MARKDOWN : "text/html; charset=utf-8");
     }
-    // A list's page past its end, in markdown too.
-    expect((await ask("/providers/index.html.md?offset=999999")).status).toBe(404);
     // No index.md alias, no llms-full.txt.
     for (const path of ["/index.md", "/llms-full.txt", "/providers/anthropic/index.md"]) expect([path, (await ask(path)).status]).toEqual([path, 404]);
   });
 
-  it("keeps a list's own query in its markdown, and a view of a list out of the index there too", async () => {
-    const view = await ask("/providers/index.html.md?q=provider-0");
-    expect(view.status).toBe(200);
-    expect(view.headers.get("Link")).toBe(`<${SITE}/providers/?q=provider-0>; rel="canonical"`);
-    expect(view.headers.get("X-Robots-Tag")).toBe("noindex");
-    expect((await ask("/providers/index.html.md")).headers.get("X-Robots-Tag")).toBeNull();
+  it("answers a list's markdown address with the whole list, whatever its query, canonical to the plain page", async () => {
+    const plain = await (await ask("/providers/index.html.md")).text();
+    for (const path of ["/providers/index.html.md?q=provider-0", "/providers/index.html.md?offset=999999"]) {
+      const view = await ask(path);
+      expect([path, view.status, view.headers.get("Link"), view.headers.get("X-Robots-Tag")]).toEqual([path, 200, `<${SITE}/providers/>; rel="canonical"`, null]);
+      expect(await view.text(), path).toBe(plain);
+    }
   });
 
   it("sends www and plain http to the one address, markdown and llms.txt included", async () => {
