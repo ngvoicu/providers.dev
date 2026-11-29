@@ -15,3 +15,40 @@ rules:
         url: https://deploymentsafety.openai.com/gpt-6-astra
         date: "2026-11-25"
         note: '"Published September 3, 2026" ... "Today, we are releasing GPT-6 Astra, the most capable model we have ever broadly deployed."'
+  # ---- Whether a request on the ChatGPT plan's Codex login can ask for a cache lifetime. Measured by groundtruth on
+  # 2026-11-29: the plan's backend refused prompt_cache_options (ttl 12h) with HTTP 400 for gpt-6.2-sol. Only that
+  # model was tried; the other Codex entries stay unknown until they are. groundtruth's measurements file carries cache
+  # evaluations and limit evaluations, not a refused request field, so the result is stated here with its raw result.
+  - models: [gpt-6.2-sol]
+    reason: >-
+      groundtruth sent one request on a ChatGPT plan's Codex login with prompt_cache_options.ttl "12h" (OpenAI's field
+      for the 12-hour lifetime on the API) and the plan refused it with HTTP 400, "prompt_cache_options is not
+      supported on this model". The message refuses the field itself, not the value.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/results/codex-cache-ab-2026-11-29/ttl-probe.jsonl
+        date: "2026-11-29"
+        note: >-
+          One request at 11:58:38 UTC, Pi 1.7.0 straight to the Codex backend over SSE, model gpt-6.2-sol, with
+          prompt_cache_options {"ttl": "12h"} in the body: status 400, "prompt_cache_options is not supported on this
+          model". No answer, nothing cached. README of the run: results/codex-cache-ab-2026-11-29/README.md.
+    request_controls:
+      - id: cache.retention
+        support: unsupported
+        when: null
+        bindings: null
+        options: null
+        default: null
+        conditions:
+          - 'Measured: the plan refused prompt_cache_options (ttl "12h") with HTTP 400, "prompt_cache_options is not supported on this model" (2026-11-29). OpenAI documents no cache lifetime for the plan.'
+        evidence:
+          - kind: measured
+            url: https://github.com/ngvoicu/groundtruth/blob/main/results/codex-cache-ab-2026-11-29/ttl-probe.jsonl
+            date: "2026-11-29"
+            note: >-
+              One request, Pi 1.7.0 straight to the Codex backend over SSE, gpt-6.2-sol, prompt_cache_options
+              {"ttl": "12h"}: HTTP 400, "prompt_cache_options is not supported on this model".
+          - kind: documented
+            url: https://developers.openai.com/codex/models
+            date: "2026-11-29"
+            note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.
