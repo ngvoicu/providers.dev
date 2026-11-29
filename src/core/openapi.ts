@@ -8,7 +8,7 @@ import { CACHE_EVALUATION_PARAMS, CORRECTION_PARAMS, DEFAULT_LIMIT, FULL_LISTING
 type Schema = Record<string, unknown>;
 
 /** The version of the structure of /api/v1 (info.version). */
-export const API_VERSION = "1.9.0";
+export const API_VERSION = "1.9.1";
 
 /** A contract definition as JSON Schema (2020-12, which is what OpenAPI 3.1 uses). */
 export function jsonSchema(schema: z.ZodType, component?: string): Schema {
@@ -132,7 +132,7 @@ export function openapi(): Record<string, unknown> {
         "That promise covers everything providers.dev makes itself: summaries, providers_dev records, evaluations, corrections, evidence, paths and parameters. The fields imported from models.dev (limit, cost, capabilities, modalities and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev changes one of them, providers.dev takes the change over, and that is not a new major version of this API. The first case was on 2026-11-17: capabilities.tools.updates, until then true or false, became a list of the tool changes an API accepts in the middle of a conversation (add, remove, replace; [] for none).",
         "A client must ignore keys it does not know, and must tolerate a value of an enumerated field that it does not know, for example by reading it as unknown. A client that refuses either can break on a change /api/v1 allows.",
         "A change that removes, renames or retypes something would be /api/v2, published beside /api/v1, which is kept.",
-        "The version of this document, info.version, is the version of the structure of /api/v1. It started at 1.0.0 with the first public release. A release that adds something takes a minor step: 1.1.0, then 1.2.0, then 1.3.0, then 1.4.0, then 1.5.0, then 1.6.0, then 1.7.0, then 1.8.0, then 1.9.0. A correction that changes no structure, of the text alone or of a range that never worked, takes a patch step: 1.5.1 limited /listings?view=full to 40 listings a page; 1.6.1 took a listed model's window from its entry, not from the vendor's list, where the entry has a measured input window; 1.6.2 said that the vendor's list is the list one signed-in account received; 1.6.3 wrote the coding agent's name as Pi in the descriptions. 1.7.0 added tools to every cache evaluation, the tools that sent its requests with their versions, and named those tools in the labels and descriptions: groundtruth's probe, and Pi with pi-provimux. 1.8.0 added asked_by to every cache evaluation and every lifetime item: whether the client or the proxy the requests went through asked the provider for the lifetime. 1.9.0 added client, pi_extension and cliproxyapi to tools: the version of a vendor's own client, the name of Pi's extension, and the version of CLIProxyAPI where the proxy was CLIProxyAPI. The major number stays 1 within /api/v1.",
+        "The version of this document, info.version, is the version of the structure of /api/v1. It started at 1.0.0 with the first public release. A release that adds something takes a minor step: 1.1.0, then 1.2.0, then 1.3.0, then 1.4.0, then 1.5.0, then 1.6.0, then 1.7.0, then 1.8.0, then 1.9.0. A correction that changes no structure, of the text alone or of a range that never worked, takes a patch step: 1.5.1 limited /listings?view=full to 40 listings a page; 1.6.1 took a listed model's window from its entry, not from the vendor's list, where the entry has a measured input window; 1.6.2 said that the vendor's list is the list one signed-in account received; 1.6.3 wrote the coding agent's name as Pi in the descriptions. 1.7.0 added tools to every cache evaluation, the tools that sent its requests with their versions, and named those tools in the labels and descriptions: groundtruth's probe, and Pi with pi-provimux. 1.8.0 added asked_by to every cache evaluation and every lifetime item: whether the client or the proxy the requests went through asked the provider for the lifetime. 1.9.0 added client, pi_extension and cliproxyapi to tools: the version of a vendor's own client, the name of Pi's extension, and the version of CLIProxyAPI where the proxy was CLIProxyAPI. 1.9.1 said that the website's pages are built when the site is deployed, not on request, and listed answers the API already gave: 304 from /api/v1/openapi.json and /api.json, and 400 from /api/v1/openapi.json and /api/v1/catalog. The major number stays 1 within /api/v1.",
         "X-Dataset-Version, and dataset_version of /meta, are about the data, not about the structure: they change when the data changes, as a rule every day. They are not this version.",
       ] },
       { id: "unknown", title: "Unknown values", paragraphs: [
@@ -210,7 +210,7 @@ export function openapi(): Record<string, unknown> {
       ] },
       { id: "caching", title: "Versions and caching", paragraphs: [
         "X-Dataset-Version identifies the catalog and summaries. X-Dataset-Generated-At identifies publication time. Each response has an opaque ETag; reuse it only for the same URL. A 304 has no body. Fresh responses can be cached for 300 seconds with stale-while-revalidate for 3600 seconds.",
-        "HTML pages are rendered on request from API responses pinned to one publication. The browser sends filters to /api/v1/entries. Publishing data updates the API and pages without rebuilding page templates. Reference text is built with templates and available at /api/v1/docs/{document}.",
+        "The website's pages are files built from these API responses when the site is deployed, with the API that answers beside them: a page and the API are always of the same publication. The browser sends filters to /api/v1/entries. Reference text is built with templates and available at /api/v1/docs/{document}.",
       ] },
       { id: "errors", title: "Errors and exports", paragraphs: [
         "Errors return { error: { code, message, details? } }. 400 means invalid parameters, 404 an unknown resource, 405 an unsupported method, and 503 an incomplete or unavailable snapshot. Errors are not cached.",
@@ -270,8 +270,9 @@ export function openapi(): Record<string, unknown> {
       "/api/v1/catalog": get("/api/v1/catalog", {
         200: ok("The catalog", oneOf({ type: "object", description: "Keyed by provider id.", additionalProperties: ref("Provider") })),
         304: notModified,
+        400: badParams,
       }),
-      "/api/v1/openapi.json": get("/api/v1/openapi.json", { 200: ok("OpenAPI 3.1", { type: "object" }) }),
+      "/api/v1/openapi.json": get("/api/v1/openapi.json", { 200: ok("OpenAPI 3.1", { type: "object" }), 304: notModified, 400: badParams }),
       "/api/v1/facets": get("/api/v1/facets", { 200: ok("Filter options and counts", oneOf(ref("Facets"))), 304: notModified, 400: badParams }),
       "/api/v1/corrections": get("/api/v1/corrections", { 200: ok("A page of corrections", pageOf(ref("Correction"))), 304: notModified, 400: badParams }),
       "/api/v1/docs/{document}": get("/api/v1/docs/{document}", { 200: ok("Reference text", oneOf(ref("Documentation"))), 304: notModified, 400: badParams, 404: errorResponse("No such document") }, [pathParam("document", "methodology, licensing, contributing or support.", "methodology")]),
@@ -280,7 +281,7 @@ export function openapi(): Record<string, unknown> {
           summary: "Compatibility export",
           description:
             "The merged catalog keyed by provider id, in the models.dev v2 structure, with no envelope. Added entries may lack fields that models.dev requires; every entry carries `providers_dev`. The dataset version is in the X-Dataset-Version header. Sent gzip-compressed (`Content-Encoding: gzip`) to a client whose Accept-Encoding takes gzip, and as plain JSON to one that does not, with `Vary: Accept-Encoding`.",
-          responses: { 200: ok("Provider-keyed catalog", { type: "object", additionalProperties: ref("Provider") }) },
+          responses: { 200: ok("Provider-keyed catalog", { type: "object", additionalProperties: ref("Provider") }), 304: notModified },
         },
       },
     },

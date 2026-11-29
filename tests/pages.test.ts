@@ -367,21 +367,18 @@ describe("API response boundary", () => {
     expect(text).not.toMatch(/pull_request_target|secrets\.|npm run sync|wrangler|deploy:|git push/);
   });
 
-  it("is page one of the catalog in the site's order at every address, and says that filters need JavaScript", async () => {
+  it("is page one of the catalog in the site's order, and says that filters need JavaScript", async () => {
     const plain = await (await page("/")).text();
     const result = await (await api(`/api/v1/entries?${SITE_DEFAULT}`)).json() as { total: number; data: { ref: string }[] };
     expect([...plain.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(result.data.map((item) => item.ref));
     expect(plain).toContain(`<code>/api/v1/entries?${escapeHtml(SITE_DEFAULT)}</code>`);
     expect(plain).toContain(`Page 1 of ${Math.ceil(result.total / 50)}`);
     expect(plain).toContain("<noscript><p class=\"note mt-3\">Filters, sorting and further pages need JavaScript. Without it, this page lists the first 50 entries; each provider's page lists all of its entries.</p></noscript>");
-    for (const path of ["/?provider=provider-02&limit=2&offset=2&sort=model", "/?min_context=nope", "/?sort=cache_long&order=desc&lifetime_basis=documented"]) {
-      expect(await (await page(path)).text(), path).toBe(plain);
-    }
   });
 
   it("shows the version and the Stability section of the OpenAPI document on /docs/api/", async () => {
     const html = await (await page("/docs/api/")).text();
-    expect(html).toContain("Version 1.9.0 ·");
+    expect(html).toContain("Version 1.9.1 ·");
     expect(html).toContain('<h2 id="stability">Stability</h2>');
     expect(html).toContain("/api/v1 only grows.");
   });

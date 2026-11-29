@@ -1279,6 +1279,14 @@
           "304": {
             "headers": {},
             "content": {}
+          },
+          "400": {
+            "headers": {},
+            "content": {
+              "application/json": {
+                "ref": "Error"
+              }
+            }
           }
         }
       }
@@ -1307,6 +1315,18 @@
             "content": {
               "application/json": {
                 "type": "object"
+              }
+            }
+          },
+          "304": {
+            "headers": {},
+            "content": {}
+          },
+          "400": {
+            "headers": {},
+            "content": {
+              "application/json": {
+                "ref": "Error"
               }
             }
           }
@@ -1554,6 +1574,10 @@
                 }
               }
             }
+          },
+          "304": {
+            "headers": {},
+            "content": {}
           }
         }
       }
