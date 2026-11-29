@@ -93,7 +93,7 @@ export const ENDPOINTS: { path: string; summary: string; description?: string; p
   { path: "/api/v1/listings", summary: "List listings: every model a provider offers", description: "One listing per provider and access method that a source has a model list for, by provider id: every model any source lists (since 1.6.0). models is null unless view=full. Since 1.5.0.", params: LISTING_PARAMS, returns: "A page of Listing" },
   { path: "/api/v1/listings/{provider}", summary: "One listing with its models", description: "Since 1.5.0.", params: [], returns: "Listing" },
   { path: "/api/v1/meta", summary: "The dataset: version, counts, freshness, the stale threshold, what is left out, open issues", params: [], returns: "Meta" },
-  { path: "/api/v1/catalog", summary: "Everything in one file", description: "`{ meta, data }`, where `data` is keyed by provider id and each provider holds `models` keyed by model id. Includes full pricing and request controls; use paginated resources when a full download is unnecessary.", params: [], returns: "The catalog, keyed by provider id" },
+  { path: "/api/v1/catalog", summary: "Everything in one file", description: "`{ meta, data }`, where `data` is keyed by provider id and each provider holds `models` keyed by model id. Includes full pricing and request controls; use paginated resources when a full download is unnecessary. Sent gzip-compressed (`Content-Encoding: gzip`) to a client whose Accept-Encoding takes gzip, and as plain JSON to one that does not; the answer has `Vary: Accept-Encoding`, and an ETag of its own in each form. /data/catalog.json is the same answer, and /data/catalog.json.gz the same gzip as a file (`application/gzip`).", params: [], returns: "The catalog, keyed by provider id" },
   { path: "/api/v1/openapi.json", summary: "This document", params: [], returns: "OpenAPI 3.1" },
   // What the pages of the website are drawn from, beyond the resources above.
   { path: "/api/v1/facets", summary: "Catalog filter options and counts", params: [], returns: "Facets" },
@@ -279,7 +279,7 @@ export function openapi(): Record<string, unknown> {
         get: {
           summary: "Compatibility export",
           description:
-            "The merged catalog keyed by provider id, in the models.dev v2 structure, with no envelope. Added entries may lack fields that models.dev requires; every entry carries `providers_dev`. The dataset version is in the X-Dataset-Version header.",
+            "The merged catalog keyed by provider id, in the models.dev v2 structure, with no envelope. Added entries may lack fields that models.dev requires; every entry carries `providers_dev`. The dataset version is in the X-Dataset-Version header. Sent gzip-compressed (`Content-Encoding: gzip`) to a client whose Accept-Encoding takes gzip, and as plain JSON to one that does not, with `Vary: Accept-Encoding`.",
           responses: { 200: ok("Provider-keyed catalog", { type: "object", additionalProperties: ref("Provider") }) },
         },
       },
