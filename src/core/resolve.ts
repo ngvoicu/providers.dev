@@ -983,7 +983,12 @@ export function resolve(input: ResolveInput): ResolveResult {
         newestSource((owner.provenance ?? []).filter((change) => touches(change.path)).flatMap((change) => change.evidence));
       const addedOwn = (owner: DraftModel, listed: boolean): Dated =>
         newestSource([...(owner.evidence ?? []), ...declared].filter((source) => listed || source.kind !== "listed"));
-      const ownOf = (touches: (path: string) => boolean, listed: boolean): Dated => (extension.origin === "added" ? addedOwn(draftOwn, listed) : correctionsOf(draftOwn, touches));
+      // A correction of the field comes first, on an added entry too (as `lifetimeSource` and `limitSource` read it):
+      // its evidence is what the value rests on. An added entry with no correction of the field: its own evidence.
+      const ownOf = (touches: (path: string) => boolean, listed: boolean): Dated => {
+        const corrected = correctionsOf(draftOwn, touches);
+        return extension.origin === "added" && corrected.date === null ? addedOwn(draftOwn, listed) : corrected;
+      };
       // The price is the entry's whose price it is: on a subscription entry, the API entry it refers to (2.4).
       const priceDraft = drafts.get(priced);
       const ownerParts = priced === model ? { provider: id, model: model.id } : splitRef(reference ?? "");

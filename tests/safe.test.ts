@@ -341,6 +341,19 @@ describe("7. what providers.dev states", () => {
     // The price's evidence is what it rests on, never a model list.
     expect(safe("added/x").price).toMatchObject({ source: "providers.dev", date: "2026-11-05", sources: [{ input: 1, output: 2, evidence_url: "https://example.com/x" }] });
   });
+
+  it("an added entry an override corrects is dated by the correction's evidence, as its lifetime record is", () => {
+    const added: AuthoredProvider = {
+      id: "added", name: "Added", access: "api", access_basis: "fixture", evidence: [doc("2026-11-01")],
+      models: [{ id: "x", fields: { limit: { context: 64000 } }, evidence: [doc("2026-11-05", "https://example.com/x")] }],
+    };
+    const correction: OverrideFile = { provider: "added", rules: [{ models: ["x"], set: { capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } } } as never, reason: "a correction", evidence: [doc("2026-11-12", "https://example.com/ttl")] }] };
+    const { safe, catalog } = build({ additions: [added], overrides: [correction] });
+    expect(safe("added/x").cache_short).toMatchObject({ value: 300, source: "providers.dev", date: "2026-11-12", sources: [{ evidence_url: "https://example.com/ttl" }] });
+    expect(ext(catalog.added!.models.x!).cache.lifetime.short).toMatchObject({ safe_s: 300, date: "2026-11-12" });
+    // A field the override does not touch keeps the entry's own evidence.
+    expect(safe("added/x").input_window).toMatchObject({ value: 64000, date: "2026-11-05" });
+  });
 });
 
 describe("8. the price", () => {
