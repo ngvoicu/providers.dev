@@ -1,0 +1,111 @@
+// The file count of a build (scripts/lib/count-files.ts, scripts/count-files.ts) on made-up folders: what is counted,
+// in which part, and the three ranges: stated only below 18,000, a warning from 18,000, a failed build at 19,500.
+import { spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, stopMessage, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
+import { ROOT, tempDataDir } from "./helpers.ts";
+
+const write = (dir: string, path: string, content = "x") => {
+  mkdirSync(join(dir, path, ".."), { recursive: true });
+  writeFileSync(join(dir, path), content);
+};
+
+/** Adds files to a made-up build until it holds `total` entry pages, 1,000 to a folder. */
+function fillTo(dir: string, from: number, total: number): void {
+  for (let i = from; i < total; i++) {
+    if (i % 1000 === 0) mkdirSync(join(dir, "entries", `p${i / 1000}`), { recursive: true });
+    writeFileSync(join(dir, "entries", `p${Math.floor(i / 1000)}`, `m${i}.html`), "");
+  }
+}
+
+/** The script as the build runs it, over a made-up folder, without the bundle and with a summary file. */
+function run(dir: string): { status: number | null; stdout: string; stderr: string; summary: string } {
+  const summary = join(dir, "..", `summary-${Math.random().toString(36).slice(2)}.md`);
+  writeFileSync(summary, "");
+  const result = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir, "--no-bundle"], { encoding: "utf8", env: { ...process.env, GITHUB_STEP_SUMMARY: summary, GITHUB_ACTIONS: "true" } });
+  return { status: result.status, stdout: result.stdout, stderr: result.stderr, summary: readFileSync(summary, "utf8") };
+}
+
+describe("the file count", () => {
+  it("has its three numbers in one place", () => {
+    expect([FILES_WARN, FILES_STOP, FILES_LIMIT]).toEqual([18_000, 19_500, 20_000]);
+  });
+
+  it("counts what a deploy uploads: not _headers, _redirects, .assetsignore or what it names, no folder and no link", () => {
+    const dir = join(tempDataDir(), "dist");
+    write(dir, "_headers");
+    write(dir, "_redirects");
+    write(dir, ".assetsignore", "# comment\n\n.DS_Store\n/private/\n*.map\n");
+    write(dir, ".DS_Store");
+    write(dir, "entries/p/.DS_Store");
+    write(dir, "private/a.json");
+    write(dir, "_astro/app.js");
+    write(dir, "_astro/app.js.map");
+    write(dir, "entries/p/m.html");
+    write(dir, "entries/p/m.md");
+    write(dir, "providers/p/index.html");
+    write(dir, "providers/p/index.html.md");
+    write(dir, "snapshots/abc/data/meta.json");
+    write(dir, "current.json");
+    write(dir, "data/listings/p.json");
+    write(dir, "provimux/index.html");
+    write(dir, "provimux/index.html.md");
+    write(dir, "teamvssolo/llms.txt");
+    write(dir, "pi-cache-keeper/sitemap.xml");
+    write(dir, "robots.txt");
+    symlinkSync(join(dir, "robots.txt"), join(dir, "link.txt"));
+    mkdirSync(join(dir, "empty"));
+    expect(countFiles(dir)).toEqual({ total: 13, parts: { pages: 2, twins: 2, data: 3, "product sites": 4, other: 2 } });
+  });
+
+  it("reads .assetsignore as Wrangler does: a name at any depth, a path from the top, a folder with what it holds", () => {
+    expect(ignoredBy(".DS_Store", "a/b/.DS_Store")).toBe(true);
+    expect(ignoredBy("/robots.txt", "robots.txt")).toBe(true);
+    expect(ignoredBy("/robots.txt", "a/robots.txt")).toBe(false);
+    expect(ignoredBy("site/", "site/x/y.html")).toBe(true);
+    expect(ignoredBy("site/", "site")).toBe(false);
+    expect(ignoredBy("a/b", "a/b/c")).toBe(true);
+    expect(ignoredBy("a/b", "x/a/b")).toBe(false);
+    expect(() => ignoredBy("!keep.json", "keep.json")).toThrow(/negated/);
+  });
+
+  it("states a count under 18,000 and nothing more; warns from 18,000; fails the build at 19,500 with the count and the owner's decision", { timeout: 120_000 }, () => {
+    const dir = join(tempDataDir(), "dist");
+    fillTo(dir, 0, FILES_WARN - 1);
+    expect(verdictOf(countFiles(dir).total)).toBe("ok");
+    let result = run(dir);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("File count: 17,999 files of 20,000, 2,001 left (pages 17,999, twins 0, data 0, product sites 0, other 0).");
+    expect(result.stdout).not.toContain("::warning");
+    expect(result.summary).toContain("**17,999 files** of Cloudflare's 20,000 per deploy: 2,001 left.");
+
+    fillTo(dir, FILES_WARN - 1, FILES_WARN);
+    result = run(dir);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
+
+    fillTo(dir, FILES_WARN, FILES_STOP - 1);
+    result = run(dir);
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("::warning title=File count::19,499 files of 20,000.");
+
+    fillTo(dir, FILES_STOP - 1, FILES_STOP);
+    result = run(dir);
+    expect(result.status).toBe(1);
+    expect(result.stdout).not.toContain("::warning");
+    expect(result.stderr).toContain("This build has 19,500 files. Cloudflare's Free plan takes 20,000 per deploy, and this build stops at 19,500. Nothing was deployed: the live site stays as it is. The owner must decide what to do (docs/design/static-at-deploy.md, \"The file count\").");
+    expect(result.stdout).toContain(`::error title=File count::${stopMessage(FILES_STOP)}`);
+    expect(result.summary).toContain(`> ${stopMessage(FILES_STOP)}`);
+  });
+
+  it("says the same in the log and the summary, the bundle included", () => {
+    const count = { total: 1549, parts: { pages: 1, twins: 0, data: 1450, "product sites": 70, other: 28 } };
+    const bundle = { bytes: 1_215_713, gzip: 231_150 };
+    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB (226 KiB gzipped).");
+    expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
+    expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
+    expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
+  });
+});

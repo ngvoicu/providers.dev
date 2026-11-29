@@ -197,3 +197,28 @@ describe("the schedule", () => {
     expect(steps[gate]!.run).toBe("node scripts/deploy-gate.ts");
   });
 });
+
+describe("the file count", () => {
+  const scripts = (JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
+  const check = (parse(readFileSync(join(ROOT, ".github", "workflows", "check.yml"), "utf8")) as { jobs: { check: { steps: Step[] } } }).jobs.check.steps;
+
+  it("is the last step of npm run build, so it runs in Publish, in Check and on a laptop alike", () => {
+    expect(scripts.build!.split(" && ").at(-1)).toBe("node scripts/count-files.ts");
+  });
+
+  it("runs in Publish's build step, before the checks, the commit of the snapshot and the deploy", () => {
+    const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
+    expect(steps[build]!.run).toBe("npm run build");
+    // No continue-on-error: a failed count stops the run.
+    expect(steps[build]).not.toHaveProperty("continue-on-error");
+    for (const later of ["Lint, type-check and test", "Keep the new snapshot", "Decide whether to deploy", "Deploy to Cloudflare"]) {
+      expect(steps.findIndex((step) => step.name === later), later).toBeGreaterThan(build);
+    }
+  });
+
+  it("runs in Check's build step too", () => {
+    const build = check.findIndex((step) => step.name === "Build the dataset and the site");
+    expect(check[build]!.run).toBe("npm run build");
+    expect(check[build]).not.toHaveProperty("continue-on-error");
+  });
+});

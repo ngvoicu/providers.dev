@@ -16,7 +16,7 @@
     "structure:update": "node scripts/api-structure.ts",
     "compare:published": "node scripts/compare-published.ts",
     "dev": "npm run build && wrangler dev",
-    "build": "npm run data && npm run stage && npm run build:site",
+    "build": "npm run data && npm run stage && npm run build:site && node scripts/count-files.ts",
     "preview": "wrangler dev",
     "deploy": "wrangler deploy",
     "typecheck": "tsc --noEmit && astro check",

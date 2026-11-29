@@ -55,6 +55,11 @@ After editing templates, run `npm run build:site`; Wrangler serves the new asset
 The repository already holds an imported snapshot, so `npm run build` works without `npm run sync`.
 If there is no snapshot, the build stops and says so; it never falls back to sample data.
 
+The last step of `npm run build` is the file count (`scripts/count-files.ts`): the number of files a deploy would
+upload, in parts, and the size of the Worker's bundle, in the log and in the summary of a run on GitHub. Cloudflare's
+Free plan takes 20,000 files per deploy. From 18,000 the build writes a warning; at 19,500 it fails, before any test
+or deploy, and the owner decides what to do (`docs/design/static-at-deploy.md`, "The file count").
+
 ## How the data is put together
 
 ```

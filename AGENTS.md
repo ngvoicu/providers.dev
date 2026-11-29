@@ -175,7 +175,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ```
 npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
-npm run build       # data + stage + template build -> dist/
+npm run build       # data + stage + template build -> dist/, then the file count (fails at 19,500 files)
 npm run build:site  # rebuild templates only
 npm run refresh:data # data + stage into public/ and dist/; no template build
 npm run dev         # build + Wrangler dev (all pages and API)
