@@ -420,6 +420,105 @@
    "last_updated": "2026-09-01",
    "recommended_api": "chat-completions"
   },
+  "claude-fable-5-2": {
+   "id": "claude-fable-5-2",
+   "name": "Claude Fable 5.2",
+   "description": "Claude model for demanding reasoning and long-horizon agentic work",
+   "type": "chat",
+   "family": "claude-fable",
+   "canonical_id": "anthropic/claude-fable-5-2",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8.8,
+      "cache": {
+       "read": 0.22,
+       "write": {
+        "5m": 11,
+        "1h": 17.6
+       }
+      }
+     },
+     "output": {
+      "price": 44
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-11-09",
+   "recommended_api": "chat-completions"
+  },
   "claude-haiku-4-5": {
    "id": "claude-haiku-4-5",
    "name": "Claude Haiku 4.5 (latest)",
@@ -5937,8 +6036,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true,
-     "explicit": true
+     "implicit": true
     },
     "temperature": false,
     "top_k": false,
@@ -6033,6 +6131,341 @@
    "open_weights": false,
    "knowledge": "2026-03",
    "last_updated": "2026-10-13",
+   "recommended_api": "chat-completions"
+  },
+  "gemini-4-carbon": {
+   "id": "gemini-4-carbon",
+   "name": "Gemini 4 Carbon",
+   "description": "Google's most capable reasoning model for complex software engineering, deep math and science, high factual accuracy, and long-horizon autonomous agents",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-carbon",
+   "release_date": "2026-11-10",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.2,
+      "cache": {
+       "read": 0.11
+      }
+     },
+     "output": {
+      "price": 11
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 2.2
+     }
+    },
+    "video": {
+     "input": {
+      "price": 2.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-10",
+   "recommended_api": "chat-completions"
+  },
+  "gemini-4-hydrogen": {
+   "id": "gemini-4-hydrogen",
+   "name": "Gemini 4 Hydrogen",
+   "description": "Google's Gemini 4 model for everyday coding and agentic workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-hydrogen",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.5
+     }
+    },
+    "video": {
+     "input": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
+  "gemini-4-neon": {
+   "id": "gemini-4-neon",
+   "name": "Gemini 4 Neon",
+   "description": "Google's Gemini 4 model for fast, frontier-level coding, knowledge work and science workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-neon",
+   "release_date": "2026-11-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.3,
+      "cache": {
+       "read": 0.165
+      }
+     },
+     "output": {
+      "price": 16.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3.3
+     }
+    },
+    "video": {
+     "input": {
+      "price": 3.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "gemma-4-26b-a4b-it-free": {
@@ -6944,6 +7377,81 @@
    "last_updated": "2026-04-01",
    "recommended_api": "chat-completions"
   },
+  "gpt-4.1": {
+   "id": "gpt-4.1",
+   "name": "GPT-4.1",
+   "description": "Long-lived GPT workhorse for coding, instruction following, and production apps",
+   "type": "chat",
+   "family": "gpt",
+   "canonical_id": "openai/gpt-4.1",
+   "release_date": "2025-04-14",
+   "limit": {
+    "context": 1047576,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.5
+      }
+     },
+     "output": {
+      "price": 8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-04",
+   "last_updated": "2025-04-14",
+   "recommended_api": "chat-completions"
+  },
   "gpt-4.1-mini": {
    "id": "gpt-4.1-mini",
    "name": "GPT-4.1 mini",
@@ -6990,6 +7498,80 @@
      "image/gif",
      "image/webp",
      "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-04",
+   "last_updated": "2025-04-14",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-4.1-nano": {
+   "id": "gpt-4.1-nano",
+   "name": "GPT-4.1 nano",
+   "description": "Tiny GPT-4.1 option for classification, routing, and very high-volume tasks",
+   "type": "chat",
+   "family": "gpt-nano",
+   "canonical_id": "openai/gpt-4.1-nano",
+   "release_date": "2025-04-14",
+   "limit": {
+    "context": 1047576,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8939,6 +9521,334 @@
    "last_updated": "2026-09-29",
    "recommended_api": "chat-completions"
   },
+  "gpt-6.1-terra": {
+   "id": "gpt-6.1-terra",
+   "name": "GPT-6.1 Terra",
+   "description": "Fast, efficient model for visual reasoning, precise computer use, and clear, natural writing.",
+   "type": "chat",
+   "family": "gpt-terra",
+   "canonical_id": "openai/gpt-6.1-terra",
+   "release_date": "2026-10-26",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.05,
+       "write": 1.25
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 2,
+        "cache": {
+         "read": 0.1,
+         "write": 2.5
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 5,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 7.5
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-10-26",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.2-astra": {
+   "id": "gpt-6.2-astra",
+   "name": "GPT-6.2 Astra",
+   "description": "A frontier reasoning model for coding, computer use, and professional work such as slides, spreadsheets, and documents.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.2-astra",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8,
+         "write": 20
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 40,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 60
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
+  "gpt-6.2-sol": {
+   "id": "gpt-6.2-sol",
+   "name": "GPT-6.2 Sol",
+   "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
+   "type": "chat",
+   "family": "gpt-sol",
+   "canonical_id": "openai/gpt-6.2-sol",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": 2.5
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 4,
+        "cache": {
+         "read": 0.2,
+         "write": 5
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 10,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 15
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
   "gpt-image-1.5": {
    "id": "gpt-image-1.5",
    "name": "GPT-Image-1.5",
@@ -9226,6 +10136,158 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-08",
+   "recommended_api": "images"
+  },
+  "gpt-image-2.6-flare": {
+   "id": "gpt-image-2.6-flare",
+   "name": "GPT Image 2.6 Flare",
+   "description": "Fast image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-flare",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "image": {
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "images"
+  },
+  "gpt-image-2.6-sunburst": {
+   "id": "gpt-image-2.6-sunburst",
+   "name": "GPT Image 2.6 Sunburst",
+   "description": "Detailed image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-sunburst",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    },
+    "image": {
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://aihubmix.com/v1",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
    "recommended_api": "images"
   },
   "grok-4-fast-non-reasoning": {

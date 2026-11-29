@@ -6,16 +6,16 @@
   "TOKENWATT_API_KEY"
  ],
  "models": {
-  "qwen/qwen3-coder-30b-a3b-instruct": {
-   "id": "qwen/qwen3-coder-30b-a3b-instruct",
-   "name": "Qwen3-Coder 30B-A3B Instruct",
-   "description": "Smaller Qwen coder for efficient local agents and repo-level fixes",
+  "qwen/qwen3.8-27b": {
+   "id": "qwen/qwen3.8-27b",
+   "name": "Qwen3.8 27B",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
    "type": "chat",
-   "family": "qwen-coder",
-   "canonical_id": "alibaba/qwen3-coder-30b-a3b-instruct",
-   "release_date": "2025-07-31",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
    "limit": {
-    "context": 131072,
+    "context": 262144,
     "output": 65536
    },
    "capabilities": {
@@ -32,16 +32,25 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "xhigh"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.06,
+      "cache": {
+       "read": 0.03
+      }
      },
      "output": {
-      "price": 0.28
+      "price": 2
      }
     }
    },
@@ -68,8 +77,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
-   "last_updated": "2025-07-31",
+   "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   }
  }

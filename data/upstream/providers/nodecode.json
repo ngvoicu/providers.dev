@@ -1,7 +1,7 @@
 {
  "id": "nodecode",
  "name": "Nodecode",
- "doc": "https://nodecode.ai/docs/models",
+ "doc": "https://nodecode.ai/docs/cyber",
  "env": [
   "NODECODE_API_KEY"
  ],

@@ -6,6 +6,174 @@
   "OATHBREAKER_API_KEY"
  ],
  "models": {
+  "oathbreaker-deepseek-v4.1-flash": {
+   "id": "oathbreaker-deepseek-v4.1-flash",
+   "name": "Oathbreaker DeepSeek V4.1 Flash Abliterated",
+   "description": "DeepSeek V4.1 Flash 1017 Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-11-16",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "oathbreaker-deepseek-v4.1-flash-fast": {
+   "id": "oathbreaker-deepseek-v4.1-flash-fast",
+   "name": "Oathbreaker DeepSeek V4.1 Flash Abliterated Fast",
+   "description": "DeepSeek V4.1 Flash 1017 Abliterated on a separate Oathbreaker serving route, through its text-only OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-11-16",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
   "oathbreaker-glm-5.3": {
    "id": "oathbreaker-glm-5.3",
    "name": "Oathbreaker GLM-5.3 Abliterated",
@@ -54,7 +222,7 @@
       }
      },
      "output": {
-      "price": 5
+      "price": 4
      }
     }
    },
@@ -135,13 +303,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.4,
       "cache": {
        "read": 0.05
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.2
      }
     }
    },
@@ -178,6 +346,93 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
+  "oathbreaker-kimi-k3.1-pro": {
+   "id": "oathbreaker-kimi-k3.1-pro",
+   "name": "Oathbreaker Kimi K3.1 Pro Abliterated",
+   "description": "Kimi K3.1 Pro Abliterated served through Oathbreaker's text-only OpenAI-compatible Chat Completions API",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 32768,
+    "output": 24576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4.5,
+      "cache": {
+       "read": 0.45
+      }
+     },
+     "output": {
+      "price": 9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://oathbreaker.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   }
  }

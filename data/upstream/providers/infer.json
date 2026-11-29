@@ -240,9 +240,9 @@
    "last_updated": "2026-09-28",
    "recommended_api": "responses"
   },
-  "infer/gemini-3.1-pro-preview:low-cost": {
-   "id": "infer/gemini-3.1-pro-preview:low-cost",
-   "name": "Gemini 3.1 Pro Preview (Low cost)",
+  "infer/gemini-3.1-pro-preview:official": {
+   "id": "infer/gemini-3.1-pro-preview:official",
+   "name": "Gemini 3.1 Pro Preview (Official API)",
    "description": "Reasoning-first Gemini preview for agentic coding and complex problem solving",
    "type": "chat",
    "family": "gemini-pro",
@@ -278,20 +278,48 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.18,
+      "price": 2.5,
       "cache": {
-       "read": 0.12,
-       "write": 1.33
+       "read": 0.25,
+       "write": 0.46875
       }
      },
      "output": {
-      "price": 5.3
+      "price": 15
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -428,14 +456,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.25,
-       "write": 3.125
+       "read": 0.5,
+       "write": 6.25
       }
      },
      "output": {
-      "price": 12.5
+      "price": 25
      }
     }
    },

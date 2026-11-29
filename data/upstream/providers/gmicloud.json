@@ -743,13 +743,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.112,
+      "price": 0.091,
       "cache": {
-       "read": 0.022
+       "read": 0.0182
       }
      },
      "output": {
-      "price": 0.224
+      "price": 0.182
      }
     }
    },

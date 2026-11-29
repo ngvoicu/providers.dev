@@ -142,7 +142,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -171,19 +171,23 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.16,
+      "price": 1.08,
       "cache": {
-       "read": 0.0432
+       "read": 0.0216
       }
      },
      "output": {
-      "price": 8.64
+      "price": 4.32
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -589,6 +593,106 @@
      }
     }
    }
+  },
+  "glm-5.3-cyber-abliterated": {
+   "id": "glm-5.3-cyber-abliterated",
+   "name": "GLM-5.3 Cyber Abliterated",
+   "description": "Abliterated GLM-5.3 (open weights: dealignai/GLM-5.3-CYBERSECURITY-FP8) whose refusal removal targets cybersecurity work, served in FP8 by AbliteratedLLM",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.9,
+      "cache": {
+       "read": 0.135
+      }
+     },
+     "output": {
+      "price": 1.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.abliteratedllm.dev/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.abliteratedllm.dev/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.abliteratedllm.dev/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
   },
   "glm-5.3-fast": {
    "id": "glm-5.3-fast",

@@ -121,6 +121,7 @@
      "supported": true,
      "toggle": true,
      "effort": [
+      "low",
       "high",
       "max"
      ]
@@ -353,6 +354,7 @@
      "supported": true,
      "toggle": true,
      "effort": [
+      "low",
       "high",
       "max"
      ]

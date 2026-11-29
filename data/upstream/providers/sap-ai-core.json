@@ -3420,6 +3420,321 @@
    "last_updated": "2025-10-16",
    "recommended_api": "embeddings"
   },
+  "qwen3.6-flash": {
+   "id": "qwen3.6-flash",
+   "name": "Qwen3.6 Flash",
+   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+   "type": "chat",
+   "family": "qwen-flash",
+   "canonical_id": "alibaba/qwen3.6-flash",
+   "release_date": "2026-04-27",
+   "limit": {
+    "context": 1000000,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "budget": {}
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-27",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.6-plus": {
+   "id": "qwen3.6-plus",
+   "name": "Qwen3.6 Plus",
+   "description": "Earlier Qwen multimodal workhorse for million-token agent and document tasks",
+   "type": "chat",
+   "family": "qwen-plus",
+   "canonical_id": "alibaba/qwen3.6-plus",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 1000000,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "budget": {}
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-04",
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.7-max": {
+   "id": "qwen3.7-max",
+   "name": "Qwen3.7 Max",
+   "description": "Qwen frontier model tuned for agent frameworks, coding assistants, and long tasks",
+   "type": "chat",
+   "family": "qwen-max",
+   "canonical_id": "alibaba/qwen3.7-max",
+   "release_date": "2026-05-21",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "budget": {}
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-05-21",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.7-plus": {
+   "id": "qwen3.7-plus",
+   "name": "Qwen3.7 Plus",
+   "description": "Multimodal Qwen workhorse for long-context agents, visual inputs, and coding",
+   "type": "chat",
+   "family": "qwen-plus",
+   "canonical_id": "alibaba/qwen3.7-plus",
+   "release_date": "2026-06-02",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "budget": {}
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-04",
+   "last_updated": "2026-06-02",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-max": {
+   "id": "qwen3.8-max",
+   "name": "Qwen3.8 Max",
+   "description": "2.4-trillion-parameter MoE flagship for coding, professional work, multimodal understanding, and long-horizon agentic workflows",
+   "type": "chat",
+   "family": "qwen-max",
+   "canonical_id": "alibaba/qwen3.8-max",
+   "release_date": "2026-08-03",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium"
+     ],
+     "budget": {}
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-03",
+   "recommended_api": "chat-completions"
+  },
   "sap-abap-1": {
    "id": "sap-abap-1",
    "name": "sap-abap-1",
@@ -3754,6 +4069,51 @@
    },
    "open_weights": false,
    "last_updated": "2024-01-25",
+   "recommended_api": "embeddings"
+  },
+  "text-embedding-v4": {
+   "id": "text-embedding-v4",
+   "name": "Text Embedding v4",
+   "description": "Multilingual Qwen3-based text embedding model with 64 to 2,048 dimensions",
+   "type": "embedding",
+   "family": "qwen-embedding",
+   "canonical_id": "alibaba/text-embedding-v4",
+   "release_date": "2025-06-05",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "${AICORE_DEPLOYMENT_URL}",
+     "sdk": {
+      "aisdk": "@jerome-benoit/sap-ai-provider-v2"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-06-05",
    "recommended_api": "embeddings"
   }
  }

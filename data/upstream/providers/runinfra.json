@@ -125,12 +125,10 @@
    "modalities": {
     "input": [
      "text",
-     "image/bmp",
      "image/jpeg",
      "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic"
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"

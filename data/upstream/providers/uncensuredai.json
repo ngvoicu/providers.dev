@@ -49,7 +49,8 @@
      "input": {
       "price": 0.27,
       "cache": {
-       "read": 0.06
+       "read": 0.06,
+       "write": 0.27
       }
      },
      "output": {
@@ -120,13 +121,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7,
+      "price": 0.39,
       "cache": {
-       "read": 0.28
+       "read": 0.15,
+       "write": 0.39
       }
      },
      "output": {
-      "price": 1.95
+      "price": 1.32
      }
     }
    },
@@ -201,7 +203,8 @@
      "input": {
       "price": 0.22,
       "cache": {
-       "read": 0.08
+       "read": 0.08,
+       "write": 0.22
       }
      },
      "output": {
