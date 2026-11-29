@@ -3703,9 +3703,6 @@
     "text": {
      "input": {
       "price": 0.5
-     },
-     "output": {
-      "price": 6
      }
     },
     "multipliers": [
@@ -3799,9 +3796,6 @@
     "text": {
      "input": {
       "price": 0.5
-     },
-     "output": {
-      "price": 9
      }
     },
     "multipliers": [
