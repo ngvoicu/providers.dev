@@ -11362,6 +11362,70 @@
    "last_updated": "2025-09-11",
    "recommended_api": "responses"
   },
+  "qwen3-14b": {
+   "id": "qwen3-14b",
+   "name": "Qwen3 14B",
+   "description": "Dense 14B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
+   "release_date": "2025-04-28",
+   "limit": {
+    "context": 40960,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     },
+     "output": {
+      "price": 0.24
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.concentrate.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-04-28",
+   "recommended_api": "responses"
+  },
   "qwen3-235b-a22b-instruct": {
    "id": "qwen3-235b-a22b-instruct",
    "name": "Qwen3 235B-A22B Instruct 2507",

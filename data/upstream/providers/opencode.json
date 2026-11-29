@@ -4219,28 +4219,28 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2026-12-01"
+        "lt": "2026-12-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      }
     ],
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },
@@ -4360,28 +4360,28 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     },
     "multipliers": [
      {
       "when": {
        "date": {
-        "gte": "2026-12-01"
+        "lt": "2026-12-01"
        }
       },
-      "factor": 2
+      "factor": 0.5
      }
     ],
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },

@@ -629,6 +629,165 @@
    "last_updated": "2026-06-01",
    "recommended_api": "chat-completions"
   },
+  "Qwen/Qwen2.5-72B-Instruct": {
+   "id": "Qwen/Qwen2.5-72B-Instruct",
+   "name": "Qwen2.5 72B Instruct",
+   "description": "Large open Qwen2.5 instruction model for chat, coding, math, structured output, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen2.5-72b-instruct",
+   "release_date": "2024-09-19",
+   "limit": {
+    "context": 32768,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.36
+     },
+     "output": {
+      "price": 0.4
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.8
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-09-19",
+   "recommended_api": "chat-completions"
+  },
+  "Qwen/Qwen3-14B": {
+   "id": "Qwen/Qwen3-14B",
+   "name": "Qwen3 14B",
+   "description": "Dense 14B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
+   "release_date": "2025-04-28",
+   "limit": {
+    "context": 40960,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     },
+     "output": {
+      "price": 0.24
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.5
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.8
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-04-28",
+   "recommended_api": "chat-completions"
+  },
   "Qwen/Qwen3-235B-A22B-Instruct-2507": {
    "id": "Qwen/Qwen3-235B-A22B-Instruct-2507",
    "name": "Qwen3 235B-A22B Instruct 2507",
@@ -3831,8 +3990,7 @@
     "system_updates": true,
     "effort_updates": false,
     "service_tier": [
-     "flex",
-     "priority"
+     "flex"
     ],
     "tools": {
      "supported": true
@@ -3860,14 +4018,6 @@
      }
     },
     "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "priority"
-       }
-      },
-      "factor": 1.5
-     },
      {
       "when": {
        "service_tier": {
@@ -5548,6 +5698,77 @@
    "open_weights": true,
    "knowledge": "2026-01-04",
    "last_updated": "2026-08-10",
+   "recommended_api": "chat-completions"
+  },
+  "microsoft/phi-4": {
+   "id": "microsoft/phi-4",
+   "name": "Phi-4",
+   "description": "Compact Microsoft model trained on synthetic data for reasoning, math, and coding in English",
+   "type": "chat",
+   "family": "phi",
+   "canonical_id": "microsoft/phi-4",
+   "release_date": "2024-12-12",
+   "limit": {
+    "context": 16384,
+    "output": 16384
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.07
+     },
+     "output": {
+      "price": 0.14
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.8
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2024-12-12",
    "recommended_api": "chat-completions"
   },
   "mistralai/Mistral-Nemo-Instruct-2407": {

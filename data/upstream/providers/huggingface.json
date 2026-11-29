@@ -392,6 +392,83 @@
    "last_updated": "2023-08-10",
    "recommended_api": "chat-completions"
   },
+  "LiquidAI/LFM2.5-24B-A2B": {
+   "id": "LiquidAI/LFM2.5-24B-A2B",
+   "name": "LFM2.5 24B A2B",
+   "description": "Efficient open Liquid MoE reasoning model for on-device agents and tool calling",
+   "type": "chat",
+   "family": "lfm",
+   "canonical_id": "liquid/lfm2.5-24b-a2b",
+   "release_date": "2026-10-13",
+   "limit": {
+    "context": 128000,
+    "output": 128000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05
+     },
+     "output": {
+      "price": 0.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-13",
+   "recommended_api": "chat-completions"
+  },
   "MiniMaxAI/MiniMax-M2.5": {
    "id": "MiniMaxAI/MiniMax-M2.5",
    "name": "MiniMax-M2.5",
@@ -1020,6 +1097,83 @@
    "open_weights": true,
    "knowledge": "2024-04",
    "last_updated": "2025-01-26",
+   "recommended_api": "chat-completions"
+  },
+  "Qwen/Qwen3-14B": {
+   "id": "Qwen/Qwen3-14B",
+   "name": "Qwen3 14B",
+   "description": "Dense 14B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
+   "release_date": "2025-04-28",
+   "limit": {
+    "context": 40960,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 0.22
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
   "Qwen/Qwen3-235B-A22B-Instruct-2507": {
@@ -2512,10 +2666,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.115
      },
      "output": {
-      "price": 0.89
+      "price": 0.861
      }
     }
    },
@@ -3771,10 +3925,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.07
      },
      "output": {
-      "price": 0.18
+      "price": 0.14
      }
     }
    },
@@ -4659,10 +4813,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -4824,10 +4978,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.154
      },
      "output": {
-      "price": 0.34
+      "price": 0.258
      }
     }
    },
@@ -6969,10 +7123,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.1
      },
      "output": {
-      "price": 0.37
+      "price": 0.4
      }
     }
    },
@@ -7942,6 +8096,73 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-30",
+   "recommended_api": "chat-completions"
+  },
+  "tngtech/DeepSeek-TNG-R1T2-Chimera": {
+   "id": "tngtech/DeepSeek-TNG-R1T2-Chimera",
+   "name": "DeepSeek R1T2 Chimera",
+   "description": "Open TNG merge of DeepSeek R1-0528, R1 and V3-0324 that reasons with fewer output tokens",
+   "type": "chat",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
+   "limit": {
+    "context": 131072,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1
+     },
+     "output": {
+      "price": 2.625
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-02",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-4.6": {

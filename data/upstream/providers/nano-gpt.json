@@ -37720,13 +37720,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7506,
+      "price": 0.834,
       "cache": {
-       "read": 0.0378
+       "read": 0.042
       }
      },
      "output": {
-      "price": 2.2509
+      "price": 2.501
      }
     }
    },

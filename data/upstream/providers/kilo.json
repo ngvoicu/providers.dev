@@ -7781,13 +7781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.044,
+      "price": 0.05,
       "cache": {
-       "read": 0.022
+       "read": 0.025
       }
      },
      "output": {
-      "price": 0.157
+      "price": 0.18
      }
     }
    },
@@ -13118,7 +13118,7 @@
    "release_date": "2025-07-11",
    "limit": {
     "context": 131072,
-    "output": 98304
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -13140,7 +13140,8 @@
       "price": 0.57
      },
      "output": {
-      "price": 2.3
+      "price": 2.3,
+      "reasoning": 0
      }
     }
    },
