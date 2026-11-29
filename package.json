@@ -8,7 +8,6 @@
   "scripts": {
     "sync": "node scripts/sync.ts",
     "data": "node scripts/build-data.ts",
-    "refresh:data": "npm run data && node scripts/build-pages.ts",
     "build:site": "astro build && node scripts/finalize-site.ts",
     "icons": "node scripts/icons.ts",
     "og-card": "node scripts/og-card.ts",

@@ -208,9 +208,9 @@ describe("the file count", () => {
 
   it("counts what the build wrote: the data, the templates, then the pages, then the count", () => {
     expect(scripts.build!.split(" && ")).toEqual(["npm run data", "npm run build:site", "node scripts/build-pages.ts", "node scripts/count-files.ts"]);
-    // No staging of a snapshot folder and its pointer any more.
+    // No staging of a snapshot folder and its pointer any more, and no build of the data without the templates.
     expect(scripts.stage).toBeUndefined();
-    expect(scripts["refresh:data"]).toBe("npm run data && node scripts/build-pages.ts");
+    expect(scripts["refresh:data"]).toBeUndefined();
   });
 
   it("runs in Publish's build step, before the checks, the commit of the snapshot and the deploy", () => {

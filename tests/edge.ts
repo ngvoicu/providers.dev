@@ -7,7 +7,8 @@
 // - `_headers`: each rule whose path matches adds its headers, `:name` and `:splat` filled in.
 // A file's ETag is a hash of its bytes, and a request that holds it gets 304; a method other than GET and HEAD gets 405.
 // Written from Cloudflare's pages on static assets and the file layer of Wrangler 4.161.0 (miniflare), not from a
-// deploy: the comparison of scripts/compare-site.ts runs the real file layer.
+// deploy; before the switch, the site was compared address by address under that file layer (docs/design/
+// static-at-deploy.md, section 6).
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";

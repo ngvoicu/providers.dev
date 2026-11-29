@@ -101,7 +101,7 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   const shell = readFileSync(shellFile, "utf8");
   placeData(published, dist);
   // The pages and sitemaps of an earlier build go first: Cloudflare serves whatever file is there, and a page of a
-  // provider, model or entry that left the data must answer 404 (npm run refresh:data builds into the same dist/).
+  // provider, model or entry that left the data must answer 404 (a build writes into the dist/ of the one before).
   for (const family of ["entries", "providers", "models"]) rmSync(join(dist, family), { recursive: true, force: true });
   for (const name of readdirSync(dist)) if (SITEMAP_PATH.test(`/${name}`)) rmSync(join(dist, name), { force: true });
   const { deps, api } = publishedApi(published, dist);
