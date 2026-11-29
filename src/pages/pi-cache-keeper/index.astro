@@ -64,7 +64,7 @@ const core: { name: string; text: string; see: string; line: string | null; link
 
 /** The rest: two on by default, two that wait until you turn them on. HTML. */
 const more: { on: boolean; state: string; name: string; text: string }[] = [
-  { on: true, state: "On", name: "An earlier summary, at 90% or a limit you set", text: "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity, or a limit you set. One long turn can still pass the threshold." },
+  { on: true, state: "On", name: "An earlier summary, at 90% or a limit you set", text: "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity, or a limit you set. One turn can carry the chat past the threshold; the check after that turn can still produce a cached summary." },
   { on: true, state: "On", name: "Looks up your model's figures", text: 'For matching models, it looks up available cache lifetimes, input limits and prices on providers.dev, for <a href="#works-with">these logins and providers</a>. The lookup needs no key and sends nothing about your sessions.' },
   { on: false, state: "Off until you pick one", name: "A model you choose for fallback", text: "For a manual or size-triggered summary, a model you selected can try first when the cache can't be used; your session keeps its own model. If you choose a model with another provider, that provider receives the conversation text being summarized." },
   { on: false, state: "Off until you set it", name: "Optional cache warming during breaks", text: "You can set how long to try. On supported connections the extension sends a small refresh only when its estimated cost fits the remaining budget. A refresh that misses can take the total over budget. Claude through pi-claude-bridge, Codex and Gemini are left to Pi's own warmer." },
@@ -256,7 +256,8 @@ const providers: { name: string; cached: string; countdown: string; early: strin
       <p class="pck-fair">
         <strong>When it doesn't pay, and when the cache can't be used.</strong> On small chats Pi's own compaction is often cheaper. After a cached summary, the card compares its
         cost with an estimate for Pi. If price data is missing, it compares token counts. A fallback summary shows its own result. For a manual or size-triggered summary, a
-        fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is skipped if the cache cannot be used.
+        fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is cancelled if the cache cannot be
+        used, before the chosen model or Pi can run.
       </p>
     </div>
   </section>
@@ -445,8 +446,9 @@ const providers: { name: string; cached: string; countdown: string; early: strin
 
       <p class="pck-fair">
         <strong>It checks before it sends.</strong> On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With
-        pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request. When the check fails, a fallback model you selected
-        can try first; otherwise Pi uses its usual summarizer.
+        pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request. What follows a start that doesn't match depends on
+        what asked for the summary: a manual or size-triggered summary can go on to the model you chose, or to Pi's usual summarizer; an attempt made only to beat cache expiry
+        is cancelled before either can run.
       </p>
     </div>
   </section>

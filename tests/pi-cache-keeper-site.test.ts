@@ -191,7 +191,10 @@ describe("pi-cache-keeper's page", () => {
     for (const words of [
       // The card: a comparison after a cached summary only.
       "After a cached summary, the card compares its cost with an estimate for Pi. If price data is missing, it compares token counts. A fallback summary shows its own result.",
-      "For a manual or size-triggered summary, a fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is skipped if the cache cannot be used.",
+      "For a manual or size-triggered summary, a fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is cancelled if the cache cannot be used, before the chosen model or Pi can run.",
+      // A failed check, by what asked for the summary: only a manual or size-triggered one goes on.
+      "What follows a start that doesn't match depends on what asked for the summary: a manual or size-triggered summary can go on to the model you chose, or to Pi's usual summarizer; an attempt made only to beat cache expiry is cancelled before either can run.",
+      "One turn can carry the chat past the threshold; the check after that turn can still produce a cached summary.",
       "If you choose a model with another provider, that provider receives the conversation text being summarized.",
       "The lookup needs no key and sends nothing about your sessions.", "A fallback model is another matter: its provider receives the text being summarized.",
       "On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request.",
@@ -208,6 +211,7 @@ describe("pi-cache-keeper's page", () => {
     for (const words of [
       "both numbers every time", "runs as before", "No full-price restart", "while a summary still fits", "within the cost of one cache miss", "For as long as you choose",
       "it stops once refreshing has cost as much as one cache miss", "in every Pi window", "in every open Pi window", "byte for byte", "nothing is lost",
+      "every time", "about 99%", "When the check fails, a fallback model you selected can try first", "One long turn can still pass the threshold",
     ]) expect(text, words).not.toContain(words);
   });
 
