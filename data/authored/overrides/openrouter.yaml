@@ -127,3 +127,92 @@ rules:
         conditions:
           - Set through the Chat Completions or the Anthropic Messages API. The Responses API has no field for a cache ttl.
         evidence: *retention
+  # ---- OpenAI's 12-hour cache at OpenRouter (GPT-5.6 and later). models.dev lists only the 30-minute lifetime and
+  # one cache-write price for these entries; OpenRouter's caching guide documents a 12-hour lifetime too, asked for
+  # with prompt_cache_options.ttl (or prompt_cache_breakpoint.ttl), with cache writes charged at 2.5 times the input
+  # price, and 30-minute writes at 1.25 times. The write prices below are those factors applied to each entry's own
+  # input price, in the base rate and in the tier above 272,000 tokens (2.5 x $1 = $2.50 for Terra, and so on); the
+  # rest of each price stays as models.dev has it. The -pro entries are left alone: models.dev states no caching for
+  # them, and OpenRouter's guide does not name them.
+  - models: [openai/gpt-6.1-terra]
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m", "12h"] } }
+      cost:
+        text:
+          input:
+            cache: { write: { "30m": 1.25, "12h": 2.5 } }
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 2, cache: { read: 0.1, write: { "30m": 2.5, "12h": 5 } } }
+    reason: &or12h >-
+      OpenRouter's prompt caching guide documents a 12-hour cache lifetime for OpenAI models from GPT-5.6 on, beside
+      the 30-minute default, and prices cache writes at 2.5 times the input price for 12 hours and 1.25 times for 30
+      minutes. models.dev lists the 30-minute lifetime and its write price only.
+    evidence: &or12hsource
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#explicit-prompt-caching
+        date: "2026-11-29"
+        note: >-
+          The page shows no date. OpenAI, Explicit prompt caching: "Cache writes (30-minute TTL, default): charged at
+          1.25x the price of the original input pricing"; "Cache writes (12-hour TTL): charged at 2.5x the price of
+          the original input pricing"; "Cache reads: charged at the model's discounted cache read rate, same as
+          automatic caching, regardless of TTL". "Cached prefixes have a minimum 30-minute TTL by default, or 12
+          hours with "ttl": "12h"." "OpenAI explicit prompt caching is only supported by OpenAI GPT-5.6 and newer."
+  - models: [openai/gpt-6.2-sol]
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m", "12h"] } }
+      cost:
+        text:
+          input:
+            cache: { write: { "30m": 2.5, "12h": 5 } }
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.2, write: { "30m": 5, "12h": 10 } } }
+    reason: *or12h
+    evidence: *or12hsource
+  - models: [openai/gpt-6.2-astra]
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["30m", "12h"] } }
+      cost:
+        text:
+          input:
+            cache: { write: { "30m": 10, "12h": 20 } }
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 16, cache: { read: 0.8, write: { "30m": 20, "12h": 40 } } }
+    reason: *or12h
+    evidence: *or12hsource
+  # What a request sends to ask for the 12-hour lifetime of an OpenAI model at OpenRouter. It applies to every entry
+  # here that documents both lifetimes for explicit caching: the three above.
+  - select: { cache_mode: explicit, cache_ttl: ["30m", "12h"] }
+    reason: OpenRouter's prompt caching guide names the fields that set the minimum cache lifetime of an OpenAI model, and their two values.
+    evidence: &or12hcontrol
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#explicit-prompt-caching
+        date: "2026-11-29"
+        note: >-
+          "prompt_cache_options: placed at the request root. ... Use ttl to set the minimum cache lifetime for every
+          breakpoint the request writes: "30m" (default) or "12h". A prompt_cache_breakpoint can carry its own ttl to
+          override the request-level value for that boundary". "Explicit prompt caching works on both the Chat
+          Completions and Responses APIs". "OpenAI explicit prompt caching is only supported by OpenAI GPT-5.6 and
+          newer."
+    request_controls:
+      - id: cache.retention
+        support: supported
+        when: null
+        bindings:
+          - { location: body, path: /prompt_cache_options/ttl, scope: request }
+          - { location: body, path: /prompt_cache_breakpoint/ttl, scope: content_block }
+        options:
+          - value: "30m"
+            attributes: { retention_s: 1800, profile: short }
+            settings: null
+            when: null
+          - value: "12h"
+            attributes: { retention_s: 43200, profile: long }
+            settings: null
+            when: null
+        default: { value: "30m" }
+        conditions:
+          - OpenAI models from GPT-5.6 on. A prompt_cache_breakpoint ttl is dropped when the request is routed to Anthropic or Google.
+        evidence: *or12hcontrol
