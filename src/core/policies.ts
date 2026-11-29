@@ -38,7 +38,7 @@ export function conditionOf(value: Json | undefined): Condition | null {
 }
 
 /** A product of a price and a factor without the noise of binary fractions: 0.1 * 1.1 is 0.11. */
-const product = (price: number, factor: number): number => Number((price * factor).toPrecision(12));
+export const product = (price: number, factor: number): number => Number((price * factor).toPrecision(12));
 
 function reads(condition: Condition | null, fields: ReadonlySet<string>): boolean {
   if (condition === null || condition.kind === "unknown") return false;
@@ -49,7 +49,7 @@ function reads(condition: Condition | null, fields: ReadonlySet<string>): boolea
 const TIME_FIELDS: ReadonlySet<string> = new Set(["request.utc_hours", "request.utc_days"]);
 
 /** Whether a multiplier with this scope scales the charge: `*` every charge, `text.*` every text charge, or the charge itself. */
-const covers = (scope: string, meter: string): boolean => scope === "*" || scope === meter || (scope.endsWith(".*") && meter.startsWith(scope.slice(0, -1)));
+export const covers = (scope: string, meter: string): boolean => scope === "*" || scope === meter || (scope.endsWith(".*") && meter.startsWith(scope.slice(0, -1)));
 
 /**
  * Add to each rule what follows from the rules together: the name of a time rule (peak or off-peak) and, for a

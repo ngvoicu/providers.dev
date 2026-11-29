@@ -57,8 +57,8 @@ describe("a subscription entry's own price", () => {
 
 // The entries as authored, as published and as built (the last two where `npm run data` and `npm run build` have run).
 const ENTRIES = {
-  "swe-2": { free_until: "November 30, 2026", reduced_from: "2026-12-01", list_from: "2027-01-01", list: [3, 15, 0.3] },
-  "swe-2-1": { free_until: "December 8, 2026", reduced_from: "2026-12-09", list_from: "2027-01-31", list: [2, 10, 0.2] },
+  "swe-2": { free_until: "November 30, 2026", reduced_from: "2026-12-01T08:00:00Z", list_from: "2027-01-01T08:00:00Z", list: [3, 15, 0.3] },
+  "swe-2-1": { free_until: "December 8, 2026", reduced_from: "2026-12-09T08:00:00Z", list_from: "2027-01-31T08:00:00Z", list: [2, 10, 0.2] },
 } as const;
 
 describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Devin's models page", () => {
@@ -92,16 +92,27 @@ describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Dev
     expect(safe.price.sources[0]).toMatchObject({ input: 0, output: 0, evidence_url: DOCS });
   });
 
+  // What the headline says depends on when the data was published (src/core/price-at.ts): free before the first
+  // change, then the reduced price, then the list price. The rules and the evidence are the same on every day.
+  const headline = (generatedAt: string, expected: (typeof ENTRIES)[keyof typeof ENTRIES]): { tile: string; words: string } => {
+    const t = Date.parse(generatedAt);
+    if (t < Date.parse(expected.reduced_from)) return { tile: "Free", words: "price: free (the provider's price)" };
+    const [input, output] = t < Date.parse(expected.list_from) ? ["$0.50", "$2.50"] : [`$${expected.list[0]}`, `$${expected.list[1]}`];
+    return { tile: `${input} / ${output}`, words: `price ${input} / ${output} per 1M input / output tokens (the provider's price)` };
+  };
   const built = join(ROOT, "dist/entries/devin");
-  it.skipIf(!existsSync(join(built, "swe-2.md"))).each(Object.entries(ENTRIES))("%s: the built page says Free, names Devin's page, and dates the change", (id, expected) => {
+  const builtMeta = join(ROOT, "dist/data/meta.json");
+  it.skipIf(!existsSync(join(built, "swe-2.md")) || !existsSync(builtMeta)).each(Object.entries(ENTRIES))("%s: the built page gives the price in effect when it was published, names Devin's page, and dates the changes", (id, expected) => {
+    const generatedAt = (JSON.parse(readFileSync(builtMeta, "utf8")) as { generated_at: string }).generated_at;
     const page = readFileSync(join(built, `${id}.md`), "utf8");
     const price = page.slice(page.indexOf("## Price"), page.indexOf("## Prompt caching"));
-    expect(page).toMatch(/- Price\n {2}Free\n {2}Provider's price\n/);
+    const { tile, words } = headline(generatedAt, expected);
+    expect(page).toContain(`- Price\n  ${tile}\n  Provider's price\n`);
+    expect(page).toContain(words);
     expect(price).toContain(`[docs.devin.ai/desktop/models](${DOCS})`);
     expect(price).toContain(`through ${expected.free_until} (Pacific time)`);
     expect(price).toContain("| Input | Free |");
-    expect(price).toContain(`| From ${expected.reduced_from} | Input | $0.50 / 1M tokens |`);
+    expect(price).toContain(`| From ${expected.reduced_from.slice(0, 10)} 08:00 UTC | Input | $0.50 / 1M tokens |`);
     expect(price).not.toContain("$0 /");
-    expect(page).toContain("price: free (the provider's price)");
   });
 });

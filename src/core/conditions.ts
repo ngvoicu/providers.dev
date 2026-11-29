@@ -200,7 +200,11 @@ function predicate(condition: Predicate): string {
   if (field === "request.service_tier" && (op === "eq" || op === "in")) return `service tier ${oneOf(value)}`;
   if (field === "request.region" && (op === "eq" || op === "in")) return `region ${oneOf(value)}`;
   if (field === "request.endpoint" && (op === "eq" || op === "in")) return `endpoint ${oneOf(value)}`;
-  if (field === "request.date") return op === "gte" ? `from ${text(value)}` : op === "gt" ? `after ${text(value)}` : op === "lt" ? `before ${text(value)}` : op === "lte" ? `until ${text(value)}` : `on ${oneOf(value)}`;
+  if (field === "request.date") {
+    // A date is a day in UTC; an instant (2026-12-01T08:00:00Z) is written as a time in UTC.
+    const when = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/.test(value) ? `${value.slice(0, 10)} ${value.slice(11, 16)} UTC` : text(value);
+    return op === "gte" ? `from ${when}` : op === "gt" ? `after ${when}` : op === "lt" ? `before ${when}` : op === "lte" ? `until ${when}` : `on ${oneOf(value)}`;
+  }
   if (field === "request.utc_hours") {
     const ranges = hourRanges(condition);
     if (ranges) return `${rangesText(ranges)} UTC`;

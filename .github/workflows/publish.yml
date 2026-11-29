@@ -6,7 +6,8 @@ name: Publish
 # hours, not a day.
 # A run that finds nothing new is harmless: it commits nothing (a snapshot is committed only when the data changed,
 # not for a new "checked at" time), and a scheduled one does not deploy either when the live site was built from the
-# same commit and reports no failed import (scripts/lib/deploy-gate.ts); a push or a run by hand always deploys.
+# same commit and the same dataset and reports no failed import (scripts/lib/deploy-gate.ts); a push or a run by hand
+# always deploys. The same commit gives another dataset on the day a dated price takes effect (src/core/price-at.ts).
 # One run is active at a time, and each checks out main as it is when the run starts, not as it was when the run was
 # queued, so a run that waited behind another starts from that run's snapshot. A snapshot that meets a newer commit
 # on main is put on top of it before the push.

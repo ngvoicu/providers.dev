@@ -80,7 +80,13 @@ The baseline is imported from models.dev; our additions, corrections and measure
   Desktop and CLI for a time), it is a `pricing` declaration in the entry's override (`billing: per_use`, the page
   quoted in its evidence, each dated change a rule on `request.date`). The page then shows it as the provider's
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
-  of `labEntry` does not apply to it. Update or remove it when the page's dates pass.
+  of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
+  that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
+- The headline price (`price_in`, `price_out` of a summary: the table, the price tile, the page's description) is the
+  price in effect at the publication time, `generated_at`: the base rate with every rule on `request.date` alone
+  that holds then applied (`priceAt`, `src/core/price-at.ts`), worked out once in `buildIndex`. A page compares no
+  date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
+  gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
   (`plans`). Still no prices, allowances or quotas.

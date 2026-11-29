@@ -3,7 +3,9 @@
 // change nothing but the times of the check (and re-upload a few hundred files): it is left out. Everything else
 // deploys: a push, a run started by hand, a run that committed a snapshot, a run with a failed part (the site must say
 // so), a live site built from another commit (a push whose own run was replaced in the queue), a live site that still
-// reports a failed import, and any case where the live state cannot be read.
+// reports a failed import, a build whose dataset differs from the live one (the same commit and data give another
+// dataset on another day where a price changes on a date: src/core/price-at.ts), and any case where the live state
+// cannot be read.
 
 /** What the workflow knows when it decides, and what it read of the live site. */
 export interface GateInput {
@@ -21,6 +23,10 @@ export interface GateInput {
   liveCommit: string | null;
   /** What /api/v1/meta of the live site says of the last imports; null = not read. */
   liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null } | null;
+  /** dataset_version of this run's build (data/published/site/data/meta.json); null = not read. */
+  builtDataset: string | null;
+  /** dataset_version of the live /api/v1/meta; null = not read. */
+  liveDataset: string | null;
 }
 
 export interface GateDecision {
@@ -46,7 +52,16 @@ export function deployDecision(input: GateInput): GateDecision {
   const live = input.liveImports;
   if (live === null) return { deploy: true, reason: "the live /api/v1/meta could not be read" };
   if (live.models !== true || live.pi === false || live.listed === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
+  if (input.builtDataset === null || input.liveDataset === null) return { deploy: true, reason: "the dataset version of the build or of the live site is not known" };
+  if (input.builtDataset !== input.liveDataset) return { deploy: true, reason: `the build's dataset ${input.builtDataset} is not the live ${input.liveDataset} (a price that changes on a date, or another change of the data)` };
   return { deploy: false, reason: `nothing new: the live site is ${input.built.slice(0, 7)} with the same data` };
+}
+
+/** dataset_version of a /api/v1/meta answer or of the build's meta.json; null where it is not a string. */
+export function datasetOf(body: unknown): string | null {
+  const record = body as { data?: { dataset_version?: unknown }; dataset_version?: unknown } | null;
+  const value = record?.data?.dataset_version ?? record?.dataset_version;
+  return typeof value === "string" && value !== "" ? value : null;
 }
 
 /** The three import records of /api/v1/meta, as the gate reads them. Null where the answer is not the expected shape. */

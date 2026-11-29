@@ -6,6 +6,7 @@ import { isObject, type JsonObject } from "./merge.ts";
 import type { PiSummary } from "./pi.ts";
 import type { SafeValues } from "./safe.ts";
 import type { Pricing, RequestControls } from "./policy-contract.ts";
+import { priceAt } from "./price-at.ts";
 import { NS, type Access, type Catalog, type ModelExtension, type ProviderExtension } from "./schema.ts";
 
 export { cacheFacts, durationSeconds } from "./cache.ts";
@@ -106,11 +107,15 @@ const count = (value: unknown): number | null => (typeof value === "number" && N
 
 /** The base price of one side of `cost.text`. A price in another unit (per character) is not a price per token. */
 export function basePrice(pricing: Pricing, side: "input" | "output"): number | null {
-  const rules = pricing.rules?.filter((rule) => rule.meter === `text.${side}` && rule.when === null && rule.operation === "set" && rule.currency === "USD" && rule.unit?.name === "token" && rule.unit.quantity === 1000000) ?? [];
-  return (rules.length === 1 ? rules[0]!.amount : pricing.rule_order === "listed" ? rules.at(-1)?.amount : undefined) ?? null;
+  return priceAt(pricing, side, null);
 }
 
-export function summarize(providerId: string, model: JsonObject, shard: number): Summary {
+/**
+ * The summary of an entry. `at` is the publication time (generated_at): price_in and price_out are the text prices in
+ * effect then, the base rates with the rules on the date of the request that hold at it applied (src/core/price-at.ts).
+ * Without it, the base rates.
+ */
+export function summarize(providerId: string, model: JsonObject, shard: number, at: number | null = null): Summary {
   const extension = model[NS] as unknown as ModelExtension;
   const limit = isObject(model.limit) ? model.limit : {};
   const runs = extension.cache.evaluations;
@@ -141,8 +146,8 @@ export function summarize(providerId: string, model: JsonObject, shard: number):
     cache_retention: extension.cache.retention.support,
     cache_lifetime: extension.cache.lifetime,
     evaluation_count: runs.length,
-    price_in: basePrice(extension.pricing, "input"),
-    price_out: basePrice(extension.pricing, "output"),
+    price_in: priceAt(extension.pricing, "input", at),
+    price_out: priceAt(extension.pricing, "output", at),
     price_from: extension.pricing.billing === "reference" ? extension.pricing.reference_ref : null,
     pricing: extension.pricing,
     request_controls: extension.request_controls,
@@ -165,7 +170,7 @@ export function buildIndex(catalog: Catalog, datasetVersion: string, generatedAt
     const models = Object.values(provider.models);
     let with_evidence = 0;
     models.forEach((model, position) => {
-      const summary = summarize(id, model, Math.floor(position / SHARD_SIZE));
+      const summary = summarize(id, model, Math.floor(position / SHARD_SIZE), Number.isNaN(Date.parse(generatedAt)) ? null : Date.parse(generatedAt));
       if (summary.origin !== "upstream") with_evidence += 1;
       entries.push(summary);
     });

@@ -1,0 +1,155 @@
+// The headline price follows the date (src/core/price-at.ts): price_in and price_out, and with them the table, the
+// price tile and the page's description, are the price in effect at the publication time. Built "on" several days
+// with Devin's own SWE-2 schedule, as data/authored/overrides/devin.yaml declares it.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse as parseYaml, stringify } from "yaml";
+import { beforeAll, describe, expect, it } from "vitest";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
+import { handleApi, type LoadedDeps } from "../src/core/api.ts";
+import type { Summary } from "../src/core/entries.ts";
+import { MARK } from "../src/core/page-shell.ts";
+import { handlePage } from "../src/core/pages.ts";
+import { derivePricing } from "../src/core/policies.ts";
+import type { Condition, PricingInput, PricingRuleInput } from "../src/core/policy-contract.ts";
+import { dateSpan, holdsAt, priceAt } from "../src/core/price-at.ts";
+import { conditionText } from "../src/core/conditions.ts";
+import { OverrideFile } from "../src/core/schema.ts";
+import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+
+const at = (instant: string): number => Date.parse(instant);
+const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
+const unit = { name: "token", quantity: 1000000 };
+const set = (meter: string, amount: number, when: Condition | null): PricingRuleInput => ({ id: `${meter}:${amount}`, when, meter, operation: "set", amount, currency: "USD", unit, applies_to: "all_usage", source_path: null });
+const times = (meter: string, amount: number, when: Condition | null): PricingRuleInput => ({ id: `${meter}x${amount}`, when, meter, operation: "multiply", amount, currency: null, unit: null, applies_to: "all_usage", source_path: null });
+const pricing = (rules: PricingRuleInput[], order: "listed" | null = "listed") =>
+  derivePricing({ coverage: "partial", billing: "per_use", reference_ref: null, rule_order: order, unparsed: [], rules, evidence: [] } satisfies PricingInput);
+
+describe("a condition on the date of the request, at an instant", () => {
+  it("reads a date as the whole day in UTC and an instant as itself", () => {
+    expect(dateSpan("2026-12-01")).toEqual({ start: at("2026-12-01T00:00:00Z"), end: at("2026-12-02T00:00:00Z") });
+    expect(dateSpan("2026-12-01T08:00:00Z")).toEqual({ start: at("2026-12-01T08:00:00Z"), end: at("2026-12-01T08:00:00Z") });
+    for (const value of ["2026-02-30", "2026-12-01T08:00:00+01:00", "tomorrow", 20261201]) expect(dateSpan(value)).toBeNull();
+  });
+
+  it("holds by the operator, the day ending where the next begins", () => {
+    const night = at("2026-11-30T23:59:59Z");
+    const next = at("2026-12-01T00:00:00Z");
+    expect([holdsAt(date("gte", "2026-12-01"), night), holdsAt(date("gte", "2026-12-01"), next)]).toEqual([false, true]);
+    expect([holdsAt(date("lte", "2026-11-30"), night), holdsAt(date("lte", "2026-11-30"), next)]).toEqual([true, false]);
+    expect([holdsAt(date("gt", "2026-11-30"), night), holdsAt(date("gt", "2026-11-30"), next)]).toEqual([false, true]);
+    expect([holdsAt(date("lt", "2026-12-01"), night), holdsAt(date("eq", "2026-12-01"), next)]).toEqual([true, true]);
+    expect([holdsAt(date("gte", "2026-12-01T08:00:00Z"), at("2026-12-01T07:59:59Z")), holdsAt(date("gte", "2026-12-01T08:00:00Z"), at("2026-12-01T08:00:00Z"))]).toEqual([false, true]);
+  });
+
+  it("is null where the condition reads anything but the date, and three-valued in all, any and not", () => {
+    const tier: Condition = { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" };
+    const now = at("2027-01-02T00:00:00Z");
+    expect(holdsAt(tier, now)).toBeNull();
+    expect(holdsAt({ kind: "all", conditions: [tier, date("lt", "2027-01-01")] }, now)).toBe(false);
+    expect(holdsAt({ kind: "all", conditions: [tier, date("gte", "2027-01-01")] }, now)).toBeNull();
+    expect(holdsAt({ kind: "any", conditions: [tier, date("gte", "2027-01-01")] }, now)).toBe(true);
+    expect(holdsAt({ kind: "not", condition: date("gte", "2027-01-01") }, now)).toBe(false);
+    expect(holdsAt({ kind: "unknown", raw: { date: "soon" } }, now)).toBeNull();
+  });
+
+  it("writes an instant as a time in UTC", () => {
+    expect(conditionText(date("gte", "2026-12-01T08:00:00Z"))).toBe("From 2026-12-01 08:00 UTC");
+    expect(conditionText(date("gte", "2026-12-01"))).toBe("From 2026-12-01");
+  });
+});
+
+describe("the price in effect at an instant", () => {
+  it("applies the sets and the multipliers on the date that hold, in their order, and nothing else", () => {
+    const tier: Condition = { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" };
+    const record = pricing([
+      set("text.input", 1, null), set("text.output", 4, null),
+      set("text.input", 2, date("gte", "2026-12-01")),
+      set("text.input", 9, tier),
+      times("text.*", 1.5, date("gte", "2027-01-01")),
+      times("*", 10, { kind: "all", conditions: [tier, date("gte", "2026-01-01")] }),
+    ]);
+    expect([priceAt(record, "input", at("2026-11-30T12:00:00Z")), priceAt(record, "output", at("2026-11-30T12:00:00Z"))]).toEqual([1, 4]);
+    expect([priceAt(record, "input", at("2026-12-02T12:00:00Z")), priceAt(record, "output", at("2026-12-02T12:00:00Z"))]).toEqual([2, 4]);
+    expect([priceAt(record, "input", at("2027-01-02T12:00:00Z")), priceAt(record, "output", at("2027-01-02T12:00:00Z"))]).toEqual([3, 6]);
+    // Without an instant, or where the order of the rules is not established: the base rate.
+    expect(priceAt(record, "input")).toBe(1);
+    expect(priceAt(pricing([set("text.input", 1, null), set("text.input", 2, date("gte", "2026-12-01"))], null), "input", at("2027-01-01T00:00:00Z"))).toBe(1);
+    // No base rate: no price, whatever a dated rule says.
+    expect(priceAt(pricing([set("text.input", 2, date("gte", "2026-12-01"))]), "input", at("2027-01-01T00:00:00Z"))).toBeNull();
+  });
+});
+
+// ---- built on several days, with SWE-2's schedule as Devin's override declares it
+
+const devin = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
+const swe2 = devin.rules.find((rule) => rule.models?.includes("swe-2") && rule.pricing)!;
+const REF = "added-login/lab/model-2";
+const SITE = "https://providers.dev";
+const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
+
+/** The data published at `instant`, with the fixture's subscription entry priced as SWE-2. */
+async function builtAt(instant: string): Promise<LoadedDeps> {
+  const dir = tempDataDir();
+  const now = () => new Date(instant);
+  await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())), now });
+  writeAuthored(dir);
+  mkdirSync(join(dir, "authored", "overrides"), { recursive: true });
+  writeFileSync(join(dir, "authored", "overrides", "added-login.yaml"), stringify({ provider: "added-login", rules: [{ ...swe2, models: ["lab/model-2"] }] }));
+  expect(publish({ dataDir: dir, rootDir: ROOT, now }).errors).toEqual([]);
+  return depsFrom(join(dir, "published"));
+}
+const api = (deps: LoadedDeps, path: string) => handleApi(new Request(`${SITE}${path}`), deps);
+const page = async (deps: LoadedDeps, path: string, instant: string): Promise<string> =>
+  (await handlePage(new Request(`${SITE}${path}`), { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
+const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
+
+const DAYS = [
+  { instant: "2026-11-30T22:51:00Z", tile: "Free", words: "price: free (the provider's price)", price: [0, 0] },
+  { instant: "2026-12-01T07:59:00Z", tile: "Free", words: "price: free (the provider's price)", price: [0, 0] },
+  { instant: "2026-12-01T08:00:00Z", tile: "$0.50 / $2.50", words: "price $0.50 / $2.50 per 1M input / output tokens (the provider's price)", price: [0.5, 2.5] },
+  { instant: "2026-12-02T04:17:00Z", tile: "$0.50 / $2.50", words: "price $0.50 / $2.50 per 1M input / output tokens (the provider's price)", price: [0.5, 2.5] },
+  { instant: "2027-01-02T04:17:00Z", tile: "$3 / $15", words: "price $3 / $15 per 1M input / output tokens (the provider's price)", price: [3, 15] },
+] as const;
+
+describe("devin/swe-2's schedule, built on several days", () => {
+  const builds = new Map<string, LoadedDeps>();
+  beforeAll(async () => {
+    for (const day of DAYS) builds.set(day.instant, await builtAt(day.instant));
+  }, 120_000);
+
+  it("changes at 00:00 Pacific, written as 08:00 UTC", () => {
+    const changes = swe2.pricing!.rules!.flatMap((rule) => (rule.when?.kind === "predicate" ? [String(rule.when.value)] : []));
+    expect([...new Set(changes)]).toEqual(["2026-12-01T08:00:00Z", "2027-01-01T08:00:00Z"]);
+    for (const instant of new Set(changes)) {
+      const pacific = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hourCycle: "h23", hour: "2-digit", minute: "2-digit" }).format(new Date(instant));
+      expect(pacific).toBe("00:00");
+    }
+  });
+
+  it.each(DAYS.map((day) => [day.instant, day] as const))("on %s: the API, the table, the price tile and the description agree", async (instant, day) => {
+    const deps = builds.get(instant)!;
+    const answer = (await (await api(deps, `/api/v1/entries/${REF}`)).json()) as { data: { summary: Summary } };
+    expect([answer.data.summary.price_in, answer.data.summary.price_out]).toEqual([...day.price]);
+    // The rules themselves are the same on every day: only the price in effect moves.
+    expect(answer.data.summary.pricing.rules?.length).toBe(9);
+    const entry = await page(deps, `/entries/${REF}`, instant);
+    const tile = plain(entry.slice(entry.indexOf("Price</"), entry.indexOf("Cache lifetime, short")));
+    expect(tile).toContain(day.tile);
+    expect(tile).toContain("Provider's price");
+    expect(plain(entry.slice(0, entry.indexOf("</head>")))).toContain(day.words);
+    const provider = await page(deps, "/providers/added-login/", instant);
+    const row = plain(provider.split("<tr").find((part) => part.includes(`/entries/${REF}`) && part.includes("price-from")) ?? "");
+    expect(row).toContain(day.tile);
+    if (day.tile !== "Free") expect(row).not.toContain("Free");
+  }, 60_000);
+
+  it("gives the same data at two instants of one day between two changes", async () => {
+    const first = await builtAt("2026-12-02T04:17:00Z");
+    const second = await builtAt("2026-12-02T22:51:00Z");
+    expect(first.meta.dataset_version).toBe(second.meta.dataset_version);
+    // And another dataset once a change has taken effect, which the deploy gate reads (scripts/lib/deploy-gate.ts).
+    expect(builds.get("2026-12-01T07:59:00Z")!.meta.dataset_version).not.toBe(builds.get("2026-12-01T08:00:00Z")!.meta.dataset_version);
+  }, 60_000);
+});

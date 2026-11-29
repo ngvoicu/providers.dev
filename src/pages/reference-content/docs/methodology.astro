@@ -219,7 +219,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         or minute, per image or megapixel, and per 1,000 web searches. The entry page lists them under the text charges, and the catalog shows one where an entry has no text price.
       </li>
       <li>
-        The catalog shows the base price of text input and output, and marks an entry that has conditional rates. Those are on the entry page, one block per condition with the price of each
+        The catalog shows the price of text input and output in effect when the data was published, and marks an entry that has conditional rates. That is the base price, changed by
+        every rule that depends on the date alone and has taken effect: a price that changes on a date shows the new price from the first publication after it (four a day). The
+        price tile of an entry and its description say the same. The conditional rates are on the entry page, one block per condition with the price of each
         charge: a context size ("Context above 272,000 tokens"), a service tier, a region, a date from which a price changes, or the time of day.
       </li>
       <li>
@@ -242,7 +244,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>
         Where the provider's own page states a price for a subscription entry itself, for example a model it offers free for a time, the entry shows that price, marked{" "}
         <em>Provider's price</em>, and a rate of 0 as <em>Free</em>. Its page quotes the provider's page under Price, and each change the provider announces for a date is a conditional
-        rate from that date (<code>billing: per_use</code>, no <code>reference_ref</code>).
+        rate from that date (<code>billing: per_use</code>, no <code>reference_ref</code>), at the provider's midnight written in UTC where it gives its dates in its own time zone.
       </li>
     </ul>
 
