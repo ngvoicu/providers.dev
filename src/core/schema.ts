@@ -763,6 +763,7 @@ export interface Issue {
     | "redundant-override"
     | "addition-collides"
     | "inherit-target-missing"
+    | "base-model-unmatched"
     | "unmapped-route"
     | "unmapped-client"
     | "client-kind-differs"

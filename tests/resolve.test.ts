@@ -4,7 +4,7 @@ import { CacheLifetimeRecordSchema } from "../src/core/contract.ts";
 import { clone, type Json, type JsonObject } from "../src/core/merge.ts";
 import { summarize } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
-import { resolve, type ResolveInput } from "../src/core/resolve.ts";
+import { listsPrice, resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { inputWindowRuleBreaks } from "./helpers.ts";
 import { MeasurementLabels, OverrideFile as OverrideFileSchema, ext, providerExt, type AccessRules, type AuthoredProvider, type Evidence, type ObservedFile, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 
@@ -378,6 +378,73 @@ const BEFORE_INPUT_WINDOW = {
   "lab-login/m1": {"limit":null,"measured":[{"route":"lab-login","route_label":"Lab login","client":"direct","client_label":"Straight to the provider","context":null,"output":null,"input_accepted":190000,"input_refused":195000,"input_read":null,"output_accepted":null,"note":null,"date":"2026-11-08","source":"https://github.com/example/probe/blob/main/results/limits-2026-11-08/l.jsonl"}],"from_measurement":[],"verified":"2026-11-08","origin":"added"},
   "lab-login/m2": {"limit":{"context":1000000,"output":32000},"measured":[{"route":"lab-login","route_label":"Lab login","client":"direct","client_label":"Straight to the provider","context":1000000,"output":32000,"input_accepted":null,"input_refused":null,"input_read":null,"output_accepted":null,"note":null,"date":"2026-11-08","source":"https://github.com/example/probe/blob/main/results/limits-2026-11-08/l.jsonl"}],"from_measurement":["context","output"],"verified":"2026-11-08","origin":"added"},
 };
+
+describe("resolve: the base model of a measured entry, and the lab's price it refers to", () => {
+  // A made-up lab whose API entry names its canonical model by a dated id no entry has, and a lab whose every price is 0.
+  const labs = (): UpstreamCatalog => ({
+    ...upstream(),
+    lab: {
+      id: "lab",
+      name: "Lab",
+      models: {
+        "lab-flash": { id: "lab-flash", name: "Lab Flash", canonical_id: "lab/lab-v2-flash-1017", cost: { text: { input: { price: 0.15, cache: { read: 0.003 } }, output: { price: 0.6 } } } },
+        "lab-v2-flash": { id: "lab-v2-flash", name: "Lab V2 Flash", canonical_id: "lab/lab-v2-flash-1017", cost: { text: { input: { price: 0.15 }, output: { price: 0.6 } } } },
+      },
+    },
+    trial: { id: "trial", name: "Trial", models: { "free-model": { id: "free-model", name: "Free model", canonical_id: "trial/free-model-120b", cost: { text: { input: { price: 0 }, output: { price: 0 } } } } } },
+  });
+  const run = (id: string, model: string, base: string) => ({ id, route: "lab-login", client: "direct", model, base_model: base, date: "2026-11-06", source: `results/${id}.json`, latest: true });
+  const observed: ObservedFile = {
+    schema: 1,
+    repository: "https://github.com/example/probe",
+    routes: { "lab-login": "Lab login" },
+    clients: { direct: "plain requests" },
+    cache: [run("r1", "flash", "lab/lab-v2-flash-1017"), run("r2", "ghost", "lab/nothing-like-it"), run("r3", "free", "trial/free-model-120b")],
+    limits: [],
+    known: [],
+  };
+  const login = { id: "lab-login", name: "Lab login", access: "subscription" as const, access_basis: "a login", evidence, models: [] };
+  const labels = { clients: { direct: { id: "direct", label: "Straight to the provider", kind: "direct" as const } }, omit_note_parts_mentioning: [] };
+  const resolved = () => resolve(input([], { upstream: labs(), observed, routes: { "lab-login": { provider: "lab-login" } }, labels, additions: [login] }));
+
+  it("finds the lab's entry by its canonical id where the base model is no entry, and refers to its price", () => {
+    const { catalog } = resolved();
+    const flash = catalog["lab-login"]!.models.flash!;
+    expect(flash.canonical_id).toBe("lab/lab-v2-flash-1017");
+    // Nothing else is taken from the lab's entry: it is not inherited from.
+    expect(ext(flash).inherited).toBeNull();
+    // No entry has the dated id itself: the first by id serves it.
+    expect(ext(flash).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/lab-flash" });
+    expect(summarize("lab-login", flash, 0)).toMatchObject({ price_in: 0.15, price_out: 0.6, price_from: "lab/lab-flash" });
+  });
+
+  it("warns where the base model is neither an entry nor a canonical id, and refers to no price", () => {
+    const { catalog, issues } = resolved();
+    expect(issues.filter((issue) => issue.code === "base-model-unmatched")).toEqual([
+      expect.objectContaining({ level: "warning", target: "lab-login/ghost", message: expect.stringContaining('"lab/nothing-like-it"') }),
+    ]);
+    const ghost = catalog["lab-login"]!.models.ghost!;
+    expect(ghost.canonical_id).toBeUndefined();
+    expect(ext(ghost).pricing).toMatchObject({ billing: "not_applicable", reference_ref: null, rules: null });
+  });
+
+  it("takes no lab entry whose every price is 0 as a reference: the entry stays not applicable", () => {
+    const { catalog } = resolved();
+    const free = catalog["lab-login"]!.models.free!;
+    expect(free.canonical_id).toBe("trial/free-model-120b");
+    expect(ext(free).pricing).toMatchObject({ coverage: "not_applicable", billing: "not_applicable", reference_ref: null, rules: null });
+    expect(summarize("lab-login", free, 0)).toMatchObject({ price_in: null, price_out: null, price_from: null });
+  });
+
+  it("reads a cost as listing a price where any price in it is above 0; conditions and factors are no prices", () => {
+    expect(listsPrice({ text: { input: { price: 0 }, output: { price: 0 } } })).toBe(false);
+    expect(listsPrice({ text: { input: { price: 0, cache: { read: 0 } }, output: { price: 0 } }, multipliers: [{ when: { utc_hours: { gte: 16 } }, factor: 0.5 }] })).toBe(false);
+    expect(listsPrice({ text: { input: { price: 0, overrides: [{ when: { context: { gt: 200000 } }, price: 0 }] }, output: { price: 0 } } })).toBe(false);
+    expect(listsPrice({})).toBe(false);
+    expect(listsPrice({ text: { input: { price: 0, cache: { read: 0.1 } }, output: { price: 0 } } })).toBe(true);
+    expect(listsPrice({ text: { input: { price: 0.15 }, output: { price: 0.6 } } })).toBe(true);
+  });
+});
 
 describe("resolve: measurements", () => {
   const observed: ObservedFile = {

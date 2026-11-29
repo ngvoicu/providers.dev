@@ -247,6 +247,17 @@ function limitDate(limit: { date?: string | null; source: string }): string | un
   return limit.date ?? /(\d{4}-\d{2}-\d{2})/.exec(limit.source)?.[1];
 }
 
+/**
+ * Whether a models.dev `cost` lists a price above 0: some number in it, other than the conditions (`when`) and the
+ * factors (`multipliers`), is not 0. A cost whose every price is 0 lists none.
+ */
+export function listsPrice(cost: Json): boolean {
+  if (typeof cost === "number") return cost !== 0;
+  if (Array.isArray(cost)) return cost.some(listsPrice);
+  if (!isObject(cost)) return false;
+  return Object.entries(cost).some(([key, value]) => key !== "when" && key !== "multipliers" && listsPrice(value));
+}
+
 function newestDate(dates: (string | undefined)[]): string | undefined {
   return dates.filter((date): date is string => Boolean(date)).sort().at(-1);
 }
@@ -366,6 +377,20 @@ export function resolve(input: ResolveInput): ResolveResult {
       const model = { id } as PublishedModel;
       model[NS] = { origin: "added", access: provExt(provider).access, evidence: [evidence] } as unknown as Json;
       if (base && lookup(base)) inherit(model, base, ref);
+      else if (base) {
+        // The measurement may name the canonical model rather than an entry: the lab's own entry is then found by its
+        // canonical id (labEntry), and nothing else is taken from it.
+        const canonical = Object.values(catalog).some((item) => Object.values(item.models).some((entry) => entry.canonical_id === base));
+        if (canonical) model.canonical_id = base;
+        else {
+          issues.push({
+            level: "warning",
+            code: "base-model-unmatched",
+            target: ref,
+            message: `The base model "${base}" of ${ref} is neither an entry nor the canonical id of one: the entry has no canonical model and no reference price.`,
+          });
+        }
+      }
       if (!model.name) model.name = id;
       provider.models[id] = model;
     }
@@ -761,14 +786,15 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   /**
    * The API entry of a lab's own provider for the canonical model of `model`: the entry with that very id, else the
-   * first by id. Null where the lab is not in the catalog, is not reached by API key, or lists no price for it.
+   * first by id. Null where the lab is not in the catalog, is not reached by API key, or lists no price for it. An
+   * entry whose every listed price is 0 (a free trial, say) is no list price, and is not taken.
    */
   const labEntry = (model: PublishedModel): string | null => {
     const canonical = typeof model.canonical_id === "string" ? model.canonical_id : null;
     const parts = canonical ? splitRef(canonical) : null;
     const provider = parts ? catalog[parts.provider] : undefined;
     if (!parts || !provider || provExt(provider).access !== "api") return null;
-    const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical);
+    const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && listsPrice(item.cost) && (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical);
     const chosen = serving.find((item) => item.id === parts.model) ?? serving.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
     return chosen ? `${parts.provider}/${chosen.id}` : null;
   };
