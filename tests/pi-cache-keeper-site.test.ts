@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER, PI_CACHE_KEEPER_PAGES, PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
+import { WORKS_WITH } from "../src/core/pi-cache-keeper-works-with.ts";
 import { siteRoute } from "../src/core/product-site.ts";
 import type { AssetBinding } from "../src/core/api.ts";
 import { siteWorker } from "../worker/app.ts";
@@ -131,6 +132,7 @@ describe("pi-cache-keeper's page", () => {
   const home = source("src", "pages", "pi-cache-keeper", "index.astro");
   const layout = source("src", "layouts", "PiCacheKeeper.astro");
   const missing = source("src", "pages", "pi-cache-keeper", "not-found", "index.astro");
+  const works = source("src", "core", "pi-cache-keeper-works-with.ts");
   const text = [home, layout, missing].join("\n").replace(/\s+/g, " ");
 
   it("lists its page in the sitemap and robots.txt at the subdomain's address, with a canonical address there", () => {
@@ -161,14 +163,35 @@ describe("pi-cache-keeper's page", () => {
     for (const words of [
       "Cheaper compaction on big sessions", "Better summaries", "No full-price restart after a break", "Compacts in time", "Knows your model",
       "A cheaper model when the cache is cold", "Keeps the cache warm through a break", "Off until you pick one", "Off until you set it",
-      '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#added", "What\'s added"]',
+      '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#works-with", "Works with"]', '["/#added", "What\'s added"]',
     ]) expect(text, words).toContain(words);
-    // The link's address and its name, once each, and nothing else of a proxy: no state, command or version of one.
-    expect(home.match(/provimux/gi)).toEqual(["provimux", "Provimux"]);
-    expect(home).toContain('as <a href="https://provimux.providers.dev/">Provimux</a> or CLIProxyAPI, the footer also names the account that answered;');
-    for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with", "Make the prompt cache pay off"]) expect(text, words).not.toContain(words);
+    // Provimux is one link, in the group of what it serves under "Works with"; the page itself never names it, and
+    // nothing else of a proxy is here: no state, command or version of one.
+    expect(home.match(/provimux/gi)).toBeNull();
+    expect(works.match(/https:\/\/provimux\.providers\.dev\//g)).toHaveLength(1);
+    for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with", "Make the prompt cache pay off"]) expect([text, works].join(" "), words).not.toContain(words);
     // The site's footer lists providers.dev's other product, as every product site's footer does.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
+  });
+
+  it("lists what it works with from one file, written by hand until the list is generated", () => {
+    // Today's list, as it was given: four logins, four API providers and the rest by providers.dev's ids, two logins a gateway serves.
+    expect(WORKS_WITH.generated).toBe(false);
+    expect(WORKS_WITH.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(WORKS_WITH.groups.map((group) => [group.id, group.title, group.footer, group.items, group.more, group.link?.href ?? null])).toEqual([
+      ["logins", "Subscription logins", "sub", ["Claude Pro and Max", "ChatGPT and Codex", "Meta", "GitHub Copilot"], null, null],
+      ["api-keys", "API keys", "api", ["Anthropic", "OpenAI", "Google", "OpenRouter"], "and every other provider that providers.dev lists under the id Pi uses for it", "https://providers.dev/providers/"],
+      ["gateway", "Through Provimux", null, ["Devin", "Antigravity"], null, "https://provimux.providers.dev/"],
+    ]);
+    expect(works).toContain("WRITTEN BY HAND, TO BE REPLACED.");
+    // The page prints the list and names none of it itself, so a generated list needs no change of the page.
+    for (const words of [
+      'import { WORKS_WITH } from "../../core/pi-cache-keeper-works-with.ts";', '<section id="works-with"', '<h2 id="works-title">Works with</h2>',
+      "{WORKS_WITH.groups.map((group) => (", "{!WORKS_WITH.generated && <Fragment>Listed by hand on {WORKS_WITH.asOf}.",
+      "For a login or provider that is not here, Pi's own values stay in use.", '<a href="#providers">the providers table</a>',
+    ]) expect(text, words).toContain(words);
+    expect(home).toContain("{group.items.map((item) => <li>{item}</li>)}");
+    for (const item of ["Claude Pro and Max", "ChatGPT and Codex", "GitHub Copilot", "Antigravity", "Devin"]) expect(home, item).not.toContain(item);
   });
 
   it("credits pi-cached-compaction as the README does, and says what was added to it", () => {

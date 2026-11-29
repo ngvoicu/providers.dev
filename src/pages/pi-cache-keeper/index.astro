@@ -7,6 +7,7 @@
 // samples, and say so.
 import PiCacheKeeper from "../../layouts/PiCacheKeeper.astro";
 import { PI_CACHE_KEEPER_SITE } from "../../core/pi-cache-keeper-site.ts";
+import { WORKS_WITH } from "../../core/pi-cache-keeper-works-with.ts";
 import { productGraph } from "../../core/structured-data.ts";
 
 const github = "https://github.com/ngvoicu/pi-cache-keeper";
@@ -57,7 +58,7 @@ const core: { name: string; text: string; see: string; line: string }[] = [
 /** The rest: two on by default, two that wait until you turn them on. HTML. */
 const more: { on: boolean; state: string; name: string; text: string }[] = [
   { on: true, state: "On", name: "Compacts in time", text: "At 90% of the model's window, or at a token cap you set, while a summary still fits and the cache is warm. A cap also keeps each request cheaper on a 1M-token model." },
-  { on: true, state: "On", name: "Knows your model", text: 'Cache lifetimes, input windows and prices Pi lacks come from <a href="#model-data">providers.dev</a>: public data, no key, and nothing about your sessions is sent.' },
+  { on: true, state: "On", name: "Knows your model", text: 'Cache lifetimes, input windows and prices Pi lacks come from providers.dev, for <a href="#works-with">the logins and providers it works with</a>. Public data, no key, and nothing about your sessions is sent.' },
   { on: false, state: "Off until you pick one", name: "A cheaper model when the cache is cold", text: "When the cache can't be used, a model you pick writes the summary, and the session goes on with its own. It also steps in when your model is out of quota or the conversation no longer fits it." },
   { on: false, state: "Off until you set it", name: "Keeps the cache warm through a break", text: "For as long as you choose, and it stops once refreshing has cost as much as one cache miss. <code>/cache-keeper-stop</code> ends it in every Pi window." },
 ];
@@ -284,6 +285,36 @@ const providers: { name: string; cached: string; countdown: string }[] = [
       </div>
       <p class="hint pck-numbers-more">
         <a href={liveTests}>Every run and how it was made</a>, in the package's docs. What pi-cache-keeper added since the fork has no live runs there yet.
+      </p>
+    </div>
+  </section>
+
+  <section id="works-with" class="pck-section" aria-labelledby="works-title">
+    <div class="pck-page">
+      <header class="pck-head">
+        <h2 id="works-title">Works with</h2>
+        <p>
+          For these logins and providers, pi-cache-keeper reads each model's cache lifetimes, input window and prices from <a href="https://providers.dev">providers.dev</a>, so
+          the countdown, the compaction and the price in the footer are those of the access you use.
+        </p>
+      </header>
+      <div class="pck-works">
+        {WORKS_WITH.groups.map((group) => (
+          <section class="pck-works-group" aria-labelledby={`works-${group.id}`}>
+            <h3 id={`works-${group.id}`} class="pck-group-title">{group.title}</h3>
+            <ul class="pck-chips">
+              {group.items.map((item) => <li>{item}</li>)}
+            </ul>
+            {group.more && <p class="pck-works-more">{group.more}</p>}
+            <p class="pck-works-note">
+              {group.note}{group.footer && <Fragment>{" "}The footer shows <code>{group.footer}</code>.</Fragment>}{group.link && <Fragment>{" "}<a href={group.link.href}>{group.link.label}</a></Fragment>}
+            </p>
+          </section>
+        ))}
+      </div>
+      <p class="hint pck-works-foot">
+        {!WORKS_WITH.generated && <Fragment>Listed by hand on {WORKS_WITH.asOf}.{" "}</Fragment>}For a login or provider that is not here, Pi's own values stay in use. Where compacting from
+        the cache and the countdown work is another list: <a href="#providers">the providers table</a>.
       </p>
     </div>
   </section>
@@ -584,8 +615,8 @@ const providers: { name: string; cached: string; countdown: string }[] = [
         </table>
       </div>
       <p class="hint pck-providers-note">
-        <a href={`${github}#providers`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Behind a proxy such
-        as <a href="https://provimux.providers.dev/">Provimux</a> or CLIProxyAPI, the footer also names the account that answered; the <a href={readme}>README</a> says how.
+        <a href={`${github}#providers`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Whose figures come from providers.dev is
+        under <a href="#works-with">Works with</a>; the <a href={readme}>README</a> has the rest.
       </p>
     </div>
   </section>
