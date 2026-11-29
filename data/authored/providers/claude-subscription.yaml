@@ -6,7 +6,7 @@ access_basis: Reached with a Claude Pro or Max login (the Claude Code sign-in), 
 note: >-
   Entries are for the models evaluated on this access method. Models the vendor lists but that were not evaluated
   are shown below them, without prices or cache data. Limits and cache behaviour are not copied from the
-  Anthropic API entries: each value here was measured on the login itself.
+  Anthropic API entries: each value here was measured on the login itself, or documented by Claude Code for it.
 evidence:
   - kind: measured
     url: https://github.com/ngvoicu/groundtruth/blob/main/results/limits-2026-11-08/limits.jsonl

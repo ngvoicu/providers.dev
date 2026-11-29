@@ -1,0 +1,37 @@
+# The cache lifetimes Claude Code documents for a Claude subscription (Pro or Max login). These are documented values
+# with their conditions, not measurements: the measured lifetimes of these entries stay under their evaluations and
+# count before them. The page speaks for Claude Code as a whole, not for named models, so it applies to every entry of
+# this login.
+#
+# Short is 5 minutes, long is 1 hour, as the two values Claude Code takes. Which one a request gets depends on the
+# request and the billing, as the page says: within the plan's included usage the main conversation gets one hour by
+# default; in overage (usage credits) it drops to five minutes; subagents and other requests outside the main
+# conversation get five minutes. promptCacheTtl (or CLAUDE_CODE_PROMPT_CACHE_TTL) chooses it for the main conversation.
+#
+# No cache.retention request control is declared: the page names Claude Code's settings, not the request field that
+# carries the lifetime, and a control needs a confirmed request binding.
+provider: claude-subscription
+rules:
+  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["5m", "1h"] } }
+    reason: >-
+      Claude Code's prompt caching page documents two cache lifetimes on a Claude subscription: one hour for the main
+      conversation within the plan's included usage, five minutes once the plan draws on usage credits and for
+      subagents and other requests outside the main conversation. The promptCacheTtl setting or the
+      CLAUDE_CODE_PROMPT_CACHE_TTL environment variable chooses 5m or 1h for the main conversation.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching
+        date: "2026-11-29"
+        note: >-
+          The page shows no date. Table "Request bucket | Claude subscription, within plan usage | Usage credits, API
+          key, or cloud provider": "Main conversation | One hour | Five minutes"; "Everything else | Five minutes,
+          except the server-controlled helper requests, which get one hour | Five minutes". "Once you go over your
+          plan's usage limit and Claude Code draws on usage credits ... Claude Code drops the main conversation to
+          the five-minute TTL". "Subagents fall outside the main-conversation TTL bucket, so they get five minutes
+          even on a subscription". "Each control takes 5m or 1h": "Main conversation: the promptCacheTtl setting, or
+          the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable"; "Everything else: the subagentPromptCacheTtl
+          setting, or the CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL environment variable"; both require Claude Code
+          v2.1.242 or later.
