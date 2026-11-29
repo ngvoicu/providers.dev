@@ -1,12 +1,13 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { gunzipSync } from "node:zlib";
 import { stringify } from "yaml";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { loadUpstream, sync } from "../scripts/lib/sync.ts";
-import { handleApi, modelsFor, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
-import { snapshotAsset } from "../src/core/assets.ts";
+import { brief, handleApi, handleData, modelsFor, type ApiData } from "../src/core/api.ts";
+import { summariesOf } from "../src/core/bundle.ts";
 import {
   CanonicalModelDetailSchema,
   EntryDetailSchema,
@@ -27,9 +28,9 @@ import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, r
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { depsFrom, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
-let deps: LoadedDeps;
+let deps: Deps;
 let published: string;
 
 beforeAll(async () => {
@@ -77,18 +78,39 @@ interface Page {
 }
 
 describe("GET /api/v1/entries", () => {
-  it("streams full exports from gzip assets with unchanged JSON and conditional headers", async () => {
-    const compressedDeps = { ...deps, asset: (path: string) => snapshotAsset(path, async (file) => (await deps.asset(file)) ?? new Response(null, { status: 404 })) };
-    for (const [url, file] of [["/api.json", "/api.json"], ["/api/v1/catalog", "/data/catalog.json"], ["/data/catalog.json", "/data/catalog.json"]]) {
-      const response = await handleApi(new Request(`https://providers.dev${url}`), compressedDeps);
-      expect(response.status).toBe(200);
-      expect(response.headers.get("content-type")).toContain("application/json");
-      expect(await response.text()).toBe(await (await deps.asset(file!))!.text());
-      const etag = response.headers.get("etag")!;
-      expect((await handleApi(new Request(`https://providers.dev${url}`, { headers: { "If-None-Match": etag } }), compressedDeps)).status).toBe(304);
-      expect(await (await handleApi(new Request(`https://providers.dev${url}`, { method: "HEAD" }), compressedDeps)).text()).toBe("");
+  it("passes the gzip exports on as stored, the head of the publication written in front, with unchanged JSON and conditional headers", async () => {
+    const catalog = readFileSync(join(published, "site", "api.json"), "utf8");
+    const index = readFileSync(join(published, "site", "data", "index.json"), "utf8");
+    const enveloped = `{"meta":${JSON.stringify(brief(deps.meta))},"data":${catalog}}`;
+    const ask = (url: string, init?: RequestInit) => (url.startsWith("/data/index") ? handleData : handleApi)(new Request(`https://providers.dev${url}`, init), deps);
+    for (const [url, text] of [["/api.json", catalog], ["/api/v1/catalog", enveloped], ["/data/catalog.json", enveloped], ["/data/index.json", index]] as const) {
+      // A client that takes gzip gets the stored bytes, with the head; one that does not, the text.
+      const zipped = await ask(url, { headers: { "Accept-Encoding": "gzip, br" } });
+      expect([url, zipped.status, zipped.headers.get("content-encoding"), zipped.headers.get("vary")]).toEqual([url, 200, "gzip", "Accept-Encoding"]);
+      expect(zipped.headers.get("content-type")).toContain("application/json");
+      expect(gunzipSync(Buffer.from(await zipped.arrayBuffer())).toString("utf8") === text, url).toBe(true);
+      const plain = await ask(url);
+      expect([url, plain.status, plain.headers.get("content-encoding")]).toEqual([url, 200, null]);
+      expect((await plain.text()) === text, url).toBe(true);
+      for (const init of [{}, { headers: { "Accept-Encoding": "gzip" } }]) {
+        const etag = (await ask(url, init)).headers.get("etag")!;
+        expect((await ask(url, { headers: { ...init.headers, "If-None-Match": etag } })).status).toBe(304);
+        expect(await (await ask(url, { ...init, method: "HEAD" })).text()).toBe("");
+      }
+      expect((await ask(url)).headers.get("etag")).not.toBe((await ask(url, { headers: { "Accept-Encoding": "gzip" } })).headers.get("etag"));
     }
-    expect(await snapshotAsset("/api.json", async () => new Response(null, { status: 404 }))).toBeNull();
+    // At Cloudflare (and under wrangler dev) the Worker is given Accept-Encoding: br, gzip whatever the client sent;
+    // the client's own is request.cf.clientAcceptEncoding, empty where it sent none, as a plain curl does.
+    const atTheEdge = (url: string, client: string) => Object.assign(new Request(`https://providers.dev${url}`, { headers: { "Accept-Encoding": "br, gzip" } }), { cf: { clientAcceptEncoding: client } });
+    for (const [client, encoding] of [["", null], ["identity", null], ["br", null], ["gzip, deflate, br", "gzip"]] as const) {
+      const answer = await handleApi(atTheEdge("/api/v1/catalog", client), deps);
+      expect([client, answer.headers.get("content-encoding")]).toEqual([client, encoding]);
+      const body = Buffer.from(await answer.arrayBuffer());
+      expect((encoding ? gunzipSync(body) : body).toString("utf8") === enveloped, client).toBe(true);
+    }
+    // The stored parts name nothing of the publication, and are not addresses.
+    for (const file of ["data/catalog.json.gz", "data/index.json.gz", "api.json.gz"]) expect(gunzipSync(readFileSync(join(published, "site", file))).toString()).not.toContain(deps.meta.generated_at);
+    expect((await ask("/data/index.json.gz")).status).toBe(404);
   });
 
   it("returns the same pricing and controls on entry, provider, model and catalog routes", async () => {
@@ -701,15 +723,15 @@ describe("the input window of a model", () => {
 
 describe("listings: the contract and the two paths (1.5.0)", () => {
   /** A snapshot whose listings file holds `data`: the rest is the fixture's. */
-  const withListings = (data: Listing[]): ApiDeps => ({
+  const withListings = (data: Listing[]): ApiData => ({
     ...deps,
     asset: async (path: string) => {
-      if (path === "/data/listings.json") return new Response(JSON.stringify({ meta: {}, data: data.map((item) => ({ ...item, models: null })) }));
+      if (path === "/data/listings.json") return new Response(JSON.stringify(data.map((item) => ({ ...item, models: null }))));
       const own = data.find((item) => path === `/data/listings/${item.provider}.json`);
-      return own ? new Response(JSON.stringify({ meta: {}, data: own })) : path.startsWith("/data/listings/") ? null : deps.asset(path);
+      return own ? new Response(JSON.stringify(own)) : path.startsWith("/data/listings/") ? null : deps.asset(path);
     },
   });
-  const ask = async (local: ApiDeps, path: string): Promise<Response> => handleApi(new Request(`https://providers.dev${path}`), local);
+  const ask = async (local: ApiData, path: string): Promise<Response> => handleApi(new Request(`https://providers.dev${path}`), local);
   const sources = { name: null, owner: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: { supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null }, web_search: null, aliases: null, variants: null, plans: null, hidden: null };
   const model = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, listed_by: ["listed"] as ListingSource[], sources };
   const listing = (provider: string): Listing => ({ provider, basis: "listed", listed_at: "2026-11-22", lists: { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": null, "pi.dev": null }, client: "provimux", client_label: "Provimux", evidence: [], model_count: 1, models: [model] });
@@ -1011,7 +1033,7 @@ describe("entry pages", () => {
   const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><div id="entry">${MARK.html}</div></body></html>`;
   const page = (path: string, init?: RequestInit, pageShell = shell, index = deps.index): Promise<Response> =>
     handlePage(new Request(`https://providers.dev${path}`, init), {
-      api: (path) => handleApi(new Request(`https://providers.dev${path}`), { ...deps, index }),
+      api: (path) => handleApi(new Request(`https://providers.dev${path}`), index === deps.index ? deps : depsOf(index, deps.meta, deps.asset)),
       site: "https://providers.dev",
       now: () => new Date("2026-11-13T12:00:00Z"),
       shell: async () => new Response(pageShell),
@@ -1082,8 +1104,9 @@ describe("one dataset for the website and the API", () => {
     const local = depsFrom(dir);
     const exported = JSON.parse(readFileSync(join(dir, "site", "api.json"), "utf8")) as Catalog;
     const browserIndex = JSON.parse(readFileSync(join(dir, "site", "data", "index.json"), "utf8"));
-    // The internal snapshot index is the index the API answers from.
+    // The index is the one the API answers from: the bundle's summaries are its own, in the default order.
     expect(browserIndex).toEqual(local.index);
+    expect(summariesOf(local)).toEqual([...local.index.entries].sort((a, b) => (a.provider < b.provider ? -1 : a.provider > b.provider ? 1 : a.model < b.model ? -1 : a.model > b.model ? 1 : 0)));
     // Every summary is exactly what the compatibility export says about that entry.
     const refs = new Set<string>();
     for (const entry of local.index.entries) {

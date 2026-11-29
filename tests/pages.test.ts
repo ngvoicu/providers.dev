@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parse, stringify } from "yaml";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
+import { handleApi, type ApiData } from "../src/core/api.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
 import { markdownHref } from "../src/core/agents.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
@@ -14,17 +14,16 @@ import { handlePage, type PageDeps } from "../src/core/pages.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
-import { readSnapshot } from "../src/core/snapshot.ts";
 import { edge, fileLayer } from "./edge.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { buildSite, depsFrom, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { buildSite, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
-let deps: LoadedDeps;
+let deps: Deps;
 let dataDir: string;
 
 beforeAll(async () => {
@@ -518,8 +517,7 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
   await buildSite(join(dataDir, "published"), destination);
   const site = edge(destination);
-  const assets = site.assets;
-  const before = await readSnapshot(assets, "https://providers.dev");
+  const before = depsFrom(join(dataDir, "published"));
   // The index is placed as gzip only, well under the per-file limit of static assets, and served as plain JSON.
   const placed = join(destination, "data");
   expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.gz")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, true, false, false]);
@@ -534,7 +532,7 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"next"' } }) });
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-15T00:00:00Z") }).ok).toBe(true);
   await buildSite(join(dataDir, "published"), destination);
-  const current = await readSnapshot(assets, "https://providers.dev");
+  const current = depsFrom(join(dataDir, "published"));
   expect(current.meta.dataset_version).not.toBe(before.meta.dataset_version);
   const entry = await (await site.fetch(new Request("https://providers.dev/api/v1/entries/provider-02/lab/model-4"))).json() as { data: { entry: { name: string } } };
   expect(entry.data.entry.name).toBe("Updated data entry");
@@ -628,7 +626,7 @@ it("keeps a provider whose every entry a catalog rule leaves out, with no entrie
 // input price (an override gives the entry a price); model-9 is listed by pi as "Model-Nine", paired in the alias file.
 // provider-20 is not in pi's catalog at all.
 describe("pi's catalog on the pages", () => {
-  let piDeps: ApiDeps;
+  let piDeps: ApiData;
   const piApi = (path: string) => handleApi(new Request(`https://providers.dev${path}`), piDeps);
   const piPage = async (path: string) => {
     const response = await handlePage(new Request(`https://providers.dev${path}`), { api: piApi, shell: async () => new Response(shell), site: "https://providers.dev", now });
@@ -919,7 +917,7 @@ describe("the lists, whole", () => {
 describe("two builds of one dataset at two instants", () => {
   const FIRST = "2026-11-14T04:17:12.000Z";
   const SECOND = "2026-11-14T22:51:40.000Z";
-  type Build = { deps: LoadedDeps; now: () => Date };
+  type Build = { deps: Deps; now: () => Date };
   const cases: Record<"unchanged" | "pi failing", Build[]> = { unchanged: [], "pi failing": [] };
 
   beforeAll(async () => {

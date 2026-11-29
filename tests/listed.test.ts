@@ -235,7 +235,7 @@ describe("the build reads it", () => {
     const report = publish({ dataDir, rootDir: ROOT, now: at(23) });
     expect(report.errors).toEqual([]);
     const file = (id: string) => join(dataDir, "published", "site", "data", "listings", `${id}.json`);
-    return { dataDir, meta: report.meta!, listing: (id) => (existsSync(file(id)) ? (JSON.parse(readFileSync(file(id), "utf8")) as { data: Listing }).data : null) };
+    return { dataDir, meta: report.meta!, listing: (id) => (existsSync(file(id)) ? (JSON.parse(readFileSync(file(id), "utf8")) as Listing) : null) };
   }
 
   it("a missing file changes nothing: the listings are models.dev's, meta.listings has no file", async () => {

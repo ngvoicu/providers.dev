@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
-import { handleApi, modelsFor, type LoadedDeps } from "../src/core/api.ts";
+import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
+import { fromIndex } from "../src/core/bundle.ts";
+import { bundleData } from "../scripts/lib/bundle-files.ts";
 import {
   CacheEvaluationRecordSchema,
   CanonicalModelDetailSchema,
@@ -565,20 +567,29 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
   }) as typeof fetch;
 }
 
-export function depsFrom(publishedDir: string): LoadedDeps {
-  const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
-  const meta = JSON.parse(readFileSync(join(publishedDir, "site", "data", "meta.json"), "utf8")) as Meta;
-  return {
-    index,
-    meta,
-    async asset(path) {
-      if (/^\/reference-content\/docs\/(methodology|licensing|contributing|support)\.json$/.test(path)) {
-        return new Response(JSON.stringify(FIXTURE_DOCUMENT));
-      }
-      const file = join(publishedDir, "site", path);
-      return existsSync(file) ? new Response(readFileSync(file)) : null;
-    },
+/** The API's data as the Worker has it (its bundle and the build's files), with the index in full for the tests to read. */
+export type Deps = ApiData & { index: Index };
+
+/** The files of a published folder as the Worker reads them, the reference documents as stand-ins. */
+export function publishedAsset(publishedDir: string): ApiData["asset"] {
+  return async (path) => {
+    if (/^\/reference-content\/docs\/(methodology|licensing|contributing|support)\.json$/.test(path)) {
+      return new Response(JSON.stringify(FIXTURE_DOCUMENT));
+    }
+    const file = join(publishedDir, "site", path);
+    return existsSync(file) ? new Response(readFileSync(file)) : null;
   };
+}
+
+/** A published folder as the API reads it: the bundle it wrote, and its files. */
+export function depsFrom(publishedDir: string): Deps {
+  const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
+  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir), index };
+}
+
+/** The data of another index or meta over the same files: the bundle the build would write of them. */
+export function depsOf(index: Index, meta: Meta, asset: ApiData["asset"]): Deps {
+  return { ...fromIndex(index, meta), asset, index };
 }
 
 /**
@@ -689,7 +700,19 @@ export const FIXTURE_DOCUMENT = { title: "Reference fixture", description: "Refe
  * shell and the documents a template build would have left there (a test's own where `dist` has them already), then
  * the data, every page and twin, 404.html, the sitemaps, llms.txt and _headers.
  */
+/** The published folder each folder built by buildSite was made from: the Worker of tests/edge.ts answers from its bundle. */
+export const builtFrom = new Map<string, string>();
+
+/** The published folder a built folder was made from: buildSite's, or data/published for the build in dist/. */
+export const publishedOf = (dist: string): string => builtFrom.get(dist) ?? join(ROOT, "data", "published");
+
+/** The index in full of the publication a built folder was made from. */
+export function indexOfBuild(dist: string): Index {
+  return JSON.parse(readFileSync(join(publishedOf(dist), "site", "data", "index.json"), "utf8")) as Index;
+}
+
 export async function buildSite(published: string, dist: string, options: { shell?: string; now?: () => Date } = {}): Promise<BuildPagesReport> {
+  builtFrom.set(dist, published);
   const shellFile = join(dist, "site-shell", "index.html");
   if (!existsSync(shellFile)) {
     mkdirSync(join(dist, "site-shell"), { recursive: true });

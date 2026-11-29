@@ -1,4 +1,5 @@
 // pi's catalog in the dataset (design/pi-source.md, sections c to f and i): the block, its differences, /meta.pi.
+import { noticeText } from "../src/core/notice.ts";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
@@ -541,9 +542,10 @@ describe("the pi snapshot in the data build (step 4)", () => {
     expect(out.meta.pi.snapshot).toMatchObject({ fetched_at: "2026-11-20T14:19:45.000Z", etag: '"p1"', last_modified: null, revision: "sha256-dd93eb27", providers: 12, models: 360 });
     expect(out.meta.pi.sync).toEqual({ last_attempt_at: "2026-11-20T14:19:45.000Z", last_attempt_ok: true, last_error: null });
     expect(readFileSync(join(dir, "published", "site", "data", "LICENSE-pi.txt"), "utf8")).toContain("Copyright (c) 2025 Mario Zechner");
-    expect(readFileSync(join(dir, "published", "site", "data", "NOTICE.txt"), "utf8")).toMatch(/pi\.dev\/api\/models[\s\S]*Imported 2026-11-20T14:19:45\.000Z at catalog revision sha256-dd93eb27[\s\S]*not affiliated with or endorsed by Pi/);
+    // The notice the Worker writes at /data/NOTICE.txt from the meta.
+    expect(noticeText(out.meta)).toMatch(/pi\.dev\/api\/models[\s\S]*Imported 2026-11-20T14:19:45\.000Z at catalog revision sha256-dd93eb27[\s\S]*not affiliated with or endorsed by Pi/);
     // One credit per part (release review, blocker 8): the providers.dev statement excepts providers_dev.pi.
-    const notice = readFileSync(join(dir, "published", "site", "data", "NOTICE.txt"), "utf8").replace(/\n/g, " ");
+    const notice = noticeText(out.meta).replace(/\n/g, " ");
     expect(notice).toContain("Everything under a `providers_dev` key except `providers_dev.pi`, every entry whose `providers_dev.origin` is \"added\" (its `providers_dev.pi` excepted), and every field listed in a `providers_dev.provenance` array is by providers.dev");
     expect(notice).toContain("The Pi block of an entry (providers_dev.pi) is imported from the model catalog of Pi");
 
@@ -676,7 +678,7 @@ describe("the alias file and the report (step 5)", () => {
     // Nothing under site/ is the report or names it.
     const files = readdirSync(join(dir, "published", "site"), { recursive: true }).map(String);
     expect(files.some((file) => file.includes("pi-report"))).toBe(false);
-    for (const file of ["api.json", "data/meta.json", "data/index.json", "_headers"]) expect(readFileSync(join(dir, "published", "site", file), "utf8")).not.toContain("pi-report");
+    for (const file of ["api.json", "data/meta.json", "data/index.json", "data/listings.json"]) expect(readFileSync(join(dir, "published", "site", file), "utf8")).not.toContain("pi-report");
   });
 
   it.each<[string, object, RegExp]>([

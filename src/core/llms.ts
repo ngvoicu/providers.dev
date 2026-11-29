@@ -35,3 +35,18 @@ export async function llms(api: (path: string) => Promise<Response>): Promise<st
   const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
   return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()] });
 }
+
+/**
+ * llms.txt as the build stores it: its dataset line without the publication's time, so that the file changes only
+ * when the data does. The Worker writes the time back when it passes the file through (withPublication).
+ */
+export function withoutPublication(text: string, meta: Pick<Meta, "dataset_version" | "generated_at">): string {
+  const line = `Dataset ${meta.dataset_version}, published ${meta.generated_at}: `;
+  if (!text.includes(line)) throw new Error("llms.txt has no dataset line.");
+  return text.replace(line, `Dataset ${meta.dataset_version}: `);
+}
+
+/** llms.txt as the Worker answers it: the stored file with the publication's time in its dataset line. */
+export function withPublication(text: string, meta: Pick<Meta, "dataset_version" | "generated_at">): string {
+  return text.replace(`Dataset ${meta.dataset_version}: `, `Dataset ${meta.dataset_version}, published ${meta.generated_at}: `);
+}

@@ -2,13 +2,15 @@
 // data/published/ is replaced only when everything succeeded; otherwise the last good publication stays.
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gzipSync } from "node:zlib";
 import { parse as parseYaml } from "yaml";
 import { z, type ZodType } from "zod";
 import { CACHE_AGES_S } from "../../src/core/cache.ts";
 import { sitePages, takenIssues } from "../../src/core/site-files.ts";
-import { buildIndex, SHARD_SIZE, type Index } from "../../src/core/entries.ts";
-import { listCorrections, listEvaluations } from "../../src/core/resources.ts";
+import { buildIndex, shardsOf, type Index } from "../../src/core/entries.ts";
+import { EXPORTS } from "../../src/core/api.ts";
+import { BUNDLE_FILES, bundleParts } from "../../src/core/bundle.ts";
+import { openapi } from "../../src/core/openapi.ts";
+import { facets, listCorrections, listEvaluations } from "../../src/core/resources.ts";
 import { resolve } from "../../src/core/resolve.ts";
 import { layPi, mirror } from "../../src/core/safe.ts";
 import {
@@ -32,6 +34,7 @@ import {
   type PublishedModel,
   type SourceMeta,
 } from "../../src/core/schema.ts";
+import { bundleDir, storedExport } from "./bundle-files.ts";
 import { readJsonIfExists, sha256, swapDir } from "./files.ts";
 import { fenced } from "./fenced.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
@@ -43,20 +46,6 @@ import { buildListings, type Listing } from "../../src/core/listings.ts";
  * today is shown as stale. Set here once and published as `stale_after_days` of /api/v1/meta: pages read it from there.
  */
 export const STALE_AFTER_DAYS = 90;
-
-/** How many summaries one part of the index holds (data/index-parts/), about 1.2 MB of JSON each today. */
-export const INDEX_PART_SIZE = 250;
-/**
- * The most parts of the index. A request that reads the index on a fresh isolate reads every part, each a subrequest
- * of the Worker, which may make 50 in one request (tests/subrequests.test.ts holds every route to 45). Above
- * INDEX_PART_SIZE * MAX_INDEX_PARTS summaries (7,500) the parts grow instead of their number.
- */
-export const MAX_INDEX_PARTS = 30;
-
-/** The summaries of one part of an index of `count`: INDEX_PART_SIZE, more once there would be more than MAX_INDEX_PARTS. */
-export function indexPartSize(count: number): number {
-  return Math.max(INDEX_PART_SIZE, Math.ceil(count / MAX_INDEX_PARTS));
-}
 
 export interface PublishOptions {
   dataDir: string;
@@ -359,92 +348,65 @@ export function writeBuildOutputs(report: PublishReport, path: string): void {
   appendFileSync(path, `pi=${report.pi}\n`);
 }
 
+/**
+ * The publication's files. site/ is what the build places in dist/ (scripts/lib/build-pages.ts), but for the raw copies
+ * of what is stored as gzip and the meta, which the Worker has from its bundle; bundle/ is the Worker's own
+ * (src/core/bundle.ts). No file of site/ names the publication (its time, or anything else that changes when the data
+ * does not): the Worker writes the envelope `{ meta, data }` around a stored list or listing, the head of an export,
+ * /data/meta.json and /data/NOTICE.txt (src/core/api.ts). Two builds of the same data give the same files.
+ */
 function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], rootDir: string): void {
   const site = join(dir, "site");
-  const short = { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream_fetched_at: meta.upstream.fetched_at };
-  mkdirSync(join(site, "data", "providers"), { recursive: true });
+  const data = join(site, "data");
+  mkdirSync(data, { recursive: true });
 
-  // The compatibility export: provider-keyed, no envelope.
+  // Not placed: the export and the index in full, and the meta, for the scripts and the tests that read them.
   writeFileSync(join(site, "api.json"), compact(catalog));
-  writeFileSync(join(site, "api.json.gz"), gzipSync(compact(catalog), { level: 9 }));
-  writeFileSync(join(site, "data", "catalog.json"), compact({ meta: short, data: catalog }));
-  writeFileSync(join(site, "data", "catalog.json.gz"), gzipSync(compact({ meta: short, data: catalog }), { level: 9 }));
-  writeFileSync(join(site, "data", "meta.json"), compact(meta));
-  writeFileSync(join(site, "data", "index.json"), compact(index));
-  // The index holds every summary with its pricing record and grows with the catalog: it is staged as gzip too.
-  writeFileSync(join(site, "data", "index.json.gz"), gzipSync(compact(index), { level: 9 }));
-  // The same index in parts, for the Worker: it parses them one after another, so that it never holds the whole
-  // text beside the parsed summaries (src/core/snapshot.ts). The head carries everything but the summaries.
-  mkdirSync(join(site, "data", "index-parts"), { recursive: true });
-  const { entries: summaries, ...head } = index;
-  const size = indexPartSize(summaries.length);
-  const parts = Math.ceil(summaries.length / size);
-  writeFileSync(join(site, "data", "index-parts", "head.json.gz"), gzipSync(compact({ ...head, parts }), { level: 9 }));
-  for (let part = 0; part < parts; part += 1) {
-    writeFileSync(join(site, "data", "index-parts", `${part}.json.gz`), gzipSync(compact(summaries.slice(part * size, (part + 1) * size)), { level: 9 }));
-  }
+  writeFileSync(join(data, "index.json"), compact(index));
+  writeFileSync(join(data, "meta.json"), compact(meta));
+  // The exports, stored as gzip, each without the head that names the publication: the Worker writes it.
+  const stored = (path: string, text: string): void => {
+    const head = EXPORTS[path]!.head(meta);
+    if (!text.startsWith(head)) throw new Error(`${path} does not begin with the head the Worker writes.`);
+    writeFileSync(join(site, EXPORTS[path]!.file), storedExport(text.slice(head.length)));
+  };
+  stored("/api.json", compact(catalog));
+  stored("/data/catalog.json", compact({ meta: { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream_fetched_at: meta.upstream.fetched_at }, data: catalog }));
+  stored("/data/index.json", compact(index));
   // Every evaluation with the entry it was made on: what /api/v1/evaluations/cache and /limits answer from.
-  writeFileSync(join(site, "data", "evaluations.json"), compact({ meta: short, data: listEvaluations(catalog, index) }));
-  writeFileSync(join(site, "data", "corrections.json"), compact({ meta: short, data: listCorrections(catalog, index) }));
-  // Every listing in full, by provider id: what /api/v1/listings and /api/v1/listings/{provider} answer from.
+  writeFileSync(join(data, "evaluations.json"), compact(listEvaluations(catalog, index)));
+  writeFileSync(join(data, "corrections.json"), compact(listCorrections(catalog, index)));
+  // What every page reads, and the API's description: passed through by the Worker.
+  writeFileSync(join(data, "facets.json"), compact(facets(index)));
+  writeFileSync(join(data, "openapi.json"), compact(openapi()));
   // The listings: every one without its models in one file, and each one in full in a file of its own, so that no
   // answer reads more than the listings it gives (all of them in full are some 10 MB).
-  writeFileSync(join(site, "data", "listings.json"), compact({ meta: short, data: listings.map((listing) => ({ ...listing, models: null })) }));
-  mkdirSync(join(site, "data", "listings"), { recursive: true });
-  for (const listing of listings) writeFileSync(join(site, "data", "listings", `${listing.provider}.json`), compact({ meta: short, data: listing }));
+  writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
+  mkdirSync(join(data, "listings"), { recursive: true });
+  for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
+  mkdirSync(join(data, "provider-models"), { recursive: true });
   for (const [id, provider] of Object.entries(catalog)) {
-    writeFileSync(join(site, "data", "providers", `${id}.json`), compact({ meta: short, data: provider }));
-    // The provider's entries in full, alone: the Worker streams them into /api/v1/providers/{id}?view=full without
-    // parsing them (src/core/api.ts). The same bytes as `models` of the file above.
-    mkdirSync(join(site, "data", "provider-models"), { recursive: true });
-    writeFileSync(join(site, "data", "provider-models", `${id}.json`), compact(provider.models));
+    // The provider's entries in full, alone: the Worker passes them into /api/v1/providers/{id}?view=full unparsed.
+    writeFileSync(join(data, "provider-models", `${id}.json`), compact(provider.models));
+    // Its entries in shards of at most SHARD_SIZE entries or SHARD_BYTES, as each summary's `shard` names them.
     const models = Object.entries(provider.models);
-    mkdirSync(join(site, "data", "entries", id), { recursive: true });
-    for (let start = 0; start < models.length; start += SHARD_SIZE) {
-      const shard = Object.fromEntries(models.slice(start, start + SHARD_SIZE));
-      writeFileSync(join(site, "data", "entries", id, `${start / SHARD_SIZE}.json`), compact(shard));
+    const shards = shardsOf(models);
+    mkdirSync(join(data, "entries", id), { recursive: true });
+    for (let start = 0; start < models.length;) {
+      let end = start;
+      while (end < models.length && shards[end] === shards[start]) end += 1;
+      writeFileSync(join(data, "entries", id, `${shards[start]}.json`), compact(Object.fromEntries(models.slice(start, end))));
+      start = end;
     }
   }
 
-  const license = readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8");
-  writeFileSync(join(site, "data", "LICENSE-models.dev.txt"), license);
-  writeFileSync(join(site, "data", "LICENSE-pi.txt"), readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
-  const piSnapshot = meta.pi.snapshot;
-  writeFileSync(
-    join(site, "data", "NOTICE.txt"),
-    [
-      "providers.dev dataset",
-      `Dataset version ${meta.dataset_version}, generated ${meta.generated_at}.`,
-      "",
-      "The baseline of this dataset is imported from models.dev (https://models.dev,",
-      "https://github.com/anomalyco/models.dev), MIT License, Copyright (c) 2025 models.dev.",
-      `Imported ${meta.upstream.fetched_at}${meta.upstream.commit ? ` at commit ${meta.upstream.commit}` : ""}. The full license is in LICENSE-models.dev.txt.`,
-      "",
-      "Everything under a `providers_dev` key except `providers_dev.pi`, every entry whose `providers_dev.origin` is \"added\"",
-      "(its `providers_dev.pi` excepted), and every field listed in a `providers_dev.provenance` array is by providers.dev",
-      "and is not part of models.dev.",
-      "providers.dev is not affiliated with or endorsed by models.dev.",
-      "",
-      "The Pi block of an entry (providers_dev.pi) is imported from the model catalog of Pi",
-      "(https://pi.dev/api/models, https://github.com/earendil-works/pi), MIT License, Copyright (c) 2025 Mario Zechner.",
-      piSnapshot
-        ? `Imported ${piSnapshot.fetched_at}${piSnapshot.revision ? ` at catalog revision ${piSnapshot.revision}` : ""}. The full license is in LICENSE-pi.txt.`
-        : "This dataset holds no Pi data. The full license is in LICENSE-pi.txt.",
-      "providers.dev is not affiliated with or endorsed by Pi.",
-      "",
-    ].join("\n"),
-  );
+  writeFileSync(join(data, "LICENSE-models.dev.txt"), readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8"));
+  writeFileSync(join(data, "LICENSE-pi.txt"), readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
 
-  const freshness = [
-    "  Access-Control-Allow-Origin: *",
-    "  Access-Control-Expose-Headers: ETag, X-Dataset-Version, X-Dataset-Generated-At, X-Upstream-Fetched-At",
-    "  Cache-Control: public, max-age=300, stale-while-revalidate=3600",
-    `  X-Dataset-Version: ${meta.dataset_version}`,
-    `  X-Dataset-Generated-At: ${meta.generated_at}`,
-    `  X-Upstream-Fetched-At: ${meta.upstream.fetched_at}`,
-  ].join("\n");
-  writeFileSync(join(site, "_headers"), `/api.json\n${freshness}\n\n/data/*\n${freshness}\n`);
-
+  // The Worker's bundle: the index and the meta, in the five parts it imports.
+  const parts = bundleParts(index, meta);
+  mkdirSync(bundleDir(dir), { recursive: true });
+  for (const [part, name] of Object.entries(BUNDLE_FILES)) writeFileSync(join(bundleDir(dir), name), parts[part as keyof typeof parts]);
 }
 
 /** Read the snapshot back the way a client would: every entry of the index must be found in its file. */

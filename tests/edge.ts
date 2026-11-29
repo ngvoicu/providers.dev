@@ -11,9 +11,13 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
+import type { AssetBinding } from "../src/core/api.ts";
+import { fromBundle, type BundleData } from "../src/core/bundle.ts";
 import { servedWithoutWorker } from "../src/core/served-pages.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
-import worker from "../worker/index.ts";
+import { bundleDir, readBundle } from "../scripts/lib/bundle-files.ts";
+import { BUNDLE_FILES } from "../src/core/bundle.ts";
+import { siteWorker } from "../worker/app.ts";
+import { builtFrom, ROOT } from "./helpers.ts";
 
 const TYPES: Record<string, string> = {
   html: "text/html; charset=utf-8", md: "text/markdown; charset=utf-8", json: "application/json", xml: "application/xml",
@@ -95,9 +99,24 @@ export function fileLayer(root: string): (request: Request) => Promise<Response>
   };
 }
 
+/**
+ * The Worker's bundle of the published folder a built folder was made from (buildSite records it; the build in dist/
+ * is of data/published/), read again when the publication changed, as a deploy would put the new one live.
+ */
+function bundleOf(root: string): () => BundleData {
+  let kept: { meta: string; data: BundleData } | null = null;
+  return () => {
+    const published = builtFrom.get(root) ?? join(ROOT, "data", "published");
+    const meta = readFileSync(join(bundleDir(published), BUNDLE_FILES.meta), "utf8");
+    if (kept?.meta !== meta) kept = { meta, data: fromBundle(readBundle(published)) };
+    return kept.data;
+  };
+}
+
 /** Cloudflare in front of the Worker over a built folder: `fetch` as a visitor's request reaches it. */
 export function edge(root: string, files: (request: Request) => Promise<Response> = fileLayer(root)): { fetch(request: Request): Promise<Response>; assets: AssetBinding } {
   const assets: AssetBinding = { fetch: (request) => files(typeof request === "string" ? new Request(request) : request) };
+  const worker = siteWorker(bundleOf(root));
   return {
     assets,
     fetch: (request) => servedWithoutWorker(new URL(request.url).pathname) ? files(request) : worker.fetch(request, { ASSETS: assets }),

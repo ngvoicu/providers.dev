@@ -3,7 +3,7 @@
 // redirect, not a host's own icon or picture. What is made from the publication (pages, markdown, sitemaps, llms.txt)
 // has the pages' five minutes, a missing page of the three families too, any other error none, and a new publication
 // is what the next request gets: the Worker keeps no answer.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
@@ -11,7 +11,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { IMMUTABLE_CACHE, isHashedAsset, PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { edge, FILE_CACHE } from "./edge.ts";
-import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, builtFrom } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const HOSTS = ["providers.dev", "provimux.providers.dev", "pi-cache-keeper.providers.dev"] as const;
@@ -176,9 +176,9 @@ describe("what is made from the publication", () => {
       const response = await get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, "no-store"]);
     }
-    // No publication: 503, never kept.
+    // A bundle that cannot be read: 503, never kept.
     const empty = await site();
-    rmSync(join(empty.destination, "data", "meta.json"));
+    builtFrom.set(empty.destination, tempDataDir());
     for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v1/meta"]) {
       const response = await empty.get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 503, "no-store"]);
@@ -196,7 +196,8 @@ describe("what is made from the publication", () => {
     expect(sitemap).toBe(readFileSync(join(destination, "sitemap-providers.xml"), "utf8"));
     const llms = await get("https://providers.dev/llms.txt");
     expect(llms.headers.get("X-Dataset-Version")).not.toBe(before.llms.headers.get("X-Dataset-Version"));
-    expect(await llms.text()).toContain(JSON.parse(readFileSync(join(second, "site", "data", "meta.json"), "utf8")).dataset_version);
+    const meta = JSON.parse(readFileSync(join(second, "site", "data", "meta.json"), "utf8")) as { dataset_version: string; generated_at: string };
+    expect(await llms.text()).toContain(`Dataset ${meta.dataset_version}, published ${meta.generated_at}: `);
     const gone = await get("https://providers.dev/providers/provider-29/");
     expect([gone.status, gone.headers.get("Cache-Control")]).toEqual([404, PUBLICATION_CACHE]);
   }, 60_000);

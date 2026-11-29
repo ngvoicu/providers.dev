@@ -100,7 +100,40 @@ export interface Index {
   entries: Summary[];
 }
 
+/** The most entries one file of /data/entries/{provider}/ holds. */
 export const SHARD_SIZE = 40;
+/**
+ * The most bytes one such file holds: a shard closes at SHARD_SIZE entries or at this size, whichever comes first, so
+ * that /api/v1/entries/{ref} never reads and parses more (docs/design/static-at-deploy.md, section 2.2). An entry
+ * larger than this alone is a shard of its own.
+ */
+export const SHARD_BYTES = 256 * 1024;
+
+const utf8 = new TextEncoder();
+
+/**
+ * The shard of each of a provider's models, in their order: the file `/data/entries/{provider}/{n}.json` that holds it,
+ * written as `{"id":model,…}`. A shard closes at SHARD_SIZE entries or SHARD_BYTES, whichever comes first.
+ */
+export function shardsOf(models: readonly (readonly [string, unknown])[]): number[] {
+  const shards: number[] = [];
+  let shard = 0;
+  let count = 0;
+  // The bytes of the file so far: the braces, the members and the commas between them.
+  let bytes = 2;
+  for (const [id, model] of models) {
+    const size = utf8.encode(`${JSON.stringify(id)}:${JSON.stringify(model)}`).length;
+    if (count > 0 && (count === SHARD_SIZE || bytes + 1 + size > SHARD_BYTES)) {
+      shard += 1;
+      count = 0;
+      bytes = 2;
+    }
+    bytes += (count > 0 ? 1 : 0) + size;
+    count += 1;
+    shards.push(shard);
+  }
+  return shards;
+}
 
 const text = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
 const count = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
@@ -168,9 +201,10 @@ export function buildIndex(catalog: Catalog, datasetVersion: string, generatedAt
   for (const [id, provider] of Object.entries(catalog)) {
     const extension = provider[NS] as unknown as ProviderExtension;
     const models = Object.values(provider.models);
+    const shards = shardsOf(Object.entries(provider.models));
     let with_evidence = 0;
     models.forEach((model, position) => {
-      const summary = summarize(id, model, Math.floor(position / SHARD_SIZE), Number.isNaN(Date.parse(generatedAt)) ? null : Date.parse(generatedAt));
+      const summary = summarize(id, model, shards[position]!, Number.isNaN(Date.parse(generatedAt)) ? null : Date.parse(generatedAt));
       if (summary.origin !== "upstream") with_evidence += 1;
       entries.push(summary);
     });

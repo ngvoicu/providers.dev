@@ -1,21 +1,22 @@
 // The site built whole (docs/design/static-at-deploy.md, section 1, "The tool: a build script"). After `astro build` and
 // scripts/finalize-site.ts: the publication's data into dist/ (dist/data/, no snapshot folder and no pointer), then
-// every page and its markdown twin made from the API's answers (renderPage over handleApi, in this process),
-// the not-found page, the sitemaps, /llms.txt and _headers. Cloudflare serves the pages as files; the Worker passes
-// through those it answers, and reads /data/ as placed.
+// every page and its markdown twin made from the API's answers (renderPage over handleApi, in this process, over the
+// same bundle the Worker answers from), the not-found page, the sitemaps, /llms.txt and _headers. Cloudflare serves the
+// pages as files; the Worker passes through those it answers, and reads /data/ as placed.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { handleApi, type LoadedDeps } from "../../src/core/api.ts";
+import { handleApi, type ApiData } from "../../src/core/api.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles } from "../../src/core/crawl.ts";
 import type { Index } from "../../src/core/entries.ts";
-import { llms } from "../../src/core/llms.ts";
+import { llms, withoutPublication } from "../../src/core/llms.ts";
 import { PAGE_SHELL } from "../../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
+import { publishedData } from "./bundle-files.ts";
 
-/** The files of a publication that are never placed: raw copies of what is served from gzip, and its own _headers. */
-const NOT_PLACED = new Set(["api.json", "data/catalog.json", "data/index.json", "_headers"]);
+/** The files of a publication that are never placed: raw copies of what is served from gzip, and the meta (in the bundle). */
+const NOT_PLACED = new Set(["api.json", "data/index.json", "data/meta.json"]);
 /** What a former build placed (a snapshot folder and its pointer) or this one places again. */
 const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
 
@@ -30,18 +31,11 @@ export function placeData(published: string, dist: string): void {
 const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets"]);
 
 /** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
-export function publishedApi(published: string, dist: string): { deps: LoadedDeps; api: (path: string) => Promise<Response> } {
+export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response> } {
   const site = join(published, "site");
+  // The index in full, for what the build lists of it (the pages, the sitemaps); the API answers from the bundle.
   const index = JSON.parse(readFileSync(join(site, "data", "index.json"), "utf8")) as Index;
-  const meta = JSON.parse(readFileSync(join(site, "data", "meta.json"), "utf8")) as Meta;
-  const deps: LoadedDeps = {
-    index,
-    meta,
-    async asset(path) {
-      const file = path.startsWith("/reference-content/") ? join(dist, path) : join(site, path);
-      return existsSync(file) ? new Response(readFileSync(file)) : null;
-    },
-  };
+  const deps = { ...publishedData(published, (path) => (path.startsWith("/reference-content/") ? join(dist, path) : join(site, path))), index };
   const kept = new Map<string, Promise<{ status: number; headers: [string, string][]; body: string }>>();
   const api = async (path: string): Promise<Response> => {
     const ask = () => handleApi(new Request(new URL(path, SITE)), deps);
@@ -134,7 +128,8 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   write("404.html", missing.html);
   const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)));
   for (const [name, text] of sitemaps) write(name, text);
-  write("llms.txt", await llms(api));
+  // Without the publication's time, which the Worker writes in when it passes the file through.
+  write("llms.txt", withoutPublication(await llms(api), deps.meta));
   write("_headers", headersFile(deps.meta));
   return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
 }

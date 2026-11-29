@@ -1,5 +1,6 @@
 // The fence around pi's part (design/pi-source.md, section k, 5): the tables of faults, generated from the functions
 // the fence calls, and what the dataset is after each; the dataset complete without pi; own properties; being seen.
+import { noticeText } from "../src/core/notice.ts";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type * as fs from "node:fs";
 import { join } from "node:path";
@@ -297,13 +298,15 @@ function variant(pi: PiCatalog | null, record: unknown): string {
 
 const build = (dir: string): PublishReport => publish({ dataDir: dir, rootDir: ROOT, now: NOW });
 
-/** Every file under published/, by path. */
+/** Every file under published/, by path. The bundle's meta is site/data/meta.json again, and counted once, as that. */
 function filesOf(dir: string): Map<string, Buffer> {
   const root = join(dir, "published");
   const out = new Map<string, Buffer>();
   for (const entry of readdirSync(root, { recursive: true, withFileTypes: true })) {
     if (entry.isFile()) out.set(join(entry.parentPath, entry.name).slice(root.length + 1), readFileSync(join(entry.parentPath, entry.name)));
   }
+  expect(out.get("bundle/meta.txt")!.equals(out.get("site/data/meta.json")!)).toBe(true);
+  out.delete("bundle/meta.txt");
   return out;
 }
 
@@ -848,8 +851,8 @@ describe("6. a part that fits and has no block is published whole, with the fenc
     expect(JSON.parse(files.get("pi-report.json")!.toString("utf8")).totals).toMatchObject({ matched_id: 0, matched_alias: 0 });
     // No entry has a block, so the dataset's version is the without build's.
     expect(meta.dataset_version).toBe(metaOf(without).dataset_version);
-    expect(files.get("site/data/NOTICE.txt")!.toString("utf8")).toBe(healthy.get("site/data/NOTICE.txt")!.toString("utf8").replaceAll(healthyMeta.dataset_version, meta.dataset_version));
-    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/NOTICE.txt", "site/data/meta.json"]);
+    expect(noticeText(meta)).toBe(noticeText(healthyMeta).replaceAll(healthyMeta.dataset_version, meta.dataset_version));
+    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/meta.json"]);
     // meta.json is the without build's but for meta.pi and the issues.
     const withoutMeta = metaOf(without);
     expect({ ...meta, pi: null, issues: null }).toEqual({ ...withoutMeta, pi: null, issues: null });

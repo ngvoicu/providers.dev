@@ -2,6 +2,30 @@
 // parseQuery() and runQuery(), so a filter means the same thing everywhere.
 import type { Summary } from "./entries.ts";
 
+/**
+ * What runQuery reads of an entry, under the names of the summary. A summary is one; a row of the Worker's bundle is
+ * exactly one, with where its summary is (src/core/bundle.ts). Other readers of a row: the provider's entries (name,
+ * model), an entry by its ref (ref, provider, model, shard) and the facets (type, origin).
+ */
+export type QueryRow = Pick<Summary,
+  "ref" | "provider" | "model" | "name" | "family" | "canonical_id" | "type" | "access" | "origin" | "cache" |
+  "cache_modes" | "context" | "max_output" | "evaluation_count" | "release_date" | "price_in" | "price_out" |
+  "verified" | "shard"> & {
+  cache_lifetime: { short: Pick<Summary["cache_lifetime"]["short"], "basis" | "safe_s">; long: Pick<Summary["cache_lifetime"]["long"], "basis" | "safe_s"> };
+  safe: { input_window: Pick<Summary["safe"]["input_window"], "value">; differing: Summary["safe"]["differing"] };
+};
+
+/** The row of a summary: what runQuery reads of it, and nothing more. */
+export function queryRow(summary: Summary): QueryRow {
+  const { ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, shard } = summary;
+  const life = summary.cache_lifetime;
+  return {
+    ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, shard,
+    cache_lifetime: { short: { basis: life.short.basis, safe_s: life.short.safe_s }, long: { basis: life.long.basis, safe_s: life.long.safe_s } },
+    safe: { input_window: { value: summary.safe.input_window.value }, differing: summary.safe.differing },
+  };
+}
+
 export const SORT_KEYS = ["provider", "model", "name", "context", "max_output", "price_in", "price_out", "release_date", "verified", "cache_short", "cache_long", "input_window"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 
@@ -14,7 +38,7 @@ export const DEFAULT_LIMIT = 50;
 /**
  * The most listings, and the default, of one page of /api/v1/listings?view=full (since 1.5.1). Each listing in full
  * is a file of its own, and each read of a file is a subrequest of the Worker, which may make 50 in one request; the
- * others of the request take the rest (tests/subrequests.test.ts holds every route to 45).
+ * others of the request take the rest (tests/work.test.ts holds every route to 45).
  */
 export const FULL_LISTING_LIMIT = 40;
 
@@ -209,7 +233,7 @@ export function monthsBefore(today: string, months: number): string {
 /** Today in UTC, as YYYY-MM-DD. */
 export const utcToday = (): string => new Date().toISOString().slice(0, 10);
 
-function matches(entry: Summary, query: Query, words: string[], releasedSince: string | undefined): boolean {
+function matches(entry: QueryRow, query: Query, words: string[], releasedSince: string | undefined): boolean {
   // A date known only to the month ("2026-05") is compared at that precision.
   if (releasedSince !== undefined && !(entry.release_date !== null && entry.release_date >= releasedSince.slice(0, entry.release_date.length))) return false;
   if (query.provider && !query.provider.includes(entry.provider)) return false;
@@ -234,7 +258,7 @@ function matches(entry: Summary, query: Query, words: string[], releasedSince: s
 }
 
 /** The value an entry is sorted by. Null = the entry has none, and comes last in either order. */
-function sortValue(entry: Summary, key: SortKey): string | number | null {
+function sortValue(entry: QueryRow, key: SortKey): string | number | null {
   switch (key) {
     case "provider":
       return entry.provider;
@@ -265,16 +289,16 @@ function sortValue(entry: Summary, key: SortKey): string | number | null {
 
 const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-export interface QueryResult {
+export interface QueryResult<Row extends QueryRow = Summary> {
   total: number;
   limit: number;
   offset: number;
   next_offset: number | null;
-  data: Summary[];
+  data: Row[];
 }
 
 /** `today` (YYYY-MM-DD, UTC) is what max_age_months counts back from. Everything else is a pure function of the entries and the query. */
-export function runQuery(entries: readonly Summary[], query: Query, today: string = utcToday()): QueryResult {
+export function runQuery<Row extends QueryRow>(entries: readonly Row[], query: Query, today: string = utcToday()): QueryResult<Row> {
   const words = (query.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
   const releasedSince = query.max_age_months === undefined ? undefined : monthsBefore(today, query.max_age_months);
   const found = entries.filter((entry) => matches(entry, query, words, releasedSince));

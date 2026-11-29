@@ -7,21 +7,23 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, type LoadedDeps } from "../src/core/api.ts";
+import { handleApi, type AssetBinding } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { FIXED_PAGES, listIndexing, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { handlePage, type PageDeps } from "../src/core/pages.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
 import type { Meta } from "../src/core/schema.ts";
-import worker from "../worker/index.ts";
-import { buildSite, depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { siteWorker } from "../worker/app.ts";
+import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
-let deps: LoadedDeps;
+let deps: Deps;
+/** The Worker over the bundle of the test's publication. */
+const worker = siteWorker(() => deps);
 let dataDir: string;
 
 beforeAll(async () => {
@@ -249,7 +251,7 @@ describe("sitemaps", () => {
   // The publication `npm run build` made: the real counts.
   const built = join(ROOT, "dist");
   it.skipIf(!existsSync(join(built, "sitemap.xml")))("list every page of the publication in dist/, each built with its twin, as many as meta counts", () => {
-    const meta = JSON.parse(readFileSync(join(built, "data", "meta.json"), "utf8")) as Meta;
+    const meta = JSON.parse(readFileSync(join(ROOT, "data", "published", "site", "data", "meta.json"), "utf8")) as Meta;
     expect(meta.counts.models).toBeGreaterThan(0);
     const files = read(built);
     const all = checkSitemaps(files, meta, meta.counts.models);
@@ -278,11 +280,12 @@ describe("robots.txt", () => {
       return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
     } };
     for (const [host, file] of hosts) {
-      const robots = await worker.fetch(new Request(`https://${host}/robots.txt`), { ASSETS: assets });
+      const built = siteWorker(() => bundleData(join(ROOT, "data", "published")));
+      const robots = await built.fetch(new Request(`https://${host}/robots.txt`), { ASSETS: assets });
       const text = await robots.text();
       expect([host, robots.status, text]).toEqual([host, 200, readFileSync(join(ROOT, file), "utf8")]);
       const sitemap = /^Sitemap: (\S+)$/m.exec(text)![1]!;
-      const answer = await worker.fetch(new Request(sitemap), { ASSETS: assets });
+      const answer = await built.fetch(new Request(sitemap), { ASSETS: assets });
       expect([sitemap, answer.status]).toEqual([sitemap, 200]);
       expect(await answer.text()).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>\n<(urlset|sitemapindex) xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
     }

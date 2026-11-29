@@ -8,11 +8,14 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { siteRoute } from "../src/core/product-site.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
+import type { AssetBinding } from "../src/core/api.ts";
 import { auditWords, boards, clock, endedWords, isSample, judgedInFull, median, MODEL_ENTRIES, parseResults, roleView, routeWords, runPath, shownRuns, statusWords, TESTS, toolName, usd, whyNotRanked, type Results, type RunRecord } from "../src/core/teamvssolo.ts";
 import { readResults, RESULTS_FILE, teamVsSoloBoards, teamVsSoloResults } from "../src/core/teamvssolo-data.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO, TEAMVSSOLO_PAGE_FAMILIES, TEAMVSSOLO_PAGES, TEAMVSSOLO_SITE } from "../src/core/teamvssolo-site.ts";
-import worker from "../worker/index.ts";
+import { siteWorker } from "../worker/app.ts";
+
+/** The Worker with no dataset at all: a request that read it would fail. */
+const worker = siteWorker(() => { throw new Error("No dataset in a product site's test."); });
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const HOST = "https://teamvssolo.providers.dev";

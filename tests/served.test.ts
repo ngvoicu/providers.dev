@@ -4,7 +4,6 @@
 // answering 404 with noindex. On the fixture, built as `npm run build` builds it, and on the build in dist/ where there is one.
 import { copyFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
@@ -17,7 +16,7 @@ import { FILES_FIRST, pageRoute, servedWithoutWorker, WORKER_PAGES } from "../sr
 import { sitePages } from "../src/core/site-files.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
 import { edge } from "./edge.ts";
-import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 
 const NOW = "2026-11-22T12:00:00Z";
 const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -125,7 +124,7 @@ describe("what a search engine reads, on the fixture", () => {
     expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW) }).errors).toEqual([]);
     root = tempDataDir();
     await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
-    index = JSON.parse(gunzipSync(readFileSync(join(root, "data", "index.json.gz"))).toString()) as Index;
+    index = indexOfBuild(root);
   }, 120_000);
 
   it("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
@@ -137,8 +136,8 @@ describe("what a search engine reads, on the fixture", () => {
 
 describe("what a search engine reads, on the build in dist/", () => {
   const built = join(ROOT, "dist");
-  it.skipIf(!existsSync(join(built, "data", "index.json.gz")) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+  it.skipIf(!(existsSync(join(built, "data", "index.json.gz")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+    const index = indexOfBuild(built);
     expect(await seoProblems(built, index)).toEqual([]);
   }, 600_000);
 });

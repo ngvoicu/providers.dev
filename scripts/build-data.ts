@@ -1,5 +1,8 @@
 // npm run data
-// Resolve upstream + our additions + our overrides + our measurements into data/published/.
+// Resolve upstream + our additions + our overrides + our measurements into data/published/, and place the Worker's
+// bundle of it (the index and the meta, src/core/bundle.ts) in worker/generated/, from where the Worker imports it.
+import { join } from "node:path";
+import { placeBundle } from "./lib/bundle-files.ts";
 import { DATA, ROOT } from "./lib/files.ts";
 import { publish, writeBuildOutputs } from "./lib/publish.ts";
 
@@ -12,6 +15,7 @@ if (!report.ok || !report.meta) {
   console.error("Nothing was published. data/published/ still holds the last good snapshot.");
   process.exit(1);
 }
+placeBundle(join(DATA, "published"), join(ROOT, "worker", "generated"));
 const { counts, dataset_version } = report.meta;
 console.log(
   `published ${dataset_version}: ${counts.providers} providers, ${counts.entries} entries ` +

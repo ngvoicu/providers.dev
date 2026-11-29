@@ -4,12 +4,10 @@
 // markdown apart and they are compared, on the fixture and on every entry, provider and model of the build in dist/.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownBase, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
-import type { Index } from "../src/core/entries.ts";
 import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
 import { htmlToMarkdown, pictureWords } from "../src/core/markdown.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
@@ -17,7 +15,7 @@ import { WORKER_PAGES } from "../src/core/served-pages.ts";
 import { pageFiles, sitePages } from "../src/core/site-files.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { edge } from "./edge.ts";
-import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 import { htmlText, markdownText, type PageText } from "./page-text.ts";
 import { runPath, suitePath } from "../src/core/teamvssolo.ts";
 import { teamVsSoloBoards } from "../src/core/teamvssolo-data.ts";
@@ -191,7 +189,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     // The site as `npm run build` writes it, served as Cloudflare serves it.
     await buildSite(join(dataDir, "published"), root, { now: () => new Date("2026-11-22T12:00:00Z") });
     ask = asker(root);
-    const index = JSON.parse(gunzipSync(readFileSync(join(root, "data", "index.json.gz"))).toString()) as Index;
+    const index = indexOfBuild(root);
     refs = index.entries.map((summary) => summary.ref);
   });
 
@@ -386,10 +384,10 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 // real data, the docs, and the products' pages as built.
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "data", "meta.json")) && existsSync(join(built, "index.html.md"));
+  const ready = existsSync(join(built, "data", "index.json.gz")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
 
   it.skipIf(!ready)("gives every page a markdown file that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const index = indexOfBuild(built);
     const { pages } = sitePages(index);
     // The build's own pages, all of them: as many as it has entries, providers and models, whatever an import brought.
     expect(index.entries.length).toBeGreaterThan(0);
@@ -411,7 +409,7 @@ describe("the build in dist/", () => {
   });
 
   it.skipIf(!ready)("puts no bare None, null or undefined in a cell of any page or its markdown", { timeout: 600_000 }, () => {
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const index = indexOfBuild(built);
     const { pages } = sitePages(index);
     const found: string[] = [];
     for (const page of pages) {
@@ -424,7 +422,7 @@ describe("the build in dist/", () => {
 
   it.skipIf(!ready)("has written the pages the Worker answers, byte for byte: each family, and a sample of the entries", { timeout: 600_000 }, async () => {
     const ask = asker(built);
-    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const index = indexOfBuild(built);
     const { pages } = sitePages(index);
     const sample = pages.filter((page, at) => !page.address.startsWith("/entries/") || at % 97 === 0);
     expect(sample.length).toBeGreaterThan(9);

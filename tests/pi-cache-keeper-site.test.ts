@@ -6,8 +6,11 @@ import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER, PI_CACHE_KEEPER_PAGES, PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { siteRoute } from "../src/core/product-site.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
-import worker from "../worker/index.ts";
+import type { AssetBinding } from "../src/core/api.ts";
+import { siteWorker } from "../worker/app.ts";
+
+/** The Worker with no dataset at all: a request that read it would fail. */
+const worker = siteWorker(() => { throw new Error("No dataset in a product site's test."); });
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 /** A build with the product sites' files only: no snapshot, so a request that read the dataset would fail. */

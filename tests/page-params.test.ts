@@ -4,15 +4,15 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, type LoadedDeps } from "../src/core/api.ts";
+import { handleApi, } from "../src/core/api.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { handlePage, pageParams, type PageDeps } from "../src/core/pages.ts";
 import { PARAMS, PROVIDER_PARAMS } from "../src/core/query.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
-let deps: LoadedDeps;
+let deps: Deps;
 
 beforeAll(async () => {
   const dataDir = tempDataDir();

@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { headersFile } from "../scripts/lib/build-pages.ts";
+import { withoutPublication, withPublication } from "../src/core/llms.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import type { Index } from "../src/core/entries.ts";
@@ -53,7 +54,7 @@ beforeAll(async () => {
   expect(report.seconds).toBeGreaterThan(0);
   expect(report.peak_mb).toBeGreaterThan(0);
   index = JSON.parse(readFileSync(join(first, "site", "data", "index.json"), "utf8")) as Index;
-  meta = JSON.parse(readFileSync(join(site, "data", "meta.json"), "utf8")) as Meta;
+  meta = JSON.parse(readFileSync(join(first, "site", "data", "meta.json"), "utf8")) as Meta;
 }, 120_000);
 
 describe("the files of a page", () => {
@@ -104,9 +105,10 @@ describe("a page in a folder spelled as an earlier one in another case", () => {
 });
 
 describe("the built site", () => {
-  it("holds the data at /data/, with no snapshot folder, no pointer, no raw copy of a gzip export and no sitemap among the data", () => {
-    for (const file of ["data/meta.json", "data/index.json.gz", "data/catalog.json.gz", "api.json.gz", "data/listings.json", "data/corrections.json"]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
-    for (const file of ["snapshots", "current.json", "data/index.json", "data/catalog.json", "api.json", "data/sitemaps"]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
+  it("holds the data at /data/, with no snapshot folder, no pointer, no raw copy of a gzip export, no sitemap among the data, and nothing the Worker has from its bundle", () => {
+    for (const file of ["data/index.json.gz", "data/catalog.json.gz", "api.json.gz", "data/listings.json", "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt"]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
+    // The meta and the notice are written by the Worker from its bundle; the index's parts and the providers' files are gone (D5).
+    for (const file of ["snapshots", "current.json", "data/index.json", "data/catalog.json", "api.json", "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle"]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
   it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
@@ -129,7 +131,12 @@ describe("the built site", () => {
     expect(missing).toContain('<meta name="robots" content="noindex">');
     expect(missing).not.toContain('rel="canonical"');
     const llms = await edge(site).fetch(new Request("https://providers.dev/llms.txt"));
-    expect(readFileSync(join(site, "llms.txt"), "utf8")).toBe(await llms.text());
+    // Stored without the publication's time; the Worker writes it in.
+    const stored = readFileSync(join(site, "llms.txt"), "utf8");
+    expect(stored).not.toContain(meta.generated_at);
+    expect(stored).toContain(`Dataset ${meta.dataset_version}: `);
+    expect(await llms.text()).toBe(withPublication(stored, meta));
+    expect(withoutPublication(withPublication(stored, meta), meta)).toBe(stored);
     const headers = readFileSync(join(site, "_headers"), "utf8");
     expect(headers).toBe(headersFile(meta));
     expect(headers).toContain(`/entries/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n  X-Dataset-Version: ${meta.dataset_version}\n  X-Dataset-Generated-At: ${meta.generated_at}\n`);
@@ -139,14 +146,14 @@ describe("the built site", () => {
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
   // one day gives the same page files; only the home page, and what names the publication, differ.
-  it("gives every page file and twin byte-equal when the same data is built at another instant, but the home page's", async () => {
+  it("gives every file byte-equal when the same data is built at another instant, but the home page's", async () => {
     const again = tempDataDir();
     await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
-    const ours = files(site).filter((file) => file.endsWith(".html") || file.endsWith(".md"));
-    expect(files(again).filter((file) => file.endsWith(".html") || file.endsWith(".md")).sort()).toEqual([...ours].sort());
-    const differing = ours.filter((file) => readFileSync(join(site, file), "utf8") !== readFileSync(join(again, file), "utf8"));
-    expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
-    // What names the publication changes with it.
-    expect(readFileSync(join(again, "_headers"), "utf8")).not.toBe(readFileSync(join(site, "_headers"), "utf8"));
+    const ours = files(site);
+    expect(files(again).sort()).toEqual([...ours].sort());
+    const differing = ours.filter((file) => !readFileSync(join(site, file)).equals(readFileSync(join(again, file))));
+    // _headers gives the pages of the three families the publication's headers (X-Dataset-Generated-At): it is the
+    // file layer's configuration, not a file of the site, and no file is uploaded again for it.
+    expect(differing.sort()).toEqual(["_headers", "index.html", "index.html.md"]);
   }, 120_000);
 });
