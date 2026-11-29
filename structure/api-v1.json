@@ -1188,6 +1188,102 @@
         }
       }
     },
+    "/api/v1/pi-providers": {
+      "get": {
+        "parameters": {
+          "query:pi_provider": {
+            "in": "query",
+            "name": "pi_provider",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "list": true
+            }
+          },
+          "query:limit": {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            }
+          },
+          "query:offset": {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "type": "string"
+              },
+              "X-Dataset-Version": {
+                "type": "string"
+              },
+              "X-Dataset-Generated-At": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "X-Upstream-Fetched-At": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "content": {
+              "application/json": {
+                "type": "object",
+                "properties": {
+                  "meta": {
+                    "ref": "BriefMeta"
+                  },
+                  "total": {
+                    "type": "integer"
+                  },
+                  "limit": {
+                    "type": "integer"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  },
+                  "next_offset": {
+                    "type": "integer",
+                    "nullable": true
+                  },
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "ref": "PiProvider"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "headers": {},
+            "content": {}
+          },
+          "400": {
+            "headers": {},
+            "content": {
+              "application/json": {
+                "ref": "Error"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/meta": {
       "get": {
         "parameters": {},
@@ -1653,6 +1749,66 @@
         "subscription_providers": {
           "type": "integer",
           "minimum": 0
+        }
+      }
+    },
+    "PiProvider": {
+      "type": "object",
+      "properties": {
+        "pi_provider": {
+          "type": "string"
+        },
+        "base_urls": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "models": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "reviewed": {
+          "type": "boolean"
+        },
+        "api_key": {
+          "ref": "PiProviderAccess",
+          "nullable": true
+        },
+        "login": {
+          "ref": "PiProviderAccess",
+          "nullable": true
+        }
+      }
+    },
+    "PiProviderAccess": {
+      "type": "object",
+      "properties": {
+        "providers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "match": {
+          "type": "string",
+          "enum": [
+            "alias",
+            "authored",
+            "none",
+            "same_id"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "nullable": true
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "ref": "Evidence"
+          }
         }
       }
     },

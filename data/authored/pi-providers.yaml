@@ -1,0 +1,213 @@
+# data/authored/pi-providers.yaml
+# Which providers.dev provider each provider of Pi's catalog (https://pi.dev/api/models) is, for each way Pi signs in:
+# with an API key (api_key) and with a subscription login (login, Pi's OAuth sign-ins that Pi marks as a subscription).
+# Published as /api/v1/pi-providers. Every provider of Pi's catalog has a line: a new one fails the check
+# (tests/pi-providers.test.ts) until it has one.
+#
+# A way in is one of:
+#   import    the Pi import's own match (src/core/pi.ts): the providers.dev provider with Pi's id, else the same_as of
+#             data/authored/pi-aliases.yaml, with that line's reason and evidence. Write it only once the match is
+#             checked to be right.
+#   none      Pi offers no such way in (api_key only; a provider without a login line has no subscription login).
+#   providers, reason, evidence
+#             written here. Several providers: the way in is one of them, and which one is not known from Pi's side
+#             (a reader takes the values they share, or the smaller). An empty list: not on providers.dev, and the
+#             reason says why.
+#
+# Pi's OAuth sign-ins that are not a subscription (openrouter's, radius's) give an API key or a gateway token and are
+# read as api_key.
+providers:
+  amazon-bedrock: { api_key: import }
+  ant-ling: { api_key: import }
+  anthropic:
+    api_key: import
+    login:
+      providers: [claude-subscription]
+      reason: >-
+        Pi's Claude Pro/Max sign-in (a subscription in Pi's words) is the login of Claude Code, which providers.dev
+        publishes as claude-subscription; the Anthropic API key is anthropic.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/anthropic.ts
+          date: "2026-11-29"
+          note: 'The provider anthropic has an API key and an OAuth sign-in named "Anthropic (Claude Pro/Max)".'
+  azure: { api_key: import }
+  baseten: { api_key: import }
+  cerebras: { api_key: import }
+  cloudflare-ai-gateway: { api_key: import }
+  cloudflare-workers-ai: { api_key: import }
+  deepseek: { api_key: import }
+  fireworks: { api_key: import }
+  github-copilot:
+    api_key: import
+    login:
+      providers: [github-copilot]
+      reason: Pi's GitHub Copilot sign-in and its Copilot token reach the same Copilot endpoint, which is github-copilot.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/github-copilot.ts
+          date: "2026-11-29"
+          note: 'baseUrl "https://api.individual.githubcopilot.com"; a token from COPILOT_GITHUB_TOKEN, or the OAuth sign-in "GitHub Copilot" (isSubscription: true).'
+  google: { api_key: import }
+  google-vertex: { api_key: import }
+  groq: { api_key: import }
+  huggingface: { api_key: import }
+  kimi-coding:
+    api_key: import
+    login:
+      providers: [kimi-code-plan-cn]
+      reason: >-
+        Pi's Kimi Code sign-in sends to the same base URL as its Kimi key, https://api.kimi.com/coding/v1, which is the
+        base URL of kimi-code-plan-cn. kimi-code-plan-global is on api.kimi.ai.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/kimi-coding.ts
+          date: "2026-11-29"
+          note: 'baseUrl "https://api.kimi.com/coding/v1"; a key from KIMI_API_KEY, or the OAuth sign-in "Kimi Code (subscription)".'
+  meta:
+    api_key: import
+    login:
+      providers: [meta-subscription]
+      reason: Pi's Muse sign-in is Meta's subscription, which providers.dev publishes as meta-subscription; the Meta API key is meta.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/meta.ts
+          date: "2026-11-29"
+          note: 'The provider meta has an API key and an OAuth sign-in named "Meta (Muse subscription)".'
+  minimax:
+    api_key:
+      providers: [minimax, minimax-coding-plan]
+      reason: >-
+        Pi's minimax takes either key MiniMax issues, and both are sent to the same base URL: a pay-as-you-go API key
+        (minimax) or an M Plan subscription key (minimax-coding-plan, "MiniMax Token Plan"). Which of the two a request
+        uses is not known from Pi's side. MiniMax's own page for Pi sets it up with an M Plan key.
+      evidence:
+        - kind: documented
+          url: https://platform.minimax.io/docs/guides/quickstart
+          date: "2026-11-29"
+          note: 'Keys: "Pay-as-you-go" API Key or "M Plan" Subscription Key; for both, ANTHROPIC_BASE_URL=https://api.minimax.io/anthropic.'
+        - kind: documented
+          url: https://platform.minimax.io/docs/m-plan/pi.md
+          date: "2026-11-29"
+          note: 'Export your M Plan API key (prefix sk-cp-…): export MINIMAX_API_KEY=sk-cp-... ; pi --provider minimax --model MiniMax-M3.1-Flash.'
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'minimax: baseUrl "https://api.minimax.io/anthropic" on all 4 models.'
+  minimax-cn:
+    api_key:
+      providers: [minimax-cn, minimax-cn-coding-plan]
+      reason: >-
+        As minimax, for MiniMax in China: a pay-as-you-go key (minimax-cn) or an M Plan subscription key
+        (minimax-cn-coding-plan) go to the same address. Which of the two a request uses is not known from Pi's side.
+      evidence:
+        - kind: documented
+          url: https://platform.minimaxi.com/docs/guides/quickstart
+          date: "2026-11-29"
+          note: 'Keys: 按量付费 API Key or M Plan 订阅 Key; for both, ANTHROPIC_BASE_URL=https://api.minimax.cn/anthropic.'
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'minimax-cn: baseUrl "https://api.minimaxi.com/anthropic" on all 4 models, the host of MiniMax''s China platform (platform.minimaxi.com).'
+  mistral: { api_key: import }
+  moonshotai: { api_key: import }
+  moonshotai-cn: { api_key: import }
+  nvidia: { api_key: import }
+  openai:
+    api_key: import
+    login:
+      providers: [openai-codex, openai]
+      reason: >-
+        Pi's ChatGPT sign-in on the provider openai sends a ChatGPT plan's token to OpenAI's API
+        (https://api.openai.com/v1, the Responses API only). providers.dev has no provider of its own for that way in:
+        it is the ChatGPT plan of openai-codex on the endpoint of openai, and which of the two sets its limits and cache
+        lifetimes is not known.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/openai.ts
+          date: "2026-11-29"
+          note: 'baseUrl "https://api.openai.com/v1"; an API key from OPENAI_API_KEY, or the OAuth sign-in "OpenAI (ChatGPT subscription)" ("Sign in with ChatGPT tokens only reach the Responses API").'
+  openai-codex:
+    api_key: none
+    login: import
+  opencode: { api_key: import }
+  opencode-go: { api_key: import }
+  openrouter: { api_key: import }
+  qwen-token-plan: { api_key: import }
+  qwen-token-plan-cn: { api_key: import }
+  qwen-token-plan-individual:
+    api_key:
+      providers: [alibaba-token-plan]
+      reason: >-
+        Pi's Individual edition of the Qwen Token Plan uses the base URL of qwen-token-plan, which the Pi import pairs
+        with alibaba-token-plan, and reads the same key. The Pi import gives its models no entry, since one entry
+        carries one Pi block; the provider is the same.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'qwen-token-plan-individual and qwen-token-plan: baseUrl "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1" on every model; 13 and 20 models.'
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/qwen-token-plan-individual.ts
+          date: "2026-11-29"
+          note: 'The key is read from QWEN_TOKEN_PLAN_INDIVIDUAL_API_KEY, then QWEN_TOKEN_PLAN_API_KEY.'
+  qwen-token-plan-individual-cn:
+    api_key:
+      providers: [alibaba-token-plan-cn]
+      reason: >-
+        As qwen-token-plan-individual, in China: the base URL of qwen-token-plan-cn, which the Pi import pairs with
+        alibaba-token-plan-cn.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'qwen-token-plan-individual-cn and qwen-token-plan-cn: baseUrl "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1" on every model; 13 and 20 models.'
+  radius:
+    api_key:
+      providers: []
+      reason: Pi's own gateway. providers.dev has no provider for it.
+      evidence:
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'radius: baseUrl "https://radius.pi.dev/v1", api "pi-messages", on all 39 models.'
+  together: { api_key: import }
+  typesafe: { api_key: import }
+  vercel-ai-gateway: { api_key: import }
+  xai:
+    api_key: import
+    login:
+      providers: []
+      reason: >-
+        Pi's SuperGrok or X Premium sign-in. providers.dev has no provider for a Grok subscription; xai is the API,
+        paid per token.
+      evidence:
+        - kind: documented
+          url: https://github.com/earendil-works/pi/blob/main/packages/ai/src/providers/xai.ts
+          date: "2026-11-29"
+          note: 'The provider xai has an API key and an OAuth sign-in named "xAI (Grok/X subscription)", "Sign in with SuperGrok or X Premium".'
+  xiaomi: { api_key: import }
+  xiaomi-token-plan-ams: { api_key: import }
+  xiaomi-token-plan-cn: { api_key: import }
+  xiaomi-token-plan-sgp: { api_key: import }
+  zai:
+    api_key:
+      providers: [zai-coding-plan]
+      reason: >-
+        Pi's zai sends to https://api.z.ai/api/coding/paas/v4, Z.AI's endpoint for the GLM Coding Plan and the base URL
+        of zai-coding-plan; the pay-as-you-go API, zai, is on /api/paas/v4. Z.AI's own page for Pi sets it up with a
+        Coding Plan key. The Pi import pairs Pi's zai with zai by its id.
+      evidence:
+        - kind: documented
+          url: https://docs.z.ai/devpack/tool/others.md
+          date: "2026-11-29"
+          note: 'Coding Endpoint: OpenAI Chat Completions, Base URL https://api.z.ai/api/coding/paas/v4. "Incorrect endpoint configuration will result in inability to use GLM Coding Plan subscription quota."'
+        - kind: documented
+          url: https://docs.z.ai/devpack/tool/pi
+          date: "2026-11-29"
+          note: 'Methods for Using the GLM Coding Plan in Pi Coding Agent: the Coding Plan API key, entered with /login zai or set as ZAI_API_KEY.'
+        - kind: listed
+          url: https://pi.dev/api/models
+          date: "2026-11-29"
+          note: 'zai: baseUrl "https://api.z.ai/api/coding/paas/v4" on all 8 models.'
+  zai-coding-cn: { api_key: import }

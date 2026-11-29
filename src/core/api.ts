@@ -24,6 +24,7 @@ import {
   LIMIT_EVALUATION_PARAMS,
   LISTING_PARAMS,
   MODEL_PARAMS,
+  PI_PROVIDER_PARAMS,
   parseParams,
   parseQuery,
   PROVIDER_PARAMS,
@@ -35,6 +36,7 @@ import {
 } from "./query.ts";
 import { canonicalModels, DOCUMENTS, page, type CanonicalModelDetail, type Correction, type EvaluationRecord } from "./resources.ts";
 import type { Listing } from "./listings.ts";
+import type { PiProvider } from "./pi-providers.ts";
 import type { Meta } from "./schema.ts";
 
 export type { BundleModel } from "./bundle.ts";
@@ -295,6 +297,18 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
       const all = await parsed<Correction[]>("/data/corrections.json");
       if (all instanceof Response) throw all;
       const found = all.filter((item) => !values.provider || item.provider === values.provider);
+      return JSON.stringify({ meta: brief(meta), ...page(found, ...paging(values)) });
+    }).catch(rethrown);
+  }
+  // ---- Pi's providers: which providers.dev provider each is, with an API key and with a login. Since 1.10.0.
+  if (path === `${BASE}/pi-providers`) {
+    const values = params(PI_PROVIDER_PARAMS);
+    if (values instanceof Response) return values;
+    return answer(async () => {
+      const all = await parsed<PiProvider[]>("/data/pi-providers.json");
+      if (all instanceof Response) throw all;
+      const wanted = values.pi_provider as string[] | undefined;
+      const found = all.filter((item) => !wanted || wanted.includes(item.pi_provider));
       return JSON.stringify({ meta: brief(meta), ...page(found, ...paging(values)) });
     }).catch(rethrown);
   }

@@ -357,6 +357,13 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       states no price there. Where Pi stands beside each field of the entry is published as well, in the entry's Pi block (<code>providers_dev.pi.values</code>); the pages do not
       print it.
     </p>
+    <p>
+      Which provider here each of Pi's providers is, with an API key and with a subscription login, is published at <a href="/api/v1/pi-providers"><code>/api/v1/pi-providers</code></a>.
+      Every provider of Pi's catalog is checked by hand: where the ids are equal or Pi's import pairs
+      the two, that pairing is kept once it is checked; otherwise the pairing is written with a reason and its sources, such as Pi's base URL and the provider's own page. Where one
+      key reaches two providers here at the same address (a pay-as-you-go API and a coding plan), both are named, and which one a request uses is not known. A provider
+      new to Pi's catalog is listed as not checked until it is. This list sets nothing of an entry.
+    </p>
     <h3>How Pi calls the model</h3>
     <ul>
       <li>

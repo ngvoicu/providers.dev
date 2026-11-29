@@ -5,7 +5,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { MetaSchema, PiBlockSchema, PiStatementsSchema } from "../../src/core/contract.ts";
-import { piPart, type PiBlock, type PiEntryFacts, type PiList, type PiSummary } from "../../src/core/pi.ts";
+import { piPart, type PiBlock, type PiEntryFacts, type PiList, type PiProviderFacts, type PiSummary } from "../../src/core/pi.ts";
 import { piStatements, type PiStatements } from "../../src/core/safe.ts";
 import type { CatalogBefore } from "../../src/core/resolve.ts";
 import { ext, noPiMeta, PiSyncRecord, type Catalog, type Issue, type Meta, type PiAliases } from "../../src/core/schema.ts";
@@ -34,6 +34,8 @@ export interface PiOfBuild {
   report: string | null;
   /** pi's list of each catalog provider, for the listings, and the day of the import. Empty = no pi data. */
   lists: { date: string | null; lists: PiList[] };
+  /** Each provider of Pi's catalog, for /api/v1/pi-providers. null = no pi data. */
+  providers: PiProviderFacts[] | null;
   state: "published" | "published_without_blocks" | "none" | "turned_away";
 }
 
@@ -54,6 +56,8 @@ const PiData = z.strictObject({
     }),
   ),
   report: z.string(),
+  // Each provider of pi's catalog, once: plain facts for /api/v1/pi-providers.
+  providers: z.array(z.strictObject({ pi_provider: z.string().min(1), base_urls: z.array(z.string().min(1)), models: z.int().min(0) })),
   // pi's lists for the listings: plain facts, each provider once.
   lists: z.array(
     z.strictObject({
@@ -127,6 +131,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
         },
         counts: { entries_with_block: totals.matched_id + totals.matched_alias, left_out_models: totals.left_out, unmatched_models: totals.unmatched },
         blocks: part.blocks,
+        providers: part.providers,
         lists: part.lists,
         issues: part.issues as PiData["issues"],
         report: `${JSON.stringify(part.report, null, 1)}\n`,
@@ -172,7 +177,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
   }
 
   const state: PiOfBuild["state"] = turnedAway ? "turned_away" : !data ? "none" : data.blocks.length === 0 ? "published_without_blocks" : "published";
-  if (!data) return { entries: new Map(), meta: { ...noPiMeta(), sync }, issues, report: null, lists: { date: null, lists: [] }, state };
+  if (!data) return { entries: new Map(), meta: { ...noPiMeta(), sync }, issues, report: null, lists: { date: null, lists: [] }, providers: null, state };
   const entries = new Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements }>();
   for (const { ref, block } of data.blocks) entries.set(ref, { block, summary: { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length }, statements: statements.get(ref)! });
   return {
@@ -181,6 +186,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
     issues: [...data.issues, ...issues],
     report: data.report,
     lists: { date: data.snapshot.fetched_at.slice(0, 10), lists: data.lists },
+    providers: data.providers,
     state,
   };
 }
@@ -207,6 +213,13 @@ function misplaced(data: PiData, catalog: Catalog): string | null {
     if (listed.has(provider)) return reasonOf(new Error(`pi's lists name the provider ${provider} twice`));
     listed.add(provider);
   }
+  // Each of pi's providers once.
+  const piProviders = new Set<string>();
+  for (const { pi_provider } of data.providers) {
+    if (piProviders.has(pi_provider)) return reasonOf(new Error(`pi's providers name ${pi_provider} twice`));
+    piProviders.add(pi_provider);
+  }
+  if (piProviders.size !== snapshot.providers) return reasonOf(new Error(`${piProviders.size} of pi's providers, the snapshot has ${snapshot.providers}`));
   if (counts.entries_with_block !== blocks.length) return reasonOf(new Error(`${blocks.length} blocks, and meta.pi says ${counts.entries_with_block} entries have one`));
   const sum = counts.entries_with_block + counts.left_out_models + counts.unmatched_models;
   if (sum !== snapshot.models) return reasonOf(new Error(`the counts add up to ${sum}, the snapshot has ${snapshot.models} models`));

@@ -26,6 +26,7 @@ import {
   ObservedFile,
   OverrideFile,
   PiAliases,
+  PiProvidersFile,
   RouteMap,
   UPSTREAM_SCHEMA,
   type Catalog,
@@ -41,6 +42,7 @@ import { fenced } from "./fenced.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
 import { isListedReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
+import { piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -124,6 +126,9 @@ export function publish(input: PublishOptions): PublishReport {
   // The adapter between pi's spelling and the catalog's. May be absent: then only equal ids match.
   const aliasesPath = join(authored, "pi-aliases.yaml");
   const piAliases = existsSync(aliasesPath) ? loadYaml(aliasesPath, PiAliases, errors) : undefined;
+  // Which providers.dev provider each of Pi's providers is (/api/v1/pi-providers). May be absent.
+  const piProvidersPath = join(authored, "pi-providers.yaml");
+  const piProvidersFile = existsSync(piProvidersPath) ? loadYaml(piProvidersPath, PiProvidersFile, errors) : undefined;
 
   const observedPath = join(dataDir, "sources", "observed.json");
   let observed: ObservedFile | undefined;
@@ -196,7 +201,10 @@ export function publish(input: PublishOptions): PublishReport {
     }
     return index;
   };
-  const issues = [...resolved, ...pi.issues];
+  // Each of Pi's providers with the providers.dev providers it is: from Pi's catalog as the fence let it through, the
+  // authored table and the import's own match. Nothing of it is written into an entry.
+  const piTable = piProviders({ facts: pi.providers, file: piProvidersFile, aliases: piAliases, catalog: new Set(Object.keys(catalog)) });
+  const issues = [...resolved, ...pi.issues, ...piTable.issues];
 
   // The private report is pi's file, so its write goes through the guard, the one use of it in this module, and
   // before meta.json, so that a failure is a warning in it. Beside the published data, not under site/: never
@@ -336,7 +344,7 @@ export function publish(input: PublishOptions): PublishReport {
   };
 
   try {
-    writeSnapshot(next, catalog, index, meta, listings, options.rootDir);
+    writeSnapshot(next, catalog, index, meta, listings, piTable.providers, options.rootDir);
     verifySnapshot(next, index);
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
@@ -362,7 +370,7 @@ export function writeBuildOutputs(report: PublishReport, path: string): void {
  * does not): the Worker writes the envelope `{ meta, data }` around a stored list or listing, the head of an export,
  * /data/meta.json and /data/NOTICE.txt (src/core/api.ts). Two builds of the same data give the same files.
  */
-function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], rootDir: string): void {
+function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], piProviderList: PiProvider[], rootDir: string): void {
   const site = join(dir, "site");
   const data = join(site, "data");
   mkdirSync(data, { recursive: true });
@@ -388,6 +396,8 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   // What every page reads, and the API's description: passed through by the Worker.
   writeFileSync(join(data, "facets.json"), compact(facets(index)));
   writeFileSync(join(data, "openapi.json"), compact(openapi()));
+  // Which providers.dev provider each of Pi's providers is: what /api/v1/pi-providers answers from.
+  writeFileSync(join(data, "pi-providers.json"), compact(piProviderList));
   // The listings: every one without its models in one file, and each one in full in a file of its own, so that no
   // answer reads more than the listings it gives (all of them in full are some 10 MB).
   writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));

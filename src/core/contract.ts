@@ -15,6 +15,7 @@ import type { ProviderSummary, Summary } from "./entries.ts";
 import type { InputWindow, InputWindowMeasurement } from "./limits.ts";
 import type { CanonicalModel, CanonicalModelDetail, Correction, Documentation, Facets, ModelInputWindowEnd } from "./resources.ts";
 import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } from "./pi.ts";
+import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
 import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue } from "./safe.ts";
 import { Access, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
@@ -836,6 +837,24 @@ export const FacetsSchema = z.strictObject({
   evidence_entries: z.int().min(0),
   subscription_providers: z.int().min(0),
 }).describe("Catalog filter options and counts, calculated by the API.") satisfies z.ZodType<Facets>;
+export const PiProviderAccessSchema = z
+  .strictObject({
+    providers: z.array(z.string()).describe("The providers.dev providers this way in is, by id, as in /api/v1/providers/{provider}. One: it is that provider. Several: it is one of them, and which one is not known from Pi's side (the same key or sign-in reaches either): a reader takes what they agree on, or the smaller value. Empty: it is not on providers.dev, and reason says why."),
+    match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id, and the Pi import pairs them. alias: the Pi import pairs the two by hand, on an address both catalogs or the provider state (data/authored/pi-aliases.yaml). authored: providers.dev states it, with a reason and evidence, where the import has no pair, a wrong one, or none for a login. none: nothing pairs it, and providers is empty. Other values may be added."),
+    reason: z.string().nullable().describe("Why, in words. Null where nothing is said."),
+    evidence: z.array(EvidenceSchema).describe("The sources: Pi's catalog (listed), Pi's code or the provider's documentation (documented). Empty for same_id, and where nothing pairs it."),
+  })
+  .describe("One way into a provider of Pi's catalog, and the providers.dev providers it is. Since 1.11.0.") satisfies z.ZodType<PiProviderAccess>;
+export const PiProviderSchema = z
+  .strictObject({
+    pi_provider: z.string().describe("Pi's provider id, as in Pi's catalog and Pi's --provider option."),
+    base_urls: z.array(z.string()).describe("The base URLs Pi's catalog gives the provider's models, each once. Empty where Pi's catalog was not imported into this dataset, or states none."),
+    models: z.int().min(0).nullable().describe("How many models Pi's catalog lists for the provider. Null where Pi's catalog was not imported into this dataset."),
+    reviewed: z.boolean().describe("True where providers.dev has checked the match (data/authored/pi-providers.yaml has a line for the provider). False for a provider new to Pi's catalog: its api_key is then the Pi import's match, unchecked, and login is null."),
+    api_key: PiProviderAccessSchema.nullable().describe("Pi with an API key, or with a sign-in Pi does not mark as a subscription (one that gives a key or a gateway token). Null: Pi offers no API key for the provider."),
+    login: PiProviderAccessSchema.nullable().describe("Pi with a sign-in Pi marks as a subscription (an OAuth login to a plan). Null: Pi has no such sign-in for the provider."),
+  })
+  .describe("A provider of Pi's catalog, and which providers.dev provider it is with each way Pi signs in. Since 1.11.0.") satisfies z.ZodType<PiProvider>;
 export const CorrectionSchema = z.strictObject({
   provider: z.string(),
   change: ProvenanceSchema,
@@ -851,6 +870,8 @@ export const DocumentationSchema = z.strictObject({
 export const COMPONENTS = {
   Evidence: EvidenceSchema,
   Facets: FacetsSchema,
+  PiProvider: PiProviderSchema,
+  PiProviderAccess: PiProviderAccessSchema,
   Correction: CorrectionSchema,
   Documentation: DocumentationSchema,
   EntrySummary: EntrySummarySchema,

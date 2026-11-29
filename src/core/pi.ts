@@ -663,9 +663,27 @@ export function piLists(pi: PiCatalog, matching: PiMatching): PiList[] {
   });
 }
 
+/** What Pi's catalog says of one of its providers, for /api/v1/pi-providers (src/core/pi-providers.ts). */
+export interface PiProviderFacts {
+  pi_provider: string;
+  /** The base URLs of its models, each once, in character order. An empty one (Azure's) is left out. */
+  base_urls: string[];
+  models: number;
+}
+
+/** The facts of every provider of Pi's catalog, by id. */
+export function piProviderFacts(pi: PiCatalog): PiProviderFacts[] {
+  return Object.keys(pi).sort(byText).map((id) => {
+    const models = Object.values(own(pi, id)!);
+    return { pi_provider: id, base_urls: [...new Set(models.map((model) => model.baseUrl).filter((url) => url !== ""))].sort(byText), models: models.length };
+  });
+}
+
 export interface PiPart {
   /** One per pi model whose entry is published. `ref` is the entry's, provider/model of the catalog. */
   blocks: { ref: string; block: PiBlock }[];
+  /** Each provider of Pi's catalog. */
+  providers: PiProviderFacts[];
   /** pi's list of each catalog provider a pi provider belongs to. */
   lists: PiList[];
   report: PiReport;
@@ -692,5 +710,5 @@ export function piPart(input: PiPartInput): PiPart {
     blocks.push({ ref, block: piBlock(assignment.piProvider, assignment.model, assignment.match, entry) });
   }
   const report = piReport(input.pi, matching, (assignment) => published.has(assignment), (ref) => ruledOut.get(ref) ?? "override");
-  return { blocks, lists: piLists(input.pi, matching), report, issues: matching.issues };
+  return { blocks, providers: piProviderFacts(input.pi), lists: piLists(input.pi, matching), report, issues: matching.issues };
 }

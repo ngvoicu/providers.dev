@@ -100,7 +100,7 @@ function routes(index: Index, root: string): string[] {
     `/api/v1/evaluations/cache?limit=${MAX_LIMIT}`, `/api/v1/evaluations/limits?limit=${MAX_LIMIT}`,
     `/api/v1/listings?limit=${MAX_LIMIT}`, "/api/v1/listings?view=full", `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}`,
     `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}&offset=${last}`, `/api/v1/listings/${listed}`, "/api/v1/listings/nobody",
-    `/api/v1/corrections?limit=${MAX_LIMIT}`, ...DOCUMENTS.map((document) => `/api/v1/docs/${document}`),
+    `/api/v1/corrections?limit=${MAX_LIMIT}`, `/api/v1/pi-providers?limit=${MAX_LIMIT}`, ...DOCUMENTS.map((document) => `/api/v1/docs/${document}`),
     // Provimux, pi-cache-keeper, groundtruth and the deploy gate.
     `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`,
     `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,

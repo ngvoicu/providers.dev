@@ -853,7 +853,8 @@ describe("6. a part that fits and has no block is published whole, with the fenc
     // No entry has a block, so the dataset's version is the without build's.
     expect(meta.dataset_version).toBe(metaOf(without).dataset_version);
     expect(noticeText(meta)).toBe(noticeText(healthyMeta).replaceAll(healthyMeta.dataset_version, meta.dataset_version));
-    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/meta.json"]);
+    // and /api/v1/pi-providers, which carries Pi's providers as Pi's catalog lists them (since 1.11.0).
+    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/meta.json", "site/data/pi-providers.json"]);
     // meta.json is the without build's but for meta.pi and the issues.
     const withoutMeta = metaOf(without);
     expect({ ...meta, pi: null, issues: null }).toEqual({ ...withoutMeta, pi: null, issues: null });

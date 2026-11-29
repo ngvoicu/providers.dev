@@ -296,6 +296,37 @@ export const PiAliases = z
   });
 export type PiAliases = z.infer<typeof PiAliases>;
 
+// ---- authored: data/authored/pi-providers.yaml, which providers.dev provider each of Pi's providers is
+/** One way into a Pi provider: the Pi import's match, none, or providers written here with a reason and evidence. */
+const PiWayIn = z.union([
+  z.literal("import"),
+  z.literal("none"),
+  z.strictObject({
+    /** Empty: not on providers.dev. Several: one of them, not known which. */
+    providers: z.array(z.string().regex(PROVIDER_ID)),
+    reason: z.string().min(1),
+    evidence: z.array(Evidence).min(1),
+  }),
+]);
+export type PiWayIn = z.infer<typeof PiWayIn>;
+
+export const PiProvidersFile = z.strictObject({
+  providers: z.record(
+    z.string().regex(PROVIDER_ID),
+    z
+      .strictObject({
+        /** With an API key (and every sign-in Pi does not mark as a subscription). */
+        api_key: PiWayIn,
+        /** With a sign-in Pi marks as a subscription. Absent: Pi has none. */
+        login: PiWayIn.optional(),
+      })
+      .superRefine((line, context) => {
+        if (line.login === "none") context.addIssue({ code: "custom", path: ["login"], message: "Leave login out where Pi has no subscription login; none is for api_key." });
+      }),
+  ),
+});
+export type PiProvidersFile = z.infer<typeof PiProvidersFile>;
+
 // ---- authored: public names for the measurement file's clients (data/authored/measurement-labels.yaml)
 /** What a client the labels file does not describe is published as. */
 export const OTHER_CLIENT = { id: "other", label: "Another client" } as const;
@@ -785,6 +816,11 @@ export interface Issue {
     | "pi-alias-redundant"
     | "pi-snapshot-unreadable"
     | "pi-no-blocks"
+    | "pi-provider-orphan"
+    | "pi-provider-unmatched"
+    | "pi-provider-unknown"
+    | "pi-provider-not-import"
+    | "pi-provider-unreviewed"
     | "listing-provider-unknown"
     | "listing-rule-orphan"
     | "listing-model-twice"

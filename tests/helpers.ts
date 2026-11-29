@@ -14,6 +14,7 @@ import {
   EntrySummarySchema,
   LimitEvaluationRecordSchema,
   ListingSchema,
+  PiProviderSchema,
   MetaSchema,
   one,
   pageOf,
@@ -676,6 +677,8 @@ export async function contractProblems(dir: string): Promise<string[]> {
     offset = shown.next_offset;
   }
   valid(pageOf(ListingSchema), await ask("/api/v1/listings?limit=200"), "listings");
+  // Pi's providers (since 1.11.0).
+  valid(pageOf(PiProviderSchema), await ask("/api/v1/pi-providers?limit=200"), "pi providers");
   for (const listing of listings.data) valid(one(ListingSchema), await ask(`/api/v1/listings/${encodeURIComponent(listing.provider)}`), `listing ${listing.provider}`);
   const model = modelsFor(local.index)[0]!;
   valid(one(CanonicalModelDetailSchema), await ask(`/api/v1/models/${model.id}`), model.id);

@@ -347,6 +347,38 @@ A line that no longer fits is reported in `/api/v1/meta`: `pi-alias-orphan` (it 
 that is gone), `pi-provider-collides` (the catalog now has the Pi provider id itself), `pi-alias-conflict`,
 `pi-alias-redundant` (the entry now has the Pi model's own id). None of them fails the build.
 
+### Say which provider each of Pi's providers is
+
+`/api/v1/pi-providers` (since API 1.11.0) lists every provider of Pi's catalog with the providers of this catalog it
+is, for each way Pi signs in: `api_key` (an API key, or a sign-in Pi does not mark as a subscription) and `login` (a
+sign-in Pi marks as a subscription). pi-cache-keeper reads it to find a Pi model's entries. It is built from
+`data/authored/pi-providers.yaml`, which has a line for every provider of Pi's catalog:
+
+```yaml
+providers:
+  fireworks: { api_key: import }   # the Pi import's own match: equal ids, else pi-aliases.yaml's same_as
+  openai-codex:
+    api_key: none                  # Pi offers no API key for it
+    login: import
+  minimax:
+    api_key:                       # written here: several = one of them, not known which; [] = not on providers.dev
+      providers: [minimax, minimax-coding-plan]
+      reason: Either key MiniMax issues goes to the same base URL.
+      evidence:
+        - { kind: documented, url: https://platform.minimax.io/docs/guides/quickstart, date: "2026-11-29", note: '...' }
+```
+
+Write `import` only once the import's match is checked to be the same service (Pi's `zai` is Z.AI's coding endpoint,
+not the API that has the id `zai` here). A written line needs a `reason` and `evidence`; a provider without a `login`
+line has no subscription login in Pi (its provider file in Pi's `packages/ai/src/providers/` says which have one,
+`isSubscription: true`). The list sets nothing of an entry: the Pi blocks keep the import's pairing.
+
+When Pi adds a provider, `tests/pi-providers.test.ts` fails, and with it the `Publish` run's check, until the provider
+has a line. `npm run data` publishes it meanwhile with the import's match and `reviewed: false`, and `/api/v1/meta` lists
+`pi-provider-unreviewed`. The other issues: `pi-provider-orphan` (a line for a provider Pi no longer has),
+`pi-provider-unknown` (a line names a provider this catalog does not have), `pi-provider-unmatched` (`import` where the
+import matches nothing) and the notice `pi-provider-not-import` (a written line parts from the import's match).
+
 ### State what a provider's model list holds
 
 A listing (`/api/v1/listings`, since API 1.5.0) is the model list of one provider and access method: every model it
@@ -728,6 +760,8 @@ the cache-write prices a source keys by the lifetime a request asks for (Anthrop
 minutes and 12 hours), each `{ lifetime_s, lifetime_value, price }`, in the order of the source's rules. The entry's
 page already showed them beside the base rates, while `cache_write` is null for such a source. They are still compared
 as part of `other`; `[]` where the source keys none, for Pi, and where the price is withheld.
+1.11.0 added `/api/v1/pi-providers`: every provider of Pi's catalog with the providers of this catalog it is, with an
+API key (`api_key`) and with a subscription login (`login`), and how that is known (`match`, `reason`, `evidence`).
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

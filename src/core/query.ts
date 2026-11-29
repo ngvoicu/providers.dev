@@ -138,6 +138,10 @@ export const CORRECTION_PARAMS: ParamDoc[] = [
   { name: "provider", kind: "text", description: "Exact provider id." },
   ...PAGING,
 ];
+export const PI_PROVIDER_PARAMS: ParamDoc[] = [
+  { name: "pi_provider", kind: "list", description: "Pi's provider ids, comma-separated. An item matches any of them." },
+  ...PAGING,
+];
 
 export interface QueryError {
   param: string;
