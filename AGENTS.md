@@ -75,7 +75,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   is the API list price of the same model (`billing: reference`, `reference_ref`, and `price_from` in the summary):
   the entry it inherits from, else the lab's own API entry for its canonical model (`labEntry` in
   `src/core/resolve.ts`). Never shown as what the subscription costs. With no such API entry the record is
-  `not_applicable` ("In plan"). An imported entry's own `cost` field is left as models.dev has it.
+  `not_applicable` ("In plan"). An imported entry's own `cost` field is left as models.dev has it. One exception:
+  where the provider's own page states a price for the subscription entry itself (Devin: SWE-2 and SWE-2.1 free in
+  Desktop and CLI for a time), it is a `pricing` declaration in the entry's override (`billing: per_use`, the page
+  quoted in its evidence, each dated change a rule on `request.date`). The page then shows it as the provider's
+  price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
+  of `labEntry` does not apply to it. Update or remove it when the page's dates pass.
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
   (`plans`). Still no prices, allowances or quotas.

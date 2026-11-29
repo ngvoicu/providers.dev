@@ -239,6 +239,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         same canonical model. It is never what the subscription costs. Where the catalog has no API entry of that model, the entry says <em>In plan</em> and has no price, also where the
         source lists one for it: that figure stays in the entry's data as imported, and is not a price per token. Plan prices are not listed.
       </li>
+      <li>
+        Where the provider's own page states a price for a subscription entry itself, for example a model it offers free for a time, the entry shows that price, marked{" "}
+        <em>Provider's price</em>, and a rate of 0 as <em>Free</em>. Its page quotes the provider's page under Price, and each change the provider announces for a date is a conditional
+        rate from that date (<code>billing: per_use</code>, no <code>reference_ref</code>).
+      </li>
     </ul>
 
     <h2 id="access">Access methods</h2>

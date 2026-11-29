@@ -472,7 +472,7 @@ export const EntrySummarySchema = z
     cache_retention: CacheRetentionSchema.shape.support.describe("Whether a request can ask for a cache lifetime: providers_dev.cache.retention.support of the full entry."),
     cache_lifetime: CacheLifetimeRecordSchema.describe("Every cache lifetime of the entry, documented and measured, and the safe value of each retention profile: the same object as providers_dev.cache.lifetime of the full entry."),
     evaluation_count: z.int().min(0).describe("How many cache evaluations this entry has."),
-    price_in: z.number().nullable().describe("The base price of text input in US dollars per million tokens, before any conditional rate. On a subscription entry it is the API reference price named by price_from. Null = unknown, or priced in another unit."),
+    price_in: z.number().nullable().describe("The base price of text input in US dollars per million tokens, before any conditional rate. On a subscription entry it is the API reference price named by price_from, or, where price_from is null and pricing.billing is per_use, the price the provider documents for the entry itself. Null = unknown, or priced in another unit."),
     price_out: z.number().nullable().describe("The same for output."),
     price_from: z.string().nullable().describe("On a subscription entry: the ref of the API entry whose list price this is. The entry itself is not paid per token. Null = the price is the entry's own."),
     pricing: PricingSchema.describe("The same normalized pricing record as providers_dev.pricing on the full entry, including all conditions and unparsed source fields."),

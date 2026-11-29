@@ -62,3 +62,84 @@ rules:
         url: https://deploymentsafety.openai.com/gpt-6-astra
         date: "2026-11-25"
         note: '"Published September 3, 2026" ... "Today, we are releasing GPT-6 Astra, the most capable model we have ever broadly deployed."'
+  # ---- Prices of Cognition's own models in Devin: Devin's models page, self-serve tab. The base rules are the price
+  # today; each dated rule replaces them from the day it names, as the page gives the schedule (Pacific time).
+  - models: [swe-2]
+    reason: >-
+      Devin's models page says SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30,
+      2026 (Pacific time), not in Devin cloud sessions; then a reduced price through December 31, 2026, then list
+      pricing. Enterprise (ACU) plans pay the reduced price until December 31, 2026.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: free.input, when: null, meter: text.input, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.output, when: null, meter: text.output, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01" }, meter: text.input, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01" }, meter: text.output, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01" }, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01" }, meter: text.input, operation: set, amount: 3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01" }, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01" }, meter: text.cache_read, operation: set, amount: 0.3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: >-
+            Pricing "as of November 9, 2026", Self-serve tab: "SWE-2 is free for self-serve plans in Devin Desktop and
+            Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions. From
+            December 1 through December 31, 2026 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and
+            $0.05/1M cache reads. List pricing ($3.00/1M input, $15.00/1M output, $0.30/1M cache reads) applies
+            afterward." Enterprise (ACUs) tab: "SWE-2 costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads
+            through December 31, 2026 (Pacific time)."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: '"SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions."'
+  - models: [swe-2-1]
+    reason: >-
+      Devin's models page says SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8,
+      2026 (Pacific time), not in Devin cloud sessions; then a reduced price through January 30, 2027, then list
+      pricing. Enterprise (ACU) plans pay the reduced price until January 30, 2027. SWE-2.1 Ultrafast is not part of
+      the offer.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: free.input, when: null, meter: text.input, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.output, when: null, meter: text.output, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-09" }, meter: text.input, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-09" }, meter: text.output, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-09" }, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-31" }, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-31" }, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-31" }, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: >-
+            Pricing "as of November 9, 2026", Self-serve tab: "SWE-2.1 is free for self-serve plans in Devin Desktop
+            and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions. From
+            December 9, 2026 through January 30, 2027 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and
+            $0.05/1M cache reads. List pricing ($2.00 input, $10.00 output, and $0.20 cache reads per million tokens)
+            applies afterward. SWE-2.1 Ultrafast is not part of the offer." Enterprise (ACUs) tab: "SWE-2.1 costs
+            $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through January 30, 2027 (Pacific time)."
+        - kind: documented
+          url: https://cognition.com/blog/swe-2-1
+          date: "2026-11-29"
+          note: '"Free through 12/8 on Desktop and CLI. Available in Devin Desktop, Cloud, and CLI at a discounted price until 1/30".'
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: '"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions."'

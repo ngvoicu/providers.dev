@@ -289,6 +289,15 @@ ${options.hideProvider ? "" : `<td class="provider-col" data-label="${COLUMN.pro
 // printed with every digit the API states.
 
 const LISTED_PRICE = "The price models.dev lists for this entry. The entry is a subscription; what the listed price bills is not established.";
+const OWN_PRICE = "The price the provider documents for this entry itself, on this subscription. Its source is under Price on the entry's page.";
+
+/**
+ * A subscription entry billed per use: a price providers.dev declares for the entry, with the provider's page as its
+ * evidence (no import makes one). Its 0 is the provider's word that the entry is free, and is printed as Free; any
+ * other listed 0 is printed as the source has it, since it can mean free or paid for another way.
+ */
+const ownPrice = (entry: Pick<Summary, "access" | "pricing">): boolean => entry.access === "subscription" && entry.pricing.billing === "per_use";
+const FREE = '<span class="price">Free</span>';
 
 /** The base price of text in a list, input then output, and the warning of the price before it where its sources disagree. */
 function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing">, warning = ""): string {
@@ -303,6 +312,10 @@ function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" 
     const other = (entry.pricing.rules ?? []).filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
     if (other) return `${cell(`<span class="price">${rateHtml(other)}</span>`)}<div class="hint">${e(meterLabel(other.meter))}</div>${conditionNote}`;
     return cell(entry.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN) + conditionNote;
+  }
+  if (ownPrice(entry)) {
+    const price = input === 0 && output === 0 ? FREE : `<span class="price">${input === null ? DASH : usdUnrounded(input)} <span class="muted">/</span> ${output === null ? DASH : usdUnrounded(output)}</span>`;
+    return `<span class="price-inherited" title="${e(OWN_PRICE)}">${cell(price)}<span class="price-from">Provider's price</span></span>${conditionNote}`;
   }
   // A listed 0 is shown as the source has it. It can mean free, or paid for another way: the page does not decide.
   const price = `<span class="price">${input === null ? DASH : usdUnrounded(input)} <span class="muted">/</span> ${output === null ? DASH : usdUnrounded(output)}</span>`;
@@ -370,11 +383,12 @@ function priceSection(summary: Summary, today: Today): string {
   // (cache storage, and audio, image, video and web search, each in its own unit).
   const meters = [...new Set([...METER_ORDER.slice(0, 5), ...base.map((rule) => rule.meter), ...byLifetime.map((rule) => rule.meter)])].sort((a, b) => meterRank(a) - meterRank(b));
   const absent = pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN;
+  const own = ownPrice(summary);
   const rows = meters
     .map((meter) => {
-      const own = base.filter((rule) => rule.meter === meter).map(rateHtml);
+      const ownRates = base.filter((rule) => rule.meter === meter).map((rule) => (own && rule.amount === 0 ? FREE : rateHtml(rule)));
       const lifetimes = byLifetime.filter((rule) => rule.meter === meter).map((rule) => `${rateHtml(rule)} <span class="muted">· ${e(lifetimeOf(rule)!)} lifetime</span>`);
-      const value = [...own, ...lifetimes];
+      const value = [...ownRates, ...lifetimes];
       const part = PRICE_PART[meter];
       const warning = part ? priceWarning(price, [part], meterLabel(meter), warnId("price", part), today) : "";
       return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${value.length ? value.join("<br>") : absent}</span></span></td></tr>`;
@@ -409,9 +423,11 @@ function priceSection(summary: Summary, today: Today): string {
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";
   const note = pricing.reference_ref
     ? `<p class="hint">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>. This entry is a subscription and is not paid per token.</p>`
-    : summary.access === "subscription" && pricing.rules !== null
-      ? `<p class="hint">${e(LISTED_PRICE)}</p>`
-      : "";
+    : own
+      ? `<p class="hint">The provider's own price for this entry, as its documentation states it. Where it changes on a date, the dated rates are under Conditional rates.</p>${evidenceList(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" })))}`
+      : summary.access === "subscription" && pricing.rules !== null
+        ? `<p class="hint">${e(LISTED_PRICE)}</p>`
+        : "";
   const ratesWarning = priceWarning(price, ["tiers", "other"], "Conditional rates", warnId("price", "rates"), today);
   return `${note}<div class="scroll"><table class="facts pairs stack-phone"><thead><tr><th scope="col">Base charge</th><th scope="col" class="num">Rate</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3 class="with-warning"><span>Conditional rates</span>${ratesWarning}</h3>
@@ -767,13 +783,16 @@ export function entryHtml(view: EntryView): string {
     const conditional = summary.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") ? "<div>Conditional rates below</div>" : "";
     const whose = summary.price_from
       ? `<div>API list price of <a href="${e(entryHref(summary.price_from))}"><code>${e(summary.price_from)}</code></a></div>`
-      : summary.access === "subscription" && summary.pricing.rules !== null ? `<div title="${e(LISTED_PRICE)}">Listed price</div>` : "";
+      : ownPrice(summary)
+        ? `<div title="${e(OWN_PRICE)}">Provider's price</div>`
+        : summary.access === "subscription" && summary.pricing.rules !== null ? `<div title="${e(LISTED_PRICE)}">Listed price</div>` : "";
     if (summary.price_in === null && summary.price_out === null) {
       const other = (summary.pricing.rules ?? []).filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
       if (other) return tile("Price", `<span class="safe-cell"><span>${rateHtml(other)}</span>${warning}</span>`, `${e(meterLabel(other.meter))}${whose}${conditional}`, true);
       return tile("Price", `<span class="safe-cell">${summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}${warning}</span>`, `${whose}${conditional}`);
     }
     const side = (value: number | null): string => (value === null ? DASH : usdUnrounded(value));
+    if (ownPrice(summary) && summary.price_in === 0 && summary.price_out === 0) return tile("Price", `<span class="safe-cell">${FREE}${warning}</span>`, `${whose}${conditional}`);
     return tile("Price", `<span class="safe-cell"><span class="price">${side(summary.price_in)} <span class="unit">/</span> ${side(summary.price_out)}</span>${warning}</span>`, `Input / output, per 1M tokens${whose}${conditional}`);
   };
   /** A safe value in its row: the warning first, so that the column's numbers stay aligned on the right. */
