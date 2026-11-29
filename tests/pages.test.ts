@@ -520,7 +520,7 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   const before = depsFrom(join(dataDir, "published"));
   // The index is placed as gzip only, well under the per-file limit of static assets, and served as plain JSON.
   const placed = join(destination, "data");
-  expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.gz")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, true, false, false]);
+  expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.deflate")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, true, false, false]);
   const servedIndex = await site.fetch(new Request("https://providers.dev/data/index.json"));
   expect(await servedIndex.json()).toEqual(JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "index.json"), "utf8")));
   const first = await site.fetch(new Request("https://providers.dev/providers/provider-02/"));

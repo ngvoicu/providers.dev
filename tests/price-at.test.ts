@@ -7,7 +7,7 @@ import { parse as parseYaml, stringify } from "yaml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, type LoadedDeps } from "../src/core/api.ts";
+import { handleApi } from "../src/core/api.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { handlePage } from "../src/core/pages.ts";
@@ -16,7 +16,7 @@ import type { Condition, PricingInput, PricingRuleInput } from "../src/core/poli
 import { dateSpan, holdsAt, priceAt } from "../src/core/price-at.ts";
 import { conditionText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -90,7 +90,7 @@ const SITE = "https://providers.dev";
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 
 /** The data published at `instant`, with the fixture's subscription entry priced as SWE-2. */
-async function builtAt(instant: string): Promise<LoadedDeps> {
+async function builtAt(instant: string): Promise<Deps> {
   const dir = tempDataDir();
   const now = () => new Date(instant);
   await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())), now });
@@ -100,8 +100,8 @@ async function builtAt(instant: string): Promise<LoadedDeps> {
   expect(publish({ dataDir: dir, rootDir: ROOT, now }).errors).toEqual([]);
   return depsFrom(join(dir, "published"));
 }
-const api = (deps: LoadedDeps, path: string) => handleApi(new Request(`${SITE}${path}`), deps);
-const page = async (deps: LoadedDeps, path: string, instant: string): Promise<string> =>
+const api = (deps: Deps, path: string) => handleApi(new Request(`${SITE}${path}`), deps);
+const page = async (deps: Deps, path: string, instant: string): Promise<string> =>
   (await handlePage(new Request(`${SITE}${path}`), { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
 const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 
@@ -114,7 +114,7 @@ const DAYS = [
 ] as const;
 
 describe("devin/swe-2's schedule, built on several days", () => {
-  const builds = new Map<string, LoadedDeps>();
+  const builds = new Map<string, Deps>();
   beforeAll(async () => {
     for (const day of DAYS) builds.set(day.instant, await builtAt(day.instant));
   }, 120_000);

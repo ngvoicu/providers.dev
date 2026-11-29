@@ -13,7 +13,7 @@
 // route to it.
 import type { BundleData, BundleModel } from "./bundle.ts";
 import type { Index } from "./entries.ts";
-import { acceptsGzip, gzipWithHead } from "./gzip-export.ts";
+import { acceptsGzip } from "./gzip-export.ts";
 import { noticeText } from "./notice.ts";
 import { API_VERSION } from "./openapi.ts";
 import {
@@ -188,10 +188,21 @@ function listedModel(model: BundleModel): Omit<BundleModel, "refs"> {
  * publication (src/core/gzip-export.ts). /api.json names none and is stored whole.
  */
 export const EXPORTS: Readonly<Record<string, { file: string; head: (meta: Meta) => string }>> = {
-  "/api.json": { file: "/api.json.gz", head: () => "" },
-  "/data/catalog.json": { file: "/data/catalog.json.gz", head: (meta) => `{"meta":${JSON.stringify(brief(meta))},"data":` },
-  "/data/index.json": { file: "/data/index.json.gz", head: (meta) => `${JSON.stringify(brief(meta)).slice(0, -1)},"providers":` },
+  "/api.json": { file: "/api.json.deflate", head: () => "" },
+  "/data/catalog.json": { file: "/data/catalog.json.deflate", head: (meta) => `{"meta":${JSON.stringify(brief(meta))},"data":` },
+  "/data/index.json": { file: "/data/index.json.deflate", head: (meta) => `${JSON.stringify(brief(meta)).slice(0, -1)},"providers":` },
 };
+
+/** The gzip downloads of /data/: each the export's gzip as a file of its own (application/gzip, no Content-Encoding). */
+export const DOWNLOADS: Readonly<Record<string, string>> = { "/data/index.json.gz": "/data/index.json", "/data/catalog.json.gz": "/data/catalog.json" };
+
+/** An export's gzip: its prefix and trailer from the bundle around its stored file, passed through. Null where either is missing. */
+async function exportGzip(data: ApiData, path: string): Promise<ReadableStream<Uint8Array> | null> {
+  const frame = data.exports[path];
+  const asset = frame ? await data.asset(EXPORTS[path]!.file) : null;
+  if (!frame || !asset?.body) return null;
+  return streamedBody(() => [frame.prefix, asset.body!, frame.trailer]);
+}
 
 /** The bare files of the build that are answered in their `{ meta, data }` (the Worker writes the envelope). */
 const ENVELOPED = /^\/data\/(listings|evaluations|corrections)\.json$|^\/data\/listings\/[^/]+\.json$/;
@@ -226,13 +237,22 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
   const json = (value: () => unknown | Promise<unknown>): Promise<Response> => answer(async () => JSON.stringify(await value()));
   const head = (): string => `{"meta":${JSON.stringify(brief(meta))}`;
   const missing = (file: string): Response => fail(meta, 503, "snapshot_incomplete", `The published snapshot has no ${file}. Try again after the next publication.`);
-  /** A stored file passed through as `data` of the envelope, never parsed. */
-  const enveloped = async (file: string, what = file): Promise<Response> => {
+  /**
+   * A stored file passed through, never parsed: whole, or as `data` of the envelope. The file is read before the
+   * conditional, since a 304 (`If-None-Match: *` too) is for a file that is there (RFC 9110, section 13.1.2); where
+   * the answer has no body, its stream is let go.
+   */
+  const passed = async (asset: Response, envelope: boolean): Promise<Response> => {
     const tag = await tagOf();
-    if (etagMatches(request, tag)) return send(null, tag);
+    if (etagMatches(request, tag) || request.method === "HEAD") {
+      await asset.body?.cancel();
+      return send(null, tag);
+    }
+    return send(envelope ? streamedBody(() => [`${head()},"data":`, asset.body!, "}"]) : asset.body, tag);
+  };
+  const enveloped = async (file: string, what = file): Promise<Response> => {
     const asset = await data.asset(file);
-    if (!asset?.body) return missing(what);
-    return send(streamedBody(() => [`${head()},"data":`, asset.body!, "}"]), tag);
+    return asset?.body ? passed(asset, true) : missing(what);
   };
   /** A stored file of the build read as JSON: only the small lists the routes below filter. */
   const parsed = async <T>(file: string): Promise<T | Response> => {
@@ -257,10 +277,8 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
   if (path === `${BASE}/openapi.json`) {
     const values = params([]);
     if (values instanceof Response) return values;
-    const tag = await tagOf();
-    if (etagMatches(request, tag)) return send(null, tag);
     const asset = await data.asset("/data/openapi.json");
-    return asset?.body ? send(asset.body, tag) : missing("/data/openapi.json");
+    return asset?.body ? passed(asset, false) : missing("/data/openapi.json");
   }
   if (path === `${BASE}/catalog`) {
     const values = params([]);
@@ -371,15 +389,13 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
     }
     const values = params([]);
     if (values instanceof Response) return values;
-    const tag = await tagOf();
-    if (etagMatches(request, tag)) return send(null, tag);
-    // A provider has a listing where the build wrote its file.
+    // A provider has a listing where the build wrote its file: no file, no listing, whatever the request holds.
     const asset = await data.asset(`/data/listings/${encodeURIComponent(id)}.json`);
     if (!asset?.body) {
       const provider = data.providers.some((item) => item.id === id);
       return fail(meta, 404, "listing_not_found", provider ? `The provider "${id}" has no listing: no source has a model list for it.` : `No provider "${id}". GET ${BASE}/listings lists the listings.`);
     }
-    return send(streamedBody(() => [`${head()},"data":`, asset.body!, "}"]), tag);
+    return passed(asset, true);
   }
 
   // ---- entries: a model at a provider
@@ -492,32 +508,32 @@ export function clientAcceptEncoding(request: Request): string | null {
 }
 
 /**
- * An export stored as gzip (EXPORTS), never parsed: to a client that asked for gzip it is passed on as stored, the head
- * of the publication written in front, with `Content-Encoding: gzip`. To one that did not (a plain `curl` sends no
- * Accept-Encoding, and is then given what the Worker sends as it is), it is inflated on the way, as it was before the
- * exports were passed through: that request alone costs what it did.
+ * An export stored as gzip (EXPORTS), never parsed: to a client that asked for gzip it is passed on as stored, between
+ * its prefix and trailer, with `Content-Encoding: gzip`. To one that did not (a plain `curl` sends no Accept-Encoding,
+ * and is then given what the Worker sends as it is), it is inflated on the way, as it was before the exports were
+ * passed through: that request alone costs what it did. Its files are read before the conditional: a 304 is for an
+ * export that is there.
  */
 async function sendExport(request: Request, data: ApiData, path: string, tag: string): Promise<Response> {
   const { meta } = data;
   const gzip = acceptsGzip(clientAcceptEncoding(request));
   const etag = gzip ? `${tag.slice(0, -1)}-gzip"` : tag;
   const headers = apiHeaders(meta, { ETag: etag, Vary: "Accept-Encoding", ...(gzip ? { "Content-Encoding": "gzip" } : {}) });
-  if (etagMatches(request, etag)) return new Response(null, { status: 304, headers });
-  const { file, head } = EXPORTS[path]!;
-  const asset = await data.asset(file);
-  if (!asset?.body) return fail(meta, 503, "snapshot_incomplete", `The published snapshot has no ${path}. Try again after the next publication.`);
-  if (request.method === "HEAD") return new Response(null, { status: 200, headers });
-  const text = head(meta);
-  const stored = text === "" ? asset.body : gzipWithHead(text, asset.body);
+  const stored = await exportGzip(data, path);
+  if (!stored) return fail(meta, 503, "snapshot_incomplete", `The published snapshot has no ${path}. Try again after the next publication.`);
+  if (etagMatches(request, etag) || request.method === "HEAD") {
+    await stored.cancel();
+    return new Response(null, { status: etagMatches(request, etag) ? 304 : 200, headers });
+  }
   if (!gzip) return new Response(stored.pipeThrough(new DecompressionStream("gzip") as unknown as ReadableWritablePair<Uint8Array<ArrayBuffer>, Uint8Array>), { status: 200, headers });
   // Passed on as it is: the Worker's runtime must not encode it again (Cloudflare's `encodeBody: "manual"`).
   return new Response(stored, { status: 200, headers, encodeBody: "manual" } as ResponseInit);
 }
 
 /**
- * /data/…: the files of the build as clients read them. The exports as above; the bare lists and the listings in their
- * `{ meta, data }`; /data/meta.json and /data/NOTICE.txt from the meta; anything else as stored. The stored gzip files
- * are parts of an export, not addresses.
+ * /data/…: the files of the build as clients read them. The exports as above, and as gzip downloads (DOWNLOADS); the
+ * bare lists and the listings in their `{ meta, data }`; /data/meta.json and /data/NOTICE.txt from the meta; anything
+ * else as stored. The stored deflate files are parts of an export, not addresses.
  */
 export async function handleData(request: Request, data: ApiData): Promise<Response> {
   const { meta } = data;
@@ -526,9 +542,16 @@ export async function handleData(request: Request, data: ApiData): Promise<Respo
   const notFound = (): Response => new Response("Not found", { status: 404 });
   const body = (value: BodyInit | null): BodyInit | null => (request.method === "HEAD" ? null : value);
   if (path === "/data/index.json") return sendExport(request, data, path, await representationTag(`${API_VERSION}:${meta.dataset_version}:${meta.generated_at}:${path}`));
+  const download = DOWNLOADS[path];
+  if (download) {
+    const stored = await exportGzip(data, download);
+    if (!stored) return notFound();
+    if (request.method === "HEAD") await stored.cancel();
+    return new Response(body(stored), { headers: apiHeaders(meta, { "Content-Type": "application/gzip" }) });
+  }
   if (path === "/data/meta.json") return new Response(body(JSON.stringify(meta)), { headers: apiHeaders(meta, { "Content-Type": "application/json" }) });
   if (path === "/data/NOTICE.txt") return new Response(body(noticeText(meta)), { headers: apiHeaders(meta, { "Content-Type": "text/plain; charset=utf-8" }) });
-  if (path.endsWith(".gz")) return notFound();
+  if (path.endsWith(".deflate")) return notFound();
   const asset = await data.asset(path);
   if (!asset) return notFound();
   const headers = apiHeaders(meta, { "Content-Type": asset.headers.get("Content-Type") ?? "application/json" });

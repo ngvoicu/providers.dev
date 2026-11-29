@@ -18,9 +18,9 @@ import { publishedData } from "./bundle-files.ts";
 /** The files of a publication that are never placed: raw copies of what is served from gzip, and the meta (in the bundle). */
 const NOT_PLACED = new Set(["api.json", "data/index.json", "data/meta.json"]);
 /** What a former build placed (a snapshot folder and its pointer) or this one places again. */
-const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
+const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "api.json.deflate", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
 
-/** The publication's files into dist/: /data/… and /api.json(.gz) at the root of the site, as the Worker reads them. */
+/** The publication's files into dist/: /data/… and /api.json.deflate at the root of the site, as the Worker reads them. */
 export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
   const site = join(published, "site");

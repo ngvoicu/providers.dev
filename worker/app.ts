@@ -169,8 +169,9 @@ async function answer(request: Request, env: Env, bundle: () => BundleData): Pro
   if (url.pathname.startsWith("/site-shell") || url.pathname.startsWith("/reference-content") || url.pathname.startsWith("/snapshots/") || url.pathname === "/current.json") return new Response("Not found", { status: 404 });
   if (!api && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
     // A file of the site's root (robots.txt, the icons). The build's own files at the root (index.html, 404.html,
-    // api.json.gz) are not addresses of the site; a missing file gets an empty 404, as before the pages were files.
-    if (/\.(html|gz)$/i.test(url.pathname)) return new Response(null, { status: 404 });
+    // api.json.deflate, the stored part of /api.json) are not addresses of the site; a missing file gets an empty 404,
+    // as before the pages were files.
+    if (/\.(html|gz|deflate)$/i.test(url.pathname)) return new Response(null, { status: 404 });
     const file = await env.ASSETS.fetch(request);
     return file.status === 404 ? new Response(null, { status: 404 }) : withAssetCache(url.pathname, file);
   }

@@ -136,7 +136,7 @@ describe("what a search engine reads, on the fixture", () => {
 
 describe("what a search engine reads, on the build in dist/", () => {
   const built = join(ROOT, "dist");
-  it.skipIf(!(existsSync(join(built, "data", "index.json.gz")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+  it.skipIf(!(existsSync(join(built, "data", "index.json.deflate")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
     const index = indexOfBuild(built);
     expect(await seoProblems(built, index)).toEqual([]);
   }, 600_000);

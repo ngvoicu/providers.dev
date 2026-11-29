@@ -20,6 +20,9 @@ import { DOCUMENTS } from "../src/core/resources.ts";
 import type { Catalog } from "../src/core/schema.ts";
 import { servedWithoutWorker } from "../src/core/served-pages.ts";
 import { siteWorker } from "../worker/app.ts";
+import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
+import { PROVIMUX } from "../src/core/provimux-site.ts";
+import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
 import { buildSite, depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, type Deps } from "./helpers.ts";
 
 /** The most ASSETS reads one request may make: Cloudflare's cap is 50, and 5 are left for what comes next. */
@@ -189,6 +192,20 @@ describe("the work of every route", () => {
     for (const path of ["/data/index.json", "/data/catalog.json", "/api/v1/catalog", "/api.json"]) {
       const done = await ask(root, deps, path, { "Accept-Encoding": "gzip" });
       expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
+    }
+  });
+});
+
+describe("the product hosts", () => {
+  it("never serve an export: they are answered from their own folder before the API, and read nothing outside it", async () => {
+    for (const { host, assets: folder } of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
+      for (const path of ["/api.json", "/api.json.deflate", "/api/v1/catalog", "/data/index.json", "/data/index.json.gz", "/data/catalog.json", "/data/catalog.json.gz", "/data/index.json.deflate"]) {
+        const { assets, work } = counting(root);
+        const response = await siteWorker(() => { throw new Error("A product host read the dataset."); }).fetch(new Request(`https://${host}${path}`, { headers: { "Accept-Encoding": "gzip" } }), { ASSETS: assets });
+        await response.arrayBuffer();
+        expect([host, path, response.status, response.headers.get("content-encoding")]).toEqual([host, path, 404, null]);
+        expect(work.reads.filter((read) => !read.startsWith(`${folder}/`))).toEqual([]);
+      }
     }
   });
 });

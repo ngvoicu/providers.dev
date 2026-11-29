@@ -287,7 +287,7 @@ describe("titles and descriptions", () => {
 
   // The publication `npm run build` made: every entry, provider and model of the real data.
   const built = join(ROOT, "dist");
-  it.skipIf(!(existsSync(join(built, "data", "index.json.gz")) && existsSync(join(ROOT, "data", "published", "bundle"))))("has no two pages with one title or one description in the publication in dist/", () => {
+  it.skipIf(!(existsSync(join(built, "data", "index.json.deflate")) && existsSync(join(ROOT, "data", "published", "bundle"))))("has no two pages with one title or one description in the publication in dist/", () => {
     const index = indexOfBuild(built);
     const pages = metasOf(index);
     // The documents' own descriptions, as the build wrote them.

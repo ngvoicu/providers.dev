@@ -4,7 +4,7 @@ import { noticeText } from "../src/core/notice.ts";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import type * as fs from "node:fs";
 import { join } from "node:path";
-import { gunzipSync } from "node:zlib";
+import { constants, gunzipSync, inflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { EntrySummarySchema, MetaSchema, PiBlockSchema, ProviderSchema } from "../src/core/contract.ts";
@@ -470,8 +470,9 @@ describe("1. the table of faults of the build, generated from what the fence cal
     const version = metaOf(files).dataset_version;
     const healthyVersion = metaOf(healthy).dataset_version;
     expect(version).not.toBe(healthyVersion);
-    const text = (bytes: Buffer, path: string): string => (path.endsWith(".gz") ? gunzipSync(bytes) : bytes).toString("utf8");
-    const changed = differing(files, healthy);
+    const text = (bytes: Buffer, path: string): string => (path.endsWith(".gz") ? gunzipSync(bytes) : path.endsWith(".deflate") ? inflateRawSync(bytes, { finishFlush: constants.Z_SYNC_FLUSH }) : bytes).toString("utf8");
+    // The frames of the exports hold the CRC of each export's text: they follow the stored exports, compared as text here.
+    const changed = differing(files, healthy).filter((path) => path !== "bundle/exports.txt");
     expect(changed).toContain("site/data/entries/provider-00/0.json");
     for (const path of changed) expect(back(text(files.get(path)!, path).replaceAll(version, healthyVersion)), path).toBe(text(healthy.get(path)!, path));
   });

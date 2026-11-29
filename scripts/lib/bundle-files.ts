@@ -1,34 +1,29 @@
 // The files of a publication that the Worker does not read as files: the stored exports (an export's text after the
-// head that names the publication, src/core/gzip-export.ts) and the five parts of its bundle (src/core/bundle.ts),
+// head that names the publication, src/core/gzip-export.ts) and the parts of its bundle (src/core/bundle.ts),
 // written into data/published/bundle/ and placed in worker/generated/, from where the Worker imports them.
 import { constants, crc32, deflateRawSync } from "node:zlib";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiData } from "../../src/core/api.ts";
 import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts } from "../../src/core/bundle.ts";
+import { exportFrame, type ExportFrame } from "../../src/core/gzip-export.ts";
 
 /**
- * An export's stored file: a gzip member of `text` whose deflate data ends with a sync flush before its final empty
- * block, so that the Worker can write a head in front of it and pass it on as it is (src/core/gzip-export.ts). Any gzip
- * reader reads it alone as `text`. The same text gives the same bytes.
+ * An export's stored file and its frame (src/core/gzip-export.ts): the deflate data of the text after `head`, ending
+ * with a sync flush, and the prefix and trailer the Worker sends around it, made of the head and of the whole text's
+ * CRC-32 and length. The same text gives the same file.
  */
-export function storedExport(text: string): Buffer {
-  const bytes = Buffer.from(text, "utf8");
-  const trailer = Buffer.alloc(8);
-  trailer.writeUInt32LE(crc32(bytes), 0);
-  trailer.writeUInt32LE(bytes.length >>> 0, 4);
-  return Buffer.concat([
-    Buffer.from([0x1f, 0x8b, 8, 0, 0, 0, 0, 0, 0, 0xff]),
-    deflateRawSync(bytes, { level: 9, finishFlush: constants.Z_SYNC_FLUSH }),
-    Buffer.from([1, 0, 0, 0xff, 0xff]),
-    trailer,
-  ]);
+export function storedExport(text: string, head: string): { stored: Buffer; frame: ExportFrame } {
+  if (!text.startsWith(head)) throw new Error("The export does not begin with the head the Worker writes.");
+  const whole = Buffer.from(text, "utf8");
+  const stored = deflateRawSync(Buffer.from(text.slice(head.length), "utf8"), { level: 9, finishFlush: constants.Z_SYNC_FLUSH });
+  return { stored, frame: exportFrame(head, crc32(whole), whole.length) };
 }
 
 /** The folder of the bundle's parts in a published folder. */
 export const bundleDir = (published: string): string => join(published, "bundle");
 
-/** The five parts as a published folder holds them. */
+/** The parts as a published folder holds them. */
 export function readBundle(published: string): BundleParts {
   const dir = bundleDir(published);
   const text = (name: string): string => readFileSync(join(dir, name), "utf8");
@@ -38,6 +33,7 @@ export function readBundle(published: string): BundleParts {
     rows: text(BUNDLE_FILES.rows),
     providers: text(BUNDLE_FILES.providers),
     models: text(BUNDLE_FILES.models),
+    exports: text(BUNDLE_FILES.exports),
     summaries: new Uint8Array(summaries.buffer, summaries.byteOffset, summaries.byteLength),
   };
 }

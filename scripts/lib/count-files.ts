@@ -21,7 +21,7 @@ export interface FileCount { total: number; parts: Record<Part, number> }
 const NEVER_UPLOADED = ["/.assetsignore", "/_headers", "/_redirects"];
 const PRODUCT_FOLDERS = [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO].map((site) => site.assets.replace(/^\/+|\/+$/g, ""));
 /** The publication's data: the staged snapshots and their pointer, and the data folder and exports that replace them. */
-const DATA_TOP = new Set(["snapshots", "data", "current.json", "api.json", "api.json.gz"]);
+const DATA_TOP = new Set(["snapshots", "data", "current.json", "api.json", "api.json.gz", "api.json.deflate"]);
 
 /**
  * Whether a path (relative to dist/, with `/`) is left out by one line of .assetsignore, read as a .gitignore line: a

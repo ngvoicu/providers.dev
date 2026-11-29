@@ -106,7 +106,7 @@ describe("a page in a folder spelled as an earlier one in another case", () => {
 
 describe("the built site", () => {
   it("holds the data at /data/, with no snapshot folder, no pointer, no raw copy of a gzip export, no sitemap among the data, and nothing the Worker has from its bundle", () => {
-    for (const file of ["data/index.json.gz", "data/catalog.json.gz", "api.json.gz", "data/listings.json", "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt"]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
+    for (const file of ["data/index.json.deflate", "data/catalog.json.deflate", "api.json.deflate", "data/listings.json", "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt"]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
     // The meta and the notice are written by the Worker from its bundle; the index's parts and the providers' files are gone (D5).
     for (const file of ["snapshots", "current.json", "data/index.json", "data/catalog.json", "api.json", "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle"]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
@@ -154,7 +154,7 @@ describe("the built site", () => {
     expect(files(again).sort()).toEqual([...ours].sort());
     const differing = ours.filter((file) => !readFileSync(join(site, file)).equals(readFileSync(join(again, file))));
     // _headers and every data file among them: the publication time is on the home page and in /api/v1/meta only.
-    expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/listings.json", "data/index.json.gz"]));
+    expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/listings.json", "data/index.json.deflate"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
   }, 120_000);
 });

@@ -35,6 +35,7 @@ import {
   type SourceMeta,
 } from "../../src/core/schema.ts";
 import { bundleDir, storedExport } from "./bundle-files.ts";
+import type { ExportFrame } from "../../src/core/gzip-export.ts";
 import { readJsonIfExists, sha256, swapDir } from "./files.ts";
 import { fenced } from "./fenced.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
@@ -364,11 +365,13 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(site, "api.json"), compact(catalog));
   writeFileSync(join(data, "index.json"), compact(index));
   writeFileSync(join(data, "meta.json"), compact(meta));
-  // The exports, stored as gzip, each without the head that names the publication: the Worker writes it.
+  // The exports, stored as deflate data without the head that names the publication; the Worker sends them as gzip,
+  // with the prefix and the trailer of each from its bundle (src/core/gzip-export.ts).
+  const frames: Record<string, ExportFrame> = {};
   const stored = (path: string, text: string): void => {
-    const head = EXPORTS[path]!.head(meta);
-    if (!text.startsWith(head)) throw new Error(`${path} does not begin with the head the Worker writes.`);
-    writeFileSync(join(site, EXPORTS[path]!.file), storedExport(text.slice(head.length)));
+    const { stored: bytes, frame } = storedExport(text, EXPORTS[path]!.head(meta));
+    writeFileSync(join(site, EXPORTS[path]!.file), bytes);
+    frames[path] = frame;
   };
   stored("/api.json", compact(catalog));
   stored("/data/catalog.json", compact({ meta: { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream_fetched_at: meta.upstream.fetched_at }, data: catalog }));
@@ -403,8 +406,8 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(data, "LICENSE-models.dev.txt"), readFileSync(join(rootDir, "LICENSES", "models.dev-MIT.txt"), "utf8"));
   writeFileSync(join(data, "LICENSE-pi.txt"), readFileSync(join(rootDir, "LICENSES", "pi-MIT.txt"), "utf8"));
 
-  // The Worker's bundle: the index and the meta, in the five parts it imports.
-  const parts = bundleParts(index, meta);
+  // The Worker's bundle: the index, the meta and the exports' frames, in the parts it imports.
+  const parts = bundleParts(index, meta, frames);
   mkdirSync(bundleDir(dir), { recursive: true });
   for (const [part, name] of Object.entries(BUNDLE_FILES)) writeFileSync(join(bundleDir(dir), name), parts[part as keyof typeof parts]);
 }
