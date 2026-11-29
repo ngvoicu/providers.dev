@@ -216,3 +216,15 @@ rules:
         conditions:
           - OpenAI models from GPT-5.6 on. A prompt_cache_breakpoint ttl is dropped when the request is routed to Anthropic or Google.
         evidence: *or12hcontrol
+  # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
+  # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.
+  - models: [openai/gpt-image-2.6-flare, openai/gpt-image-2.6-sunburst]
+    set: { release_date: "2026-11-04" }
+    reason: >-
+      OpenAI's API changelog dates the release of GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare November 4, 2026;
+      models.dev gives 2026-10-28, a day on which the changelog lists no image model.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/changelog
+        date: "2026-11-29"
+        note: 'Under "Nov 4" (2026): "Feature · Model: gpt-image-2.6-sunburst · Model: gpt-image-2.6-flare ... Released GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare for image generation and editing". The entry under "Oct 28" is about API credits for ChatGPT subscribers.'
