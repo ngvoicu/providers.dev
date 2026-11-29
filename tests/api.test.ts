@@ -1179,8 +1179,9 @@ describe("one dataset for the website and the API", () => {
     for (const entry of local.index.entries) {
       refs.add(entry.ref);
       const model = exported[entry.provider]!.models[entry.model]!;
-      // summarize() writes pi null; the build writes the block in short from the entry's checked block.
-      expect({ ...summarize(entry.provider, model, entry.shard), pi: piShort(ext(model).pi) }).toEqual(entry);
+      // summarize() writes pi null; the build writes the block in short from the entry's checked block. The price is
+      // the one in effect at the publication time, as the build works it out (src/core/price-at.ts).
+      expect({ ...summarize(entry.provider, model, entry.shard, Date.parse(local.index.generated_at)), pi: piShort(ext(model).pi) }).toEqual(entry);
     }
     const total = Object.values(exported).reduce((sum, provider) => sum + Object.keys(provider.models).length, 0);
     expect(refs.size).toBe(total);
