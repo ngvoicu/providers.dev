@@ -501,9 +501,36 @@
     letter-spacing: -0.015em;
     font-weight: 620;
   }
-  .pck-get .pck-state {
-    align-self: flex-start;
-    margin-bottom: 0.55rem;
+  /* The README's own bracket after a name: "optional, off by default", "off" */
+  .pck-get h3 .pck-state {
+    display: inline-block;
+    margin: 0 0 0 0.35rem;
+    vertical-align: 0.14em;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+  .pck-see-more {
+    margin-top: 0.55rem;
+    font-size: 0.84rem;
+  }
+  .pck-see-more a,
+  .pck-rest-see a {
+    font-weight: 550;
+    color: var(--fg-soft);
+    text-decoration: underline;
+    text-decoration-color: var(--line-strong);
+    text-underline-offset: 3px;
+  }
+  .pck-rest-see {
+    font-size: 0.84rem;
+    color: var(--muted);
+  }
+  .pck .pck-rest-see code {
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 0.06rem 0.3rem;
+    font-size: 0.82em;
+    white-space: nowrap;
   }
   .pck-get-text {
     margin: 0.5rem 0 0;
@@ -513,7 +540,7 @@
   }
   /* The condition: what has to hold, said under the line it limits */
   .pck-cond {
-    margin: 0.7rem 0 1.1rem;
+    margin: 0.7rem 0 0.2rem;
     padding-left: 0.8rem;
     border-left: 2px solid var(--line-strong);
     font-size: 0.86rem;
@@ -533,6 +560,7 @@
   }
   .pck-see {
     margin-top: auto;
+    padding-top: 0.9rem;
     font-size: 0.82rem;
     color: var(--muted);
   }

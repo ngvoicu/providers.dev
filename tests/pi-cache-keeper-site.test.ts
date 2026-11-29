@@ -164,11 +164,11 @@ describe("pi-cache-keeper's page", () => {
       "When a Pi chat gets long, Pi replaces older messages with a summary; Pi calls that compaction. On supported providers, pi-cache-keeper can lower the cost of that summary by reusing the conversation your provider has temporarily saved. It gives the summarizer the tool text the model saw during the chat, including long test logs.",
       "This fork also lets you choose how early to summarize and which model can take over.",
       '"Pi can summarize long chats for less by reusing the conversation your provider saved. This fork of pi-cached-compaction adds early summaries, a model you can choose for fallback, and optional cache warming during breaks.";',
-      "Four things first, each with its condition and where it shows in Pi. Then the rest.", "Optional, off by default", "Off until you pick one", "Its condition.",
+      "Four things first, each with its condition and where it shows in Pi. Then the rest.", 'marker: "optional, off by default"', 'marker: "off"', "Its condition.",
       '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#works-with", "Works with"]', '["/#added", "What\'s added"]',
       // More tool output, not a better summary: what goes in was counted, the summaries were not compared.
-      "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. No test compared the summaries themselves.",
-      "const nicoToolOutput = `${nicoTests}#how-much-tool-output-pis-compaction-shows`;", '<a href="${nicoToolOutput}">Nico Bailon\'s tool-output comparison</a>',
+      "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. Through pi-claude-bridge, Claude Code keeps a tool result over about 50 KB as a 2 KB preview, so the summary sees that preview.",
+      '<a href="${docs}/live-tests.md#how-much-tool-output-pis-compaction-shows">Nico Bailon\'s tool-output comparison</a>',
       // The cache-read price is the provider's, not a tenth; 99% stays with the run it was recorded in.
       "at its cache-read price", "Read from the cache, at your provider's cache-read price", "99% in the 667k run, from 76% in smaller ones",
     ]) expect(text, words).toContain(words);
@@ -195,23 +195,25 @@ describe("pi-cache-keeper's page", () => {
   it("says what a miss does and what the card shows, breaks and budgets as they are", () => {
     for (const words of [
       // The card: a comparison after a cached summary only.
-      "After a cached summary, the card compares its cost with an estimate for Pi's compaction. If price data is missing, it compares token counts. A summary written by a fallback model shows its own cost, with no comparison.",
+      "A cached summary sends the conversation exactly as it was, plus one instruction, so the provider can read it at its cache-read price instead of the full input price. After a cached summary, the card compares its cost with an estimate for Pi's compaction. If price data is missing, it compares token counts. A summary written by a fallback model shows its own cost, with no comparison.",
       "For a manual or size-triggered summary, a fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is cancelled if the cache cannot be used, before the chosen model or Pi can run.",
       "For a manual or size-triggered summary that can't use the cache, a model you selected (a cheaper one, or one on a login with spare quota) can try first.",
-      "A summary attempted only to beat cache expiry is cancelled if the cache can't be used, before the chosen model or Pi can run. If you choose a model with another provider, that provider receives the conversation text being summarized.",
+      "It also steps in when your session's model refuses the summary, or the chat no longer fits that model. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is skipped if the cache can't be used. If you choose a model with another provider, that provider receives the conversation text being summarized.",
+      "When it takes over from this extension, Pi starts its lists of read and modified files over.",
       // A failed check, by what asked for the summary: only a manual or size-triggered one goes on.
       "What follows a start that doesn't match depends on what asked for the summary: a manual or size-triggered summary can go on to the model you chose, or to Pi's usual summarizer; an attempt made only to beat cache expiry is cancelled before either can run.",
       "One turn can carry the chat past the threshold; the check after that turn can still produce a cached summary.",
       "If you choose a model with another provider, that provider receives the conversation text being summarized.",
-      "The lookup sends only the names of the providers you have credentials for, nothing about your sessions.", "A fallback model is another matter: its provider receives the text being summarized.",
+      "Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values. The lookup sends only the names of the providers you have credentials for, nothing about your sessions.", "A fallback model is another matter: its provider receives the text being summarized.",
       "On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request.",
       // A break: what can happen, and when it does not.
-      "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat from the warm cache shortly before it expires. Your next message then carries the summary and recent messages.",
-      "The default minimum is 140,000 tokens. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
+      "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat from the warm cache shortly before it expires.",
+      "The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
       "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity (the default), or a token cap you set.",
       // Keep-warm: optional, on an estimated budget; the stop is for new idle refreshes.
       "Shortly before the cache expires, it sends a small refresh, timed by the cache lifetime that providers.dev supplies where Pi has none.",
-      "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget.",
+      "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget: the docs' example spends $2.43 against $2.07. Without prices, it allows up to 10 refreshes per idle period.",
+      'link: { href: `${docs}/keep-warm.md`, label: "Keeping the cache warm" }',
       "stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there.",
       "A request already sent can still cost, and warming during a run goes on.",
     ]) expect(text, words).toContain(words);
