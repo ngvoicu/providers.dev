@@ -201,3 +201,386 @@ rules:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: '"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions."'
+  # ---- Devin's own price for the entries measured on Devin whose model Devin's models page prices
+  # (docs.devin.ai/desktop/models, re-read 2026-11-29). Each rule quotes the rows of the page's price table for the
+  # reasoning levels Devin's own model list gives the id (listed.json), on the Self-serve tab (tier TEAMS_TIER_PRO);
+  # the Enterprise (ACUs) tab lists the same rates for all of them. The "Fast" rows (other ids, twice the rates) are not
+  # these entries. A cache price the table shows as "—" (0) is not a price and is not written. Long-context rates are
+  # kept in `unparsed` with the page's words. Gemini 4 Argon's introductory price ends 2026-12-01 08:00 UTC, as the page
+  # says it. The lab's entry stays the reference model (canonical_id); its API price is no longer shown for these.
+  # Not here: muse-wonder-1-0, which the page does not price (it keeps the lab's API price as a reference); swe-2 and
+  # swe-2-1, above.
+  - models: [claude-haiku-5-5]
+    reason: "Devin's models page prices Claude Haiku 5.5 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.125, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Haiku 5.5 High\": $0.10 | $0.01 | $0.125 | $0.50; \"Claude Haiku 5.5 Low\": $0.10 | $0.01 | $0.125 | $0.50; \"Claude Haiku 5.5 Max\": $0.10 | $0.01 | $0.125 | $0.50; \"Claude Haiku 5.5 Medium\": $0.10 | $0.01 | $0.125 | $0.50; \"Claude Haiku 5.5 XHigh\": $0.10 | $0.01 | $0.125 | $0.50. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Claude Haiku 5.5 High\", \"Claude Haiku 5.5 Low\", \"Claude Haiku 5.5 Max\", \"Claude Haiku 5.5 Medium\", \"Claude Haiku 5.5 XHigh\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [claude-opus-5-5]
+    reason: "Devin's models page prices Claude Opus 5.5 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Opus 5.5 High\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Low\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Max\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Medium\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 XHigh\": $4.00 | $0.20 | $5.00 | $20.00. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Claude Opus 5.5 High\", \"Claude Opus 5.5 Low\", \"Claude Opus 5.5 Max\", \"Claude Opus 5.5 Medium\", \"Claude Opus 5.5 XHigh\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [claude-sonnet-5-5]
+    reason: "Devin's models page prices Claude Sonnet 5.5 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Sonnet 5.5 High\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Low\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Max\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Medium\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 XHigh\": $2.00 | $0.10 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Claude Sonnet 5.5 High\", \"Claude Sonnet 5.5 Low\", \"Claude Sonnet 5.5 Max\", \"Claude Sonnet 5.5 Medium\", \"Claude Sonnet 5.5 XHigh\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [deepseek-v4-pro]
+    reason: "Devin's models page prices DeepSeek V4 Pro on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 1.32, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.044, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 3.96, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"DeepSeek V4 Pro High\": $1.32 | $0.044 | — | $3.96; \"DeepSeek V4 Pro Max\": $1.32 | $0.044 | — | $3.96. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"DeepSeek V4 Pro High\", \"DeepSeek V4 Pro Max\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [deepseek-v4-1-flash-1017]
+    reason: "Devin's models page prices DeepSeek V4.1 Flash on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.22, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.007, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.66, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"DeepSeek V4.1 Flash High\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Low\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Max\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash None\": $0.22 | $0.007 | — | $0.66. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"DeepSeek V4.1 Flash High\", \"DeepSeek V4.1 Flash Low\", \"DeepSeek V4.1 Flash Max\", \"DeepSeek V4.1 Flash None\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gemini-4-argon]
+    reason: "Devin's models page prices Gemini 4 Argon on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model. The page dates the end of its introductory price: from 2026-12-01 08:00 UTC, $4 / $20 and $0.20 cache reads."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.output, operation: set, amount: 20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 4 Argon High\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Low\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Medium\": $2.00 | $0.10 | $2.00 | $10.00. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 4 Argon costs $2.00/1M input, $10.00/1M output, and $0.10/1M cache reads until December 1, 2026 at 08:00 UTC. Regular pricing ($4.00 input, $20.00 output, and $0.20 cache reads per million tokens) applies afterward.\" Enterprise (ACUs) tab note: \"Gemini 4 Argon is 50% off list price until December 1, 2026 at 08:00 UTC.\" The note gives no regular cache write price, so the cache write rate stays as the table lists it."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Gemini 4 Argon High\", \"Gemini 4 Argon Low\", \"Gemini 4 Argon Medium\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gemini-4-neon]
+    reason: "Devin's models page prices Gemini 4 Neon on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 4 Neon High\": $3.00 | $0.15 | $3.00 | $15.00; \"Gemini 4 Neon Low\": $3.00 | $0.15 | $3.00 | $15.00; \"Gemini 4 Neon Medium\": $3.00 | $0.15 | $3.00 | $15.00; \"Gemini 4 Neon XHigh\": $3.00 | $0.15 | $3.00 | $15.00. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Gemini 4 Neon High\", \"Gemini 4 Neon Low\", \"Gemini 4 Neon Medium\", \"Gemini 4 Neon XHigh\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [glm-5-3]
+    reason: "Devin's models page prices GLM-5.3 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 1.4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.26, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 4.4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GLM-5.3 High\": $1.40 | $0.26 | — | $4.40; \"GLM-5.3 Low\": $1.40 | $0.26 | — | $4.40; \"GLM-5.3 Max\": $1.40 | $0.26 | — | $4.40. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"GLM-5.3 High\", \"GLM-5.3 Low\", \"GLM-5.3 Max\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gpt-6-astra]
+    reason: "Devin's models page prices GPT-6 Astra on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed:
+          - path: long_context
+            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00)."
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 12.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 50, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6 Astra High Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Low Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Max Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Medium Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra XHigh Thinking\": $10.00 | $1.00 | $12.50 | $50.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00).\""
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"GPT-6 Astra High Thinking\", \"GPT-6 Astra Low Thinking\", \"GPT-6 Astra Max Thinking\", \"GPT-6 Astra Medium Thinking\", \"GPT-6 Astra XHigh Thinking\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gpt-6-luna]
+    reason: "Devin's models page prices GPT-6 Luna on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed:
+          - path: long_context
+            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25)."
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.125, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6 Luna High Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Low Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Max Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Medium Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna No Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna XHigh Thinking\": $0.10 | $0.01 | $0.125 | $0.50. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25).\""
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"GPT-6 Luna High Thinking\", \"GPT-6 Luna Low Thinking\", \"GPT-6 Luna Max Thinking\", \"GPT-6 Luna Medium Thinking\", \"GPT-6 Luna No Thinking\", \"GPT-6 Luna XHigh Thinking\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gpt-6-1-sol]
+    reason: "Devin's models page prices GPT-6.1 Sol on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed:
+          - path: long_context
+            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00)."
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.1 Sol High Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Low Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Max Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Medium Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol XHigh Thinking\": $2.00 | $0.10 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00).\""
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"GPT-6.1 Sol High Thinking\", \"GPT-6.1 Sol Low Thinking\", \"GPT-6.1 Sol Max Thinking\", \"GPT-6.1 Sol Medium Thinking\", \"GPT-6.1 Sol XHigh Thinking\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [gpt-6-1-terra]
+    reason: "Devin's models page prices GPT-6.1 Terra on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed:
+          - path: long_context
+            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50)."
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 1.25, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.1 Terra High Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Low Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Max Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Medium Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra XHigh Thinking\": $1.00 | $0.05 | $1.25 | $5.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50).\""
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"GPT-6.1 Terra High Thinking\", \"GPT-6.1 Terra Low Thinking\", \"GPT-6.1 Terra Max Thinking\", \"GPT-6.1 Terra Medium Thinking\", \"GPT-6.1 Terra XHigh Thinking\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [grok-4-7]
+    reason: "Devin's models page prices Grok 4.7 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed:
+          - path: long_context
+            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens."
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 6, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Grok 4.7 High\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 Low\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 Medium\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 XHigh\": $2.00 | $0.50 | — | $6.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens.\""
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Grok 4.7 High\", \"Grok 4.7 Low\", \"Grok 4.7 Medium\", \"Grok 4.7 XHigh\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [kimi-k3]
+    reason: "Devin's models page prices Kimi K3 on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Kimi K3 High\": $3.00 | $0.30 | — | $15.00; \"Kimi K3 Low\": $3.00 | $0.30 | — | $15.00; \"Kimi K3 Max\": $3.00 | $0.30 | — | $15.00. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Kimi K3 High\", \"Kimi K3 Low\", \"Kimi K3 Max\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [kimi-k3-1-pro]
+    reason: "Devin's models page prices Kimi K3.1 Pro on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Kimi K3.1 Pro High\": $2.00 | $0.20 | — | $10.00; \"Kimi K3.1 Pro Low\": $2.00 | $0.20 | — | $10.00; \"Kimi K3.1 Pro Max\": $2.00 | $0.20 | — | $10.00; \"Kimi K3.1 Pro Medium\": $2.00 | $0.20 | — | $10.00. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Kimi K3.1 Pro High\", \"Kimi K3.1 Pro Low\", \"Kimi K3.1 Pro Max\", \"Kimi K3.1 Pro Medium\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  - models: [nemotron-3-5-super]
+    reason: "Devin's models page prices Nemotron 3.5 Super on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.04, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Nemotron 3.5 Super High\": $0.20 | $0.04 | — | $0.50; \"Nemotron 3.5 Super Medium\": $0.20 | $0.04 | — | $0.50; \"Nemotron 3.5 Super None\": $0.20 | $0.04 | — | $0.50. The Enterprise (ACUs) tab lists the same rates."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Nemotron 3.5 Super High\", \"Nemotron 3.5 Super Medium\", \"Nemotron 3.5 Super None\" on its models page (Self-serve and Enterprise (ACUs) tabs)."

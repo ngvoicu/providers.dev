@@ -90,7 +90,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   `src/core/resolve.ts`). Never shown as what the subscription costs. With no such API entry the record is
   `not_applicable` ("In plan"). An imported entry's own `cost` field is left as models.dev has it. One exception:
   where the provider's own page states a price for the subscription entry itself (Devin: SWE-2 and SWE-2.1 free in
-  Desktop and CLI for a time, and the models Devin lists and prices), it is a `pricing` declaration in the entry's
+  Desktop and CLI for a time, the models Devin lists and prices, and every entry measured on Devin whose model its
+  models page prices; Muse Wonder, which the page does not price, keeps the reference), it is a `pricing` declaration in the entry's
   override or in the added model (`billing: per_use`, the page quoted in its evidence, each dated change a rule on
   `request.date`). The page then shows it as the provider's
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard

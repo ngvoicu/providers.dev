@@ -151,3 +151,66 @@ describe("devin: the models Devin's own list names and its models page prices (t
     for (const id of ["gemini-4-carbon", "gemini-4-hydrogen", "gpt-6-2-sol", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
   });
 });
+
+// The entries measured on Devin whose model Devin's models page prices: Devin's price, billed per use, with the lab's
+// model still the reference model (canonical_id). Muse Wonder, which the page does not price, keeps the lab's API
+// price as a reference.
+describe("devin: the measured entries whose model Devin's models page prices", () => {
+  const overrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
+  const declared = (id: string) => overrides.rules.find((item) => item.models?.includes(id) && item.pricing)?.pricing;
+  // [input, cache read, cache write (null = none), output], as Devin's page lists them on 2026-11-29.
+  const DEVIN: Record<string, [number, number, number | null, number, string | null]> = {
+    "claude-haiku-5-5": [0.1, 0.01, 0.125, 0.5, "anthropic/claude-haiku-5-5"],
+    "claude-opus-5-5": [4, 0.2, 5, 20, "anthropic/claude-opus-5-5"],
+    "claude-sonnet-5-5": [2, 0.1, 2.5, 10, "anthropic/claude-sonnet-5-5"],
+    "deepseek-v4-pro": [1.32, 0.044, null, 3.96, "deepseek/deepseek-v4-pro-0813"],
+    "deepseek-v4-1-flash-1017": [0.22, 0.007, null, 0.66, "deepseek/deepseek-v4.1-flash-1017"],
+    "gemini-4-argon": [2, 0.1, 2, 10, "google/gemini-4-argon"],
+    "gemini-4-neon": [3, 0.15, 3, 15, "google/gemini-4-neon"],
+    "glm-5-3": [1.4, 0.26, null, 4.4, "zhipuai/glm-5.3"],
+    "gpt-6-astra": [10, 1, 12.5, 50, "openai/gpt-6-astra"],
+    "gpt-6-luna": [0.1, 0.01, 0.125, 0.5, "openai/gpt-6-luna"],
+    "gpt-6-1-sol": [2, 0.1, 2.5, 10, "openai/gpt-6.1-sol"],
+    "gpt-6-1-terra": [1, 0.05, 1.25, 5, "openai/gpt-6.1-terra"],
+    "grok-4-7": [2, 0.5, null, 6, "xai/grok-4.7"],
+    "kimi-k3": [3, 0.3, null, 15, "moonshotai/kimi-k3"],
+    "kimi-k3-1-pro": [2, 0.2, null, 10, "moonshotai/kimi-k3.1-pro"],
+    "nemotron-3-5-super": [0.2, 0.04, null, 0.5, "nvidia/nemotron-3.5-super-120b-a12b"],
+  };
+  const base = ([input, read, write, output]: (typeof DEVIN)[string]) => [["text.input", input], ["text.cache_read", read], ...(write === null ? [] : [["text.cache_write", write]]), ["text.output", output]];
+
+  it.each(Object.entries(DEVIN))("%s: the override declares Devin's rates, billed per use, quoting Devin's page", (id, rates) => {
+    const pricing = declared(id);
+    expect(pricing).toMatchObject({ billing: "per_use", reference_ref: null });
+    expect(pricing!.rules!.filter((item) => item.when === null).map((item) => [item.meter, item.amount])).toEqual(base(rates));
+    expect(pricing!.evidence.some((item) => item.kind === "documented" && item.url === DOCS)).toBe(true);
+  });
+
+  it("Gemini 4 Argon: $2 / $10 until 2026-12-01 08:00 UTC, then $4 / $20 and $0.20 cache reads", () => {
+    const later = declared("gemini-4-argon")!.rules!.filter((item) => item.when !== null);
+    expect(later.map((item) => [item.meter, item.amount])).toEqual([["text.input", 4], ["text.cache_read", 0.2], ["text.output", 20]]);
+    expect(later.every((item) => JSON.stringify(item.when).includes("2026-12-01T08:00:00Z"))).toBe(true);
+  });
+
+  it("Muse Wonder, which Devin's page does not price, declares no price of Devin's", () => {
+    expect(declared("muse-wonder-1-0")).toBeUndefined();
+  });
+
+  const published = join(ROOT, "data/published/site/data/entries/devin");
+  it.skipIf(!existsSync(published)).each(Object.entries(DEVIN))("%s: published with Devin's price and the lab's model as its reference model", (id, rates) => {
+    const entry = devinEntries()[id]!;
+    expect(entry.canonical_id).toBe(rates[4]);
+    expect(entry.cost).toBeUndefined();
+    const { pricing, safe } = entry.providers_dev;
+    expect(pricing).toMatchObject({ billing: "per_use", reference_ref: null });
+    expect(pricing.rules.filter((rule) => rule.when === null).map((rule) => [rule.meter, rule.amount])).toEqual(base(rates));
+    expect(safe.price.source).toBe("providers.dev");
+    expect(safe.price.sources[0]).toMatchObject({ evidence_url: DOCS });
+  });
+
+  it.skipIf(!existsSync(published))("muse-wonder-1-0 keeps Meta's API price as a reference", () => {
+    const { pricing } = devinEntries()["muse-wonder-1-0"]!.providers_dev;
+    expect(pricing.billing).toBe("reference");
+    expect(pricing.reference_ref).toBe("meta/muse-wonder-1.0");
+  });
+});

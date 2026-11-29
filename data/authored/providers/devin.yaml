@@ -5,7 +5,8 @@ access: subscription
 access_basis: Reached with a Devin subscription. Devin serves other labs' models under its own model ids.
 note: >-
   Entries are for the models evaluated on Devin, and for the models Devin's own list names that Devin's models page
-  prices, under the ids Devin uses; the price of those is Devin's own. Models Devin lists that were neither evaluated
+  prices, under the ids Devin uses. Where Devin's models page prices the model, the price shown is Devin's own;
+  otherwise it is the lab's API price, as a reference. Models Devin lists that were neither evaluated
   nor priced by Devin are shown below them, without prices or cache data. The link to a lab's model is the one
   recorded with each evaluation, or named for a priced entry; where none was recorded, the entry has no canonical model.
 evidence:
