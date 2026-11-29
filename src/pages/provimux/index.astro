@@ -10,7 +10,7 @@
 // across a restart, the second try on an overloaded provider and sending a conversation back from the README of
 // v8.1.7-pmx.4 ("Conversations keep their account across a restart", "An overloaded provider does not cost you your
 // first account", "Send a conversation back to your first account") and that release's notes; the console's Restarts
-// page from provimux-ui v1.29.2-pmx.7's release notes. The entry on each answer, the figures in the model list and the
+// page from provimux-ui v1.29.2-pmx.7's release notes. The entry an answer names, the figures in the model list and the
 // conversation that goes back by itself from the README of v8.1.7-pmx.5 ("Which model entry answered", "Prices and
 // cache lifetimes for your tools", "A conversation that fell back goes back by itself", "Requests to providers") and
 // that release's notes; the Routing page's card from provimux-ui v1.29.2-pmx.8's release notes. /provimux-route, the
@@ -159,12 +159,12 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "Which account answered",
         cpa: "A client behind the proxy sees one list of models and cannot tell which account it is using.",
-        pmx: "The model list names the accounts behind each model, highest priority first (<code>/v1/models?include=accounts</code>), and every response names the one that answered (<code>X-CPA-AUTH-KIND</code>, <code>X-CPA-AUTH-PROVIDER</code>, <code>X-CPA-AUTH-HOST</code>). Each response also carries a marker of its account (<code>X-Provimux-Account</code>), the same as that account's marker in the list, so even two accounts of the same kind are told apart; no e-mail, key or file name can be read from it. On by default; <code>models.answered-by: false</code> turns it off. Nothing is sent in Home mode.",
+        pmx: "The model list names the accounts behind each model, highest priority first (<code>/v1/models?include=accounts</code>), and a response served by an account names the one that answered (<code>X-CPA-AUTH-KIND</code>, <code>X-CPA-AUTH-PROVIDER</code>, <code>X-CPA-AUTH-HOST</code>). Each response also carries a marker of its account (<code>X-Provimux-Account</code>), the same as that account's marker in the list, so even two accounts of the same kind are told apart; no e-mail, key or file name can be read from it. On by default; <code>models.answered-by: false</code> turns it off. Nothing is sent in Home mode.",
       },
       {
         topic: "Which model answered",
         cpa: "A client sees the name it asked for. An alias, a rule or a fallback to another account can change the model on the way, so the client cannot know the price or the cache lifetime of what answered.",
-        pmx: "Your tools can know the price and the cache lifetime of what really answered. Every answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot be certain, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
+        pmx: "When Provimux can map the request it sent, the answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>, so your tools can know the price and the cache lifetime of what really answered. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
       },
       {
         topic: "Prices and cache lifetimes",
@@ -646,7 +646,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <ul class="pmx-list">
           <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
           <li><strong>Which service answered, in the footer,</strong> after each answer: <code>answered: OpenRouter api</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
-          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, its footer (0.10.9 or newer) shows them for the account that answered, instead of unknown. pi-provimux reads the providers.dev entry each answer names and the server's prices and cache lifetimes for it, and hands them on; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
+          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, its footer (0.10.9 or newer) shows them for the account that answered, instead of unknown. pi-provimux reads the providers.dev entry an answer names, when it names one, and the server's prices and cache lifetimes for it, and hands them on; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
           <li><strong>Back to your first account:</strong> <code>/provimux-route</code> shows which of your accounts this conversation is on, whether that is a fallback, and whether a higher-priority account is free again; the check sends nothing to a model and costs nothing. <code>/provimux-route release</code> moves the conversation back: it first says what the move may cost (the next message may read the whole conversation once without cache) and asks. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.4</span> or newer, with session affinity on.</li>
           <li><strong>Claude models in Claude's own format</strong> (<code>/v1/messages</code>) where it is safe: with Pi's long cache retention, that brings Anthropic's 1-hour prompt cache.</li>
           <li><strong>Pi waits while you change the server:</strong> <code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.</li>

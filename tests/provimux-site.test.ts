@@ -206,8 +206,8 @@ describe("Provimux's pages", () => {
   it("says what v8.1.7-pmx.5 and provimux-ui v1.29.2-pmx.8 added: the entry that answered, the figures in the model list, the way back by itself", () => {
     for (const words of [
       // Clarity: the entry on each answer, and the figures for it.
-      "Your tools can know the price and the cache lifetime of what really answered.",
-      "Every answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>.",
+      "When Provimux can map the request it sent, the answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>, so your tools can know the price and the cache lifetime of what really answered.",
+      "where it cannot map the request, the answer names its account and no entry.",
       "never guesses from the name you called",
       "<code>/v1/models?include=figures</code> adds providers.dev's published prices",
       "A client that does not ask gets the list as before.",
@@ -310,9 +310,13 @@ describe("Provimux's pages", () => {
     const flat = home.replace(/\s+/g, " ");
     const shown = home.split("\n").filter((line) => !/^\s*(\/\/|\/?\*)/.test(line)).join("\n").replace(/\s+/g, " ");
     // No bill per answer, no prompt paid for once, no model the day it is listed.
-    for (const words of ["cost of every answer", "paid for once", "You pay for a prompt once", "the day the service", "appear by themselves", "what your keys cost", "what it cost", "a prompt cache that keeps being read"]) {
+    for (const words of ["cost of every answer", "paid for once", "You pay for a prompt once", "the day the service", "appear by themselves", "what your keys cost", "what it cost", "a prompt cache that keeps being read", "Every answer names", "every response names", "each answer names", "names the key", "names its key"]) {
       expect([shown, body].join(" "), words).not.toContain(words);
     }
+    // "every answer" is said once, of CLIProxyAPI: what a stop cuts.
+    expect(shown.match(/every answer/gi)).toEqual(["every answer"]);
+    expect(shown).toContain("a stop or restart cuts every answer still being written.");
+    expect(body).not.toMatch(/every answer/i);
     for (const words of [
       'title: "Reuse a cached prompt while the provider keeps it."', 'promise: "Reuse a cached prompt while the provider keeps it."',
       'title: "Cost estimates by model and client key."',
