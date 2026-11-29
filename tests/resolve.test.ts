@@ -261,7 +261,8 @@ describe("resolve: access and additions", () => {
             access: "subscription",
             access_basis: "a login",
             evidence,
-            models: [{ id: "a", inherits: "lab/model-a", evidence }],
+            // Evaluated on the login: an entry on a subscription needs that, or the vendor's list and price.
+            models: [{ id: "a", inherits: "lab/model-a", evidence: [{ ...evidence[0]!, kind: "measured" as const }] }],
           },
         ],
       }),
@@ -278,6 +279,8 @@ describe("resolve: access and additions", () => {
     const priced = upstream();
     priced.lab!.models["model-a"]!.cost = cost;
     priced["lab-coding-plan"]!.models["model-a"]!.cost = { text: { input: { price: 0 }, output: { price: 0 } } };
+    // Each evaluated on the login: an entry on a subscription needs that, or the vendor's list and price.
+    const measured = [{ ...evidence[0]!, kind: "measured" as const }];
     const login = (accessMethod: "subscription" | "api", models: AuthoredProvider["models"]): AuthoredProvider => ({
       id: `lab-${accessMethod}`,
       name: "Lab other",
@@ -294,11 +297,11 @@ describe("resolve: access and additions", () => {
           upstream: priced,
           additions: [
             login("subscription", [
-              { id: "a", inherits: "lab/model-a", evidence },
-              { id: "own", inherits: "lab/model-a", fields: { cost: { text: { input: { price: 1 }, output: { price: 2 } } } }, evidence },
-              { id: "from-plan", inherits: "lab-coding-plan/model-a", evidence },
-              { id: "unpriced", inherits: "lab/model-b", evidence },
-              { id: "alone", evidence },
+              { id: "a", inherits: "lab/model-a", evidence: measured },
+              { id: "own", inherits: "lab/model-a", fields: { cost: { text: { input: { price: 1 }, output: { price: 2 } } } }, evidence: measured },
+              { id: "from-plan", inherits: "lab-coding-plan/model-a", evidence: measured },
+              { id: "unpriced", inherits: "lab/model-b", evidence: measured },
+              { id: "alone", evidence: measured },
             ]),
             login("api", [{ id: "a", inherits: "lab/model-a", evidence }]),
           ],
@@ -381,6 +384,65 @@ const BEFORE_INPUT_WINDOW = {
   "lab-login/m1": {"limit":null,"measured":[{"route":"lab-login","route_label":"Lab login","client":"direct","client_label":"Straight to the provider","context":null,"output":null,"input_accepted":190000,"input_refused":195000,"input_read":null,"output_accepted":null,"note":null,"date":"2026-11-08","source":"https://github.com/example/probe/blob/main/results/limits-2026-11-08/l.jsonl"}],"from_measurement":[],"verified":"2026-11-08","origin":"added"},
   "lab-login/m2": {"limit":{"context":1000000,"output":32000},"measured":[{"route":"lab-login","route_label":"Lab login","client":"direct","client_label":"Straight to the provider","context":1000000,"output":32000,"input_accepted":null,"input_refused":null,"input_read":null,"output_accepted":null,"note":null,"date":"2026-11-08","source":"https://github.com/example/probe/blob/main/results/limits-2026-11-08/l.jsonl"}],"from_measurement":["context","output"],"verified":"2026-11-08","origin":"added"},
 };
+
+describe("resolve: an entry added to a subscription has a basis", () => {
+  // The rule since 2026-11-29: an entry on a subscription exists because the model was evaluated there, or because the
+  // vendor's own list names it and the vendor's own page states its price. Listed alone is not enough.
+  const page = "https://docs.vendor.ai/models";
+  const price = (url = page) => ({
+    coverage: "partial" as const, billing: "per_use" as const, reference_ref: null, rule_order: "listed" as const, unparsed: [],
+    rules: [
+      { id: "input", when: null, meter: "text.input", operation: "set" as const, amount: 8, currency: "USD", unit: { name: "token", quantity: 1000000 }, applies_to: "all_usage" as const, source_path: null },
+      { id: "output", when: null, meter: "text.output", operation: "set" as const, amount: 40, currency: "USD", unit: { name: "token", quantity: 1000000 }, applies_to: "all_usage" as const, source_path: null },
+    ],
+    evidence: [{ kind: "documented" as const, url, date: "2026-11-29", note: "Input $8.00, output $40.00 per 1M tokens." }],
+  });
+  const listedEvidence: Evidence[] = [{ kind: "listed", url: "https://github.com/ngvoicu/groundtruth/blob/main/listed.json", date: "2026-11-28" }];
+  const vendor = (models: AuthoredProvider["models"], accessMethod: "subscription" | "api" = "subscription"): AuthoredProvider => ({
+    id: "vendor", name: "Vendor", doc: "https://docs.vendor.ai", access: accessMethod, access_basis: "a login", evidence, models,
+  });
+  const listed = { vendor: ["priced", "unpriced", "elsewhere"] };
+
+  it("adds a model the vendor lists with the vendor's own price: the price is the entry's, the lab's model is its reference model", () => {
+    const { catalog, issues } = resolve(input([], { listed, additions: [vendor([{ id: "priced", inherits: "lab/model-a", pricing: price(), evidence: listedEvidence }])] }));
+    const model = catalog.vendor!.models.priced!;
+    expect(issues.filter((issue) => issue.target.startsWith("vendor/"))).toEqual([]);
+    expect(model).toMatchObject({ name: "Model A", canonical_id: "lab/model-a" });
+    expect(ext(model).pricing).toMatchObject({ billing: "per_use", reference_ref: null });
+    // The lab's API price is neither copied into the entry nor set beside Devin's as a second statement of its price.
+    expect(model.cost).toBeUndefined();
+    expect(ext(model).inherited?.fields).not.toContain("cost");
+    expect(summarize("vendor", model, 0, PUBLISHED)).toMatchObject({ price_in: 8, price_out: 40, price_from: null });
+    expect(ext(model).safe.price).toMatchObject({ source: "providers.dev", agreement: "single" });
+  });
+
+  it("gives no entry to a model the vendor lists without a price on its own page, and fails the build", () => {
+    for (const authored of [
+      { id: "unpriced", inherits: "lab/model-a", evidence: listedEvidence },
+      { id: "elsewhere", inherits: "lab/model-a", pricing: price("https://example.com/someone-elses-prices"), evidence: listedEvidence },
+    ]) {
+      const { catalog, issues } = resolve(input([], { listed, additions: [vendor([authored])] }));
+      expect(catalog.vendor!.models[authored.id]).toBeUndefined();
+      expect(issues).toContainEqual(expect.objectContaining({ level: "error", code: "entry-without-basis", target: `vendor/${authored.id}` }));
+    }
+  });
+
+  it("leaves out a priced model the vendor's list does not name, with a warning", () => {
+    for (const lists of [listed, undefined]) {
+      const { catalog, issues } = resolve(input([], { ...(lists ? { listed: lists } : {}), additions: [vendor([{ id: "gone", inherits: "lab/model-a", pricing: price(), evidence: listedEvidence }])] }));
+      expect(catalog.vendor!.models.gone).toBeUndefined();
+      expect(issues).toContainEqual(expect.objectContaining({ level: "warning", code: "entry-not-listed", target: "vendor/gone" }));
+    }
+  });
+
+  it("keeps an entry evaluated on the subscription without a price, and does not judge an API provider's", () => {
+    const evaluated = resolve(input([], { additions: [vendor([{ id: "run", inherits: "lab/model-a", evidence: [{ ...evidence[0]!, kind: "measured" }] }])] }));
+    expect(evaluated.catalog.vendor!.models.run).toBeDefined();
+    const api = resolve(input([], { additions: [vendor([{ id: "a", inherits: "lab/model-a", evidence }], "api")] }));
+    expect(api.catalog.vendor!.models.a).toBeDefined();
+    expect(api.issues.filter((issue) => issue.code === "entry-without-basis" || issue.code === "entry-not-listed")).toEqual([]);
+  });
+});
 
 describe("resolve: the base model of a measured entry, and the lab's price it refers to", () => {
   // A made-up lab whose API entry names its canonical model by a dated id no entry has, and a lab whose every price is 0.
@@ -806,8 +868,8 @@ describe("resolve: measurements", () => {
       const added: AuthoredProvider = {
         id: "lab-login", name: "Lab login", access: "subscription", access_basis: "a login", evidence,
         models: [
-          { id: "own", fields: { capabilities: { cache: { implicit: { ttl: ["1h"] } } } }, evidence: [{ kind: "documented", url: "https://example.com/login", date: "2026-11-12" }, { kind: "listed", url: "https://example.com/list", date: "2026-11-14" }] },
-          { id: "named", inherits: "lab/model-a", evidence },
+          { id: "own", fields: { capabilities: { cache: { implicit: { ttl: ["1h"] } } } }, evidence: [{ kind: "documented", url: "https://example.com/login", date: "2026-11-12" }, { kind: "listed", url: "https://example.com/list", date: "2026-11-14" }, { kind: "measured", url: "https://example.com/run", date: "2026-11-12" }] },
+          { id: "named", inherits: "lab/model-a", evidence: [{ ...evidence[0]!, kind: "measured" as const }] },
         ],
       };
       const { catalog } = resolve(input([], { upstream: documentedUpstream(), additions: [added], upstreamDate: "2026-11-15" }));

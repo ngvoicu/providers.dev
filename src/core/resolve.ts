@@ -65,6 +65,11 @@ export interface ResolveInput {
   catalogRules?: CatalogRules;
   /** The date of the models.dev import (YYYY-MM-DD): the date of what is taken from its documentation. */
   upstreamDate?: string;
+  /**
+   * The model ids of each vendor's own model list, by provider (groundtruth's listed.json, as `npm run sync` kept it).
+   * Read only to decide whether an entry providers.dev adds to a subscription has a basis (`entryBasis`).
+   */
+  listed?: Record<string, readonly string[]>;
 }
 
 /** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
@@ -260,6 +265,52 @@ export function listsPrice(cost: Json): boolean {
   return Object.entries(cost).some(([key, value]) => key !== "when" && key !== "multipliers" && listsPrice(value));
 }
 
+/** The site a page is on, by its last two host labels (`docs.devin.ai` and `devin.ai` are one site). Null = no URL. */
+export function siteOf(url: string | undefined): string | null {
+  if (!url) return null;
+  try {
+    return new URL(url).hostname.toLowerCase().split(".").slice(-2).join(".");
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether an entry providers.dev adds by hand to a subscription provider may exist, and why not. One rule:
+ * an entry on a subscription is there because the model was evaluated on it (an evaluation of this provider and id in
+ * the measurement file, or `measured` evidence of its own), or because the vendor's own model list names it and the
+ * vendor's own page states its price: a `pricing` declaration billed `per_use`, with rules, and `documented` evidence
+ * on the site of the provider's `doc`. A model the vendor lists without a price on its own page has no entry; it stays
+ * in the listing. Null = the entry may exist. An API provider's added entries are not judged here.
+ */
+export function entryBasis(
+  addition: Pick<AuthoredProvider, "id" | "access" | "doc">,
+  model: Pick<AuthoredModel, "id" | "pricing" | "evidence">,
+  context: { evaluated: boolean; listed: readonly string[] | undefined },
+): { level: "error" | "warning"; code: "entry-without-basis" | "entry-not-listed"; message: string } | null {
+  if (addition.access !== "subscription") return null;
+  if (context.evaluated || model.evidence.some((item) => item.kind === "measured")) return null;
+  const site = siteOf(addition.doc);
+  const pricing = model.pricing;
+  const priced = pricing?.billing === "per_use" && (pricing.rules?.length ?? 0) > 0;
+  const ownPage = site !== null && (pricing?.evidence ?? []).some((item) => item.kind === "documented" && siteOf(item.url) === site);
+  if (!priced || !ownPage) {
+    return {
+      level: "error",
+      code: "entry-without-basis",
+      message: `${addition.id}/${model.id} was not evaluated, so it needs the vendor's own price: a pricing declaration billed per_use, with rules, and documented evidence on ${site ?? "the site of the provider's doc page"}.`,
+    };
+  }
+  if (!context.listed?.includes(model.id)) {
+    return {
+      level: "warning",
+      code: "entry-not-listed",
+      message: `${addition.id}/${model.id} was not evaluated and the vendor's own model list does not name it${context.listed ? "" : " (there is no list of this provider)"}: the entry is left out.`,
+    };
+  }
+  return null;
+}
+
 function newestDate(dates: (string | undefined)[]): string | undefined {
   return dates.filter((date): date is string => Boolean(date)).sort().at(-1);
 }
@@ -338,6 +389,12 @@ export function resolve(input: ResolveInput): ResolveResult {
 
     for (const authored of addition.models) {
       const target = `${addition.id}/${authored.id}`;
+      const evaluated = Boolean(input.observed && [...input.observed.cache.filter((run) => run.latest && !run.lacks), ...input.observed.limits].some((row) => row.model === authored.id && input.routes[row.route]?.provider === addition.id));
+      const basis = entryBasis(addition, authored, { evaluated, listed: input.listed?.[addition.id] });
+      if (basis) {
+        issues.push({ ...basis, target });
+        continue;
+      }
       const reserved = Object.keys(authored.fields ?? {}).filter((key) => RESERVED.has(key));
       if (reserved.length > 0) {
         issues.push({ level: "error", code: "reserved-field", target, message: `Fields ${reserved.join(", ")} cannot be set by hand.` });
@@ -779,12 +836,15 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   // 5b. A subscription entry we add is not paid per token, so it has no price of its own. It takes the API list price
   // of the entry it names, marked as inherited, so that a client can work out what the usage is worth. Done after the
-  // overrides, so that it carries our corrections. An entry with a price of its own keeps it.
+  // overrides, so that it carries our corrections. An entry with a price of its own keeps it: a `cost` field, or the
+  // vendor's own price declared `per_use` (an entry the vendor lists and prices, `entryBasis`). The lab's entry is still
+  // its reference model (canonical_id, inherited.from), but the API list price is not another statement of its price.
   for (const provider of Object.values(catalog)) {
     for (const model of Object.values(provider.models)) {
       const extension = modelExt(model);
       const inherited = extension.inherited;
       if (!inherited || extension.origin !== "added" || extension.access !== "subscription" || model.cost !== undefined) continue;
+      if (pricingDeclarations.get(model)?.billing === "per_use") continue;
       const parts = splitRef(inherited.from);
       const source = lookup(inherited.from);
       const sourceProvider = parts ? catalog[parts.provider] : undefined;
@@ -875,9 +935,11 @@ export function resolve(input: ResolveInput): ResolveResult {
       // What the entry's rates are. A subscription entry is not paid per token, so it has no price of its own: it
       // shows the API list price of the same model, and says whose it is (`reference_ref`). That is the entry it
       // inherits from (step 5b), or the lab's own API entry for its canonical model. One rule for every subscription
-      // entry, imported or added. An entry providers.dev added with a price of its own keeps that price.
+      // entry, imported or added. An entry providers.dev added with a price of its own keeps that price: a `cost` field,
+      // or the vendor's own price declared `per_use`; it refers to no API entry, and the API list price is not a second
+      // statement of its price.
       const named = extension.inherited?.fields.includes("cost") ? extension.inherited.from : null;
-      const ownPrice = extension.origin === "added" && model.cost !== undefined && named === null;
+      const ownPrice = extension.origin === "added" && (model.cost !== undefined || pricingDeclarations.get(model)?.billing === "per_use") && named === null;
       const reference = extension.access !== "subscription" || ownPrice ? null : named ?? labEntry(model);
       const priced = (reference ? lookup(reference) : undefined) ?? model;
       const sourceDeclaration = reference ? pricingDeclarations.get(priced) : undefined;

@@ -73,15 +73,25 @@ The baseline is imported from models.dev; our additions, corrections and measure
   fields to upstream objects.
 - An entry we add inherits identity fields only (`IDENTITY_FIELDS` in `src/core/resolve.ts`), never limits, cache
   behaviour or capabilities. One exception: an added subscription entry takes `cost` from the API entry it names,
-  marked in `providers_dev.inherited.fields`.
+  marked in `providers_dev.inherited.fields`, unless it has the vendor's own price (below).
+- An entry on a subscription exists for a model evaluated on it, and for no other model, with one widening (the
+  owner's decision of 2026-11-29): a model the vendor's own model list names (groundtruth's `listed.json`) whose
+  price the vendor's own page states may have an entry, added in `data/authored/providers/<id>.yaml` with a `pricing`
+  declaration (`billing: per_use`, with rules, `documented` evidence on the site of the provider's `doc`). Its price is
+  the vendor's; the lab's entry it `inherits` is its reference model (`canonical_id`), not its price (no `cost` is
+  taken, no `reference_ref`). A model the vendor lists without a price on its own page gets no entry: it stays in the
+  listing. `entryBasis` in `src/core/resolve.ts` checks it: no evaluation and no such price fails the build; priced
+  but not in the vendor's list leaves the entry out with a warning. Do not take a vendor's model to be another it
+  names differently (Devin's `swe-2-1-lightning` and "SWE-2.1 Ultrafast") unless its own page says so.
 - A subscription entry is not paid per token. One rule for all of them, imported or added: `providers_dev.pricing`
   is the API list price of the same model (`billing: reference`, `reference_ref`, and `price_from` in the summary):
   the entry it inherits from, else the lab's own API entry for its canonical model (`labEntry` in
   `src/core/resolve.ts`). Never shown as what the subscription costs. With no such API entry the record is
   `not_applicable` ("In plan"). An imported entry's own `cost` field is left as models.dev has it. One exception:
   where the provider's own page states a price for the subscription entry itself (Devin: SWE-2 and SWE-2.1 free in
-  Desktop and CLI for a time), it is a `pricing` declaration in the entry's override (`billing: per_use`, the page
-  quoted in its evidence, each dated change a rule on `request.date`). The page then shows it as the provider's
+  Desktop and CLI for a time, and the models Devin lists and prices), it is a `pricing` declaration in the entry's
+  override or in the added model (`billing: per_use`, the page quoted in its evidence, each dated change a rule on
+  `request.date`). The page then shows it as the provider's
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
   of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).

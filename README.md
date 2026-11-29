@@ -258,8 +258,8 @@ models:
     inherits: openai/gpt-6.1-sol      # optional: take the name, family and dates from this upstream entry
     fields:                           # optional: only values you have evidence for on THIS access
       limit: { output: 128000 }
-    evidence:
-      - { kind: listed, url: https://example.com/the-providers-own-model-list, date: "2026-11-13" }
+    evidence:                         # on a subscription: evaluated there, or listed and priced (below)
+      - { kind: measured, url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json, date: "2026-11-13" }
 ```
 
 `inherits` copies identity (name, description, family, type, dates, canonical model). Limits, cache behaviour and
@@ -275,6 +275,14 @@ pages say "In plan".
 
 Models that exist only because they were evaluated do not need to be listed by hand: an evaluation on a route that
 `data/authored/routes.yaml` maps to one of our providers creates the entry.
+
+An entry added by hand to a subscription needs a basis, or the build fails (`entryBasis` in `src/core/resolve.ts`):
+the model was evaluated there (an evaluation of that provider and id, or `measured` evidence of its own), or the
+vendor's own model list (`listed.json`) names it and the vendor's own page prices it. The price is a `pricing`
+declaration with `billing: per_use`, rules, and `documented` evidence on the site of the provider's `doc`; the entry
+takes no `cost` from the entry it inherits, which stays its reference model. A priced model the vendor's list does
+not name (any more) is left out with a warning. A model the vendor lists without a price has no entry. Devin's
+priced models are in `data/authored/providers/devin.yaml`.
 
 `data/authored/measurement-labels.yaml` gives each client of the measurement file its public name, which names the
 tools that sent the requests (for example "Pi with pi-provimux, through Provimux"; their versions are on each

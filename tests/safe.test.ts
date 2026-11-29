@@ -397,7 +397,7 @@ describe("8. the price", () => {
     // With an API entry to refer to (login/m, lab/m), the price is that entry's.
     expect(safe("login/m").price).toMatchObject({ source: "models.dev", sources: [{ input: 3 }] });
     // An entry providers.dev adds with a price of its own keeps it.
-    const own: AuthoredProvider = { id: "own-login", name: "Own login", access: "subscription", access_basis: "fixture", evidence: [doc("2026-11-01")], models: [{ id: "x", fields: { cost }, evidence: [doc("2026-11-05")] }] };
+    const own: AuthoredProvider = { id: "own-login", name: "Own login", access: "subscription", access_basis: "fixture", evidence: [doc("2026-11-01")], models: [{ id: "x", fields: { cost }, evidence: [{ ...doc("2026-11-05"), kind: "measured" as const }] }] };
     expect(build({ upstream: listing, additions: [own] }).safe("own-login/x").price).toMatchObject({ source: "providers.dev", sources: [{ input: 0.5, output: 2.5 }] });
     // The rule holds on every entry built here (case 9 checks it again).
     expect(safeBreaks(catalog)).toEqual([]);

@@ -773,6 +773,8 @@ export interface Issue {
     | "client-kind-differs"
     | "invalid-authored"
     | "reserved-field"
+    | "entry-without-basis"
+    | "entry-not-listed"
     | "lifetime-differs"
     | "unparsed-lifetime"
     | "retention-lifetime-differs"

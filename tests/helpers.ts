@@ -545,7 +545,8 @@ export function writeAuthored(dataDir: string): void {
       access: "subscription",
       access_basis: "a login",
       evidence,
-      models: [{ id: "lab/model-2", inherits: "provider-00/lab/model-2", fields: { limit: { context: 900000 } }, evidence }],
+      // Evaluated on the login (an entry on a subscription needs an evaluation, or the vendor's list and price).
+      models: [{ id: "lab/model-2", inherits: "provider-00/lab/model-2", fields: { limit: { context: 900000 } }, evidence: [{ ...evidence[0]!, kind: "measured" }] }],
     }),
   );
   writeFileSync(

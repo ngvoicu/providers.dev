@@ -134,6 +134,25 @@ export function publish(input: PublishOptions): PublishReport {
   }
   if (errors.length > 0 || !access || !routes) return { ok: false, errors, issues: [] };
 
+  // groundtruth's discovery file, as the sync kept it. It is read before resolve(), which takes each vendor's list of
+  // ids to judge the entries providers.dev adds to a subscription (`entryBasis`). A file that does not read is left
+  // out with a warning: the listings are then built as if there were none.
+  const listedPath = join(dataDir, "sources", "listed.json");
+  const listedMeta = readJsonIfExists<SourceMeta>(join(dataDir, "sources", "listed.meta.json"));
+  let listed: ListedFile | undefined;
+  let listedUnread: Issue | undefined;
+  if (existsSync(listedPath)) {
+    let checked: ReturnType<typeof ListedFile.safeParse> | undefined;
+    try {
+      checked = ListedFile.safeParse(JSON.parse(readFileSync(listedPath, "utf8")));
+    } catch {
+      checked = undefined;
+    }
+    if (checked?.success) listed = checked.data;
+    // A fixed text: nothing of the file reaches /api/v1/meta.
+    else listedUnread = { level: "warning", code: "listed-sync-failed", target: "data/sources/listed.json", message: `The stored discovery file does not read (${checked ? "refused by its schema" : "not JSON"}). The listings are built without it.` };
+  }
+
 
   // The dataset, complete without pi: every entry and summary has `pi: null`.
   const { catalog, issues: resolved, exclusions, before, ruledOut } = resolve({
@@ -146,6 +165,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(labels ? { labels } : {}),
     ...(catalogRules ? { catalogRules } : {}),
     ...(observed ? { observed } : {}),
+    ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });
   // An error or an empty catalog ends the build here, before anything of pi's is touched.
   for (const issue of resolved) if (issue.level === "error") errors.push(`${issue.target}: ${issue.message}`);
@@ -210,22 +230,8 @@ export function publish(input: PublishOptions): PublishReport {
     const model = upstream.catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)];
     return model ? [{ ref, model: model as unknown as PublishedModel }] : [];
   });
-  // groundtruth's discovery file, as the sync kept it. A file that does not read is left out with a warning: the
-  // listings are then built as if there were none.
-  const listedPath = join(dataDir, "sources", "listed.json");
-  const listedMeta = readJsonIfExists<SourceMeta>(join(dataDir, "sources", "listed.meta.json"));
-  let listed: ListedFile | undefined;
-  if (existsSync(listedPath)) {
-    let checked: ReturnType<typeof ListedFile.safeParse> | undefined;
-    try {
-      checked = ListedFile.safeParse(JSON.parse(readFileSync(listedPath, "utf8")));
-    } catch {
-      checked = undefined;
-    }
-    if (checked?.success) listed = checked.data;
-    // A fixed text: nothing of the file reaches /api/v1/meta.
-    else issues.push({ level: "warning", code: "listed-sync-failed", target: "data/sources/listed.json", message: `The stored discovery file does not read (${checked ? "refused by its schema" : "not JSON"}). The listings are built without it.` });
-  }
+  // groundtruth's discovery file, read before resolve(): a file that does not read is left out with this warning.
+  if (listedUnread) issues.push(listedUnread);
   const listedRecord = ListedSyncRecord.safeParse((status as { listed?: unknown } | undefined)?.listed);
   // The recorded reason is published only where it is one of the sync's fixed texts.
   const listedError = listedRecord.success && listedRecord.data.status === "failed" ? (isListedReason(listedRecord.data.error) ? listedRecord.data.error : "listed.json: refused") : null;

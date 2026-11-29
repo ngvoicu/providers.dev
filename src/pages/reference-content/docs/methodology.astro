@@ -249,6 +249,12 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         <em>Provider's price</em>, and a rate of 0 as <em>Free</em>. Its page quotes the provider's page under Price, and each change the provider announces for a date is a conditional
         rate from that date (<code>billing: per_use</code>, no <code>reference_ref</code>), at the provider's midnight written in UTC where it gives its dates in its own time zone.
       </li>
+      <li>
+        An entry on a subscription is there because the model was evaluated on it, or because the vendor's own model list names the model and the vendor's own page states its price.
+        Such an entry has the vendor's price, marked <em>Provider's price</em>, and names the lab's model it serves as its canonical model; the lab's API price is not its price. A model
+        the vendor lists without a price on its own page has no entry: it is shown with the provider's other listed models, without prices or cache data. A model is not taken to be
+        another that the vendor names differently unless the vendor's own page says so.
+      </li>
     </ul>
 
     <h2 id="access">Access methods</h2>
