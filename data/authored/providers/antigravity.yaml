@@ -3,7 +3,9 @@ name: Google Antigravity
 doc: https://antigravity.google
 access: subscription
 access_basis: Reached with a Google Antigravity login, not with a Gemini API key.
-note: Only models evaluated on this access method are listed.
+note: >-
+  Entries are for the models evaluated on this access method. Models Antigravity's own models page lists but that
+  were not evaluated are shown below them, without prices or cache data.
 evidence:
   - kind: measured
     url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json

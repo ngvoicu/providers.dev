@@ -1,0 +1,13 @@
+# Antigravity's own models page, on the entries of models evaluated through an Antigravity login.
+provider: antigravity
+rules:
+  - models: [gemini-3.8-flash-high]
+    set: { status: deprecated }
+    reason: >-
+      Antigravity's models page marks Gemini 3.8 Flash to be removed on November 30, 2026. Once it is gone the entry
+      should be left out with evidence.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Gemini 3.8 Flash*: "* Will be removed on November 30, 2026." "Gemini 4 Argon, Gemini 3.8 Flash, GPT-OSS-120b, and Claude 4.6 models are leaving on November 30, 2026."'

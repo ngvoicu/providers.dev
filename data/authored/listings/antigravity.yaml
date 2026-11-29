@@ -1,0 +1,180 @@
+# data/authored/listings/antigravity.yaml
+# The reasoning models Google Antigravity offers, from its own models page (antigravity.google/docs/models), read
+# 2026-11-29: a documented list, not a measurement. Nothing of it reaches an entry. The page names models, not ids.
+#
+# Ids. Antigravity's CLI names one id per model and thinking level (`agy models` lists gemini-4-hydrogen-high,
+# gemini-3.8-flash-low and so on; the models page gives `--model gemini-4-neon-xhigh`). A model is listed here once,
+# under the stem of those ids where Antigravity states one, with the ids it states as `variants`; where Antigravity
+# states one id with no level (claude-sonnet-4-6, claude-opus-4-6-thinking), that id. For a model whose Antigravity id
+# is stated nowhere (it is not in the account's own list), the id is the lab's own API id of the model it names.
+# Gemini 3.8 Flash is listed under gemini-3.8-flash-high, the id of its measured entry, so that the list and the entry
+# are one row; its three CLI ids are its variants.
+#
+# Not stated here, on purpose:
+#   context windows: the page gives one, for Gemini 4 Neon, as "Up to 512K tokens", which is not an exact number
+#     (512,000 or 524,288); it is quoted in the evidence.
+#   thinking levels of Carbon, Argon and the others: the page says "Most adjustable Gemini models offer Low, Medium
+#     (default), and High" without naming them; only Neon's and Hydrogen's four levels are named.
+#   Orchestrator (a pairing of two listed models, not a model) and Nano Banana 2 (used by the image tool, not
+#     selectable).
+# Leaving: the page marks Gemini 4 Argon, Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b "Will
+# be removed on November 30, 2026". A listing has no field for a removal date; the reasons say it. Remove them from
+# the list once Antigravity has removed them.
+provider: antigravity
+list:
+  models:
+    - gemini-4-neon
+    - gemini-4-carbon
+    - gemini-4-argon
+    - gemini-4-hydrogen
+    - gemini-3.8-flash-high
+    - gemini-3.7-flash
+    - gemini-3.6-flash
+    - gemini-3.1-pro
+    - claude-sonnet-5-5
+    - claude-opus-5-5
+    - claude-sonnet-4-6
+    - claude-opus-4-6-thinking
+    - gpt-oss-120b
+  reason: >-
+    Antigravity's models page lists these reasoning models, with the plans that offer each. Gemini 4 Argon, Gemini 3.8
+    Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b are marked to be removed on November 30, 2026.
+  evidence:
+    - kind: documented
+      url: https://antigravity.google/docs/models
+      date: "2026-11-29"
+      note: >-
+        The page shows no date. Table "Model | Free & Google AI Plus | Google AI Pro | Google AI Ultra | Enterprise":
+        Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Argon*, Gemini 4 Hydrogen, Orchestrator, Gemini 3.8 Flash*, Gemini 3.7
+        Flash, Gemini 3.6 Flash, Gemini 3.1 Pro, Claude Sonnet 5.5 (thinking)**, Claude Opus 5.5 (thinking)**, Claude
+        Sonnet 4.6 (thinking)*, Claude Opus 4.6 (thinking)*, GPT-OSS-120b*. "* Will be removed on November 30, 2026."
+        "** Available on Google AI Pro for non-trial subscriptions only." Gemini 4 Neon: "Context window: Up to 512K
+        tokens."
+rules:
+  # ---- Names and owners, as the page names the models.
+  - models: [gemini-4-neon]
+    set: { name: Gemini 4 Neon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise], reasoning: { levels: [low, medium, high, xhigh] }, variants: [gemini-4-neon-xhigh] }
+    reason: >-
+      Antigravity's models page offers Gemini 4 Neon on Google AI Pro (paid plans, or trials with eligible premium
+      devices), Google AI Ultra and Enterprise, with four thinking levels, and gives gemini-4-neon-xhigh as its CLI id at
+      the highest level. It states its context window as "Up to 512K tokens".
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: >-
+          Gemini 4 Neon: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "Thinking levels:
+          Low, Medium (default), High, and Extra. In the Antigravity CLI, these are low, medium, high, and xhigh (for
+          example, --model gemini-4-neon-xhigh)." "Context window: Up to 512K tokens." "Gemini 4 Neon isn't
+          available on Free and Plus plans."
+  - models: [gemini-4-carbon]
+    set: { name: Gemini 4 Carbon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
+    reason: Antigravity's models page offers Gemini 4 Carbon on Google AI Pro (paid plans, or trials with eligible premium devices), Google AI Ultra and Enterprise.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Gemini 4 Carbon: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "Gemini 4 Carbon is included on paid Google AI Pro plans (and trials with eligible premium devices), Google AI Ultra, and Gemini Enterprise".'
+  - models: [gemini-4-argon]
+    set: { name: Gemini 4 Argon, owner: google, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
+    reason: >-
+      Antigravity's models page offers Gemini 4 Argon on Google AI Pro, Google AI Ultra and Enterprise, and marks it to
+      be removed on November 30, 2026.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Gemini 4 Argon*: ❌ Free & Google AI Plus, ✅† Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "* Will be removed on November 30, 2026."'
+  - models: [gemini-4-hydrogen]
+    set: { name: Gemini 4 Hydrogen, owner: google, plans: [Free, Google AI Plus, Google AI Pro, Google AI Ultra, Enterprise], reasoning: { levels: [low, medium, high, xhigh] }, variants: [gemini-4-hydrogen-low, gemini-4-hydrogen-medium, gemini-4-hydrogen-high, gemini-4-hydrogen-xhigh] }
+    reason: >-
+      Antigravity's models page offers Gemini 4 Hydrogen on every plan, with four thinking levels; Antigravity's CLI
+      lists one id per level.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: >-
+          Gemini 4 Hydrogen: ✅ on all four plan columns. "Gemini 4 Hydrogen is available on all plans and is the
+          default model for Free, Google AI Plus, and standard Google AI Pro trial accounts." "Gemini 4 Neon and
+          Gemini 4 Hydrogen add a fourth level labeled Extra ... (xhigh in the Antigravity CLI)".
+      - &agy
+        kind: listed
+        url: https://antigravity.google/docs/cli/reference
+        date: "2026-11-29"
+        note: >-
+          `agy models` (Antigravity CLI 1.5.20, "--model: Select the model for the current CLI session (refer to agy
+          models)") on one signed-in account whose plan offers neither Neon, Carbon nor the Claude 5.5 models:
+          gemini-4-hydrogen-high, gemini-4-hydrogen-xhigh, gemini-4-hydrogen-medium, gemini-4-hydrogen-low,
+          gemini-3.8-flash-high, gemini-3.8-flash-medium, gemini-3.8-flash-low, claude-sonnet-4-6 ("Claude Sonnet 4.6
+          (Thinking)"), claude-opus-4-6-thinking, gpt-oss-120b-medium.
+  - models: [gemini-3.8-flash-high]
+    set: { name: Gemini 3.8 Flash, owner: google, plans: [Free, Google AI Plus, Google AI Pro, Google AI Ultra, Enterprise], variants: [gemini-3.8-flash-low, gemini-3.8-flash-medium, gemini-3.8-flash-high] }
+    reason: >-
+      Antigravity's models page offers Gemini 3.8 Flash on every plan and marks it to be removed on November 30, 2026;
+      Antigravity's CLI lists one id per level.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Gemini 3.8 Flash*: ✅ on all four plan columns. "* Will be removed on November 30, 2026."'
+      - *agy
+  - models: [gemini-3.7-flash]
+    set: { name: Gemini 3.7 Flash, owner: google, plans: [Enterprise] }
+    reason: Antigravity's models page offers Gemini 3.7 Flash on Enterprise only.
+    evidence: &enterpriseOnly
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Gemini 3.7 Flash, Gemini 3.6 Flash and Gemini 3.1 Pro: ❌ Free & Google AI Plus, ❌ Google AI Pro, ❌ Google AI Ultra, ✅ Enterprise.'
+  - models: [gemini-3.6-flash]
+    set: { name: Gemini 3.6 Flash, owner: google, plans: [Enterprise] }
+    reason: Antigravity's models page offers Gemini 3.6 Flash on Enterprise only.
+    evidence: *enterpriseOnly
+  - models: [gemini-3.1-pro]
+    set: { name: Gemini 3.1 Pro, owner: google, plans: [Enterprise] }
+    reason: Antigravity's models page offers Gemini 3.1 Pro on Enterprise only.
+    evidence: *enterpriseOnly
+  - models: [claude-sonnet-5-5]
+    set: { name: Claude Sonnet 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
+    reason: Antigravity's models page offers Claude Sonnet 5.5 (thinking) on Google AI Pro (non-trial subscriptions only), Google AI Ultra and Enterprise.
+    evidence: &claude55
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Claude Sonnet 5.5 (thinking)** and Claude Opus 5.5 (thinking)**: ❌ Free & Google AI Plus, ✅** Google AI Pro, ✅ Google AI Ultra, ✅ Enterprise. "** Available on Google AI Pro for non-trial subscriptions only."'
+  - models: [claude-opus-5-5]
+    set: { name: Claude Opus 5.5 (thinking), owner: anthropic, plans: [Google AI Pro, Google AI Ultra, Enterprise] }
+    reason: Antigravity's models page offers Claude Opus 5.5 (thinking) on Google AI Pro (non-trial subscriptions only), Google AI Ultra and Enterprise.
+    evidence: *claude55
+  - models: [claude-sonnet-4-6]
+    set: { name: Claude Sonnet 4.6 (thinking), owner: anthropic, plans: [Free, Google AI Plus, Google AI Pro] }
+    reason: >-
+      Antigravity's models page offers Claude Sonnet 4.6 (thinking) on Free, Google AI Plus and Google AI Pro, and marks
+      it to be removed on November 30, 2026. Antigravity's CLI lists it as claude-sonnet-4-6.
+    evidence:
+      - &claude46
+        kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'Claude Sonnet 4.6 (thinking)* and Claude Opus 4.6 (thinking)*: ✅ Free & Google AI Plus, ✅ Google AI Pro, ❌ Google AI Ultra, ❌ Enterprise. "* Will be removed on November 30, 2026."'
+      - *agy
+  - models: [claude-opus-4-6-thinking]
+    set: { name: Claude Opus 4.6 (thinking), owner: anthropic, plans: [Free, Google AI Plus, Google AI Pro] }
+    reason: >-
+      Antigravity's models page offers Claude Opus 4.6 (thinking) on Free, Google AI Plus and Google AI Pro, and marks it
+      to be removed on November 30, 2026. Antigravity's CLI lists it as claude-opus-4-6-thinking.
+    evidence:
+      - *claude46
+      - *agy
+  - models: [gpt-oss-120b]
+    set: { name: GPT-OSS-120b, owner: openai, plans: [Free, Google AI Plus, Google AI Pro, Google AI Ultra], variants: [gpt-oss-120b-medium] }
+    reason: >-
+      Antigravity's models page offers GPT-OSS-120b on Free, Google AI Plus, Google AI Pro and Google AI Ultra, and marks
+      it to be removed on November 30, 2026. Antigravity's CLI lists it as gpt-oss-120b-medium.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-29"
+        note: 'GPT-OSS-120b*: ✅ Free & Google AI Plus, ✅ Google AI Pro, ✅ Google AI Ultra, ❌ Enterprise. "* Will be removed on November 30, 2026."'
+      - *agy
