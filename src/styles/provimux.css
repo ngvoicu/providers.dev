@@ -878,6 +878,58 @@
     margin: 0.9rem 0 0;
     color: var(--fg-soft);
   }
+  /* The install is three steps in order, the management key between the two commands: numbered, on one rail */
+  .pmx-steps {
+    display: grid;
+    gap: 1.1rem;
+    counter-reset: pmx-step;
+  }
+  .pmx-steps > li {
+    position: relative;
+    padding-left: 2.35rem;
+    counter-increment: pmx-step;
+  }
+  .pmx-steps > li::before {
+    content: counter(pmx-step);
+    position: absolute;
+    left: 0;
+    top: -0.1rem;
+    display: grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    border: 1px solid var(--brand-line);
+    border-radius: 50%;
+    background: var(--brand-bg);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--brand);
+  }
+  .pmx-steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: calc(0.775rem - 0.5px);
+    top: 1.75rem;
+    bottom: -0.9rem;
+    width: 1px;
+    background: var(--line);
+  }
+  .pmx-steps h3 {
+    margin: 0 0 0.5rem;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .pmx-steps p {
+    margin: 0;
+    color: var(--fg-soft);
+  }
+  .pmx-steps .pmx-code + p {
+    margin-top: 0.6rem;
+  }
+  .pmx-steps .pmx-code pre {
+    margin: 0;
+  }
   .pmx-code {
     position: relative;
   }

@@ -235,7 +235,7 @@ describe("Provimux's pages", () => {
       "an answer with no entry has none, never a guess.",
       "and the prices and cache lifetimes the server gives for what they answered.",
       "which one answered, and the price and cache lifetimes of what answered.",
-      "Through Provimux, it then shows that account's cache lifetimes and price.",
+      "After a fallback, pi-cache-keeper can show the answering service's published cache lifetimes and price in its footer.",
       "pi's /model list with pi-provimux 105.0.9",
     ]) expect(text, words).toContain(words);
   });
@@ -276,11 +276,11 @@ describe("Provimux's pages", () => {
 
   it("leads with API keys: the tagline, then one endpoint for every key and what it brings, and one sentence on subscription logins", () => {
     const flat = home.replace(/\s+/g, " ");
-    const pitch = "One self-hosted, OpenAI-compatible endpoint for all your AI API keys, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.";
+    const pitch = "One self-hosted, OpenAI-compatible endpoint for your AI API keys, with fallbacks, prompt caching, and cost estimates by model and client key.";
     expect(home).toContain("<h1>One key for every AI account.</h1>");
     expect(home).toContain(`  "${pitch}";`);
     expect(flat).toContain(`<p class="pmx-lead"> ${pitch} </p>`);
-    expect(body.replace(/\s+/g, " ")).toContain("one OpenAI-compatible endpoint for all your AI API keys, open to everyone you choose, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.");
+    expect(body.replace(/\s+/g, " ")).toContain("one OpenAI-compatible endpoint for your AI API keys, open to everyone you choose, with fallbacks, prompt caching, and cost estimates by model and client key.");
     // What you get, in the order the page then tells it: the endpoint, fallbacks, the cache, the cost, the models, a key per person.
     expect(flat).toContain('<h2 id="get-title">What you get with your API keys</h2>');
     expect([...home.matchAll(/^ {4}label: "([^"]+)",$/gm)].map((match) => match[1])).toEqual(["One endpoint", "Fallbacks", "Prompt cache", "Cost", "Models", "Team"]);
@@ -291,14 +291,41 @@ describe("Provimux's pages", () => {
       "X-CPA-AUTH-KIND: <span class=\"pmx-t-api\">apikey</span>", "answered: <span class=\"pmx-t-api\">OpenRouter api</span>",
       "<code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>",
     ]) expect(flat.replace('topic: "Model lists', "<topic>Model lists"), words).toContain(words);
-    // A subscription login: the owner's one sentence, where keys are added. Elsewhere only the pictures' alt texts, which say what the pictures show.
-    expect(flat).toContain("Provimux can also use a subscription login you own; whether a provider allows that is set by its terms, and you are responsible for following them.");
+    // A subscription login: the owner's one sentence, where keys are added, linked to the README's section. Elsewhere only the pictures' alt texts, which say what the pictures show.
+    expect(flat).toContain("Provimux can also use a <a href={`${github}#subscription-logins`}>subscription login</a> you own; whether a provider allows that is set by its terms, and you are responsible for following them.");
     const shown = home.split("\n").filter((line) => !/^\s*(\/\/|\/?\*|alt: "|const (accounts|models) = shot\()/.test(line)).join("\n");
-    expect(shown.match(/subscription/gi)).toHaveLength(1);
+    // Twice in that one sentence: its words, and the address of its link.
+    expect(shown.match(/subscription/gi)).toHaveLength(2);
     for (const words of ["Devin", "oauth", " sub\"", " sub<", "your subscriptions"]) expect(shown, words).not.toContain(words);
-    expect([layout, body].join("\n").match(/subscription/gi)).toHaveLength(2);
+    // The layout's one is the social image's alt text; the support text has none.
+    expect(layout.match(/subscription/gi)).toHaveLength(1);
+    expect(body).not.toMatch(/subscription/i);
+    expect(body).toContain("Team support covers API keys and cloud accounts billed to the company.");
     // Not released, so not said: a budget or a limit per key or person, routing by price.
     for (const words of ["budget", "spend limit", "cheapest key", "routes by price"]) expect([shown, layout, body].join("\n").toLowerCase(), words).not.toContain(words);
     expect(flat).toContain("nothing is chosen by price or speed.");
+  });
+
+  it("promises what the product does: estimates, a cache the provider keeps, a refresh, and a management key before the first sign-in", () => {
+    const flat = home.replace(/\s+/g, " ");
+    const shown = home.split("\n").filter((line) => !/^\s*(\/\/|\/?\*)/.test(line)).join("\n").replace(/\s+/g, " ");
+    // No bill per answer, no prompt paid for once, no model the day it is listed.
+    for (const words of ["cost of every answer", "paid for once", "You pay for a prompt once", "the day the service", "appear by themselves", "what your keys cost", "what it cost", "a prompt cache that keeps being read"]) {
+      expect([shown, body].join(" "), words).not.toContain(words);
+    }
+    for (const words of [
+      'title: "Reuse a cached prompt while the provider keeps it."', 'promise: "Reuse a cached prompt while the provider keeps it."',
+      'title: "Cost estimates by model and client key."',
+      "Provimux identifies the answering account and, when it can map the upstream request, the model it sent;",
+      "OpenRouter and other OpenAI-compatible entries can discover new models on refresh. Claude, OpenAI, xAI, Meta and Gemini keys with configured model rows can do this too. Vertex and Interactions keys are excluded.",
+      "It is not a bill: two keys at one provider share a total, and a model without a price is counted and left out of the amounts.",
+      "<span>After a fallback, pi-cache-keeper can show the answering service's published cache lifetimes and price in its footer.</span>",
+    ]) expect(flat, words).toContain(words);
+    expect(flat.split("can discover new models on refresh.")).toHaveLength(3);
+    // The install, in order: the command, the management key (empty in the config a fresh install gets), the start and the sign-in.
+    const steps = flat.slice(flat.indexOf('<ol class="pmx-steps">'), flat.indexOf("</ol>", flat.indexOf('<ol class="pmx-steps">')));
+    const at = ["<pre><code>brew install ngvoicu/tap/provimux</code></pre>", "Open <code>$(brew --prefix)/etc/provimux.conf</code> and set <code>management.secret-key</code> to a secret you choose.", "<pre><code>brew services start provimux</code></pre>", "Start the service, open the console on the same machine, and sign in with that secret."].map((words) => steps.indexOf(words));
+    expect(at.every((index) => index >= 0)).toBe(true);
+    expect(at).toEqual([...at].sort((a, b) => a - b));
   });
 });

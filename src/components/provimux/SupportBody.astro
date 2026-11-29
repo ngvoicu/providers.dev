@@ -14,8 +14,8 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
 
 <div class="prose">
   <p>
-    <a href={home}>Provimux</a> is a self-hosted AI gateway for you or your whole team: one OpenAI-compatible endpoint for all your AI API keys, open to everyone you
-    choose, with fallbacks, a prompt cache that keeps being read, and the cost of every answer. It is an open-source (MIT) distribution
+    <a href={home}>Provimux</a> is a self-hosted AI gateway for you or your whole team: one OpenAI-compatible endpoint for your AI API keys, open to everyone you
+    choose, with fallbacks, prompt caching, and cost estimates by model and client key. It is an open-source (MIT) distribution
     of <a href={cliproxyapi}>CLIProxyAPI</a> by router-for-me, and runs on your own machine or on a server your team shares.
   </p>
 
@@ -101,6 +101,7 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
     <li><strong>A review of your configuration.</strong> Accounts, priorities, model routes and cache settings.</li>
     <li><strong>Debugging.</strong> A request that fails, a route that is paused, a prompt cache that is not read.</li>
     <li><strong>Priority on bugs.</strong> A bug you report goes ahead of the public queue. The fix is published in the open code, for everyone.</li>
+    <li><strong>Your company's accounts.</strong> Team support covers API keys and cloud accounts billed to the company.</li>
   </ul>
   <h3>What it does not cover</h3>
   <ul>
@@ -109,7 +110,6 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
       accounts (for example Vertex), billed to your company under its own agreement with the provider.
     </li>
     <li><strong>Running Provimux for you.</strong> It runs on your machines, and nothing goes through providers.dev.</li>
-    <li><strong>One person's subscription login shared by a team.</strong> For a company, use API keys and cloud accounts.</li>
   </ul>
 
   <h2 id="buy">How to buy</h2>
