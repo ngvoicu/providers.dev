@@ -48,11 +48,14 @@ npm run build     # resolve the dataset and build the site into dist/
 npm run preview   # http://localhost:8787 : the site and the API, as on Cloudflare
 ```
 
-`npm run dev` builds and starts Wrangler locally. All public routes require the Worker. Both start Wrangler with
+`npm run dev` builds, then starts Wrangler locally; `npm run preview` starts it over the build already in `dist/`.
+Wrangler serves the built files and the Worker as Cloudflare does (see
+[How the site is served](#how-the-site-is-served)). Both start Wrangler with
 `CHOKIDAR_USEPOLLING=1`: with every page built, `dist/` holds some 16,000 files, and Wrangler's watch of the folder,
 one handle per file on macOS, otherwise stops `wrangler dev` at its start (`spawn EBADF`). Polling every 2 seconds
 watches the same files without them. Start Wrangler by hand the same way (`CHOKIDAR_USEPOLLING=1 npx wrangler dev …`).
-After editing templates, run `npm run build:site`; Wrangler serves the new assets.
+After editing templates, run `npm run build`: the pages are files made with the templates, so a template build alone
+leaves them as they were.
 `npm run check` runs ESLint, the type checks and the tests.
 
 The repository already holds an imported snapshot, so `npm run build` works without `npm run sync`.
@@ -72,13 +75,14 @@ data/pi/          the last good import of Pi's catalog    written only by `npm r
 data/authored/    our providers, overrides, rules, listings  written by people
         │
         ▼  npm run data   (src/core/resolve.ts: deterministic, no network)
-data/published/   the resolved snapshot                   not in git
+data/published/   the resolved publication                not in git
+worker/generated/ its index, as the Worker's bundle        not in git
         │
         ▼  npm run build:site, then scripts/build-pages.ts
 dist/data/ (the publication's files), every page and its markdown twin, 404.html, the sitemaps, llms.txt, _headers
-        ▼
-Cloudflare: the pages of entries, providers and models as files; the Worker: the API from dist/data/, the redirects,
-the product sites, and the few pages it passes through (the home page, /evidence/, /docs/…)
+        ▼  npm run deploy (the Publish workflow)
+Cloudflare: every page of entries, providers and models as a file; the Worker: the API from its bundle and
+dist/data/, the redirects, the product sites, and the few pages it passes through (the home page, /evidence/, /docs/…)
 ```
 
 The published dataset is always `upstream + our additions + our overrides`, computed from scratch. Nothing is
@@ -401,7 +405,9 @@ stated; the file says why in a comment.
   the data changed, and deploys to `https://providers.dev`. A push to `main` builds, tests and deploys what is in the
   repository, without an import. A run whose import finds nothing new commits nothing, and a scheduled one does not
   deploy either when the live Worker version was built from the same commit (each deploy names it in its message,
-  `commit <sha>`) and `/api/v1/meta` reports no failed import (`scripts/lib/deploy-gate.ts`; its log says why). Only
+  `commit <sha>`) and the same dataset, and the live `/api/v1/meta` reports no failed import and a `generated_at` of
+  the same UTC day (`scripts/lib/deploy-gate.ts`; its log says why). The first scheduled run of a day therefore
+  deploys: a built page marks evidence stale by the day it was built. Only
   one run is active at a time; each checks out `main` as it is when it starts, and a snapshot that meets a newer commit
   is put on top of it before the push. The snapshot is committed on GitHub, so a clone pulls from GitHub before any
   work.
@@ -556,10 +562,9 @@ Read-only, no key, CORS open. Full reference with every filter: `/docs/api/` on 
 `/api/v1/openapi.json`.
 
 The API is strict about its query: a parameter it does not know, or a value it cannot read, is a 400
-(`invalid_parameters`), naming the parameter. The site's pages are not: links reach them with `utm_source`, `fbclid`,
-`ref` and the like, so a page leaves out of its query every parameter it does not know and every filter whose value the
-API would refuse, and shows the page as if they were not there (`pageParams` in `src/core/pages.ts`); its canonical
-address leaves them out. A page past the last page of a list (`?offset=999999`) is the not-found page, with status 404.
+(`invalid_parameters`), naming the parameter. The site's pages read no query: each is a file, the same at every
+address that differs only in its query (`utm_source`, `fbclid`, a filter), and its canonical address has none. On the
+home page, the script shows the view a filter in the address names, from the API (`src/client/explorer.ts`).
 
 Four resources, with the same names on the website: **providers**, **entries** (a model at a provider and access
 method), **models** (canonical: a model as its lab names it) and **evaluations**. Every collection answers
@@ -587,7 +592,8 @@ curl 'https://providers.dev/api/v1/entries?access=subscription&min_input_window=
 curl 'https://providers.dev/api/v1/entries?disagree=true&provider=openrouter'
 curl 'https://providers.dev/api/v1/entries?lifetime_basis=measured&sort=cache_long&order=desc'
 curl https://providers.dev/api/v1/entries/openrouter/anthropic/claude-opus-5.5
-curl -H 'If-None-Match: "<dataset version>"' -i https://providers.dev/api/v1/catalog     # 304 until the data changes
+etag=$(curl -sI https://providers.dev/api/v1/catalog | tr -d '\r' | awk 'tolower($1) == "etag:" { print $2 }')
+curl -s -o /dev/null -w '%{http_code}\n' -H "If-None-Match: $etag" https://providers.dev/api/v1/catalog   # 304 until the data changes
 ```
 
 ```ts
@@ -610,10 +616,11 @@ absent.
 
 `src/core/contract.ts` defines the shape of everything the API returns. The OpenAPI document and the field tables of
 `/docs/api/` are generated from it, and the tests check every published object against it (all entries, all
-providers, every list). Every public page consumes serialized API responses through the same HTTP handler used by
-external callers. The page layer has no index, catalog or filesystem access. Filtering and aggregation belong to
-the API; the website formats its response. The homepage sends searches to `/api/v1/entries` instead of downloading
-the entire index. Provider and model lists use API search and pagination, including without JavaScript.
+providers, every list). Every page is made by the build from serialized API responses, through the same HTTP handler
+used by external callers (`renderPage` over `handleApi`). The page layer has no index, catalog or filesystem access.
+Filtering and aggregation belong to the API; the website formats its response. The home page sends searches to
+`/api/v1/entries` instead of downloading the entire index. The lists of providers and models, and the evidence page,
+hold every row.
 
 The structure of `/api/v1` is locked: it only grows. `structure/api-v1.json` records it, as read from the OpenAPI
 document the code generates: the paths and methods; each parameter (where it is, whether it is required, its type,
@@ -665,8 +672,9 @@ with its source.
 1.5.1 changed no structure: it fixed a range that never worked. A page of `/api/v1/listings?view=full` holds at most
 40 listings, and 40 when `limit` is not given; a larger `limit` returns 400 (`invalid_parameters`), as a limit above
 200 does on every list. In 1.5.0 the range was 1 to 200 with a default of 50, and a page of more than 48 listings in
-full failed with 500 on Cloudflare (each listing in full is a file, each file a subrequest; see
-[Worker subrequests](#worker-subrequests)). `view=summary` keeps 1 to 200, default 50. The OpenAPI schema of `limit`
+full failed with 500 on Cloudflare (each listing in full is a file, each file read is a subrequest, and Cloudflare
+allows a Worker 50 in one request; `tests/work.test.ts` holds every route under it). `view=summary` keeps 1 to 200,
+default 50. The OpenAPI schema of `limit`
 is shared by both views and stays as recorded (maximum 200, default 50); its description gives the range in full.
 1.6.0 made a listing the union of its sources: its `models` are every model the vendor's own list, an authored list,
 models.dev and Pi list for the provider, each once, where until 1.5.1 they were the list of `basis` taken whole. It
@@ -703,6 +711,10 @@ vendor's own client (the number alone, Codex CLI 0.171.0 and Devin CLI 3000.14.3
 November 2026), the name of Pi's extension (`pi-provimux`; `pi-cliproxyapi-provider` on the Pi runs of 7 to 11
 November 2026), and CLIProxyAPI's version where the proxy was still CLIProxyAPI (`8.0.53`). Such a Pi run reads "Pi
 with pi-cliproxyapi-provider, through CLIProxyAPI 8.0.53; versions of Pi and its extension not recorded".
+1.9.1 corrected the document, a patch step: the API answers as before. The guide says that the website's pages are
+built when the site is deployed, not on request, and the document lists answers the API already gave, now in the
+record too: 304 from `/api/v1/openapi.json` and `/api.json`, and 400 (an unknown parameter) from
+`/api/v1/openapi.json` and `/api/v1/catalog`.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
@@ -886,16 +898,18 @@ exact threshold boundaries, whole-usage versus marginal rates, and rule ordering
 Measured-limit pages show numeric fields and their source links. Free-text evaluation notes remain in the API
 and raw evidence, not in the main results table.
 
-Full catalog exports and the index of summaries are stored as gzip assets and served by the Worker at their
-existing JSON URLs. Staging excludes uncompressed copies from upload; they remain in `data/published/site/` for
-validation. This keeps them within static-asset limits (25 MiB per file) as the catalog grows; an export is
-streamed without being loaded in Worker memory, and the index is parsed once per publication.
+The two catalog exports (`/api.json`, `/data/catalog.json`) and the index of summaries (`/data/index.json`) are
+stored in the build compressed (`*.deflate`), well within the 25 MiB a static file may have; no uncompressed copy is
+uploaded. The Worker never parses them: to a client that takes gzip it
+sends the stored bytes inside a gzip frame made at build time (`src/core/gzip-export.ts`), with
+`Content-Encoding: gzip`; to one that does not, the JSON, inflated as it is sent. `/data/index.json.gz` and
+`/data/catalog.json.gz` are the same gzip as files to download (`application/gzip`).
 
 Every successful versioned API answer has an opaque representation `ETag`, `X-Dataset-Version`, `X-Dataset-Generated-At` and
 `X-Upstream-Fetched-At`. Errors are always `{ "error": { "code", "message", "details"? } }`.
-ETags cover response metadata as well as content. Reuse a validator only for the same URL. HTML validators
-include the rendered page, so a template, stylesheet or metadata change invalidates cached pages even when the
-catalog hash is unchanged.
+ETags cover response metadata as well as content. Reuse a validator only for the same URL. A page's validator is its
+file's: a build that changes a page's bytes (a template, a stylesheet, the data) changes it, and one that does not
+keeps it.
 
 `v1` is the version of this API. The model fields follow the models.dev **v2** schema, which is experimental
 upstream; `/api/v1/meta` reports it as `upstream_schema`. When models.dev changes one of these fields, providers.dev
@@ -906,63 +920,97 @@ and model has an extra `providers_dev` key, and entries we add can lack fields t
 
 ## Deploying to Cloudflare
 
-### Worker memory
+The site is one Cloudflare Worker with static assets, on the Workers Free plan. Every page is a file made when the
+site is built; the API answers from the index in the Worker's own bundle. A deploy puts the Worker, its bundle and the
+files live together, as one version (`docs/design/static-at-deploy.md`).
 
-A Worker isolate has 128 MiB. The API keeps well under it by holding only the index of summaries and by never
-assembling a large answer:
+### How the site is built
 
-- The two catalog exports, the raw index and the full view of a provider (`/api/v1/providers/{id}?view=full`) are
-  streamed. The full view writes its envelope around the published file of the provider's entries
-  (`data/provider-models/{id}.json`), passed through unparsed. Its ETag is made of the API version, the publication,
-  the path and the query, so it is known before the body (`sendStreamed` in `src/core/api.ts`).
-- The Worker loads the index from `data/index-parts/` (a head and parts of `INDEX_PART_SIZE` summaries), one part
-  after another, so that it never holds the whole 31 MB text beside the parsed summaries (`src/core/snapshot.ts`).
-  `data/index.json` stays published as it was.
-- Nothing a request makes is kept: one parsed publication per binding, and the canonical models of its index.
+`npm run build` is four steps (`package.json`), the same on a laptop, in `Check` and in `Publish`:
 
-### Worker subrequests
+1. `npm run data` (`scripts/build-data.ts`) resolves the dataset into `data/published/` and writes the Worker's bundle
+   of it into `worker/generated/` (`src/core/bundle.ts`): every summary as the JSON text the API sends
+   (`summaries.bin`, never parsed), what a query reads of each entry (`rows.txt`), the providers, the canonical models,
+   `/api/v1/meta` and the frames of the gzip exports. It stops, and publishes nothing, where the data breaks a rule.
+2. `npm run build:site`: Astro builds the shell every page is drawn into, the reference documents and the three
+   product sites into `dist/`; `scripts/finalize-site.ts` writes the product sites' markdown and `llms.txt`. Astro
+   enumerates no entry, provider or model.
+3. `node scripts/build-pages.ts` places the publication's files at `dist/data/` (and `/api.json.deflate`), with no
+   snapshot folder and no pointer: nothing needs pinning when the Worker and its files go live at once. It then writes
+   every page of the sitemaps and its markdown twin (`entries/{provider}/{model}.html` and `.md`,
+   `providers/{id}/index.html` and `index.html.md`, and so on, ids unencoded), `404.html`, the sitemaps at the root,
+   `/llms.txt` and `_headers`. Each page is made from the API's answers (`renderPage` in `src/core/pages.ts`, over
+   `handleApi`, in one process, over the same bundle the Worker answers from), once, as HTML and as markdown. The pages
+   and sitemaps of an earlier build go first, so a provider, model or entry that left the data has no file. The step
+   states how many pages, how long it took and the most memory it held. Two files that would have one address (an
+   entry whose id ends in `.md` or `.html`, or two ids that differ only in case) stop the one that came second, not the
+   build: the page keeps its address, the other file is left out, and `/api/v1/meta` lists a `page-address-taken`
+   warning.
+4. `node scripts/count-files.ts`: the file count (see [Run it](#run-it)) and the size of the Worker's bundle against
+   Cloudflare's 64 MiB.
 
-Every read of the `ASSETS` binding is a subrequest, and Cloudflare allows a Worker 50 in one invocation; `wrangler
-dev` has no such cap, so a local run never shows it (Cloudflare answers 500, error 1101, "Too many subrequests").
-`tests/subrequests.test.ts` asks every route of the Worker (every API path, every page family, the data files) on a
-fresh isolate, which reads the publication from nothing, against the fixture with more listings than a page in full
-holds and against the build in `dist/`, and fails a route that reads `ASSETS` more than 45 times. What keeps them
-under it:
+To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 
-- The pointer and `meta.json` are read at once; the index (its head and its parts) only by the first request that
-  reads a summary (`src/core/snapshot.ts`). A request that reads none (the listings, `/meta`, the evaluations) does
-  not read it.
-- The index has at most `MAX_INDEX_PARTS` (30) parts (`scripts/lib/publish.ts`): past 7,500 summaries its parts grow
-  instead of their number. On 2026-11-22 it has 26, and a page that reads the index on a fresh isolate makes at
-  most 33 reads.
-- A page of `/api/v1/listings?view=full` holds at most 40 listings (`FULL_LISTING_LIMIT`), each a file of its own:
-  the pointer, the meta, the list and 40 files are 43 reads. Since API 1.5.1; in 1.5.0 such a page failed above 48.
+A page carries nothing that changes with every publication (`docs/design/static-at-deploy.md`, section 1): the
+dataset version, the publication time, the models.dev commit, when Pi's catalog was last checked and a failed import
+(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every other footer gives
+the models.dev import date and the date Pi's catalog was fetched, which move only when the data does, and links to the
+home page's. An entry dates its Pi data by that last good import, whether or not the latest attempt failed. So the
+same data and templates give the same page whenever they are built, while Pi's import fails too (`tests/pages.test.ts`,
+"two builds of one dataset"), and a deploy uploads only the files that changed. One thing a page works out is by the
+day it is built: which providers.dev evidence is stale (`stale_after_days`). The deploy gate therefore deploys the
+first scheduled run of a UTC day even when it found nothing new (see [Syncing](#syncing)).
 
-Measured on 2026-11-22 with workerd 1.20261110.1 (`--max-old-space-size=128`), the release review's method: the
-inspector's used heap plus backing storage and embedder heap, sampled every 2 ms, over one warm isolate serving in
-sequence the full OpenRouter view twice, the catalog, `/api.json`, `/data/index.json`, the full Nano-GPT view, a page of
-200 OpenRouter summaries, a page of 200 models and the full OpenRouter view again. Peak: 76.15 MiB (`main` at
-`ef30d9c`: 85.13 MiB; this branch before: 138.67 MiB). After a forced collection, 26 MiB stay, the same after three
-rounds of that sequence (`main`: 23.8 MiB). `tests/memory.test.ts` holds the code to it.
+### How the site is served
 
-Every page is a file the build makes from API responses (`scripts/build-pages.ts`). Cloudflare serves the pages of
-entries, providers and models, the lists `/providers/` and `/models/`, their markdown and `/_astro/` without the Worker
-(`run_worker_first` in `wrangler.jsonc`); the Worker (`worker/index.ts`) answers everything else and passes the built
-file through for the pages whose address another hostname also has: the home page, `/evidence/` and `/docs/…`
-(`src/core/served-pages.ts`; `docs/design/static-at-deploy.md`, section 4). Astro compiles one shared shell with CSS and scripts, plus authored methodology, licensing and contributing documents. It does not
-enumerate entries, providers or models. `/docs/api/` renders the actual `/api/v1/openapi.json` response, including
-its guide, parameters, schemas and examples. Authored text is also public through `/api/v1/docs/{document}`.
+`wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "404-page"`,
+`html_handling: "auto-trailing-slash"` and `run_worker_first: ["/*", "!/entries/*", "!/providers/*", "!/models/*",
+"!/_astro/*"]`:
 
-The site has one address, `https://providers.dev`. `wrangler.jsonc` attaches four custom domains to the Worker,
-`providers.dev`, `www.providers.dev`, and two products' own sites, `provimux.providers.dev` and
-`pi-cache-keeper.providers.dev` (below), and turns off the `workers.dev` address and the preview URLs:
+- **Cloudflare's file layer, without the Worker:** the pages of entries, providers and models, the lists
+  `/providers/` and `/models/`, their markdown twins, and `/_astro/`. A missing address there gets `404.html` with
+  status 404, the other form of a final slash a 307, a method other than GET and HEAD a 405. These files are served on
+  every host (`www`, plain http, the product sites) and each names `https://providers.dev/…` as its canonical address.
+  A product site must therefore never have a page under `/entries/`, `/providers/` or `/models/`
+  (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
+- **The Worker** (`worker/index.ts`, `worker/app.ts`) answers everything else: `www` and plain http, the product
+  sites, the addresses that moved to a product site and `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`;
+  the pages whose address another host also has, the home page, `/evidence/` and `/docs/…` (`WORKER_PAGES` in
+  `src/core/served-pages.ts`), each its built file passed through, in markdown too for `?format=markdown` and an
+  `Accept` header that asks for it; the sitemaps and `/llms.txt`, built files passed through with the publication's
+  headers; `/.well-known/api-catalog`; and a 404 for anything else. It renders no page.
+- **The API** answers from the bundle, loaded when the isolate starts: a query runs over the rows, and an answer
+  copies the summaries it gives as bytes. The rest is a file of the build read through `ASSETS`: an entry in full
+  (from its shard of at most 40 entries), the listings, the full view of a provider, the evaluations, the corrections
+  and the exports, passed on unparsed where the answer is the file. Every read of `ASSETS` is a subrequest, and Cloudflare allows 50 in one request; `tests/work.test.ts` asks
+  every route through the Worker and holds each to a few reads and a small parse.
+- **Headers.** `_headers`, written by the build, reaches every file, whether the file layer serves it or the Worker
+  passes it through: `X-Content-Type-Options: nosniff` and `Content-Signal: search=yes, ai-input=yes, ai-train=yes` on
+  all; `/_astro/` (Astro's files, named by a hash of their content) `public, max-age=31536000, immutable`; the three
+  families `public, max-age=300, stale-while-revalidate=3600` and `X-Dataset-Version`; each twin a `Link` to its page
+  as canonical. The Worker gives what it answers from the publication (the API, its pages, the sitemaps, `llms.txt`)
+  the same five minutes, and its errors `no-store`; where the bundle cannot be read it answers 503 with
+  `Retry-After: 300`. No time of the publication is in `_headers`: only the home page and its twin change between two
+  builds of the same data.
+- **Nothing is kept between deploys.** The Worker keeps no answer, and Cloudflare caches none of its answers on these
+  custom domains: the request after a deploy is answered by the new version, its bundle and its files together
+  (`tests/cache-control.test.ts`). A browser that receives rows from a newer publication than its page reloads the
+  page. No public request imports upstream data.
+
+### Hosts and redirects
+
+The site has one address, `https://providers.dev`. `wrangler.jsonc` attaches five custom domains to the Worker,
+`providers.dev`, `www.providers.dev`, and three products' own sites, `provimux.providers.dev`,
+`pi-cache-keeper.providers.dev` and `teamvssolo.providers.dev` (below), and turns off the `workers.dev` address and
+the preview URLs:
 
 ```jsonc
 "routes": [
   { "pattern": "providers.dev", "custom_domain": true },
   { "pattern": "www.providers.dev", "custom_domain": true },
   { "pattern": "provimux.providers.dev", "custom_domain": true },
-  { "pattern": "pi-cache-keeper.providers.dev", "custom_domain": true }
+  { "pattern": "pi-cache-keeper.providers.dev", "custom_domain": true },
+  { "pattern": "teamvssolo.providers.dev", "custom_domain": true }
 ],
 "workers_dev": false,
 "preview_urls": false,
@@ -970,23 +1018,25 @@ The site has one address, `https://providers.dev`. `wrangler.jsonc` attaches fou
 
 The Worker redirects, not the zone (no Cloudflare setting does it, so every deploy carries the redirects): a request
 for `www.providers.dev`, over http or https, and a plain http request for `providers.dev` get one 301 to
-`https://providers.dev` with the same path and query (`canonicalLocation` in `worker/index.ts`). It acts only on
+`https://providers.dev` with the same path and query (`canonicalLocation` in `worker/app.ts`). It acts only on
 requests from Cloudflare's edge, told apart by the `X-Forwarded-Proto` header the edge sets: `wrangler dev` with these
 routes hands the local Worker `http://providers.dev/…` too, but no such header, so a local preview is never
-redirected. HSTS is not set.
+redirected. HSTS is not set. The file layer answers before the Worker, so a page of the three families and `/_astro/`
+are served on `www` and plain http as they are, each naming `https://providers.dev/…` as canonical.
 
-**What crawlers are told** (`src/core/crawl.ts`, `handlePage`):
+**What crawlers are told** (`src/core/crawl.ts`, `src/core/pages.ts`):
 
 - One address per page. A provider, a model, a list, the evidence page and a document end in `/`; an entry does not
-  (`/entries/{provider}/{model}`). The other form of the final slash gets a 301 to it, with the query. The canonical
-  link of a page is built from the ids the API returns (`providerHref`, `modelHref`, `entryHref`), never from the
-  address as it was asked, so `/providers/%61nthropic/` states `/providers/anthropic/`.
+  (`/entries/{provider}/{model}`). The other form of the final slash gets a redirect to it: a 307 from the file layer
+  for the three families, a 301 with the query from the Worker for its pages. The canonical link of a page is built
+  from the ids the API returns (`providerHref`, `modelHref`, `entryHref`), never from an address as it was asked.
 - A list is one page, whatever the query in its address (`docs/design/static-at-deploy.md`, D2). `/` is page one of
   the catalog in the site's order; its script shows any other view (a filter, a sort, a later page) from the API, at
   once when the address names one. `/providers/`, `/models/` and `/evidence/` hold every row, with no paging. Each
   states its plain address as canonical, so an address with a query is a copy of it.
-- An error page (404, 400, 503) has no canonical and `noindex`, in the page and in `X-Robots-Tag`. A 503 says
-  `Retry-After: 300`, also from the Worker when no publication can be read.
+- The not-found page (`404.html`) has no canonical and says `noindex` in its robots meta; where the Worker answers
+  a missing page it also sends `X-Robots-Tag: noindex`. The Worker answers 503 with `Retry-After: 300`, never kept,
+  when its bundle cannot be read.
 - Sitemaps: `/sitemap.xml` is an index of `/sitemap-pages.xml`, `/sitemap-providers.xml`, `/sitemap-models.xml` and
   `/sitemap-entries-{n}.xml` (5,000 addresses each), all at the root (a sitemap lists only addresses under its own
   folder). `scripts/build-pages.ts` writes them at the root of `dist/`, from the same index as the pages and beside them,
@@ -1040,9 +1090,9 @@ redirected. HSTS is not set.
   (`docs/design/static-at-deploy.md`, D1). An address that is a page of its own stays that page: an entry whose id
   ends in `.md` keeps its address, and the entry whose `.md` address that would be has no markdown version (its
   page names none). No `index.md` aliases and no `llms-full.txt`.
-- The markdown is the page: `handlePage` makes the HTML page for the request, then writes its `<main>` and its footer
-  as markdown, after a few lines of front matter (title, description, `canonical`). The publication it is of is in
-  the answer's `X-Dataset-Version` and `X-Dataset-Generated-At`. Every word, figure and label is the page's, in its order: "at least", Measured,
+- The markdown is the page: `renderPage` makes the HTML page, then writes its `<main>` and its footer as markdown,
+  after a few lines of front matter (title, description, `canonical`); the build writes both files. The publication
+  it is of is in the answer's `X-Dataset-Version`. Every word, figure and label is the page's, in its order: "at least", Measured,
   documented, "API list price of", In plan, Unknown, the warnings and each source's value in them, the evaluations
   and their dates. What it leaves out is not text of the page: forms, buttons, drawings marked `aria-hidden`, what
   the page hides, and the raw JSON a page folds away that the API serves whole ("Show the full entry as published",
@@ -1051,14 +1101,16 @@ redirected. HSTS is not set.
   its markdown apart (`tests/page-text.ts`, which shares no code with the converter) and compares them character by
   character outside tables and cell by cell inside, on every entry, provider and model of the build in `dist/`.
 - A markdown answer is `text/markdown; charset=utf-8`, with `Link: <its page>; rel="canonical"` (search engines show
-  the page, not its copy; the markdown stays open to every crawler and agent), the page's `Cache-Control`, its own
-  `ETag`, and `X-Robots-Tag: noindex` only where the page is not indexed either. Every page answer carries
-  `Content-Signal: search=yes, ai-input=yes, ai-train=yes`; an HTML page names its markdown version and `/llms.txt`
-  in its head (`rel="alternate" type="text/markdown"`, `rel="describedby"`) and in its `Link` header. The home page and
-  the API guide also name the OpenAPI document (`service-desc`), the guide (`service-doc`) and the API catalogue.
-- `/llms.txt` on providers.dev is written for each request from the publication: what the site is, the dataset's
-  version and counts, the API's documents, an entry and a model of the publication as examples (so every link
-  answers), the docs and lists in markdown, and the products' own files. `/.well-known/api-catalog` (RFC 9727,
+  the page, not its copy; the markdown stays open to every crawler and agent; `_headers` gives it to a twin served as
+  a file, the Worker to those it passes through), the page's `Cache-Control` and its own `ETag`. Every page answer
+  carries `Content-Signal: search=yes, ai-input=yes, ai-train=yes`; an HTML page names its markdown version and
+  `/llms.txt` in its head (`rel="alternate" type="text/markdown"`, `rel="describedby"`), and a page the Worker passes
+  through names them in its `Link` header too. The home page and the API guide also name the OpenAPI document
+  (`service-desc`), the guide (`service-doc`) and the API catalogue in their `Link` header.
+- `/llms.txt` on providers.dev is written by the build from the publication (`src/core/llms.ts`): what the site is,
+  the dataset's version and counts, the API's documents, an entry and a model of the publication as examples (so every
+  link answers), the docs and lists in markdown, and the products' own files. It is stored without the publication
+  time, which the Worker writes in as it passes the file on. `/.well-known/api-catalog` (RFC 9727,
   `application/linkset+json`) names `/api/v1/entries` as the API, with the OpenAPI document as `application/json`
   and the guide; `/api/v1/` itself answers 404 and is named nowhere. No answer of `/api/v1` changed.
 - The product sites: `scripts/finalize-site.ts` writes `index.html.md` beside each built page (from the page as built,
@@ -1120,8 +1172,10 @@ of a test and of a run are told by the shape of their address (`families` of a `
 - **The route.** `wrangler.jsonc` has `{ "pattern": "teamvssolo.providers.dev", "custom_domain": true }`, as the other
   product sites have theirs; the deploy attaches the custom domain (its token needs the right to edit the zone's Workers
   routes and custom domains). providers.dev's `/llms.txt` lists the site under Optional, beside Provimux and
-  pi-cache-keeper (`LLMS_PRODUCTS` of `worker/index.ts`).
+  pi-cache-keeper (`LLMS_PRODUCTS` of `src/core/llms.ts`).
 - Preview: `CHOKIDAR_USEPOLLING=1 npx wrangler dev --port <port> --local-upstream teamvssolo.providers.dev`.
+
+### Deploying
 
 A deploy takes its credentials from the environment, never from a file: `CLOUDFLARE_API_TOKEN` (an API token that
 can edit Workers scripts and their routes and custom domains on the zone) and `CLOUDFLARE_ACCOUNT_ID`. By hand:
@@ -1129,66 +1183,18 @@ can edit Workers scripts and their routes and custom domains on the zone) and `C
 1. `npm run build`
 2. `CLOUDFLARE_API_TOKEN=… CLOUDFLARE_ACCOUNT_ID=… npm run deploy` (try `npx wrangler deploy --dry-run` first)
 
-The scheduled workflow uses the same token, from the repository secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` on GitHub, which are set, so each run deploys. Without them it would build and test but not
-deploy. It runs on GitHub only: its job has
+Wrangler uploads only the files Cloudflare does not hold yet, and the Worker with its bundle; the version goes live
+whole. The scheduled workflow uses the same token, from the repository secrets `CLOUDFLARE_API_TOKEN` and
+`CLOUDFLARE_ACCOUNT_ID` on GitHub, which are set, so each run that the gate lets through deploys (`wrangler deploy
+--message "commit <sha>"`). Without them it would build and test but not deploy. It runs on GitHub only: its job has
 `if: github.server_url == 'https://github.com'`, so a mirror that reads `.github/workflows/` would skip it. The
 Forgejo server holding a copy of the repository does not read that folder at all: it runs only
-`.forgejo/workflows/` (see [Syncing](#syncing)). Only GitHub commits the daily snapshot.
+`.forgejo/workflows/` (see [Syncing](#syncing)). Only GitHub commits the daily snapshot of the sources.
 
-A deployment publishes the Worker and its files together, as one version. The build places the publication's
-files at `dist/data/` (and `/api.json.gz`): no snapshot folder and no pointer, since nothing needs pinning when the
-Worker and its files go live at once (`docs/design/static-at-deploy.md`, section 3). The Worker reads
-`/data/meta.json` on each request and keeps the parsed index of that publication; a local rebuild under
-`wrangler dev` is read on the next request. No public request imports upstream data.
-
-After `astro build` and `scripts/finalize-site.ts`, `scripts/build-pages.ts` writes every page of the sitemaps and its
-markdown twin (`entries/{provider}/{model}.html` and `.md`, `providers/{id}/index.html` and `index.html.md`, and so on,
-ids unencoded), `404.html`, the sitemaps at the root, `/llms.txt` and `_headers`, from the API's answers
-(`renderPage` over `handleApi`, in one process); the pages and sitemaps of an earlier build go first. It states how many, how long it took and the most memory it held. Two
-files that would have one address (an entry whose id ends in `.md` or `.html`, or two ids that differ only in case)
-stop the one that came second, not the build: the page keeps its address, the other file is left out, and
-`/api/v1/meta` lists a `page-address-taken` warning. Cloudflare serves the files of the three families; the Worker
-passes through the others it answers and renders no page. `tests/served.test.ts` holds the routing to
-`wrangler.jsonc` and checks, as Cloudflare serves the site, every page's canonical, robots meta, title and
-description, the sitemaps and every address in them, `robots.txt` and the not-found answers.
-`scripts/compare-site.ts` compares the site before the switch and after it, address by address (run by hand;
-section 6 of the design).
-
-To refresh data after the initial template build:
-
-```sh
-npm run refresh:data  # resolve, then place the data and write the pages into dist/; no Astro/template build
-npm run deploy        # publish the prepared assets when ready
-```
-
-To rebuild templates without resolving the dataset, use `npm run build:site`. A full `npm run build` still does
-both. Data refreshes update the API, page content, filter options and footer together. Existing client/HTTP caches
-can retain responses for the advertised cache period (300 seconds, with stale revalidation up to 3600 seconds).
-The sitemaps and `/llms.txt`, made from the publication too, have the same period; errors are `no-store`.
-Astro's files under `/_astro/`, whose names carry a hash of their content, are sent with
-`Cache-Control: public, max-age=31536000, immutable` on all three hosts, by the Worker itself (`withAssetCache` in
-`src/core/cache-control.ts`): `_headers` does not reach an answer the Worker makes, and the Worker must keep
-answering first so that `www` and plain http are still redirected. Only a 200 or 304 of a hashed
-name gets it; a missing file, any other file and each host's icons and pictures keep the asset layer's revalidation.
-The Worker keeps no answer of its own, and Cloudflare caches none of its answers on these custom domains, so the
-request after a deploy or an import reads the new publication (`tests/cache-control.test.ts`).
-A browser filter response from a new publication triggers a page reload so its counts and footer stay consistent.
-No model/provider HTML files are generated or maintained individually.
-
-`/api/v1/facets` exposes catalog filter options and counts. `/api/v1/corrections` exposes grouped corrections and
-their entry references. The evidence page shows those responses and every cache and limit evaluation, whole.
-
-A page carries nothing that changes with every publication (`docs/design/static-at-deploy.md`, section 1): the
-dataset version, the publication time, the models.dev commit, when Pi's catalog was last checked and a failed import
-(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every other footer gives
-the models.dev import date and the date Pi's catalog was fetched, which move only when the data does, and links to the
-home page's. An entry dates its Pi data by that last good import, whether or not the latest attempt failed. So the
-same data and templates give the same page whenever they are built, while Pi's import fails too (`tests/pages.test.ts`,
-"two builds of one dataset").
-The scheduled workflow currently runs the full build on clean CI checkouts; local data refreshes can reuse built
-templates. The site is live at `https://providers.dev`; a change reaches it only through a deploy (the `Publish` run
-that a push to `main` on GitHub starts, or `npm run deploy` by hand), never by editing a local file.
+The site is live at `https://providers.dev`; a change reaches it only through a deploy (the `Publish` run that a
+push to `main` on GitHub starts, or `npm run deploy` by hand), never by editing a local file. After a deploy, a
+browser or another cache may keep an answer for its advertised time (300 seconds, served stale while it checks again
+for up to an hour); `/_astro/` files never change under their names.
 
 ## Contributing
 

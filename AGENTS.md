@@ -10,9 +10,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Astro (static output) + Tailwind 4 for the shared shell and authored reference fragments. No UI framework: the small amount of browser code is plain
   TypeScript in `src/client/`.
 - Zod for every input. YAML for authored data.
-- Cloudflare Worker with static assets (`wrangler.jsonc`): every page is a built file; Cloudflare serves the pages of
-  entries, providers and models without the Worker, which answers the API, the redirects, the product sites and the
-  few pages it passes through (`src/core/served-pages.ts`).
+- Cloudflare Worker with static assets (`wrangler.jsonc`), on Workers Free. Every page is a file the build makes from
+  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models without
+  the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
+  `npm run data`) and the build's files at `/data/`, the redirects, the product sites and the few pages it passes
+  through (`src/core/served-pages.ts`). It renders no page. A deploy puts the Worker, its bundle and the files live
+  together (README, "Deploying to Cloudflare").
 - Vitest, ESLint, `tsc`, `astro check`.
 
 ## Layout
@@ -22,11 +25,11 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `data/upstream/` | the last good import of models.dev, one file per provider | `npm run sync` only |
 | `data/sources/` | the measurements file (`observed.json`) and the discovery file (`listed.json`) from groundtruth | `npm run sync` only |
 | `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels | people |
-| `data/published/` | the resolved snapshot (not in git) | `npm run data` only |
+| `data/published/` | the resolved publication (not in git) | `npm run data` only |
 | `data/teamvssolo/` | the results file of teamvssolo.providers.dev, in the Team vs Solo benchmark's published shape; absent until the first round is complete (README, "Team vs Solo's site") | copied from the benchmark, never edited by hand |
 | `src/core/` | pure logic shared by scripts, Worker, pages and browser: merge, resolve, entries, query, api, render | |
-| `scripts/` | sync, data build, the build of the pages | |
-| `worker/` | the Cloudflare Worker | |
+| `scripts/` | sync, data build, the build of the pages, the file count, the deploy gate | |
+| `worker/` | the Cloudflare Worker; `worker/generated/` is its bundle (not in git) | `npm run data` writes `worker/generated/` |
 | `src/pages/`, `src/client/` | the site | |
 
 ## Rules
@@ -90,9 +93,10 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
   (`plans`). Still no prices, allowances or quotas.
-- The website and the API must read the same published snapshot and use the same query code (`src/core/query.ts`).
-  Do not add a second filter implementation. Pages consume API responses through `PageDeps.api`; never import a
-  catalog or index into a renderer. Browser filtering must call the public API.
+- The website and the API must read the same publication and use the same query code (`src/core/query.ts`).
+  Do not add a second filter implementation. Pages are made by the build from API responses through `PageDeps.api`
+  (`renderPage`); never import a catalog or index into a renderer, and never make a page in the Worker. A page reads
+  no query: the browser shows other views of a list by calling the public API.
 - Public requests never fetch upstream. Only `npm run sync` does.
 - The import address (`UPSTREAM_URL` in `scripts/lib/sync.ts`) asks for `openai-codex` (`?include=openai-codex`):
   models.dev hides it by default since its commit `f648ddb` (2026-11-17), and the site lists it as a subscription.
@@ -202,25 +206,24 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ```
 npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
-npm run build       # data + template build + every page and twin -> dist/, then the file count (fails at 19,500 files)
-npm run build:site  # rebuild templates only
-npm run refresh:data # data, then the data and the pages into dist/; no template build
-npm run dev         # build + Wrangler dev (all pages and API)
-npm run preview     # wrangler dev: the built site and the API as on Cloudflare
+npm run build       # data + Worker bundle, template build, every page and twin -> dist/, then the file count (fails at 19,500 files)
+npm run build:site  # templates and product sites only; the pages are not made again
+npm run dev         # build + wrangler dev
+npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare
 npm run check       # eslint + tsc + astro check + vitest
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
 ```
 
-The Worker reads the publication's files at /data/ at runtime (no snapshot folder, no pointer); no dataset is bundled
-into its code. The build also writes every page and its twin (`scripts/build-pages.ts`); the Worker renders no page.
-Run `npm run build` before previewing a fresh clone. Data updates can use `npm run refresh:data` afterward.
+`npm run build` is the one build: the pages are made of the templates and the data, so a change of either needs it.
+Run it before previewing a fresh clone. Start Wrangler on a port of your own (`--port`), with `CHOKIDAR_USEPOLLING=1`
+as the scripts do.
 Before finishing a change: `npm run build && npm run check`, and look at the affected page in a browser.
 
 ## Copies of the repository
 
 The site is live at `https://providers.dev`. The repository has two remotes: `upstream` (GitHub
 `ngvoicu/providers.dev`) and `origin` (the owner's Forgejo server). GitHub is where work and the daily snapshot land:
-the `Publish` workflow runs on GitHub only and commits the snapshot there (04:17, 10:43, 16:29 and 22:51 UTC; a scheduled run that finds nothing new neither commits nor deploys). The Forgejo server follows
+the `Publish` workflow runs on GitHub only and commits the snapshot there (04:17, 10:43, 16:29 and 22:51 UTC; a scheduled run that finds nothing new commits nothing, and does not deploy where the live site was built from the same commit and dataset on the same UTC day: `scripts/lib/deploy-gate.ts`). The Forgejo server follows
 GitHub by itself: its workflow `Follow GitHub` (`.forgejo/workflows/follow-github.yml`) brings its `main` to
 GitHub's every hour: a fast-forward when it can be one; otherwise it first keeps the server's `main` as
 `refs/nas-backup/main-<UTC time>`, then sets it to GitHub's, in one atomic push. It never merges and only reads

@@ -1,6 +1,7 @@
 # providers.dev built whole at deploy
 
-Status: design, 2026-11-28. Not built. Written against `main` at `bca7339`.
+Status: built. Designed 2026-11-28 against `main` at `bca7339`; tasks 1 to 6 (section 7) live on 2026-11-29. The README
+says how the site is built and served now.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
 
@@ -385,18 +386,23 @@ A product site must therefore never have a page under `/entries/`, `/providers/`
 /entries/*
   Cache-Control: public, max-age=300, stale-while-revalidate=3600
   X-Dataset-Version: <version>
-  X-Dataset-Generated-At: <time>
-/providers/*            (the same three)
-/models/*               (the same three)
+/providers/*            (the same two)
+/models/*               (the same two)
 /entries/*.md
   Link: <https://providers.dev/entries/:splat>; rel="canonical"
+/providers/index.html.md
+  Link: <https://providers.dev/providers/>; rel="canonical"
+/models/index.html.md
+  Link: <https://providers.dev/models/>; rel="canonical"
 /providers/:id/index.html.md
   Link: <https://providers.dev/providers/:id/>; rel="canonical"
 /models/:lab/:model/index.html.md
   Link: <https://providers.dev/models/:lab/:model/>; rel="canonical"
 ```
 
-A twin keeps naming its page as canonical, so a search engine shows the page and not its copy.
+A twin keeps naming its page as canonical, so a search engine shows the page and not its copy. No rule names the
+publication time: with it, every build would change `_headers`, and two builds of the same data are to differ only in
+the home page and its twin (section 1).
 
 ### The frame of the code
 
