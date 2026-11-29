@@ -20,9 +20,10 @@ const canonical = path === null ? null : new URL(path, PI_CACHE_KEEPER_SITE).toS
 const github = "https://github.com/ngvoicu/pi-cache-keeper";
 const npm = "https://www.npmjs.com/package/pi-cache-keeper";
 const nav = [
-  ["/#what", "What it does"],
+  ["/#what", "What you get"],
+  ["/#numbers", "Numbers"],
+  ["/#added", "What's added"],
   ["/#how", "How it works"],
-  ["/#footer", "Footer"],
   ["/#settings", "Settings"],
   ["/#install", "Install"],
 ] as const;
@@ -44,7 +45,7 @@ const nav = [
     <meta property="og:image" content={`${PI_CACHE_KEEPER_SITE}/og.png`} />
     <meta property="og:image:width" content="1280" />
     <meta property="og:image:height" content="640" />
-    <meta property="og:image:alt" content="pi-cache-keeper by providers.dev: Make the prompt cache pay off. A Pi extension: compaction read from the warm cache, and a footer that shows how long the cache stays warm." />
+    <meta property="og:image:alt" content="pi-cache-keeper by providers.dev: Cheaper, better compaction for Pi. The summary is read from your warm prompt cache, with the full tool output." />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

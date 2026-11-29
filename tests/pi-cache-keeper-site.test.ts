@@ -141,67 +141,86 @@ describe("pi-cache-keeper's page", () => {
     expect(layout).toContain('<link rel="canonical" href={canonical} />');
     expect(layout).toContain('<meta name="robots" content="noindex" />');
     expect(layout).toContain("<meta property=\"og:image\" content={`${PI_CACHE_KEEPER_SITE}/og.png`} />");
-    expect(home).toContain('const title = "pi-cache-keeper · Make the prompt cache pay off";');
+    expect(home).toContain('const title = "pi-cache-keeper · Cheaper, better compaction for Pi";');
     expect(home).toContain('<PiCacheKeeper title={title} description={description} path="/" jsonLd={jsonLd}>');
     expect(missing).toContain("path={null}");
     expect(readdirSync(join(ROOT, "public", "pi-cache-keeper")).sort()).toEqual(["apple-touch-icon.png", "favicon.ico", "favicon.svg", "og.png", "robots.txt", "sitemap.xml"]);
   });
 
-  it("says how to install it and what it needs, and links npm, GitHub, providers.dev and Provimux", () => {
+  it("says how to install it and what it needs, and links npm, GitHub and providers.dev", () => {
     for (const words of [
-      "pi install npm:pi-cache-keeper", "/reload", "It needs Pi 1.6.0 or newer.", "Pi 1.6.0 or newer.", "pi update --extensions",
+      "pi install npm:pi-cache-keeper", "/reload", "It needs Pi 1.6.0 or newer, and works as soon as it loads.", "Pi 1.6.0 or newer.", "pi update --extensions",
       "https://www.npmjs.com/package/pi-cache-keeper", "https://github.com/ngvoicu/pi-cache-keeper", "https://providers.dev",
-      "Works well with Provimux and pi-provimux", 'href="https://provimux.providers.dev/"', "https://www.npmjs.com/package/pi-provimux",
     ]) expect(text, words).toContain(words);
+    // The install line can be copied at the top and at the end.
+    expect(home.match(/data-copy=\{install\}/g)).toHaveLength(2);
   });
 
-  it("credits pi-cached-compaction as the README does", () => {
+  it("leads with what a Pi user gets, on its own: Provimux is one link, with no version of another product", () => {
+    expect(home).toContain("<h1>Cheaper, better compaction for Pi.</h1>");
+    for (const words of [
+      "Cheaper compaction on big sessions", "Better summaries", "No full-price restart after a break", "Compacts in time", "Knows your model",
+      "A cheaper model when the cache is cold", "Keeps the cache warm through a break", "Off until you pick one", "Off until you set it",
+      '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#added", "What\'s added"]',
+    ]) expect(text, words).toContain(words);
+    // The link's address and its name, once each, and nothing else of a proxy: no state, command or version of one.
+    expect(home.match(/provimux/gi)).toEqual(["provimux", "Provimux"]);
+    expect(home).toContain('as <a href="https://provimux.providers.dev/">Provimux</a> or CLIProxyAPI, the footer also names the account that answered;');
+    for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with", "Make the prompt cache pay off"]) expect(text, words).not.toContain(words);
+    // The site's footer lists providers.dev's other product, as every product site's footer does.
+    expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
+  });
+
+  it("credits pi-cached-compaction as the README does, and says what was added to it", () => {
     for (const words of [
       "https://github.com/nicobailon/pi-cached-compaction", "pi-cache-keeper is based on",
       "released under the MIT licence, starting from its 0.2.0 release.",
       "Compaction from the warm cache, the compaction card, the cache countdown, compacting before the cache expires and the longer cache are his work",
       "This is a separate project; it is not maintained by Nico Bailon.",
+      "What it adds to pi-cached-compaction", "From pi-cached-compaction", "Added in pi-cache-keeper",
+      "Compacting when the context is full", "A fallback compaction model", "Keeping the cache warm", "A settings menu", "Model data from providers.dev",
+      "A footer line that says what it means for cost", "Compacting before expiry, tried again",
+      // What the original does better is said too.
+      "One thing is easier in the original: its <code>cache-flag</code> command",
     ]) expect(text, words).toContain(words);
     expect(layout.replace(/\s+/g, " ")).toContain("It is based on <a href=\"https://github.com/nicobailon/pi-cached-compaction\" class=\"underline\">pi-cached-compaction</a> by Nico Bailon.");
   });
 
-  it("says what 0.10.8 says: what answered through a proxy, by name, and every command in plain words", () => {
+  it("gives every measured number with whose measurement it is, and the sessions where Pi's compaction cost less", () => {
     for (const words of [
-      "⚠ answered by anthropic (API key)", "Through a proxy: an Anthropic API key answered for a login's values; the values follow what answered",
-      "⚠ answered by devin (login)", "where providers.dev has no entry for it, <code>/cache-keeper</code> says which entry it looked up.",
-      "Through a proxy it also names what answered last and, where providers.dev has no entry for that, the entry it looked up;",
-      "It sends nothing itself and does not turn keep-warm on.", "A refresh already on its way can still cost, and a stop can't be taken back.",
-      "Not pi-provimux's <code>/provimux-refresh</code>, which reloads your gateway's model list.", "#commands`}>Every command in full</a>",
-      // /cache-keeper's sample output is the README's, with 0.10.8's lines.
-      "next compaction: from the cache, as far as can be told now;", "compact when full: off:", "fallback compaction model (asked to write the summary when the cache can't be used): off:",
-      "keep warm while you are away: re-sends your last request", "compact before expiry: on, from 140k tokens of context:", "cache retention: short:",
-      "model data from providers.dev: off", "· change them with /cache-keeper-settings", "log file: ~/.pi/agent/cache-keeper.jsonl",
-      "This session (its latest 12 entries in the log, at most):",
+      "README as released (0.10.9)", "Nico Bailon's runs for pi-cached-compaction (2026-10-21) and are said to be his",
+      "Measured by <a href={author}>Nico Bailon</a> for <a href={original}>pi-cached-compaction</a>, which pi-cache-keeper is based on:",
+      "2026-10-21, at Anthropic's API prices. Pi's side is the card's estimate.",
+      "Measured by <a href={author}>Nico Bailon</a> for pi-cached-compaction on 2026-10-21, with Pi 1.3.0.",
+      "the runs have not been made again with it. The two sessions where Pi's compaction cost less are in the table.",
+      "In his tests that estimate came out 2–12% high, so the card's saving reads a few points better than the real one.",
+      "The dollar figures and shares are from one measured session of the original extension;",
+      "const liveTests = `${github}/blob/main/docs/live-tests.md`;", "<a href={liveTests}>Every run and how it was made</a>",
+      "What pi-cache-keeper added since the fork has no live runs there yet.",
+      // The card's own line, and the six sessions of the README's table, the two Pi's compaction won among them.
+      "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4 (it sends ~328k tokens, none from cache)",
+      'piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19", less: "cache"',
+      'piCost: "$0.00090", sent: "44k sent", share: "99% cached", cost: "$0.00097", less: "pi"',
+      'piCost: "$0.00009", sent: "2.2k sent", share: "83% cached", cost: "$0.00035", less: "pi"',
     ]) expect(text, words).toContain(words);
-    // 0.10.7's wording is gone.
-    for (const words of ["answered by an API key", "cached path", "The request prefix is checked when it runs.", "retention long</p>", "This session:</p>", "Starts keeping the cache warm again", "that uses the same settings"]) {
-      expect(text, words).not.toContain(words);
-    }
+    expect(home.match(/, less: "cache" \}/g)).toHaveLength(4);
+    expect(home.match(/, less: "pi" \}/g)).toHaveLength(2);
+    // The sample numbers of the first page are gone: no figure of a session nobody measured.
+    for (const words of ["904k", "$0.59", "$2.4 ", "75% less"]) expect(text, words).not.toContain(words);
   });
 
-  it("says what 0.10.9 adds: through Provimux, the price and cache lifetimes of what answered, display only", () => {
+  it("says which picture is measured and which is drawn, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
     for (const words of [
-      "README as released (0.10.9)",
-      "the values follow what answered (through Provimux, that account's own price and lifetimes)",
-      "through Provimux, also that answer's cache lifetimes and price, and where they come from.",
-      "After a fallback, the footer and <code>/cache-keeper</code> show the cache lifetimes and price of the account that really answered, where they used to say unknown.",
-      "From Provimux 8.1.7-pmx.5 on, each answer names its providers.dev entry, and pi-provimux 105.0.9 hands on Provimux's price and cache lifetimes for it;",
-      "This is display only: the countdown, keep-warm and what is written into <code>models.json</code> stay as they were.",
+      "The card is the measured session's, as pi-cached-compaction showed it; pi-cache-keeper keeps the card. The footer line is drawn.",
+      "pi · the footer's last line, drawn", "A sample session, shortened.",
+      // /cache-keeper's sample is the README's, cut to its start and its last entry.
+      "next compaction: from the cache, as far as can be told now;", "This session (its latest 12 entries in the log, at most):",
     ]) expect(text, words).toContain(words);
-    expect(text).not.toContain("README as released (0.10.8)");
-  });
-
-  it("shows sample sessions only, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
-    expect(home.match(/A sample session\./g)).toHaveLength(2);
     for (const words of ["/Users/", "cheapest", "guaranteed", "always cheaper", "referral", "affiliate"]) expect(text.toLowerCase(), words).not.toContain(words.toLowerCase());
     expect(text, "a task number").not.toMatch(/\bT-\d+\b/);
     for (const address of text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g) ?? []) expect(address).toBe("office@providers.dev");
-    // Where it is cheaper, the page says where it is not.
+    // Where it is cheaper, the page says where it is not, under the claims and under the numbers.
+    expect(text).toContain("On small sessions Pi's own compaction is often cheaper.");
     expect(text).toContain("On small sessions, Pi's is often cheaper.");
   });
 });
