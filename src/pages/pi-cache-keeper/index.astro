@@ -37,37 +37,56 @@ const jsonLd = productGraph({
   more: { applicationSubCategory: "Pi extension", softwareRequirements: "Pi 1.6.0 or newer", downloadUrl: npm },
 });
 
-/** What you get: the three that matter most, each with where to look. `line` is a line as Pi shows it; `link` a source instead. */
-const core: { name: string; text: string; see: string; line: string | null; link: { href: string; label: string } | null }[] = [
+/**
+ * What you get, in the order and the words of the package's README. The first four lead: each is one plain line, its
+ * condition from the code and docs, and where it shows in Pi. HTML.
+ */
+const lead: { on: boolean; state: string; name: string; text: string; condition: string; see: string; line: string | null }[] = [
   {
-    name: "Summaries for less on long chats",
-    text: "The summary request repeats your conversation as it is, so the provider can read most of it from what it saved, at its cache-read price. Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction. Its recorded token use works out to $0.19 at Anthropic API rates. He estimated about $1.40 for Pi's usual summary.",
-    see: "after a cached summary, the card compares its cost with an estimate for Pi.",
-    line: "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4",
-    link: null,
+    on: false,
+    state: "Optional, off by default",
+    name: "Keeps the cache warm during breaks",
+    text: "Shortly before the cache expires, it sends a small refresh, timed by the cache lifetime that providers.dev supplies where Pi has none.",
+    condition: "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget.",
+    see: "the footer, for example",
+    line: "keep-warm 2h until 16:40, $0.36 spent of $2.07",
   },
   {
-    name: "More of your tool output reaches the summarizer",
-    text: "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. No test compared the summaries themselves.",
-    see: "the card reports cache use only. The count of what the cut leaves out is his:",
-    line: null,
-    link: { href: nicoToolOutput, label: "Nico Bailon's tool-output comparison" },
-  },
-  {
+    on: true,
+    state: "On",
     name: "Less to resend after a break",
-    text: "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat shortly before expiry. The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, an unknown expiry or a closed Pi can still mean a cold restart.",
+    text: "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat from the warm cache shortly before it expires. Your next message then carries the summary and recent messages.",
+    condition: "The default minimum is 140,000 tokens. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
     see: "the last line of Pi's footer counts down.",
     line: "cache warm · 59m left",
-    link: null,
+  },
+  {
+    on: false,
+    state: "Off until you pick one",
+    name: "A cheaper model you choose when the cache is cold",
+    text: "For a manual or size-triggered summary that can't use the cache, a model you selected (a cheaper one, or one on a login with spare quota) can try first. Otherwise Pi uses its usual summarizer.",
+    condition: "A summary attempted only to beat cache expiry is cancelled if the cache can't be used, before the chosen model or Pi can run. If you choose a model with another provider, that provider receives the conversation text being summarized.",
+    see: "the card under the summary names the model.",
+    line: null,
+  },
+  {
+    on: true,
+    state: "On",
+    name: "Compacts at a threshold you set",
+    text: "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity (the default), or a token cap you set.",
+    condition: "One turn can carry the chat past the threshold; the check after that turn can still produce a cached summary.",
+    see: "the status command says what is set.",
+    line: "/cache-keeper",
   },
 ];
 
-/** The rest: two on by default, two that wait until you turn them on. HTML. */
-const more: { on: boolean; state: string; name: string; text: string }[] = [
-  { on: true, state: "On", name: "An earlier summary, at 90% or a limit you set", text: "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity, or a limit you set. One turn can carry the chat past the threshold; the check after that turn can still produce a cached summary." },
-  { on: true, state: "On", name: "Looks up your model's figures", text: 'For matching models, it looks up available cache lifetimes, input limits and prices on providers.dev, for <a href="#works-with">these logins and providers</a>. The lookup needs no key and sends nothing about your sessions.' },
-  { on: false, state: "Off until you pick one", name: "A model you choose for fallback", text: "For a manual or size-triggered summary, a model you selected can try first when the cache can't be used; your session keeps its own model. If you choose a model with another provider, that provider receives the conversation text being summarized." },
-  { on: false, state: "Off until you set it", name: "Optional cache warming during breaks", text: "You can set how long to try. On supported connections the extension sends a small refresh only when its estimated cost fits the remaining budget. A refresh that misses can take the total over budget. Claude through pi-claude-bridge, Codex and Gemini are left to Pi's own warmer." },
+/** The others, in the README's order. HTML. */
+const rest: { name: string; text: string }[] = [
+  { name: "More of your tool output reaches the summarizer", text: `Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. No test compared the summaries themselves. <a href="${nicoToolOutput}">Nico Bailon's tool-output comparison</a>` },
+  { name: "A card with the cost of each summary", text: `After a cached summary, the card compares its cost with an estimate for Pi's compaction. If price data is missing, it compares token counts. A summary written by a fallback model shows its own cost, with no comparison. <a href="#numbers">The numbers</a>` },
+  { name: "Model data from providers.dev", text: 'For matching models, the extension looks up available cache lifetimes, input limits and prices on providers.dev, for <a href="#works-with">these logins and providers</a>. The lookup sends only the names of the providers you have credentials for, nothing about your sessions.' },
+  { name: "A countdown in the footer", text: "Where the cache lifetime is known, the footer shows how long the cache stays warm: <code>cache warm · 59m left</code>, then <code>cache cold · next message full price</code>." },
+  { name: "Settings per session", text: "One session can compact earlier, or stay warm longer, than the others." },
 ];
 
 /** The six sessions of Nico Bailon's cost table for pi-cached-compaction, his losses included. The first row's dollars are re-priced token counts. */
@@ -226,38 +245,35 @@ const providers: { name: string; cached: string; countdown: string; early: strin
     <div class="pck-page">
       <header class="pck-head">
         <h2 id="what-title">What you get</h2>
-        <p>Three things it can do on supported providers, each with where to look.</p>
+        <p>Four things first, each with its condition and where it shows in Pi. Then the rest.</p>
       </header>
       <ul class="pck-get">
-        {core.map((item) => (
+        {lead.map((item) => (
           <li>
+            <span class={`pck-state${item.on ? " is-on" : ""}`}>{item.state}</span>
             <h3>{item.name}</h3>
-            <p>{item.text}</p>
+            <p class="pck-get-text">{item.text}</p>
+            <p class="pck-cond"><span class="pck-cond-label">Its condition.</span>{" "}<span set:html={item.condition} /></p>
             <p class="pck-see"><span class="pck-see-label">See it:</span>{" "}{item.see}</p>
             {item.line && <p class="pck-see-line"><code>{item.line}</code></p>}
-            {item.link && <p class="pck-see-link"><a href={item.link.href}>{item.link.label}</a></p>}
           </li>
         ))}
       </ul>
-      <p class="hint pck-get-source">
-        The dollar figures are worked out from Nico Bailon's recorded run of the original extension, at Anthropic API rates; <a href="#numbers">the numbers</a> say how.
-      </p>
+      <p class="hint pck-get-source">The footer lines are drawn examples, with illustrative prices.</p>
 
-      <h3 class="pck-group-title pck-more-title">And four more</h3>
-      <ul class="pck-does-list">
-        {more.map((item) => (
+      <h3 class="pck-group-title pck-more-title">And the rest</h3>
+      <ul class="pck-does-list pck-rest">
+        {rest.map((item) => (
           <li>
-            <span class={`pck-state${item.on ? " is-on" : ""}`}>{item.state}</span>
             <strong>{item.name}</strong>
             <span set:html={item.text} />
           </li>
         ))}
       </ul>
       <p class="pck-fair">
-        <strong>When it doesn't pay, and when the cache can't be used.</strong> On small chats Pi's own compaction is often cheaper. After a cached summary, the card compares its
-        cost with an estimate for Pi. If price data is missing, it compares token counts. A fallback summary shows its own result. For a manual or size-triggered summary, a
-        fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to beat cache expiry is cancelled if the cache cannot be
-        used, before the chosen model or Pi can run.
+        <strong>When it doesn't pay, and when the cache can't be used.</strong> On small chats, and on chats that mostly read big files, Pi's own compaction is often cheaper: it has
+        little to send. For a manual or size-triggered summary, a fallback model you selected can try first. Otherwise Pi uses its usual summarizer. A summary attempted only to
+        beat cache expiry is cancelled if the cache cannot be used, before the chosen model or Pi can run.
       </p>
     </div>
   </section>

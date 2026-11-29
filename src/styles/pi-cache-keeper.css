@@ -479,9 +479,9 @@
     gap: 1rem;
     margin-top: 1.75rem;
   }
-  @media (min-width: 900px) {
+  @media (min-width: 760px) {
     .pck-get {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }
   .pck-get li {
@@ -501,11 +501,35 @@
     letter-spacing: -0.015em;
     font-weight: 620;
   }
-  .pck-get h3 + p {
-    margin: 0.5rem 0 1.1rem;
-    font-size: 0.93rem;
+  .pck-get .pck-state {
+    align-self: flex-start;
+    margin-bottom: 0.55rem;
+  }
+  .pck-get-text {
+    margin: 0.5rem 0 0;
+    font-size: 0.95rem;
     line-height: 1.58;
     color: var(--fg-soft);
+  }
+  /* The condition: what has to hold, said under the line it limits */
+  .pck-cond {
+    margin: 0.7rem 0 1.1rem;
+    padding-left: 0.8rem;
+    border-left: 2px solid var(--line-strong);
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .pck-cond-label {
+    font-weight: 600;
+    color: var(--fg-soft);
+  }
+  .pck .pck-cond code {
+    background: var(--panel);
+    border-radius: 4px;
+    padding: 0.06rem 0.3rem;
+    font-size: 0.82em;
+    white-space: nowrap;
   }
   .pck-see {
     margin-top: auto;
@@ -529,22 +553,6 @@
     font-size: 0.76rem;
     line-height: 1.5;
     white-space: normal;
-  }
-  /* Where the proof is someone's count, not a line of Pi: a link in the line's place */
-  .pck-see-link {
-    margin-top: 0.45rem;
-    padding: 0.5rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 7px;
-    background: var(--bg-subtle);
-    font-size: 0.84rem;
-  }
-  .pck-see-link a {
-    font-weight: 550;
-    color: var(--fg);
-    text-decoration: underline;
-    text-decoration-color: var(--line-strong);
-    text-underline-offset: 3px;
   }
   .pck-get-source {
     margin-top: 0.75rem;
@@ -627,6 +635,18 @@
   .pck-does-list strong {
     font-size: 0.95rem;
     color: var(--fg);
+  }
+  /* The rest: five cells, three over two on a wide screen */
+  @media (min-width: 1100px) {
+    .pck-does-list.pck-rest {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .pck-rest li {
+      grid-column: span 2;
+    }
+    .pck-rest li:nth-child(n + 4) {
+      grid-column: span 3;
+    }
   }
   .pck-does-list a {
     text-decoration: underline;
