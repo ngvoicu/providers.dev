@@ -18,6 +18,8 @@ export interface PiOfBuildInput {
   /** data/sync-status.json as publish() parsed it; undefined where there is none. */
   status: unknown;
   aliases: PiAliases | undefined;
+  /** Pi provider -> the catalog provider data/authored/pi-providers.yaml states for it (blockPairs). */
+  pairs?: Record<string, string | null>;
   catalog: Catalog;
   before: CatalogBefore;
   ruledOut: { ref: string; rule: string }[];
@@ -109,6 +111,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
       const part = piPart({
         pi: stored.catalog,
         aliases: structuredClone(input.aliases),
+        pairs: structuredClone(input.pairs ?? {}),
         before: structuredClone(input.before),
         ruledOut: structuredClone(input.ruledOut),
         entryOf: (ref) => {

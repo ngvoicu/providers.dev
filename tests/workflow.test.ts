@@ -133,6 +133,16 @@ describe("the warning about pi data missing from the build", () => {
   });
 });
 
+describe("the warning about Pi providers not matched yet", () => {
+  it("follows the warning about pi data, before the check, on the build's output, in fixed text: the data still deploys", () => {
+    const build = steps.findIndex((step) => step.name === "Build the dataset and the site");
+    const check = steps.findIndex((step) => step.name === "Lint, type-check and test");
+    expect(steps[build + 2]).toMatchObject({ name: "Warn about Pi providers not matched yet", if: "steps.build.outputs.pi_unmatched == 'true'" });
+    expect(build + 2).toBeLessThan(check);
+    expect(steps[build + 2]!.run).toMatch(/^echo "::warning title=Pi providers not matched yet::[^"$`]*"$/);
+  });
+});
+
 describe("a run that finds nothing new", () => {
   const withOutput = (dir: string) => {
     const output = join(dir, "..", "github-output");

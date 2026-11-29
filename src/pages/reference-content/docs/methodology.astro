@@ -362,7 +362,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       Every provider of Pi's catalog is checked by hand: where the ids are equal or Pi's import pairs
       the two, that pairing is kept once it is checked; otherwise the pairing is written with a reason and its sources, such as Pi's base URL and the provider's own page. Where one
       key reaches two providers here at the same address (a pay-as-you-go API and a coding plan), both are named, and which one a request uses is not known. A provider
-      new to Pi's catalog is listed as not checked until it is. This list sets nothing of an entry.
+      new to Pi's catalog is listed as not matched yet until it is. Where the pairing is written, Pi's import follows it too: the Pi data of an entry is
+      that of the Pi provider it pairs, so Pi's <code>zai</code>, which sends to Z.AI's coding plan, is read beside <code>zai-coding-plan</code>.
     </p>
     <h3>How Pi calls the model</h3>
     <ul>

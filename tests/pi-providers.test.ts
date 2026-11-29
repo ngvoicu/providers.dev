@@ -1,50 +1,52 @@
-// /api/v1/pi-providers (since 1.11.0): which providers.dev provider each provider of Pi's catalog is. The first block
-// holds the repository's own data: every provider of the stored Pi snapshot has a reviewed line, and every way in is
-// matched or says why it is not on providers.dev. A provider new to Pi's catalog fails here until it has a line in
-// data/authored/pi-providers.yaml.
+// /api/v1/pi-providers (since 1.11.0): which providers.dev provider each provider of Pi's catalog is, and the Pi
+// import's pairing of Pi's providers through the same match. The first block holds the repository's own data. Nothing
+// in it fails because Pi's catalog or models.dev changed: a provider new to Pi's catalog is published as not matched
+// yet, with a warning (/api/v1/meta, and the Publish workflow's), and the data deploys.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
 import { storedPi } from "../scripts/lib/pi-sync.ts";
-import { publish } from "../scripts/lib/publish.ts";
+import { publish, writeBuildOutputs } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { PiProviderSchema } from "../src/core/contract.ts";
-import { piProviderFacts } from "../src/core/pi.ts";
-import { piProviders, type PiProvider, type PiProvidersInput } from "../src/core/pi-providers.ts";
-import { AuthoredProvider, PiAliases, PiProvidersFile, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
-import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { piProviderFacts, type PiCatalog, type PiModel } from "../src/core/pi.ts";
+import { blockPairs, piProviders, type PiProvider, type PiProvidersInput } from "../src/core/pi-providers.ts";
+import { AuthoredProvider, ext, PiAliases, PiProvidersFile, type Catalog, type PiProvidersFile as PiProvidersFileType } from "../src/core/schema.ts";
+import { depsFrom, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const DATA = join(ROOT, "data");
 const yaml = (path: string): unknown => parseYaml(readFileSync(path, "utf8"));
 
-/** The repository's inputs, as the build reads them. */
+/** The repository's inputs, as the build reads them; the catalog also has every provider the two authored files name. */
 function repository(): PiProvidersInput {
   const stored = storedPi(DATA);
   if (stored.state !== "usable") throw new Error(`the stored Pi snapshot is not usable (${stored.state})`);
   const upstream = readdirSync(join(DATA, "upstream", "providers")).filter((name) => name.endsWith(".json")).map((name) => name.slice(0, -".json".length));
   const added = readdirSync(join(DATA, "authored", "providers")).filter((name) => name.endsWith(".yaml")).map((name) => AuthoredProvider.parse(yaml(join(DATA, "authored", "providers", name))).id);
-  return {
-    facts: piProviderFacts(stored.catalog),
-    file: PiProvidersFile.parse(yaml(join(DATA, "authored", "pi-providers.yaml"))),
-    aliases: PiAliases.parse(yaml(join(DATA, "authored", "pi-aliases.yaml"))),
-    catalog: new Set([...upstream, ...added]),
-  };
+  const file = PiProvidersFile.parse(yaml(join(DATA, "authored", "pi-providers.yaml")));
+  const aliases = PiAliases.parse(yaml(join(DATA, "authored", "pi-aliases.yaml")));
+  const named = [
+    ...Object.values(file.providers).flatMap((line) => [line.api_key, line.login].flatMap((way) => (typeof way === "object" ? way.providers : []))),
+    ...Object.values(aliases.providers).flatMap((line) => (line.same_as ? [line.same_as] : [])),
+  ];
+  return { facts: piProviderFacts(stored.catalog), file, aliases, catalog: new Set([...upstream, ...added, ...named]) };
 }
 
-describe("every provider of Pi's catalog is matched, or listed as not on providers.dev with a reason", () => {
+describe("every provider of Pi's catalog is matched, or listed as not on providers.dev with a reason, or warned as not matched yet", () => {
   const input = repository();
   const { providers, issues } = piProviders(input);
 
-  it("has a reviewed line in data/authored/pi-providers.yaml for each provider of the stored Pi snapshot", () => {
-    const missing = providers.filter((provider) => !provider.reviewed).map((provider) => provider.pi_provider);
-    expect(missing, `Pi's catalog has providers that data/authored/pi-providers.yaml has no line for: ${missing.join(", ")}. Add a line for each (see the head of the file).`).toEqual([]);
+  it("lists each provider of the stored Pi snapshot once; one without a line is published as not matched yet and warned, never failed", () => {
     expect(providers.map((provider) => provider.pi_provider)).toEqual(input.facts!.map((fact) => fact.pi_provider));
+    const unmatched = providers.filter((provider) => !provider.reviewed);
+    expect(issues.filter((issue) => issue.code === "pi-provider-unreviewed").map((issue) => issue.target)).toEqual(unmatched.map((provider) => `pi/${provider.pi_provider}`));
+    for (const provider of unmatched) expect(provider.api_key?.reason).toMatch(/^Not matched yet: /);
   });
 
-  it("names, for each way in, providers of the catalog, or none with a reason", () => {
-    for (const provider of providers) {
+  it("names, for each way in of a reviewed provider, providers of the catalog, or none with a reason", () => {
+    for (const provider of providers.filter((item) => item.reviewed)) {
       const ways = [provider.api_key, provider.login].filter((way) => way !== null);
       expect(ways.length, `${provider.pi_provider} has no way in`).toBeGreaterThan(0);
       for (const way of ways) {
@@ -58,8 +60,19 @@ describe("every provider of Pi's catalog is matched, or listed as not on provide
     }
   });
 
-  it("raises no warning: no orphan line, no unknown provider, no import that matches nothing", () => {
-    expect(issues.filter((issue) => issue.level !== "notice")).toEqual([]);
+  it("pairs the Pi import through the match where the file states one: zai on zai-coding-plan; one Pi provider per catalog provider", () => {
+    const pairs = blockPairs(input);
+    expect(pairs.zai).toBe("zai-coding-plan");
+    // Either key at one address: the provider with Pi's id keeps the blocks, as before.
+    expect(pairs.minimax).toBe("minimax");
+    expect(pairs["minimax-cn"]).toBe("minimax-cn");
+    // alibaba-token-plan has qwen-token-plan's blocks (the alias file): the Individual editions get none.
+    expect(pairs["qwen-token-plan-individual"]).toBeNull();
+    expect(pairs["qwen-token-plan-individual-cn"]).toBeNull();
+    expect(pairs.radius).toBeNull();
+    // A line of `import` is left to the import's own rule.
+    expect(Object.hasOwn(pairs, "kimi-coding")).toBe(false);
+    expect(Object.hasOwn(pairs, "anthropic")).toBe(false);
   });
 
   it("covers the providers the Pi import pairs with no provider of the same id, and the coding plans behind Pi's ids", () => {
@@ -124,7 +137,6 @@ describe("piProviders", () => {
     expect(issues.map((issue) => [issue.level, issue.code, issue.target])).toEqual([
       ["warning", "pi-provider-unmatched", "pi/fresh"],
       ["warning", "pi-provider-unknown", "pi/same"],
-      ["notice", "pi-provider-not-import", "pi/same"],
     ]);
   });
 
@@ -167,5 +179,33 @@ describe("/api/v1/pi-providers", () => {
     const one = (await (await ask("/api/v1/pi-providers?pi_provider=provider-00,nobody")).json()) as { total: number };
     expect(one.total).toBe(1);
     expect((await ask("/api/v1/pi-providers?limit=0")).status).toBe(400);
+  });
+
+  it("moves a Pi provider's blocks to the provider the file states for it; a provider not matched yet warns, and the build publishes", async () => {
+    const dir = tempDataDir();
+    await sync({ dataDir: dir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dir);
+    const pi: PiCatalog = { "provider-00": fixturePi(1, 30)["provider-00"] as Record<string, PiModel>, "pi-new": {} };
+    writePiSnapshot(dir, pi);
+    const evidence = [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-11-29" }];
+    writeFileSync(join(dir, "authored", "pi-providers.yaml"), stringify({ providers: { "provider-00": { api_key: { providers: ["provider-01"], reason: "Pi's address is provider-01's.", evidence } } } }));
+    const now = () => new Date("2026-11-29T00:00:00Z");
+    const report = publish({ dataDir: dir, rootDir: ROOT, now });
+    expect(report.ok).toBe(true);
+    const catalog = JSON.parse(readFileSync(join(dir, "published", "site", "api.json"), "utf8")) as Catalog;
+    const blocks = (provider: string) => Object.values(catalog[provider]!.models).map((model) => ext(model).pi).filter((block) => block !== null);
+    expect(blocks("provider-00")).toEqual([]);
+    expect(blocks("provider-01").length).toBeGreaterThan(0);
+    for (const block of blocks("provider-01")) expect(block).toMatchObject({ provider: "provider-00", match: "alias" });
+    // The provider new to Pi's catalog: a warning, published as not matched yet, and the workflow's output.
+    expect(report.issues.filter((issue) => issue.code === "pi-provider-unreviewed")).toMatchObject([{ level: "warning", target: "pi/pi-new" }]);
+    const listed = JSON.parse(readFileSync(join(dir, "published", "site", "data", "pi-providers.json"), "utf8")) as PiProvider[];
+    expect(listed.find((item) => item.pi_provider === "pi-new")).toMatchObject({ reviewed: false, api_key: { providers: [], match: "none", reason: expect.stringMatching(/^Not matched yet: /) } });
+    const meta = JSON.parse(readFileSync(join(dir, "published", "site", "data", "meta.json"), "utf8")) as { issues: { code: string; level: string }[] };
+    expect(meta.issues.filter((issue) => issue.code === "pi-provider-unreviewed").map((issue) => issue.level)).toEqual(["warning"]);
+    const output = join(dir, "github-output");
+    writeFileSync(output, "");
+    writeBuildOutputs(report, output);
+    expect(readFileSync(output, "utf8")).toBe("pi=published\npi_unmatched=true\n");
   });
 });

@@ -53,6 +53,39 @@ function importMatch(piProvider: string, input: PiProvidersInput): PiProviderAcc
   return { providers: [], match: "none", reason: `Neither the Pi import nor ${FILE} pairs it with a provider of providers.dev.`, evidence: [] };
 }
 
+/**
+ * The catalog provider the Pi import lays each Pi provider's models on, where data/authored/pi-providers.yaml states
+ * the provider (a line written there, not `import`): the one provider its API key is (or its login, where Pi has no
+ * key); of several, the one with Pi's id, else none; of none, none. A catalog provider takes the models of one Pi
+ * provider: the one with its id, else the first by id; any other gets none. A Pi provider not named here is paired by
+ * the import's own rule (equal ids, then data/authored/pi-aliases.yaml).
+ */
+export function blockPairs(input: Pick<PiProvidersInput, "file" | "aliases" | "catalog">): Record<string, string | null> {
+  const lines = input.file?.providers ?? {};
+  const ids = Object.keys(lines).sort(byText);
+  const stated = new Map<string, string | null>();
+  for (const id of ids) {
+    const line = lines[id]!;
+    const way = line.api_key !== "none" ? line.api_key : line.login;
+    if (way === undefined || way === "none" || way === "import") continue;
+    const known = way.providers.filter((provider) => input.catalog.has(provider));
+    stated.set(id, known.length === 1 ? known[0]! : known.includes(id) ? id : null);
+  }
+  // What each Pi provider of the file reaches, stated or by the import's rule, to give each catalog provider one.
+  const target = (id: string): string | null => (stated.has(id) ? stated.get(id)! : importMatch(id, { ...input, facts: null }).providers[0] ?? null);
+  const pairs: Record<string, string | null> = {};
+  for (const [id, provider] of stated) {
+    if (provider === null) {
+      pairs[id] = null;
+      continue;
+    }
+    const claimants = ids.filter((other) => target(other) === provider);
+    const keeper = claimants.includes(provider) ? provider : claimants[0];
+    pairs[id] = keeper === id ? provider : null;
+  }
+  return pairs;
+}
+
 /** Every provider of Pi's catalog with the providers.dev providers it is, by Pi's id, and what the build should say. */
 export function piProviders(input: PiProvidersInput): { providers: PiProvider[]; issues: Issue[] } {
   const issues: Issue[] = [];
@@ -75,19 +108,15 @@ export function piProviders(input: PiProvidersInput): { providers: PiProvider[];
     for (const id of line.providers) {
       if (!input.catalog.has(id)) issues.push({ level: "warning", code: "pi-provider-unknown", target: `pi/${piProvider}`, message: `${FILE} names ${id} for ${which} of the Pi provider ${piProvider}, which the catalog does not have. It is left out of the match.` });
     }
-    if (which === "api_key") {
-      const imported = importMatch(piProvider, input);
-      const target = imported.providers[0];
-      if (target !== undefined && !known.includes(target)) issues.push({ level: "notice", code: "pi-provider-not-import", target: `pi/${piProvider}`, message: `${FILE} says the Pi provider ${piProvider} is ${known.join(" or ") || "not on providers.dev"}; the Pi import lays its models' Pi blocks on ${target} (${imported.match === "same_id" ? "the same id" : "pi-aliases.yaml"}).` });
-    }
     return { providers: [...new Set(known)], match: "authored", reason: line.reason, evidence: published(line.evidence) };
   };
   const providers = ids.sort(byText).map((id): PiProvider => {
     const line = own(lines, id);
     const fact = facts.get(id);
     // Without the file (a dataset made for a test), nothing is reviewed and nothing is said.
-    if (!line && input.file) issues.push({ level: "warning", code: "pi-provider-unreviewed", target: `pi/${id}`, message: `Pi's catalog has the provider ${id}, which ${FILE} has no line for. It is published with the Pi import's match, as not reviewed; add a line.` });
-    const apiKey = line ? (line.api_key === "none" ? null : way(id, "api_key", line.api_key)) : importMatch(id, input);
+    if (!line && input.file) issues.push({ level: "warning", code: "pi-provider-unreviewed", target: `pi/${id}`, message: `Pi's catalog has the provider ${id}, which ${FILE} has no line for. It is published as not matched yet (reviewed false), with the Pi import's own pairing; add a line.` });
+    const unmatched = (found: PiProviderAccess): PiProviderAccess => (input.file ? { ...found, reason: `Not matched yet: ${FILE} has no line for it.${found.reason ? ` ${found.reason}` : ""}` } : found);
+    const apiKey = line ? (line.api_key === "none" ? null : way(id, "api_key", line.api_key)) : unmatched(importMatch(id, input));
     return {
       pi_provider: id,
       base_urls: fact ? [...fact.base_urls] : [],

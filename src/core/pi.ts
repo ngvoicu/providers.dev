@@ -445,7 +445,7 @@ export interface PiMatching {
  * Nothing is matched by similarity: `alike` and `same_host` are hints for the person who writes the alias file, read
  * by nothing else.
  */
-export function matchPi(pi: PiCatalog, aliases: PiAliases | undefined, before: CatalogBefore): PiMatching {
+export function matchPi(pi: PiCatalog, aliases: PiAliases | undefined, before: CatalogBefore, pairs: Record<string, string | null> = {}): PiMatching {
   const issues: Issue[] = [];
   const lines = aliases?.providers ?? {};
   const where = (piProvider: string, piModel?: string): string => `pi/${piProvider}${piModel === undefined ? "" : `/${piModel}`}`;
@@ -485,7 +485,15 @@ export function matchPi(pi: PiCatalog, aliases: PiAliases | undefined, before: C
     let target: string | null = null;
     let state: PiReport["providers"][number]["state"] = "absent";
     let orphaned = false;
-    if (entriesOf.has(piProvider)) {
+    // The catalog provider data/authored/pi-providers.yaml states for it (blockPairs, src/core/pi-providers.ts): over
+    // equal ids and the alias file's same_as. null: none.
+    const paired = own(pairs, piProvider);
+    if (paired !== undefined) {
+      if (paired !== null && entriesOf.has(paired)) {
+        target = paired;
+        state = paired === piProvider ? "shared" : "paired";
+      }
+    } else if (entriesOf.has(piProvider)) {
       target = piProvider;
       state = "shared";
       if (line?.same_as !== undefined) {
@@ -605,6 +613,8 @@ export function piReport(pi: PiCatalog, matching: PiMatching, published: (assign
 export interface PiPartInput {
   pi: PiCatalog;
   aliases: PiAliases | undefined;
+  /** Pi provider -> the catalog provider pi-providers.yaml states for it (null: none). Absent: the import's own rule. */
+  pairs?: Record<string, string | null>;
   before: CatalogBefore;
   ruledOut: { ref: string; rule: string }[];
   /** Copies of plain facts of the entry as published; undefined where the ref is not published. */
@@ -698,7 +708,7 @@ export interface PiPart {
  * left the entry out or else by an override.
  */
 export function piPart(input: PiPartInput): PiPart {
-  const matching = matchPi(input.pi, input.aliases, input.before);
+  const matching = matchPi(input.pi, input.aliases, input.before, input.pairs ?? {});
   const ruledOut = new Map(input.ruledOut.map((item) => [item.ref, item.rule]));
   const published = new Set<PiAssignment>();
   const blocks: PiPart["blocks"] = [];

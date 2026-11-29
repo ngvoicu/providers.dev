@@ -819,7 +819,6 @@ export interface Issue {
     | "pi-provider-orphan"
     | "pi-provider-unmatched"
     | "pi-provider-unknown"
-    | "pi-provider-not-import"
     | "pi-provider-unreviewed"
     | "listing-provider-unknown"
     | "listing-rule-orphan"

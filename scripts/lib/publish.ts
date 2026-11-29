@@ -42,7 +42,7 @@ import { fenced } from "./fenced.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
 import { isListedReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
-import { piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
+import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -181,7 +181,9 @@ export function publish(input: PublishOptions): PublishReport {
 
   const status = readJsonIfExists<Partial<SyncStatus>>(join(dataDir, "sync-status.json"));
   // pi's part, behind the fence: checked, plain data, or nothing and a warning that says why.
-  const pi = piOfBuild({ dataDir, status, aliases: piAliases, catalog, before, ruledOut });
+  // The Pi import pairs each Pi provider through the same match /api/v1/pi-providers publishes, where it states one.
+  const pairs = blockPairs({ file: piProvidersFile, aliases: piAliases, catalog: new Set(Object.keys(catalog)) });
+  const pi = piOfBuild({ dataDir, status, aliases: piAliases, pairs, catalog, before, ruledOut });
   // Each block laid on its entry, and pi's statements over the entry's safe values, by the reference's own code
   // (design/sources-side-by-side.md, section 4): pi's item is added last, and fills only what no other source states.
   for (const [providerId, provider] of Object.entries(catalog)) {
@@ -355,12 +357,15 @@ export function publish(input: PublishOptions): PublishReport {
 }
 
 /**
- * The step output of the build step of the Publish workflow: `pi=<published|published_without_blocks|none|turned_away>`, appended to the file
- * GitHub names in GITHUB_OUTPUT. No line where the report has no `pi` (the build ended before pi was looked at).
+ * The step outputs of the build step of the Publish workflow, appended to the file GitHub names in GITHUB_OUTPUT:
+ * `pi=<published|published_without_blocks|none|turned_away>`, no line where the report has no `pi` (the build ended
+ * before pi was looked at); and `pi_unmatched=true` where Pi's catalog has a provider data/authored/pi-providers.yaml
+ * has no line for (pi-provider-unreviewed), which the workflow turns into a warning. Nothing of Pi's is written.
  */
 export function writeBuildOutputs(report: PublishReport, path: string): void {
   if (report.pi === undefined) return;
   appendFileSync(path, `pi=${report.pi}\n`);
+  if (report.issues.some((issue) => issue.code === "pi-provider-unreviewed")) appendFileSync(path, "pi_unmatched=true\n");
 }
 
 /**

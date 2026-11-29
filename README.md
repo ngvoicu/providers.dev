@@ -336,7 +336,8 @@ A provider line with `same_as` needs a `reason` and `evidence`, and is written o
 service: the same base URL in both catalogs, or the provider's own documentation or models.dev's own record showing
 Pi's address. Equal model ids alone are not enough. A model line is written only where the two ids name the same model
 at the same provider, the same deployment and price class; a `:batch` or `-batch` id is not the id without it. Equal
-ids always win over a line, and where two Pi models reach one entry, the one with the entry's own ids keeps it.
+ids win over a line, unless `data/authored/pi-providers.yaml` states the provider (below): then the import pairs the
+Pi provider with what that file states. Where two Pi models reach one entry, the one with the entry's own ids keeps it.
 Nothing is matched by similarity. The file is checked like every authored file: a key it does not know, or a
 `same_as` without its evidence, fails `npm run data`.
 
@@ -371,13 +372,19 @@ providers:
 Write `import` only once the import's match is checked to be the same service (Pi's `zai` is Z.AI's coding endpoint,
 not the API that has the id `zai` here). A written line needs a `reason` and `evidence`; a provider without a `login`
 line has no subscription login in Pi (its provider file in Pi's `packages/ai/src/providers/` says which have one,
-`isSubscription: true`). The list sets nothing of an entry: the Pi blocks keep the import's pairing.
+`isSubscription: true`).
 
-When Pi adds a provider, `tests/pi-providers.test.ts` fails, and with it the `Publish` run's check, until the provider
-has a line. `npm run data` publishes it meanwhile with the import's match and `reviewed: false`, and `/api/v1/meta` lists
-`pi-provider-unreviewed`. The other issues: `pi-provider-orphan` (a line for a provider Pi no longer has),
-`pi-provider-unknown` (a line names a provider this catalog does not have), `pi-provider-unmatched` (`import` where the
-import matches nothing) and the notice `pi-provider-not-import` (a written line parts from the import's match).
+The Pi import pairs each Pi provider through the same match, where a line states it (`blockPairs`,
+`src/core/pi-providers.ts`): its models' Pi blocks go to the one provider its API key is (its login, where Pi has no
+key). Of several, the one with Pi's id keeps them (minimax); of none, no entry has them (radius). One catalog provider
+takes the blocks of one Pi provider: the one with its id, else the first by id, so the Qwen Token Plan Individual
+editions, which are the Alibaba Token Plans, give none. A line of `import` leaves the pairing to the import's own rule.
+
+When Pi adds a provider, nothing fails: `npm run data` publishes it as not matched yet (`reviewed: false`, the import's
+own pairing, a reason that starts "Not matched yet"), `/api/v1/meta` lists the warning `pi-provider-unreviewed`, and
+the `Publish` run writes a GitHub warning ("Pi providers not matched yet") and deploys as usual. Add a line for it.
+The other issues: `pi-provider-orphan` (a line for a provider Pi no longer has), `pi-provider-unknown` (a line names a
+provider this catalog does not have) and `pi-provider-unmatched` (`import` where the import matches nothing).
 
 ### State what a provider's model list holds
 
@@ -762,6 +769,9 @@ page already showed them beside the base rates, while `cache_write` is null for 
 as part of `other`; `[]` where the source keys none, for Pi, and where the price is withheld.
 1.11.0 added `/api/v1/pi-providers`: every provider of Pi's catalog with the providers of this catalog it is, with an
 API key (`api_key`) and with a subscription login (`login`), and how that is known (`match`, `reason`, `evidence`).
+1.11.1 corrected the text, a patch step: the Pi import pairs each Pi provider through that list where it states the
+provider (Pi's `zai` blocks moved from `zai` to `zai-coding-plan`), and a Pi provider new to Pi's catalog is published
+as not matched yet, with a warning, instead of failing the check.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

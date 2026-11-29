@@ -1,8 +1,9 @@
 # data/authored/pi-providers.yaml
 # Which providers.dev provider each provider of Pi's catalog (https://pi.dev/api/models) is, for each way Pi signs in:
 # with an API key (api_key) and with a subscription login (login, Pi's OAuth sign-ins that Pi marks as a subscription).
-# Published as /api/v1/pi-providers. Every provider of Pi's catalog has a line: a new one fails the check
-# (tests/pi-providers.test.ts) until it has one.
+# Published as /api/v1/pi-providers. Every provider of Pi's catalog has a line: a new one is published as not matched
+# yet, with a warning in /api/v1/meta and in the Publish run (pi-provider-unreviewed), until it has one. The Pi import
+# pairs a provider whose line states its providers through that line (blockPairs, src/core/pi-providers.ts).
 #
 # A way in is one of:
 #   import    the Pi import's own match (src/core/pi.ts): the providers.dev provider with Pi's id, else the same_as of
