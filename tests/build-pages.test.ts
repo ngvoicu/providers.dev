@@ -1,6 +1,6 @@
 // The build that writes the pages (scripts/lib/build-pages.ts, src/core/site-files.ts; docs/design/static-at-deploy.md,
 // task 3), on the fixture: the data placed at /data/ with no snapshot folder and no pointer; every page and its twin,
-// the same bytes the Worker answers; the not-found page, the sitemaps, llms.txt and _headers; a page whose address
+// each answered at its address with its file; the not-found page, the sitemaps, llms.txt and _headers; a page whose address
 // another has, left out and listed in /api/v1/meta; and two builds of one dataset at two instants, the same page files.
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -11,8 +11,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
-import worker from "../worker/index.ts";
+import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 /** Every file under a folder, by its path in it. */
@@ -22,15 +21,6 @@ function files(dir: string, at = dir): string[] {
     return statSync(path).isDirectory() ? files(dir, path) : [relative(dir, path)];
   });
 }
-
-/** ASSETS over a built folder, as the Worker reads it. */
-const assetsOf = (root: string): AssetBinding => ({
-  async fetch(request) {
-    const path = decodeURIComponent(new URL(typeof request === "string" ? request : request.url).pathname);
-    const file = join(root, path.endsWith("/") ? `${path}index.html` : path);
-    return existsSync(file) && statSync(file).isFile() ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-  },
-});
 
 /**
  * The fixture, with three entries whose files would have another's address: `lab/model-0.md` (its page has the address
@@ -119,17 +109,15 @@ describe("the built site", () => {
     for (const file of ["snapshots", "current.json", "data/index.json", "data/catalog.json", "api.json", "data/sitemaps"]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
-  it("has every page and twin the Worker answers, byte for byte, and as many as the publication counts", async () => {
+  it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
     const { pages, taken } = sitePages(index);
     expect(pages.length).toBe(8 + meta.counts.providers + meta.counts.models + meta.counts.entries - taken.filter((item) => item.kind === "page").length);
-    const assets = assetsOf(site);
+    const served = edge(site);
     const differ: string[] = [];
     for (const page of pages) {
       for (const file of page.twin ? [page, page.twin] : [page]) {
-        const answer = await worker.fetch(new Request(`https://providers.dev${file.address}`), { ASSETS: assets });
-        // The home page names the day it was made (data-now of its table): the Worker's is today, the build's FIRST.
-        const today = (text: string): string => text.replace(/data-now="\d{4}-\d\d-\d\d"/, 'data-now=""');
-        if (answer.status !== 200 || today(await answer.text()) !== today(readFileSync(join(site, file.file), "utf8"))) differ.push(file.address);
+        const answer = await served.fetch(new Request(`https://providers.dev${file.address}`));
+        if (answer.status !== 200 || await answer.text() !== readFileSync(join(site, file.file), "utf8")) differ.push(`${file.address}: ${answer.status}`);
       }
     }
     expect(differ).toEqual([]);
@@ -140,7 +128,7 @@ describe("the built site", () => {
     expect(missing).toContain("<h1>Nothing at this address</h1>");
     expect(missing).toContain('<meta name="robots" content="noindex">');
     expect(missing).not.toContain('rel="canonical"');
-    const llms = await worker.fetch(new Request("https://providers.dev/llms.txt"), { ASSETS: assetsOf(site) });
+    const llms = await edge(site).fetch(new Request("https://providers.dev/llms.txt"));
     expect(readFileSync(join(site, "llms.txt"), "utf8")).toBe(await llms.text());
     const headers = readFileSync(join(site, "_headers"), "utf8");
     expect(headers).toBe(headersFile(meta));

@@ -1,6 +1,8 @@
 {
-  // The Worker renders pages from API responses; static assets hold the shell, the publication under /data/ and every
-  // page built by scripts/build-pages.ts (served by the Worker for now: run_worker_first stays true).
+  // Every page is a file built by scripts/build-pages.ts. Cloudflare serves the pages of entries, providers and models
+  // (and the lists /providers/, /models/), their markdown twins and /_astro/ without the Worker; the Worker answers
+  // everything else: the API and /data/, the redirects, the product sites, and the pages whose address another hostname
+  // also has (docs/design/static-at-deploy.md, section 4).
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "providers-dev",
   "main": "worker/index.ts",
@@ -22,6 +24,8 @@
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": true
+    // The Worker first, but never for the three families of pages and the hashed files (src/core/served-pages.ts,
+    // FILES_FIRST). A product site must therefore never have a page under /entries/, /providers/ or /models/.
+    "run_worker_first": ["/*", "!/entries/*", "!/providers/*", "!/models/*", "!/_astro/*"]
   }
 }

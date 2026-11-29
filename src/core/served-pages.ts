@@ -1,0 +1,65 @@
+// The pages the Worker still answers after the switch (docs/design/static-at-deploy.md, section 4): those whose address
+// another hostname also has (the home page, /evidence/, the documents), each a file of the build, passed through. The
+// pages of entries, providers and models, and the lists /providers/ and /models/, are files Cloudflare serves without the
+// Worker (wrangler.jsonc, run_worker_first). Nothing here renders a page or reads the dataset.
+import { API_LINKS, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, prefersMarkdown } from "./agents.ts";
+import { entryHref } from "./format.ts";
+
+type Relation = { href: string; rel: string; type?: string };
+/** The pages the Worker passes through, by canonical address, with the relations their Link header names beside the twin and llms.txt. */
+export const WORKER_PAGES: ReadonlyMap<string, readonly Relation[]> = new Map<string, readonly Relation[]>([
+  ["/", API_LINKS],
+  ["/evidence/", []],
+  ["/docs/api/", API_LINKS],
+  ["/docs/methodology/", []],
+  ["/docs/licensing/", []],
+  ["/docs/contributing/", []],
+]);
+
+/**
+ * The paths Cloudflare serves from files without the Worker: the three families of pages and Astro's hashed files.
+ * The same patterns as `run_worker_first` in wrangler.jsonc, without their `!` (tests/served.test.ts holds the two
+ * together). A product site never has a page under these.
+ */
+export const FILES_FIRST: readonly string[] = ["/entries/*", "/providers/*", "/models/*", "/_astro/*"];
+
+/** Whether Cloudflare's file layer answers a path without the Worker: a `!` pattern of `run_worker_first` matches it. */
+export function servedWithoutWorker(pathname: string): boolean {
+  return FILES_FIRST.some((pattern) => pathname.startsWith(pattern.slice(0, -1)));
+}
+
+/** What the Worker answers for an address of a page of providers.dev. */
+export type PageRoute =
+  /** A built file: the page or its twin, in HTML or in markdown. */
+  | { file: string; canonical: string; markdown: boolean; negotiated: boolean; links: readonly { href: string; rel: string; type?: string }[] }
+  /** The address of a page in its other form, or one that moved: 301, the query kept where `keepQuery`. */
+  | { redirect: string; keepQuery: boolean; negotiated: boolean }
+  /** No page: 404.html, status 404. */
+  | { missing: true; negotiated: boolean };
+
+/**
+ * The page at `pathname` as the Worker answers it, from the address alone (and the Accept header and the format query,
+ * which choose markdown on the Worker's own pages). The same answers the Worker gave when it rendered the pages:
+ * - a page's canonical address: the page, or its markdown for `?format=markdown` or an Accept header that asks for it;
+ * - its markdown address (`index.html.md`): the twin;
+ * - the same address without its final slash, and `/providers`, `/models`: 301 to it, the query kept;
+ * - `/entry?ref={provider}/{model}`: 301 to the entry's page;
+ * - anything else: the not-found page.
+ */
+export function pageRoute(pathname: string, search: URLSearchParams, accept: string | null): PageRoute {
+  const byQuery = search.get(MARKDOWN_QUERY) === MARKDOWN_QUERY_VALUE;
+  const negotiated = !byQuery;
+  if (pathname.replace(/\/+$/, "") === "/entry" && search.get("ref")?.includes("/")) return { redirect: entryHref(search.get("ref")!), keepQuery: false, negotiated: false };
+  const links = WORKER_PAGES.get(pathname);
+  if (links) {
+    const markdown = byQuery || prefersMarkdown(accept);
+    return { file: markdown ? `${pathname}index.html.md` : pathname, canonical: pathname, markdown, negotiated, links };
+  }
+  if (pathname.endsWith("/index.html.md")) {
+    const base = pathname.slice(0, -"index.html.md".length);
+    if (WORKER_PAGES.has(base)) return { file: pathname, canonical: base, markdown: true, negotiated: false, links: [] };
+  }
+  const slashed = `${pathname.replace(/\/+$/, "")}/`;
+  if (WORKER_PAGES.has(slashed) || slashed === "/providers/" || slashed === "/models/") return { redirect: slashed, keepQuery: true, negotiated };
+  return { missing: true, negotiated };
+}

@@ -77,7 +77,8 @@ data/published/   the resolved snapshot                   not in git
         ▼  npm run build:site, then scripts/build-pages.ts
 dist/data/ (the publication's files), every page and its markdown twin, 404.html, the sitemaps, llms.txt, _headers
         ▼
-the Worker: the API from dist/data/; pages still rendered on request (the built files are the same bytes)
+Cloudflare: the pages of entries, providers and models as files; the Worker: the API from dist/data/, the redirects,
+the product sites, and the few pages it passes through (the home page, /evidence/, /docs/…)
 ```
 
 The published dataset is always `upstream + our additions + our overrides`, computed from scratch. Nothing is
@@ -926,8 +927,11 @@ sequence the full OpenRouter view twice, the catalog, `/api.json`, `/data/index.
 `ef30d9c`: 85.13 MiB; this branch before: 138.67 MiB). After a forced collection, 26 MiB stay, the same after three
 rounds of that sequence (`main`: 23.8 MiB). `tests/memory.test.ts` holds the code to it.
 
-The Worker (`wrangler.jsonc`) serves the API and renders every public HTML route from API responses. Astro
-compiles one shared shell with CSS and scripts, plus authored methodology, licensing and contributing documents. It does not
+Every page is a file the build makes from API responses (`scripts/build-pages.ts`). Cloudflare serves the pages of
+entries, providers and models, the lists `/providers/` and `/models/`, their markdown and `/_astro/` without the Worker
+(`run_worker_first` in `wrangler.jsonc`); the Worker (`worker/index.ts`) answers everything else and passes the built
+file through for the pages whose address another hostname also has: the home page, `/evidence/` and `/docs/…`
+(`src/core/served-pages.ts`; `docs/design/static-at-deploy.md`, section 4). Astro compiles one shared shell with CSS and scripts, plus authored methodology, licensing and contributing documents. It does not
 enumerate entries, providers or models. `/docs/api/` renders the actual `/api/v1/openapi.json` response, including
 its guide, parameters, schemas and examples. Authored text is also public through `/api/v1/docs/{document}`.
 
@@ -1010,12 +1014,14 @@ redirected. HSTS is not set.
 - Every page has a markdown version: `index.html.md` after an address that ends in `/` (`/index.html.md`,
   `/providers/anthropic/index.html.md`, `/models/openai/gpt-6.1-terra/index.html.md`, `/evidence/index.html.md`,
   `/docs/methodology/index.html.md`), `.md` after an entry's address (`/entries/anthropic/claude-opus-5-5.md`). A
-  list's markdown is the whole list, as its page. The page's own address also answers in markdown
-  to an `Accept` header that names `text/markdown` with a quality above 0 and not below that of `text/html` (in
-  either order; `*/*` alone, no header, or `text/markdown;q=0` get HTML), with `Vary: Accept`. An address that is a
-  page of its own stays that page: an entry whose id ends in `.md` keeps its address, and the entry whose `.md`
-  address that would be names its markdown at `?format=markdown` (which every page answers). No `index.md` aliases
-  and no `llms-full.txt`.
+  list's markdown is the whole list, as its page. The pages the Worker answers (the home page, `/evidence/`, the
+  documents) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
+  `text/markdown` with a quality above 0 and not below that of `text/html` (in either order; `*/*` alone, no header,
+  or `text/markdown;q=0` get HTML), with `Vary: Accept`. A page of an entry, a provider or a model is a file served
+  without the Worker, so it answers in HTML only; its markdown is at its own address, named in the page's head
+  (`docs/design/static-at-deploy.md`, D1). An address that is a page of its own stays that page: an entry whose id
+  ends in `.md` keeps its address, and the entry whose `.md` address that would be has no markdown version (its
+  page names none). No `index.md` aliases and no `llms-full.txt`.
 - The markdown is the page: `handlePage` makes the HTML page for the request, then writes its `<main>` and its footer
   as markdown, after a few lines of front matter (title, description, `canonical`). The publication it is of is in
   the answer's `X-Dataset-Version` and `X-Dataset-Generated-At`. Every word, figure and label is the page's, in its order: "at least", Measured,
@@ -1120,12 +1126,16 @@ Worker and its files go live at once (`docs/design/static-at-deploy.md`, section
 
 After `astro build` and `scripts/finalize-site.ts`, `scripts/build-pages.ts` writes every page of the sitemaps and its
 markdown twin (`entries/{provider}/{model}.html` and `.md`, `providers/{id}/index.html` and `index.html.md`, and so on,
-ids unencoded), `404.html`, the sitemaps at the root, `/llms.txt` and `_headers`, with the code the Worker runs
-(`renderPage` over `handleApi`, in one process). It states how many, how long it took and the most memory it held. Two
+ids unencoded), `404.html`, the sitemaps at the root, `/llms.txt` and `_headers`, from the API's answers
+(`renderPage` over `handleApi`, in one process); the pages and sitemaps of an earlier build go first. It states how many, how long it took and the most memory it held. Two
 files that would have one address (an entry whose id ends in `.md` or `.html`, or two ids that differ only in case)
 stop the one that came second, not the build: the page keeps its address, the other file is left out, and
-`/api/v1/meta` lists a `page-address-taken` warning. The Worker still renders the pages it answers; the built files
-are the same bytes (`tests/build-pages.test.ts`), and are served without it once the switch is made.
+`/api/v1/meta` lists a `page-address-taken` warning. Cloudflare serves the files of the three families; the Worker
+passes through the others it answers and renders no page. `tests/served.test.ts` holds the routing to
+`wrangler.jsonc` and checks, as Cloudflare serves the site, every page's canonical, robots meta, title and
+description, the sitemaps and every address in them, `robots.txt` and the not-found answers.
+`scripts/compare-site.ts` compares the site before the switch and after it, address by address (run by hand;
+section 6 of the design).
 
 To refresh data after the initial template build:
 

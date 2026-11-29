@@ -1,0 +1,105 @@
+// Cloudflare in front of the Worker, for the tests: what wrangler.jsonc's `assets` asks of it, over a built folder.
+// - `run_worker_first`: a path under one of the `!` patterns (FILES_FIRST, src/core/served-pages.ts) is answered by the
+//   file layer without the Worker; every other path by the Worker, whose ASSETS binding is the same file layer.
+// - `html_handling: "auto-trailing-slash"`: `/a/b` is `a/b.html`, `/a/` is `a/index.html`, the other spelling of either
+//   is a 307 to it, and a name ending in `.html` is a 307 to the address without it.
+// - `not_found_handling: "404-page"`: the nearest 404.html above the path, with status 404.
+// - `_headers`: each rule whose path matches adds its headers, `:name` and `:splat` filled in.
+// A file's ETag is a hash of its bytes, and a request that holds it gets 304; a method other than GET and HEAD gets 405.
+// Written from Cloudflare's pages on static assets and the file layer of Wrangler 4.161.0 (miniflare), not from a
+// deploy: the comparison of scripts/compare-site.ts runs the real file layer.
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
+import { servedWithoutWorker } from "../src/core/served-pages.ts";
+import type { AssetBinding } from "../src/core/snapshot.ts";
+import worker from "../worker/index.ts";
+
+const TYPES: Record<string, string> = {
+  html: "text/html; charset=utf-8", md: "text/markdown; charset=utf-8", json: "application/json", xml: "application/xml",
+  txt: "text/plain; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8", svg: "image/svg+xml",
+  png: "image/png", ico: "image/x-icon", webp: "image/webp", woff2: "font/woff2", gz: "application/gzip",
+};
+/** What the file layer gives a file that no rule of _headers gives a lifetime. */
+export const FILE_CACHE = "public, max-age=0, must-revalidate";
+
+interface Rule { path: RegExp; headers: [string, string][] }
+/** The rules of a _headers file: a path (with `*` and `:name`), then its headers, indented. */
+function headerRules(root: string): Rule[] {
+  const file = join(root, "_headers");
+  if (!existsSync(file)) return [];
+  const rules: Rule[] = [];
+  for (const line of readFileSync(file, "utf8").split("\n")) {
+    if (line.trim() === "" || line.trim().startsWith("#")) continue;
+    if (!/^\s/.test(line)) {
+      const source = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "(?<splat>.*)").replace(/:(\w+)/g, "(?<$1>[^/]+)");
+      rules.push({ path: new RegExp(`^${source}$`), headers: [] });
+    } else {
+      const at = line.indexOf(":");
+      rules.at(-1)?.headers.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
+    }
+  }
+  return rules;
+}
+
+/** The file layer over a built folder, as Cloudflare's serves `assets` (above). */
+export function fileLayer(root: string): (request: Request) => Promise<Response> {
+  const isFile = (path: string): boolean => existsSync(join(root, path)) && statSync(join(root, path)).isFile();
+  type Found = { file: string; status: number } | { redirect: string } | null;
+  const resolve = (path: string): Found => {
+    if (path.endsWith("/index.html") && isFile(path)) return { redirect: path.slice(0, -"index.html".length) };
+    if (path.endsWith("/")) {
+      if (isFile(`${path}index.html`)) return { file: `${path}index.html`, status: 200 };
+      if (path !== "/" && isFile(`${path.slice(0, -1)}.html`)) return { redirect: path.slice(0, -1) };
+    } else if (path.endsWith(".html")) {
+      if (isFile(path)) return { redirect: path.slice(0, -".html".length) };
+      if (isFile(`${path.slice(0, -".html".length)}/index.html`)) return { redirect: `${path.slice(0, -".html".length)}/` };
+    }
+    if (!path.endsWith("/") && isFile(path)) return { file: path, status: 200 };
+    if (!path.endsWith("/") && isFile(`${path}.html`)) return { file: `${path}.html`, status: 200 };
+    if (!path.endsWith("/") && isFile(`${path}/index.html`)) return { redirect: `${path}/` };
+    for (let dir = path.slice(0, path.lastIndexOf("/")); ; dir = dir.slice(0, dir.lastIndexOf("/"))) {
+      if (isFile(`${dir}/404.html`)) return { file: `${dir}/404.html`, status: 404 };
+      if (dir === "") return null;
+    }
+  };
+  return async (request) => {
+    const url = new URL(request.url);
+    let path: string;
+    try { path = url.pathname.split("/").map(decodeURIComponent).join("/"); } catch { path = url.pathname; }
+    const found = resolve(path);
+    const headers = new Headers();
+    let status = 404;
+    let body: BodyInit | null = null;
+    if (found && request.method !== "GET" && request.method !== "HEAD") status = 405;
+    else if (found && "redirect" in found) {
+      status = 307;
+      headers.set("Location", `${found.redirect.split("/").map(encodeURIComponent).join("/")}${url.search}`);
+    } else if (found) {
+      const bytes = readFileSync(join(root, found.file));
+      const etag = `"${createHash("sha256").update(bytes).digest("hex").slice(0, 32)}"`;
+      headers.set("Content-Type", TYPES[found.file.split(".").at(-1)!.toLowerCase()] ?? "application/octet-stream");
+      headers.set("Cache-Control", FILE_CACHE);
+      headers.set("ETag", etag);
+      status = found.status;
+      if (status === 200 && request.headers.get("If-None-Match") === etag) status = 304;
+      else body = bytes;
+    }
+    // Read on every request: a build that writes the folder again is what the next request gets.
+    for (const rule of headerRules(root)) {
+      const match = rule.path.exec(url.pathname);
+      if (!match) continue;
+      for (const [name, value] of rule.headers) headers.set(name, value.replace(/:(\w+)/g, (all, key: string) => match.groups?.[key] ?? all));
+    }
+    return new Response(request.method === "HEAD" || status === 304 ? null : body, { status, headers });
+  };
+}
+
+/** Cloudflare in front of the Worker over a built folder: `fetch` as a visitor's request reaches it. */
+export function edge(root: string, files: (request: Request) => Promise<Response> = fileLayer(root)): { fetch(request: Request): Promise<Response>; assets: AssetBinding } {
+  const assets: AssetBinding = { fetch: (request) => files(typeof request === "string" ? new Request(request) : request) };
+  return {
+    assets,
+    fetch: (request) => servedWithoutWorker(new URL(request.url).pathname) ? files(request) : worker.fetch(request, { ASSETS: assets }),
+  };
+}

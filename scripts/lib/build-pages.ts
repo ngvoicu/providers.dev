@@ -1,11 +1,12 @@
 // The site built whole (docs/design/static-at-deploy.md, section 1, "The tool: a build script"). After `astro build` and
 // scripts/finalize-site.ts: the publication's data into dist/ (dist/data/, no snapshot folder and no pointer), then
-// every page and its markdown twin made by the same code the Worker runs (renderPage over handleApi, in this process),
-// the not-found page, the sitemaps, /llms.txt and _headers. The Worker still renders pages; it reads /data/ as placed.
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// every page and its markdown twin made from the API's answers (renderPage over handleApi, in this process),
+// the not-found page, the sitemaps, /llms.txt and _headers. Cloudflare serves the pages as files; the Worker passes
+// through those it answers, and reads /data/ as placed.
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { handleApi, type LoadedDeps } from "../../src/core/api.ts";
-import { SITE, sitemapFiles } from "../../src/core/crawl.ts";
+import { SITE, SITEMAP_PATH, sitemapFiles } from "../../src/core/crawl.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { llms } from "../../src/core/llms.ts";
 import { PAGE_SHELL } from "../../src/core/page-shell.ts";
@@ -68,6 +69,10 @@ export function headersFile(meta: Meta, site: string = SITE): string {
     ...["/entries/*", "/providers/*", "/models/*"].flatMap((family) => [family, ...page]),
     "/entries/*.md",
     `  Link: <${site}/entries/:splat>; rel="canonical"`,
+    "/providers/index.html.md",
+    `  Link: <${site}/providers/>; rel="canonical"`,
+    "/models/index.html.md",
+    `  Link: <${site}/models/>; rel="canonical"`,
     "/providers/:id/index.html.md",
     `  Link: <${site}/providers/:id/>; rel="canonical"`,
     "/models/:lab/:model/index.html.md",
@@ -100,6 +105,10 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   if (!existsSync(shellFile)) throw new Error(`No page shell at ${shellFile}: build the site's templates first (npm run build:site).`);
   const shell = readFileSync(shellFile, "utf8");
   placeData(published, dist);
+  // The pages and sitemaps of an earlier build go first: Cloudflare serves whatever file is there, and a page of a
+  // provider, model or entry that left the data must answer 404 (npm run refresh:data builds into the same dist/).
+  for (const family of ["entries", "providers", "models"]) rmSync(join(dist, family), { recursive: true, force: true });
+  for (const name of readdirSync(dist)) if (SITEMAP_PATH.test(`/${name}`)) rmSync(join(dist, name), { force: true });
   const { deps, api } = publishedApi(published, dist);
   const pageDeps: PageDeps = { api, shell: async () => new Response(shell), site: SITE, now: options.now ?? (() => new Date()) };
   const write = (file: string, text: string): void => {

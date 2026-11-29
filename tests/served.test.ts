@@ -1,0 +1,144 @@
+// The site as Cloudflare serves it after the switch (docs/design/static-at-deploy.md, section 4; tests/edge.ts): which
+// paths reach the Worker, and what a search engine reads, by name: each page's canonical link, robots meta, title and
+// description; the sitemaps and every address in them answering 200 with its file; robots.txt; a missing address
+// answering 404 with noindex. On the fixture, built as `npm run build` builds it, and on the build in dist/ where there is one.
+import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { gunzipSync } from "node:zlib";
+import { beforeAll, describe, expect, it } from "vitest";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
+import { SITE } from "../src/core/crawl.ts";
+import type { Index } from "../src/core/entries.ts";
+import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
+import { isSitePage } from "../src/core/product-site.ts";
+import { PROVIMUX } from "../src/core/provimux-site.ts";
+import { FILES_FIRST, pageRoute, servedWithoutWorker, WORKER_PAGES } from "../src/core/served-pages.ts";
+import { sitePages } from "../src/core/site-files.ts";
+import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
+import { edge } from "./edge.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+
+const NOW = "2026-11-22T12:00:00Z";
+const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+describe("what reaches the Worker", () => {
+  it("is everything but the three families of pages and /_astro/: wrangler.jsonc says so with FILES_FIRST", () => {
+    const config = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
+    const assets = (JSON.parse(config) as { assets: { run_worker_first: unknown; html_handling: string; not_found_handling: string } }).assets;
+    expect(assets.run_worker_first).toEqual(["/*", ...FILES_FIRST.map((pattern) => `!${pattern}`)]);
+    expect([assets.html_handling, assets.not_found_handling]).toEqual(["auto-trailing-slash", "404-page"]);
+    for (const path of ["/entries/a/b", "/entries/a/b.md", "/providers/", "/providers/a/", "/models/a/b/index.html.md", "/_astro/x.12345678.css"]) expect([path, servedWithoutWorker(path)]).toEqual([path, true]);
+    for (const path of ["/", "/providers", "/models", "/entries", "/entry", "/evidence/", "/docs/api/", "/api/v1/meta", "/data/index.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.html.md"]) expect([path, servedWithoutWorker(path)]).toEqual([path, false]);
+  });
+
+  it("never has a product site's page under the three families: the file layer would answer it with providers.dev's", () => {
+    for (const site of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
+      for (const path of site.pages) expect([site.host, path, servedWithoutWorker(path)]).toEqual([site.host, path, false]);
+      for (const path of ["/entries/a/b", "/providers/a/", "/models/a/b/"]) expect([site.host, path, isSitePage(site, path)]).toEqual([site.host, path, false]);
+    }
+  });
+
+  it("answers its own pages from their files, markdown by Accept or the format query, and nothing else", () => {
+    const none = new URLSearchParams();
+    for (const path of WORKER_PAGES.keys()) {
+      expect(pageRoute(path, none, null)).toMatchObject({ file: path, canonical: path, markdown: false, negotiated: true });
+      expect(pageRoute(path, none, "text/markdown")).toMatchObject({ file: `${path}index.html.md`, markdown: true, negotiated: true });
+      expect(pageRoute(path, new URLSearchParams("format=markdown"), null)).toMatchObject({ file: `${path}index.html.md`, markdown: true, negotiated: false });
+      expect(pageRoute(`${path}index.html.md`, none, null)).toMatchObject({ file: `${path}index.html.md`, canonical: path, markdown: true, negotiated: false });
+      if (path !== "/") expect(pageRoute(path.slice(0, -1), none, null)).toEqual({ redirect: path, keepQuery: true, negotiated: true });
+    }
+    expect(pageRoute("/providers", none, null)).toEqual({ redirect: "/providers/", keepQuery: true, negotiated: true });
+    expect(pageRoute("/entry", new URLSearchParams("ref=a/b"), null)).toEqual({ redirect: "/entries/a/b", keepQuery: false, negotiated: false });
+    for (const path of ["/entry", "/nothing", "/evidence/x", "/docs/", "/docs/support/index.html.md", "/index.html", "/entries"]) expect([path, "missing" in pageRoute(path, none, null)]).toEqual([path, true]);
+  });
+});
+
+/** The search engine's checks over a built folder, as Cloudflare serves it: every problem found, in words. */
+async function seoProblems(root: string, index: Index): Promise<string[]> {
+  const site = edge(root);
+  const get = (path: string, init: RequestInit = {}): Promise<Response> => site.fetch(new Request(`${SITE}${path}`, init));
+  const problems: string[] = [];
+  const { pages } = sitePages(index);
+
+  // Every page: 200 with its file; its canonical is its own address, no robots meta; a title and a description,
+  // the same as its markdown twin's.
+  const titles = new Map<string, string>();
+  for (const page of pages) {
+    const response = await get(page.address);
+    const html = await response.text();
+    if (response.status !== 200 || html !== readFileSync(join(root, page.file), "utf8")) { problems.push(`${page.address}: ${response.status}, not its file`); continue; }
+    const canonical = /<link rel="canonical" href="([^"]*)"/.exec(html)?.[1];
+    const robots = /<meta name="robots" content="([^"]*)"/.exec(html)?.[1];
+    const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
+    const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
+    if (canonical !== `${SITE}${page.address}`) problems.push(`${page.address}: canonical ${canonical}`);
+    if (robots !== undefined) problems.push(`${page.address}: robots ${robots}`);
+    if (!title || !description) problems.push(`${page.address}: no title or description`);
+    else if (titles.has(title)) problems.push(`${page.address}: the title of ${titles.get(title)}`);
+    else titles.set(title, page.address);
+    if (page.twin && title && description) {
+      const twin = await get(page.twin.address);
+      const front = await twin.text();
+      if (twin.status !== 200 || !front.startsWith(`---\ntitle: ${JSON.stringify(unescape(title))}\ndescription: ${JSON.stringify(unescape(description))}\ncanonical: ${SITE}${page.address}\n---\n`)) problems.push(`${page.twin.address}: ${twin.status}, not the page's title, description and canonical`);
+      if (twin.headers.get("Link") !== `<${SITE}${page.address}>; rel="canonical"`) problems.push(`${page.twin.address}: Link ${twin.headers.get("Link")}`);
+    }
+  }
+
+  // The sitemaps: the index names each file, each answers with its file, every address in them is a page that answers
+  // 200 with its file, and every page is in them.
+  const sitemapIndex = await get("/sitemap.xml");
+  const files = [...(await sitemapIndex.text()).matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]!).pathname);
+  if (sitemapIndex.status !== 200 || files.length === 0) problems.push(`/sitemap.xml: ${sitemapIndex.status}, ${files.length} sitemaps`);
+  const listed: string[] = [];
+  for (const file of files) {
+    const response = await get(file);
+    const text = await response.text();
+    if (response.status !== 200 || response.headers.get("Content-Type") !== "application/xml; charset=utf-8" || text !== readFileSync(join(root, file), "utf8")) problems.push(`${file}: ${response.status}, not its file`);
+    listed.push(...[...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!));
+  }
+  const addresses = pages.map((page) => `${SITE}${page.address}`);
+  if (JSON.stringify(listed) !== JSON.stringify(addresses)) problems.push(`the sitemaps list ${listed.length} addresses, the pages are ${addresses.length}, or not in order`);
+
+  // robots.txt: every crawler welcome, and the sitemap named.
+  const robots = await get("/robots.txt");
+  const rules = await robots.text();
+  if (robots.status !== 200 || !rules.includes("User-agent: *\n") || !rules.includes("Allow: /\n") || /Disallow:\s*\//.test(rules) || !rules.includes(`Sitemap: ${SITE}/sitemap.xml`)) problems.push(`/robots.txt: ${robots.status}, ${JSON.stringify(rules.slice(0, 200))}`);
+
+  // A missing address: 404, never to be indexed, under the families (the file layer's) and elsewhere (the Worker's).
+  for (const path of ["/entries/nobody/nothing", "/entries/nobody/nothing.md", "/providers/nobody/", "/models/nobody/nothing/", "/nothing", "/evidence/nothing", "/docs/nothing/"]) {
+    const response = await get(path);
+    const html = await response.text();
+    const noindex = /<meta name="robots" content="noindex">/.test(html) || response.headers.get("X-Robots-Tag") === "noindex";
+    if (response.status !== 404 || !noindex || /rel="canonical"/.test(html)) problems.push(`${path}: ${response.status}, noindex ${noindex}`);
+  }
+  return problems;
+}
+
+describe("what a search engine reads, on the fixture", () => {
+  let root: string;
+  let index: Index;
+  beforeAll(async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW) }).errors).toEqual([]);
+    root = tempDataDir();
+    await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
+    index = JSON.parse(gunzipSync(readFileSync(join(root, "data", "index.json.gz"))).toString()) as Index;
+  }, 120_000);
+
+  it("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+    // A test's build has no template build: the site's own robots.txt, as Astro copies it from public/.
+    copyFileSync(join(ROOT, "public", "robots.txt"), join(root, "robots.txt"));
+    expect(await seoProblems(root, index)).toEqual([]);
+  }, 120_000);
+});
+
+describe("what a search engine reads, on the build in dist/", () => {
+  const built = join(ROOT, "dist");
+  it.skipIf(!existsSync(join(built, "data", "index.json.gz")) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    expect(await seoProblems(built, index)).toEqual([]);
+  }, 600_000);
+});

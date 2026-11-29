@@ -1,5 +1,5 @@
 // providers.dev's /llms.txt, made from the API of one publication (src/core/agents.ts writes it). The build writes it
-// beside the pages (scripts/build-pages.ts); the Worker answers the same text until it passes the built file through.
+// beside the pages (scripts/build-pages.ts); the Worker passes the built file through.
 import { llmsTxt } from "./agents.ts";
 import { SITE } from "./crawl.ts";
 import type { Summary } from "./entries.ts";
@@ -24,11 +24,13 @@ export async function llms(api: (path: string) => Promise<Response>): Promise<st
   const data = async <T>(path: string): Promise<T> => ((await (await api(path)).json()) as { data: T }).data;
   const meta = await data<Meta>("/api/v1/meta");
   // An entry reached by API key with the newest providers.dev evidence, whose model has a page of its own.
+  // Its markdown is its page's own `.md`: an entry whose `.md` address is another entry's page has none, and is not taken.
   const entries = await data<Summary[]>("/api/v1/entries?sort=verified&order=desc&access=api&limit=50");
-  const entry = entries.find((item) => item.canonical_id !== null) ?? entries[0];
+  const twinTaken = async (item: Summary): Promise<boolean> => (await api(`/api/v1/entries/${item.ref.split("/").map(encodeURIComponent).join("/")}.md`)).ok;
+  let entry: Summary | undefined;
+  for (const item of [...entries.filter((one) => one.canonical_id !== null), ...entries.filter((one) => one.canonical_id === null)]) {
+    if (!await twinTaken(item)) { entry = item; break; }
+  }
   const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
-  // The entry's markdown address is its page's own `.md`, unless that is another entry's page.
-  const twin = entry ? (await api(`/api/v1/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}.md`)).ok : false;
-  const entryMarkdown = entry ? (twin ? `/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}?format=markdown` : null) : null;
-  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown, model, products: LLMS_PRODUCTS });
+  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS });
 }

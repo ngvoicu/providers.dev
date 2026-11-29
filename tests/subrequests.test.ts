@@ -12,6 +12,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { ENDPOINTS } from "../src/core/openapi.ts";
 import { FULL_LISTING_LIMIT, MAX_LIMIT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
+import { servedWithoutWorker } from "../src/core/served-pages.ts";
 import type { AssetBinding } from "../src/core/snapshot.ts";
 import type { Listing, ListingModel } from "../src/core/listings.ts";
 import worker from "../worker/index.ts";
@@ -78,7 +79,8 @@ async function overBudget(root: string): Promise<{ statuses: Record<string, numb
   const statuses: Record<string, number> = {};
   const over: string[] = [];
   let most = 0;
-  for (const path of routes(root)) {
+  // The pages of entries, providers and models and their twins never reach the Worker: Cloudflare serves the files.
+  for (const path of routes(root).filter((route) => !servedWithoutWorker(route.split("?")[0]!))) {
     const { status, reads } = await ask(root, path);
     statuses[path] = status;
     most = Math.max(most, reads.length);

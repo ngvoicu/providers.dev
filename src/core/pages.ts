@@ -3,7 +3,7 @@ import { etagMatches, refFromPath, representationTag } from "./api.ts";
 import { PUBLICATION_CACHE } from "./cache-control.ts";
 import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
-import { API_LINKS, CONTENT_SIGNAL, entryMarkdownQuery, linkHeader, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, MARKDOWN_TYPE, markdownBase, markdownHref, prefersMarkdown } from "./agents.ts";
+import { API_LINKS, CONTENT_SIGNAL, linkHeader, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, MARKDOWN_TYPE, markdownBase, markdownHref, prefersMarkdown } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
 import { apiDocsMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta } from "./page-meta.ts";
 import { catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
@@ -32,8 +32,11 @@ export interface PageDeps {
  */
 interface View {
   title: string; description: string; html: string; canonical: string; index?: boolean; ld?: JsonLd[];
-  /** Its markdown version's address, where it is not the usual one (src/core/agents.ts, markdownHref). */
-  markdown?: string;
+  /**
+   * Null where it has no markdown version: an entry whose `.md` address is another entry's page (an id ending in .md).
+   * Its twin is not built (src/core/site-files.ts), and a built page cannot answer a query.
+   */
+  markdown?: null;
   /** More relations the page's Link header names: where the API is described, on the home page and the API guide. */
   links?: readonly { href: string; rel: string; type?: string }[];
 }
@@ -152,9 +155,9 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const [group, facets] = await Promise.all([all<Summary>(entryGroupPath(summary)), one<Facets>("/api/v1/facets")]);
         const about = entryMeta(summary, group, providerLabels(facets.providers));
         const canonical = entryHref(summary.ref);
-        // Where `{address}.md` is the page of another entry (an id ending in .md), the markdown is at the format query.
-        const twin = (await deps.api(`/api/v1${canonical}.md`)).ok;
-        view = { ...about, canonical, markdown: twin ? entryMarkdownQuery(summary.ref) : undefined, html: entryHtml({ summary, provider, model: entry, imported, today, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        // Where `{address}.md` is the page of another entry (an id ending in .md), the page has no markdown version.
+        const taken = (await deps.api(`/api/v1${canonical}.md`)).ok;
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),
@@ -197,9 +200,9 @@ function inShell(shell: string, { status, meta, view }: Made, path: string, site
   // An error page has no canonical and is not indexed; a view of a list is followed but not indexed.
   const robots = status !== 200 ? "noindex" : view.index === false ? "noindex, follow" : null;
   const canonical = status === 200 ? e(absolute(view.canonical)) : null;
-  const alternate = status === 200 ? absolute(view.markdown ?? markdownHref(view.canonical)) : null;
+  const alternate = status === 200 && view.markdown !== null ? absolute(markdownHref(view.canonical)) : null;
   const llms = absolute("/llms.txt");
-  const head = `${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}"><link rel="describedby" href="${e(llms)}">` : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
+  const head = `${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
   const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
   return fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,
@@ -262,7 +265,7 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
   const shell = await deps.shell();
   if (!shell) return new Response("Page template unavailable", { status: 503, headers: { "Cache-Control": "no-store", "Retry-After": String(RETRY_AFTER_S) } });
   const robots = status !== 200 ? "noindex" : view.index === false ? "noindex, follow" : null;
-  const alternate = status === 200 ? absolute(view.markdown ?? markdownHref(view.canonical)) : null;
+  const alternate = status === 200 && view.markdown !== null ? absolute(markdownHref(view.canonical)) : null;
   const path = (byAddress ? asked : url.pathname).replace(/\/+$/, "") || "/";
   const html = inShell(await shell.text(), { status, meta, view }, path, deps.site);
   const body = markdown ? pageMarkdown(html, view, status, absolute) : html;
@@ -277,7 +280,7 @@ export async function handlePage(request: Request, deps: PageDeps): Promise<Resp
     // The markdown names its page as the one to show in search results; the page names its markdown and llms.txt.
     headers.set("Link", markdown
       ? linkHeader(deps.site, [{ href: view.canonical, rel: "canonical" }])
-      : linkHeader(deps.site, [{ href: alternate!, rel: "alternate", type: "text/markdown" }, { href: "/llms.txt", rel: "describedby" }, ...(view.links ?? [])]));
+      : linkHeader(deps.site, [...(alternate ? [{ href: alternate, rel: "alternate", type: "text/markdown" }] : []), { href: "/llms.txt", rel: "describedby" }, ...(view.links ?? [])]));
   }
   if (meta) { headers.set("X-Dataset-Version", meta.dataset_version); headers.set("X-Dataset-Generated-At", meta.generated_at); }
   if (status === 200 && etagMatches(request, etag)) return new Response(null, { status: 304, headers });

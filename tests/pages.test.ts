@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { parse, stringify } from "yaml";
 import { publish } from "../scripts/lib/publish.ts";
-import { placeData } from "../scripts/lib/build-pages.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type ApiDeps, type LoadedDeps } from "../src/core/api.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
@@ -15,13 +14,13 @@ import { handlePage, type PageDeps } from "../src/core/pages.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
-import { readSnapshot, type AssetBinding } from "../src/core/snapshot.ts";
-import worker from "../worker/index.ts";
+import { readSnapshot } from "../src/core/snapshot.ts";
+import { edge, fileLayer } from "./edge.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { depsFrom, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { buildSite, depsFrom, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -512,23 +511,20 @@ describe("API response boundary", () => {
 
 // A deploy puts the Worker and its files live together, so nothing is pinned: the data is placed at /data/, with no
 // snapshot folder and no pointer, and the next request reads what is there (docs/design/static-at-deploy.md, section 3).
-it("publishes new data without rebuilding the shell: the next request reads the new publication from /data/", async () => {
+it("publishes new data without rebuilding the shell: the next request reads the new publication from /data/ and the pages", async () => {
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  placeData(join(dataDir, "published"), destination);
-  const assets: AssetBinding = { async fetch(request) {
-    const path = new URL(typeof request === "string" ? request : request.url).pathname;
-    const file = join(destination, path.endsWith("/") ? `${path}index.html` : path);
-    return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-  } };
+  await buildSite(join(dataDir, "published"), destination);
+  const site = edge(destination);
+  const assets = site.assets;
   const before = await readSnapshot(assets, "https://providers.dev");
   // The index is placed as gzip only, well under the per-file limit of static assets, and served as plain JSON.
   const placed = join(destination, "data");
   expect([existsSync(join(placed, "index.json")), existsSync(join(placed, "index.json.gz")), existsSync(join(destination, "current.json")), existsSync(join(destination, "snapshots"))]).toEqual([false, true, false, false]);
-  const servedIndex = await worker.fetch(new Request("https://providers.dev/data/index.json"), { ASSETS: assets });
+  const servedIndex = await site.fetch(new Request("https://providers.dev/data/index.json"));
   expect(await servedIndex.json()).toEqual(JSON.parse(readFileSync(join(dataDir, "published", "site", "data", "index.json"), "utf8")));
-  const first = await worker.fetch(new Request("https://providers.dev/providers/provider-02/"), { ASSETS: assets });
+  const first = await site.fetch(new Request("https://providers.dev/providers/provider-02/"));
   const etag = first.headers.get("etag")!;
   expect(first.status).toBe(200);
   const changed = fixtureUpstream();
@@ -536,35 +532,31 @@ it("publishes new data without rebuilding the shell: the next request reads the 
   changed["provider-02"]!.models["lab/model-4"]!.name = "Updated data entry";
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"next"' } }) });
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-15T00:00:00Z") }).ok).toBe(true);
-  placeData(join(dataDir, "published"), destination);
+  await buildSite(join(dataDir, "published"), destination);
   const current = await readSnapshot(assets, "https://providers.dev");
   expect(current.meta.dataset_version).not.toBe(before.meta.dataset_version);
-  const entry = await (await worker.fetch(new Request("https://providers.dev/api/v1/entries/provider-02/lab/model-4"), { ASSETS: assets })).json() as { data: { entry: { name: string } } };
+  const entry = await (await site.fetch(new Request("https://providers.dev/api/v1/entries/provider-02/lab/model-4"))).json() as { data: { entry: { name: string } } };
   expect(entry.data.entry.name).toBe("Updated data entry");
-  const second = await worker.fetch(new Request("https://providers.dev/providers/provider-02/", { headers: { "If-None-Match": etag } }), { ASSETS: assets });
+  const second = await site.fetch(new Request("https://providers.dev/providers/provider-02/", { headers: { "If-None-Match": etag } }));
   expect(second.status).toBe(200);
   const html = await second.text();
   expect(html).toContain("<h1>Updated by data publication</h1>");
   expect(html).toContain("Updated data entry");
   expect(readFileSync(join(destination, "site-shell", "index.html"), "utf8")).toBe(shell);
-  expect((await worker.fetch(new Request("https://providers.dev/current.json"), { ASSETS: assets })).status).toBe(404);
-  expect((await worker.fetch(new Request("https://providers.dev/api/v1/entries"), { ASSETS: assets })).headers.get("X-Dataset-Version")).toBe(current.meta.dataset_version);
+  expect((await site.fetch(new Request("https://providers.dev/current.json"))).status).toBe(404);
+  expect((await site.fetch(new Request("https://providers.dev/api/v1/entries"))).headers.get("X-Dataset-Version")).toBe(current.meta.dataset_version);
 });
 
 it("sends www and plain http at the edge to https://providers.dev in one step, and serves a local preview and any other host as they come", async () => {
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  placeData(join(dataDir, "published"), destination);
+  await buildSite(join(dataDir, "published"), destination);
   let reads = 0;
-  const assets: AssetBinding = { async fetch(request) {
-    reads += 1;
-    const path = new URL(typeof request === "string" ? request : request.url).pathname;
-    const file = join(destination, path.endsWith("/") ? `${path}index.html` : path);
-    return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-  } };
+  const files = fileLayer(destination);
+  const site = edge(destination, (request) => { reads += 1; return files(request); });
   // At the edge Cloudflare sets X-Forwarded-Proto to the protocol the visitor used.
-  const get = (url: string, proto?: string) => worker.fetch(new Request(url, { headers: proto ? { "X-Forwarded-Proto": proto } : {} }), { ASSETS: assets });
+  const get = (url: string, proto?: string) => site.fetch(new Request(url, { headers: proto ? { "X-Forwarded-Proto": proto } : {} }));
   for (const path of ["/some/path?x=1", "/", "/api/v1/entries?limit=1&offset=2", "/favicon.svg"]) {
     for (const [origin, proto] of [["http://providers.dev", "http"], ["https://www.providers.dev", "https"], ["http://www.providers.dev", "http"]] as const) {
       const redirect = await get(`${origin}${path}`, proto);
@@ -608,13 +600,9 @@ it("keeps a provider whose every entry a catalog rule leaves out, with no entrie
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
-  placeData(join(emptied, "published"), destination);
-  const assets: AssetBinding = { async fetch(request) {
-    const path = new URL(typeof request === "string" ? request : request.url).pathname;
-    const file = join(destination, path.endsWith("/") ? `${path}index.html` : path);
-    return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-  } };
-  const get = (path: string) => worker.fetch(new Request(`https://providers.dev${path}`), { ASSETS: assets });
+  await buildSite(join(emptied, "published"), destination, { now });
+  const site = edge(destination);
+  const get = (path: string) => site.fetch(new Request(`https://providers.dev${path}`));
   const provider = await (await get("/api/v1/providers/old-router?view=full")).json() as { data: { provider: { entry_count: number }; entries: unknown[]; models: Record<string, unknown> } };
   expect([provider.data.provider.entry_count, provider.data.entries, provider.data.models]).toEqual([0, [], {}]);
   const entries = await (await get("/api/v1/entries?provider=old-router&q=oldfam")).json() as { total: number; data: unknown[] };

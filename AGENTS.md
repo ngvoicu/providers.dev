@@ -10,7 +10,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Astro (static output) + Tailwind 4 for the shared shell and authored reference fragments. No UI framework: the small amount of browser code is plain
   TypeScript in `src/client/`.
 - Zod for every input. YAML for authored data.
-- Cloudflare Worker with static assets (`wrangler.jsonc`) for the API and all public HTML routes.
+- Cloudflare Worker with static assets (`wrangler.jsonc`): every page is a built file; Cloudflare serves the pages of
+  entries, providers and models without the Worker, which answers the API, the redirects, the product sites and the
+  few pages it passes through (`src/core/served-pages.ts`).
 - Vitest, ESLint, `tsc`, `astro check`.
 
 ## Layout
@@ -185,7 +187,7 @@ npm run structure:update # write structure/api-v1.json after a change of the API
 ```
 
 The Worker reads the publication's files at /data/ at runtime (no snapshot folder, no pointer); no dataset is bundled
-into its code. The build also writes every page and its twin (`scripts/build-pages.ts`), with the Worker's own code.
+into its code. The build also writes every page and its twin (`scripts/build-pages.ts`); the Worker renders no page.
 Run `npm run build` before previewing a fresh clone. Data updates can use `npm run refresh:data` afterward.
 Before finishing a change: `npm run build && npm run check`, and look at the affected page in a browser.
 

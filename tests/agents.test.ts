@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
-import { placeData } from "../scripts/lib/build-pages.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownBase, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
 import type { Index } from "../src/core/entries.ts";
@@ -16,9 +15,8 @@ import { htmlToMarkdown, pictureWords } from "../src/core/markdown.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { pageFiles, sitePages } from "../src/core/site-files.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
-import type { AssetBinding } from "../src/core/snapshot.ts";
-import worker from "../worker/index.ts";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { edge } from "./edge.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { htmlText, markdownText, type PageText } from "./page-text.ts";
 import { runPath, suitePath } from "../src/core/teamvssolo.ts";
 import { teamVsSoloBoards } from "../src/core/teamvssolo-data.ts";
@@ -37,22 +35,11 @@ function teamVsSoloDataPages(): string[] {
 const SITE = "https://providers.dev";
 const MARKDOWN = "text/markdown; charset=utf-8";
 
-/** ASSETS over a folder as the build lays it out (data/, site-shell/, the pages, product folders). */
-function binding(root: string): AssetBinding {
-  return {
-    async fetch(request) {
-      const path = decodeURIComponent(new URL(typeof request === "string" ? request : request.url).pathname);
-      let file = join(root, path.endsWith("/") ? `${path}index.html` : path);
-      if (!existsSync(file) && existsSync(join(file, "index.html"))) file = join(file, "index.html");
-      return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
-    },
-  };
-}
-
 type Ask = (url: string, headers?: Record<string, string>, method?: string) => Promise<Response>;
+/** A built folder behind Cloudflare and the Worker (tests/edge.ts). */
 const asker = (root: string): Ask => {
-  const assets = binding(root);
-  return (url, headers = {}, method = "GET") => worker.fetch(new Request(url.startsWith("http") ? url : `${SITE}${url}`, { headers, method }), { ASSETS: assets });
+  const site = edge(root);
+  return (url, headers = {}, method = "GET") => site.fetch(new Request(url.startsWith("http") ? url : `${SITE}${url}`, { headers, method }));
 };
 
 /** Where the HTML page and its markdown version first differ, or null: the text outside tables, then each table, row by row. */
@@ -174,11 +161,12 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     writeAuthored(dataDir);
     expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);
     const root = tempDataDir();
-    placeData(join(dataDir, "published"), root);
     mkdirSync(join(root, "site-shell"));
     writeFileSync(join(root, "site-shell", "index.html"), '<html><head><title>%%PAGE_TITLE%%</title><meta name="description" content="%%PAGE_DESCRIPTION%%">%%PAGE_HEAD%%</head><body><nav>%%PAGE_NAV%%</nav><main>%%PAGE_HTML%%</main><footer><ul>%%PAGE_DATASET%%</ul></footer></body></html>');
     mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
     for (const document of DOCUMENTS) writeFileSync(join(root, "reference-content", "docs", `${document}.json`), JSON.stringify({ title: document, description: `About ${document}`, lead: document, toc: [{ id: "one", label: "One" }], body_html: '<h2 id="one">One</h2><p>Text with <code>code</code> and a <a href="/docs/api/">link</a>.</p><table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>' }));
+    // The site as `npm run build` writes it, served as Cloudflare serves it.
+    await buildSite(join(dataDir, "published"), root, { now: () => new Date("2026-11-22T12:00:00Z") });
     ask = asker(root);
     const index = JSON.parse(gunzipSync(readFileSync(join(root, "data", "index.json.gz"))).toString()) as Index;
     refs = index.entries.map((summary) => summary.ref);
@@ -192,11 +180,12 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("serves the markdown with its type, its canonical page, the content signals and a validator; the page names it", async () => {
+    // A file served without the Worker (D1): no Link header and no Vary; the page's head names its markdown and llms.txt.
     const page = await ask("/entries/provider-01/lab/model-2");
     expect(page.headers.get("Content-Type")).toBe("text/html; charset=utf-8");
-    expect(page.headers.get("Vary")).toBe("Accept");
+    expect(page.headers.get("Vary")).toBeNull();
     expect(page.headers.get("Content-Signal")).toBe("search=yes, ai-input=yes, ai-train=yes");
-    expect(page.headers.get("Link")).toBe(`<${SITE}/entries/provider-01/lab/model-2.md>; rel="alternate"; type="text/markdown", <${SITE}/llms.txt>; rel="describedby"`);
+    expect(page.headers.get("Link")).toBeNull();
     const html = await page.text();
     expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${SITE}/entries/provider-01/lab/model-2.md">`);
     expect(html).toContain(`<link rel="describedby" href="${SITE}/llms.txt">`);
@@ -214,12 +203,18 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     expect(text).not.toMatch(/dataset_version|dataset_generated_at/);
     expect(markdown.headers.get("X-Dataset-Version")).toMatch(/^\w+$/);
     expect(text).toContain("\n# Model 2\n");
-    // The home page and the API guide also name where the API is described.
+    // The pages the Worker answers name their markdown and llms.txt in a Link header too; the home page and the API guide
+    // also where the API is described.
+    expect((await ask("/evidence/")).headers.get("Link")).toBe(`<${SITE}/evidence/index.html.md>; rel="alternate"; type="text/markdown", <${SITE}/llms.txt>; rel="describedby"`);
     for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v1/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
   });
 
-  it("answers the Accept header at a page's own address, in either order, and respects q=0", async () => {
-    const path = "/providers/provider-00/";
+  it("answers the Accept header at a page's own address, in either order, and respects q=0, on the pages the Worker answers", async () => {
+    // An entry, provider or model page is a file: HTML whatever the Accept header or the format query (D1).
+    for (const path of ["/providers/provider-00/", "/entries/provider-01/lab/model-2", "/models/lab/model-2/"]) {
+      for (const response of [await ask(path, { Accept: "text/markdown" }), await ask(`${path}?format=markdown`)]) expect([path, response.status, response.headers.get("Content-Type"), response.headers.get("Vary")]).toEqual([path, 200, "text/html; charset=utf-8", null]);
+    }
+    const path = "/evidence/";
     const html = await (await ask(path)).text();
     const markdown = await (await ask(markdownHref(path))).text();
     for (const accept of ["text/markdown", "text/markdown, text/html", "text/html, text/markdown", "text/markdown, text/html;q=0.9, */*;q=0.8"]) {
@@ -237,8 +232,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("answers HEAD and a conditional request for each, and never one with the other's validator", async () => {
-    const path = "/models/lab/model-2/";
-    for (const [address, headers] of [[path, { Accept: "text/markdown" }], [markdownHref(path), {}], [path, {}]] as const) {
+    for (const [address, headers] of [["/evidence/", { Accept: "text/markdown" }], [markdownHref("/evidence/"), {}], ["/evidence/", {}], ["/models/lab/model-2/", {}], [markdownHref("/models/lab/model-2/"), {}]] as const) {
       const full = await ask(address, headers);
       const etag = full.headers.get("ETag")!;
       const head = await ask(address, headers, "HEAD");
@@ -246,32 +240,39 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
       const again = await ask(address, { ...headers, "If-None-Match": etag });
       expect([address, again.status, again.headers.get("Vary")]).toEqual([address, 304, full.headers.get("Vary")]);
     }
-    const htmlTag = (await ask(path)).headers.get("ETag")!;
-    expect((await ask(path, { Accept: "text/markdown", "If-None-Match": htmlTag })).status).toBe(200);
-    expect((await ask(markdownHref(path), { "If-None-Match": htmlTag })).status).toBe(200);
+    for (const path of ["/evidence/", "/models/lab/model-2/"]) {
+      const htmlTag = (await ask(path)).headers.get("ETag")!;
+      if (path === "/evidence/") expect((await ask(path, { Accept: "text/markdown", "If-None-Match": htmlTag })).status).toBe(200);
+      expect((await ask(markdownHref(path), { "If-None-Match": htmlTag })).status).toBe(200);
+    }
   });
 
-  it("keeps an entry whose id ends in .md at its address, and gives the other entry's markdown a dedicated one", async () => {
+  it("keeps an entry whose id ends in .md at its address; the other entry, whose markdown address that is, has none", async () => {
     expect(refs).toContain("provider-00/lab/model-0.md");
     const exact = await ask("/entries/provider-00/lab/model-0.md");
     expect([exact.status, exact.headers.get("Content-Type")]).toEqual([200, "text/html; charset=utf-8"]);
     expect(await exact.text()).toContain(`<link rel="canonical" href="${SITE}/entries/provider-00/lab/model-0.md">`);
-    // Its own markdown is at its address plus .md, or by Accept.
-    expect((await ask("/entries/provider-00/lab/model-0.md", { Accept: "text/markdown" })).headers.get("Content-Type")).toBe(MARKDOWN);
+    // Its own markdown is at its address plus .md.
     const twin = await ask("/entries/provider-00/lab/model-0.md.md");
-    expect([twin.status, twin.headers.get("Link")]).toEqual([200, `<${SITE}/entries/provider-00/lab/model-0.md>; rel="canonical"`]);
-    // The entry whose .md address that is: its markdown is named at ?format=markdown, and answers there.
-    const other = await ask("/entries/provider-00/lab/model-0");
-    expect(other.headers.get("Link")).toContain(`<${SITE}/entries/provider-00/lab/model-0?format=markdown>; rel="alternate"`);
-    const dedicated = await ask("/entries/provider-00/lab/model-0?format=markdown");
-    expect([dedicated.status, dedicated.headers.get("Content-Type"), dedicated.headers.get("Link")]).toEqual([200, MARKDOWN, `<${SITE}/entries/provider-00/lab/model-0>; rel="canonical"`]);
+    expect([twin.status, twin.headers.get("Content-Type"), twin.headers.get("Link")]).toEqual([200, MARKDOWN, `<${SITE}/entries/provider-00/lab/model-0.md>; rel="canonical"`]);
+    // The entry whose .md address that is has no markdown version: its page names none, and still names llms.txt.
+    const other = await (await ask("/entries/provider-00/lab/model-0")).text();
+    expect(other).not.toContain('rel="alternate" type="text/markdown"');
+    expect(other).toContain(`<link rel="describedby" href="${SITE}/llms.txt">`);
   });
 
-  it("answers 404, never cached and not indexed, for a markdown address with no page, as for a page", async () => {
-    for (const path of ["/entries/nobody/nothing.md", "/providers/nobody/index.html.md", "/models/lab/nothing/index.html.md", "/docs/nothing/index.html.md", "/entries/nobody/nothing"]) {
+  it("answers 404 with the not-found page, not indexed, for a markdown address with no page, as for a page", async () => {
+    // Under the three families, the file layer's 404.html, with the family's lifetime; its robots meta says noindex.
+    for (const path of ["/entries/nobody/nothing.md", "/providers/nobody/index.html.md", "/models/lab/nothing/index.html.md", "/entries/nobody/nothing"]) {
+      const response = await ask(path);
+      expect([path, response.status, response.headers.get("Content-Type"), response.headers.get("Cache-Control")]).toEqual([path, 404, "text/html; charset=utf-8", "public, max-age=300, stale-while-revalidate=3600"]);
+      expect(await response.text()).toContain('<meta name="robots" content="noindex">');
+    }
+    // Elsewhere, the Worker's: the same page, never cached, and X-Robots-Tag.
+    for (const path of ["/docs/nothing/index.html.md", "/nothing"]) {
       const response = await ask(path);
       expect([path, response.status, response.headers.get("Cache-Control"), response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "no-store", "noindex"]);
-      expect(response.headers.get("Content-Type")).toBe(path.endsWith(".md") ? MARKDOWN : "text/html; charset=utf-8");
+      expect(await response.text()).toContain('<meta name="robots" content="noindex">');
     }
     // No index.md alias, no llms-full.txt.
     for (const path of ["/index.md", "/llms-full.txt", "/providers/anthropic/index.md"]) expect([path, (await ask(path)).status]).toEqual([path, 404]);
@@ -287,12 +288,17 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("sends www and plain http to the one address, markdown and llms.txt included", async () => {
-    for (const [from, to] of [["https://www.providers.dev/llms.txt", `${SITE}/llms.txt`], ["http://providers.dev/entries/a/b.md", `${SITE}/entries/a/b.md`], ["http://www.providers.dev/.well-known/api-catalog", `${SITE}/.well-known/api-catalog`]]) {
+    for (const [from, to] of [["https://www.providers.dev/llms.txt", `${SITE}/llms.txt`], ["http://providers.dev/index.html.md", `${SITE}/index.html.md`], ["http://www.providers.dev/.well-known/api-catalog", `${SITE}/.well-known/api-catalog`]]) {
       const response = await ask(from!, { "X-Forwarded-Proto": from!.startsWith("https") ? "https" : "http" });
       expect([from, response.status, response.headers.get("Location")]).toEqual([from, 301, to]);
     }
-    // A page without its final slash goes to it; its markdown address is not redirected.
-    expect((await ask("/providers/provider-00")).headers.get("Location")).toBe(`${SITE}/providers/provider-00/`);
+    // An entry, provider or model page and its markdown are files on every host: 200, canonical to providers.dev (D4).
+    const twin = await ask("http://www.providers.dev/entries/provider-01/lab/model-2.md", { "X-Forwarded-Proto": "http" });
+    expect([twin.status, twin.headers.get("Link")]).toEqual([200, `<${SITE}/entries/provider-01/lab/model-2>; rel="canonical"`]);
+    // A page without its final slash goes to it (307, the file layer's); its markdown address is not redirected.
+    const bare = await ask("/providers/provider-00");
+    expect([bare.status, bare.headers.get("Location")]).toEqual([307, "/providers/provider-00/"]);
+    expect((await ask("/evidence")).headers.get("Location")).toBe(`${SITE}/evidence/`);
   });
 
   it("leaves every answer of the API as it was, whatever the Accept header", async () => {
