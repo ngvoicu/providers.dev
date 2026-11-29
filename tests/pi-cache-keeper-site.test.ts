@@ -164,7 +164,7 @@ describe("pi-cache-keeper's page", () => {
       "When a Pi chat gets long, Pi replaces older messages with a summary; Pi calls that compaction. On supported providers, pi-cache-keeper can lower the cost of that summary by reusing the conversation your provider has temporarily saved. It gives the summarizer the tool text the model saw during the chat, including long test logs.",
       "This fork also lets you choose how early to summarize and which model can take over.",
       '"Pi can summarize long chats for less by reusing the conversation your provider saved. This fork of pi-cached-compaction adds early summaries, a model you can choose for fallback, and optional cache warming during breaks.";',
-      "A cheaper summary on big chats", "More of your tool output reaches the summarizer", "Less to resend after a break",
+      "Summaries for less on long chats", "More of your tool output reaches the summarizer", "Less to resend after a break",
       "An earlier summary, at 90% or a limit you set", "Looks up your model's figures", "A model you choose for fallback", "Optional cache warming during breaks",
       "Off until you pick one", "Off until you set it",
       '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#works-with", "Works with"]', '["/#added", "What\'s added"]',

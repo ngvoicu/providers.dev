@@ -40,7 +40,7 @@ const jsonLd = productGraph({
 /** What you get: the three that matter most, each with where to look. `line` is a line as Pi shows it; `link` a source instead. */
 const core: { name: string; text: string; see: string; line: string | null; link: { href: string; label: string } | null }[] = [
   {
-    name: "A cheaper summary on big chats",
+    name: "Summaries for less on long chats",
     text: "The summary request repeats your conversation as it is, so the provider can read most of it from what it saved, at its cache-read price. Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction. Its recorded token use works out to $0.19 at Anthropic API rates. He estimated about $1.40 for Pi's usual summary.",
     see: "after a cached summary, the card compares its cost with an estimate for Pi.",
     line: "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4",
