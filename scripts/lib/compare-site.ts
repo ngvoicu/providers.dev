@@ -53,6 +53,8 @@ export const ROWS = {
   astro: "/_astro/ file that does not exist: 404 with the year's lifetime",
   publication: "X-Dataset-Generated-At of an entry, provider or model page: none; the publication time is on the home page and in /api/v1/meta (a built file names nothing of the publication)",
   shards: "Entry shards close at 40 entries or 256 KB (section 2.2): the `shard` of a summary, and which file of /data/entries/{provider}/ holds an entry, change for the providers with large entries; every entry is the same, in another file",
+  openapiGzip: "The descriptions of /api/v1/catalog and /api.json in the OpenAPI document and on the API's page: they say each is sent gzip to a client that takes it, with Vary: Accept-Encoding (review of task 5, point 6)",
+  newData: "/data/facets.json and /data/openapi.json: 200, files of the build passed through (accepted in the review of task 5)",
   version: "The dataset version (in `meta`, X-Dataset-Version, /data/NOTICE.txt, llms.txt): it is a hash of every summary, `shard` included, so the shard cap changes it; the report counts the summaries that differ in anything but `shard`",
 } as const;
 export type Row = keyof typeof ROWS;
@@ -69,6 +71,7 @@ export const NOTES = {
   notFound: "A missing address outside the three families: 404.html, one page for all: no navigation mark, and HTML to an Accept or ?format=markdown that asks for markdown (section 4: \"anything else: 404.html\")",
   astroHosts: "/_astro/ on www and over plain http: 200 with the file instead of a 301 to https://providers.dev (the file layer answers it before the Worker, as it does the three families under D4)",
   oldFault: "An answer of the old Worker that was a fault: `//` answered 503 (the catalog unavailable); after, 301 to /",
+  gzDownload: "/data/index.json.gz and /data/catalog.json.gz: the same text when decoded (but each summary's `shard`, row of the shards), compressed otherwise: before, one gzip of the whole text (which named the publication) stored as a file; after, the export's gzip the Worker sends, a stored head, the stored rest and a trailer",
   local: "Not of the site: wrangler dev makes a file's ETag from its path and modification time, not its content, so the same file built in two folders has two ETags (Cloudflare's is of the content)",
 } as const;
 export type Note = keyof typeof NOTES;
@@ -82,6 +85,8 @@ export interface Difference { aspect: string; before: string; after: string; row
 const isFamilyPath = (path: string): boolean => servedWithoutWorker(path) && !path.startsWith("/_astro/");
 /** The data files that go with task 5 (D5): the providers' files, the index in parts, the sitemaps among the data. */
 const isDataGone = (path: string): boolean => /^\/data\/(providers|index-parts|sitemaps)\//.test(path);
+/** The gzip downloads of /data/. */
+const DOWNLOAD = /^\/data\/(index|catalog)\.json\.gz$/;
 /** The exports passed on as stored gzip (section 2.2). */
 const isExport = (path: string): boolean => ["/api.json", "/api/v1/catalog", "/data/catalog.json", "/data/index.json"].includes(path);
 /** An answer with its body decoded, where it came gzip. */
@@ -126,10 +131,14 @@ export const withoutNoscript = (text: string): string => text.replace(/<noscript
 /** The shard of each summary (row "shards"). */
 export const withoutShards = (text: string): string => text.replace(/"shard":\d+/g, '"shard":[n]');
 
+/** The two sentences on gzip in the descriptions of the catalog and /api.json (row "openapiGzip"): JSON, HTML, markdown. */
+export const withoutGzipWords = (text: string): string => text.replace(/ Sent gzip-compressed \((?:`|<code>)Content-Encoding: gzip[\s\S]*?(?=<\/p>|\n|")/g, "");
+
 /** The normalizations of a body, each with the row or the note it stands for, in the order they are applied. */
 const NORMALIZERS: readonly { fix: (text: string) => string; row?: Row; note?: Note }[] = [
   { fix: withoutPublication, row: "footer" },
   { fix: withoutShards, row: "shards" },
+  { fix: withoutGzipWords, row: "openapiGzip" },
   { fix: withoutAssetNames, note: "assetNames" },
   { fix: withoutMethodologyWords, note: "methodology" },
   { fix: withoutNoscript, note: "noscript" },
@@ -171,11 +180,12 @@ export function compare(ask: Ask, given: Answer, got: Answer, context: { notFoun
   const versions = context.versions;
   if (versions && versions.before !== versions.after) {
     const swap = (text: string): string => text.replaceAll(versions.after, versions.before);
-    const body = after.body.toString("latin1");
+    // A gzip file is compared decoded (row of the downloads below): its bytes are left as they are.
+    const body = /gzip/.test(after.headers["content-type"] ?? "") ? "" : after.body.toString("latin1");
     const headers = Object.fromEntries(Object.entries(after.headers).map(([name, value]) => [name, swap(value)]));
     if (body.includes(versions.after) || Object.values(after.headers).some((value) => value.includes(versions.after))) {
       differences.push({ aspect: "dataset version", before: versions.before, after: versions.after, row: "version", note: null });
-      after = { ...after, headers, body: Buffer.from(swap(body), "latin1") };
+      after = { ...after, headers, body: body === "" ? after.body : Buffer.from(swap(body), "latin1") };
     }
   }
   const path = pathOf(ask.path);
@@ -201,6 +211,14 @@ export function compare(ask: Ask, given: Answer, got: Answer, context: { notFoun
     if (path.startsWith("/_astro/") && (before.status === 404) !== (after.status === 404)) return { note: "assetNames" };
     if (path === "//" && before.status === 503) return { note: "oldFault" };
     if (isDataGone(path) && before.status === 200 && after.status === 404) return { row: "dataGone" };
+    if (/^\/data\/(facets|openapi)\.json$/.test(path) && before.status === 404 && after.status === 200) return { row: "newData" };
+    if (DOWNLOAD.test(path) && before.status === 200 && after.status === 200) {
+      try {
+        const text = (body: Buffer): string => gunzipSync(body).toString("latin1");
+        const afterText = versions ? text(after.body).replaceAll(versions.after, versions.before) : text(after.body);
+        if (withoutShards(text(before.body)) === withoutShards(afterText)) return { note: "gzDownload" };
+      } catch { /* not gzip: compared as it is */ }
+    }
     // A file of /data/entries/ whose entries are each the same as before, in whichever file they were.
     const shard = /^\/data\/entries\/([^/]+)\/\d+\.json$/.exec(path);
     if (shard && context.entryBefore && (before.status === 200 || before.status === 404) && after.status === 200) {
@@ -385,12 +403,17 @@ export function addresses(inputs: Inputs): Ask[] {
   for (const file of inputs.files.after.filter((name) => /^data\/(entries\/[^/]+\/\d+|listings\/[^/]+)\.json$/.test(name))) add("programs", `/${file.split("/").map(encodeURIComponent).join("/")}`, { who: "groundtruth", headers: { "user-agent": "groundtruth", ...go } });
 
   // Exports and data files, as the public asks them (with gzip accepted).
-  for (const path of ["/api.json", "/api/v1/catalog", "/data/catalog.json", "/data/index.json", "/data/meta.json", "/data/listings.json", "/data/evaluations.json", "/data/corrections.json", "/data/LICENSE-models.dev.txt", "/data/LICENSE-pi.txt", "/data/NOTICE.txt"]) {
+  const fixed = ["/api.json", "/api/v1/catalog", "/data/catalog.json", "/data/index.json", "/data/index.json.gz", "/data/catalog.json.gz", "/data/meta.json", "/data/listings.json", "/data/evaluations.json", "/data/corrections.json", "/data/LICENSE-models.dev.txt", "/data/LICENSE-pi.txt", "/data/NOTICE.txt"];
+  for (const path of fixed) {
     add("exports", path);
     add("exports", path, { headers: { "accept-encoding": "gzip" } });
   }
-  // The data files of both builds: those gone after are asked too (D5).
-  for (const file of [...new Set([...inputs.files.before, ...inputs.files.after])].filter((name) => /^data\/(entries|listings|provider-models|providers|index-parts|sitemaps)\/.+\.json(\.gz)?$|^data\/sitemaps\//.test(name)).map((name) => name.replace(/^(data\/index-parts\/.+)\.gz$/, "$1")).sort()) add("exports", `/${file.split("/").map(encodeURIComponent).join("/")}`);
+  // Every address under /data/ that either build answers: each file of both builds by its own name (a stored gzip
+  // part of before included), and the address before served a gzip part at, decoded (/data/index-parts/0.json for
+  // index-parts/0.json.gz). Those gone after are asked too (D5).
+  const files = [...new Set([...inputs.files.before, ...inputs.files.after])].filter((name) => name.startsWith("data/"));
+  const decoded = files.filter((name) => name.endsWith(".json.gz")).map((name) => name.slice(0, -".gz".length));
+  for (const file of [...new Set([...files, ...decoded])].filter((name) => !fixed.includes(`/${name}`)).sort()) add("exports", `/${file.split("/").map(encodeURIComponent).join("/")}`);
 
   // Crawlers and agents.
   for (const path of ["/robots.txt", "/llms.txt", "/.well-known/api-catalog", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/og.png"]) add("crawlers", path);
