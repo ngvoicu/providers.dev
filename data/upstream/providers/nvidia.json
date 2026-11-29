@@ -1407,6 +1407,7 @@
    "name": "cosmos-transfer2.5-2b",
    "description": "Generates physics-aware video world states from text and spatial control videos",
    "type": "video",
+   "status": "deprecated",
    "release_date": "2026-02-26",
    "limit": {
     "context": 0,

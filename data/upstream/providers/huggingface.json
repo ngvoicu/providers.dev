@@ -653,10 +653,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.23
+      "price": 0.28
      },
      "output": {
-      "price": 0.96
+      "price": 1.1
      }
     }
    },
@@ -2666,10 +2666,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.115
+      "price": 0.113
      },
      "output": {
-      "price": 0.861
+      "price": 0.85
      }
     }
    },
@@ -4978,10 +4978,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.154
+      "price": 0.13
      },
      "output": {
-      "price": 0.258
+      "price": 0.218
      }
     }
    },
@@ -7626,10 +7626,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.05
      },
      "output": {
-      "price": 0.281
+      "price": 0.2
      }
     }
    },

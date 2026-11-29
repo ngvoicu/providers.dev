@@ -26114,6 +26114,7 @@
    "name": "Moondream 3 Preview",
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
+   "family": "moondream",
    "release_date": "2026-10-15",
    "limit": {
     "context": 32000,
@@ -26186,6 +26187,7 @@
    "name": "Moondream 3.1",
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
+   "family": "moondream",
    "release_date": "2026-10-15",
    "limit": {
     "context": 32000,
@@ -43642,13 +43644,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.078,
       "cache": {
-       "read": 0.0765
+       "read": 0.07
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.114
      }
     }
    },

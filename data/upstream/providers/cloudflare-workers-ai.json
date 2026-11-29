@@ -1532,6 +1532,62 @@
    "last_updated": "2025-03-17",
    "recommended_api": "chat-completions"
   },
+  "@cf/moondream/moondream3.1-9B-A2B": {
+   "id": "@cf/moondream/moondream3.1-9B-A2B",
+   "name": "Moondream 3.1",
+   "description": "9B mixture-of-experts vision language model (2B active) for visual question answering, captioning, OCR, pointing and open-vocabulary detection",
+   "type": "chat",
+   "family": "moondream",
+   "canonical_id": "moondream/moondream3.1-9b-a2b",
+   "release_date": "2026-07-07",
+   "limit": {
+    "context": 32768,
+    "output": 28672
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-07",
+   "recommended_api": "workers-ai-run"
+  },
   "@cf/openai/gpt-oss-120b": {
    "id": "@cf/openai/gpt-oss-120b",
    "name": "GPT OSS 120B",

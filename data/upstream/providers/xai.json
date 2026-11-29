@@ -1269,6 +1269,10 @@
      }
     },
     "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.01
+     },
      "output": {
       "unit": "second",
       "price": 0.05,

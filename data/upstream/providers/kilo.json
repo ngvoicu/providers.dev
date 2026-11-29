@@ -12997,6 +12997,7 @@
    "name": "Moondream: Moondream 3 Preview",
    "description": "Moondream 3 Preview is a vision-language model from Moondream with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and visual reasoning over images, with...",
    "type": "chat",
+   "family": "moondream",
    "release_date": "2026-10-15",
    "limit": {
     "context": 32000,
@@ -13055,6 +13056,7 @@
    "name": "Moondream: Moondream 3.1",
    "description": "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and...",
    "type": "chat",
+   "family": "moondream",
    "release_date": "2026-10-15",
    "limit": {
     "context": 32000,

@@ -22878,6 +22878,7 @@
    "name": "Moondream 3 Preview",
    "description": "Moondream 3 Preview is the original 9B mixture-of-experts vision-language checkpoint with 2B active parameters, for visual question answering, captioning, OCR, and visual reasoning. It accepts text or one image with optional reasoning, a 32,000-token context, and up to 4,096 output tokens.",
    "type": "chat",
+   "family": "moondream",
    "release_date": "2026-10-16",
    "limit": {
     "context": 32000,
@@ -22935,15 +22936,20 @@
   "moondream/moondream3.1-9b-a2b": {
    "id": "moondream/moondream3.1-9b-a2b",
    "name": "Moondream 3.1 9B A2B",
-   "description": "Moondream 3.1 is the successor to Moondream 3 Preview: a distinct 9B mixture-of-experts vision-language checkpoint with 2B active parameters, for visual question answering, captioning, OCR, and visual reasoning. It accepts text or one image with optional reasoning, a 32,000-token context, and up to 4,096 output tokens.",
+   "description": "9B mixture-of-experts vision language model (2B active) for visual question answering, captioning, OCR, pointing and open-vocabulary detection",
    "type": "chat",
-   "release_date": "2026-10-16",
+   "family": "moondream",
+   "canonical_id": "moondream/moondream3.1-9b-a2b",
+   "release_date": "2026-07-07",
    "limit": {
     "context": 32000,
     "input": 32000,
     "output": 4096
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -22970,9 +22976,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
+     "image"
     ],
     "output": [
      "text"
@@ -22987,8 +22991,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-16",
+   "open_weights": true,
+   "last_updated": "2026-07-07",
    "recommended_api": "chat-completions"
   },
   "moonshotai/kimi-k2.5": {
@@ -37720,13 +37724,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.7506,
       "cache": {
-       "read": 0.042
+       "read": 0.0378
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.2509
      }
     }
    },
@@ -40306,13 +40310,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 1.54,
       "cache": {
-       "read": 0.14
+       "read": 0.15
       }
      },
      "output": {
-      "price": 2.8
+      "price": 3.08
      }
     }
    },

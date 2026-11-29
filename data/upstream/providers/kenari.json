@@ -1726,7 +1726,7 @@
      "input": {
       "price": 0.2857,
       "cache": {
-       "read": 0.0531
+       "read": 0.0429
       }
      },
      "output": {
@@ -1796,7 +1796,7 @@
      "input": {
       "price": 0.2857,
       "cache": {
-       "read": 0.0531
+       "read": 0.0429
       }
      },
      "output": {
@@ -1900,6 +1900,76 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5-4": {
+   "id": "glm-5-4",
+   "name": "GLM-5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4286,
+      "cache": {
+       "read": 0.0429
+      }
+     },
+     "output": {
+      "price": 4.29
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
   "gpt-5-6-luna": {

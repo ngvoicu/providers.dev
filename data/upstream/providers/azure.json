@@ -10431,16 +10431,19 @@
   "phi-4": {
    "id": "phi-4",
    "name": "Phi-4",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
+   "description": "Compact Microsoft model trained on synthetic data for reasoning, math, and coding in English",
    "type": "chat",
    "family": "phi",
-   "release_date": "2024-12-11",
+   "canonical_id": "microsoft/phi-4",
+   "release_date": "2024-12-12",
    "limit": {
     "context": 16384,
     "output": 16384
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -10478,27 +10481,30 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2023-10",
-   "last_updated": "2024-12-11",
+   "knowledge": "2024-06",
+   "last_updated": "2024-12-12",
    "recommended_api": "chat-completions"
   },
   "phi-4-mini": {
    "id": "phi-4-mini",
    "name": "Phi-4-mini",
-   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "description": "Compact Microsoft instruction model tuned for efficient coding assistance, reasoning, and low-latency agent tasks",
    "type": "chat",
    "family": "phi-mini",
-   "release_date": "2024-12-11",
+   "canonical_id": "microsoft/phi-4-mini",
+   "release_date": "2025-02-26",
    "limit": {
     "context": 131072,
     "output": 4096
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": false
@@ -10528,36 +10534,34 @@
      "sdk": {
       "aisdk": "@ai-sdk/azure",
       "opencodeai": "@opencode/ai/providers/azure/chat"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },
    "open_weights": true,
-   "knowledge": "2023-10",
-   "last_updated": "2024-12-11",
+   "knowledge": "2024-06",
+   "last_updated": "2025-02-26",
    "recommended_api": "chat-completions"
   },
   "phi-4-mini-reasoning": {
    "id": "phi-4-mini-reasoning",
    "name": "Phi-4-mini-reasoning",
-   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "description": "Compact 3.8B Microsoft reasoning model for step-by-step math problem solving on constrained hardware",
    "type": "chat",
    "family": "phi-mini",
-   "release_date": "2024-12-11",
+   "canonical_id": "microsoft/phi-4-mini-reasoning",
+   "release_date": "2025-04-30",
    "limit": {
     "context": 128000,
     "output": 128000
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true
@@ -10587,32 +10591,30 @@
      "sdk": {
       "aisdk": "@ai-sdk/azure",
       "opencodeai": "@opencode/ai/providers/azure/chat"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },
    "open_weights": true,
-   "knowledge": "2023-10",
-   "last_updated": "2024-12-11",
+   "knowledge": "2025-02",
+   "last_updated": "2025-04-30",
    "recommended_api": "chat-completions"
   },
   "phi-4-multimodal": {
    "id": "phi-4-multimodal",
-   "name": "Phi-4-multimodal",
-   "description": "Multimodal model for analyzing text, images, documents, and rich media",
+   "name": "Phi-4-multimodal-instruct",
+   "description": "Compact Microsoft multimodal model for text, image, and speech understanding",
    "type": "chat",
    "family": "phi",
-   "release_date": "2024-12-11",
+   "canonical_id": "microsoft/phi-4-multimodal-instruct",
+   "release_date": "2025-02-26",
    "limit": {
     "context": 131072,
     "output": 4096
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -10640,15 +10642,10 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
      "image/png",
-     "image/x-portable-pixmap",
-     "image/bmp",
-     "image/x-portable-graymap",
-     "image/tiff",
-     "image/webp",
-     "audio/wav",
-     "audio/mpeg"
+     "image/jpeg",
+     "audio/mpeg",
+     "audio/wav"
     ],
     "output": [
      "text"
@@ -10664,23 +10661,26 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2023-10",
-   "last_updated": "2024-12-11",
+   "knowledge": "2024-06",
+   "last_updated": "2025-02-26",
    "recommended_api": "chat-completions"
   },
   "phi-4-reasoning": {
    "id": "phi-4-reasoning",
    "name": "Phi-4-reasoning",
-   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "description": "Open-weight 14B Microsoft reasoning model fine-tuned from Phi-4 for math, science, and coding",
    "type": "chat",
    "family": "phi",
-   "release_date": "2024-12-11",
+   "canonical_id": "microsoft/phi-4-reasoning",
+   "release_date": "2025-04-30",
    "limit": {
     "context": 32768,
     "output": 32768
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -10718,8 +10718,8 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2023-10",
-   "last_updated": "2024-12-11",
+   "knowledge": "2025-03",
+   "last_updated": "2025-04-30",
    "recommended_api": "chat-completions"
   },
   "text-embedding-3-large": {
