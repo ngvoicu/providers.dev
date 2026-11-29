@@ -316,34 +316,34 @@ describe("prompt caching on an entry page", () => {
     expect(bodies(page(held))[0]).toBe("profile: Short retention Every check hit up to 5 min. No check missed. Measured · Requests sent through direct · 2026-11-04 1 client and setting");
     // An API-key entry evaluated through the proxy only: its value is the documented one, and the band says that none counts.
     const proxied = bodies(page(cacheOf({ explicit: { ttl: ["5m", "1h"] } }, [K1_BETA, K1_NOBETA])));
-    expect(proxied[1]).toBe("profile: Long retention No evaluation counts 1 client and setting");
-    expect(proxied[2]).toMatch(/^item measured not-counted: 10 min /);
+    expect(proxied[1]).toBe("profile: Long retention No evaluation sets the value: on an API-key entry only requests sent straight to the provider do, and none was made 1 client and setting");
+    expect(proxied[2]).toMatch(/^item measured not-counted: 10 min .* Requests sent through cliproxyapi For comparison The value above comes from models\.dev Sent /);
     // The band is the measured statement of the safe value and nothing of its own: the line its warning prints.
     const safe = lifetimeSafe(CASES.opus.lifetime, CASES.opus.evaluations).cache_long;
     expect(safe.sources.find((item) => item.source === "measured")).toMatchObject({ value: 3600, below: 3900, client_label: "Requests sent through direct", date: "2026-11-17" });
   });
 
-  it("lists the lifetime each client held on one short row, those that count first and marked Counted, the others Not counted; no documented lifetime", () => {
+  it("lists the lifetime each client held on one short row, the one that sets the value marked so, the others For comparison with what sets it instead; no documented lifetime", () => {
     // anthropic/claude-opus-5-5, an API-key entry: requests straight to the provider count; the proxy's do not.
     const opus = bodies(page(CASES.opus));
     expect(opus.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted", "item measured not-counted"]);
-    expect(opus[2]).toMatch(/^item measured counted: 1 h 2026-11-17 Requests sent through direct Counted Sent cache_control\.ttl=1h · First miss 1 h 5 min · 4 of 7 checks hit 1 evaluation · raw result /);
-    expect(opus[3]).toMatch(/^item measured not-counted: 10 min 2026-11-04 Requests sent through cliproxyapi Not counted Sent cache_control\.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results /);
+    expect(opus[2]).toMatch(/^item measured counted: 1 h 2026-11-17 Requests sent through direct Sets the value Sent cache_control\.ttl=1h · First miss 1 h 5 min · 4 of 7 checks hit 1 evaluation · raw result /);
+    expect(opus[3]).toMatch(/^item measured not-counted: 10 min 2026-11-04 Requests sent through cliproxyapi For comparison The value above comes from Requests sent through direct Sent cache_control\.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results /);
     // The row in sight is the lifetime's first: what it was tested from, the ages without a column and the notes are under it.
     // Its cells apart (a dot is an age not checked), the row is: the lifetime, its date, the client, the mark, one line of facts, what it opens.
     const first = (html: string, item: string): string => text(section(html).split(`<tbody class="${item}">`)[1]!.split("</tr>")[0]!.replace(/<td class="heat[\s\S]*$/, ""));
-    expect(first(page(CASES.opus), "item measured not-counted")).toBe("10 min 2026-11-04 Requests sent through cliproxyapi Not counted Sent cache_control.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results");
-    expect(first(page(CASES.wonder), "item measured counted")).toBe("No safe lifetime 2026-11-04 Requests sent through muse-code Counted First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result");
+    expect(first(page(CASES.opus), "item measured not-counted")).toBe("10 min 2026-11-04 Requests sent through cliproxyapi For comparison The value above comes from Requests sent through direct Sent cache_control.ttl=1h · First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results");
+    expect(first(page(CASES.wonder), "item measured counted")).toBe("No safe lifetime 2026-11-04 Requests sent through muse-code Sets the value First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result");
     expect(section(page(CASES.opus))).not.toMatch(/item documented|Safe lifetime|Documentation (not )?contradicted|class="basis/);
   });
 
   it("gives each client its own lifetime; on a login the vendor's own client counts first; a note is under its evaluation, out of the row", () => {
     const rows = bodies(page(CASES.wonder));
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "item measured counted", "item measured not-counted", "item measured not-counted", "profile", "item measured counted"]);
-    expect(rows[1]).toMatch(/^item measured counted: No safe lifetime .* Requests sent through muse-code Counted First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result .* Note Muse Code caches its own system prompt but never the conversation$/);
-    expect(rows[2]).toMatch(/^item measured not-counted: 2 h .* Requests sent through agent\+cliproxyapi Not counted No miss · 7 of 7 checks hit 1 evaluation · raw result /);
-    expect(rows[3]).toMatch(/^item measured not-counted: 10 min .* Requests sent through cliproxyapi Not counted/);
-    expect(rows[5]).toMatch(/^item measured counted: 4 h .* Counted Sent prompt_cache_retention=24h · First miss 12 h · 4 of 10 checks hit 1 evaluation · note and raw result .* Tested from 4 h meta-24h-2026-11-10\/M2 .* Raw result .* Note No age under 4 h was tested in this run$/);
+    expect(rows[1]).toMatch(/^item measured counted: No safe lifetime .* Requests sent through muse-code Sets the value First miss at once · 0 of 7 checks hit 1 evaluation · note and raw result .* Note Muse Code caches its own system prompt but never the conversation$/);
+    expect(rows[2]).toMatch(/^item measured not-counted: 2 h .* Requests sent through agent\+cliproxyapi For comparison The value above comes from Requests sent through muse-code No miss · 7 of 7 checks hit 1 evaluation · raw result /);
+    expect(rows[3]).toMatch(/^item measured not-counted: 10 min .* Requests sent through cliproxyapi For comparison The value above comes from Requests sent through muse-code /);
+    expect(rows[5]).toMatch(/^item measured counted: 4 h .* Sets the value Sent prompt_cache_retention=24h · First miss 12 h · 4 of 10 checks hit 1 evaluation · note and raw result .* Tested from 4 h meta-24h-2026-11-10\/M2 .* Raw result .* Note No age under 4 h was tested in this run$/);
     // The note is on a row of its own, after its evaluation's row: reachable, and not in the lifetime's row.
     const item = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!.split("</tbody>")[0]!;
     expect(item.indexOf('<tr class="run">')).toBeLessThan(item.indexOf("Muse Code caches its own"));
@@ -375,8 +375,8 @@ describe("prompt caching on an entry page", () => {
     const html = section(page(cacheOf(undefined, [lf1, lf2], "subscription")));
     const rows = bodies(html);
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted", "item measured counted"]);
-    expect(rows[2]).toMatch(/^item measured counted: 1 h .* Counted Sent cache_control\.ttl=1h · First miss 1 h 5 min/);
-    expect(rows[3]).toMatch(/^item measured counted: 1 h .* Counted Provimux asked for 1 h: cache_control\.ttl=1h · First miss 1 h 5 min/);
+    expect(rows[2]).toMatch(/^item measured counted: 1 h .* Counts too Sent cache_control\.ttl=1h · First miss 1 h 5 min/);
+    expect(rows[3]).toMatch(/^item measured counted: 1 h .* Sets the value Provimux asked for 1 h: cache_control\.ttl=1h · First miss 1 h 5 min/);
     expect(rows[3]).toContain("logins-2026-11-17/LF1 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h · Provimux asked for 1 h");
     expect(html).toContain('<span title="The client sent no lifetime; Provimux, which the requests went through, asked the provider for this one.');
     expect(rows[2]).not.toContain("Provimux asked");
@@ -391,7 +391,7 @@ describe("prompt caching on an entry page", () => {
     const html = page(cacheOf({ explicit: { ttl: ["30m", "12h"] } }, [sol]));
     const rows = bodies(html);
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted"]);
-    expect(rows[2]).toMatch(/^item measured counted: 12 h .* Requests sent through direct Counted Sent prompt_cache_options\.ttl=12h · First miss 24 h · 7 of 10 checks hit 1 evaluation · raw result .* Tested from 30 min /);
+    expect(rows[2]).toMatch(/^item measured counted: 12 h .* Requests sent through direct Sets the value Sent prompt_cache_options\.ttl=12h · First miss 24 h · 7 of 10 checks hit 1 evaluation · raw result .* Tested from 30 min /);
     const item = section(html).split('<tbody class="item measured counted">')[1]!;
     expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · Versions not recorded · prompt_cache_options.ttl=12h");
     const strip = evaluationStrip(sol, CACHE_AGES_S);
@@ -616,7 +616,7 @@ describe("the context window", () => {
     expect(html).not.toMatch(/2,000,000|1,500,000|1,200,000|1,300,000|1,100,000/);
   });
 
-  it("marks a limit evaluation the API says does not count (chosen false) Not counted, as the cache table does, and one that counts not", () => {
+  it("marks a limit evaluation the API says does not count (chosen false) For comparison, as the cache table does, and one that counts not", () => {
     // openrouter/openai/gpt-6.1-sol: a window named through the proxy on an API-key entry, not counted; one direct, counted.
     const model = structuredClone(catalog.lab!.models.m!) as JsonObject;
     const extension = model[NS] as unknown as ModelExtension;
@@ -626,12 +626,13 @@ describe("the context window", () => {
     extension.limits.input_window = inputWindow({ context: 1050000, input: 922000 }, [], [proxy, direct], () => ({ source: "models.dev", date: "2026-11-15" }));
     expect(extension.limits.input_window.measurements.map((item) => [item.client, item.chosen])).toEqual([["cliproxyapi", false], ["direct", true]]);
     const html = entryHtml({ summary: { ...index.entries[0]!, safe: { ...emptySafeValues(), input_window: OPUS } }, provider: index.providers[0]!, model, today: { date: new Date("2026-11-18T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-11-15" });
-    const rows = [...html.slice(html.indexOf("<h3>Limit evaluations")).matchAll(/<tr( class="not-counted")?><td data-label="Date">([\s\S]*?)<\/tr>/g)].map((match) => [Boolean(match[1]), text(match[2]!).includes("Not counted"), text(match[2]!).slice(0, 10)]);
+    const rows = [...html.slice(html.indexOf("<h3>Limit evaluations")).matchAll(/<tr( class="not-counted")?><td data-label="Date">([\s\S]*?)<\/tr>/g)].map((match) => [Boolean(match[1]), text(match[2]!).includes("For comparison"), text(match[2]!).slice(0, 10)]);
     expect(rows).toEqual([[true, true, "2026-11-17"], [false, false, "2026-11-18"]]);
     // The marker is the API's: with the item counted, the same row says nothing.
     extension.limits.input_window.measurements.forEach((item) => (item.chosen = true));
     const counted = entryHtml({ summary: { ...index.entries[0]!, safe: { ...emptySafeValues(), input_window: OPUS } }, provider: index.providers[0]!, model, today: { date: new Date("2026-11-18T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-11-15" });
-    expect(counted.slice(counted.indexOf("<h3>Limit evaluations"))).not.toContain("Not counted");
+    expect(text(html.slice(html.indexOf("<h3>Limit evaluations")))).toMatch(/OpenRouter API key Requests sent through Provimux For comparison The context window above comes from models\.dev /);
+    expect(counted.slice(counted.indexOf("<h3>Limit evaluations"))).not.toMatch(/For comparison|context window above comes from/);
   });
 
   it("is the list's Context window column, sorted by input_window, with no second window column", () => {

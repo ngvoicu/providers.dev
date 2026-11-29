@@ -34,7 +34,7 @@ import type { Json, JsonObject } from "./merge.ts";
 import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
-import { lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
+import { lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const UNKNOWN = '<span class="unknown" title="The source does not say. Unknown is not zero and not unlimited.">Unknown</span>';
@@ -511,7 +511,7 @@ function restsOn(measured: SourceValue): string {
  * gives it (the measured statement of `safe`: what the checks did, the client and the date), and how many clients and
  * settings were evaluated. With no evaluation, or none that counts, it says so.
  */
-function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], safe: SafeValue, columns: readonly Column[], today: Today): string {
+function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], safe: SafeValue, access: Summary["access"], columns: readonly Column[], today: Today): string {
   const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
   const count = `<div class="profile-count">${items.length === 1 ? "1 client and setting" : `${exact(items.length)} clients and settings`}</div>`;
   let facts: string;
@@ -524,8 +524,8 @@ function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem
         : `<span class="date">${e(measured.date)}</span>`;
     facts = `<div class="profile-line"><div class="rests"><div class="rests-on">${restsOn(measured)}</div><div class="rests-by"><span class="rests-source">Measured</span> · ${e(measured.client_label ?? measured.client ?? "Client unknown")} · ${date}</div></div>${count}</div>`;
   } else {
-    // Evaluations, and none of a kind that counts on this entry: the value above is not from them.
-    const none = items.some((item) => item.chosen) ? "" : '<div class="rests"><div class="rests-on no-count">No evaluation counts</div></div>';
+    // Evaluations, and none of a kind that counts on this entry: the value above is not from them, and why.
+    const none = items.some((item) => item.chosen) ? "" : `<div class="rests"><div class="rests-on no-count">${noneSetsValue(access)}</div></div>`;
     facts = `<div class="profile-line">${none}${count}</div>`;
   }
   return `<tbody class="profile"><tr><th scope="rowgroup" title="${PROFILE_TITLE[profile]}">${PROFILE_WORD[profile]} retention</th><td class="profile-facts" colspan="${1 + columns.length}">${facts}</td></tr></tbody>`;
@@ -569,9 +569,38 @@ function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]):
   return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
-const COUNTED = '<span class="chip counted" title="A client of the kind that counts on this entry. Within that kind the lowest lifetime is the value. The methodology says which counts.">Counted</span>';
-const NOT_COUNTED = '<span class="chip not-counted" title="On this entry another kind of client counts: what this one held gives no value. The methodology says which counts.">Not counted</span>';
-const NOT_COUNTED_LIMIT = '<span class="chip not-counted" title="On this entry another kind of client counts: the window this evaluation gives is no value of the entry. The methodology says which counts.">Not counted</span>';
+/**
+ * Why no evaluation of a retention profile sets its value, in one line: on an entry not reached by login only plain
+ * requests sent straight to the provider can (`kindOrder`), and the profile has none. The page applies no rule: it
+ * says this only where the API marks no item `chosen`.
+ */
+function noneSetsValue(access: Summary["access"]): string {
+  if (access === "subscription") return "No evaluation is of a kind that sets the value on this entry";
+  return `No evaluation sets the value: on ${access === "api" ? "an API-key entry" : "an entry of unknown access"} only requests sent straight to the provider do, and none was made`;
+}
+
+/**
+ * What sets a value instead of an evaluation shown for comparison, in one line: the client of the measured statement
+ * of the safe value ("The value above comes from OpenAI's Codex CLI"), else the source the value comes from.
+ */
+function valueFrom(safe: SafeValue, what: string): string {
+  const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
+  if (measured) return `${what} above comes from ${e(measured.client_label ?? measured.client ?? "a client whose name is not recorded")}`;
+  return safe.source === null ? `${what} above is Unknown: no source states one` : `${what} above comes from ${SOURCE_NAME[safe.source]}`;
+}
+
+const SETS_VALUE = '<span class="chip counted" title="The evaluation that gives the value above: of the kind of client that counts on this entry, the lowest lifetime. The methodology says which kind counts.">Sets the value</span>';
+const COUNTS_TOO = '<span class="chip counted" title="Of the kind of client that counts on this entry, and not the one that gives the value: the lowest lifetime of that kind is the value. The methodology says which kind counts.">Counts too</span>';
+const FOR_COMPARISON = '<span class="chip not-counted" title="Published for comparison: on this entry another kind of client sets the value. The methodology says which kind counts.">For comparison</span>';
+const FOR_COMPARISON_LIMIT = '<span class="chip not-counted" title="Published for comparison: on this entry another kind of client sets the context window. The methodology says which kind counts.">For comparison</span>';
+
+/** What a row of a retention profile is told: the evaluation that gives its value, and what sets it, for those that do not. */
+interface ProfileValue {
+  /** The id of the evaluation the measured statement names (`evaluation_id`). Null where none does. */
+  named: string | null;
+  /** The line under an evaluation shown for comparison. */
+  from: string;
+}
 
 /**
  * The lifetime one client held with one request setting, on one row: the lifetime and its date, the client and whether
@@ -579,7 +608,7 @@ const NOT_COUNTED_LIMIT = '<span class="chip not-counted" title="On this entry a
  * opens onto the rest, out of sight until then: the ages it was tested from and those without a column, then each
  * evaluation with its settings, raw result, own results by age and note.
  */
-function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation[], today: Today, columns: readonly Column[]): string {
+function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation[], value: ProfileValue, today: Today, columns: readonly Column[]): string {
   const runs = item.evaluation_ids.flatMap((id) => evaluations.filter((run) => run.id === id));
   const proxy = proxyAskedText(item);
   const sent = !(item.parameter && item.value) ? "" : proxy
@@ -591,7 +620,9 @@ function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation
   const more = [sent ? "" : "No lifetime asked for", item.tested_from_s === null ? "No timed check" : `Tested from ${span(item.tested_from_s)}`, e(other)].filter(Boolean).join(" · ");
   const notes = runs.filter((run) => run.note).length;
   const opens = `${plural(item.evaluations, "evaluation")} · ${notes === 0 ? "" : notes === 1 ? "note and " : "notes and "}raw result${runs.length > 1 ? "s" : ""}`;
-  const what = `<strong class="client">${e(item.client_label ?? item.client ?? "")}</strong> ${item.chosen ? COUNTED : NOT_COUNTED}<div class="hint">${[sent, miss, checks].filter(Boolean).join(" · ")}</div><details class="runs"><summary>${opens}</summary></details>`;
+  const chip = !item.chosen ? FOR_COMPARISON : value.named !== null && item.evaluation_ids.includes(value.named) ? SETS_VALUE : COUNTS_TOO;
+  const from = item.chosen ? "" : `<div class="hint value-from">${value.from}</div>`;
+  const what = `<strong class="client">${e(item.client_label ?? item.client ?? "")}</strong> ${chip}${from}<div class="hint">${[sent, miss, checks].filter(Boolean).join(" · ")}</div><details class="runs"><summary>${opens}</summary></details>`;
   const results = item.results ?? [];
   return `<tbody class="item measured${item.chosen ? " counted" : " not-counted"}"><tr>${lifetimeHead(item, today)}<td class="through" data-label="Client">${what}</td>${heatCells(results, columns)}</tr><tr class="run-more"><td colspan="${2 + columns.length}">${more}</td></tr>${runs.map((run) => runRow(run, today, columns)).join("")}</tbody>`;
 }
@@ -599,18 +630,21 @@ function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation
 /**
  * The cache evaluations of an entry, one table for all. Per retention profile: first what its value rests on, where a
  * measurement gives it; then the lifetime each client held with each request setting, one short row each, those that
- * feed the value (`chosen`) first and marked Counted, the others marked Not counted and drawn quieter. A row opens
+ * feed the value (`chosen`) first, the one the measured statement names marked Sets the value and the others of its
+ * kind Counts too, then the others marked For comparison, with what sets the value instead, and drawn quieter. A row opens
  * onto its evaluations, their notes and raw results. Both profiles on every entry. The age columns are the published
  * ones (`cache_ages_s` of /api/v1/meta). What the ages and the cells are is said to a screen reader by the heading over
  * the ages, and in sight by the legend under the table: one sample cell and its words.
  */
-function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, SafeValue>, today: Today, ages: CacheAges): string {
+function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, SafeValue>, access: Summary["access"], today: Today, ages: CacheAges): string {
   const record = cache.lifetime;
   const columns = columnsOf(ages);
   const body = RETENTION_PROFILES.map((profile) => {
     const measured = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "measured");
     const ordered = [...measured.filter((item) => item.chosen), ...measured.filter((item) => !item.chosen)];
-    return profileRow(profile, ordered, safe[profile], columns, today) + ordered.map((item) => itemRows(item, cache.evaluations, today, columns)).join("");
+    const named = safe[profile].source === "measured" ? (safe[profile].sources.find((item) => item.source === "measured")?.evaluation_id ?? null) : null;
+    const value: ProfileValue = { named, from: valueFrom(safe[profile], "The value") };
+    return profileRow(profile, ordered, safe[profile], access, columns, today) + ordered.map((item) => itemRows(item, cache.evaluations, value, today, columns)).join("");
   }).join("");
   // An evaluation that is in no lifetime (no timed result, and a control that hit) is still on the page.
   const named = new Set(record.lifetimes.flatMap((item) => item.evaluation_ids));
@@ -661,14 +695,15 @@ function requestControlTable(controls: RequestControl[]): string {
  * the value (`chosen: false` in `measurements`: another kind of client counts on this entry) says so, as the cache
  * table does. The item is the one of the same route, client, date and raw result; the page applies no rule.
  */
-function measuredLimitRows(limits: MeasuredLimit[], measurements: readonly InputWindowMeasurement[]): string {
+function measuredLimitRows(limits: MeasuredLimit[], measurements: readonly InputWindowMeasurement[], window: SafeValue): string {
+  const from = `<div class="hint value-from">${valueFrom(window, "The context window")}</div>`;
   const cell = (value: number | null, label: string): string => `<td class="num" data-label="${label}">${value === null ? UNKNOWN : exact(value)}</td>`;
   const notCounted = (limit: MeasuredLimit): boolean =>
     measurements.some((item) => !item.chosen && item.route === limit.route && item.client === limit.client && item.date === limit.date && item.source === limit.source);
   return limits
     .map(
       (limit) =>
-        `<tr${notCounted(limit) ? ' class="not-counted"' : ""}><td data-label="Date">${limit.date ? `<span class="muted date">${e(limit.date)}</span>` : UNKNOWN}</td><td class="span-row" data-label="Route and client">${e(limit.route_label)}<div class="hint">${e(limit.client_label)}${notCounted(limit) ? ` ${NOT_COUNTED_LIMIT}` : ""}</div></td>${cell(limit.context, "Context")}${cell(limit.input_accepted, "Input accepted")}${cell(limit.input_refused, "Input refused")}${cell(limit.output, "Output limit")}${cell(limit.output_accepted, "Requested output accepted")}<td data-label="Evidence"><a href="${e(limit.source)}" rel="noopener">Raw result</a></td></tr>`,
+        `<tr${notCounted(limit) ? ' class="not-counted"' : ""}><td data-label="Date">${limit.date ? `<span class="muted date">${e(limit.date)}</span>` : UNKNOWN}</td><td class="span-row" data-label="Route and client">${e(limit.route_label)}<div class="hint">${e(limit.client_label)}${notCounted(limit) ? ` ${FOR_COMPARISON_LIMIT}` : ""}</div>${notCounted(limit) ? from : ""}</td>${cell(limit.context, "Context")}${cell(limit.input_accepted, "Input accepted")}${cell(limit.input_refused, "Input refused")}${cell(limit.output, "Output limit")}${cell(limit.output_accepted, "Requested output accepted")}<td data-label="Evidence"><a href="${e(limit.source)}" rel="noopener">Raw result</a></td></tr>`,
     )
     .join("");
 }
@@ -886,7 +921,7 @@ export function entryHtml(view: EntryView): string {
   ${valueTable("Limit", row("input_window", note) + row("max_output"))}
   <h3>Limit evaluations <span class="hint">tokens</span></h3>
   <div class="scroll"><table class="facts stack-tablet"><thead><tr><th scope="col">Date</th><th scope="col">Route and client</th><th scope="col" class="num">Context</th><th scope="col" class="num">Input accepted</th><th scope="col" class="num">Input refused</th><th scope="col" class="num">Output limit</th><th scope="col" class="num">Requested output accepted</th><th scope="col">Evidence</th></tr></thead><tbody>${
-    measuredLimits.length > 0 ? measuredLimitRows(measuredLimits, extension.limits.input_window.measurements) : '<tr class="empty-row"><td colspan="8" class="muted">No limit evaluation on this entry.</td></tr>'
+    measuredLimits.length > 0 ? measuredLimitRows(measuredLimits, extension.limits.input_window.measurements, safe.input_window) : '<tr class="empty-row"><td colspan="8" class="muted">No limit evaluation on this entry.</td></tr>'
   }</tbody></table></div>
 </section>
 
@@ -901,7 +936,7 @@ export function entryHtml(view: EntryView): string {
   <h2 id="cache">Prompt caching</h2>
   ${valueTable("Lifetime", row("cache_short") + row("cache_long"))}
   <h3>Cache evaluations</h3>
-  ${evaluationsTable(cache, { short: safe.cache_short, long: safe.cache_long }, today, cache_ages_s)}
+  ${evaluationsTable(cache, { short: safe.cache_short, long: safe.cache_long }, summary.access, today, cache_ages_s)}
   <h3>Cache modes</h3>
   ${cacheDocumented(cache.documented, sourceOf("capabilities.cache", provenance, extension.origin))}
   <h3>Retention</h3>

@@ -112,8 +112,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   retention's band says first what a measured value rests on: the measured statement of `safe.cache_short` or
   `safe.cache_long` (its `value`, `below`, `client_label` and `date`) in fixed words (`restsOn`), the line the value's
   warning prints; it is no verdict and works nothing out. Then one short row per client and setting: the lifetime, its
-  date, the client, `Counted` or `Not counted` (`chosen`), the first miss and the checks, and the results by age, those
-  that do not count drawn fainter. Everything else is under the row, out of sight until it is opened: the age it was
+  date, the client, its mark, the first miss and the checks, and the results by age, those that do not count drawn
+  fainter. The mark is the API's, words only: a `chosen` item is `Sets the value` where it holds the evaluation the
+  measured statement names (`evaluation_id`), else `Counts too`; an item not chosen is `For comparison`, with one line
+  naming what sets the value instead (the measured statement's client, else the safe value's source). A band with
+  evaluations and none chosen says why in one line. A limit evaluation whose item is not chosen is `For comparison` too.
+  Never "Not counted": it reads as a run thrown out. Everything else is under the row, out of sight until it is opened: the age it was
   tested from, the ages without a column, and each evaluation with its settings, raw result, own results and note.
   Nothing is left out of the page or of its markdown; a note never goes back into the row.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the

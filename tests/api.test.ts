@@ -1106,7 +1106,7 @@ describe("entry pages", () => {
       shell: async () => new Response(pageShell),
     });
 
-  it("marks Not counted the limit evaluations whose item the API publishes with chosen false, and no other", async () => {
+  it("marks For comparison the limit evaluations whose item the API publishes with chosen false, and no other", async () => {
     // added-login/lab/model-2, a login: the direct window counts; the proxy's bracket and the agent's read size do not;
     // the vendor's client gave no window, so it has no item to say anything of.
     const html = await (await page("/entries/added-login/lab/model-2")).text();

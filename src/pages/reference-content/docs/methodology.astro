@@ -77,7 +77,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>
         On an entry reached with an API key, only requests sent straight to the provider count. On a subscription login, the vendor's own client counts first; where it measured
         nothing, requests sent straight to the provider; where none of those either, a proxy. Measurements of the other kinds stay published on the entry's page, marked{" "}
-        <em>Not counted</em>, and give no value.
+        <em>For comparison</em> with what sets the value instead, and give no value.
       </li>
       <li>
         This is decided for each quantity, and for each cache lifetime on its own. Within the kind that counts, the lowest value counts, and the warning names the measurement
@@ -487,8 +487,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> says first, for each retention profile whose value is
       measured, what that value rests on: the age up to which every check hit and the age of the first miss, then the client that measured it and the date. It then lists the
-      lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, marked <em>Counted</em>, then the others,
-      marked <em>Not counted</em> and drawn fainter. Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
+      lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, the one that gives the value marked{" "}
+      <em>Sets the value</em> and any other of its kind <em>Counts too</em>; then the others, marked <em>For comparison</em> with the client or source the value comes from
+      instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
       are in the hover text and in the API.
     </p>
     <p>
