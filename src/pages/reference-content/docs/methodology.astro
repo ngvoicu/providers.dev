@@ -432,6 +432,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
     </ul>
     <p>
+      An evaluation is filed by the lifetime its requests asked the provider for when they reached it, not by the one the client asked for. Provimux asks Anthropic for the 1-hour
+      cache on every request of a Claude login, so an evaluation through it on a Claude login is a long one even where the client asked for no lifetime, and that lifetime says{" "}
+      <em>Provimux asked for 1 h</em> instead of <em>Sent</em>. On such a route the short lifetime has no evaluation through Provimux.
+    </p>
+    <p>
       Both profiles are there on every entry. A profile with no lifetime measured says <em>No evaluation</em>; that is not 0 %, and it says nothing about whether the provider accepts a
       lifetime. What a request can ask for is a separate record, <em>Retention</em>, on every entry's page: whether a lifetime is accepted, the request field, the accepted values and which
       value gives which line. It is filled from the provider's own documentation, quoted with the record: the field as a request sends it (<code>cache_control.ttl</code>, say), its

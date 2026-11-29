@@ -3,7 +3,7 @@ import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText,
 import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
-import { entryHtml, evaluationStrip, piRechecked, rowHtml, tableHead } from "../src/core/render.ts";
+import { entryHtml, evaluationStrip, piRechecked, proxyAskedText, rowHtml, tableHead } from "../src/core/render.ts";
 import { DOCUMENTS_FOLD_TITLE, evidenceHtml, modelHtml, modelsTableHtml, providerHtml } from "../src/core/detail-view.ts";
 import { modelsHtml, providersHtml } from "../src/core/catalog-view.ts";
 import type { ProviderSummary } from "../src/core/entries.ts";
@@ -26,7 +26,7 @@ const count = (html: string, part: string): number => html.split(part).length - 
 function run(id: string, client: string, profile: RetentionProfile, results: [number, number, number][], more: Partial<CacheEvaluation> = {}): CacheEvaluation {
   return {
     id, route: "lab-api", route_label: "Lab API key", client, client_label: `Requests sent through ${client}`, date: "2026-11-04", request_settings: {},
-    retention_profile: profile, parameter: null, value: null, late_excluded: 0, note: null, source: `https://example.com/results/${id}.json`,
+    retention_profile: profile, parameter: null, value: null, asked_by: null, late_excluded: 0, note: null, source: `https://example.com/results/${id}.json`,
     results: results.map(([age, hits, checks]) => cacheResult(age === 0 ? "control" : "timed", age, hits, checks)),
     client_kind: client === "direct" ? "direct" : client === "muse-code" ? "own_client" : "proxy",
     tools: { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null },
@@ -365,6 +365,24 @@ describe("prompt caching on an entry page", () => {
     // A lifetime whose requests asked for none says so there.
     const wonder = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!;
     expect(text(wonder.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("No lifetime asked for · Tested from 2.5 min");
+  });
+
+  it("says where the proxy, not the client, asked for the lifetime: its own lifetime, apart from the one the client asked for", () => {
+    // claude-subscription/claude-fable-5-2 as filed on 2026-11-29: LF1 sent no ttl and Provimux asked for the hour; LF2 sent it.
+    const settings = { format: "messages", ttl: "1h" };
+    const lf1 = run("logins-2026-11-17/LF1", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", asked_by: "proxy", request_settings: settings });
+    const lf2 = run("logins-2026-11-17/LF2", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", asked_by: "client", request_settings: settings });
+    const html = section(page(cacheOf(undefined, [lf1, lf2], "subscription")));
+    const rows = bodies(html);
+    expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted", "item measured counted"]);
+    expect(rows[2]).toMatch(/^item measured counted: 1 h .* Counted Sent cache_control\.ttl=1h · First miss 1 h 5 min/);
+    expect(rows[3]).toMatch(/^item measured counted: 1 h .* Counted Provimux asked for 1 h: cache_control\.ttl=1h · First miss 1 h 5 min/);
+    expect(rows[3]).toContain("logins-2026-11-17/LF1 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h · Provimux asked for 1 h");
+    expect(html).toContain('<span title="The client sent no lifetime; Provimux, which the requests went through, asked the provider for this one.');
+    expect(rows[2]).not.toContain("Provimux asked");
+    expect(proxyAskedText({ parameter: "prompt_cache_retention", value: "24h", asked_by: "proxy" })).toBe("Provimux asked for 24 h");
+    expect(proxyAskedText({ parameter: "cache_control.ttl", value: "1h", asked_by: "client" })).toBeNull();
+    expect(proxyAskedText({ parameter: null, value: null, asked_by: null })).toBeNull();
   });
 
   it("labels a lifetime asked by prompt_cache_options.ttl as sent, on the entry page and in the evidence strip", () => {

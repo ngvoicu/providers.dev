@@ -541,6 +541,8 @@ export const ObservedRun = z.looseObject({
   note: z.string().optional(),
   /** What sent the requests, with versions (groundtruth, from 2026-11-29); a key it does not give is not recorded. */
   tools: z.record(z.string(), z.string().nullable()).optional(),
+  /** The fields of options a proxy added to the requests, which the client did not send (groundtruth, from 2026-11-29). */
+  added_by_proxy: z.record(z.string(), z.json()).optional(),
 })
   // A run has one check result per age: groundtruth keys a run's checks by age, also where one run continues another.
   // A file that holds an age twice is wrong, and is refused rather than read in an order-dependent way.

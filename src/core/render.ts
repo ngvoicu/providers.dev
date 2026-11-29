@@ -1,6 +1,7 @@
 // HTML for the entry table and the entry detail view. The same functions render server responses and
 // re-render in the browser, so a row looks and reads the same wherever it appears.
 import {
+  lifetimeSeconds,
   RETENTION_PROFILES,
   settingsText,
   toolsText,
@@ -540,6 +541,18 @@ function lifetimeHead(item: CacheLifetimeItem, today: Today): string {
   return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s)}</span>${date}</td>`;
 }
 
+/**
+ * Where the proxy, not the client, asked for an evaluation's lifetime (`asked_by: "proxy"`), in words: "Provimux asked for
+ * 1 h". Null where the client asked for it or none was asked for. The proxies of the evaluations are Provimux.
+ */
+export function proxyAskedText(run: Pick<CacheEvaluation, "parameter" | "value" | "asked_by">): string | null {
+  if (run.asked_by !== "proxy" || run.value === null) return null;
+  const seconds = lifetimeSeconds(run.value);
+  return `Provimux asked for ${seconds === undefined ? run.value : span(seconds)}`;
+}
+
+const PROXY_ASKED_TITLE = "The client sent no lifetime; Provimux, which the requests went through, asked the provider for this one. The evaluation is filed by the lifetime that reached the provider.";
+
 /** The note of an evaluation, on a row of its own under the evaluation, as wide as the table. */
 const noteRow = (run: CacheEvaluation, columns: readonly Column[]): string =>
   run.note ? `<tr class="run-text"><td colspan="${2 + columns.length}"><p class="run-note"><b>Note</b> ${e(run.note)}</p></td></tr>` : "";
@@ -552,7 +565,8 @@ function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]):
   const settings = settingsText(run.request_settings);
   const other = otherAges(run.results, columns);
   const date = isStale(run.date, today) ? `<span class="stale" title="Evaluated more than ${plural(today.stale_after_days, "day")} ago.">${e(run.date)} · stale</span>` : `<span class="muted date" title="The date of this evaluation.">${e(run.date)}</span>`;
-  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))}${settings ? ` · <code>${e(settings)}</code>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
+  const proxy = proxyAskedText(run);
+  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
 const COUNTED = '<span class="chip counted" title="A client of the kind that counts on this entry. Within that kind the lowest lifetime is the value. The methodology says which counts.">Counted</span>';
@@ -567,7 +581,10 @@ const NOT_COUNTED_LIMIT = '<span class="chip not-counted" title="On this entry a
  */
 function itemRows(item: CacheLifetimeItem, evaluations: readonly CacheEvaluation[], today: Today, columns: readonly Column[]): string {
   const runs = item.evaluation_ids.flatMap((id) => evaluations.filter((run) => run.id === id));
-  const sent = item.parameter && item.value ? `Sent <code>${e(item.parameter)}=${e(item.value)}</code>` : "";
+  const proxy = proxyAskedText(item);
+  const sent = !(item.parameter && item.value) ? "" : proxy
+    ? `<span title="${PROXY_ASKED_TITLE}">${e(proxy)}: <code>${e(item.parameter)}=${e(item.value)}</code></span>`
+    : `Sent <code>${e(item.parameter)}=${e(item.value)}</code>`;
   const miss = item.first_miss_s === null ? "No miss" : `First miss ${ageText(item.first_miss_s)}`;
   const checks = `<span title="Re-sends served from the cache, of those made, the control included.">${exact(item.hits)} of ${exact(item.checks)} checks hit</span>`;
   const other = item.results ? otherAges(item.results, columns) : "";

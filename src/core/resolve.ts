@@ -8,6 +8,7 @@ import {
   documentedItems,
   evaluationLifetime,
   lifetimeAsked,
+  lifetimeAskedBy,
   lifetimeSeconds,
   profileOf,
   retentionOf,
@@ -703,6 +704,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         retention_profile: declaredProfile ?? profileOf(asked?.value ?? null, model),
         parameter: asked?.parameter ?? null,
         value: asked?.value ?? null,
+        asked_by: lifetimeAskedBy(settings, run.added_by_proxy as JsonObject | undefined),
         // One result per exact age, the control first. An age with no check made has no result.
         results: [
           ...(run.control && run.control.total > 0 ? [cacheResult("control", 0, run.control.warm, run.control.total)] : []),

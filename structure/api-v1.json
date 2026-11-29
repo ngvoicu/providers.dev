@@ -2655,6 +2655,14 @@
           "type": "string",
           "nullable": true
         },
+        "asked_by": {
+          "type": "string",
+          "enum": [
+            "client",
+            "proxy"
+          ],
+          "nullable": true
+        },
         "evaluations": {
           "type": "integer",
           "minimum": 0
@@ -2774,6 +2782,14 @@
         },
         "value": {
           "type": "string",
+          "nullable": true
+        },
+        "asked_by": {
+          "type": "string",
+          "enum": [
+            "client",
+            "proxy"
+          ],
           "nullable": true
         },
         "results": {
@@ -5288,6 +5304,14 @@
         },
         "value": {
           "type": "string",
+          "nullable": true
+        },
+        "asked_by": {
+          "type": "string",
+          "enum": [
+            "client",
+            "proxy"
+          ],
           "nullable": true
         },
         "results": {

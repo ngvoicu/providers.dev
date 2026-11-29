@@ -38,6 +38,13 @@ export interface DocumentedCaching {
   documented: CacheDocumentation;
   ttl: Record<CacheMode, string[] | null>;
 }
+/**
+ * Who asked the provider for the lifetime of an evaluation (its `parameter` and `value`): `client`, the client sent it;
+ * `proxy`, the proxy the requests went through added it and the client sent none (groundtruth's `added_by_proxy`:
+ * Provimux asks Anthropic for the 1-hour cache on every Claude login). Null where no lifetime was asked for.
+ */
+export type LifetimeAskedBy = "client" | "proxy" | null;
+
 /** short = the cache a request gets without asking for a lifetime, or with the shortest one; long = a longer lifetime it asked for. */
 export type RetentionProfile = "short" | "long";
 export const RETENTION_PROFILES = ["short", "long"] as const;
@@ -67,6 +74,8 @@ export interface CacheEvaluation {
   retention_profile: RetentionProfile;
   parameter: string | null;
   value: string | null;
+  /** Who put that lifetime into the requests: the client, or the proxy they went through. Null = none was asked for. Since 1.8.0. */
+  asked_by: LifetimeAskedBy;
   results: CacheResult[];
   /** Checks left out because they ran too late for their age. Null = the evaluation does not record it. */
   late_excluded: number | null;
@@ -151,6 +160,8 @@ export interface CacheLifetimeItem {
   client_label: string | null;
   parameter: string | null;
   value: string | null;
+  /** Measured: who asked for that lifetime, as on its evaluations. Null on a documented item. Since 1.8.0. */
+  asked_by: LifetimeAskedBy;
   evaluations: number;
   evaluation_ids: string[];
   checks: number;
@@ -295,11 +306,28 @@ const LIFETIME_SETTINGS: readonly { path: readonly string[]; name: string; locat
  */
 export function lifetimeAsked(settings: JsonObject | undefined): { parameter: string; location: string; value: string } | null {
   for (const field of LIFETIME_SETTINGS) {
-    let value: Json | undefined = settings;
-    for (const key of field.path) value = isObject(value) ? value[key] : undefined;
+    const value = settingAt(settings, field.path);
     if (typeof value === "string" && value) return { parameter: field.name, location: field.location, value };
   }
   return null;
+}
+
+function settingAt(settings: JsonObject | undefined, path: readonly string[]): Json | undefined {
+  let value: Json | undefined = settings;
+  for (const key of path) value = isObject(value) ? value[key] : undefined;
+  return value;
+}
+
+/**
+ * Who asked for the lifetime `lifetimeAsked` reads from the settings: the proxy, where the fields the proxy added
+ * (`added`, groundtruth's `added_by_proxy`) hold the same value at the same place; else the client. Null where none
+ * was asked for.
+ */
+export function lifetimeAskedBy(settings: JsonObject | undefined, added: JsonObject | undefined): LifetimeAskedBy {
+  const asked = lifetimeAsked(settings);
+  if (!asked) return null;
+  const field = LIFETIME_SETTINGS.find((item) => item.name === asked.parameter)!;
+  return settingAt(added, field.path) === asked.value ? "proxy" : "client";
 }
 
 /**
@@ -381,6 +409,7 @@ const documentedItem = (profile: RetentionProfile, lifetime: number, mode: Cache
   client_label: null,
   parameter: null,
   value: null,
+  asked_by: null,
   evaluations: 0,
   evaluation_ids: [],
   checks: 0,
@@ -477,6 +506,7 @@ function measuredItem(members: readonly { evaluation: CacheEvaluation; lifetime:
     client_label: first.client_label,
     parameter: first.parameter,
     value: first.value,
+    asked_by: first.asked_by,
     evaluations: members.length,
     evaluation_ids: members.map((member) => member.evaluation.id).sort(),
     checks: results.reduce((sum, result) => sum + result.checks, 0),
@@ -507,8 +537,8 @@ export function cacheLifetime(
   });
   const groups = new Map<string, typeof counted>();
   for (const member of counted) {
-    const { retention_profile, parameter, value, client } = member.evaluation;
-    const key = JSON.stringify([retention_profile, parameter, value, client, member.evaluation.client_kind]);
+    const { retention_profile, parameter, value, client, asked_by } = member.evaluation;
+    const key = JSON.stringify([retention_profile, parameter, value, client, member.evaluation.client_kind, asked_by]);
     groups.set(key, [...(groups.get(key) ?? []), member]);
   }
   const measured = [...groups.values()].map(measuredItem).sort(
@@ -519,7 +549,8 @@ export function cacheLifetime(
       byCharacters(a.value, b.value) ||
       byCharacters(a.client, b.client) ||
       byCharacters(a.parameter, b.parameter) ||
-      byCharacters(a.client_kind, b.client_kind),
+      byCharacters(a.client_kind, b.client_kind) ||
+      byCharacters(a.asked_by, b.asked_by),
   );
   // Which kind counts, per profile (design/sources-side-by-side.md, 2.3): the items of the others stay, not chosen.
   for (const profile of RETENTION_PROFILES) {

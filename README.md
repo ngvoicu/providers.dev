@@ -692,6 +692,12 @@ owner's word of 2026-11-29: `direct` is "groundtruth's probe, straight to the pr
 probe, through Provimux" and `agent+cliproxyapi` "Pi with pi-provimux, through Provimux", where they were "Requests
 sent straight to the provider", "Requests sent through Provimux" and "A coding agent, through Provimux". Client ids
 and every other field stay as they were.
+1.8.0 added `asked_by` to every cache evaluation and every cache lifetime item (`client`, `proxy` or `null`): who put
+the lifetime asked for (`parameter`, `value`) into the requests that reached the provider. groundtruth files each run
+by that lifetime since 2026-11-29: where a proxy added it, the run's `options` hold it and its `added_by_proxy` names
+it (Provimux asks Anthropic for the 1-hour cache on every Claude login), so the evaluation is a long one with
+`asked_by: "proxy"`, and an item holds evaluations of one `asked_by` only. The page says "Provimux asked for 1 h" on
+such a lifetime and its evaluations, where one the client asked for says "Sent".
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

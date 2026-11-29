@@ -513,6 +513,21 @@ describe("resolve: measurements", () => {
     expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations[0]!.tools).toEqual({ probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null });
   });
 
+  it("files a run by the lifetime that reached the provider, and says where the proxy asked for it (added_by_proxy)", () => {
+    const one = observed.cache[0]!;
+    const asked = (id: string, more: Partial<ObservedFile["cache"][number]>) => ({ ...one, id, source: `results/${id}.json`, options: { format: "messages", ttl: "1h" }, ...more });
+    const file: ObservedFile = { ...observed, cache: [asked("by-proxy", { added_by_proxy: { ttl: "1h" } }), asked("by-client", {}), one] };
+    const { catalog } = resolve(input([], { observed: file, routes, labels: directLabel, additions: [login] }));
+    const cache = ext(catalog.lab!.models["model-a"]!).cache;
+    const byId = Object.fromEntries(cache.evaluations.map((run) => [run.id, run]));
+    expect(byId["by-proxy"]).toMatchObject({ retention_profile: "long", parameter: "cache_control.ttl", value: "1h", asked_by: "proxy", request_settings: { format: "messages", ttl: "1h" } });
+    expect(byId["by-client"]).toMatchObject({ retention_profile: "long", parameter: "cache_control.ttl", value: "1h", asked_by: "client" });
+    expect(byId["run-1"]).toMatchObject({ retention_profile: "short", parameter: null, value: null, asked_by: null });
+    // One lifetime each: the proxy's and the client's are not added together.
+    const long = cache.lifetime.lifetimes.filter((item) => item.retention_profile === "long" && item.basis === "measured");
+    expect(long.map((item) => [item.asked_by, item.evaluation_ids])).toEqual([["client", ["by-client"]], ["proxy", ["by-proxy"]]]);
+  });
+
   it("creates an entry for a route upstream does not list, and reports routes it cannot place", () => {
     const { catalog, issues } = resolve(input([], { observed, routes, labels: directLabel, additions: [login] }));
     const added = catalog["lab-login"]!.models.a!;
@@ -726,7 +741,7 @@ describe("resolve: measurements", () => {
       expect(lifetime.lifetimes).toEqual([
         {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-05", lifetime_s: 300, mode: null, documented_as: null,
-          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
+          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, asked_by: null, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
           tested_from_s: 300, first_miss_s: null, results: [{ kind: "timed", age_s: 300, hits: 3, checks: 3, hit_rate_pct: 100 }],
           client_kind: "direct", chosen: true,
         },

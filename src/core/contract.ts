@@ -53,10 +53,13 @@ export const CacheResultSchema = z
   })
   .describe("What was seen at one age.") satisfies z.ZodType<CacheResult>;
 
+const askedBy = z.enum(["client", "proxy"]).nullable();
+
 const retentionSetting = {
   retention_profile: RetentionProfileSchema,
   parameter: z.string().nullable().describe("The request field that asked for the lifetime, for example cache_control.ttl, prompt_cache_retention or prompt_cache_options.ttl. Null = no lifetime was asked for."),
   value: z.string().nullable().describe("The value sent in it, for example 1h. Null together with parameter."),
+  asked_by: askedBy.describe("Since 1.8.0. Who put that lifetime into the requests that reached the provider: client = the client sent it; proxy = the proxy the requests went through added it, and the client sent none (Provimux asks Anthropic for the 1-hour cache on every Claude login). An evaluation is filed by the lifetime that reached the provider, whoever asked. Null together with parameter."),
 };
 
 export const CacheEvaluationSchema = z
@@ -104,6 +107,7 @@ export const CacheLifetimeItemSchema = z
     client_label: z.string().nullable().describe("Measured: its public label. Null on a documented item."),
     parameter: z.string().nullable().describe("Measured: the request field that asked for the lifetime, as on the evaluations. Null = no lifetime was asked for, and on a documented item."),
     value: z.string().nullable().describe("Measured: the value sent in it. Null together with parameter."),
+    asked_by: askedBy.describe("Since 1.8.0. Measured: who asked for that lifetime, as on its evaluations (client or proxy); an item holds evaluations of one only. Null together with parameter, and on a documented item."),
     evaluations: z.int().min(0).describe("Measured: how many evaluations the item is made from, at least 1. 0 on a documented item."),
     evaluation_ids: z.array(z.string()).describe("Measured: their ids, sorted, as in the entry's evaluations and in /api/v1/evaluations/cache. Empty on a documented item."),
     checks: z.int().min(0).describe("Measured: re-sends made in them, the control included. 0 on a documented item."),
