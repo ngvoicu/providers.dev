@@ -13,6 +13,7 @@ import type { Index } from "../src/core/entries.ts";
 import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
 import { htmlToMarkdown, pictureWords } from "../src/core/markdown.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
+import { WORKER_PAGES } from "../src/core/served-pages.ts";
 import { pageFiles, sitePages } from "../src/core/site-files.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { edge } from "./edge.ts";
@@ -317,6 +318,17 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     const text = await response.text();
     expect(text).toMatch(/^# providers\.dev\n\n> /);
     expect((await ask("/llms.txt", {}, "HEAD")).status).toBe(200);
+    // Negotiation is promised only for the pages the Worker answers, by name; every page's markdown at its own address (D1).
+    const promises = text.split("\n").filter((line) => /Accept: text\/markdown|format=markdown/.test(line));
+    expect(promises).toEqual([`Only ${[...WORKER_PAGES.keys()].map((path) => `\`${path}\``).join(", ")} also answer in markdown at their own address, to \`Accept: text/markdown\` or \`?format=markdown\`.`]);
+    expect(text).toContain("add `.md` to an entry's address (`/entries/{provider}/{model}.md`), add `index.html.md` to any other page's address");
+    for (const family of ["/entries/", "/providers/", "/models/"]) expect(promises.join("")).not.toContain(family);
+    // And it holds: a page of each family answers HTML to both, a page of the Worker markdown.
+    for (const path of ["/entries/provider-01/lab/model-2", "/providers/provider-00/", "/models/lab/model-2/"]) {
+      expect([path, (await ask(path, { Accept: "text/markdown" })).headers.get("Content-Type")]).toEqual([path, "text/html; charset=utf-8"]);
+      expect([path, (await ask(`${path}?format=markdown`)).headers.get("Content-Type")]).toEqual([path, "text/html; charset=utf-8"]);
+    }
+    for (const path of WORKER_PAGES.keys()) expect([path, (await ask(path, { Accept: "text/markdown" })).headers.get("Content-Type")]).toEqual([path, MARKDOWN]);
     const links = [...text.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
     expect(links.length).toBeGreaterThan(12);
     // The products' own sites, under Optional, in the order of LLMS_PRODUCTS.

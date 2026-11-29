@@ -5,6 +5,7 @@ import { SITE } from "./crawl.ts";
 import type { Summary } from "./entries.ts";
 import { PI_CACHE_KEEPER } from "./pi-cache-keeper-site.ts";
 import { PROVIMUX } from "./provimux-site.ts";
+import { WORKER_PAGES } from "./served-pages.ts";
 import type { CanonicalModel } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import { TEAMVSSOLO } from "./teamvssolo-site.ts";
@@ -32,5 +33,5 @@ export async function llms(api: (path: string) => Promise<Response>): Promise<st
     if (!await twinTaken(item)) { entry = item; break; }
   }
   const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
-  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS });
+  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()] });
 }

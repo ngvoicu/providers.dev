@@ -112,6 +112,11 @@ interface LlmsInput {
   /** A canonical model to show as the example: the entry's, or the first of the list. */
   model: string | null;
   products: readonly { name: string; site: string; what: string }[];
+  /**
+   * The pages that also answer in markdown at their own address to `Accept: text/markdown` and `?format=markdown`:
+   * those the Worker answers (WORKER_PAGES of src/core/served-pages.ts). Every other page is a file, HTML only (D1).
+   */
+  negotiated: readonly string[];
 }
 
 /**
@@ -132,7 +137,9 @@ export function llmsTxt(input: LlmsInput): string {
     "",
     `Dataset ${meta.dataset_version}, published ${meta.generated_at}: ${count(meta.counts.entries)} entries (a model at a provider, by one access method), ${count(meta.counts.providers)} providers, ${count(meta.counts.models)} models.`,
     "",
-    "Every page has a markdown version with the same content: add `.md` to an entry's address (`/entries/{provider}/{model}.md`), add `index.html.md` to any other page's address (they end in `/`), or ask for the page itself with `Accept: text/markdown`.",
+    "Every page has a markdown version with the same content, at an address of its own: add `.md` to an entry's address (`/entries/{provider}/{model}.md`), add `index.html.md` to any other page's address (they end in `/`). Ask for that address: the pages of entries, providers and models answer in HTML whatever the `Accept` header or the query says.",
+    "",
+    `Only ${input.negotiated.map((path) => `\`${path}\``).join(", ")} also answer in markdown at their own address, to \`Accept: text/markdown\` or \`?format=markdown\`.`,
     "",
     "## API",
     "",

@@ -1014,8 +1014,8 @@ redirected. HSTS is not set.
 - Every page has a markdown version: `index.html.md` after an address that ends in `/` (`/index.html.md`,
   `/providers/anthropic/index.html.md`, `/models/openai/gpt-6.1-terra/index.html.md`, `/evidence/index.html.md`,
   `/docs/methodology/index.html.md`), `.md` after an entry's address (`/entries/anthropic/claude-opus-5-5.md`). A
-  list's markdown is the whole list, as its page. The pages the Worker answers (the home page, `/evidence/`, the
-  documents) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
+  list's markdown is the whole list, as its page. The pages the Worker answers (`/`, `/evidence/`, `/docs/api/`,
+  `/docs/methodology/`, `/docs/licensing/`, `/docs/contributing/`: `WORKER_PAGES` in `src/core/served-pages.ts`) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
   `text/markdown` with a quality above 0 and not below that of `text/html` (in either order; `*/*` alone, no header,
   or `text/markdown;q=0` get HTML), with `Vary: Accept`. A page of an entry, a provider or a model is a file served
   without the Worker, so it answers in HTML only; its markdown is at its own address, named in the page's head
