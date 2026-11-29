@@ -271,8 +271,34 @@ describe("Provimux's pages", () => {
     }
     // office@providers.dev, and the screenshots' made-up accounts at example.com.
     for (const address of text.match(/[\w.+-]+@[\w-]+\.[\w.]+/g)!) expect(address).toMatch(/^(office@providers\.dev|[a-z]+@example\.com)$/);
-    // Where logins are explained, the note on providers' terms goes with them.
-    expect(home.replace(/\s+/g, " ")).toContain("Whether a provider allows a third-party tool to use its subscription login is that provider's decision: Anthropic's terms do not allow it, and OpenAI has not authorized it.");
     expect(layout).toContain("It is not affiliated with or endorsed by Anthropic or OpenAI.");
+  });
+
+  it("leads with API keys: the tagline, then one endpoint for every key and what it brings, and one sentence on subscription logins", () => {
+    const flat = home.replace(/\s+/g, " ");
+    const pitch = "One self-hosted, OpenAI-compatible endpoint for all your AI API keys, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.";
+    expect(home).toContain("<h1>One key for every AI account.</h1>");
+    expect(home).toContain(`  "${pitch}";`);
+    expect(flat).toContain(`<p class="pmx-lead"> ${pitch} </p>`);
+    expect(body.replace(/\s+/g, " ")).toContain("one OpenAI-compatible endpoint for all your AI API keys, open to everyone you choose, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.");
+    // What you get, in the order the page then tells it: the endpoint, fallbacks, the cache, the cost, the models, a key per person.
+    expect(flat).toContain('<h2 id="get-title">What you get with your API keys</h2>');
+    expect([...home.matchAll(/^ {4}label: "([^"]+)",$/gm)].map((match) => match[1])).toEqual(["One endpoint", "Fallbacks", "Prompt cache", "Cost", "Models", "Team"]);
+    expect([...home.matchAll(/^ {2}<section id="([^"]+)"/gm)].map((match) => match[1])).toEqual(["get", "install", "pools", "savings", "only-your-names", "console", "adds", "pi", "cache-keeper", "support", "built-on"]);
+    for (const [, href] of home.matchAll(/^ {4}href: "#([^"]+)",$/gm)) expect(home, href).toMatch(new RegExp(`id="${href}"|id: "${href}"`));
+    for (const words of [
+      "<h3 id=\"your-accounts\">Your API keys</h3>", "<topic>Model lists for API keys", "<code>fixed-models: true</code> keeps a key to its rows.",
+      "X-CPA-AUTH-KIND: <span class=\"pmx-t-api\">apikey</span>", "answered: <span class=\"pmx-t-api\">OpenRouter api</span>",
+      "<code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>",
+    ]) expect(flat.replace('topic: "Model lists', "<topic>Model lists"), words).toContain(words);
+    // A subscription login: the owner's one sentence, where keys are added. Elsewhere only the pictures' alt texts, which say what the pictures show.
+    expect(flat).toContain("Provimux can also use a subscription login you own; whether a provider allows that is set by its terms, and you are responsible for following them.");
+    const shown = home.split("\n").filter((line) => !/^\s*(\/\/|\/?\*|alt: "|const (accounts|models) = shot\()/.test(line)).join("\n");
+    expect(shown.match(/subscription/gi)).toHaveLength(1);
+    for (const words of ["Devin", "oauth", " sub\"", " sub<", "your subscriptions"]) expect(shown, words).not.toContain(words);
+    expect([layout, body].join("\n").match(/subscription/gi)).toHaveLength(2);
+    // Not released, so not said: a budget or a limit per key or person, routing by price.
+    for (const words of ["budget", "spend limit", "cheapest key", "routes by price"]) expect([shown, layout, body].join("\n").toLowerCase(), words).not.toContain(words);
+    expect(flat).toContain("nothing is chosen by price or speed.");
   });
 });

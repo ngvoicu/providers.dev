@@ -16,6 +16,14 @@
 // that release's notes; the Routing page's card from provimux-ui v1.29.2-pmx.8's release notes. /provimux-route, the
 // figures pi-provimux hands on and pi-cache-keeper's footer from the READMEs and notes of pi-provimux 105.0.9 and
 // pi-cache-keeper 0.10.9.
+//
+// The page leads with API keys (the owner, 2026-11-29): the tagline stays, the line under it and "What you get"
+// (#get) say what Provimux does with API keys, each from a README section named above, and "Model lists for API keys"
+// from the README's section of that name (v8.1.2-pmx.2). Every example is an API key. A subscription login has one
+// sentence, in the owner's words, under "Your API keys", the sentence that opens the README's "Subscription logins";
+// what Provimux does only for logins is told there and not here. The pictures are the released console's and stay as
+// they are, so their alt texts say what they show. Not released, and not promised here: a budget or a limit per key or person,
+// routing by price or speed, a billed cost other than the one OpenRouter reports.
 import Provimux from "../../layouts/Provimux.astro";
 import { PROVIMUX_SITE } from "../../core/provimux-site.ts";
 import { productGraph } from "../../core/structured-data.ts";
@@ -26,7 +34,7 @@ const cliproxyapi = "https://github.com/router-for-me/CLIProxyAPI";
 const install = "brew install ngvoicu/tap/provimux";
 const title = "Provimux · One key for every AI account";
 const description =
-  "A self-hosted AI gateway: one OpenAI-, Claude- and Gemini-compatible endpoint for your API keys and accounts, with the prompt cache kept in use and the account behind every answer shown.";
+  "One self-hosted, OpenAI-compatible endpoint for all your AI API keys, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.";
 // The structured data says what the page says: free and MIT, built on CLIProxyAPI (credited as #built-on credits it),
 // the platforms of "Other ways to install", the latest release. No offer, rating or review.
 const jsonLd = productGraph({
@@ -40,10 +48,73 @@ const jsonLd = productGraph({
   more: { operatingSystem: "macOS, Linux, Windows, FreeBSD", downloadUrl: `${github}/releases/latest` },
 });
 
+/**
+ * What a holder of API keys gets: what Provimux is, then the five gains, each in one line with where the page says
+ * more. Every line is in a released version (the versions are in the comment above and in the README). HTML.
+ */
+const gains: { label: string; title: string; text: string; href: string; more: string }[] = [
+  {
+    label: "One endpoint",
+    title: "One address for every tool.",
+    text: "Anthropic, OpenAI, Gemini, Vertex, xAI, Meta and OpenRouter keys, and any OpenAI-compatible service, behind one endpoint in the OpenAI, Claude and Gemini formats. You change the model, not your tools.",
+    href: "#your-accounts",
+    more: "Add your keys",
+  },
+  {
+    label: "Fallbacks",
+    title: "A provider's bad minute does not stop your work.",
+    text: "Put several keys under one name, such as <code>opus</code>. A key cooling down after a refused request is skipped, and the next one answers. An overloaded Anthropic or OpenAI key gets one more try first, and a conversation that fell back can go back by itself.",
+    href: "#pools",
+    more: "Pools",
+  },
+  {
+    label: "Prompt cache",
+    title: "A long prompt is paid for once.",
+    text: "Cache markers and one upstream per conversation on OpenRouter, the longer cache lifetime a client asks for on an OpenAI key, and, with session affinity on, each conversation kept on the same key, also across a restart or an upgrade.",
+    href: "#cache",
+    more: "Cache, row by row",
+  },
+  {
+    label: "Cost",
+    title: "The cost of every answer.",
+    text: "Every answer names the key and the model entry that answered, and the model list gives your tools that entry's published prices and cache lifetimes. The console's Savings page adds up the days: estimated cost by model, provider and client key, and what prompt caching was worth.",
+    href: "#savings",
+    more: "Savings",
+  },
+  {
+    label: "Models",
+    title: "New models appear by themselves.",
+    text: "A key offers the models its service lists, the day the service lists them, with nothing to edit. One switch serves only the names you chose, so a new model stays out until you name it.",
+    href: "#only-your-names",
+    more: "Model lists and your names",
+  },
+  {
+    label: "Team",
+    title: "One client key per person.",
+    text: "Each person's tools reach your endpoint with their own client key. Removing it shuts out only that person, and Savings shows usage by client key.",
+    href: "#for-a-team",
+    more: "For a team",
+  },
+];
+
+/**
+ * The hero's picture, drawn in the page: your tools, the one endpoint, your API keys. The tools are the README's
+ * overview ("Your tools, and your team's"); the keys are the four services of the console's Accounts picture, each
+ * with the host its key is sent to, and the other families of `api-keys`.
+ */
+const routeTools = ["Pi", "Codex CLI", "Claude Code", "any OpenAI-, Claude- or Gemini-format client"];
+const routeKeys: { service: string; host: string }[] = [
+  { service: "Anthropic", host: "api.anthropic.com" },
+  { service: "OpenAI", host: "api.openai.com" },
+  { service: "Gemini", host: "generativelanguage.googleapis.com" },
+  { service: "OpenRouter", host: "openrouter.ai" },
+];
+
 /** One row of what Provimux adds: what CLIProxyAPI does, and what Provimux does instead. HTML. */
 interface Row { topic: string; cpa: string; pmx: string }
-const groups: { title: string; promise: string; rows: Row[] }[] = [
+const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
   {
+    id: "cache",
     title: "Cache",
     promise: "You pay for a prompt once and read it after that.",
     rows: [
@@ -55,28 +126,29 @@ const groups: { title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "The prompt cache on OpenAI API keys",
         cpa: "<code>prompt_cache_options</code> is removed for every Codex credential, API keys included.",
-        pmx: "A client's <code>prompt_cache_options.ttl</code> (for example <code>\"12h\"</code>) is forwarded on an OpenAI API key. Subscription logins are unchanged.",
+        pmx: "A client's <code>prompt_cache_options.ttl</code> (for example <code>\"12h\"</code>) is forwarded on an OpenAI API key.",
+      },
+      {
+        topic: "An overloaded provider",
+        cpa: "When Anthropic's or OpenAI's own API says it is overloaded, the request moves straight to the next account in your order: a key whose prompt cache is cold, and whose price can be higher.",
+        pmx: "Provimux waits about a second and tries the same account once more; only if that fails too does the request move down the list. On by default; <code>routing.retry.same-account-retry: false</code> turns it off.",
+      },
+      {
+        topic: "A conversation on a fallback account",
+        cpa: "With session affinity, a conversation that moved to another account while its first one cooled down stays there after the first is free again: on a second key with a shorter prompt cache or a higher price.",
+        pmx: "A conversation that fell back can go back by itself: set <code>routing.session-affinity-return.cold-after</code> (for example <code>\"6m\"</code>, 6 minutes), and once no message of the conversation has been routed to an account for that long, its next message goes to the highest-priority account it may use. Set it to the longest cache lifetime of the accounts your conversations can fall to, plus a margin: within that time it never moves a conversation, and it sends nothing to any provider. Off until set; the console's Routing page sets it and shows whether it is in effect. A client can also see which account its conversation is bound to and release it, so that its next message goes to the first free account; in Pi, pi-provimux's <code>/provimux-route</code> does this and says what the move may cost first. These requests need client keys (<code>access.api-keys</code>).",
       },
       {
         topic: "A Codex WebSocket replay",
         cpa: "A client that sends its whole conversation again has it merged with the previous turn: the model sees the conversation twice, and the request is billed at about twice the input.",
         pmx: "The conversation is answered as it was sent, not merged.",
       },
-      {
-        topic: "An overloaded provider",
-        cpa: "When Anthropic's or OpenAI's own API says it is overloaded, the request moves straight to the next account in your order, which can be a paid API key.",
-        pmx: "Provimux waits about a second and tries the same account once more; only if that fails too does the request move down the list. On by default; <code>routing.retry.same-account-retry: false</code> turns it off.",
-      },
-      {
-        topic: "A conversation on a fallback account",
-        cpa: "With session affinity, a conversation that moved to another account while its first one cooled down stays there after the first is free again: a shorter prompt cache, or a paid key where you wanted your subscription.",
-        pmx: "A conversation that fell back can go back by itself: set <code>routing.session-affinity-return.cold-after</code> (for example <code>\"6m\"</code>, 6 minutes), and once no message of the conversation has been routed to an account for that long, its next message goes to the highest-priority account it may use. Set it to the longest cache lifetime of the accounts your conversations can fall to, plus a margin: within that time it never moves a conversation, and it sends nothing to any provider. Off until set; the console's Routing page sets it and shows whether it is in effect. A client can also see which account its conversation is bound to and release it, so that its next message goes to the first free account; in Pi, pi-provimux's <code>/provimux-route</code> does this and says what the move may cost first. These requests need client keys (<code>access.api-keys</code>).",
-      },
     ],
   },
   {
+    id: "clarity",
     title: "Clarity",
-    promise: "You see which account has which models, which one answered, and why a route is paused.",
+    promise: "You see which key serves which models, which one answered, and what it cost.",
     rows: [
       {
         topic: "Which account answered",
@@ -94,19 +166,14 @@ const groups: { title: string; promise: string; rows: Row[] }[] = [
         pmx: "Your tools get the figures from the model list: <code>/v1/models?include=figures</code> adds providers.dev's published prices (per million tokens, cache reads and writes included) and cache lifetimes, with their dates, for the entries your own answers named. An entry providers.dev has no figures for gets none, never a guess. A client that does not ask gets the list as before. Provimux fetches the figures from providers.dev at startup and every 6 hours, sending nothing about your accounts or requests, and keeps them on disk; <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       },
       {
-        topic: "Each login's own model list",
-        cpa: "Claude, Codex, Meta and Devin logins and Gemini API keys offer the shared catalog, which is edited by hand: it can list a model a day late, keep a retired model that then answers 404, or list a model your plan is refused.",
-        pmx: "Each of them offers what its own account lists: retired models disappear, and new ones appear the day the provider lists them. On by default (<code>models.live-lists</code>).",
+        topic: "Model lists for API keys",
+        cpa: "A key with its own model rows offers those rows. The list changes only when you fetch it in the console and save.",
+        pmx: "A key with its own model rows (every <code>openai-compatibility</code> entry, such as OpenRouter, and Claude, OpenAI, xAI, Meta and Gemini keys with rows) also offers every model its service lists, the day the service lists it. Your rows stay exactly as written, and nothing is written to <code>config.yaml</code>. <code>excluded-models</code> hides models, and <code>fixed-models: true</code> keeps a key to its rows. On by default (<code>models.live-lists</code>). Vertex keys are not asked.",
       },
       {
         topic: "Limits of the models you configure",
         cpa: "An alias of <code>claude-opus-5-5</code> on a Claude API key reports a 500,000 context window and no output limit (CLIProxyAPI 8.0.77, Codex-format model list).",
         pmx: "The same alias reports 1,000,000 and 128,000: the limits of the catalog's model it points to.",
-      },
-      {
-        topic: "Devin",
-        cpa: "Every model is listed and enforced at 64,000 output tokens, and a quota that runs out pauses the whole login.",
-        pmx: "Each model's own output limit (for example <code>kimi-k3</code> 131,072), with <code>--local-model</code> or a list you generate; and, when you switch it on, a quota pause on the refused model only.",
       },
       {
         topic: "The console",
@@ -116,6 +183,7 @@ const groups: { title: string; promise: string; rows: Row[] }[] = [
     ],
   },
   {
+    id: "restarts",
     title: "Restarts",
     promise: "A restart lets the answers being written finish, and conversations keep their account.",
     rows: [
@@ -179,13 +247,14 @@ const cropPictures = (crop: Crop) => cropPicture(crop, "light") + cropPicture(cr
  * Provimux's model list, " · ", and where it comes from, as pi-provimux's sourceLabel (extensions/sources.ts) says it
  * for these accounts: the ones at the highest priority, joined by "or", then "fallback" and the others, highest first.
  * The pool's display name is the one its rows set (README: set display-name on each alias row of a shared name).
+ * The accounts here are API keys: an Anthropic key at the higher priority and an OpenRouter key behind the pool, an
+ * Anthropic and an OpenAI key under their own model names, and OpenRouter's own id.
  */
 const piRows: { id: string; name: string; source: string; current?: boolean }[] = [
-  { id: "opus", name: "Claude Opus 5.5", source: "Anthropic sub, fallback Devin sub, Anthropic api, OpenRouter api", current: true },
-  { id: "claude-opus-5-5", name: "Claude Opus 5.5", source: "Anthropic sub, fallback api" },
-  { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", source: "Anthropic sub or api" },
-  { id: "gpt-6.1-terra", name: "GPT 6.1 Terra", source: "OpenAI sub, fallback api" },
-  { id: "devin/kimi-k3", name: "Kimi K3 (Devin)", source: "Devin sub" },
+  { id: "opus", name: "Claude Opus 5.5", source: "Anthropic api, fallback OpenRouter api", current: true },
+  { id: "claude-opus-5-5", name: "Claude Opus 5.5", source: "Anthropic api" },
+  { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", source: "Anthropic api" },
+  { id: "gpt-6.1-terra", name: "GPT 6.1 Terra", source: "OpenAI api" },
   { id: "anthropic/claude-opus-5.5", name: "anthropic/claude-opus-5.5", source: "OpenRouter api" },
 ];
 /** A source in its colour: a subscription green, an API key amber; the words between them dim. */
@@ -204,231 +273,71 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
 
 <Provimux title={title} description={description} path="/" jsonLd={jsonLd}>
   <section class="pmx-hero">
-    <div class="pmx-page">
-      <p class="eyebrow pmx-eyebrow">Open source (MIT) · built on <a href={cliproxyapi}>CLIProxyAPI</a></p>
-      <h1>One key for every AI account.</h1>
-      <p class="pmx-lead">
-        A self-hosted AI gateway: one OpenAI-, Claude- and Gemini-compatible endpoint for your API keys and accounts, with the prompt cache kept in use and the
-        account behind every answer shown.
-      </p>
-      <p class="pmx-sub">
-        Your subscriptions and API keys behind one endpoint, open to everyone you choose. Run it on your own machine or on a server your team shares, give each
-        person their own client key, and point their tools at it.
-      </p>
-      <div class="pmx-cta">
-        <div class="pmx-command" role="group" aria-label="Install with Homebrew">
-          <code><span aria-hidden="true" class="pmx-prompt">$</span> {install}</code>
-          <button type="button" class="copy" data-copy={install} aria-label="Copy the install command">Copy</button>
+    <div class="pmx-page pmx-hero-grid">
+      <div class="pmx-hero-text">
+        <p class="eyebrow pmx-eyebrow">Open source (MIT) · built on <a href={cliproxyapi}>CLIProxyAPI</a></p>
+        <h1>One key for every AI account.</h1>
+        <p class="pmx-lead">
+          One self-hosted, OpenAI-compatible endpoint for all your AI API keys, with fallbacks, a prompt cache that keeps being read, and the cost of every answer.
+        </p>
+        <p class="pmx-sub">
+          Run it on your own machine or on a server your team shares, give each person their own client key, and point their tools at it. It answers in Claude's
+          and Gemini's formats too.
+        </p>
+        <div class="pmx-cta">
+          <div class="pmx-command" role="group" aria-label="Install with Homebrew">
+            <code><span aria-hidden="true" class="pmx-prompt">$</span> {install}</code>
+            <button type="button" class="copy" data-copy={install} aria-label="Copy the install command">Copy</button>
+          </div>
+          <a class="button primary" href="#install">Install</a>
+          <a class="button" href="#get">What you get</a>
         </div>
-        <a class="button primary" href="#install">Install</a>
-        <a class="button" href="#adds">What it adds</a>
+        <p class="hint pmx-cta-note">macOS and Linux with Homebrew; Docker, release archives and source too.</p>
       </div>
-      <p class="hint pmx-cta-note">macOS and Linux with Homebrew; Docker, release archives and source too.</p>
 
-      <figure class="pmx-shot pmx-shot-hero">
-        <div class="pmx-frame">
-          <Fragment set:html={["light", "dark"].map((scheme) => `<img class="shot-${scheme}" src="/media/console-${accounts.page}-${scheme}.webp" srcset="/media/console-${accounts.page}-${scheme}.webp 1440w, /media/console-${accounts.page}-${scheme}-2x.webp 2880w" sizes="(min-width: 1260px) 1180px, 100vw" width="1440" height="1100" alt="${accounts.alt}" decoding="async"${scheme === "dark" ? ' loading="lazy"' : ""}>`).join("")} />
+      <figure class="pmx-route" aria-label="Your tools reach one Provimux endpoint, and Provimux reaches your API keys">
+        <div class="pmx-route-tools">
+          <p class="pmx-route-label">Your tools, and your team's</p>
+          <ul>
+            {routeTools.map((tool) => <li>{tool}</li>)}
+          </ul>
         </div>
-        <figcaption>The console's <strong>Accounts</strong> page: every subscription and API key in one place, whether each one works now, and which one Provimux tries first. Example data.</figcaption>
+        <p class="pmx-route-step">One address, and one client key per person</p>
+        <div class="pmx-route-node">
+          <svg class="pmx-route-mark" viewBox="10 4 16 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="4"><circle cx="18" cy="12" r="6"></circle><path d="M12 12v16"></path></g><path fill="currentColor" d="M12 22h6v2h-6zM12 26h8v2h-8z"></path><circle cx="18" cy="12" r="1.9" fill="var(--brand)"></circle></svg>
+          <p class="pmx-route-name"><strong>Provimux</strong> <code>http://&lt;your-server&gt;:8317</code></p>
+          <p class="pmx-route-says">OpenAI, Claude and Gemini formats</p>
+        </div>
+        <div class="pmx-route-keys">
+          <p class="pmx-route-step">Tried in your order, with fallbacks</p>
+          <p class="pmx-route-label">Your API keys</p>
+          <ul>
+            {routeKeys.map((key) => <li><strong>{key.service}</strong> <code>{key.host}</code></li>)}
+            <li class="pmx-route-rest">Vertex, xAI, Meta, and any OpenAI-compatible service</li>
+          </ul>
+        </div>
+        <figcaption class="sr-only">A drawing, not a screen of the product.</figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="adds" class="pmx-section" aria-labelledby="adds-title">
+  <section id="get" class="pmx-section" aria-labelledby="get-title">
     <div class="pmx-page">
       <header class="pmx-head">
-        <h2 id="adds-title">What Provimux adds to CLIProxyAPI</h2>
+        <h2 id="get-title">What you get with your API keys</h2>
         <p>
-          Each Provimux release is a <a href={cliproxyapi}>CLIProxyAPI</a> release with Provimux's changes on top. It reads the same <code>config.yaml</code>, auth folder
-          (<code>~/.cli-proxy-api</code>) and port (8317).
+          Add the keys you already have, and point your tools at one address. Every line below is in a released version; its conditions are where it links to.
         </p>
       </header>
-
-      <div class="pmx-compare" role="table" aria-label="What CLIProxyAPI does, and what Provimux does instead">
-        <div class="pmx-compare-head" role="row">
-          <span role="columnheader"><span class="sr-only">Topic</span></span>
-          <span role="columnheader">CLIProxyAPI</span>
-          <span role="columnheader" class="pmx-col-pmx">Provimux</span>
-        </div>
-        {groups.map((group) => (
-          <div class="pmx-group" role="rowgroup">
-            <p class="pmx-group-title" role="row"><span role="cell"><strong>{group.title}</strong> {group.promise}</span></p>
-            {group.rows.map((row) => (
-              <div class="pmx-row" role="row">
-                <h3 role="rowheader">{row.topic}</h3>
-                <p role="cell" class="pmx-cpa"><span class="pmx-label">CLIProxyAPI</span><span set:html={row.cpa} /></p>
-                <p role="cell" class="pmx-pmx"><span class="pmx-label">Provimux</span><span set:html={row.pmx} /></p>
-              </div>
-            ))}
-          </div>
+      <ul class="pmx-gains">
+        {gains.map((gain) => (
+          <li>
+            <p class="pmx-gain-label">{gain.label}</p>
+            <h3>{gain.title}</h3>
+            <p class="pmx-gain-text" set:html={gain.text} />
+            <p class="pmx-gain-more"><a href={gain.href}>{gain.more}</a></p>
+          </li>
         ))}
-      </div>
-
-      <div class="pmx-notes">
-        <p>
-          <strong>Everything else is CLIProxyAPI's.</strong> The logins, the providers, the translation between formats and the routing are its work. The requests
-          Provimux sends to providers are CLIProxyAPI's, except where a row above says otherwise, and providers see the same client version as with CLIProxyAPI.
-        </p>
-        <p>
-          <strong>Releases follow CLIProxyAPI's.</strong> A workflow checks for a new CLIProxyAPI release every 3 hours, moves Provimux onto it, builds and tests it,
-          and publishes it on its own when the check passes; a release that fails a check waits for the maintainer. A version names its base: <code>v8.1.7-pmx.5</code> is CLIProxyAPI 8.1.7 with Provimux build 5. <a href={`${github}/releases/latest`}>Latest release</a>
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <section id="pools" class="pmx-section" aria-labelledby="pools-title">
-    <div class="pmx-page pmx-pool">
-      <div class="pmx-pool-text">
-        <header class="pmx-pool-head">
-          <p class="pmx-kicker">Pools</p>
-          <h2 id="pools-title">One name, every account that can serve it.</h2>
-          <p>
-            Give a name of your own, such as <code>opus</code>, and put models from any of your accounts under it: a Claude subscription, an Anthropic API key,
-            Devin, OpenRouter. Your tools ask for that one name. Provimux sends each request to one of the accounts behind it, in your order, and tells your tool
-            which one answered.
-          </p>
-        </header>
-        <ul class="pmx-list pmx-pool-points">
-          <li>
-            <strong>Made on the console's Models page:</strong> New name, a model from each account, save.
-            Until then <code>claude-opus-5-5</code>, <code>devin/claude-opus-5-5</code> and <code>anthropic/claude-opus-5.5</code> are three names, and a request
-            for one never reaches the accounts behind the others.
-          </li>
-          <li>
-            <strong>Tried in your order.</strong> The highest priority first, and accounts of the same priority share the requests. An account cooling down
-            after a refused request or a spent quota is skipped until its cooldown ends. Priorities are yours, one per account for all its models; nothing is
-            chosen by price or speed.
-          </li>
-          <li>
-            <strong>The answer names its account</strong> in its headers, also after a retry on another account, and <span class="whitespace-nowrap">pi-provimux</span> shows it in Pi's footer.
-          </li>
-        </ul>
-        <p class="hint pmx-pool-note">
-          The routing is CLIProxyAPI's: one name on several accounts, tried by priority. Provimux adds the page that makes a pool in one save, and the headers
-          that name the account. In the console, pools are among <em>Your names</em>, which also holds short names for a single model.
-        </p>
-      </div>
-      <div class="pmx-pool-shots">
-        <figure class="pmx-shot pmx-pool-shot">
-          <div class="pmx-frame pmx-frame-crop">
-            <Fragment set:html={cropPictures(pool)} />
-          </div>
-          <figcaption>
-            <strong>opus</strong> on the Models page, its accounts in the order Provimux tries them. The Claude subscription is cooling down after its quota ran
-            out, so the next request goes to Devin; the two API keys share third place. Example data.
-          </figcaption>
-        </figure>
-        <figure class="pmx-term pmx-pool-answer" aria-label="Example: the answer to a request for opus names the account that gave it">
-          <div class="pmx-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>a request for opus</em></div>
-          <pre><code><span class="pmx-t-dim">→ POST /v1/chat/completions</span>  <span class="pmx-t-dim">model:</span> <span class="pmx-t-sel">opus</span>
-<span class="pmx-t-dim">← 200 OK</span>
-  X-CPA-AUTH-KIND: <span class="pmx-t-sub">oauth</span>
-  X-CPA-AUTH-PROVIDER: <span class="pmx-t-sub">devin</span>
-  X-Provimux-Account: <span class="pmx-t-sub">a.k3v7qz2m5xw4hn6tb2rc</span></code></pre>
-          <p class="pmx-term-foot"><span class="pmx-t-dim">Pi footer</span> answered: <span class="pmx-t-sub">Devin sub</span></p>
-          <figcaption class="sr-only">An example, not a real account.</figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section id="only-your-names" class="pmx-section" aria-labelledby="names-title">
-    <div class="pmx-page pmx-names">
-      <header class="pmx-head">
-        <p class="pmx-kicker">Your names</p>
-        <h2 id="names-title">Serve only the names you chose.</h2>
-        <p>
-          Between them, your logins and API keys can offer hundreds of model names, and your tools' model lists show every one. One switch, off by default,
-          makes Provimux list and serve only the names you set: your <a href="#pools">pools</a> and short names, and the models you keep under their own name,
-          such as <code>claude-opus-5-5</code>. Any other name is refused with a message that says why, and a model a provider adds tomorrow stays out until
-          you name it.
-        </p>
-      </header>
-      <figure class="pmx-shot pmx-shot-wide pmx-names-shot">
-        <div class="pmx-frame pmx-frame-crop">
-          <Fragment set:html={cropPictures(names)} />
-        </div>
-        <figcaption>
-          The switch on the console's <strong>Models</strong> page, before it goes on. The pool <code>opus</code>, the short name <code>qwen-coder</code> and the
-          kept <code>claude-opus-5-5</code> stay served; of the 10 names that would stop, your tools used 2 in the last 30 days, each with Keep. Example data.
-        </figcaption>
-      </figure>
-      <p class="hint pmx-names-note">
-        In <code>config.yaml</code> it is <code>models.only-my-names</code>, applied without a restart. A pool still reaches every account behind it. Turning
-        the switch off serves every name again, and the names you kept stay kept for next time. Realtime and live connections choose a Codex login without
-        naming a model, so they are served whatever the switch says; <a href={`${github}#serve-only-my-names`}>the README</a> lists the other cases.
-      </p>
-    </div>
-  </section>
-
-  <section id="console" class="pmx-section" aria-labelledby="console-title">
-    <div class="pmx-page">
-      <header class="pmx-head">
-        <h2 id="console-title">The console</h2>
-        <p>
-          <a href="https://github.com/ngvoicu/provimux-ui">provimux-ui</a> is CLIProxyAPI's Management Center in the providers.dev look, with Provimux's own pages.
-          Nothing to install: Provimux downloads the latest release at startup and every 3 hours, and installs it only when it matches the release's <code>checksums.txt</code>.
-        </p>
-      </header>
-      <ul class="pmx-list pmx-console-list">
-        <li><strong>Models.</strong> Every model name your tools can send, and what serves it, in the order Provimux tries: subscription or API key, the account, the model sent, its priority, a recorded cooldown and the age of each login's own list.</li>
-        <li><strong>Accounts.</strong> Every subscription and API key on one page, one card per service, each with its state in one word (Working, Signed out, Cooling down), its priority, and the fix where one is needed.</li>
-        <li><strong>Your names.</strong> Short names, and <a href="#pools">pools</a>: one name served by several accounts. Saved in one action.</li>
-        <li><strong>Savings.</strong> Daily usage totals kept across restarts and estimated at public list prices: what prompt caching was worth, and what the paid keys cost. <a href="#savings">More below</a>.</li>
-        <li><strong>Restarts.</strong> What a stop, a restart or an upgrade does to the answers in flight and the conversations under way; there you set how long a stop waits and whether conversations keep their account.</li>
-        <li><strong>Back to the first account.</strong> A card on the Routing page, under Session affinity: after how long a conversation that fell back to a lower-priority account goes back to a higher one at its next message, or off, and whether the gateway has it in effect and, if not, why. It needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
-      </ul>
-      <figure class="pmx-shot pmx-shot-wide">
-        <div class="pmx-frame">
-          <Fragment set:html={["light", "dark"].map((scheme) => `<img class="shot-${scheme}" src="/media/console-${models.page}-${scheme}.webp" srcset="/media/console-${models.page}-${scheme}.webp 1440w, /media/console-${models.page}-${scheme}-2x.webp 2880w" sizes="(min-width: 1260px) 1180px, 100vw" width="1440" height="1100" alt="${models.alt}" decoding="async" loading="lazy">`).join("")} />
-        </div>
-        <figcaption>The <strong>Models</strong> page: each name with the accounts behind it, in the order Provimux tries them. On a plain CLIProxyAPI the console runs too, and Provimux's own pages hide themselves. Example data.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="savings" class="pmx-section" aria-labelledby="savings-title">
-    <div class="pmx-page">
-      <header class="pmx-head">
-        <p class="pmx-kicker">Savings</p>
-        <h2 id="savings-title">What prompt caching was worth, and what the paid keys cost.</h2>
-        <p>
-          Provimux adds up every request into daily totals, kept across restarts, and values them at public list prices. The console's Savings page shows what
-          prompt caching was worth, how many requests subscriptions and API keys served, what the subscription requests would have cost on an API key, and what
-          the API keys cost.
-        </p>
-      </header>
-      <figure class="pmx-shot pmx-shot-wide pmx-savings-shot">
-        <div class="pmx-frame pmx-frame-crop">
-          <Fragment set:html={cropPictures(savings)} />
-        </div>
-        <figcaption>
-          The <strong>Savings</strong> page for this month: the worth of prompt caching, its part on API keys and its part on subscriptions, the requests each kind
-          served, and what the API keys cost as OpenRouter reported it. Example data.
-        </figcaption>
-      </figure>
-      <ul class="pmx-list pmx-savings-list">
-        <li>
-          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices of the day each request was recorded: OpenRouter's public list, and
-          Provimux's own table for models it lacks; long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
-          be negative.
-        </li>
-        <li>
-          <strong>Money on a key, quota on a subscription.</strong> On an API key, caching saves money. On a subscription it saves quota, and its value at list
-          price is shown apart. Provimux does not know what a subscription costs, so it never says what one saved.
-        </li>
-        <li>
-          <strong>A charge the provider reported,</strong> where one reports it (OpenRouter), beside the estimate.
-        </li>
-        <li>
-          <strong>By day, model, provider and host, and client key.</strong> A client key shows no more than its last 4 characters. One button copies a line to
-          share: <em>Prompt caching through Provimux was worth $972 this month at base API list prices.</em>
-        </li>
-        <li>
-          <strong>One request out.</strong> To have prices, Provimux downloads OpenRouter's public model list, at most every 3 hours and only while it records
-          requests. No key and nothing about your installation is sent.
-        </li>
       </ul>
     </div>
   </section>
@@ -460,25 +369,241 @@ brew services start provimux</code></pre>
           <p class="pmx-card-more"><a href={`${github}#install`}>Every way, step by step</a></p>
         </section>
         <section class="pmx-card" aria-labelledby="your-accounts">
-          <h3 id="your-accounts">Your accounts</h3>
+          <h3 id="your-accounts">Your API keys</h3>
           <p>
-            Add API keys under <code>api-keys</code>: <code>claude</code>, <code>codex</code> (OpenAI), <code>gemini</code>, <code>vertex</code>, <code>xai</code>, <code>meta</code>, and <code>openai-compatibility</code> for OpenRouter and other OpenAI-compatible services. For a company, use API keys and cloud accounts
+            Add them in the console, or under <code>api-keys</code> in the config: <code>claude</code>, <code>codex</code> (OpenAI), <code>gemini</code>, <code>vertex</code>, <code>xai</code>, <code>meta</code>, and <code>openai-compatibility</code> for OpenRouter and other OpenAI-compatible services. For a company, use API keys and cloud accounts
             (for example Vertex), billed to the company under its own agreement with the provider.
           </p>
           <p class="hint">
-            Provimux also accepts subscription logins (<code>oauth</code>) for your own account. Whether a provider allows a third-party tool to use its subscription
-            login is that provider's decision: Anthropic's terms do not allow it, and OpenAI has not authorized it. Read your provider's terms before you add a login;
-            the account is yours and so is the risk. Provimux is not affiliated with or endorsed by Anthropic or OpenAI.
+            Provimux can also use a subscription login you own; whether a provider allows that is set by its terms, and you are responsible for following them.
           </p>
         </section>
         <section class="pmx-card" aria-labelledby="for-a-team">
           <h3 id="for-a-team">For a team</h3>
           <p>
             Run it on a server the team can reach and point everyone's tools at <code>http://&lt;your-server&gt;:8317</code>. Each person gets their own client key
-            under <code>access.api-keys</code>; removing it shuts out only that person. Outside a network you trust, serve HTTPS.
+            under <code>access.api-keys</code>; removing it shuts out only that person, and <a href="#savings">Savings</a> shows usage by client key. Outside a
+            network you trust, serve HTTPS.
           </p>
           <p class="pmx-card-more"><a href={`${github}#for-a-team`}>Setting it up for a team</a></p>
         </section>
+      </div>
+      <figure class="pmx-shot pmx-shot-wide">
+        <div class="pmx-frame">
+          <Fragment set:html={["light", "dark"].map((scheme) => `<img class="shot-${scheme}" src="/media/console-${accounts.page}-${scheme}.webp" srcset="/media/console-${accounts.page}-${scheme}.webp 1440w, /media/console-${accounts.page}-${scheme}-2x.webp 2880w" sizes="(min-width: 1260px) 1180px, 100vw" width="1440" height="1100" alt="${accounts.alt}" decoding="async" loading="lazy">`).join("")} />
+        </div>
+        <figcaption>After the install, the console's <strong>Accounts</strong> page: each API key and login on one page, whether it works now, and which one Provimux tries first. Example data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="pools" class="pmx-section" aria-labelledby="pools-title">
+    <div class="pmx-page pmx-pool">
+      <div class="pmx-pool-text">
+        <header class="pmx-pool-head">
+          <p class="pmx-kicker">Pools</p>
+          <h2 id="pools-title">One name, several keys behind it.</h2>
+          <p>
+            Give a name of your own, such as <code>opus</code>, and put a model from each of several keys under it: your Anthropic key, your OpenRouter key, a key
+            of any other service that has the model. Your tools ask for that one name. Provimux sends each request to one of the keys behind it, in your order, and
+            tells your tool which one answered. The console calls each key an account.
+          </p>
+        </header>
+        <ul class="pmx-list pmx-pool-points">
+          <li>
+            <strong>Made on the console's Models page:</strong> New name, a model from each key, save.
+            Until then <code>claude-opus-5-5</code> on an Anthropic key and <code>anthropic/claude-opus-5.5</code> on OpenRouter are two names, and a request
+            for one never reaches the key behind the other.
+          </li>
+          <li>
+            <strong>Tried in your order.</strong> The highest priority first, and keys of the same priority share the requests. A key cooling down after a
+            refused request, a rate limit for example, is skipped until its cooldown ends. Priorities are yours, one per key for all its models; nothing is
+            chosen by price or speed.
+          </li>
+          <li>
+            <strong>A bad minute is not yet a fallback.</strong> When Anthropic's or OpenAI's own API says it is overloaded, Provimux tries the same key once more
+            before it moves down the list, and a conversation that did fall back can go back to your first key by itself, once you set after how long.{" "}
+            <a href="#cache">Both, with their conditions</a>.
+          </li>
+          <li>
+            <strong>The answer names its key</strong> in its headers, also after a retry on another key, and <span class="whitespace-nowrap">pi-provimux</span> shows it in Pi's footer.
+          </li>
+        </ul>
+        <p class="hint pmx-pool-note">
+          The routing is CLIProxyAPI's: one name on several accounts, tried by priority. Provimux adds the page that makes a pool in one save, and the headers
+          that name the account. In the console, pools are among <em>Your names</em>, which also holds short names for a single model.
+        </p>
+      </div>
+      <div class="pmx-pool-shots">
+        <figure class="pmx-shot pmx-pool-shot">
+          <div class="pmx-frame pmx-frame-crop">
+            <Fragment set:html={cropPictures(pool)} />
+          </div>
+          <figcaption>
+            <strong>opus</strong> on the Models page, with what serves it in the order Provimux tries. The first is cooling down, so the next request goes to
+            the second; the Anthropic key and the OpenRouter key share third place. Example data.
+          </figcaption>
+        </figure>
+        <figure class="pmx-term pmx-pool-answer" aria-label="Example: the answer to a request for opus names the key that gave it">
+          <div class="pmx-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>a request for opus</em></div>
+          <pre><code><span class="pmx-t-dim">→ POST /v1/chat/completions</span>  <span class="pmx-t-dim">model:</span> <span class="pmx-t-sel">opus</span>
+<span class="pmx-t-dim">← 200 OK</span>
+  X-CPA-AUTH-KIND: <span class="pmx-t-api">apikey</span>
+  X-CPA-AUTH-PROVIDER: <span class="pmx-t-api">openai-compatible-openrouter</span>
+  X-CPA-AUTH-HOST: <span class="pmx-t-api">openrouter.ai</span>
+  X-Provimux-Account: <span class="pmx-t-api">a.k3v7qz2m5xw4hn6tb2rc</span></code></pre>
+          <p class="pmx-term-foot"><span class="pmx-t-dim">Pi footer</span> answered: <span class="pmx-t-api">OpenRouter api</span></p>
+          <figcaption class="sr-only">An example, not a real key: the Anthropic key was cooling down, so the OpenRouter key answered.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="savings" class="pmx-section" aria-labelledby="savings-title">
+    <div class="pmx-page">
+      <header class="pmx-head">
+        <p class="pmx-kicker">Savings</p>
+        <h2 id="savings-title">What your keys cost, and what prompt caching was worth.</h2>
+        <p>
+          Provimux adds up every request into daily totals, kept across restarts, and values them at public list prices. The console's Savings page shows the
+          estimated cost of what your API keys served, by day, model, provider and client key, so by person; what prompt caching was worth; and the charge a
+          provider reported, where one reports it.
+        </p>
+      </header>
+      <figure class="pmx-shot pmx-shot-wide pmx-savings-shot">
+        <div class="pmx-frame pmx-frame-crop">
+          <Fragment set:html={cropPictures(savings)} />
+        </div>
+        <figcaption>
+          The <strong>Savings</strong> page for this month: the worth of prompt caching and its part on API keys, the requests served, the cache hit rate, and
+          what the API keys cost as OpenRouter reported it. Example data.
+        </figcaption>
+      </figure>
+      <ul class="pmx-list pmx-savings-list">
+        <li>
+          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices of the day each request was recorded: OpenRouter's public list, and
+          Provimux's own table for models it lacks; long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
+          be negative.
+        </li>
+        <li>
+          <strong>Money, on an API key.</strong> On an API key, caching saves money that would have been paid, and the page shows that part on its own.
+        </li>
+        <li>
+          <strong>A charge the provider reported,</strong> where one reports it (OpenRouter), beside the estimate.
+        </li>
+        <li>
+          <strong>By day, model, provider and host, and client key.</strong> A client key shows no more than its last 4 characters, so give each person's key
+          a different ending. One button copies a line to
+          share: <em>Prompt caching through Provimux was worth $972 this month at base API list prices.</em>
+        </li>
+        <li>
+          <strong>One request out.</strong> To have prices, Provimux downloads OpenRouter's public model list, at most every 3 hours and only while it records
+          requests. No key and nothing about your installation is sent.
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="only-your-names" class="pmx-section" aria-labelledby="names-title">
+    <div class="pmx-page pmx-names">
+      <header class="pmx-head">
+        <p class="pmx-kicker">Models</p>
+        <h2 id="names-title">New models appear by themselves, and you choose what is served.</h2>
+        <p>
+          <strong>A key keeps its model list up to date.</strong> It offers the rows you wrote, exactly as written, and every other model its service lists, the day
+          the service lists it; nothing is written to <code>config.yaml</code>. That holds for every <code>openai-compatibility</code> entry, such as OpenRouter,
+          and for Claude, OpenAI, xAI, Meta and Gemini keys with model rows. <code>excluded-models</code> hides what you do not want,
+          and <code>fixed-models: true</code> keeps a key to its rows.
+        </p>
+        <p>
+          <strong>Serve only the names you chose.</strong> Between them, your keys can then offer hundreds of model names, and your tools' model lists show every
+          one. One switch, off by default, makes Provimux list and serve only the names you set: your <a href="#pools">pools</a> and short names, and the models you
+          keep under their own name, such as <code>claude-opus-5-5</code>. Any other name is refused with a message that says why, and a model a provider adds
+          tomorrow stays out until you name it.
+        </p>
+      </header>
+      <figure class="pmx-shot pmx-shot-wide pmx-names-shot">
+        <div class="pmx-frame pmx-frame-crop">
+          <Fragment set:html={cropPictures(names)} />
+        </div>
+        <figcaption>
+          The switch on the console's <strong>Models</strong> page, before it goes on. The pool <code>opus</code>, the short name <code>qwen-coder</code> and the
+          kept <code>claude-opus-5-5</code> stay served; of the 10 names that would stop, your tools used 2 in the last 30 days, each with Keep. Example data.
+        </figcaption>
+      </figure>
+      <p class="hint pmx-names-note">
+        In <code>config.yaml</code> the switch is <code>models.only-my-names</code>, applied without a restart. A pool still reaches every key behind it. Turning
+        the switch off serves every name again, and the names you kept stay kept for next time. Realtime and live connections name no model, so they are
+        served whatever the switch says; <a href={`${github}#serve-only-my-names`}>the README</a> lists the other cases.
+      </p>
+    </div>
+  </section>
+
+  <section id="console" class="pmx-section" aria-labelledby="console-title">
+    <div class="pmx-page">
+      <header class="pmx-head">
+        <h2 id="console-title">The console</h2>
+        <p>
+          <a href="https://github.com/ngvoicu/provimux-ui">provimux-ui</a> is CLIProxyAPI's Management Center in the providers.dev look, with Provimux's own pages.
+          Nothing to install: Provimux downloads the latest release at startup and every 3 hours, and installs it only when it matches the release's <code>checksums.txt</code>.
+        </p>
+      </header>
+      <ul class="pmx-list pmx-console-list">
+        <li><strong>Accounts.</strong> Every API key on one page, one card per service, each with its state in one word (Working, Cooling down, Off), its priority, and the fix where one is needed. A key is added, changed and turned off there.</li>
+        <li><strong>Models.</strong> Every model name your tools can send, and the keys that serve it, in the order Provimux tries: the key, the model sent, its priority, a recorded cooldown, and a mark on a model a key learned from its service.</li>
+        <li><strong>Your names.</strong> Short names, and <a href="#pools">pools</a>: one name served by several keys. Saved in one action.</li>
+        <li><strong>Savings.</strong> Daily usage totals kept across restarts and estimated at public list prices: what your keys cost, by model and by client key, and what prompt caching was worth. <a href="#savings">More above</a>.</li>
+        <li><strong>Restarts.</strong> What a stop, a restart or an upgrade does to the answers in flight and the conversations under way; there you set how long a stop waits and whether conversations keep their account.</li>
+        <li><strong>Back to the first account.</strong> A card on the Routing page, under Session affinity: after how long a conversation that fell back to a lower-priority account goes back to a higher one at its next message, or off, and whether the gateway has it in effect and, if not, why. It needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
+      </ul>
+      <figure class="pmx-shot pmx-shot-wide">
+        <div class="pmx-frame">
+          <Fragment set:html={["light", "dark"].map((scheme) => `<img class="shot-${scheme}" src="/media/console-${models.page}-${scheme}.webp" srcset="/media/console-${models.page}-${scheme}.webp 1440w, /media/console-${models.page}-${scheme}-2x.webp 2880w" sizes="(min-width: 1260px) 1180px, 100vw" width="1440" height="1100" alt="${models.alt}" decoding="async" loading="lazy">`).join("")} />
+        </div>
+        <figcaption>The <strong>Models</strong> page: each name with the accounts behind it, in the order Provimux tries them. On a plain CLIProxyAPI the console runs too, and Provimux's own pages hide themselves. Example data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="adds" class="pmx-section" aria-labelledby="adds-title">
+    <div class="pmx-page">
+      <header class="pmx-head">
+        <h2 id="adds-title">What Provimux adds to CLIProxyAPI</h2>
+        <p>
+          Each Provimux release is a <a href={cliproxyapi}>CLIProxyAPI</a> release with Provimux's changes on top. It reads the same <code>config.yaml</code>, auth folder
+          (<code>~/.cli-proxy-api</code>) and port (8317).
+        </p>
+      </header>
+
+      <div class="pmx-compare" role="table" aria-label="What CLIProxyAPI does, and what Provimux does instead">
+        <div class="pmx-compare-head" role="row">
+          <span role="columnheader"><span class="sr-only">Topic</span></span>
+          <span role="columnheader">CLIProxyAPI</span>
+          <span role="columnheader" class="pmx-col-pmx">Provimux</span>
+        </div>
+        {groups.map((group) => (
+          <div class="pmx-group" role="rowgroup" id={group.id}>
+            <p class="pmx-group-title" role="row"><span role="cell"><strong>{group.title}</strong> {group.promise}</span></p>
+            {group.rows.map((row) => (
+              <div class="pmx-row" role="row">
+                <h3 role="rowheader">{row.topic}</h3>
+                <p role="cell" class="pmx-cpa"><span class="pmx-label">CLIProxyAPI</span><span set:html={row.cpa} /></p>
+                <p role="cell" class="pmx-pmx"><span class="pmx-label">Provimux</span><span set:html={row.pmx} /></p>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div class="pmx-notes">
+        <p>
+          <strong>Everything else is CLIProxyAPI's.</strong> The logins, the providers, the translation between formats and the routing are its work. The requests
+          Provimux sends to providers are CLIProxyAPI's, except where a row above says otherwise, and providers see the same client version as with CLIProxyAPI.
+        </p>
+        <p>
+          <strong>Releases follow CLIProxyAPI's.</strong> A workflow checks for a new CLIProxyAPI release every 3 hours, moves Provimux onto it, builds and tests it,
+          and publishes it on its own when the check passes; a release that fails a check waits for the maintainer. A version names its base: <code>v8.1.7-pmx.5</code> is CLIProxyAPI 8.1.7 with Provimux build 5. <a href={`${github}/releases/latest`}>Latest release</a>
+        </p>
       </div>
     </div>
   </section>
@@ -493,8 +618,8 @@ brew services start provimux</code></pre>
           serves appears in <code>/model</code>, with its context window, reasoning levels and, when models.dev knows it, its price.
         </p>
         <ul class="pmx-list">
-          <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic sub, fallback api</code>. <code>sub</code> is a subscription login, <code>api</code> an API key. Accounts of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
-          <li><strong>Which route answered, in the footer,</strong> after each answer: <code>answered: Devin sub</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
+          <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
+          <li><strong>Which key answered, in the footer,</strong> after each answer: <code>answered: OpenRouter api</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
           <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, its footer (0.10.9 or newer) shows them for the account that answered, instead of unknown. pi-provimux reads the providers.dev entry each answer names and the server's prices and cache lifetimes for it, and hands them on; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
           <li><strong>Back to your first account:</strong> <code>/provimux-route</code> shows which of your accounts this conversation is on, whether that is a fallback, and whether a higher-priority account is free again; the check sends nothing to a model and costs nothing. <code>/provimux-route release</code> moves the conversation back: it first says what the move may cost (the next message may read the whole conversation once without cache) and asks. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.4</span> or newer, with session affinity on.</li>
           <li><strong>Claude models in Claude's own format</strong> (<code>/v1/messages</code>) where it is safe: with Pi's long cache retention, that brings Anthropic's 1-hour prompt cache.</li>
@@ -519,8 +644,8 @@ brew services start provimux</code></pre>
       <figure class="pmx-term" aria-label="Example: Pi's model list and footer with pi-provimux">
         <div class="pmx-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>pi</em></div>
         <pre class="pmx-term-rows"><code set:html={piList} /></pre>
-        <p class="pmx-term-foot"><span class="pmx-t-dim">footer</span> answered: <span class="pmx-t-sub">Devin sub</span></p>
-        <figcaption class="sr-only">An example, not a real account.</figcaption>
+        <p class="pmx-term-foot"><span class="pmx-t-dim">footer</span> answered: <span class="pmx-t-api">OpenRouter api</span></p>
+        <figcaption class="sr-only">An example, not real keys.</figcaption>
       </figure>
     </div>
   </section>
@@ -540,7 +665,7 @@ brew services start provimux</code></pre>
         <li>
           <span class="pmx-fit-who"><a href="https://providers.dev">providers.dev</a></span>
           <strong>Measures.</strong>
-          <span>Each model's input window, cache lifetimes and prices, at each provider and for each way in (API key or subscription login), measured values first.</span>
+          <span>Each model's input window, cache lifetimes and prices at each provider, measured values first.</span>
         </li>
         <li>
           <span class="pmx-fit-who">Provimux</span>

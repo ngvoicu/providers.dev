@@ -18,10 +18,10 @@ const { title, description, path, jsonLd } = Astro.props;
 const canonical = path === null ? null : new URL(path, PROVIMUX_SITE).toString();
 const github = "https://github.com/ngvoicu/provimux";
 const nav = [
-  ["/#adds", "What it adds"],
+  ["/#get", "What you get"],
+  ["/#install", "Install"],
   ["/#pools", "Pools"],
   ["/#console", "Console"],
-  ["/#install", "Install"],
   ["/#pi", "Pi"],
   ["/support/", "Support"],
 ] as const;

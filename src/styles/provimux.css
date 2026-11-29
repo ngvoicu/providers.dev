@@ -41,7 +41,7 @@
     padding-top: clamp(2.5rem, 6vw, 4.75rem);
     isolation: isolate;
   }
-  /* The brand's 32-unit grid, faint, fading out from the top, with an indigo glow behind the screenshot */
+  /* The brand's 32-unit grid, faint, fading out from the top, with an indigo glow behind the drawing of the route */
   .pmx-hero::before {
     content: "";
     position: absolute;
@@ -60,13 +60,33 @@
     content: "";
     position: absolute;
     left: 50%;
-    top: 26rem;
-    width: min(70rem, 100%);
-    height: 34rem;
+    bottom: -3rem;
+    width: min(46rem, 100%);
+    height: 30rem;
     transform: translateX(-50%);
     z-index: -1;
     background: radial-gradient(ellipse at center, color-mix(in srgb, var(--brand) 16%, transparent), transparent 68%);
     pointer-events: none;
+  }
+  /* The text, then the drawing; side by side from 1100px */
+  .pmx-hero-grid {
+    display: grid;
+    gap: 2.25rem;
+  }
+  @media (min-width: 1100px) {
+    .pmx-hero-grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      column-gap: 3.5rem;
+      align-items: center;
+    }
+    .pmx-hero::after {
+      left: auto;
+      right: max(0rem, calc(50% - 40rem));
+      top: 3rem;
+      bottom: auto;
+      height: 36rem;
+      transform: none;
+    }
   }
   .pmx-eyebrow a {
     color: inherit;
@@ -79,7 +99,7 @@
   }
   .pmx-hero h1 {
     margin-top: 1.1rem;
-    max-width: 20ch;
+    max-width: 14ch;
     font-size: clamp(2.35rem, 5.6vw, 4.1rem);
     line-height: 1.02;
     letter-spacing: -0.045em;
@@ -135,12 +155,237 @@
     margin-top: 0.75rem;
   }
 
+  /* The route, drawn as Provimux's key: the endpoint is its bow, the stem runs down from it, and each API key is a
+     tooth. Above the bow, the same stem comes down from the tools. */
+  .pmx-route {
+    --stem: 1.6rem;
+    margin: 0;
+    padding: 1.15rem 1.15rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg);
+    box-shadow:
+      0 1px 2px rgb(9 9 11 / 0.04),
+      0 18px 50px -18px rgb(55 48 163 / 0.28);
+    font-size: 0.9rem;
+  }
+  .pmx-route-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pmx-route-tools ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+  .pmx-route-tools li {
+    padding: 0.22rem 0.65rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    font-size: 0.84rem;
+    color: var(--fg-soft);
+  }
+  /* What travels along the stem, beside it */
+  .pmx-route-step {
+    position: relative;
+    margin: 0;
+    padding: 0.85rem 0 0.85rem calc(var(--stem) + 1.15rem);
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .pmx-route-step::before {
+    content: "";
+    position: absolute;
+    left: var(--stem);
+    top: 0.3rem;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--line-strong);
+  }
+  .pmx-route-node {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.85rem;
+    align-items: center;
+    padding: 0.85rem 1rem 0.9rem;
+    border: 1px solid var(--brand-line);
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--brand-bg), var(--bg) 85%);
+  }
+  .pmx-route-mark {
+    grid-row: span 2;
+    width: 1.25rem;
+    height: 1.9rem;
+    color: var(--fg);
+  }
+  .pmx-route-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.6rem;
+    margin: 0;
+  }
+  .pmx-route-name strong {
+    font-size: 1.05rem;
+    letter-spacing: -0.015em;
+  }
+  .pmx-route-name code {
+    font-size: 0.8rem;
+    color: var(--fg-soft);
+  }
+  .pmx-route-says {
+    margin: 0.1rem 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  /* The stem below the bow, in the brand's colour, with one tooth per key */
+  .pmx-route-keys {
+    position: relative;
+    padding-left: calc(var(--stem) + 1.15rem);
+  }
+  .pmx-route-keys::before {
+    content: "";
+    position: absolute;
+    left: var(--stem);
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    margin-left: -1px;
+    background: var(--brand);
+  }
+  /* The stem ends at the last tooth, however many lines that row takes */
+  .pmx-route-keys li:last-child::after {
+    content: "";
+    position: absolute;
+    left: calc(-1.15rem - 3px);
+    top: calc(50% + 1px);
+    bottom: -2px;
+    width: 6px;
+    background: var(--bg);
+  }
+  .pmx-route-keys .pmx-route-step {
+    padding-left: 0;
+    padding-bottom: 0.5rem;
+  }
+  .pmx-route-keys .pmx-route-step::before {
+    content: none;
+  }
+  .pmx-route-keys ul {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+  }
+  .pmx-route-keys li {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 0.75rem;
+    padding: 0.42rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--bg-subtle);
+    color: var(--fg);
+  }
+  .pmx-route-keys li::before {
+    content: "";
+    position: absolute;
+    left: -1.15rem;
+    top: 50%;
+    width: 1.15rem;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--brand);
+  }
+  .pmx-route-keys li strong {
+    font-weight: 600;
+  }
+  .pmx-route-keys li code {
+    padding: 0;
+    background: transparent;
+    font-size: 0.76rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+  .pmx-route-keys .pmx-route-rest {
+    border-style: dashed;
+    background: transparent;
+    font-size: 0.84rem;
+    color: var(--fg-soft);
+  }
+
+  /* What you get: six cells in one frame, ruled like the comparison below. The first says what Provimux is. */
+  .pmx-gains {
+    display: grid;
+    gap: 1px;
+    margin-top: 1.75rem;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--line);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 640px) {
+    .pmx-gains {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 1000px) {
+    .pmx-gains {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .pmx-gains li {
+    display: flex;
+    flex-direction: column;
+    padding: 1.15rem 1.25rem 1.1rem;
+    background: var(--bg);
+  }
+  .pmx-gains li:first-child {
+    background: linear-gradient(135deg, var(--brand-bg), var(--bg) 80%);
+  }
+  .pmx-gain-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+  .pmx-gains h3 {
+    margin: 0.5rem 0 0;
+    font-size: 1.08rem;
+    font-weight: 630;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
+  }
+  .pmx-gain-text {
+    margin-top: 0.45rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    color: var(--fg-soft);
+  }
+  /* The link stands at the cell's foot, so the cells of a row end on one line */
+  .pmx-gain-more {
+    margin-top: auto;
+    padding-top: 0.8rem;
+    font-size: 0.86rem;
+    font-weight: 500;
+  }
+  .pmx-gain-more a::after {
+    content: " →";
+  }
+
   /* Screenshots: one image per theme, framed */
   .pmx-shot {
     margin: 0;
-  }
-  .pmx-shot-hero {
-    margin-top: clamp(2.25rem, 5vw, 3.5rem);
   }
   .pmx-shot-wide {
     margin-top: 1.75rem;
@@ -301,6 +546,9 @@
   .pmx-compare-head .pmx-col-pmx {
     color: var(--brand);
   }
+  .pmx-group {
+    scroll-margin-top: 3.5rem;
+  }
   .pmx-group + .pmx-group {
     border-top: 1px solid var(--line);
   }
@@ -449,6 +697,11 @@
   }
   .pmx-frame-crop picture {
     display: block;
+  }
+  @media (max-width: 460px) {
+    .pmx-pool-answer pre {
+      font-size: 0.7rem;
+    }
   }
   @media (max-width: 639px) {
     .pmx-pool-shot {
@@ -830,19 +1083,20 @@
 
   /* The hero comes in once, gently; nothing moves for those who ask for less motion */
   @media (prefers-reduced-motion: no-preference) {
-    .pmx-hero .pmx-page > * {
+    .pmx-hero-text > *,
+    .pmx-route {
       animation: pmx-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     }
-    .pmx-hero .pmx-page > :nth-child(2) {
+    .pmx-hero-text > :nth-child(2) {
       animation-delay: 60ms;
     }
-    .pmx-hero .pmx-page > :nth-child(3) {
+    .pmx-hero-text > :nth-child(3) {
       animation-delay: 120ms;
     }
-    .pmx-hero .pmx-page > :nth-child(n + 4) {
+    .pmx-hero-text > :nth-child(n + 4) {
       animation-delay: 180ms;
     }
-    .pmx-hero .pmx-shot-hero {
+    .pmx-route {
       animation-delay: 260ms;
     }
   }
