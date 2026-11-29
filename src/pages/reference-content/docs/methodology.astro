@@ -93,7 +93,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h3>What counts as a statement</h3>
     <ul>
       <li>A source that states nothing has no say: a field that is missing or <code>null</code>, and a limit of 0, which means none stated.</li>
-      <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A lifetime of 0 is shown as <em>None</em>, whatever its source.</li>
+      <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A lifetime of 0 is shown as <em>No safe lifetime</em>, whatever its source.</li>
       <li>Pi writes 0 both for a price it does not charge and for one it has not recorded, so Pi's 0 states nothing. Pi states no price for a subscription entry.</li>
       <li>
         providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method. That is its statement: the value is{" "}
@@ -138,13 +138,13 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>A missing limit is <em>unknown</em>. It is not zero and not unlimited, and it never matches a minimum filter.</li>
       <li>A missing price is unknown, not free. A missing release date is unknown too, and such an entry never matches the "Released" filter.</li>
-      <li>For caching, models.dev distinguishes <code>cache = false</code> (the entry does not cache) from no <code>cache</code> field (nothing is stated). Both are kept: "None" and "Unknown".</li>
+      <li>For caching, models.dev distinguishes <code>cache = false</code> (the entry does not cache) from no <code>cache</code> field (nothing is stated). Both are kept: "No safe lifetime" and "Unknown".</li>
       <li>A field can be published as explicitly unknown where the upstream value does not hold for an access method. The field is then omitted and the reason is recorded.</li>
       <li>
         Every entry page has the same sections, the same tables and the same rows, so that two entries can be read side by side. A row with no value is not left out. It says one of four
         things: <em>Unknown</em> (no source gives the value), <em>Unsupported</em> (a source says the entry cannot do it), <em>Not evaluated</em> (providers.dev has not measured it) or{" "}
         <em>Not applicable</em> (the field has no meaning for this entry). A subscription entry with no API price to refer to says <em>In plan</em>: there is no price per token.
-        A list with nothing in it, such as the corrections of an entry, says <em>None</em>.
+        A list with nothing in it says so in words, such as <em>No corrections</em> or <em>No evidence</em>.
       </li>
       <li>
         The API follows the same rule. Every object providers.dev publishes has all of its fields on every entry: an unknown value is <code>null</code>, never a missing field
@@ -456,11 +456,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>
         A documented lifetime is the lowest the source documents for the profile. Where the provider documents that it does not cache, the lifetime is 0, shown as{" "}
-        <em>None</em>.
+        <em>No safe lifetime</em>.
       </li>
       <li>
         A measured lifetime is, for each evaluation, the oldest age up to which every check hit, from the immediate re-send on: one miss ends it, and an older age that hits
-        again does not raise it. Within the kind of client that counts, the lowest across evaluations. A measured 0, also shown as <em>None</em>, means that a check already
+        again does not raise it. Within the kind of client that counts, the lowest across evaluations. A measured 0, also shown as <em>No safe lifetime</em>, means that a check already
         missed at the immediate re-send or at the youngest tested age; later ages may still have hit.
       </li>
       <li>Where no source states a lifetime it is not known and is shown as <em>Unknown</em>, never as 0.</li>

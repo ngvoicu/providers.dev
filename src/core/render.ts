@@ -40,7 +40,7 @@ const DASH = '<span class="muted">–</span>';
 /** Every entry page has the same rows. These fill a row whose value the source does not give. */
 const NOT_APPLICABLE = '<span class="muted" title="This field does not apply to this entry.">Not applicable</span>';
 /** A list with nothing in it: a known nothing, not a missing value. */
-const NONE = '<span class="muted">None</span>';
+const muted = (words: string): string => `<span class="muted">${words}</span>`;
 const IN_PLAN = '<span class="muted" title="No price per token: the entry is paid for through a plan or subscription, which providers.dev does not list.">In plan</span>';
 const ACCESS_LABEL = { api: "API key", subscription: "Subscription", unknown: "Unclassified" } as const;
 
@@ -261,7 +261,7 @@ ${column("input_window", COLUMN.input_window, `The most input one request can ca
 ${column("max_output", COLUMN.max_output, `The most tokens one response can hold (safe.max_output). A maximum, not a default.${WARNED}`, "num")}
 ${column("price_in", COLUMN.price, `List price in US dollars per million tokens, input then output, before any conditional rate (pricing). Conditional rates marks an entry whose price changes with context size, service tier, region, date or the time of day: open the entry for those. A subscription is not paid per token: it shows the API list price of the same model, marked API price, or In plan where the catalog has no API entry of that model.${WARNED}`, "num mid-only")}
 ${column("release_date", COLUMN.released, "When the model was released, as models.dev records it. It is the model's date: the same at every provider.", "wide-only")}
-${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. None: no time at all.${WARNED}`, "life-col")}
+${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. No safe lifetime: no time at all.${WARNED}`, "life-col")}
 ${column("verified", COLUMN.source, "Where the entry comes from, with a date per source: the import from models.dev, the newest providers.dev evidence, and the import of Pi's catalog, where Pi lists the entry.")}
 </tr>`;
 }
@@ -416,7 +416,7 @@ function priceSection(summary: Summary, today: Today): string {
   return `${note}<div class="scroll"><table class="facts pairs stack-phone"><thead><tr><th scope="col">Base charge</th><th scope="col" class="num">Rate</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3 class="with-warning"><span>Conditional rates</span>${ratesWarning}</h3>
 <div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Charge</th><th scope="col" class="num">Rate</th><th scope="col">Applies to</th></tr></thead>${changes || `<tbody><tr class="empty-row"><td colspan="4" class="muted">${none}</td></tr></tbody>`}</table></div>
-<details><summary>Other prices in the source, not shown above (${pricing.unparsed.length})</summary>${pricing.unparsed.length ? `<pre>${e(JSON.stringify(pricing.unparsed, null, 2))}</pre>` : `<p class="muted mt-3">${NONE}</p>`}</details>`;
+<details><summary>Other prices in the source, not shown above (${pricing.unparsed.length})</summary>${pricing.unparsed.length ? `<pre>${e(JSON.stringify(pricing.unparsed, null, 2))}</pre>` : `<p class="muted mt-3">No other prices</p>`}</details>`;
 }
 
 function evidenceList(items: PublishedEvidence[]): string {
@@ -844,11 +844,11 @@ export function entryHtml(view: EntryView): string {
       <tr><th scope="row">Inherited from</th><td>${
         extension.inherited
           ? `<a href="${e(entryHref(extension.inherited.from))}"><code>${e(extension.inherited.from)}</code></a><div class="hint">${extension.inherited.fields.map((field) => `<code>${e(field)}</code>`).join(", ")}</div>`
-          : NONE
+          : muted("Not inherited")
       }</td></tr>
       <tr><th scope="row">Corrections</th><td>${
         provenance.length === 0
-          ? NONE
+          ? muted("No corrections")
           : provenance
               .map(
                 (change) => `<div class="change">
@@ -859,7 +859,7 @@ export function entryHtml(view: EntryView): string {
               )
               .join("")
       }</td></tr>
-      <tr><th scope="row">Evidence</th><td>${extension.evidence.length > 0 ? evidenceList(extension.evidence) : NONE}</td></tr>
+      <tr><th scope="row">Evidence</th><td>${extension.evidence.length > 0 ? evidenceList(extension.evidence) : muted("No evidence")}</td></tr>
     </tbody>
   </table></div>
 </section>

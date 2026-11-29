@@ -140,7 +140,8 @@ describe("the entry page", () => {
     // Where there is nothing, the row says so.
     expect(count(pages.bare, ">Unknown</span>")).toBeGreaterThan(15);
     // Inherited from, Corrections, Evidence, and the prices of other kinds in the source.
-    expect(count(pages.bare, '<span class="muted">None</span>')).toBe(4);
+    for (const words of ["Not inherited", "No corrections", "No evidence"]) expect(count(pages.bare, `<span class="muted">${words}</span>`)).toBe(1);
+    expect(count(pages.bare, '<p class="muted mt-3">No other prices</p>')).toBe(1);
     // The other prices of the source and the raw record; a lifetime that was measured adds one for its evaluations.
     for (const html of Object.values(pages)) expect(count(html, "<details")).toBe(2);
     expect(pages.bare).toContain("No conditional rates recorded.");
@@ -187,27 +188,27 @@ describe("the safe values in a table row", () => {
 
   it("prints the safe value of short and long, and nothing of its source, basis or date", () => {
     expect(text(cell(CASES.opus))).toBe("Short 5 min Long 1 h");
-    // A login: Muse Code, the vendor's own client, never hit (None); the long lifetime only a proxy measured.
-    expect(text(cell(CASES.wonder))).toBe("Short None Long 4 h");
+    // A login: Muse Code, the vendor's own client, never hit (No safe lifetime); the long lifetime only a proxy measured.
+    expect(text(cell(CASES.wonder))).toBe("Short No safe lifetime Long 4 h");
     for (const cache of Object.values(CASES)) expect(text(cell(cache))).not.toMatch(/basis|measured|documented|models\.dev|providers\.dev|\d{4}-\d\d-\d\d/i);
     for (const cache of Object.values(CASES)) expect(cell(cache)).not.toMatch(/class="basis|life-other/);
   });
 
   it("warns where the sources of a lifetime disagree, and its list prints each source's value with its date", () => {
     const flash = cell(CASES.flash);
-    expect(text(flash)).toBe("Short None Long Unknown");
+    expect(text(flash)).toBe("Short No safe lifetime Long Unknown");
     expect(count(flash, 'class="warn-sign"')).toBe(1);
     expect(flash).toContain('<button type="button" class="warn-sign" popovertarget="warn-p/m-cache_short" aria-label="Not all sources agree: Cache lifetime, short">');
     const at = flash.indexOf('<div class="warn-tip"');
     const list = flash.slice(at, flash.indexOf("</div>", at));
-    expect(list.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("Not all sources agree Cache lifetime, short Measured None (the value on this page) 2026-11-04 Requests sent through direct · first miss at 2.5 min · Raw result models.dev 5 min 2026-11-15 How a value is chosen");
+    expect(list.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("Not all sources agree Cache lifetime, short Measured No safe lifetime (the value on this page) 2026-11-04 Requests sent through direct · first miss at 2.5 min · Raw result models.dev 5 min 2026-11-15 How a value is chosen");
     // Where the sources agree, or one states the value, no warning.
     for (const cache of [CASES.opus, CASES.wonder, CASES.none, CASES.unknown]) expect(cell(cache)).not.toContain("warn-sign");
   });
 
-  it("tells not known and does not cache apart: Unknown and None", () => {
+  it("tells not known and does not cache apart: Unknown and No safe lifetime", () => {
     expect(text(cell(CASES.unknown))).toBe("Short Unknown Long Unknown");
-    expect(text(cell(CASES.none))).toBe("Short None Long None");
+    expect(text(cell(CASES.none))).toBe("Short No safe lifetime Long No safe lifetime");
     // The exact seconds are in the title of each value.
     expect(cell(CASES.opus)).toContain('title="3,600 s.">1 h</a>');
   });
@@ -284,7 +285,7 @@ describe("prompt caching on an entry page", () => {
   it("gives the two lifetimes in their tiles and their rows: the safe value and nothing else", () => {
     expect(text(tiles(page(CASES.opus)))).toContain("Cache lifetime, short 5 min Cache lifetime, long 1 h");
     expect(rows(page(CASES.opus))).toBe("Prompt caching Lifetime Value Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
-    expect(text(tiles(page(CASES.flash)))).toContain("Cache lifetime, short None Cache lifetime, long Unknown");
+    expect(text(tiles(page(CASES.flash)))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
     expect(text(tiles(page(CASES.unknown)))).toContain("Cache lifetime, short Unknown Cache lifetime, long Unknown");
     for (const cache of Object.values(CASES)) expect(text(tiles(page(cache))) + rows(page(cache)), JSON.stringify(cache.lifetime.short)).not.toMatch(/measured|documented|models\.dev|providers\.dev|contradicted|\d{4}-\d\d-\d\d/i);
   });
@@ -313,7 +314,7 @@ describe("prompt caching on an entry page", () => {
   it("gives each client its own lifetime and keeps an evaluation's note in sight with it; on a login the vendor's own client counts first", () => {
     const rows = bodies(page(CASES.wonder));
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "item measured", "item measured not-counted", "item measured not-counted", "profile", "item measured"]);
-    expect(rows[1]).toMatch(/^item measured: None .* Requests sent through muse-code .* First miss at once Note Muse Code caches its own system prompt but never the conversation 1 evaluation/);
+    expect(rows[1]).toMatch(/^item measured: No safe lifetime .* Requests sent through muse-code .* First miss at once Note Muse Code caches its own system prompt but never the conversation 1 evaluation/);
     expect(rows[2]).toMatch(/^item measured not-counted: 2 h .* Requests sent through agent\+cliproxyapi Not counted/);
     expect(rows[3]).toMatch(/^item measured not-counted: 10 min .* Requests sent through cliproxyapi Not counted/);
     expect(rows[5]).toMatch(/^item measured: 4 h .* Sent prompt_cache_retention=24h · 4 of 10 checks hit Tested from 4 h · First miss 12 h Note No age under 4 h was tested in this run 1 evaluation/);
@@ -355,11 +356,11 @@ describe("prompt caching on an entry page", () => {
     expect(html).toContain('title="At once: 2 of 2 re-sends served from the cache (100%)">100<small>2/2</small></span>');
   });
 
-  it("tells not known and does not cache apart, and a lifetime of 0 is None whatever its source", () => {
+  it("tells not known and does not cache apart, and a lifetime of 0 is No safe lifetime whatever its source", () => {
     expect(bodies(page(CASES.unknown))).toEqual(["profile: Short retention No evaluation", "profile: Long retention No evaluation"]);
     expect(rows(page(CASES.unknown))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown");
-    expect(rows(page(CASES.none))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one None");
-    expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured: None 2026-11-04/);
+    expect(rows(page(CASES.none))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No safe lifetime");
+    expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured: No safe lifetime 2026-11-04/);
     expect(section(page(CASES.flash))).not.toContain(">0 s<");
   });
 });
@@ -633,11 +634,11 @@ describe("the safe values of an entry page", () => {
     expect(html).not.toMatch(/\$0\.0833\b|\$0\.0083\b/);
   });
 
-  it("prints a lifetime of 0 as None and no lifetime as Unknown, whatever the source", () => {
+  it("prints a lifetime of 0 as No safe lifetime and no lifetime as Unknown, whatever the source", () => {
     const safe = safeOf(false);
     safe.cache_short = number("seconds", [stated("measured", 0, { client_label: "Requests sent straight to the provider", client_kind: "direct" })], "single");
     safe.cache_long = number("seconds", [], "none");
-    expect(text(cells(page(safe)))).toContain("Cache lifetime, short None Cache lifetime, long Unknown");
+    expect(text(cells(page(safe)))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
   });
 });
 

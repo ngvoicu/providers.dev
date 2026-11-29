@@ -89,7 +89,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Text on the site: plain, short, professional, no marketing. Say what a number means and where it comes from.
 - An entry page states the safe value of each quantity, in the same sections, tables and rows on every entry, and a
   warning where its sources contradict each other (`agreement: "differ"`, `safe.differing`); it names no source in a
-  cell. A row with nothing in it says so (Unknown, Not evaluated, Not applicable, None) and is never left out. It carries no sentence
+  cell. A row with nothing in it says so in words (Unknown, Not evaluated, Not applicable, No corrections, No safe lifetime) and is never left out; no cell's text is a bare `None`, `null` or `undefined` (`tests/pages.test.ts`). It carries no sentence
   that would repeat on every page: how a value is made is said once, in the methodology. The source's own
   `description` of a model is in the API and not on the page.
 - Wording: the four sources are named `Measured`, `providers.dev`, `models.dev` and `pi.dev` (never "ours"). A page

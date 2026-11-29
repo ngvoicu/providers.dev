@@ -35,12 +35,12 @@ const METHOD = "/docs/methodology/#safe-values";
 
 /** A span of time, as a lifetime or an age: "2.5 min", "1 h 15 min", "24 h" (never "1 d": caches are counted in hours). */
 export const span = (seconds: number): string => (seconds > 0 && seconds % 86400 === 0 ? shortAge(seconds) : duration(seconds));
-/** A lifetime as a page prints it: 0 is None, whatever the source; the exact seconds go in a title. */
-export const lifetimeWords = (seconds: number): string => (seconds === 0 ? "None" : span(seconds));
+/** A lifetime as a page prints it: 0 is "No safe lifetime", whatever the source; the exact seconds go in a title. */
+export const lifetimeWords = (seconds: number): string => (seconds === 0 ? "No safe lifetime" : span(seconds));
 
 const UNKNOWN_VALUE = '<span class="unknown">Unknown</span>';
 
-/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "None". */
+/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No safe lifetime". */
 export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit">): string {
   if (safe.value === null) return UNKNOWN_VALUE;
   if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value)}</span>`;
@@ -57,7 +57,7 @@ export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit">
 /** The value in words, for a title: "at least 921,500 tokens", "300 s". */
 export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens">): string {
   if (safe.value === null) return "Unknown: no source states a value.";
-  if (safe.unit === "seconds") return safe.value === 0 ? "None: 0 s." : `${exact(safe.value)} s.`;
+  if (safe.unit === "seconds") return safe.value === 0 ? "No safe lifetime: 0 s." : `${exact(safe.value)} s.`;
   const note = safe.window_tokens === null ? "" : ` ${windowNote(safe.window_tokens)}.`;
   return `${safe.at_least ? "At least " : ""}${exact(safe.value)} tokens.${note}`;
 }
@@ -119,7 +119,7 @@ const TIER_PARTS = [["input", "input"], ["output", "output"], ["cache_read", "ca
 /** A source's tiers by size of request, one per line: "Above 200,000: input $4, output $18". */
 function tiersText(tiers: readonly PriceTier[] | null): string {
   if (tiers === null) return '<span class="muted">Not readable as tiers</span>';
-  if (tiers.length === 0) return "None";
+  if (tiers.length === 0) return "No tiers";
   return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${TIER_PARTS.filter(([key]) => tier[key] !== null).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`).join(", ")}</span>`).join("")}</span>`;
 }
 

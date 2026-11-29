@@ -43,6 +43,28 @@ const asker = (root: string): Ask => {
   return (url, headers = {}, method = "GET") => site.fetch(new Request(url.startsWith("http") ? url : `${SITE}${url}`, { headers, method }));
 };
 
+/** A null of the code that reached a page as a cell's words; code (a type such as `string | null`) is not words. */
+const BARE = /(?:^|\s)(None|null|undefined)(?=\s*$|\s+\d)/;
+/** The cells of an HTML page with a piece of text, outside code, that is only None, null or undefined. */
+function bareCells(html: string): string[] {
+  const cells: string[] = [];
+  for (const [cell, , inner] of html.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
+    const pieces = inner!.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, "").split(/<[^>]*>/).map((piece) => piece.trim());
+    if (pieces.some((piece) => /^(None|null|undefined)$/.test(piece))) cells.push(cell.slice(0, 160));
+  }
+  return cells;
+}
+/** The same in markdown: each cell of a table, each line of it, a bare word alone or before a figure ("None 2026-11-27"). */
+function bareMarkdownCells(markdown: string): string[] {
+  return markdown
+    .split("\n")
+    .filter((line) => line.startsWith("|"))
+    .flatMap((line) => line.replace(/`[^`]*`/g, "").split(/(?<!\\)\|/).flatMap((cell) => cell.split("<br>")))
+    .map((piece) => piece.replace(/\*\*/g, "").trim())
+    .filter((piece) => BARE.test(piece))
+    .map((piece) => piece.slice(0, 160));
+}
+
 /** Where the HTML page and its markdown version first differ, or null: the text outside tables, then each table, row by row. */
 function difference(page: PageText, markdown: PageText): string | null {
   const at = (a: string, b: string): string => {
@@ -386,6 +408,18 @@ describe("the build in dist/", () => {
       const markdown = readFileSync(join(built, pageFiles(providerHref(provider.id)).twin.file), "utf8");
       for (const [, path] of markdown.matchAll(/\]\(https:\/\/providers\.dev(\/entries\/[^)#?]+)/g)) expect([provider.id, refs.has(path!)]).toEqual([provider.id, true]);
     }
+  });
+
+  it.skipIf(!ready)("puts no bare None, null or undefined in a cell of any page or its markdown", { timeout: 600_000 }, () => {
+    const index = JSON.parse(gunzipSync(readFileSync(join(built, "data", "index.json.gz"))).toString()) as Index;
+    const { pages } = sitePages(index);
+    const found: string[] = [];
+    for (const page of pages) {
+      for (const cell of bareCells(readFileSync(join(built, page.file), "utf8"))) found.push(`${page.address}: ${cell}`);
+      if (page.twin) for (const cell of bareMarkdownCells(readFileSync(join(built, page.twin.file), "utf8"))) found.push(`${page.twin.address}: ${cell}`);
+      if (found.length >= 5) break;
+    }
+    expect(found).toEqual([]);
   });
 
   it.skipIf(!ready)("has written the pages the Worker answers, byte for byte: each family, and a sample of the entries", { timeout: 600_000 }, async () => {

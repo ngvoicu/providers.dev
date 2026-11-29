@@ -274,7 +274,7 @@ function tokens(safe: SafeValue): string {
 }
 
 /** A known lifetime as the tile prints it: "5 min", "none" (a lifetime of 0). */
-const lifetime = (seconds: number): string => lifetimeWords(seconds).replace(/^None$/, "none");
+const lifetime = (seconds: number): string => (seconds === 0 ? "none" : lifetimeWords(seconds));
 
 /**
  * The two cache lifetimes as the tiles "Cache lifetime, short" and "Cache lifetime, long" show them, in a sentence:
