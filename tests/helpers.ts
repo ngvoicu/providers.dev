@@ -34,6 +34,7 @@ import { resolve, type ResolveInput, type ResolveResult } from "../src/core/reso
 import { pretty, ROOT } from "../scripts/lib/files.ts";
 import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts";
 import { MARK } from "../src/core/page-shell.ts";
+import { renderPage, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 
@@ -724,4 +725,13 @@ export async function buildSite(published: string, dist: string, options: { shel
     if (!existsSync(file)) writeFileSync(file, JSON.stringify(FIXTURE_DOCUMENT));
   }
   return buildPages({ published, dist, ...(options.now ? { now: options.now } : {}) });
+}
+
+/**
+ * The page at `path` as the build makes its file (renderPage), as an answer with the page's status: what a test reads
+ * of a page. The query of `path` is not read; a page has none.
+ */
+export async function builtPage(path: string, deps: PageDeps): Promise<Response> {
+  const page = await renderPage(new URL(path, deps.site).pathname, deps);
+  return new Response(page.html, { status: page.status, headers: { "Content-Type": "text/html; charset=utf-8" } });
 }

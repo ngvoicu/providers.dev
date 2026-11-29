@@ -1,6 +1,6 @@
 // What agents are given besides the pages: the markdown version of each page and how it is asked for, /llms.txt, and
 // the API catalogue at /.well-known/api-catalog (RFC 9727). The markdown is the page itself (src/core/markdown.ts,
-// called by handlePage); this module says where it is and builds the two small files, from public API answers only.
+// called by renderPage); this module says where it is and builds the two small files, from public API answers only.
 import { entryHref, modelHref } from "./format.ts";
 import type { Summary } from "./entries.ts";
 import type { Meta } from "./schema.ts";

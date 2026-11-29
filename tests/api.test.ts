@@ -23,13 +23,12 @@ import { emptyCacheLifetime, lifetimeSeconds } from "../src/core/cache.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
 import { entryHref } from "../src/core/format.ts";
 import { ENDPOINTS, openapi } from "../src/core/openapi.ts";
-import { handlePage } from "../src/core/pages.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, runQuery } from "../src/core/query.ts";
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 let deps: Deps;
 let published: string;
@@ -1098,8 +1097,8 @@ describe("the contract", () => {
 
 describe("entry pages", () => {
   const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><div id="entry">${MARK.html}</div></body></html>`;
-  const page = (path: string, init?: RequestInit, pageShell = shell, index = deps.index): Promise<Response> =>
-    handlePage(new Request(`https://providers.dev${path}`, init), {
+  const page = (path: string, pageShell = shell, index = deps.index): Promise<Response> =>
+    builtPage(path, {
       api: (path) => handleApi(new Request(`https://providers.dev${path}`), index === deps.index ? deps : depsOf(index, deps.meta, deps.asset)),
       site: "https://providers.dev",
       now: () => new Date("2026-11-13T12:00:00Z"),
@@ -1130,39 +1129,23 @@ describe("entry pages", () => {
     expect(html).not.toContain("%%PAGE");
     // The page is the API's entry, drawn: the address of the same entry in the API is on it.
     expect(html).toContain("/api/v1/entries/provider-02/lab/model-4");
-    const again = await page("/entries/provider-02/lab/model-4", { headers: { "If-None-Match": response.headers.get("ETag") ?? "" } });
-    expect(again.status).toBe(304);
   });
 
-  it("answers 404 for an entry that does not exist and sends the old address on", async () => {
+  it("makes the not-found page for an entry that does not exist", async () => {
     expect((await page("/entries/provider-02/nope")).status).toBe(404);
     expect((await page("/entries/provider-02")).status).toBe(404);
-    const old = await page(`/entry/?ref=${encodeURIComponent("provider-02/lab/model-4")}`);
-    expect(old.status).toBe(301);
-    expect(old.headers.get("Location")).toBe("https://providers.dev/entries/provider-02/lab/model-4");
-    expect((await page("/entry/")).status).toBe(404);
-    expect((await page("/entries/provider-02/lab/model-4", { method: "POST" })).status).toBe(405);
   });
 
-  it("invalidates cached HTML when the shell or rendered content changes without a dataset change", async () => {
+  it("is made again from the shell and the API's answer of the build: a new shell or new data changes the page", async () => {
     const path = "/entries/provider-02/lab/model-4";
-    const first = await page(path);
-    const tag = first.headers.get("ETag")!;
+    const first = await (await page(path)).text();
     const changedShell = shell.replace("</head>", '<link rel="stylesheet" href="/new-build.css"></head>');
-    const rebuilt = await page(path, { headers: { "If-None-Match": tag } }, changedShell);
-    expect(rebuilt.status).toBe(200);
-    expect(rebuilt.headers.get("ETag")).not.toBe(tag);
-    expect(await rebuilt.text()).toContain("/new-build.css");
+    const rebuilt = await (await page(path, changedShell)).text();
+    expect(rebuilt).not.toBe(first);
+    expect(rebuilt).toContain("/new-build.css");
     const index = structuredClone(deps.index);
     index.entries.find((entry) => entry.ref === "provider-02/lab/model-4")!.name = "New presentation";
-    const rendered = await page(path, { headers: { "If-None-Match": tag } }, shell, index);
-    expect(rendered.status).toBe(200);
-    expect(rendered.headers.get("ETag")).not.toBe(tag);
-    expect(await rendered.text()).toContain("New presentation");
-    const head = await page(path, { method: "HEAD" });
-    expect(head.headers.get("ETag")).toBe(tag);
-    expect(await head.text()).toBe("");
-    expect((await page(path, { headers: { "If-None-Match": `W/${tag}` } })).status).toBe(304);
+    expect(await (await page(path, shell, index)).text()).toContain("New presentation");
   });
 });
 

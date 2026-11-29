@@ -1,6 +1,6 @@
 // What a search engine or an agent reads first on a page: its title, its description, its social tags and its
-// structured data (src/core/page-meta.ts, src/core/structured-data.ts). Every page type, on the fixture through
-// handlePage; titles and descriptions over the whole publication in dist/; the product pages as built in dist/.
+// structured data (src/core/page-meta.ts, src/core/structured-data.ts). Every page type, on the fixture as the build
+// makes it (renderPage); titles and descriptions over the whole publication in dist/; the product pages as built in dist/.
 import { sitePages } from "../src/core/site-files.ts";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -12,9 +12,9 @@ import type { Index, Summary } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { cacheWords, documentMeta, entryMeta, HOME_TITLE, modelMeta, plain, providerLabels, providerMeta, UNNAMED, type PageMeta } from "../src/core/page-meta.ts";
 import type { SafeValue } from "../src/core/safe.ts";
-import { handlePage, type PageDeps } from "../src/core/pages.ts";
+import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
+import { builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 import type { UpstreamCatalog } from "../src/core/schema.ts";
 
 // The shell's head as Base.astro writes it: the title, description and social tags from the markers, then the page's head.
@@ -33,7 +33,7 @@ beforeAll(async () => {
 
 const api = (path: string, from: Deps = deps) => handleApi(new Request(`${SITE}${path}`), from);
 const pageDeps = (from: Deps = deps): PageDeps => ({ api: (path) => api(path, from), shell: async () => new Response(shell), site: SITE, now });
-const page = (path: string, from: Deps = deps) => handlePage(new Request(`${SITE}${path}`), pageDeps(from));
+const page = (path: string, from: Deps = deps) => builtPage(path, pageDeps(from));
 
 const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 type Node = Record<string, unknown>;
@@ -114,7 +114,7 @@ async function pagePaths(from: Deps = deps): Promise<{ providers: string[]; mode
   return { providers, models, entries: from.index.entries };
 }
 
-/** Every provider, model and entry page of a publication through handlePage: each with its own title and description. */
+/** Every provider, model and entry page of a publication as the build makes it: each with its own title and description. */
 async function everyPageOwnsItsTitle(from: Deps): Promise<Map<string, string>> {
   const { providers, models, entries } = await pagePaths(from);
   const paths = [

@@ -10,7 +10,7 @@ import { markdownHref } from "../src/core/agents.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
-import { handlePage, type PageDeps } from "../src/core/pages.ts";
+import { renderPage, type PageDeps } from "../src/core/pages.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
@@ -19,7 +19,7 @@ import type { PiCatalog } from "../src/core/pi.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { buildSite, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -36,7 +36,7 @@ beforeAll(async () => {
 
 const api = (path: string) => handleApi(new Request(`https://providers.dev${path}`), deps);
 const pageDeps = (read = api): PageDeps => ({ api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
-const page = (path: string, read = api) => handlePage(new Request(`https://providers.dev${path}`), pageDeps(read));
+const page = (path: string, read = api) => builtPage(path, pageDeps(read));
 
 describe("API response boundary", () => {
   it("serves filter options, grouped corrections, provider search and reference content through documented contracts", async () => {
@@ -55,7 +55,7 @@ describe("API response boundary", () => {
 
   it("renders every public page family from API responses, without access to an index or catalog", async () => {
     const routes = [
-      ["/?provider=provider-02&limit=2&offset=2", "/api/v1/entries?"],
+      ["/", "/api/v1/entries?"],
       ["/providers/", "/api/v1/providers?"],
       ["/providers/provider-02/", "/api/v1/providers/provider-02"],
       ["/models/", "/api/v1/models?"],
@@ -74,7 +74,7 @@ describe("API response boundary", () => {
       const html = await response.text();
       expect(html).not.toContain("%%PAGE_");
       // The dataset version is on the home page only (docs/design/static-at-deploy.md, D3).
-      if (path === "/?provider=provider-02&limit=2&offset=2") expect(html).toContain(deps.meta.dataset_version);
+      if (path === "/") expect(html).toContain(deps.meta.dataset_version);
       else expect(html, path).not.toContain(deps.meta.dataset_version);
       expect(calls.some((call) => call.startsWith(endpoint!)), path).toBe(true);
       expect(calls.every((call) => call.startsWith("/api/v1/"))).toBe(true);
@@ -493,7 +493,6 @@ describe("API response boundary", () => {
   it("fails visibly on API errors and does not substitute stale or private data", async () => {
     const response = await page("/providers/", async (path) => path === "/api/v1/meta" ? api(path) : new Response(null, { status: 503 }));
     expect(response.status).toBe(503);
-    expect(response.headers.get("Cache-Control")).toBe("no-store");
     expect(await response.text()).not.toContain("Provider 2");
     expect((await page("/models/no-such/model")).status).toBe(404);
     const result = fillShell(`${MARK.title}${MARK.html}`, { title: MARK.html, html: "actual content", description: "", head: "", dataset: "", nav: "" });
@@ -629,7 +628,7 @@ describe("pi's catalog on the pages", () => {
   let piDeps: ApiData;
   const piApi = (path: string) => handleApi(new Request(`https://providers.dev${path}`), piDeps);
   const piPage = async (path: string) => {
-    const response = await handlePage(new Request(`https://providers.dev${path}`), { api: piApi, shell: async () => new Response(shell), site: "https://providers.dev", now });
+    const response = await builtPage(path, { api: piApi, shell: async () => new Response(shell), site: "https://providers.dev", now });
     expect(response.status, path).toBe(200);
     return response.text();
   };
@@ -836,7 +835,7 @@ describe("pi's catalog on the pages", () => {
       const body = (await response.json()) as { meta: unknown; data: Meta };
       return new Response(JSON.stringify({ ...body, data: { ...body.data, pi: pi(body.data.pi) } }), { status: 200, headers: { "Content-Type": "application/json" } });
     };
-    const footer = async (read: (path: string) => Promise<Response>) => (await (await handlePage(new Request("https://providers.dev/"), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
+    const footer = async (read: (path: string) => Promise<Response>) => (await (await builtPage("/", { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
     const fetchedOnly = await footer(withMeta((pi) => ({ ...pi, snapshot: { ...pi.snapshot!, checked_at: pi.snapshot!.fetched_at } })));
     expect(fetchedOnly).toContain("<li>Pi's catalog fetched 2026-11-20</li>");
     expect(fetchedOnly).not.toContain("last checked");
@@ -871,7 +870,7 @@ describe("pi's catalog on the pages", () => {
       const data = { ...body.data, sync: { ...body.data.sync, last_attempt_ok: false }, pi: { ...body.data.pi, sync: { last_attempt_at: "2026-11-21T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" } } };
       return Response.json({ ...body, data });
     };
-    const footerOf = async (path: string) => (await (await handlePage(new Request(`https://providers.dev${path}`), { api: failing, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
+    const footerOf = async (path: string) => (await (await builtPage(path, { api: failing, shell: async () => new Response(shell), site: "https://providers.dev", now })).text()).split("<footer>")[1]!;
     expect(await footerOf("/")).toContain('<li class="stale">The last import failed. This is the last good snapshot.</li>');
     expect(await footerOf("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
     expect(await footerOf("/providers/")).not.toMatch(/failed/);
@@ -960,23 +959,23 @@ describe("two builds of one dataset at two instants", () => {
       ...[...new Set(index.entries.flatMap((entry) => (entry.canonical_id ? [entry.canonical_id] : [])))].map((id) => modelHref(id)),
       ...index.entries.map((entry) => entryHref(entry.ref)),
     ];
-    const addresses = [...pages, ...pages.map((path) => markdownHref(path))];
     const differing: string[] = [];
-    for (const path of addresses) {
+    for (const path of pages) {
       const [a, b] = await Promise.all(builds.map(async ({ deps, now }) => {
         const read = (api: string) => handleApi(new Request(`https://providers.dev${api}`), deps);
-        const response = await handlePage(new Request(`https://providers.dev${path}`), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
-        expect(response.status, path).toBe(200);
-        return response.text();
+        const built = await renderPage(path, { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
+        expect(built.status, path).toBe(200);
+        return built;
       }));
-      if (a !== b) differing.push(path);
+      if (a!.html !== b!.html) differing.push(path);
+      if (a!.markdown !== b!.markdown) differing.push(markdownHref(path));
     }
-    expect(addresses.length).toBeGreaterThan(1000);
+    expect(pages.length * 2).toBeGreaterThan(1000);
     expect(differing).toEqual(["/", "/index.html.md"]);
     // Where Pi failed, the home page says so, and no other page does.
     if (name === "pi failing") {
       const read = (api: string) => handleApi(new Request(`https://providers.dev${api}`), builds[0]!.deps);
-      const at = async (path: string) => (await handlePage(new Request(`https://providers.dev${path}`), { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
+      const at = async (path: string) => (await builtPage(path, { api: read, shell: async () => new Response(shell), site: "https://providers.dev", now: builds[0]!.now })).text();
       expect(await at("/")).toContain("The last import of Pi's catalog failed. Its data is the last good snapshot.");
       for (const path of ["/providers/provider-02/", "/entries/provider-02/lab/model-0"]) expect(await at(path), path).not.toMatch(/failed|last good/);
     }

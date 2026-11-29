@@ -5,7 +5,6 @@
 import { modelsFor } from "./api.ts";
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
-import { DEFAULT_LIMIT } from "./query.ts";
 import { DOCUMENTS } from "./resources.ts";
 
 /** The site's one address. The www host and plain http are sent here by the Worker. */
@@ -17,36 +16,6 @@ export const FIXED_PAGES: readonly string[] = [
   // The support document's page is on provimux.providers.dev.
   ...DOCUMENTS.filter((name) => name !== "support").map((name) => `/docs/${name}/`),
 ];
-
-/**
- * No page calls this since the lists read no query (docs/design/static-at-deploy.md, D2); it goes with the Worker's
- * page rendering (section 8 there). The canonical query of a list page and whether the page is one to index. `params` is what the page kept of the
- * request (its known parameters, each valid). A plain list and its pages at the default size are indexed, each its own
- * canonical: `offset` stays (written as a number), an offset of 0 and a limit equal to the default are left out, so
- * page one has one address. Anything else (a search, a filter, a sort, another page size, an offset between two pages)
- * is a view to follow but not to index; its canonical keeps every parameter that chooses its rows, in name order.
- * `paged: false` for a page whose offsets page sections independently (the evidence page): only its plain address is
- * indexed.
- */
-export function listIndexing(params: URLSearchParams, offsets: readonly string[] = ["offset"], paged = true): { search: string; index: boolean } {
-  const kept: [string, string][] = [];
-  let index = true;
-  for (const [name, value] of params) {
-    if (offsets.includes(name) || name === "limit") {
-      const number = Number(value);
-      if (offsets.includes(name) ? number === 0 : number === DEFAULT_LIMIT) continue;
-      if (name === "limit" || !paged || number % DEFAULT_LIMIT !== 0) index = false;
-      kept.push([name, String(number)]);
-    } else {
-      index = false;
-      kept.push([name, value]);
-    }
-  }
-  kept.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
-  // A list of values stays as the site's links write it (origin=modified,added).
-  const search = new URLSearchParams(kept).toString().replace(/%2C/gi, ",");
-  return { search: search ? `?${search}` : "", index };
-}
 
 /** The most addresses in one sitemap of entries (the protocol allows 50,000). */
 export const SITEMAP_ENTRIES = 5000;

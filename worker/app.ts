@@ -10,7 +10,7 @@
 import { API_CATALOG_TYPE, apiCatalog, CONTENT_SIGNAL, linkHeader, MARKDOWN_TYPE, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
 import { handleApi, handleData, type ApiData, type AssetBinding } from "../src/core/api.ts";
 import type { BundleData } from "../src/core/bundle.ts";
-import { PUBLICATION_CACHE, withAssetCache } from "../src/core/cache-control.ts";
+import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { SITE, SITEMAP_PATH } from "../src/core/crawl.ts";
 import { withPublication } from "../src/core/llms.ts";
 import { isPage, RETRY_AFTER_S } from "../src/core/pages.ts";
@@ -84,8 +84,8 @@ async function productSite(request: Request, env: Env, site: ProductSite): Promi
     if (of !== undefined && isSitePage(site, of)) headers.set("Link", linkHeader(site.site, [{ href: of, rel: "canonical" }]));
     if (markdown || url.pathname.endsWith(".md")) headers.set("Content-Type", MARKDOWN_TYPE);
     else if (url.pathname.endsWith(".txt")) headers.set("Content-Type", "text/plain; charset=utf-8");
-    // Astro's hashed stylesheets and fonts, shared with providers.dev, are kept a year; the site's own files are not.
-    return withAssetCache(url.pathname, new Response(response.body, { status: response.status, headers }));
+    // Astro's /_astro/ never reaches the Worker (wrangler.jsonc): _headers gives it its year on every host.
+    return new Response(response.body, { status: response.status, headers });
   }
   // An address the site does not have, or a file it lacks: the site's own page for it, with status 404.
   const missing = route.status === 404 && response.ok ? response : await env.ASSETS.fetch(new Request(new URL(site.notFound, url.origin)));
@@ -173,7 +173,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData): Pro
     // as before the pages were files.
     if (/\.(html|gz|deflate)$/i.test(url.pathname)) return new Response(null, { status: 404 });
     const file = await env.ASSETS.fetch(request);
-    return file.status === 404 ? new Response(null, { status: 404 }) : withAssetCache(url.pathname, file);
+    return file.status === 404 ? new Response(null, { status: 404 }) : file;
   }
   if (url.pathname === "/.well-known/api-catalog") {
     if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });

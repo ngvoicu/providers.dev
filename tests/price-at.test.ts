@@ -11,13 +11,12 @@ import { handleApi } from "../src/core/api.ts";
 import { buildIndex, summarize, type Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import { handlePage } from "../src/core/pages.ts";
 import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { Condition, PricingInput, PricingRuleInput } from "../src/core/policy-contract.ts";
 import { dateSpan, holdsAt, priceAt } from "../src/core/price-at.ts";
 import { conditionText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
-import { depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
 const date = (op: "gte" | "gt" | "lt" | "lte" | "eq", value: string): Condition => ({ kind: "predicate", field: "request.date", op, value });
@@ -103,7 +102,7 @@ async function builtAt(instant: string): Promise<Deps> {
 }
 const api = (deps: Deps, path: string) => handleApi(new Request(`${SITE}${path}`), deps);
 const page = async (deps: Deps, path: string, instant: string): Promise<string> =>
-  (await handlePage(new Request(`${SITE}${path}`), { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
+  (await builtPage(path, { api: (p) => api(deps, p), shell: async () => new Response(shell), site: SITE, now: () => new Date(instant) })).text();
 const plain = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/\s+/g, " ");
 
 const DAYS = [

@@ -1,6 +1,6 @@
-// The crawl surface of providers.dev: one address per page (a 301 for the other form of its final slash), the
-// canonical each page states, the views kept out of the index, and the sitemaps that list every page at the address
-// the page states as canonical.
+// The crawl surface of providers.dev as the build writes it: the canonical each page states, the not-found page, and
+// the sitemaps that list every page at the address the page states as canonical. How the files are served (the
+// redirects, the not-found answers) is in tests/served.test.ts.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -9,14 +9,14 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type AssetBinding } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import { FIXED_PAGES, listIndexing, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
+import { FIXED_PAGES, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
-import { handlePage, type PageDeps } from "../src/core/pages.ts";
+import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { buildSite, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
@@ -36,7 +36,7 @@ beforeAll(async () => {
 
 const api = (path: string) => handleApi(new Request(`https://providers.dev${path}`), deps);
 const pageDeps = (read = api): PageDeps => ({ api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
-const page = (path: string, init?: RequestInit, read = api) => handlePage(new Request(`https://providers.dev${path}`, init), pageDeps(read));
+const page = (path: string, read = api) => builtPage(path, pageDeps(read));
 /** The canonical link and the robots meta a page states, null where it has none. */
 async function head(path: string): Promise<{ status: number; canonical: string | null; robots: string | null }> {
   const response = await page(path);
@@ -48,59 +48,8 @@ async function head(path: string): Promise<{ status: number; canonical: string |
   };
 }
 
-describe("canonical query of a list page", () => {
-  const of = (search: string, offsets?: string[], paged?: boolean) => listIndexing(new URLSearchParams(search), offsets, paged);
-  it("indexes a plain list and its pages at the default size, each canonical to itself, page one at one address", () => {
-    expect(of("")).toEqual({ search: "", index: true });
-    expect(of("offset=0")).toEqual({ search: "", index: true });
-    expect(of("limit=50")).toEqual({ search: "", index: true });
-    expect(of("offset=100")).toEqual({ search: "?offset=100", index: true });
-    expect(of("limit=50&offset=050")).toEqual({ search: "?offset=50", index: true });
-  });
-  it("keeps every parameter that chooses the rows of a view, in name order, and does not index it", () => {
-    expect(of("q=opus")).toEqual({ search: "?q=opus", index: false });
-    expect(of("q=opus&offset=0")).toEqual({ search: "?q=opus", index: false });
-    expect(of("provider=b&access=api&offset=50")).toEqual({ search: "?access=api&offset=50&provider=b", index: false });
-    expect(of("sort=price_in&order=asc")).toEqual({ search: "?order=asc&sort=price_in", index: false });
-    expect(of("limit=200")).toEqual({ search: "?limit=200", index: false });
-    expect(of("limit=200&offset=200")).toEqual({ search: "?limit=200&offset=200", index: false });
-    expect(of("offset=37")).toEqual({ search: "?offset=37", index: false });
-    expect(of("origin=modified,added&q=a b")).toEqual({ search: "?origin=modified,added&q=a+b", index: false });
-  });
-  it("indexes only the plain evidence page, whose sections page apart", () => {
-    const offsets = ["corrections_offset", "cache_offset", "limits_offset"];
-    expect(of("cache_offset=0&limits_offset=0", offsets, false)).toEqual({ search: "", index: true });
-    expect(of("limits_offset=50&cache_offset=50", offsets, false)).toEqual({ search: "?cache_offset=50&limits_offset=50", index: false });
-  });
-});
-
-describe("one address per page", () => {
-  it("sends the other form of the final slash to the canonical address with a 301, query kept, for GET and HEAD", async () => {
-    const cases: [string, string][] = [
-      ["/providers", "/providers/"],
-      ["/providers?offset=0&q=Provider", "/providers/?offset=0&q=Provider"],
-      ["/providers/provider-02", "/providers/provider-02/"],
-      ["/models", "/models/"],
-      ["/models/lab/model-3", "/models/lab/model-3/"],
-      ["/entries/provider-02/lab/model-4/", "/entries/provider-02/lab/model-4"],
-      ["/entries/provider-02/lab/model-4//?utm_source=x", "/entries/provider-02/lab/model-4?utm_source=x"],
-      ["/evidence", "/evidence/"],
-      ["/docs/api", "/docs/api/"],
-      ["/docs/methodology", "/docs/methodology/"],
-      ["/docs/licensing", "/docs/licensing/"],
-      ["/docs/contributing", "/docs/contributing/"],
-    ];
-    for (const [from, to] of cases) {
-      for (const method of ["GET", "HEAD"]) {
-        const response = await page(from, { method });
-        expect([from, method, response.status, response.headers.get("Location")]).toEqual([from, method, 301, `https://providers.dev${to}`]);
-      }
-      // The target is the page itself, not another redirect.
-      expect([to, (await page(to)).status]).toEqual([to, 200]);
-    }
-  });
-
-  it("does not redirect an address that is no page", async () => {
+describe("the address of a page", () => {
+  it("is the not-found page where it is no page", async () => {
     for (const path of ["/providers/nobody", "/models/lab/nothing", "/entries/provider-02/none/", "/docs/nothing", "/docs/support"]) {
       expect([path, (await page(path)).status]).toEqual([path, 404]);
     }
@@ -109,47 +58,28 @@ describe("one address per page", () => {
   it("states as canonical the address built from the ids the API returns, never the address asked", async () => {
     expect(await head("/providers/%70rovider-02/")).toEqual({ status: 200, canonical: "https://providers.dev/providers/provider-02/", robots: null });
     expect(await head("/models/lab%2Fmodel-3/")).toEqual({ status: 200, canonical: "https://providers.dev/models/lab/model-3/", robots: null });
-    expect(await head("/models/lab/model-3/?utm_source=chatgpt.com")).toEqual({ status: 200, canonical: "https://providers.dev/models/lab/model-3/", robots: null });
     expect(await head("/entries/provider-02/lab%2Fmodel-4")).toEqual({ status: 200, canonical: "https://providers.dev/entries/provider-02/lab/model-4", robots: null });
     for (const path of FIXED_PAGES) expect([path, await head(path)]).toEqual([path, { status: 200, canonical: `https://providers.dev${path}`, robots: null }]);
   });
 });
 
-describe("lists and their views", () => {
-  // A list is one page, as a built file will be (docs/design/static-at-deploy.md, D2): a query in its address is not
-  // read, and the page states its plain address as canonical, so an address with a query is a copy of it.
-  it("answers every address of a list with its one page, canonical to the plain address and indexed", async () => {
-    const lists: [string, string[]][] = [
-      ["/", ["/?offset=0", "/?offset=50", "/?q=model", "/?provider=provider-02&access=api", "/?sort=price_in&order=asc&offset=50", "/?limit=200", "/?offset=999999", "/?q=nothing-matches-this", "/?utm_source=chatgpt.com"]],
-      ["/providers/", ["/providers/?q=Provider", "/providers/?offset=999999", "/providers/?access=api&limit=5"]],
-      ["/models/", ["/models/?q=model&limit=5", "/models/?offset=5000"]],
-      ["/evidence/", ["/evidence/?corrections_offset=50", "/evidence/?cache_offset=999999", "/evidence/?limits_offset=7"]],
-    ];
-    for (const [plain, addresses] of lists) {
-      const html = await (await page(plain)).text();
-      for (const path of addresses) {
-        expect([path, await head(path)]).toEqual([path, { status: 200, canonical: `https://providers.dev${plain}`, robots: null }]);
-        expect(await (await page(path)).text(), path).toBe(html);
-      }
-    }
-  });
-
+describe("error pages", () => {
   it("answers an address that is no page with a real 404, not indexed and with no canonical", async () => {
     for (const path of ["/nope", "/entries/nope/nope", "/providers/nope/"]) {
       const response = await page(path);
       const html = await response.text();
-      expect([path, response.status, response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "noindex"]);
+      expect([path, response.status]).toEqual([path, 404]);
       expect(html).not.toContain('rel="canonical"');
       expect(html).toContain('<meta name="robots" content="noindex">');
     }
   });
 
-  it("answers a temporary failure with 503, Retry-After and no-store, not indexed", async () => {
+  it("makes a page whose API answer failed a 503 page, not indexed, and no page without the shell", async () => {
     const failing = async () => new Response("{}", { status: 500 });
-    const response = await page("/providers/", undefined, failing);
-    expect([response.status, response.headers.get("Retry-After"), response.headers.get("Cache-Control"), response.headers.get("X-Robots-Tag")]).toEqual([503, "300", "no-store", "noindex"]);
-    const noShell = await handlePage(new Request("https://providers.dev/providers/"), { ...pageDeps(), shell: async () => null });
-    expect([noShell.status, noShell.headers.get("Retry-After"), noShell.headers.get("Cache-Control")]).toEqual([503, "300", "no-store"]);
+    const response = await page("/providers/", failing);
+    expect(response.status).toBe(503);
+    expect(await response.text()).toContain('<meta name="robots" content="noindex">');
+    await expect(builtPage("/providers/", { ...pageDeps(), shell: async () => null })).rejects.toThrow("Page template unavailable");
   });
 });
 

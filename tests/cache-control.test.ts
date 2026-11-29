@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { IMMUTABLE_CACHE, isHashedAsset, PUBLICATION_CACHE } from "../src/core/cache-control.ts";
+import { IMMUTABLE_CACHE, PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { edge, FILE_CACHE } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, builtFrom } from "./helpers.ts";
@@ -17,6 +17,8 @@ const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body>
 const HOSTS = ["providers.dev", "provimux.providers.dev", "pi-cache-keeper.providers.dev"] as const;
 const CSS = "/_astro/global.BbArlyj9.css";
 const FONT = "/_astro/geist-mono-latin-wght-normal.XN7g48iV.woff2";
+/** A name Vite gives a file it emits: `{name}.{hash}.{ext}`, the hash 8 characters of the content. */
+const HASHED = /^\/_astro\/[\w.-]+\.[\w-]{8}\.[a-z0-9]+$/i;
 
 /** A publication of the fixture, `providers` providers wide, made at `now`. */
 async function publication(providers: number, now: string): Promise<string> {
@@ -124,15 +126,10 @@ describe("Astro's hashed files", () => {
     }
   });
 
-  it("are the only names that match: every file of /_astro/ in the build is hashed, nothing outside it is, and public/ writes none there", () => {
-    expect(isHashedAsset(CSS)).toBe(true);
-    expect(isHashedAsset("/_astro/site-shell.astro_astro_type_script_index_0_lang.DXm7GePs.js")).toBe(true);
-    for (const path of ["/_astro/site.css", "/_astro/a.b.css", "/favicon.ico", "/og.png", "/provimux/media/x.12345678.webp", "/_astro/../og.12345678.png", "/_astro/", "/_astro/x.12345678.css/"]) {
-      expect([path, isHashedAsset(path)]).toEqual([path, false]);
-    }
+  it("are Astro's only: every file of /_astro/ in the build is named by a hash of its content, and public/ writes none there", () => {
     expect(existsSync(join(ROOT, "public", "_astro"))).toBe(false);
     const built = join(ROOT, "dist", "_astro");
-    if (existsSync(built)) for (const name of readdirSync(built)) expect([name, isHashedAsset(`/_astro/${name}`)]).toEqual([name, true]);
+    if (existsSync(built)) for (const name of readdirSync(built)) expect([name, HASHED.test(`/_astro/${name}`)]).toEqual([name, true]);
   });
 
   // The build: every /_astro/ address a built page names is a hashed file there, so a page never names one that changes.
@@ -142,7 +139,7 @@ describe("Astro's hashed files", () => {
     for (const page of pages) for (const match of readFileSync(join(ROOT, "dist", page), "utf8").matchAll(/\/_astro\/[^"')\s]+/g)) named.add(match[0]);
     expect(named.size).toBeGreaterThan(0);
     for (const path of named) {
-      expect([path, isHashedAsset(path)]).toEqual([path, true]);
+      expect([path, HASHED.test(path)]).toEqual([path, true]);
       expect([path, existsSync(join(ROOT, "dist", path))]).toEqual([path, true]);
     }
   });
