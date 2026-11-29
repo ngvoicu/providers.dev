@@ -2,6 +2,7 @@
 // after, and what may differ between the two answers. The running of it is scripts/compare-site.ts; everything here
 // is pure, over the answers and the published index.
 import { isDeepStrictEqual } from "node:util";
+import { gunzipSync } from "node:zlib";
 import { modelsFor } from "../../src/core/api.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { entryHref, modelHref, providerHref } from "../../src/core/format.ts";
@@ -46,10 +47,13 @@ export const ROWS = {
   hosts: "www, http and product hosts, in the three families: 200, canonical to https://providers.dev/… (D4)",
   missing: "A missing address in the three families: 404.html, the family's five minutes, no X-Robots-Tag",
   post: "POST to a page of the three families: 405",
-  etag: "ETag of a page: the file's hash",
+  etag: "ETag of a page: the file's hash; of an API answer: made from version, path and query",
   dataGone: "/data/providers/{id}.json, /data/index-parts/…, /data/sitemaps/…: 404 (D5)",
-  gzip: "The gzip exports: Content-Encoding: gzip",
+  gzip: "The gzip exports: Content-Encoding: gzip (to a client that takes it; Vary: Accept-Encoding); the body after decoding is the same",
   astro: "/_astro/ file that does not exist: 404 with the year's lifetime",
+  publication: "X-Dataset-Generated-At of an entry, provider or model page: none; the publication time is on the home page and in /api/v1/meta (a built file names nothing of the publication)",
+  shards: "Entry shards close at 40 entries or 256 KB (section 2.2): the `shard` of a summary, and which file of /data/entries/{provider}/ holds an entry, change for the providers with large entries; every entry is the same, in another file",
+  version: "The dataset version (in `meta`, X-Dataset-Version, /data/NOTICE.txt, llms.txt): it is a hash of every summary, `shard` included, so the shard cap changes it; the report counts the summaries that differ in anything but `shard`",
 } as const;
 export type Row = keyof typeof ROWS;
 
@@ -76,6 +80,19 @@ const IGNORED = new Set(["date", "connection", "keep-alive", "transfer-encoding"
 export interface Difference { aspect: string; before: string; after: string; row: Row | null; note: Note | null }
 
 const isFamilyPath = (path: string): boolean => servedWithoutWorker(path) && !path.startsWith("/_astro/");
+/** The data files that go with task 5 (D5): the providers' files, the index in parts, the sitemaps among the data. */
+const isDataGone = (path: string): boolean => /^\/data\/(providers|index-parts|sitemaps)\//.test(path);
+/** The exports passed on as stored gzip (section 2.2). */
+const isExport = (path: string): boolean => ["/api.json", "/api/v1/catalog", "/data/catalog.json", "/data/index.json"].includes(path);
+/** An answer with its body decoded, where it came gzip. */
+function decoded(answer: Answer): Answer {
+  if (answer.headers["content-encoding"] !== "gzip") return answer;
+  try {
+    return { ...answer, body: gunzipSync(answer.body) };
+  } catch {
+    return answer;
+  }
+}
 const pathOf = (path: string): string => path.split("?")[0]!;
 const contentType = (answer: Answer): string => answer.headers["content-type"] ?? "";
 const isJson = (answer: Answer): boolean => /json/.test(contentType(answer));
@@ -106,9 +123,13 @@ export const withoutMethodologyWords = (text: string): string => text
 /** The home page's sentence for a browser without JavaScript (note "noscript"). */
 export const withoutNoscript = (text: string): string => text.replace(/<noscript><p class="note mt-3">[^<]*<\/p><\/noscript>/g, "<noscript>[noscript]</noscript>");
 
+/** The shard of each summary (row "shards"). */
+export const withoutShards = (text: string): string => text.replace(/"shard":\d+/g, '"shard":[n]');
+
 /** The normalizations of a body, each with the row or the note it stands for, in the order they are applied. */
 const NORMALIZERS: readonly { fix: (text: string) => string; row?: Row; note?: Note }[] = [
   { fix: withoutPublication, row: "footer" },
+  { fix: withoutShards, row: "shards" },
   { fix: withoutAssetNames, note: "assetNames" },
   { fix: withoutMethodologyWords, note: "methodology" },
   { fix: withoutNoscript, note: "noscript" },
@@ -140,8 +161,23 @@ export function seoOf(html: string): Seo {
 }
 
 /** Compares two answers to one request: every difference, each with the row that allows it or the note that explains it. */
-export function compare(ask: Ask, before: Answer, after: Answer, context: { notFound: Buffer }): Difference[] {
+export function compare(ask: Ask, given: Answer, got: Answer, context: { notFound: Buffer; entryBefore?: (ref: string) => string | undefined; versions?: { before: string; after: string } }): Difference[] {
+  // Bodies are compared as a client reads them: a gzip body decoded.
+  const zipped = got.headers["content-encoding"] === "gzip" && given.headers["content-encoding"] !== "gzip";
+  const before = decoded(given);
+  let after = decoded(got);
   const differences: Difference[] = [];
+  // The after build's dataset version, read as the before build's (row "version").
+  const versions = context.versions;
+  if (versions && versions.before !== versions.after) {
+    const swap = (text: string): string => text.replaceAll(versions.after, versions.before);
+    const body = after.body.toString("latin1");
+    const headers = Object.fromEntries(Object.entries(after.headers).map(([name, value]) => [name, swap(value)]));
+    if (body.includes(versions.after) || Object.values(after.headers).some((value) => value.includes(versions.after))) {
+      differences.push({ aspect: "dataset version", before: versions.before, after: versions.after, row: "version", note: null });
+      after = { ...after, headers, body: Buffer.from(swap(body), "latin1") };
+    }
+  }
   const path = pathOf(ask.path);
   const family = isFamilyPath(path);
   // A query that chooses a view; the format query only chooses markdown.
@@ -164,6 +200,15 @@ export function compare(ask: Ask, before: Answer, after: Answer, context: { notF
     if (path.startsWith("/_astro/") && otherHost && before.status === 301 && (after.status === 200 || after.status === 404)) return { note: "astroHosts" };
     if (path.startsWith("/_astro/") && (before.status === 404) !== (after.status === 404)) return { note: "assetNames" };
     if (path === "//" && before.status === 503) return { note: "oldFault" };
+    if (isDataGone(path) && before.status === 200 && after.status === 404) return { row: "dataGone" };
+    // A file of /data/entries/ whose entries are each the same as before, in whichever file they were.
+    const shard = /^\/data\/entries\/([^/]+)\/\d+\.json$/.exec(path);
+    if (shard && context.entryBefore && (before.status === 200 || before.status === 404) && after.status === 200) {
+      const held = JSON.parse(after.body.toString("utf8")) as Record<string, unknown>;
+      const provider = decodeURIComponent(shard[1]!);
+      if (Object.entries(held).every(([model, entry]) => context.entryBefore!(`${provider}/${model}`) === JSON.stringify(entry))) return { row: "shards" };
+    }
+    if (shard && before.status === 200 && after.status === 404) return { row: "shards" };
     return null;
   })();
 
@@ -179,7 +224,12 @@ export function compare(ask: Ask, before: Answer, after: Answer, context: { notF
     if (b === a) continue;
     if (name === "location" && sameTarget(b, a)) continue;
     let row: Row | null = null, why: Note | null = null;
-    if (name === "etag" && isPageType(after) && isPageType(before)) row = "etag";
+    if ((name === "content-encoding" && zipped) || (name === "vary" && isExport(path) && b === "" && a === "Accept-Encoding")) row = "gzip";
+    else if (name === "etag" && isPageType(after) && isPageType(before)) row = "etag";
+    else if (name === "x-dataset-generated-at" && family && a === "" && b !== "") row = "publication";
+    // An API answer's ETag is made from version, path and query: where the bodies are the same, or differ for a reason, that is the row.
+    else if (name === "etag" && isJson(before) && isJson(after) && (bodiesEqual(before, after) || explained(before.body.toString(), after.body.toString()) !== null)) row = "etag";
+    else if (name === "etag" && isJson(after) && b === "" && bodiesEqual(before, after)) row = "etag";
     else if (name === "etag" && before.body.equals(after.body)) why = "local";
     // An API answer's ETag is a hash of its body: it differs with the body, for the body's reason.
     else if (name === "etag" && isJson(before) && isJson(after)) {
@@ -314,31 +364,33 @@ export function addresses(inputs: Inputs): Ask[] {
   add("api-lists", "/api/v1/listings?view=full&limit=41");
   for (const path of readmeExamples(inputs.readme)) add("api-lists", path);
 
-  // Our programs' own requests.
+  // Our programs' own requests. Provimux and groundtruth are Go programs: Go's client asks for gzip and decodes it.
+  const go = { "accept-encoding": "gzip" };
   const total = index.entries.filter((entry) => PROVIMUX_FIGURES.includes(entry.provider)).length;
   for (let offset = 0; offset <= total; offset += 200) {
-    add("programs", `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: String(offset) })}`, { who: "Provimux, figures", headers: { "user-agent": "Provimux" } });
+    add("programs", `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: String(offset) })}`, { who: "Provimux, figures", headers: { "user-agent": "Provimux", ...go } });
   }
-  add("programs", `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`, { who: "Provimux, listings", headers: { "user-agent": "Provimux" } });
+  add("programs", `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`, { who: "Provimux, listings", headers: { "user-agent": "Provimux", ...go } });
   // Provimux sends If-None-Match with the ETag it holds.
   for (let offset = 0; offset <= total; offset += 200) {
-    add("programs", `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: String(offset) })}`, { who: "Provimux, figures, held", headers: { "user-agent": "Provimux" }, conditional: true });
+    add("programs", `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: String(offset) })}`, { who: "Provimux, figures, held", headers: { "user-agent": "Provimux", ...go }, conditional: true });
   }
-  add("programs", `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`, { who: "Provimux, listings, held", headers: { "user-agent": "Provimux" }, conditional: true });
+  add("programs", `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`, { who: "Provimux, listings, held", headers: { "user-agent": "Provimux", ...go }, conditional: true });
   add("programs", "/api/v1/meta", { who: "pi-cache-keeper; the deploy gate" });
   for (const provider of index.providers) {
     const count = provider.entry_count;
     for (let offset = 0; offset < Math.max(count, 1); offset += 200) add("programs", `/api/v1/entries?provider=${encodeURIComponent(provider.id)}&limit=200&offset=${offset}`, { who: "pi-cache-keeper" });
   }
-  add("programs", "/data/index.json", { who: "groundtruth", headers: { "user-agent": "groundtruth" } });
-  for (const file of inputs.files.after.filter((name) => /^data\/(entries\/[^/]+\/\d+|listings\/[^/]+)\.json$/.test(name))) add("programs", `/${file.split("/").map(encodeURIComponent).join("/")}`, { who: "groundtruth", headers: { "user-agent": "groundtruth" } });
+  add("programs", "/data/index.json", { who: "groundtruth", headers: { "user-agent": "groundtruth", ...go } });
+  for (const file of inputs.files.after.filter((name) => /^data\/(entries\/[^/]+\/\d+|listings\/[^/]+)\.json$/.test(name))) add("programs", `/${file.split("/").map(encodeURIComponent).join("/")}`, { who: "groundtruth", headers: { "user-agent": "groundtruth", ...go } });
 
   // Exports and data files, as the public asks them (with gzip accepted).
   for (const path of ["/api.json", "/api/v1/catalog", "/data/catalog.json", "/data/index.json", "/data/meta.json", "/data/listings.json", "/data/evaluations.json", "/data/corrections.json", "/data/LICENSE-models.dev.txt", "/data/LICENSE-pi.txt", "/data/NOTICE.txt"]) {
     add("exports", path);
     add("exports", path, { headers: { "accept-encoding": "gzip" } });
   }
-  for (const file of inputs.files.after.filter((name) => /^data\/(entries|listings|provider-models|providers)\/.+\.json$/.test(name))) add("exports", `/${file.split("/").map(encodeURIComponent).join("/")}`);
+  // The data files of both builds: those gone after are asked too (D5).
+  for (const file of [...new Set([...inputs.files.before, ...inputs.files.after])].filter((name) => /^data\/(entries|listings|provider-models|providers|index-parts|sitemaps)\/.+\.json(\.gz)?$|^data\/sitemaps\//.test(name)).map((name) => name.replace(/^(data\/index-parts\/.+)\.gz$/, "$1")).sort()) add("exports", `/${file.split("/").map(encodeURIComponent).join("/")}`);
 
   // Crawlers and agents.
   for (const path of ["/robots.txt", "/llms.txt", "/.well-known/api-catalog", "/favicon.svg", "/favicon.ico", "/apple-touch-icon.png", "/og.png"]) add("crawlers", path);

@@ -66,26 +66,34 @@ const timings: Record<string, number> = {};
 const publishAt = `import { publish } from "./scripts/lib/publish.ts"; import { DATA, ROOT } from "./scripts/lib/files.ts";
 const report = publish({ dataDir: DATA, rootDir: ROOT, now: () => new Date(process.env.COMPARE_AT) });
 if (!report.ok) { console.error(report.errors.join("\\n")); process.exit(1); }`;
+// The Worker's bundle (since the API answers from it), where the checkout has one.
+const bundleAt = `import { join } from "node:path"; import { placeBundle } from "./scripts/lib/bundle-files.ts"; import { DATA, ROOT } from "./scripts/lib/files.ts";
+placeBundle(join(DATA, "published"), join(ROOT, "worker", "generated"));`;
 const pagesAt = `import { join } from "node:path"; import { buildPages } from "./scripts/lib/build-pages.ts"; import { DATA, ROOT } from "./scripts/lib/files.ts";
 const report = await buildPages({ published: join(DATA, "published"), dist: join(ROOT, "dist"), now: () => new Date(process.env.COMPARE_AT) });
 console.log(\`Pages: \${report.pages} pages, \${report.twins} twins in \${report.seconds.toFixed(1)} s\`);`;
+/** One checkout built as its own `npm run build` builds it, at the one instant: staged (before the pages were files), or with its pages and, where it has one, its bundle. */
+function build(tree: string, env: Record<string, string>): void {
+  run(tree, "node", ["--input-type=module", "-e", publishAt], env);
+  if (existsSync(join(tree, "scripts", "lib", "bundle-files.ts"))) run(tree, "node", ["--input-type=module", "-e", bundleAt], env);
+  if (!existsSync(join(tree, "scripts", "build-pages.ts"))) run(tree, "npm", ["run", "--silent", "stage"]);
+  run(tree, "npm", ["run", "--silent", "build:site"]);
+  if (existsSync(join(tree, "scripts", "build-pages.ts"))) run(tree, "node", ["--input-type=module", "-e", pagesAt], env);
+}
 if (!args["skip-build"]) {
   const env = { COMPARE_AT: at };
   let since = performance.now();
-  run(trees.before, "node", ["--input-type=module", "-e", publishAt], env);
-  run(trees.before, "npm", ["run", "--silent", "stage"]);
-  run(trees.before, "npm", ["run", "--silent", "build:site"]);
+  build(trees.before, env);
   timings["build before"] = seconds(since);
   since = performance.now();
-  run(trees.after, "node", ["--input-type=module", "-e", publishAt], env);
-  run(trees.after, "npm", ["run", "--silent", "build:site"]);
-  run(trees.after, "node", ["--input-type=module", "-e", pagesAt], env);
+  build(trees.after, env);
   run(trees.after, "node", ["scripts/count-files.ts"]);
   timings["build after"] = seconds(since);
 }
 const metaOf = (tree: string): Meta => JSON.parse(readFileSync(join(tree, "data", "published", "site", "data", "meta.json"), "utf8")) as Meta;
 const metas = { before: metaOf(trees.before), after: metaOf(trees.after) };
-if (metas.before.dataset_version !== metas.after.dataset_version || metas.before.generated_at !== metas.after.generated_at) {
+// One instant. The version may differ only where the data does: the report says how (row "version").
+if (metas.before.generated_at !== metas.after.generated_at) {
   throw new Error(`The two builds are not of one dataset: ${metas.before.dataset_version} at ${metas.before.generated_at}, ${metas.after.dataset_version} at ${metas.after.generated_at}.`);
 }
 
@@ -176,6 +184,24 @@ const asks = addresses({
   llmsLinks, sitemapAddresses,
 });
 const notFound = readFileSync(join(dist.after, "404.html"));
+/** Every entry in full of a build's /data/entries/, by provider and model: the same entries in other shards are the same data. */
+function entriesOf(root: string): Map<string, string> {
+  const out = new Map<string, string>();
+  const dir = join(root, "data", "entries");
+  if (!existsSync(dir)) return out;
+  for (const provider of readdirSync(dir)) {
+    for (const name of readdirSync(join(dir, provider))) {
+      for (const [model, entry] of Object.entries(JSON.parse(readFileSync(join(dir, provider, name), "utf8")) as Record<string, unknown>)) out.set(`${provider}/${model}`, JSON.stringify(entry));
+    }
+  }
+  return out;
+}
+const entries = { before: entriesOf(dist.before), after: entriesOf(dist.after) };
+const entriesSame = entries.before.size === entries.after.size && [...entries.before].every(([ref, text]) => entries.after.get(ref) === text);
+/** The summaries of a build, each without its shard: what the version covers but the shard. */
+const summariesOf = (tree: string): Map<string, string> => new Map((JSON.parse(readFileSync(join(tree, "data", "published", "site", "data", "index.json"), "utf8")) as Index).entries.map((entry) => [entry.ref, JSON.stringify({ ...entry, shard: null })]));
+const summaries = { before: summariesOf(trees.before), after: summariesOf(trees.after) };
+const summariesDiffer = [...new Set([...summaries.before.keys(), ...summaries.after.keys()])].filter((ref) => summaries.before.get(ref) !== summaries.after.get(ref));
 
 // ---- asking
 interface Result { ask: Ask; before: Answer; after: Answer; differences: Difference[] }
@@ -183,7 +209,7 @@ interface Result { ask: Ask; before: Answer; after: Answer; differences: Differe
  * Per family: the addresses answered the same, those whose every difference the table allows, those with a difference
  * a note explains (and none unexplained), and the faults: a difference neither explains.
  */
-interface FamilyReport { family: Family; asked: number; same: number; allowed: number; noted: Result[]; faults: Result[]; rows: Partial<Record<Row, number>>; notes: Partial<Record<Note, number>>; seconds: number }
+interface FamilyReport { family: Family; asked: number; same: number; allowed: number; noted: Result[]; faults: Result[]; rows: Partial<Record<Row, number>>; notes: Partial<Record<Note, number>>; seconds: number; versionOnly: number }
 const reports: FamilyReport[] = [];
 const seo = { pages: 0, canonical: 0, robots: 0, title: 0, description: 0, canonicalSelf: 0, failures: [] as string[] };
 const fileChecks = { asked: 0, same: 0, failures: [] as string[] };
@@ -199,16 +225,18 @@ try {
   for (const family of families) {
     since = performance.now();
     const items = asks.filter((item) => item.family === family);
-    const report: FamilyReport = { family, asked: items.length, same: 0, allowed: 0, noted: [], faults: [], rows: {}, notes: {}, seconds: 0 };
+    const report: FamilyReport = { family, asked: items.length, same: 0, allowed: 0, noted: [], faults: [], rows: {}, notes: {}, seconds: 0, versionOnly: 0 };
     let next = 0;
     const worker = async (): Promise<void> => {
       while (next < items.length) {
         const item = items[next++]!;
         const [before, after] = await Promise.all([askHeld(ports.before, item), askHeld(ports.after, item)]);
-        const differences = compare(item, before, after, { notFound });
+        const differences = compare(item, before, after, { notFound, entryBefore: (ref) => entries.before.get(ref), versions: { before: metas.before.dataset_version, after: metas.after.dataset_version } });
         const faults = differences.filter((difference) => difference.row === null && difference.note === null);
         const noted = differences.filter((difference) => difference.note !== null);
         const kind = differences.length === 0 ? "same" : faults.length > 0 ? "fault" : noted.length > 0 ? "noted" : "allowed";
+        // The same answer but for the dataset version and the ETag made from it.
+        if (differences.length > 0 && differences.every((difference) => difference.row === "version" || difference.row === "etag" || difference.note === "local")) report.versionOnly += 1;
         if (kind === "same") report.same += 1;
         else if (kind === "allowed") report.allowed += 1;
         else (kind === "fault" ? report.faults : report.noted).push({ ask: item, before, after, differences });
@@ -250,7 +278,7 @@ try {
     await Promise.all(Array.from({ length: concurrency }, worker));
     report.seconds = seconds(since);
     reports.push(report);
-    console.log(`${family}: ${report.asked} asked, ${report.same} the same, ${report.allowed} allowed, ${report.noted.length} explained outside the table, ${report.faults.length} faults (${report.seconds} s)`);
+    console.log(`${family}: ${report.asked} asked, ${report.same} the same, ${report.allowed} allowed, ${report.noted.length} explained outside the table, ${report.faults.length} faults, ${report.versionOnly} the same but the version (${report.seconds} s)`);
   }
 } finally {
   stopSites();
@@ -269,13 +297,13 @@ const say = (result: Result): string[] => [
 ];
 lines.push("# providers.dev before and after the switch, address by address", "");
 lines.push(`- Before: \`${beforeCommit.slice(0, 7)}\`. After: \`${afterCommit.slice(0, 7)}\` and the working tree.`);
-lines.push(`- One dataset: \`${metas.after.dataset_version}\`, generated_at ${metas.after.generated_at}, both builds.`);
+lines.push(`- One dataset and one instant: generated_at ${metas.after.generated_at}, both builds.`);
 lines.push(`- Both sites under \`wrangler dev\` (local), asked with X-Forwarded-Proto as the edge sets it, ${concurrency} requests in flight to each.`);
 lines.push(`- Time: ${Object.entries(timings).map(([name, value]) => `${name} ${value} s`).join(", ")}, asking ${n(Math.round(reports.reduce((sum, report) => sum + report.seconds, 0)))} s; ${n(seconds(started))} s in all.`, "");
-lines.push("## By family", "", "| Family | Asked | The same | Allowed by the table | Explained outside the table | Faults | Seconds |", "|---|---:|---:|---:|---:|---:|---:|");
-for (const report of reports) lines.push(`| ${report.family} | ${n(report.asked)} | ${n(report.same)} | ${n(report.allowed)} | ${n(report.noted.length)} | ${n(report.faults.length)} | ${report.seconds} |`);
+lines.push("## By family", "", "\"The same but the version\": the answer differs only in the dataset version and the ETag (counted also in the column of its kind).", "", "| Family | Asked | The same | Allowed by the table | Explained outside the table | Faults | The same but the version | Seconds |", "|---|---:|---:|---:|---:|---:|---:|---:|");
+for (const report of reports) lines.push(`| ${report.family} | ${n(report.asked)} | ${n(report.same)} | ${n(report.allowed)} | ${n(report.noted.length)} | ${n(report.faults.length)} | ${n(report.versionOnly)} | ${report.seconds} |`);
 const total = (key: "asked" | "same" | "allowed"): number => reports.reduce((sum, report) => sum + report[key], 0);
-lines.push(`| **all** | ${n(total("asked"))} | ${n(total("same"))} | ${n(total("allowed"))} | ${n(notedAll.length)} | ${n(faultsAll.length)} | |`, "");
+lines.push(`| **all** | ${n(total("asked"))} | ${n(total("same"))} | ${n(total("allowed"))} | ${n(notedAll.length)} | ${n(faultsAll.length)} | ${n(reports.reduce((sum, report) => sum + report.versionOnly, 0))} | |`, "");
 lines.push("## Differences by row of the allowed table", "", "An address counts once in each row one of its differences falls in.", "", `| Row | ${reports.map((report) => report.family).join(" | ")} | Example |`, `|---|${reports.map(() => "---:").join("|")}|---|`);
 for (const row of Object.keys(ROWS) as Row[]) lines.push(`| ${ROWS[row]} | ${reports.map((report) => n(report.rows[row] ?? 0)).join(" | ")} | ${(samples.get(row) ?? []).slice(0, 1).map((sample) => `\`${sample}\``).join("")} |`);
 lines.push("", "## Differences outside the table, explained", "", "Not allowed by the table. Each has a cause; the owner accepts it as a row, or it is fixed.", "", `| Note | ${reports.map((report) => report.family).join(" | ")} | Example |`, `|---|${reports.map(() => "---:").join("|")}|---|`);
@@ -286,6 +314,8 @@ lines.push(`- Pages whose canonical is their own address on https://${SITE_HOST}
 lines.push(`- Pages and twins answering 200 with their built file, after: ${n(fileChecks.same)} of ${n(fileChecks.asked)}.`);
 lines.push(`- Addresses of the sitemaps: ${n(sitemapAddresses.length)}; not answered 200 with their file: ${n(sitemapMissing.length)}${sitemapMissing.length ? ` (${sitemapMissing.slice(0, 10).join(", ")})` : ""}.`);
 for (const failure of [...seo.failures, ...fileChecks.failures].slice(0, 50)) lines.push(`  - ${failure}`);
+lines.push(`- Every entry in full in /data/entries/, whatever its shard: ${n(entries.before.size)} before, ${n(entries.after.size)} after, ${entriesSame ? "each the same" : "NOT the same"}.`);
+lines.push(`- Every summary of the index but its \`shard\`: ${n(summaries.before.size)} before, ${n(summaries.after.size)} after, ${summariesDiffer.length === 0 ? "each the same" : `${n(summariesDiffer.length)} differ (${summariesDiffer.slice(0, 5).join(", ")})`}. Dataset version: \`${metas.before.dataset_version}\` before, \`${metas.after.dataset_version}\` after.`);
 lines.push("", "## Our programs' requests", "", "| Who | Asked | The same | Allowed | Outside | Status before/after |", "|---|---:|---:|---:|---:|---|");
 for (const [who, entry] of programs) lines.push(`| ${who} | ${n(entry.asked)} | ${n(entry.same)} | ${n(entry.allowed)} | ${n(entry.outside)} | ${[...entry.statuses].join(", ")} |`);
 lines.push("", "## Faults: differences nothing explains", "");
@@ -307,4 +337,4 @@ faultsAll.slice(0, 200).forEach((result, at) => {
   writeFileSync(join(dump, `${at}.json`), JSON.stringify({ ask: result.ask, before: { status: result.before.status, headers: result.before.headers }, after: { status: result.after.status, headers: result.after.headers }, differences: result.differences }, null, 2));
 });
 console.log(`Report: ${reportFile}. ${faultsAll.length} faults; ${notedAll.length} addresses explained outside the table.`);
-process.exitCode = faultsAll.length === 0 && seo.failures.length === 0 && fileChecks.failures.length === 0 && sitemapMissing.length === 0 ? 0 : 1;
+process.exitCode = entriesSame && summariesDiffer.length === 0 && faultsAll.length === 0 && seo.failures.length === 0 && fileChecks.failures.length === 0 && sitemapMissing.length === 0 ? 0 : 1;
