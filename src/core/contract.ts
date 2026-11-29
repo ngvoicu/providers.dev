@@ -16,7 +16,7 @@ import type { InputWindow, InputWindowMeasurement } from "./limits.ts";
 import type { CanonicalModel, CanonicalModelDetail, Correction, Documentation, Facets, ModelInputWindowEnd } from "./resources.ts";
 import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } from "./pi.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
-import type { PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue } from "./safe.ts";
+import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue } from "./safe.ts";
 import { Access, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -278,6 +278,14 @@ export const PriceTierSchema = z
   })
   .describe("One price tier by size of request, as a source states it. Since 1.4.0.") satisfies z.ZodType<PriceTier>;
 
+export const CacheWriteLifetimeSchema = z
+  .strictObject({
+    lifetime_s: z.int().positive().nullable().describe("The cache lifetime the price is for, in seconds. Null where the source names it otherwise (lifetime_value)."),
+    lifetime_value: z.string().nullable().describe("The lifetime as the source names it, where that is not a number of seconds. Null where lifetime_s gives it."),
+    price: z.number().min(0).describe("US dollars per million tokens written to the cache with that lifetime."),
+  })
+  .describe("A cache-write price the source keys by the cache lifetime a request asks for, as the price table of the entry's page shows it beside the base rates. Since 1.10.0.") satisfies z.ZodType<CacheWriteLifetime>;
+
 export const PriceStatementSchema = z
   .strictObject({
     source: z.enum(["providers.dev", "models.dev", "pi.dev"]),
@@ -285,7 +293,8 @@ export const PriceStatementSchema = z
     input: z.number().min(0).nullable().describe("The base price of text input, US dollars per million tokens. Null = the source states none."),
     output: z.number().min(0).nullable(),
     cache_read: z.number().min(0).nullable(),
-    cache_write: z.number().min(0).nullable().describe("The base price of a cache write. Null where the source states none, or keys it by lifetime."),
+    cache_write: z.number().min(0).nullable().describe("The base price of a cache write. Null where the source states none, or keys it by lifetime (cache_write_lifetimes)."),
+    cache_write_lifetimes: z.array(CacheWriteLifetimeSchema).describe("The cache-write prices the source keys by lifetime (a rule whose one condition is cache.retention_s or cache.retention_value equal to a value, in US dollars per million tokens), in the order of its rules. Empty = it keys none, or withheld; Pi's catalog states one cache-write price and keys none. Between providers.dev and models.dev they are compared as part of other. Since 1.10.0."),
     tiers: z.array(PriceTierSchema).nullable().describe("Tiers by size of request, ascending. Empty = the source states a price and no tier. Null = its tiers cannot be read as tiers, or withheld."),
     date: date.nullable(),
     evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. Null on the catalogs."),
@@ -885,6 +894,7 @@ export const COMPONENTS = {
   SourceValue: SourceValueSchema,
   SafePrice: SafePriceSchema,
   PriceStatement: PriceStatementSchema,
+  CacheWriteLifetime: CacheWriteLifetimeSchema,
   PriceTier: PriceTierSchema,
   InputWindow: InputWindowSchema,
   InputWindowMeasurement: InputWindowMeasurementSchema,

@@ -413,9 +413,32 @@ describe("8. the price", () => {
     expect(parts.tiers).toEqual([{ input_tokens_above: 200000, input: 6, output: 22.5, cache_read: 0.6, cache_write: null }]);
     // The write prices keyed by lifetime and the priority rate are the rest of the price.
     expect((parts.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.output"]);
+    // The write prices keyed by lifetime are also read out, in the order of the rules (since 1.10.0).
+    expect(parts.cache_write_lifetimes).toEqual([{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }]);
     expect(priceParts(pricingOf({}, "api", null, []))).toBeNull();
     // A tier whose threshold is not a whole number cannot be read as tiers.
     expect(priceParts(pricingOf({ cost: { text: { input: { price: 1, overrides: [{ when: { context: { gt: 1.5 } }, price: 2 }] } } } }, "api", null, []))!.tiers).toBeNull();
+  });
+});
+
+describe("8b. cache-write prices keyed by lifetime, in every statement", () => {
+  it("each source's statement gives them; a base write price, Pi and a withheld price give none; other still compares them", () => {
+    const keyed = override(["m"], { cost: { text: { input: { cache: { write: { "5m": 3.75, "1h": 6 } } } } } });
+    const { safe, catalog } = build({ overrides: [keyed] });
+    const [own, imported] = safe("lab/m").price.sources;
+    expect(own).toMatchObject({ source: "providers.dev", cache_write: null, cache_write_lifetimes: [{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }] });
+    expect(imported).toMatchObject({ source: "models.dev", cache_write: null, cache_write_lifetimes: [] });
+    // Compared as part of other, as before 1.10.0: models.dev keys none.
+    expect(safe("lab/m").price).toMatchObject({ agreement: "differ", differs: ["other"] });
+    // The summary carries the same statements.
+    const summary = buildIndex(catalog, "v", "2026-11-20T00:00:00Z", "2026-11-20T00:00:00Z").entries.find((entry) => entry.ref === "lab/m")!;
+    expect(summary.safe.price.sources[0]!.cache_write_lifetimes.map((item) => [item.lifetime_s, item.price])).toEqual([[300, 3.75], [3600, 6]]);
+    // One base write price: none keyed.
+    const flat = build({ overrides: [override(["m"], { cost: { text: { input: { cache: { write: 3.75 } } } } })] });
+    expect(flat.safe("lab/m").price.sources[0]).toMatchObject({ cache_write: 3.75, cache_write_lifetimes: [] });
+    // Withheld: nothing.
+    const withheld = build({ overrides: [override(["m"], { cost: null })] });
+    expect(withheld.safe("lab/m").price.sources[0]).toMatchObject({ withheld: true, cache_write_lifetimes: [] });
   });
 });
 

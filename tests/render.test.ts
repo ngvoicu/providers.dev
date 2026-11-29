@@ -1053,8 +1053,8 @@ describe("pi's catalog on an entry's page and in a row", () => {
     summary.safe.price = {
       source: "models.dev", date: "2026-11-13", agreement: "differ", differs: ["output", "tiers"],
       sources: [
-        { source: "models.dev", withheld: false, input: 1, output: 0.0156276, cache_read: null, cache_write: null, tiers: [{ ...tier, input: 0.123452 }], date: "2026-11-13", evidence_url: null },
-        { source: "pi.dev", withheld: false, input: 1, output: 0.0156275, cache_read: null, cache_write: null, tiers: [tier], date: "2026-11-12", evidence_url: null },
+        { source: "models.dev", withheld: false, input: 1, output: 0.0156276, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [{ ...tier, input: 0.123452 }], date: "2026-11-13", evidence_url: null },
+        { source: "pi.dev", withheld: false, input: 1, output: 0.0156275, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [tier], date: "2026-11-12", evidence_url: null },
       ],
     };
     const html = entryHtml({ summary, provider: index.providers[0]!, model: modelOf("lab/full"), today, cache_ages_s: CACHE_AGES_S, imported: "2026-11-13", pi: meta() });
@@ -1067,6 +1067,19 @@ describe("pi's catalog on an entry's page and in a row", () => {
     expect(usdUnrounded(1e-7)).toBe("$0.0000001");
     expect(usdUnrounded(1.5e-9)).toBe("$0.0000000015");
     expect(usdUnrounded(1234.56789)).toBe("$1,234.56789");
+  });
+
+  it("6b. a cache-write price keyed by lifetime is written in the warning as the price table writes it", () => {
+    const summary = structuredClone(index.entries.find((entry) => entry.ref === "lab/full")!);
+    summary.safe.price = {
+      source: "models.dev", date: "2026-11-13", agreement: "differ", differs: ["cache_write"],
+      sources: [
+        { source: "models.dev", withheld: false, input: 4, output: 20, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [{ lifetime_s: 300, lifetime_value: null, price: 5 }, { lifetime_s: 3600, lifetime_value: null, price: 8 }], tiers: [], date: "2026-11-13", evidence_url: null },
+        { source: "pi.dev", withheld: false, input: 4, output: 20, cache_read: 0.2, cache_write: 6, cache_write_lifetimes: [], tiers: [], date: "2026-11-12", evidence_url: null },
+      ],
+    };
+    const html = entryHtml({ summary, provider: index.providers[0]!, model: modelOf("lab/full"), today, cache_ages_s: CACHE_AGES_S, imported: "2026-11-13", pi: meta() });
+    expect(listOf(html, "warn-price-cache_write")).toContain("models.dev $5 / 1M · 5 min lifetime $8 / 1M · 1 h lifetime (the value on this page) 2026-11-13 pi.dev $6 / 1M 2026-11-12");
   });
 
   it("7. says nothing of a check, after the fetch or not, nor of a failed import, with or without a snapshot", () => {

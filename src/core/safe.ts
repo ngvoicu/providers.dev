@@ -71,6 +71,18 @@ export interface PriceTier {
   cache_read: number | null;
   cache_write: number | null;
 }
+/**
+ * A cache-write price the source keys by the cache lifetime a request asks for (`cache.retention_s` or
+ * `cache.retention_value` equal to a value, US dollars per million tokens), the way the price table of an entry's page
+ * shows it beside the base rates. Since 1.10.0.
+ */
+export interface CacheWriteLifetime {
+  /** The lifetime in seconds. Null where the source names it otherwise (`lifetime_value`). */
+  lifetime_s: number | null;
+  /** The lifetime as the source names it where it is not in seconds. Null where `lifetime_s` gives it. */
+  lifetime_value: string | null;
+  price: number;
+}
 export const PRICE_PARTS = ["input", "output", "cache_read", "cache_write", "tiers", "other"] as const;
 export type PricePart = (typeof PRICE_PARTS)[number];
 
@@ -82,6 +94,8 @@ export interface PriceStatement {
   output: number | null;
   cache_read: number | null;
   cache_write: number | null;
+  /** The cache-write prices it keys by lifetime, in the order of its rules. Empty = none, or withheld. Since 1.10.0. */
+  cache_write_lifetimes: CacheWriteLifetime[];
   /** Null = its tiers cannot be read as tiers, or withheld. Empty = it states a price and no tier. */
   tiers: PriceTier[] | null;
   date: string | null;
@@ -226,6 +240,8 @@ export interface PriceParts {
   output: number | null;
   cache_read: number | null;
   cache_write: number | null;
+  /** The cache-write prices keyed by lifetime. They are rules of `other` too, and compared there. */
+  cache_write_lifetimes: CacheWriteLifetime[];
   tiers: PriceTier[] | null;
   /** Every rule of the price that is no base price and no tier of the four meters. Compared as a whole. */
   other: unknown[];
@@ -413,6 +429,7 @@ function safePrice(facts: SafeFacts): SafePrice {
     output: parts?.output ?? null,
     cache_read: parts?.cache_read ?? null,
     cache_write: parts?.cache_write ?? null,
+    cache_write_lifetimes: parts ? parts.cache_write_lifetimes.map((item) => ({ ...item })) : [],
     tiers: parts ? parts.tiers : null,
     date: dated.date,
     evidence_url: dated.evidence_url,
@@ -561,7 +578,8 @@ export function layPi(safe: SafeValues, statements: PiStatements, facts: PiLayFa
   })) as Record<NumberQuantity, SourceValue[]>;
   const price = safe.price.sources.filter((item) => item.source !== "pi.dev");
   if (statements.price !== null && facts.access !== "subscription") {
-    price.push({ source: "pi.dev", withheld: false, ...statements.price, tiers: statements.price.tiers.map((tier) => ({ ...tier })), date: statements.date, evidence_url: null });
+    const { input, output, cache_read, cache_write, tiers } = statements.price;
+    price.push({ source: "pi.dev", withheld: false, input, output, cache_read, cache_write, cache_write_lifetimes: [], tiers: tiers.map((tier) => ({ ...tier })), date: statements.date, evidence_url: null });
   }
   return resettle(safe, numbers, price, facts);
 }

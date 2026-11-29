@@ -715,6 +715,11 @@ with pi-cliproxyapi-provider, through CLIProxyAPI 8.0.53; versions of Pi and its
 built when the site is deployed, not on request, and the document lists answers the API already gave, now in the
 record too: 304 from `/api/v1/openapi.json` and `/api.json`, and 400 (an unknown parameter) from
 `/api/v1/openapi.json` and `/api/v1/catalog`.
+1.10.0 added `cache_write_lifetimes` to every price statement of `safe.price.sources` (on the entry and the summary):
+the cache-write prices a source keys by the lifetime a request asks for (Anthropic's 5 minutes and 1 hour, OpenAI's 30
+minutes and 12 hours), each `{ lifetime_s, lifetime_value, price }`, in the order of the source's rules. The entry's
+page already showed them beside the base rates, while `cache_write` is null for such a source. They are still compared
+as part of `other`; `[]` where the source keys none, for Pi, and where the price is withheld.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

@@ -123,12 +123,18 @@ function tiersText(tiers: readonly PriceTier[] | null): string {
   return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${TIER_PARTS.filter(([key]) => tier[key] !== null).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`).join(", ")}</span>`).join("")}</span>`;
 }
 
+/** A source's cache-write prices keyed by lifetime, one per line: "$5 / 1M · 5 min lifetime". */
+const lifetimePrices = (item: PriceStatement): string =>
+  `<span class="warn-tiers">${item.cache_write_lifetimes.map((rate) => `<span>${dollars(rate.price)} · ${e(rate.lifetime_s === null ? (rate.lifetime_value ?? "") : duration(rate.lifetime_s))} lifetime</span>`).join("")}</span>`;
+
 /** One source's statement of one part of the price, as its line says it. */
 function partLine(item: PriceStatement, part: PricePart, shown: boolean, today: Today): string {
   const evidence = [link(item.evidence_url, "Evidence")];
   if (item.withheld) return line(item.source, "Unknown", item.date, today, shown, evidence);
   if (part === "tiers") return line(item.source, tiersText(item.tiers), item.date, today, shown, evidence);
   if (part === "other") return line(item.source, item.source === "providers.dev" ? "As corrected" : "As imported", item.date, today, shown, evidence);
+  // A cache write the source keys by lifetime: each price with its lifetime, as the price table writes it.
+  if (part === "cache_write" && item.cache_write === null && item.cache_write_lifetimes.length > 0) return line(item.source, lifetimePrices(item), item.date, today, shown, evidence);
   return line(item.source, dollars(item[part]), item.date, today, shown, evidence);
 }
 

@@ -359,7 +359,11 @@ function rateHtml(rate: Pick<PricingRule, "amount" | "currency" | "unit">): stri
   return `${amount} <span class="muted">/ ${e(per)}</span>`;
 }
 
-/** A cache write price that differs by lifetime only is a base price with a lifetime, not a conditional rate. */
+/**
+ * A cache write price that differs by lifetime only is a base price with a lifetime, not a conditional rate. The same
+ * test as `lifetimeKey` (src/core/policies.ts), which gives the summary's `cache_write_lifetimes`; kept here so that
+ * the browser's code does not load the build's.
+ */
 function lifetimeOf(rule: PricingRule): string | null {
   const when = rule.when;
   if (rule.operation !== "set" || when?.kind !== "predicate" || when.op !== "eq") return null;

@@ -329,17 +329,33 @@ const PART_OF: Record<string, PartName> = Object.fromEntries(Object.entries(PART
 const perMillionTokens = (rule: PricingRule): boolean => rule.operation === "set" && rule.currency === "USD" && rule.unit?.name === "token" && rule.unit.quantity === 1000000;
 
 /**
+ * The lifetime a rule's price is keyed by, where its one condition is the cache lifetime a request asks for:
+ * `cache.retention_s` (seconds) or `cache.retention_value` (the source's own word) equal to a value. Null on every other
+ * rule. The price table of an entry's page shows such a rule as a base rate with its lifetime (`lifetimeOf` in render).
+ */
+export function lifetimeKey(rule: Pick<PricingRule, "operation" | "when">): { lifetime_s: number | null; lifetime_value: string | null } | null {
+  const when = rule.when;
+  if (rule.operation !== "set" || when?.kind !== "predicate" || when.op !== "eq") return null;
+  if (when.field === "cache.retention_s" && typeof when.value === "number") return { lifetime_s: when.value, lifetime_value: null };
+  if (when.field === "cache.retention_value" && typeof when.value === "string") return { lifetime_s: null, lifetime_value: when.value };
+  return null;
+}
+
+/**
  * A price in the parts sources are compared on (2.6), read from the normalized rules: the base rule of `text.input`,
  * `text.output`, `text.cache_read` and `text.cache_write` (`when: null`, `set`, US dollars per million tokens; where
  * there are several, the last listed, as `price_in` is read); the tiers, from the rules of those four meters whose
  * condition is one predicate on `request.context_tokens`, `gt N` (threshold N) or `gte N` (N less 1), one tier per
  * threshold, ascending, null where such a rule is in another unit or its threshold is not a whole number of 0 or more;
- * and everything else of the price, `other`, compared as a whole. Null = the record states no price (no rule).
+ * and everything else of the price, `other`, compared as a whole. The cache-write prices keyed by lifetime
+ * (`lifetimeKey`, US dollars per million tokens) are also read out, in the order of the rules, as
+ * `cache_write_lifetimes`: published beside the base prices, and still compared as part of `other`. Null = the record
+ * states no price (no rule).
  */
 export function priceParts(pricing: Pricing): PriceParts | null {
   const rules = pricing.rules;
   if (rules === null || rules.length === 0) return null;
-  const parts: PriceParts = { input: null, output: null, cache_read: null, cache_write: null, tiers: [], other: [] };
+  const parts: PriceParts = { input: null, output: null, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], other: [] };
   const tiers = new Map<number, PriceTier>();
   const bases: Record<PartName, number[]> = { input: [], output: [], cache_read: [], cache_write: [] };
   let readable = true;
@@ -361,6 +377,8 @@ export function priceParts(pricing: Pricing): PriceParts | null {
       tiers.set(threshold, tier);
       continue;
     }
+    const keyed = part === "cache_write" && perMillionTokens(rule) ? lifetimeKey(rule) : null;
+    if (keyed) parts.cache_write_lifetimes.push({ ...keyed, price: rule.amount });
     parts.other.push(rule);
   }
   for (const part of Object.keys(bases) as PartName[]) {

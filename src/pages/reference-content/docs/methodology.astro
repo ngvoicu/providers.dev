@@ -233,7 +233,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         above it. That is how models.dev defines its rules, and the order in which they apply: base prices, then its overrides in order, then every matching multiplier. Where a multiplier
         applies, the page shows the price it makes of each base price and the factor. It does not combine several conditions into one bill.
       </li>
-      <li>A cache write price that differs by lifetime is shown with each lifetime.</li>
+      <li>
+        A cache write price that differs by lifetime is shown with each lifetime. The API gives the same prices in each source's statement of the price, as{" "}
+        <code>cache_write_lifetimes</code> of <code>safe.price.sources</code>.
+      </li>
       <li>A price of 0 is shown as <code>$0</code>. It can mean free of charge, or paid for another way (a plan or a seat): the page does not decide.</li>
       <li>
         A subscription is not paid per token. So that a client can still work out what its usage is worth, every subscription entry shows the API list price of the same model, marked{" "}

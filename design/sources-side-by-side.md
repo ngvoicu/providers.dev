@@ -280,7 +280,7 @@ reference's own code from the normalized `pricing` rules (`priceParts` in `src/c
 
 | part | read from |
 |---|---|
-| `input`, `output`, `cache_read`, `cache_write` | the base rule of `text.input`, `text.output`, `text.cache_read`, `text.cache_write`: `when: null`, `set`, USD, per 1,000,000 tokens (as `price_in` is read today). `null` where there is none: a write price keyed by lifetime has no base rule and is not compared |
+| `input`, `output`, `cache_read`, `cache_write` | the base rule of `text.input`, `text.output`, `text.cache_read`, `text.cache_write`: `when: null`, `set`, USD, per 1,000,000 tokens (as `price_in` is read today). `null` where there is none: a write price keyed by lifetime has no base rule and is not compared here (since API 1.10.0 each statement publishes those prices as `cache_write_lifetimes`; they are compared as part of `other`) |
 | `tiers` | the rules of those four meters whose `when` is one predicate on `request.context_tokens`, `gt N` (threshold N) or `gte N` (threshold N less 1): one tier per threshold, ascending. `null`, not compared, where such a rule is in another unit or its threshold is not a whole number of 0 or more |
 | `other` | everything else of the price. Compared only between `providers.dev` and `models.dev`, as rules deep-equal |
 
