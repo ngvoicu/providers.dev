@@ -1,0 +1,120 @@
+# Corrections to the Gemini API's entries (ai.google.dev), from Google's own model and caching pages.
+provider: google
+rules:
+  # ---- Gemini 4 Carbon's and Argon's output limit. models.dev gives 32,768; Google's model pages give 65,536 for an
+  # ordinary (synchronous) request and up to 1,048,576 with long decode. The published limit is the one a request gets
+  # without long decode; the long-decode figure is a condition of the request, quoted here. Hydrogen and Neon already
+  # have 65,536 from models.dev, which is what their pages state (read 2026-11-29).
+  - models: [gemini-4-carbon]
+    set:
+      limit: { output: 65536 }
+    reason: >-
+      Google's model page gives Gemini 4 Carbon a maximum output of 65,536 tokens for a synchronous request (up to
+      1,048,576 with long decode). models.dev gives 32,768.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: November 2026". Token limits: "Context window (unified input and output token limit)
+          1,048,576"; "Max output 65,536 (default synchronous) / up to 1,048,576 (with long decode)".
+  - models: [gemini-4-argon]
+    set:
+      limit: { output: 65536 }
+    reason: >-
+      Google's model page gives Gemini 4 Argon a maximum output of 65,536 tokens for a synchronous request (up to
+      1,048,576 with long decode). models.dev gives 32,768.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: October 2026". Token limits: "Context window (unified input and output token limit)
+          1,048,576"; "Max output 65,536 (default synchronous) / up to 1,048,576 (with long decode)".
+  # ---- Explicit caching on Gemini 4. Google says it is not supported for any Gemini 4 model; implicit caching is on
+  # by default and Google states no lifetime for it. models.dev documents implicit caching only and says nothing of
+  # explicit caching (unknown). With no way to create a cache object, a request cannot ask for a lifetime: the
+  # retention control is unsupported, and the condition says that Google states no lifetime for implicit caching.
+  - models: [gemini-4-argon]
+    set:
+      capabilities:
+        cache: { explicit: false }
+    reason: &noExplicit >-
+      Google's caching page says explicit caching is not supported for Gemini 4 models, and the model's page marks
+      context caching "Supported (Implicit only)". Implicit caching stays as models.dev has it; Google states no
+      lifetime for it.
+    evidence:
+      - &cachingPage
+        kind: documented
+        url: https://ai.google.dev/gemini-api/docs/caching
+        date: "2026-11-29"
+        note: >-
+          The page shows no date. "Explicit caching (manually creating and managing cache objects) is not supported
+          in the Interactions API, or for Gemini 4 models." "Implicit caching is enabled by default for all Gemini 2.5
+          and newer models." Minimum input of 4,096 tokens for Gemini 4 Carbon, Argon, Neon and Hydrogen. No lifetime
+          is stated for implicit caching.
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-argon
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: October 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
+          not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
+    request_controls: &noRetention
+      - id: cache.retention
+        support: unsupported
+        when: null
+        bindings: null
+        options: null
+        default: null
+        conditions:
+          - Google states no lifetime for implicit caching. Explicit caching, where a cache's lifetime is set, is not supported for Gemini 4 models.
+        evidence:
+          - kind: documented
+            url: https://ai.google.dev/gemini-api/docs/caching
+            date: "2026-11-29"
+            note: >-
+              "Explicit caching (manually creating and managing cache objects) is not supported in the Interactions
+              API, or for Gemini 4 models." Implicit caching "is enabled by default"; the page states no lifetime for
+              it.
+  - models: [gemini-4-carbon]
+    set:
+      capabilities:
+        cache: { explicit: false }
+    reason: *noExplicit
+    evidence:
+      - *cachingPage
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-carbon
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: November 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
+          not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
+    request_controls: *noRetention
+  - models: [gemini-4-hydrogen]
+    set:
+      capabilities:
+        cache: { explicit: false }
+    reason: *noExplicit
+    evidence:
+      - *cachingPage
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-hydrogen
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: November 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
+          not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
+    request_controls: *noRetention
+  - models: [gemini-4-neon]
+    set:
+      capabilities:
+        cache: { explicit: false }
+    reason: *noExplicit
+    evidence:
+      - *cachingPage
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-4-neon
+        date: "2026-11-29"
+        note: >-
+          Page "Latest update: November 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
+          not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
+    request_controls: *noRetention
