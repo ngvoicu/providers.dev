@@ -539,6 +539,8 @@ export const ObservedRun = z.looseObject({
   /** Set on runs taken with a client that lacked something the route needs; such runs are not published. */
   lacks: z.string().optional(),
   note: z.string().optional(),
+  /** What sent the requests, with versions (groundtruth, from 2026-11-29); a key it does not give is not recorded. */
+  tools: z.record(z.string(), z.string().nullable()).optional(),
 })
   // A run has one check result per age: groundtruth keys a run's checks by age, also where one run continues another.
   // A file that holds an age twice is wrong, and is refused rather than read in an order-dependent way.

@@ -175,7 +175,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   client has a kind (`direct`, `own-client`, `proxy`), from the measurements file or
   `data/authored/measurement-labels.yaml`, where a new client must be added with its kind; which kind feeds a safe
   value is decided once, in `countingKind` (`src/core/safe.ts`). The
-  coding agent used on top of Provimux is not named ("A coding agent, through Provimux"). The public names
+  tools that sent the requests are named, with versions (owner, 2026-11-29): "Pi with pi-provimux, through
+  Provimux", "groundtruth's probe, through Provimux"; each evaluation carries the versions its raw result records
+  (`tools`) and says "Versions not recorded" where it records none. Keep "coding agent" only to say what Pi is. The public names
   are in `data/authored/measurement-labels.yaml`; a new client id must be added there (the build warns and publishes
   it as "other"). Runs marked `lacks` are not published: they say something about a proxy build, not a provider.
 - A page's markdown version is the page itself, written as markdown (`src/core/markdown.ts`): never a second

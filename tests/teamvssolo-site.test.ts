@@ -251,7 +251,7 @@ describe("the results file as the pages read it", () => {
 
   it("names a model plainly and links its entry on providers.dev: the record's own id first, else the site's, else none", () => {
     const role = (model: string, models_dev: string | null = null) => roleView({ harness: "pi", model, family: null, models_dev, effort: null, route: "proxy-subscription-pool", count: 1, sessions: 1, calls: null, tokens: null, usd_at_list: null, complete: true });
-    expect(role("provimux/claude-sonnet-5-5")).toMatchObject({ name: "Claude Sonnet 5.5", short: "Sonnet 5.5 in Pi", entry: "https://providers.dev/entries/anthropic/claude-sonnet-5-5", gateway: true, tool: "Pi", how: "effort not set, Pi through Provimux" });
+    expect(role("provimux/claude-sonnet-5-5")).toMatchObject({ name: "Claude Sonnet 5.5", short: "Sonnet 5.5 in Pi", entry: "https://providers.dev/entries/anthropic/claude-sonnet-5-5", gateway: true, tool: "Pi", how: "effort not set, Pi with pi-provimux, through Provimux" });
     expect(role("claude-sonnet-5-5", "openrouter/claude-sonnet-5-5").entry).toBe("https://providers.dev/entries/openrouter/claude-sonnet-5-5");
     expect(role("provimux/devin/swe-2.1")).toMatchObject({ name: "SWE-2.1", entry: null });
     expect(role("some-new-model")).toMatchObject({ name: "some-new-model", entry: null, gateway: false });

@@ -208,9 +208,9 @@ export interface RoleView {
   tool: string;
   /** How the tool reached the model. */
   route: string;
-  /** Through the Provimux gateway: the model's id says so. */
+  /** Through Provimux, by Pi's extension pi-provimux: the model's id says so (`provimux/` is that extension's provider). */
   gateway: boolean;
-  /** The effort and the tool in a few words: "high effort, Claude Code". */
+  /** The effort and the tools in a few words: "high effort, Claude Code", "low effort, Pi with pi-provimux, through Provimux". */
   how: string;
   row: RoleRow;
 }
@@ -222,7 +222,7 @@ export function roleView(row: RoleRow): RoleView {
   const tool = toolName(row.harness);
   return {
     name: known?.name ?? plain, short: `${known?.short ?? plain}${row.harness === "pi" ? " in Pi" : ""}`, model: row.model, entry: ref === null ? null : `https://providers.dev${entryHref(ref)}`, effort: row.effort, tool, route: routeWords(row.route), gateway,
-    how: `${row.effort === null ? "effort not set" : `${row.effort} effort`}, ${tool}${gateway ? " through Provimux" : ""}`, row,
+    how: `${row.effort === null ? "effort not set" : `${row.effort} effort`}, ${tool}${gateway ? " with pi-provimux, through Provimux" : ""}`, row,
   };
 }
 

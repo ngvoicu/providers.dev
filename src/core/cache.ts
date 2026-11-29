@@ -75,6 +75,21 @@ export interface CacheEvaluation {
   source: string;
   /** The kind of the client (design/sources-side-by-side.md, 2.3). Null = the client has none: the evaluation feeds no safe value. */
   client_kind: ClientKind | null;
+  /** What sent the requests, with versions, as the raw result records them. Since 1.7.0. */
+  tools: EvaluationTools;
+}
+
+/** The tools of an evaluation and their versions, as the measurements file gives them; null = not recorded. */
+export interface EvaluationTools {
+  /** groundtruth's probe, for plain requests. */
+  probe: string | null;
+  pi: string | null;
+  pi_provimux: string | null;
+  provimux: string | null;
+  /** How Pi talked to Provimux, for example sse. */
+  transport: string | null;
+  /** Pi's cache warming setting, for example off. */
+  cache_warming: string | null;
 }
 
 export interface RetentionEvidence {
@@ -579,4 +594,21 @@ export function settingsText(settings: JsonObject | undefined): string {
         ? lines(`${prefix}${key}.`, value)
         : [`${prefix}${key}=${typeof value === "string" ? value : JSON.stringify(value)}`]);
   return lines("", settings ?? {}).join(", ");
+}
+
+/**
+ * What sent an evaluation's requests, with versions, in one line, from its `tools` alone:
+ * `Pi 1.6.0 with pi-provimux 105.0.7 over SSE, cache warming off, through Provimux 8.1.7-pmx.3`, `groundtruth's probe
+ * 0.3.4`. "Versions not recorded" where the raw result records none.
+ */
+export function toolsText(tools: EvaluationTools): string {
+  const through = tools.provimux === null ? "" : `, through Provimux ${tools.provimux}`;
+  if (tools.pi !== null) {
+    const extension = tools.pi_provimux === null ? "" : ` with pi-provimux ${tools.pi_provimux}`;
+    const transport = tools.transport === null ? "" : ` over ${tools.transport.toUpperCase()}`;
+    const warming = tools.cache_warming === null ? "" : `, cache warming ${tools.cache_warming}`;
+    return `Pi ${tools.pi}${extension}${transport}${warming}${through}`;
+  }
+  if (tools.probe !== null) return `groundtruth's probe ${tools.probe}${through}`;
+  return "Versions not recorded";
 }

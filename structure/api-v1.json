@@ -2803,6 +2803,35 @@
             "proxy"
           ],
           "nullable": true
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "probe": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi_provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "transport": {
+              "type": "string",
+              "nullable": true
+            },
+            "cache_warming": {
+              "type": "string",
+              "nullable": true
+            }
+          }
         }
       }
     },
@@ -5288,6 +5317,35 @@
             "proxy"
           ],
           "nullable": true
+        },
+        "tools": {
+          "type": "object",
+          "properties": {
+            "probe": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi": {
+              "type": "string",
+              "nullable": true
+            },
+            "pi_provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "provimux": {
+              "type": "string",
+              "nullable": true
+            },
+            "transport": {
+              "type": "string",
+              "nullable": true
+            },
+            "cache_warming": {
+              "type": "string",
+              "nullable": true
+            }
+          }
         }
       }
     },

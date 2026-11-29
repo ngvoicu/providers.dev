@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, type CacheEvaluation, type EntryCache, type RetentionProfile } from "../src/core/cache.ts";
+import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText, type CacheEvaluation, type EntryCache, type RetentionProfile } from "../src/core/cache.ts";
 import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
@@ -29,6 +29,7 @@ function run(id: string, client: string, profile: RetentionProfile, results: [nu
     retention_profile: profile, parameter: null, value: null, late_excluded: 0, note: null, source: `https://example.com/results/${id}.json`,
     results: results.map(([age, hits, checks]) => cacheResult(age === 0 ? "control" : "timed", age, hits, checks)),
     client_kind: client === "direct" ? "direct" : client === "muse-code" ? "own_client" : "proxy",
+    tools: { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null },
     ...more,
   };
 }
@@ -358,9 +359,9 @@ describe("prompt caching on an entry page", () => {
     expect(text(item.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("Tested from 10 min · Also checked: 1 h 5 min 0% (0/6)");
     const runs = item.split('<tr class="run">').slice(1);
     expect(runs).toHaveLength(2);
-    expect(text(runs[0]!)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 1 h 5 min 0% (0/3) Raw result");
+    expect(text(runs[0]!)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 1 h 5 min 0% (0/3) Raw result");
     expect(runs[0]).toContain('<a href="https://example.com/results/cpa-8.0.53/K1-beta.json" rel="noopener">Raw result</a>');
-    expect(text(runs[1]!)).toContain("cpa-8.0.53/K1-nobeta 2026-11-04 Lab API key · format=messages, ttl=1h");
+    expect(text(runs[1]!)).toContain("cpa-8.0.53/K1-nobeta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h");
     // A lifetime whose requests asked for none says so there.
     const wonder = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!;
     expect(text(wonder.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("No lifetime asked for · Tested from 2.5 min");
@@ -374,7 +375,7 @@ describe("prompt caching on an entry page", () => {
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted"]);
     expect(rows[2]).toMatch(/^item measured counted: 12 h .* Requests sent through direct Counted Sent prompt_cache_options\.ttl=12h · First miss 24 h · 7 of 10 checks hit 1 evaluation · raw result .* Tested from 30 min /);
     const item = section(html).split('<tbody class="item measured counted">')[1]!;
-    expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · prompt_cache_options.ttl=12h");
+    expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · Versions not recorded · prompt_cache_options.ttl=12h");
     const strip = evaluationStrip(sol, CACHE_AGES_S);
     expect(strip).toContain('title="Long retention: the requests sent prompt_cache_options.ttl=12h. Evaluated on 2026-11-04."');
     expect(text(strip)).toMatch(/^Long 12h /);
@@ -440,6 +441,16 @@ describe("stale evidence", () => {
   });
 });
 
+describe("the tools of an evaluation", () => {
+  const none = { probe: null, pi: null, pi_provimux: null, provimux: null, transport: null, cache_warming: null };
+  it("names them with their versions, from tools alone, and says so where none is recorded", () => {
+    expect(toolsText({ ...none, pi: "1.6.0", pi_provimux: "105.0.7", provimux: "8.1.7-pmx.3", transport: "sse", cache_warming: "off" }))
+      .toBe("Pi 1.6.0 with pi-provimux 105.0.7 over SSE, cache warming off, through Provimux 8.1.7-pmx.3");
+    expect(toolsText({ ...none, probe: "0.3.4" })).toBe("groundtruth's probe 0.3.4");
+    expect(toolsText(none)).toBe("Versions not recorded");
+  });
+});
+
 describe("the age columns of results by age", () => {
   // The columns are the ages the API publishes in /api/v1/meta (`cache_ages_s`); the renderer has none of its own.
   const { catalog } = resolve({
@@ -488,7 +499,7 @@ describe("the age columns of results by age", () => {
     // 30 minutes has no column here: the lifetime (5 of 6) and each evaluation (2 of 3, 3 of 3) say it in words, under the lifetime's row.
     expect(heads(html)).not.toContain("30 min");
     expect(text(html)).toContain("First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results 100 2/2 100 6/6 0 0/6 Tested from 10 min · Also checked: 30 min 83% (5/6) cpa-8.0.53/K1-beta");
-    expect(text(html)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 30 min 67% (2/3) Raw result");
+    expect(text(html)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 30 min 67% (2/3) Raw result");
     expect(text(html)).toContain("Also checked: 30 min 100% (3/3) Raw result");
     // 1 h 5 has a column, so it is no longer in words.
     expect(text(html)).not.toContain("Also checked: 1 h 5");

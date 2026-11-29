@@ -3,6 +3,7 @@
 import {
   RETENTION_PROFILES,
   settingsText,
+  toolsText,
   type CacheDocumentation,
   type CacheEvaluation,
   type CacheLifetimeItem,
@@ -551,7 +552,7 @@ function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]):
   const settings = settingsText(run.request_settings);
   const other = otherAges(run.results, columns);
   const date = isStale(run.date, today) ? `<span class="stale" title="Evaluated more than ${plural(today.stale_after_days, "day")} ago.">${e(run.date)} · stale</span>` : `<span class="muted date" title="The date of this evaluation.">${e(run.date)}</span>`;
-  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)}${settings ? ` · <code>${e(settings)}</code>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
+  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))}${settings ? ` · <code>${e(settings)}</code>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
 const COUNTED = '<span class="chip counted" title="A client of the kind that counts on this entry. Within that kind the lowest lifetime is the value. The methodology says which counts.">Counted</span>';

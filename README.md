@@ -272,10 +272,10 @@ pages say "In plan".
 Models that exist only because they were evaluated do not need to be listed by hand: an evaluation on a route that
 `data/authored/routes.yaml` maps to one of our providers creates the entry.
 
-`data/authored/measurement-labels.yaml` gives each client of the measurement file its public name (for example
-"Requests sent through Provimux") and its `kind`, required: `direct` (plain requests sent straight to the
-provider), `own-client` (the vendor's own client) or `proxy` (requests through a proxy, plain or made by a coding
-agent). The kind decides which measurement gives a safe value: on an API-key entry `direct` only; on a login
+`data/authored/measurement-labels.yaml` gives each client of the measurement file its public name, which names the
+tools that sent the requests (for example "Pi with pi-provimux, through Provimux"; their versions are on each
+evaluation, `tools`), and its `kind`, required: `direct` (plain requests sent straight to the provider), `own-client`
+(the vendor's own client) or `proxy` (requests through a proxy, plain or made by Pi with pi-provimux). The kind decides which measurement gives a safe value: on an API-key entry `direct` only; on a login
 `own-client`, else `direct`, else `proxy` (`countingKind` in `src/core/safe.ts`). Where the measurements file states a
 client's kind (in `client_kinds`, or as `kind` of the client's object in `clients`), that kind counts and the labels
 file's is the fallback; the build warns where the two differ. A new client must be added here with its kind. The
@@ -685,6 +685,13 @@ they now say it is the list as one signed-in account received it, and that anoth
 1.6.3 changed no structure: it corrected the text. The descriptions, the guide, the licence line and notice of
 `/api/v1/meta`, the issue messages and the evidence note of a price only Pi lists write the coding agent's name as
 "Pi"; field names, enum values, source ids such as `pi.dev` and the guide's anchor `pi` stay as they were.
+1.7.0 added `tools` to every cache evaluation (`CacheEvaluation`, so also `/api/v1/evaluations/cache`): what sent the
+requests, with the versions the raw result records, the same keys on every evaluation and `null` where none is
+recorded (`probe`, `pi`, `pi_provimux`, `provimux`, `transport`, `cache_warming`). The labels name the tools, by the
+owner's word of 2026-11-29: `direct` is "groundtruth's probe, straight to the provider", `cliproxyapi` "groundtruth's
+probe, through Provimux" and `agent+cliproxyapi` "Pi with pi-provimux, through Provimux", where they were "Requests
+sent straight to the provider", "Requests sent through Provimux" and "A coding agent, through Provimux". Client ids
+and every other field stay as they were.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

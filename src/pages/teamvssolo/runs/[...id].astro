@@ -102,7 +102,7 @@ const scorers = [...new Set(checks.flatMap((check) => (check.scored_with?.scorer
                 <td>{role.entry ? <a href={role.entry}>{role.name}</a> : role.name}<small class="tvs-id">{role.model}</small></td>
                 <td>{role.effort ?? "Not set"}</td>
                 <td>{role.tool}{versions.harnesses.find((harness) => toolName(harness.name) === role.tool)?.before ? ` ${versions.harnesses.find((harness) => toolName(harness.name) === role.tool)!.before}` : ""}</td>
-                <td>{role.route}{role.gateway && <small>Through the Provimux gateway</small>}</td>
+                <td>{role.route}{role.gateway && <small>Through Provimux, with Pi's extension pi-provimux</small>}</td>
                 <td class="num">{role.row.sessions === null ? "Not known" : cases(role.row.sessions)}</td>
                 <td class="num">{role.row.calls === null ? "Not reported" : cases(role.row.calls)}</td>
               </tr>

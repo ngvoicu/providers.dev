@@ -35,7 +35,7 @@ export const EvidenceSchema = z
 const clientKind = z
   .enum(["direct", "own_client", "proxy"])
   .nullable()
-  .describe("How the client reaches the provider: direct = plain requests sent straight to the provider; own_client = the vendor's own client; proxy = requests through a proxy, plain or made by a coding agent. Which kind counts for a safe value depends on the entry: on an API-key entry direct only; on a login own_client, else direct, else proxy. Null = the client has no kind, and its measurements feed no safe value. Since 1.4.0.");
+  .describe("How the client reaches the provider: direct = plain requests sent straight to the provider; own_client = the vendor's own client; proxy = requests through a proxy, plain (groundtruth's probe) or made by Pi with pi-provimux. Which kind counts for a safe value depends on the entry: on an API-key entry direct only; on a login own_client, else direct, else proxy. Null = the client has no kind, and its measurements feed no safe value. Since 1.4.0.");
 const chosen = z
   .boolean()
   .describe("True where the item is of the kind of client that gives the measured value of its quantity (on an API-key entry direct; on a login own_client, else direct, else proxy). False on every other item, and on a documented one: an item that is not chosen is evidence and feeds nothing. Since 1.4.0.");
@@ -64,7 +64,7 @@ export const CacheEvaluationSchema = z
     id: z.string().describe("The id of the evaluation in the results repository."),
     route: z.string().describe("The access method the requests went through."),
     route_label: z.string(),
-    client: z.string().describe("What sent the requests: direct, cliproxyapi, a coding tool."),
+    client: z.string().describe("What sent the requests: direct and cliproxyapi are groundtruth's probe, straight to the provider and through Provimux; agent+cliproxyapi is Pi with pi-provimux, through Provimux; any other is the vendor's own client, such as codex-cli. client_label names it, tools gives the versions."),
     client_label: z.string(),
     date,
     request_settings: z.record(z.string(), json).describe("What the requests were sent with, as recorded: format, reasoning effort, lifetime and so on."),
@@ -74,6 +74,16 @@ export const CacheEvaluationSchema = z
     note: z.string().nullable().describe("Null = no note."),
     source: z.url().describe("The raw result."),
     client_kind: clientKind,
+    tools: z
+      .strictObject({
+        probe: z.string().nullable().describe("The version of groundtruth's probe that sent plain requests, for example 0.3.4."),
+        pi: z.string().nullable().describe("Pi's version, for example 1.6.0."),
+        pi_provimux: z.string().nullable().describe("The version of pi-provimux, Pi's extension for Provimux, for example 105.0.7."),
+        provimux: z.string().nullable().describe("Provimux's version, for example 8.1.7-pmx.3."),
+        transport: z.string().nullable().describe("How Pi talked to Provimux, for example sse."),
+        cache_warming: z.string().nullable().describe("Pi's cache warming setting, for example off: Pi kept no cache warm, and no extension that warms one was loaded."),
+      })
+      .describe("Since 1.7.0. What sent the requests, with versions, as the raw result records them. Every key is on every evaluation; null = not recorded. The probe records its version from 4 November 2026; the runs through Pi record theirs from 27 November 2026; the vendors' own clients record none in their published results."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 

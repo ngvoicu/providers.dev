@@ -13,6 +13,7 @@ import {
   retentionOf,
   type CacheEvaluation,
   type CacheMode,
+  type EvaluationTools,
   type CacheRetention,
   type EntryCache,
   type LifetimeSource,
@@ -671,6 +672,12 @@ export function resolve(input: ResolveInput): ResolveResult {
       });
     };
 
+    // What sent a run's requests, with versions: the measurements file's, every key present, null where it gives none.
+    const toolsOf = (tools: Record<string, string | null> | undefined): EvaluationTools => {
+      const one = (key: keyof EvaluationTools): string | null => tools?.[key] ?? null;
+      return { probe: one("probe"), pi: one("pi"), pi_provimux: one("pi_provimux"), provimux: one("provimux"), transport: one("transport"), cache_warming: one("cache_warming") };
+    };
+
     for (const run of observed.cache) {
       // A run taken with a client that lacked what the route needs says nothing about the provider.
       if (!run.latest || run.lacks) continue;
@@ -705,6 +712,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         note: note ?? null,
         source: sourceUrl(run.source),
         client_kind: clientKind(run.client),
+        tools: toolsOf(run.tools),
       };
       (evaluations.get(model) ?? evaluations.set(model, []).get(model)!).push(evaluation);
       // The lifetime is derived from the published checks. Where groundtruth gives its own reading of the same run,
