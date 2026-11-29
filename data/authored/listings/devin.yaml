@@ -328,3 +328,16 @@ rules:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-25"
         note: '"SWE-2.1 Ultrafast runs the same model at higher speed".'
+  # ---- Devin's own names and per-effort ids, from the data of its models page's price table (model_uid and label).
+  - models: [swe-2-1-lightning]
+    set:
+      name: SWE-2.1 Ultrafast
+      variants: [swe-2-1-low-lightning, swe-2-1-medium-lightning, swe-2-1-high-lightning, swe-2-1-xhigh-lightning, swe-2-1-max-lightning]
+    reason: >-
+      Devin's models page gives the id swe-2-1-lightning the label "SWE-2.1 Ultrafast", and lists one id per reasoning
+      effort beside it, each labelled "SWE-2.1 Ultrafast" with the effort.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: 'Price table data, Self-serve and Enterprise (ACUs) tabs: model_uid swe-2-1-lightning, label "SWE-2.1 Ultrafast"; swe-2-1-low-lightning "SWE-2.1 Ultrafast Low"; swe-2-1-medium-lightning "SWE-2.1 Ultrafast Medium"; swe-2-1-high-lightning "SWE-2.1 Ultrafast High"; swe-2-1-xhigh-lightning "SWE-2.1 Ultrafast XHigh"; swe-2-1-max-lightning "SWE-2.1 Ultrafast Max".'

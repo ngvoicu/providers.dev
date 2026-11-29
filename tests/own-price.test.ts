@@ -141,8 +141,13 @@ describe("devin: the models Devin's own list names and its models page prices (t
     expect(rules.filter((rule) => rule.when !== null).map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 0.1], ["text.cache_read", 0.01], ["text.cache_write", 0.125], ["text.output", 0.5]]);
     expect(rules.filter((rule) => rule.when !== null).every((rule) => JSON.stringify(rule.when).includes("2026-12-04T18:00:00Z"))).toBe(true);
   });
-  it.skipIf(!existsSync(published))("a model Devin lists without a price on its page has no entry: swe-2-1-lightning, gemini-4-carbon", () => {
+  it.skipIf(!existsSync(published))("swe-2-1-lightning is SWE-2.1 Ultrafast, at the price Devin's table gives that model_uid, no cache write", () => {
+    const entry = devinEntries()["swe-2-1-lightning"]! as Published & { name: string };
+    expect(entry.name).toBe("SWE-2.1 Ultrafast");
+    expect(entry.providers_dev.pricing.rules.map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 5], ["text.cache_read", 0.5], ["text.output", 25]]);
+  });
+  it.skipIf(!existsSync(published))("a model Devin lists without a price on its page has no entry: gemini-4-carbon, swe-2-lightning", () => {
     const entries = devinEntries();
-    for (const id of ["swe-2-1-lightning", "gemini-4-carbon", "gemini-4-hydrogen", "gpt-6-2-sol", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
+    for (const id of ["gemini-4-carbon", "gemini-4-hydrogen", "gpt-6-2-sol", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
   });
 });

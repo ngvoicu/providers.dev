@@ -79,6 +79,16 @@ rules:
         url: https://cognition.com/blog/swe-1-7
         date: "2026-11-25"
         note: 'Dated 2026.07.08: "Today, we''re launching SWE-1.7, the most capable model we''ve trained so far."'
+  - models: [swe-2-1-lightning]
+    set: { release_date: "2026-11-24" }
+    reason: >-
+      Cognition's announcement gives the day SWE-2.1 Ultrafast was released, with SWE-2.1. Devin's models page gives
+      the id swe-2-1-lightning the label "SWE-2.1 Ultrafast".
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-2-1
+        date: "2026-11-25"
+        note: 'Dated 2026.11.24: "We are also releasing SWE-2.1 Ultrafast. Through a partnership with Cerebras, we are able to provide the same model at 10x the speed."'
   - models: [swe-2-flash]
     set: { release_date: "2026-11-04" }
     reason: Cognition's announcement gives the day SWE-2 Flash was released.

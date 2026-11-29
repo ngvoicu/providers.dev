@@ -24,8 +24,8 @@ evidence:
 # claude-sonnet-4-6, -4-6-1m, claude-sonnet-5, gpt-5-4, gpt-5-4-mini, gpt-5-5, gpt-5-6-luna, -sol, -terra) are left
 # out at every provider by data/authored/catalog-rules.yaml. gemini-4-carbon, gemini-4-hydrogen, gpt-6-2-astra,
 # gpt-6-2-sol, nemotron-3-5-lightning, swe-2-lightning and swe-2-flash-lightning have no price on the page.
-# swe-2-1-lightning: the page's text names "SWE-2.1 Ultrafast" and never says it is the model Devin's list calls
-# swe-2-1-lightning, so it is given no price and no entry.
+# swe-2-1-lightning is "SWE-2.1 Ultrafast": the page's text names only Ultrafast, but the data of its price table maps
+# model_uid swe-2-1-lightning to the label "SWE-2.1 Ultrafast", which the owner took as Devin saying so (2026-11-29).
 models:
   - id: claude-fable-5-2
     # Reference model: anthropic/claude-fable-5-2.
@@ -475,6 +475,33 @@ models:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"SWE-1.7 Max\", \"SWE-1.7 Medium\" on its models page (Self-serve tab)."
+  - id: swe-2-1-lightning
+    # Cognition's own model; no API entry of it. Devin's page data gives this id the label "SWE-2.1 Ultrafast".
+    name: "SWE-2.1 Ultrafast"
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 25, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens); the table is drawn from data in the page, where each row has a model_uid and a label: \"SWE-2.1 Ultrafast\" (model_uid swe-2-1-lightning): $5.00 | $0.50 | — | $25.00; \"SWE-2.1 Ultrafast Low\" (swe-2-1-low-lightning), \"SWE-2.1 Ultrafast Medium\" (swe-2-1-medium-lightning), \"SWE-2.1 Ultrafast High\" (swe-2-1-high-lightning), \"SWE-2.1 Ultrafast XHigh\" (swe-2-1-xhigh-lightning) and \"SWE-2.1 Ultrafast Max\" (swe-2-1-max-lightning): the same. The Enterprise (ACUs) tab lists the same rates. No cache write price is shown. The page also says: \"SWE-2.1 Ultrafast runs the same model at higher speed and costs $5 per million input tokens, $25 per million output tokens, and $0.50 per million cache reads.\" and, of SWE-2.1's offer, \"SWE-2.1 Ultrafast is not part of the offer.\""
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-28"
+        note: Devin's own model list, read through a Devin login, names swe-2-1-lightning.
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "The data of Devin's price table maps model_uid swe-2-1-lightning to the label \"SWE-2.1 Ultrafast\" (Self-serve and Enterprise tabs): Devin's own page names this id SWE-2.1 Ultrafast."
   - id: swe-2-flash
     # Cognition's own model; no API entry of it.
     name: "SWE-2 Flash"

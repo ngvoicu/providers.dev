@@ -82,7 +82,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   taken, no `reference_ref`). A model the vendor lists without a price on its own page gets no entry: it stays in the
   listing. `entryBasis` in `src/core/resolve.ts` checks it: no evaluation and no such price fails the build; priced
   but not in the vendor's list leaves the entry out with a warning. Do not take a vendor's model to be another it
-  names differently (Devin's `swe-2-1-lightning` and "SWE-2.1 Ultrafast") unless its own page says so.
+  names differently unless its own page says so (Devin's price table data labels `swe-2-1-lightning` "SWE-2.1
+  Ultrafast", which the owner took as saying so).
 - A subscription entry is not paid per token. One rule for all of them, imported or added: `providers_dev.pricing`
   is the API list price of the same model (`billing: reference`, `reference_ref`, and `price_from` in the summary):
   the entry it inherits from, else the lab's own API entry for its canonical model (`labEntry` in
