@@ -4089,7 +4089,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.881228,
       "cache": {
        "read": 0.2
       }
@@ -7781,13 +7781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04704,
       "cache": {
-       "read": 0.025
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.16954
      }
     }
    },
@@ -24976,13 +24976,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0425,
+      "price": 0.036,
       "cache": {
-       "read": 0.03825
+       "read": 0.033
       }
      },
      "output": {
-      "price": 0.0625
+      "price": 0.053
      }
     }
    },
@@ -29043,7 +29043,7 @@
      "input": {
       "price": 0.02625,
       "cache": {
-       "read": 0.013125
+       "read": 0.01176
       }
      },
      "output": {
@@ -31204,7 +31204,7 @@
    "canonical_id": "zhipuai/glm-4.7",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -31228,13 +31228,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.4,
       "cache": {
-       "read": 0.11
+       "read": 0.08
       }
      },
      "output": {
-      "price": 2.2
+      "price": 1.75
      }
     }
    },
@@ -31905,8 +31905,8 @@
    "canonical_id": "zhipuai/glm-5.3-flash",
    "release_date": "2026-08-26",
    "limit": {
-    "context": 1048575,
-    "output": 943717
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32731,7 +32731,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -33623,7 +33623,7 @@
    "release_date": "2026-08-19",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

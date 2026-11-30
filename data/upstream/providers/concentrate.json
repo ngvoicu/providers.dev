@@ -12346,10 +12346,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4
+      "price": 0.29
      },
      "output": {
-      "price": 3.2
+      "price": 2.4
      }
     },
     "web_search": {
@@ -12488,13 +12488,36 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.14,
       "cache": {
        "read": 0.05
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gte": 128000
+         }
+        },
+        "price": 0.229,
+        "cache": {
+         "read": 0.05
+        }
+       }
+      ]
      },
      "output": {
-      "price": 2
+      "price": 1,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gte": 128000
+         }
+        },
+        "price": 1.835
+       }
+      ]
      }
     },
     "web_search": {

@@ -3,7 +3,7 @@
  "name": "GitHub Copilot",
  "doc": "https://docs.github.com/en/copilot",
  "env": [
-  "GITHUB_TOKEN"
+  "COPILOT_GITHUB_TOKEN"
  ],
  "models": {
   "claude-fable-5": {
