@@ -112,7 +112,7 @@ const lifetimeOf = (documented: ReturnType<typeof docs>, runs: CacheEvaluation[]
 /** A documented item, every key written. */
 const documentedOf = (profile: RetentionProfile, lifetime: number, mode: CacheMode | null, text: string | null, from: { source: LifetimeSource; date: string | null } = IMPORT): CacheLifetimeItem => ({
   retention_profile: profile, basis: "documented", source: from.source, date: from.date, lifetime_s: lifetime, mode, documented_as: text,
-  client: null, client_label: null, parameter: null, value: null, asked_by: null, setting_id: null, request_settings: null, evaluations: 0, evaluation_ids: [], checks: 0, hits: 0, tested_from_s: null, first_miss_s: null, results: null,
+  client: null, client_label: null, parameter: null, value: null, asked_by: null, setting_id: null, request_settings: null, added_by_proxy: null, evaluations: 0, evaluation_ids: [], checks: 0, hits: 0, tested_from_s: null, first_miss_s: null, results: null,
   client_kind: null, chosen: false,
 });
 /** A measured item, every key written. */
@@ -121,7 +121,7 @@ const measuredOf = (more: Pick<CacheLifetimeItem, "date" | "lifetime_s" | "clien
   const settings: JsonObject = more.parameter && more.value ? { [more.parameter]: more.value } : {};
   return {
     retention_profile: "short", basis: "measured", source: "providers.dev", mode: null, documented_as: null, client_label: LABELS[more.client!]!, parameter: null, value: null, asked_by: null,
-    setting_id: settingIdOf(settings), request_settings: settings, evaluations: more.evaluation_ids.length, client_kind: kindOf(more.client!), chosen: true, ...more,
+    setting_id: settingIdOf(settings), request_settings: settings, added_by_proxy: {}, evaluations: more.evaluation_ids.length, client_kind: kindOf(more.client!), chosen: true, ...more,
   };
 };
 const NOTHING: SafeLifetime = { safe_s: null, basis: "none", source: null, date: null, documented_s: null, measured_s: null, documented_status: null, clients: 0, evaluations: 0, checks: 0, hits: 0, checks_inside: null, hits_inside: null, tested_from_s: null, first_miss_s: null };
@@ -321,7 +321,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-11", lifetime_s: 1800, mode: null, documented_as: null,
           client: "cliproxyapi", client_label: "Requests sent through Provimux", parameter: null, value: null, asked_by: null,
           // groundtruth's setting_id of a run with no options and nothing a proxy added.
-          setting_id: "d827049039f8", request_settings: {},
+          setting_id: "d827049039f8", request_settings: {}, added_by_proxy: {},
           evaluations: 1, evaluation_ids: ["gpt6-2026-11-11/G5"], checks: 16, hits: 10, tested_from_s: 300, first_miss_s: 2400,
           results: [
             { kind: "control", age_s: 0, hits: 1, checks: 1, hit_rate_pct: 100 },

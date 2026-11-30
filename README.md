@@ -785,8 +785,8 @@ page says both in the cache section's band, under its answer. `[]` where the fil
 1.15.0 added how each cache evaluation counts, as groundtruth decides it by its counting rules
 (`docs/counting-rules.md` there, given in `observed.json` and published as `counting_rules` of `/api/v1/meta`):
 `counts`, `lifetime_s`, `first_miss_s`, `tested_from_s`, `why_not`, `thin_ages_s`, `unchecked_documented_age_s`,
-`unchecked_between_s`, `setting_id` and `stands` on every cache evaluation, and `setting_id` and `request_settings`
-on every lifetime item. A measured item is now one client with one request setting (`setting_id`, reasoning
+`unchecked_between_s`, `setting_id`, `stands` and `added_by_proxy` on every cache evaluation, and `setting_id`,
+`request_settings` and `added_by_proxy` on every lifetime item. A measured item is now one client with one request setting (`setting_id`, reasoning
 included), where it was one client with one lifetime asked for; its evaluations are those that stand.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,

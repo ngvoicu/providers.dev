@@ -107,6 +107,8 @@ export interface CacheEvaluation {
   setting_id: string;
   /** It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. */
   stands: boolean;
+  /** The fields of `request_settings` the proxy added, which the client did not send (groundtruth's `added_by_proxy`); {} = none. With `request_settings`, the whole setting. */
+  added_by_proxy: JsonObject;
 }
 
 export type EvaluationWhyNot = "thin" | "no_timed_check";
@@ -226,6 +228,8 @@ export interface CacheLifetimeItem {
   setting_id: string | null;
   /** Measured: that setting, as its evaluations' `request_settings`. Null on a documented item. Since 1.14.0. */
   request_settings: JsonObject | null;
+  /** Measured: what the proxy added to that setting, as its evaluations' `added_by_proxy`; {} = nothing. Null on a documented item. Since 1.14.0. */
+  added_by_proxy: JsonObject | null;
   evaluations: number;
   evaluation_ids: string[];
   checks: number;
@@ -387,6 +391,11 @@ function settingAt(settings: JsonObject | undefined, path: readonly string[]): J
  * (`added`, groundtruth's `added_by_proxy`) hold the same value at the same place; else the client. Null where none
  * was asked for.
  */
+/** Where in the settings the request field `parameter` (one of LIFETIME_SETTINGS) is, one key per level. Null = not one of them. */
+export function lifetimeSettingPath(parameter: string | null): readonly string[] | null {
+  return LIFETIME_SETTINGS.find((field) => field.name === parameter)?.path ?? null;
+}
+
 export function lifetimeAskedBy(settings: JsonObject | undefined, added: JsonObject | undefined): LifetimeAskedBy {
   const asked = lifetimeAsked(settings);
   if (!asked) return null;
@@ -468,6 +477,7 @@ const documentedItem = (profile: RetentionProfile, lifetime: number, mode: Cache
   asked_by: null,
   setting_id: null,
   request_settings: null,
+  added_by_proxy: null,
   evaluations: 0,
   evaluation_ids: [],
   checks: 0,
@@ -568,6 +578,7 @@ function measuredItem(members: readonly { evaluation: CacheEvaluation; lifetime:
     asked_by: first.asked_by,
     setting_id: first.setting_id,
     request_settings: first.request_settings,
+    added_by_proxy: first.added_by_proxy,
     evaluations: members.length,
     evaluation_ids: members.map((member) => member.evaluation.id).sort(),
     checks: results.reduce((sum, result) => sum + result.checks, 0),

@@ -15,7 +15,7 @@ import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { Condition, PricingRuleInput } from "../src/core/policy-contract.ts";
 import { priceAt, priceAtPublication } from "../src/core/price-at.ts";
 import { htmlToMarkdown } from "../src/core/markdown.ts";
-import { countedEvaluation, finishLifetime, finishWindow, layPiOver, settingIdOf, lifetimeSafe, limitOf, NO_CACHE, piShort, resolveWithPi, summaryOf } from "./helpers.ts";
+import { countedEvaluation, finishLifetime, finishWindow, layPiOver, lifetimeSafe, limitOf, NO_CACHE, piShort, resolveWithPi, summaryOf } from "./helpers.ts";
 import { exact, usdUnrounded } from "../src/core/format.ts";
 import { span } from "../src/core/safe-view.ts";
 import type { PiBlock, PiCatalog, PiModel } from "../src/core/pi.ts";
@@ -492,8 +492,8 @@ describe("prompt caching on an entry page", () => {
   it("says where the proxy, not the client, asked for the lifetime: its own lifetime, apart from the one the client asked for", () => {
     // claude-subscription/claude-fable-5-2 as filed on 2026-11-29: LF1 sent no ttl and Provimux asked for the hour; LF2 sent it.
     const settings = { format: "messages", ttl: "1h" };
-    // Its setting is the client's and what the proxy added (groundtruth's setting_id), so it is not LF2's.
-    const lf1 = run("logins-2026-11-17/LF1", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", asked_by: "proxy", request_settings: settings, setting_id: settingIdOf(settings, { ttl: "1h" }) });
+    // Its setting is what reached the provider and what the proxy added of it (groundtruth's setting_id), so it is not LF2's.
+    const lf1 = run("logins-2026-11-17/LF1", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", asked_by: "proxy", request_settings: settings, added_by_proxy: { ttl: "1h" } });
     const lf2 = run("logins-2026-11-17/LF2", "cliproxyapi", "long", [[0, 1, 1], [3600, 3, 3], [3900, 0, 3]], { parameter: "cache_control.ttl", value: "1h", asked_by: "client", request_settings: settings });
     const html = section(page(cacheOf(undefined, [lf1, lf2], "subscription")));
     const rows = bodies(html);
@@ -561,6 +561,30 @@ describe("prompt caching on an entry page", () => {
       const row = bodies(page(cacheOf(undefined, [F1])))[1]!;
       expect(row).toContain("7.5 min had one on-time check, which is not enough to count. 1 h was not checked.");
     });
+  });
+
+  it("tells settings apart by groundtruth's setting_id, the proxy's additions included: Claude Haiku 5.5's 1 h band names the winning setting and who asked", () => {
+    // claude-subscription/claude-haiku-5-5: CS7 sent no ttl and Provimux added the hour; CS8 sent it. The same fields reach
+    // the provider, and the two are two settings (setting_id): two rows, and a band that says which one the value is.
+    const settings = { format: "messages", ttl: "1h" };
+    const ages: [number, number, number][] = [[0, 1, 1], [150, 3, 3], [300, 3, 3], [900, 3, 3], [1800, 3, 3], [3600, 3, 3], [3900, 0, 3]];
+    const long = { parameter: "cache_control.ttl", value: "1h", request_settings: settings, date: "2026-11-16" };
+    const cs7 = run("claude-login-2026-11-16/CS7", "cliproxyapi", "long", ages, { ...long, asked_by: "proxy", added_by_proxy: { ttl: "1h" } });
+    const cs8 = run("claude-login-2026-11-16/CS8", "cliproxyapi", "long", ages, { ...long, asked_by: "client" });
+    expect(cs7.setting_id).not.toBe(cs8.setting_id);
+    expect(cs7.setting_id).toBe("5fd05c30f2cd");
+    expect(cs8.setting_id).toBe("7d97b041dd0d");
+    const cache = cacheOf(undefined, [cs7, cs8], "subscription");
+    expect(cache.lifetime.lifetimes.map((item) => [item.evaluation_ids, item.request_settings, item.added_by_proxy])).toEqual([
+      [["claude-login-2026-11-16/CS8"], settings, {}],
+      [["claude-login-2026-11-16/CS7"], settings, { ttl: "1h" }],
+    ]);
+    const rows = bodies(page(cache));
+    expect(rows[1]).toBe("profile: Long retention Every check hit up to 1 h. The first miss came at 1 h 5 min. The lowest of 2 settings: format messages, ttl 1h asked by Provimux. Measured · Requests sent through cliproxyapi · 2026-11-16 2 clients and settings");
+    expect(rows.filter((row) => row.startsWith("item")).map((row) => row.match(/Requests sent through cliproxyapi · ([^·]*?) (Sets the value|Counts too)/)?.slice(1))).toEqual([
+      ["format messages, ttl 1h asked by the client", "Counts too"],
+      ["format messages, ttl 1h asked by Provimux", "Sets the value"],
+    ]);
   });
 
   it("labels a lifetime asked by prompt_cache_options.ttl as sent, on the entry page and in the evidence strip", () => {

@@ -610,13 +610,13 @@ describe("HTTP behaviour", () => {
     expect(Object.keys(schemas.SafeLifetime!.properties!)).toEqual(["safe_s", "basis", "source", "date", "documented_s", "measured_s", "documented_status", "clients", "evaluations", "checks", "hits", "checks_inside", "hits_inside", "tested_from_s", "first_miss_s"]);
     expect(JSON.stringify(schemas.SafeLifetime!.properties!.source)).toContain("pi.dev");
     expect(Object.keys(schemas.CacheLifetimeItem!.properties!)).toEqual([
-      "retention_profile", "basis", "source", "date", "lifetime_s", "mode", "documented_as", "client", "client_label", "parameter", "value", "asked_by", "setting_id", "request_settings", "evaluations", "evaluation_ids", "checks", "hits", "tested_from_s", "first_miss_s", "results", "client_kind", "chosen",
+      "retention_profile", "basis", "source", "date", "lifetime_s", "mode", "documented_as", "client", "client_label", "parameter", "value", "asked_by", "setting_id", "request_settings", "added_by_proxy", "evaluations", "evaluation_ids", "checks", "hits", "tested_from_s", "first_miss_s", "results", "client_kind", "chosen",
     ]);
     expect(Object.keys(schemas.EntryCache!.properties!)).toEqual(["documented", "retention", "lifetime", "evaluations", "findings"]);
     expect(Object.keys(schemas.CacheFinding!.properties!)).toEqual(["kind", "retention_profile", "text", "lifetime_s", "client", "client_label", "runs"]);
     expect(Object.keys(schemas.CacheFindingRun!.properties!)).toEqual(["id", "date", "client", "client_label", "source"]);
     // Since 1.12.0 an evaluation carries how it counts, as the results repository decides it, and /meta the rules.
-    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-10)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands"]);
+    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-11)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands", "added_by_proxy"]);
     expect(Object.keys(schemas.Meta!.properties!)).toContain("counting_rules");
     expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("cache_lifetime");
     // The fields folded into the record are gone from the contract (task 6).

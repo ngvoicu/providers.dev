@@ -860,7 +860,7 @@ describe("resolve: measurements", () => {
       expect(lifetime.lifetimes).toEqual([
         {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-05", lifetime_s: 300, mode: null, documented_as: null,
-          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, asked_by: null, setting_id: settingIdOf({}), request_settings: {}, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
+          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, asked_by: null, setting_id: settingIdOf({}), request_settings: {}, added_by_proxy: {}, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
           tested_from_s: 300, first_miss_s: null, results: [{ kind: "timed", age_s: 300, hits: 3, checks: 3, hit_rate_pct: 100 }],
           client_kind: "direct", chosen: true,
         },

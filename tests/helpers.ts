@@ -128,12 +128,13 @@ export function observedRun(run: MadeRun): ObservedRun {
   return { ...made, ...run } as ObservedRun;
 }
 
-type MadeEvaluation = Omit<CacheEvaluation, "counts" | "lifetime_s" | "first_miss_s" | "tested_from_s" | "why_not" | "thin_ages_s" | "unchecked_between_s" | "unchecked_documented_age_s" | "setting_id" | "stands"> & Partial<CacheEvaluation>;
+type MadeEvaluation = Omit<CacheEvaluation, "counts" | "lifetime_s" | "first_miss_s" | "tested_from_s" | "why_not" | "thin_ages_s" | "unchecked_between_s" | "unchecked_documented_age_s" | "setting_id" | "stands" | "added_by_proxy"> & Partial<CacheEvaluation>;
 
 /** A published cache evaluation with the fields the counting rules give its results (`readRun`); a field it gives itself is kept. */
 export function countedEvaluation(evaluation: MadeEvaluation): CacheEvaluation {
   const reading = readRun(evaluation.results);
-  return { ...reading, unchecked_documented_age_s: null, setting_id: settingIdOf(evaluation.request_settings), stands: reading.counts, ...evaluation };
+  const added = evaluation.added_by_proxy ?? {};
+  return { ...reading, unchecked_documented_age_s: null, setting_id: settingIdOf(evaluation.request_settings, added), stands: reading.counts, added_by_proxy: added, ...evaluation };
 }
 
 /** The cache record of an entry nothing is known about. */

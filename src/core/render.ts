@@ -2,6 +2,7 @@
 // re-render in the browser, so a row looks and reads the same wherever it appears.
 import {
   lifetimeSeconds,
+  lifetimeSettingPath,
   RETENTION_PROFILES,
   settingsText,
   toolsText,
@@ -699,21 +700,37 @@ function restsOn(measured: SourceValue, named: CacheEvaluation | undefined): str
 /** "a", "a and b", "a, b and c". */
 const andList = (items: readonly string[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 
+/** A lifetime's request setting: the fields its evaluations sent, what the proxy added, and who asked for the lifetime. */
+type Setting = Pick<CacheLifetimeItem, "request_settings" | "added_by_proxy" | "parameter" | "asked_by">;
+
 /**
- * A request setting in words, as a row's label gives it: "reasoning medium"; a nested field by its path,
- * "devin.process_model client default (daemon)". "no request setting" where the requests recorded none.
+ * A request setting in words, as a row's label gives it, from the whole setting (`request_settings` and
+ * `added_by_proxy`): "reasoning medium"; a nested field by its path, "devin.process_model client default (daemon)".
+ * The field that asked for the lifetime says who asked ("ttl 1h asked by Provimux", "ttl 1h asked by the client"),
+ * another field the proxy added says so. "no request setting" where the requests recorded none.
  */
-export function settingWords(settings: JsonObject | null): string {
-  const words = (prefix: string, object: JsonObject): string[] =>
-    Object.entries(object).flatMap(([key, value]: [string, Json]) =>
-      isObject(value) && Object.keys(value).length > 0 ? words(`${prefix}${key}.`, value) : [`${prefix}${key} ${typeof value === "string" ? value : JSON.stringify(value)}`]);
-  const all = words("", settings ?? {});
+export function settingWords(setting: Setting): string {
+  const lifetimePath = lifetimeSettingPath(setting.parameter)?.join(".") ?? null;
+  const added = (path: readonly string[], value: Json): boolean => {
+    let at: Json | undefined = setting.added_by_proxy ?? {};
+    for (const key of path) at = isObject(at) ? at[key] : undefined;
+    return at !== undefined && JSON.stringify(at) === JSON.stringify(value);
+  };
+  const words = (path: readonly string[], object: JsonObject): string[] =>
+    Object.entries(object).flatMap(([key, value]: [string, Json]) => {
+      const at = [...path, key];
+      if (isObject(value) && Object.keys(value).length > 0) return words(at, value);
+      const said = `${at.join(".")} ${typeof value === "string" ? value : JSON.stringify(value)}`;
+      if (at.join(".") === lifetimePath && setting.asked_by !== null) return [`${said} asked by ${setting.asked_by === "proxy" ? "Provimux" : "the client"}`];
+      return [added(at, value) ? `${said} added by Provimux` : said];
+    });
+  const all = words([], setting.request_settings ?? {});
   return all.length > 0 ? all.join(", ") : "no request setting";
 }
 
-/** The request settings of a client's measured items, each once: more than one, and its rows name their setting. */
-const settingsOfClient = (items: readonly CacheLifetimeItem[], client: string | null): Set<string> =>
-  new Set(items.filter((item) => item.client === client).map((item) => JSON.stringify(item.request_settings ?? {})));
+/** The settings of a client's measured items, each once, by groundtruth's `setting_id`: more than one, and its rows name their setting. */
+const settingsOfClient = (items: readonly CacheLifetimeItem[], client: string | null): Set<string | null> =>
+  new Set(items.filter((item) => item.client === client).map((item) => item.setting_id));
 
 /** The on-time checks an evaluation made at each of some ages, where every one of them had the same number; else null. */
 function sameChecks(run: CacheEvaluation, ages: readonly number[]): number | null {
@@ -782,7 +799,7 @@ function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem
     const item = items.find((one) => measured.evaluation_id !== null && one.evaluation_ids.includes(measured.evaluation_id));
     // More than one setting of the client that gives the value: the value is the lowest of them, and says which.
     const settings = item ? settingsOfClient(items.filter((one) => one.chosen), item.client).size : 0;
-    const lowest = item && settings > 1 ? ` The lowest of ${exact(settings)} settings: ${e(settingWords(item.request_settings))}.` : "";
+    const lowest = item && settings > 1 ? ` The lowest of ${exact(settings)} settings: ${e(settingWords(item))}.` : "";
     const date = measured.date === null
       ? "Date unknown"
       : isStale(measured.date, today)
@@ -901,7 +918,7 @@ interface ProfileValue {
 function itemRows(item: CacheLifetimeItem, siblings: readonly CacheLifetimeItem[], evaluations: readonly CacheEvaluation[], value: ProfileValue, today: Today, columns: readonly Column[]): string {
   const runs = item.evaluation_ids.flatMap((id) => evaluations.filter((run) => run.id === id));
   // A client with more than one setting in the profile: each of its rows names its setting.
-  const setting = settingsOfClient(siblings, item.client).size > 1 ? ` <span class="setting">· ${e(settingWords(item.request_settings))}</span>` : "";
+  const setting = settingsOfClient(siblings, item.client).size > 1 ? ` <span class="setting">· ${e(settingWords(item))}</span>` : "";
   const unchecked = uncheckedTexts(runs).map((line) => `<div class="hint unchecked-ages">${e(line)}</div>`).join("");
   const newer = heldBackOf(evaluations, item.retention_profile, item.client, item.setting_id);
   const proxy = proxyAskedText(item);

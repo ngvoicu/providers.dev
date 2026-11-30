@@ -2863,6 +2863,13 @@
           },
           "nullable": true
         },
+        "added_by_proxy": {
+          "type": "object",
+          "additional": {
+            "type": "json"
+          },
+          "nullable": true
+        },
         "evaluations": {
           "type": "integer",
           "minimum": 0
@@ -3114,6 +3121,12 @@
         },
         "stands": {
           "type": "boolean"
+        },
+        "added_by_proxy": {
+          "type": "object",
+          "additional": {
+            "type": "json"
+          }
         }
       }
     },
@@ -5878,6 +5891,12 @@
         },
         "stands": {
           "type": "boolean"
+        },
+        "added_by_proxy": {
+          "type": "object",
+          "additional": {
+            "type": "json"
+          }
         }
       }
     },

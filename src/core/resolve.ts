@@ -821,6 +821,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         unchecked_between_s: run.unchecked_between_s ? [...run.unchecked_between_s] : null,
         setting_id: run.setting_id,
         stands: run.stands,
+        added_by_proxy: (run.added_by_proxy ?? {}) as JsonObject,
       };
       (evaluations.get(model) ?? evaluations.set(model, []).get(model)!).push(evaluation);
     }

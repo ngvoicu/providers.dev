@@ -102,6 +102,7 @@ export const CacheEvaluationSchema = z
     unchecked_between_s: z.array(z.int().min(0)).length(2).nullable().describe("Since 1.14.0. Two ages, [lifetime, next age checked] where the next age it checked after its lifetime is more than sparse_ratio times the lifetime: nothing was checked between the two, and the lifetime may be short for that. Null = no such gap."),
     setting_id: z.string().describe("Since 1.14.0. Its request setting (request_settings, and what a proxy added to it, whole) as 12 hexadecimal digits. Evaluations of one client with the same setting_id are one lifetime of the entry."),
     stands: z.boolean().describe("Since 1.14.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
+    added_by_proxy: z.record(z.string(), json).describe("Since 1.14.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none): Provimux adds cache_control.ttl=1h on a Claude login. request_settings and added_by_proxy are the whole setting that setting_id names."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 
@@ -125,6 +126,7 @@ export const CacheLifetimeItemSchema = z
     asked_by: askedBy.describe("Since 1.8.0. Measured: who asked for that lifetime, as on its evaluations (client or proxy); an item holds evaluations of one only. Null together with parameter, and on a documented item."),
     setting_id: z.string().nullable().describe("Since 1.14.0. Measured: the request setting of its evaluations (setting_id): an item is one client with one setting, reasoning included. Null on a documented item."),
     request_settings: z.record(z.string(), json).nullable().describe("Since 1.14.0. Measured: that setting, as the request_settings of its evaluations. Null on a documented item."),
+    added_by_proxy: z.record(z.string(), json).nullable().describe("Since 1.14.0. Measured: what the proxy added to that setting, as the added_by_proxy of its evaluations ({} = nothing): with request_settings, the whole setting. Null on a documented item."),
     evaluations: z.int().min(0).describe("Measured: how many evaluations the item is made from, at least 1: those of its client and setting that stand (since 1.12.0; as a rule one). 0 on a documented item."),
     evaluation_ids: z.array(z.string()).describe("Measured: their ids, sorted, as in the entry's evaluations and in /api/v1/evaluations/cache. Empty on a documented item."),
     checks: z.int().min(0).describe("Measured: re-sends made in them, the control included. 0 on a documented item."),
