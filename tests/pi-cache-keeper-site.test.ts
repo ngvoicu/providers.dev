@@ -230,7 +230,8 @@ describe("pi-cache-keeper's page", () => {
       "Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values.",
       "This list is about model data. Where cached compaction works is another list: <a href=\"#providers\">the providers table</a>.",
       '<th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown, and its clock</th><th scope="col">Compacting before expiry</th>',
-      'countdown: "The conversation cache is 30 minutes. The footer can show 12 hours when the model data describes the longer system-prompt cache."',
+      '{ name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "The conversation cache is 30 minutes. The footer can show 12 hours when the model data describes the longer system-prompt cache (providers.dev has no GPT-5.6 entries)."',
+      '{ name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go"',
       '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "No cached pre-expiry summary on this API" }',
       "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
     ]) expect(text, words).toContain(words);
