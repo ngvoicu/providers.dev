@@ -100,8 +100,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Devin's models page is a check, never a source (the owner, 2026-11-30): the hand-checked Devin data is the only thing
   published, and nothing read from the page is stored or published. `npm run build` runs `scripts/devin-check.ts`
   after `npm run data`: it reads the page (`src/core/devin-page.ts`) and compares it with the Devin entries just built
-  (`src/core/devin-check.ts`; amounts per level, a note's list price, long-context rates per level and footnote, the
-  Fast factor, names, quoted rows, models priced but not published), with what it knows beyond the published data in
+  (`src/core/devin-check.ts`; the table's headings and the rows its own filter and tabs show, amounts per level, a
+  note's plain list price and its dated sentences, long-context rates per level and footnote, the Fast factor and a
+  Fast row per checked level, names, quoted rows, models priced but not published), with what it knows beyond the published data in
   `data/authored/devin-page-check.yaml`. It says matches, differences (one line each) or unreadable (anything the
   reader is not sure of), as build-log warnings, GitHub Actions warnings and the "Devin page" section of the job
   summary; never on the site or in the API, and it never fails the build or the deploy. Act on a difference by

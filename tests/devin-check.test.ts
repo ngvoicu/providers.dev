@@ -125,7 +125,7 @@ describe("the check", () => {
 
   // The reviewers' cases (T-975, T-986): each is a difference or unreadable, never a match.
   const cases: [string, (code: string) => string, "differences" | "unreadable", RegExp][] = [
-    ['the regular-price note relabelled "Promotional pricing"', replaced(regular, "Promotional pricing ($0.90/1M input, $4.50/1M output) applies afterward."), "unreadable", /the note of Gemini 3\.\d Flash ends on "promotional pricing", which the reader does not take as a list price/],
+    ['the regular-price note relabelled "Promotional pricing"', replaced(regular, "Promotional pricing ($0.90/1M input, $4.50/1M output) applies afterward."), "unreadable", /the note of Gemini 3\.\d Flash ends on a price the reader does not take as a plain list price \("promotional pricing"\)/],
     ["the regular-price note moved after the tabs", (code) => {
       const note = geminiNote.exec(code)![0].replace(/,$/, "");
       return code.replace(geminiNote, "").replace("_jsx(_components.p,{children:`Claude Fable 5.2 is available", `${note},_jsx(_components.p,{children:\`Claude Fable 5.2 is available`);
@@ -148,6 +148,34 @@ describe("the check", () => {
     ["the date of the prices moved", replaced("as of November 9, 2026", "as of November 30, 2026"), "differences", /^"as of" date: page November 30, 2026, providers\.dev November 9, 2026$/],
   ];
   it.each(cases)("%s", (_name, edit, status, line) => {
+    const result = check(edit);
+    expect(result.status).toBe(status);
+    expect([...result.unreadable, ...result.differences]).toContainEqual(expect.stringMatching(line));
+  });
+
+  // The third review's probes (T-990, /tmp/providers-t990.EG50YN/probes.mjs), and the earlier ones not above: never a match.
+  const row = (id: string) => new RegExp(`\\{"tier":\`TEAMS_TIER_PRO\`,"model_uid":\`${id}\`[^}]*\\},?`);
+  const review: [string, (code: string) => string, "differences" | "unreadable", RegExp][] = [
+    ["one Fast level removed (Claude Opus 5.5 High Fast)", replaced(row("claude-opus-5-5-high-fast"), ""), "differences", /^gone from the page: Claude Opus 5\.5 High Fast$/],
+    ["the cache read column per 1K tokens", replaced("Cache read (per 1M tokens)", "Cache read (per 1K tokens)"), "unreadable", /the price table's headings are not the ones the reader knows: .*"Cache read \(per 1K tokens\)"/],
+    ["a heading's wording changed", replaced("Output (per 1M tokens)", "Output (per 1M tokens, before discounts)"), "unreadable", /the price table's headings are not the ones the reader knows/],
+    ["two cells swapped", replaced("formatPrice(model.input_cost_per_million_usd,model)})}),_jsx(`td`,{style:{padding:`10px`,textAlign:`center`,verticalAlign:`middle`},children:_jsx(`span`,{className:`mint-text-gray-700 dark:mint-text-white`,children:formatPrice(model.cache_read_cost_per_million_usd,model)", "formatPrice(model.cache_read_cost_per_million_usd,model)})}),_jsx(`td`,{style:{padding:`10px`,textAlign:`center`,verticalAlign:`middle`},children:_jsx(`span`,{className:`mint-text-gray-700 dark:mint-text-white`,children:formatPrice(model.input_cost_per_million_usd,model)"), "unreadable", /the price table's cells are not the ones the reader knows/],
+    ["the visibility filter retires Kimi K2.7", replaced("const isUserFacing=model=>{", "const isUserFacing=model=>{if(model.model_uid===`kimi-k2-7`)return false;"), "differences", /^gone from the page: Kimi K2\.7 \(kimi-k2-7\)$/],
+    ["the visibility filter hides a label word", replaced("const isUserFacing=model=>{", "const isUserFacing=model=>{if(model.label.includes(`K2.7`))return false;"), "differences", /^gone from the page: Kimi K2\.7 \(kimi-k2-7\)$/],
+    ["the visibility filter holds a rule the reader does not know", replaced("const isUserFacing=model=>{", "const isUserFacing=model=>{if(retired.has(model.model_uid))return false;"), "unreadable", /isUserFacing\) holds a rule the reader does not know/],
+    ["a provider tab dropped (Moonshot)", replaced("`MODEL_PROVIDER_DEEPSEEK`,`MODEL_PROVIDER_MOONSHOT`,", "`MODEL_PROVIDER_DEEPSEEK`,"), "differences", /^gone from the page: Kimi K2\.6 \(kimi-k2-6\)$/],
+    ["the price format hides a rate", replaced("if(usdPerMillion==null||usdPerMillion===0)return`—`;", "if(model.model_uid===`kimi-k2-7`)return`—`;if(usdPerMillion==null||usdPerMillion===0)return`—`;"), "unreadable", /formatPrice\) holds what the reader does not know/],
+    ["the list price for Enterprise only", replaced(regular, "Regular pricing ($1.50/1M input, $7.50/1M output) for Enterprise only applies afterward."), "unreadable", /not take as a plain list price: "Regular pricing \(\$1\.50\/1M input, \$7\.50\/1M output\) for Enterprise only/],
+    ["the last price promotional, for one week", replaced(regular, "Afterward, promotional pricing ($1.50/1M input, $7.50/1M output) applies for one week."), "unreadable", /not take as a plain list price: "Afterward, promotional pricing/],
+    ["the last price for a trial", replaced(regular, "Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward during the trial."), "unreadable", /does not know: "Regular pricing .* during the trial\."/],
+    ["the last price for trial plans", replaced(regular, "Regular pricing ($1.50/1M input, $7.50/1M output) for trial plans applies afterward."), "unreadable", /not take as a plain list price: "Regular pricing .* for trial plans/],
+    ["the last price limited", replaced(regular, "Regular pricing ($1.50/1M input, $7.50/1M output, up to 10M tokens a day) applies afterward."), "unreadable", /not take as a plain list price/],
+    ["the introductory period extended", replaced("($0.75/1M input, $3.75/1M output) through December 31, 2026.", "($0.75/1M input, $3.75/1M output) through January 31, 2027."), "differences", /^the note of Gemini 3\.7 Flash: page ".*through January 31, 2027\..*", providers\.dev quotes ".*through December 31, 2026\./],
+    ["one level's cache read changed under a note (Gemini 3.7 Flash High)", replaced(row("gemini-3-7-flash-high"), (found) => found.replace('"cache_read_cost_per_million_usd":.075', '"cache_read_cost_per_million_usd":.125')), "differences", /^Gemini 3\.7 Flash High cache read: page \$0\.125 \(the table, under its note\), providers\.dev's evidence \$0\.075$/],
+    ["a row listed twice", replaced(row("kimi-k2-7"), (found) => `${found.replace(/,$/, "")},${found}`), "unreadable", /lists kimi-k2-7 twice/],
+    ["the first row's id renamed", replaced('"model_uid":', '"uid":'), "unreadable", /has no model_uid/],
+  ];
+  it.each(review)("%s", (_name, edit, status, line) => {
     const result = check(edit);
     expect(result.status).toBe(status);
     expect([...result.unreadable, ...result.differences]).toContainEqual(expect.stringMatching(line));

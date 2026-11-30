@@ -14,7 +14,7 @@
 // factor (providers.dev publishes no Fast price), the page's names of the entries whose published name is another on
 // purpose, and the models the page prices that providers.dev does not publish.
 import { z } from "zod";
-import { COLUMN, DEVIN_PAGE_URL, dollarsOf, longFamilyOf, METERS, modelOfRow, money, nameOfLabel, readDevinModels, stated, tokensOf, type DevinPage, type DevinPageModel, type DevinRow, type Meter } from "./devin-page.ts";
+import { COLUMN, DEVIN_PAGE_URL, dollarsOf, LIST_PRICE_SENTENCES, longFamilyOf, METERS, modelOfRow, money, nameOfLabel, readDevinModels, readNote, stated, tokensOf, type DevinPage, type DevinPageModel, type DevinRow, type Meter } from "./devin-page.ts";
 
 export const DevinCheckFile = z.strictObject({
   /** Every Fast row (another id per level, ending -fast or -priority) of these entries' models is `factor` times its level's row. */
@@ -121,14 +121,25 @@ function across<T>(out: string[], subject: string, aspect: string, rows: readonl
   else for (const row of off) out.push(`${row.label} ${aspect}: page ${show(page(row))}, providers.dev ${oursShown(row)}`);
 }
 
-/** The rows' labels quoted in the published evidence ("Claude Opus 5.5 High": $4.00 | ...), Self-serve tab only. */
-function quotedRows(entry: PublishedDevinEntry): string[] {
-  const labels = new Set<string>();
+/**
+ * The rows quoted in the published evidence, Self-serve tab only ("Claude Opus 5.5 High": $4.00 | $0.20 | $5.00 | $20.00),
+ * with the amounts quoted: what was checked by hand.
+ */
+function quotedRows(entry: PublishedDevinEntry): Map<string, Amounts> {
+  const rows = new Map<string, Amounts>();
+  const amount = (text: string): number | null => (text === "Free" ? 0 : text === "—" ? null : Number(text.slice(1).replace(/,/g, "")));
   for (const item of pageEvidence(entry)) {
     const selfServe = (item.note ?? "").split(/Enterprise \(ACUs\) tab/)[0]!;
-    for (const match of selfServe.matchAll(/"([^"]+)"(?: \(model_uid [^)]+\))?: (?:Free|—|\$[\d.,]+) \|/g)) labels.add(match[1]!);
+    for (const match of selfServe.matchAll(/"([^"]+)"(?: \(model_uid [^)]+\))?: (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?)/g)) {
+      rows.set(match[1]!, { input: amount(match[2]!), cache_read: amount(match[3]!), cache_write: amount(match[4]!), output: amount(match[5]!) });
+    }
   }
-  return [...labels];
+  return rows;
+}
+
+/** The Self-serve notes quoted in the published evidence (`Self-serve tab note: "..."`, `Self-serve tab: "..."`). */
+function quotedNotes(entry: PublishedDevinEntry): string[] {
+  return pageEvidence(entry).flatMap((item) => [...(item.note ?? "").matchAll(/Self-serve tab(?: note)?: "([^"]*)"/g)].map((match) => match[1]!));
 }
 
 const firstRowLine = (model: DevinPageModel, free: readonly string[]): string => {
@@ -190,7 +201,34 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
     if (levelNames.length > 1) differences.push(`names of ${entry.id}: its levels on the page are named ${levelNames.map((item) => `"${item}"`).join(", ")}`);
 
     // The rows providers.dev's evidence quotes are still there.
-    for (const label of quotedRows(entry)) if (!model.rows.some((row) => row.label === label)) differences.push(`gone from the page: the row "${label}" of ${name}`);
+    const quoted = quotedRows(entry);
+    for (const label of quoted.keys()) if (!model.rows.some((row) => row.label === label)) differences.push(`gone from the page: the row "${label}" of ${name}`);
+
+    // A dated note: its text is the one the evidence quotes (its dates, its periods, its words), and the table's rates
+    // (its promotional ones, not published) are the ones the evidence quotes.
+    // Compared: the note's sentences that give a price or a date (its periods), word for word.
+    const notes = quotedNotes(entry);
+    const periodsOf = (text: string): string => {
+      try {
+        return JSON.stringify(readNote(text).periods.map((period) => period.sentence));
+      } catch {
+        return `unread: ${text}`;
+      }
+    };
+    if (model.unread === null && model.note && !notes.some((text) => periodsOf(text) === periodsOf(model.note!.text))) {
+      differences.push(notes.length > 0 ? `the note of ${name}: page "${model.note.text}", providers.dev quotes "${notes.join('" and "')}"` : `new on the page: a note of ${name}: "${model.note.text}"`);
+    }
+    if (model.unread === null && !model.note && notes.length > 0) differences.push(`gone from the page: the note of ${name} ("${notes[0]}")`);
+    if (model.note || model.unread !== null) {
+      for (const row of model.rows) {
+        const hand = quoted.get(row.label);
+        if (!hand) continue;
+        for (const meter of METERS) {
+          const shown = stated(row, meter, free);
+          if (!same(shown, hand[meter])) differences.push(`${row.label} ${COLUMN[meter]}: page ${shownAmount(shown)} (the table, under its note), providers.dev's evidence ${shownAmount(hand[meter])}`);
+        }
+      }
+    }
 
     // The list amounts: every row's, or the list price the model's note ends on. A note about the model the reader
     // cannot read is already a line of its own: the table's rates may be its promotion, and are not compared.
@@ -206,8 +244,10 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
           if (!same(shown, amount)) unreadable.push(`the table gives ${row.label} ${COLUMN[meter]} ${shownAmount(shown)}, and its note ${shownAmount(amount)}: "${model.note.text}"`);
         }
       }
-      if (!list || list.free || !["list", "regular", "afterward"].includes(list.label ?? "")) {
-        unreadable.push(`the note of ${name} ends on ${list?.label ? `"${list.label} pricing"` : "a price"}, which the reader does not take as a list price: "${list?.sentence ?? model.note.text}"`);
+      // Only a plain list price can match: "List pricing (...) applies afterward.", "Regular pricing (...) applies
+      // afterward.", "Afterward, ... cost ...", with nothing else in the sentence (no promotion, plan, trial or length).
+      if (!list || list.free || !LIST_PRICE_SENTENCES.some((pattern) => pattern.test(list.skeleton))) {
+        unreadable.push(`the note of ${name} ends on a price the reader does not take as a plain list price${list?.label && !["list", "regular", "afterward"].includes(list.label) ? ` ("${list.label} pricing")` : ""}: "${list?.sentence ?? model.note.text}"`);
       } else {
         for (const meter of METERS) {
           const amount = list.prices.find(([known]) => known === meter)?.[1] ?? null;
@@ -238,6 +278,9 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
       const factor = known.fast.factor;
       const level = (row: DevinRow): string | null => modelOfRow(row.id).effort;
       for (const row of fast.rows) if (!model.rows.some((item) => level(item) === level(row))) differences.push(`${row.label}: a Fast row with no standard row at its level`);
+      // Every level providers.dev checked (the rows its evidence quotes; else every level on the page) has its Fast row.
+      const checkedLevels = quoted.size > 0 ? model.rows.filter((row) => quoted.has(row.label)) : model.rows;
+      for (const row of checkedLevels) if (!fast.rows.some((item) => level(item) === level(row))) differences.push(`gone from the page: ${row.label} Fast`);
       for (const meter of METERS) {
         across(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
       }

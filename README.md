@@ -291,12 +291,17 @@ priced models are in `data/authored/providers/devin.yaml`.
 hand-checked ones above, and only those; the page can never change a published price, name or rule. Every
 `npm run build` (so every `Publish` run) reads `https://docs.devin.ai/desktop/models` right after `npm run data`
 (`scripts/devin-check.ts`): the data its price table is drawn from, read as text with a reader that runs nothing
-(`src/core/devin-page.ts`), and every note of the Self-serve tab that gives a price or a date. It compares each Devin
-entry priced from the page with what the page states (`src/core/devin-check.ts`): the list input, output, cache read
-and cache write amounts on every reasoning level (or the list price a dated note ends on: "List pricing",
-"Regular pricing", "Afterward"), the long-context rates on every level and their footnote, the Fast rows (a known
-multiple of their level's row), the name, and the rows the entry's evidence quotes; and it looks for models the page
-prices that providers.dev neither publishes nor knows it leaves out. What it knows beyond the published data (the Fast
+(`src/core/devin-page.ts`), and every note of the Self-serve tab that gives a price or a date. The table's own code is
+read too, never run: its headings word for word with their unit ("Input (per 1M tokens)", ...), its cells, and the
+rows it shows (its filter `isUserFacing` read as rules, its provider tabs as data: a model it hides is gone from the
+page). It compares each Devin entry priced from the page with what the page states (`src/core/devin-check.ts`): the
+list input, output, cache read and cache write amounts on every reasoning level (or the list price a dated note ends
+on, read only from a plain "List pricing (...) applies afterward.", "Regular pricing (...) applies afterward." or
+"Afterward, ... cost ..." sentence with no other word: no promotion, plan, trial or limit), the note's dated sentences
+and the table's rates under it as the entry's evidence quotes them, the long-context rates on every level and their
+footnote, the Fast rows (a known multiple of their level's row, one for every level the evidence quotes), the name,
+and the rows the entry's evidence quotes; and it looks for models the page prices that providers.dev neither
+publishes nor knows it leaves out. What it knows beyond the published data (the Fast
 factor, the page's name of an entry published under another name, the models left out and why) is in
 `data/authored/devin-page-check.yaml`. It says **matches**, **differences** (one line each:
 `Kimi K2.7 input: page $1.05, providers.dev $0.95`, `new on the page: …`, `gone from the page: …`), or **unreadable**

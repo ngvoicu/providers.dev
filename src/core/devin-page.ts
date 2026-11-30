@@ -373,6 +373,92 @@ const asNumber = (value: Literal | undefined, what: string): number | null => {
 };
 const asText = (value: Literal | undefined, what: string): string => (typeof value === "string" && value.length > 0 ? value : fail(`${what} is not a text`));
 
+/** The headings of the price table, in their order: the wording and the unit the reader knows. */
+export const TABLE_HEADINGS = ["Model", "Input (per 1M tokens)", "Cache read (per 1M tokens)", "Cache write (per 1M tokens)", "Output (per 1M tokens)"] as const;
+/** The cells of a row, in the order of the headings: the label, then the four rates. */
+const TABLE_CELLS = ["input_cost_per_million_usd", "cache_read_cost_per_million_usd", "cache_write_cost_per_million_usd", "output_cost_per_million_usd"] as const;
+/** How the table picks its rows from the data: by tier, by its filter, then by tab. Any other way is not read. */
+const TABLE_PIPELINE = [
+  "const tierFiltered=tier?data.filter(m=>m.tier===tier):data;",
+  "const visibleModels=tierFiltered.filter(isUserFacing);",
+  "const filteredModels=activeTab===`recommended`?visibleModels.filter(m=>m.is_recommended):visibleModels.filter(m=>(activeTabProviders||[]).includes(m.model_provider));",
+  "const activeTabProviders=providerTabs.find(t=>t.id===activeTab)?.providers;",
+  "children:filteredModels.map((model,index)=>",
+  // The one exception of the price format: Adaptive on the Enterprise plans.
+  "const isAdaptiveEnterprise=model=>model.model_uid===`adaptive`&&[`TEAMS_TIER_DEVIN_ENTERPRISE`,`TEAMS_TIER_ENTERPRISE_SAAS`].includes(tier);",
+] as const;
+/** The rules the filter (isUserFacing) may hold, each `if(<test>)return false;`: what of a row they test, and how. */
+const HIDE_RULES: [RegExp, (value: string) => (provider: string, id: string, label: string) => boolean][] = [
+  [/^model\.model_provider===`([^`]*)`$/, (value) => (provider) => provider === value],
+  [/^model\.model_uid===`([^`]*)`$/, (value) => (_provider, id) => id === value],
+  [/^model\.model_uid\.startsWith\(`([^`]*)`\)$/, (value) => (_provider, id) => id.startsWith(value)],
+  [/^model\.model_uid\.includes\(`([^`]*)`\)$/, (value) => (_provider, id) => id.includes(value)],
+  [/^model\.label===`([^`]*)`$/, (value) => (_provider, _id, label) => label === value],
+  [/^model\.label\.includes\(`([^`]*)`\)$/, (value) => (_provider, _id, label) => label.includes(value)],
+  [/^model\.label\.toLowerCase\(\)\.includes\(`([^`]*)`\)$/, (value) => (_provider, _id, label) => label.toLowerCase().includes(value)],
+];
+
+/**
+ * The price table's component (ModelCosts), read and never run: its headings, its cells, the way it picks its rows (the
+ * filter isUserFacing, as rules; the provider tabs, as data) and the way it shows a rate. Anything else there is not
+ * read, and the page is unreadable.
+ */
+function readTable(code: string): { hidden: ((provider: string, id: string, label: string) => boolean)[]; tabProviders: Set<string>; freePrefixes: string[] } {
+  const start = code.indexOf("const ModelCosts=");
+  if (start < 0) fail("the price table (ModelCosts) is not where it was");
+  const open = code.indexOf("=>{", start);
+  const component = code.slice(start, skipCode(code, open + 3, "}"));
+
+  // Headings and cells.
+  const thead = /_jsx\(`thead`,\{.*?children:_jsxs\(`tr`,\{.*?children:\[(.*?)\]\}\)\}\)/s.exec(component);
+  const headings = thead ? [...thead[1]!.matchAll(/_jsx\(`th`,\{(?:[^{}]|\{[^{}]*\})*?children:`([^`]*)`\}\)/g)].map((match) => plainText(match[1]!)) : [];
+  if (JSON.stringify(headings) !== JSON.stringify(TABLE_HEADINGS)) fail(`the price table's headings are not the ones the reader knows: ${headings.length > 0 ? headings.map((item) => `"${item}"`).join(", ") : "none found"}`);
+  const cells = [...component.matchAll(/formatPrice\(model\.([a-z_]+),model\)/g)].map((match) => match[1]);
+  if (JSON.stringify(cells) !== JSON.stringify(TABLE_CELLS)) fail(`the price table's cells are not the ones the reader knows: ${cells.join(", ") || "none found"}`);
+
+  // The rows it shows.
+  for (const piece of TABLE_PIPELINE) if (!component.includes(piece)) fail(`the price table no longer picks its rows as the reader knows (${piece.slice(0, 60)})`);
+  const filterAt = component.indexOf("const isUserFacing=model=>{");
+  if (filterAt < 0) fail("the table's filter (isUserFacing) is not where it was");
+  const bodyStart = filterAt + "const isUserFacing=model=>{".length;
+  const body = component.slice(bodyStart, skipCode(component, bodyStart, "}") - 1);
+  const hidden: ((provider: string, id: string, label: string) => boolean)[] = [];
+  const statement = /if\((.*?)\)return false;/y;
+  let at = 0;
+  for (;;) {
+    statement.lastIndex = at;
+    const match = statement.exec(body);
+    if (!match) break;
+    const known = HIDE_RULES.find(([pattern]) => pattern.test(match[1]!));
+    if (!known) fail(`the table's filter (isUserFacing) holds a rule the reader does not know: "${match[0]}"`);
+    hidden.push(known![1](known![0].exec(match[1]!)![1]!));
+    at = statement.lastIndex;
+  }
+  if (body.slice(at) !== "return true") fail(`the table's filter (isUserFacing) holds what the reader does not know: "${body.slice(at, at + 80)}"`);
+  const tabs = constant(component, "providerTabs");
+  if (!Array.isArray(tabs) || tabs.length === 0) fail("the table's provider tabs are not where they were");
+  const tabProviders = new Set<string>();
+  for (const tab of tabs as Literal[]) {
+    if (typeof tab !== "object" || tab === null || Array.isArray(tab) || typeof tab.id !== "string") return fail("a provider tab of the table is not as the reader knows");
+    if (tab.id === "recommended") continue;
+    if (!Array.isArray(tab.providers) || tab.providers.some((item) => typeof item !== "string")) fail(`the provider tab ${tab.id} has no list of providers`);
+    for (const provider of tab.providers as string[]) tabProviders.add(provider);
+  }
+
+  // How it shows a rate: every statement of formatPrice is one the reader knows.
+  const format = /const formatPrice=\(usdPerMillion,model\)=>\{(.*?)\};/s.exec(component);
+  if (!format) return fail("the table's price format (formatPrice) is not where it was");
+  const freePrefixes: string[] = [];
+  let rest = format[1]!;
+  rest = rest.replace(/^if\(isAdaptiveEnterprise\(model\)\)return`\*`;/, "");
+  rest = rest.replace(/if\(usdPerMillion===0&&model\.model_uid\.startsWith\(`([^`]+)`\)\)return`Free`;/g, (_found, prefix: string) => {
+    freePrefixes.push(prefix);
+    return "";
+  });
+  if (rest !== "if(usdPerMillion==null||usdPerMillion===0)return`—`;return`$${usdPerMillion.toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:6})}`") fail(`the table's price format (formatPrice) holds what the reader does not know: "${rest.slice(0, 120)}"`);
+  return { hidden, tabProviders, freePrefixes };
+}
+
 /** The page, read. Throws DevinPageError where the page is not as expected. */
 export function parseDevinPage(html: string): DevinPage {
   const code = compiledSource(html);
@@ -380,11 +466,9 @@ export function parseDevinPage(html: string): DevinPage {
   const asOf = new RegExp(`pricing for generally available models as of (${MONTH} \\d{1,2}, \\d{4})`).exec(code);
   if (!asOf) fail('the page no longer says "pricing ... as of <date>"');
 
-  // The table's own filter and its way of showing a 0: read, never run.
-  if (!code.includes("const isUserFacing=")) fail("the table's filter (isUserFacing) is not where it was");
-  const format = /const formatPrice=\(usdPerMillion,model\)=>\{(.*?)\};/s.exec(code);
-  if (!format || !format[1]!.includes("if(usdPerMillion==null||usdPerMillion===0)return`—`")) fail("the table no longer shows a rate of 0 as —");
-  const freePrefixes = [...format![1]!.matchAll(/usdPerMillion===0&&model\.model_uid\.startsWith\(`([^`]+)`\)\)return`Free`/g)].map((match) => match[1]!);
+  // The table itself (its component, ModelCosts): its headings and cells, which rows it shows, how it shows a rate.
+  const table = readTable(code);
+  const freePrefixes = table.freePrefixes;
 
   const data = constant(code, "modelCostData");
   if (!Array.isArray(data) || data.length === 0) fail("the price table's data is empty");
@@ -394,9 +478,11 @@ export function parseDevinPage(html: string): DevinPage {
     // Every field the reader reads is there (a renamed or missing rate is not a rate of 0), and no field it does not know.
     for (const key of ROW_FIELDS) if (!Object.hasOwn(item, key)) fail(`${what} (${String(item.model_uid ?? "no id")}) has no ${key}`);
     for (const key of Object.keys(item)) if (!(ROW_FIELDS as readonly string[]).includes(key) && !(ROW_FIELDS_MORE as readonly string[]).includes(key)) fail(`${what} (${String(item.model_uid ?? "no id")}) has a field the reader does not know: ${key}`);
+    if (item.is_recommended !== undefined && typeof item.is_recommended !== "boolean") fail(`${what}: is_recommended is not true or false`);
     return {
       tier: asText(item.tier, `${what}: tier`),
       provider: asText(item.model_provider, `${what}: model_provider`),
+      recommended: item.is_recommended === true,
       row: {
         id: asText(item.model_uid, `${what}: model_uid`),
         label: asText(item.label, `${what}: label`),
@@ -408,8 +494,10 @@ export function parseDevinPage(html: string): DevinPage {
       },
     };
   });
-  // The table's filter, as the page's code states it: no unspecified provider, no "[dev]" and no "backend only" label.
-  const userFacing = (item: (typeof rows)[number]): boolean => item.provider !== "MODEL_PROVIDER_UNSPECIFIED" && !item.row.label.includes("[dev]") && !item.row.label.toLowerCase().includes("backend only");
+  // The rows the table shows: the page's own filter (isUserFacing), read as data, then the tabs above the table: a row is
+  // shown under "Recommended" where it is recommended, else under the tab of its provider; a provider no tab names is
+  // never shown.
+  const userFacing = (item: (typeof rows)[number]): boolean => table.hidden.every((rule) => !rule(item.provider, item.row.id, item.row.label)) && (item.recommended || table.tabProviders.has(item.provider));
 
   const families = constant(code, "longContextFamilies");
   const familyOf = constant(code, "longContextModelFamilies");
@@ -537,7 +625,15 @@ export interface Period {
   label: string | null;
   /** The sentence the period is read from. */
   sentence: string;
+  /** The sentence with each list of its amounts as one "§" ("List pricing (§) applies afterward."). */
+  skeleton: string;
 }
+
+/**
+ * The only sentences a list price is read from: a plain list, regular or afterward price, with no qualifier (no
+ * promotion, plan, trial, length or other limit the reader does not know).
+ */
+export const LIST_PRICE_SENTENCES: readonly RegExp[] = [/^(?:List|Regular) pricing \(§\) applies afterward\.$/, /^Afterward, (?:all (?:two|three|four|five|six|seven) variants |it |they )?costs? §\.$/];
 
 /** Midnight of a day in Pacific time, as an instant in UTC: 08:00Z in winter (PST), 07:00Z in summer (PDT). */
 export function pacificMidnight(day: string): string {
@@ -555,7 +651,7 @@ export function pacificMidnight(day: string): string {
 const nextDay = (day: string): string => new Date(Date.parse(`${day}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
 
 /** The prices a sentence gives: "$0.50/1M input", "$0.10 per million input tokens", "($4.00 input, ... per million tokens)". */
-function pricesOf(sentence: string): [Meter, number][] {
+function pricesOf(sentence: string): { prices: [Meter, number][]; skeleton: string } {
   // Every amount of the sentence is read, or the sentence is refused: an amount is "$N", then its unit or none ("/1M",
   // " per million"), then the charge, then " tokens" or nothing. Amounts written one after another (", ", ", and ",
   // " and ") are a list; an amount with no unit of its own takes the list's, which must be " per million tokens" right
@@ -587,9 +683,15 @@ function pricesOf(sentence: string): [Meter, number][] {
   // Nothing else of the sentence is money: an amount in another unit or currency ("USD 0.30 per million cache reads") is
   // not passed over.
   let rest = sentence;
-  for (const [at, end] of read.sort((a, b) => b[0] - a[0])) rest = `${rest.slice(0, at)} ${rest.slice(end)}`;
+  for (const [at, end] of read.sort((a, b) => b[0] - a[0])) rest = `${rest.slice(0, at)}§${rest.slice(end)}`;
   if (MONEY.test(rest)) throw new DevinPageError(`a note gives an amount in a form or unit the reader does not know: "${sentence}"`);
-  return found.map((known) => [known.meter, known.amount]);
+  // The sentence with each list of amounts as one "§": what it says around its prices.
+  let skeleton = rest.replace(/§+/g, "§");
+  for (let before = ""; before !== skeleton; ) {
+    before = skeleton;
+    skeleton = skeleton.replace(/§(?:, and |, | and )§/g, "§");
+  }
+  return { prices: found.map((known) => [known.meter, known.amount]), skeleton };
 }
 
 /**
@@ -605,7 +707,7 @@ export function readNote(text: string): { subjects: string[]; periods: Period[] 
   const date = `(${MONTH} \\d{1,2}, \\d{4})`;
   for (const sentence of sentences) {
     const free = /\b(?:is|are) free\b/.test(sentence);
-    const prices = pricesOf(sentence);
+    const { prices, skeleton } = pricesOf(sentence);
     const dated = DATED.test(sentence);
     if (!free && prices.length === 0 && !dated) continue;
     if (free && prices.length > 0) throw new DevinPageError(`a note says free and gives a price in one sentence: "${sentence}"`);
@@ -629,7 +731,7 @@ export function readNote(text: string): { subjects: string[]; periods: Period[] 
     if (open && periods.length === 0) throw new DevinPageError(`a note says "afterward" before any period: "${text}"`);
     if (open) from = periods.at(-1)!.until;
     const label = /^Afterward,/.test(sentence) ? "afterward" : (/^(?:\()?([A-Za-z][\w -]{0,40}?) pricing\b/.exec(sentence)?.[1]?.toLowerCase() ?? null);
-    periods.push({ free, prices, from, until, label, sentence });
+    periods.push({ free, prices, from, until, label, sentence, skeleton });
   }
   if (periods.length === 0) throw new DevinPageError(`a note gives a price or a date and no period: "${text}"`);
   for (let index = 1; index < periods.length; index += 1) {
