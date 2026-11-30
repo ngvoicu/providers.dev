@@ -920,8 +920,12 @@ reseller needs its own page.
 
 `pricing` and `request_controls` are present on every summary and under `providers_dev` on every full entry. They
 are normalized once in `src/core/policies.ts`, including entries nested in provider, canonical-model and catalog
-responses. The website renders these objects. `price_in` and `price_out` remain base rates per million tokens;
-conditional prices are in `pricing.rules`. Original source fields are preserved.
+responses. The website renders these objects. `price_in` and `price_out` are the text rates per million tokens in
+effect at the publication time (`generated_at`): the base rate with every rule on `request.date` alone that holds
+then; conditional prices are in `pricing.rules`. Original source fields are preserved. `price_at_publication` (API
+1.12.0) gives the same for every charge: `rates` (cache-write prices by lifetime included), `date_rules` (whether each
+rule on the date alone holds then) and `next_change` (its instant, rates, and the rules that begin or end), worked out
+in `priceAtPublication` (`src/core/price-at.ts`).
 
 The shared contract is in `src/core/policy-contract.ts`. It covers context thresholds, cache lifetimes, service
 tiers, region/date conditions, nested AND/OR/NOT conditions, rates and multipliers, and body/header/query bindings.

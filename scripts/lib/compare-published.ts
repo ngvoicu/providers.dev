@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { basePrice, type Index, type Summary } from "../../src/core/entries.ts";
+import { priceAtPublication } from "../../src/core/price-at.ts";
 import { pricingOf } from "../../src/core/policies.ts";
 import { withoutPi, type SafeValues } from "../../src/core/safe.ts";
 import { canonicalModels } from "../../src/core/resources.ts";
@@ -93,7 +94,7 @@ const withoutPiOfSummary = (summary: Summary): Omit<Summary, "pi"> => {
     cache_lifetime: record.cache.lifetime,
     max_output: rest.safe.max_output.source === "pi.dev" ? null : rest.max_output,
     pricing: record.pricing,
-    ...(rest.safe.price.source === "pi.dev" ? { price_in: basePrice(record.pricing, "input"), price_out: basePrice(record.pricing, "output"), price_from: null } : {}),
+    ...(rest.safe.price.source === "pi.dev" ? { price_in: basePrice(record.pricing, "input"), price_out: basePrice(record.pricing, "output"), price_from: null, price_at_publication: priceAtPublication(record.pricing, null) } : {}),
   };
 };
 

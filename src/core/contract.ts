@@ -13,6 +13,7 @@ import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, Do
 import { BillingUnitSchema, ConditionSchema, PolicyEvidenceSchema, PricingRuleSchema, PricingSchema, RequestBindingSchema, RequestControlSchema, RequestControlsSchema, RequestOptionSchema, RequestSettingSchema } from "./policy-contract.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import type { InputWindow, InputWindowMeasurement } from "./limits.ts";
+import type { NextPriceChange, PriceAtPublication, RateInEffect } from "./price-at.ts";
 import type { CanonicalModel, CanonicalModelDetail, Correction, Documentation, Facets, ModelInputWindowEnd } from "./resources.ts";
 import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } from "./pi.ts";
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
@@ -474,6 +475,36 @@ export const ProviderExtensionSchema = z
   })
   .describe("Everything providers.dev adds to a provider. The same keys on every provider.") satisfies z.ZodType<ProviderExtension>;
 
+// ---- the price at the publication time (since 1.12.0)
+export const RateInEffectSchema = z
+  .strictObject({
+    meter: z.string().min(1).describe("The charge, as in a pricing rule: text.input, text.output, text.reasoning_output, text.cache_read, text.cache_write, audio.input, web_search and so on."),
+    lifetime_s: z.number().nullable().describe("Where the rate is a cache-write price keyed by the cache lifetime a request asks for (a rule whose one condition is cache.retention_s equal to a value): that lifetime in seconds. Null = not keyed by a lifetime in seconds."),
+    lifetime_value: z.string().nullable().describe("The same where the source keys the price by its own word for the lifetime (cache.retention_value). Null = not keyed so. Both null = the charge's own rate."),
+    amount: z.number().nonnegative().describe("The price in effect, in currency per unit. Zero is a known zero."),
+    currency: z.string().nullable(),
+    unit: BillingUnitSchema.nullable(),
+  })
+  .describe("The rate of one charge in effect at an instant: the base rate (for a lifetime, the rate keyed by it), with every rule whose condition is the date of the request alone (request.date) and holds then applied in listed order (a set in the same currency and unit replaces it, a multiply scales it). Rules that read anything else (service tier, context size, region, the hour) are conditional rates and stay out, as in price_in.") satisfies z.ZodType<RateInEffect>;
+export const PriceChangeSchema = z
+  .strictObject({
+    at: z.iso.datetime().describe("The instant in UTC from which the rates in effect change."),
+    rates: z.array(RateInEffectSchema).describe("The rate of every charge in effect from that instant, as rates of price_at_publication."),
+    begins: z.array(z.string()).describe("The ids of the rules on the date alone that begin to hold at that instant."),
+    ends: z.array(z.string()).describe("The ids of the rules on the date alone that stop holding at that instant."),
+  })
+  .describe("The next dated change of an entry's price after generated_at.") satisfies z.ZodType<NextPriceChange>;
+export const PriceAtPublicationSchema = z
+  .strictObject({
+    rates: z.array(RateInEffectSchema).describe("The rate of every charge in effect at generated_at, in the order of the rules: input, output, reasoning output, cache read, cache write and the cache-write prices keyed by lifetime, and every other charge, each in its own unit. text.input and text.output per million tokens in US dollars are price_in and price_out. Where rule_order is null, the base rates alone. Empty = no rate is known."),
+    date_rules: z.array(z.strictObject({
+      id: z.string().describe("The id of the rule in pricing.rules."),
+      holds: z.boolean().describe("Whether the rule holds at generated_at."),
+    })).describe("Every rule of pricing whose condition is the date of the request alone (request.date), in the order of the rules, and whether it holds at generated_at. Empty = the entry has none."),
+    next_change: PriceChangeSchema.nullable().describe("The first instant after generated_at at which the rates in effect change, and the rates from then. Null = no dated rule changes them after generated_at, or rule_order is null."),
+  })
+  .describe("The price of an entry at the publication time, generated_at, worked out once when the data is built, as price_in and price_out are: what a page prints as the rates in effect, so that it compares no date. Two publications between the same two dated changes give the same object. Since 1.12.0.") satisfies z.ZodType<PriceAtPublication>;
+
 // ---- summaries
 export const EntrySummarySchema = z
   .strictObject({
@@ -502,6 +533,7 @@ export const EntrySummarySchema = z
     price_in: z.number().nullable().describe("The price of text input in US dollars per million tokens in effect at generated_at: the base rate, with every rule whose condition is the date of the request alone (request.date) and holds at generated_at applied (a set replaces it, a multiply scales it), and no other conditional rate. It moves when a dated change is passed, at the next publication. On a subscription entry it is the API reference price named by price_from, or, where price_from is null and pricing.billing is per_use, the price the provider documents for the entry itself. Null = unknown, or priced in another unit."),
     price_out: z.number().nullable().describe("The same for output."),
     price_from: z.string().nullable().describe("On a subscription entry: the ref of the API entry whose list price this is. The entry itself is not paid per token. Null = the price is the entry's own."),
+    price_at_publication: PriceAtPublicationSchema.describe("The price at generated_at of every charge, which rule on the date alone holds then, and the next dated change. Since 1.12.0."),
     pricing: PricingSchema.describe("The same normalized pricing record as providers_dev.pricing on the full entry, including all conditions and unparsed source fields."),
     request_controls: RequestControlsSchema.describe("The same controls as providers_dev.request_controls on the full entry. Unknown and unsupported are distinct."),
     measured_input_accepted: z.number().nullable().describe("Tokens: the largest input a limit evaluation saw accepted. The real limit is at least this. Null = not measured."),
@@ -904,6 +936,9 @@ export const COMPONENTS = {
   BillingUnit: BillingUnitSchema,
   PricingRule: PricingRuleSchema,
   Pricing: PricingSchema,
+  PriceAtPublication: PriceAtPublicationSchema,
+  RateInEffect: RateInEffectSchema,
+  PriceChange: PriceChangeSchema,
   RequestBinding: RequestBindingSchema,
   RequestSetting: RequestSettingSchema,
   RequestOption: RequestOptionSchema,

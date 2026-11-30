@@ -1995,6 +1995,9 @@
           "type": "string",
           "nullable": true
         },
+        "price_at_publication": {
+          "ref": "PriceAtPublication"
+        },
         "pricing": {
           "ref": "Pricing"
         },
@@ -4243,6 +4246,91 @@
                 "type": "string"
               }
             }
+          }
+        }
+      }
+    },
+    "PriceAtPublication": {
+      "type": "object",
+      "properties": {
+        "rates": {
+          "type": "array",
+          "items": {
+            "ref": "RateInEffect"
+          }
+        },
+        "date_rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "holds": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "next_change": {
+          "ref": "PriceChange",
+          "nullable": true
+        }
+      }
+    },
+    "RateInEffect": {
+      "type": "object",
+      "properties": {
+        "meter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "lifetime_s": {
+          "type": "number",
+          "nullable": true
+        },
+        "lifetime_value": {
+          "type": "string",
+          "nullable": true
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "nullable": true
+        },
+        "unit": {
+          "ref": "BillingUnit",
+          "nullable": true
+        }
+      }
+    },
+    "PriceChange": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "rates": {
+          "type": "array",
+          "items": {
+            "ref": "RateInEffect"
+          }
+        },
+        "begins": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ends": {
+          "type": "array",
+          "items": {
+            "type": "string"
           }
         }
       }

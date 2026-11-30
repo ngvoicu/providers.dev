@@ -557,7 +557,7 @@ describe("1. the table of faults of the build, generated from what the fence cal
       const lifetime = /\.(?:cache\.lifetime|cache_lifetime)\.(short|long)\.(safe_s|basis|source|date)$/.exec(path);
       if (lifetime) return safe[lifetime[1] === "short" ? "cache_short" : "cache_long"]!.source === "pi.dev";
       if (/^summary\.max_output$/.test(path)) return safe.max_output!.source === "pi.dev";
-      if (/\.pricing(\.|$)|^summary\.price_(in|out|from)$/.test(path)) return safe.price!.source === "pi.dev";
+      if (/\.pricing(\.|$)|^summary\.price_(in|out|from)$|^summary\.price_at_publication(\.|$)/.test(path)) return safe.price!.source === "pi.dev";
       return false;
     };
     const kept: string[] = [];

@@ -6,7 +6,7 @@ import { isObject, type JsonObject } from "./merge.ts";
 import type { PiSummary } from "./pi.ts";
 import type { SafeValues } from "./safe.ts";
 import type { Pricing, RequestControls } from "./policy-contract.ts";
-import { priceAt } from "./price-at.ts";
+import { priceAt, priceAtPublication, type PriceAtPublication } from "./price-at.ts";
 import { NS, type Access, type Catalog, type ModelExtension, type ProviderExtension } from "./schema.ts";
 
 export { cacheFacts, durationSeconds } from "./cache.ts";
@@ -56,6 +56,11 @@ export interface Summary {
   price_out: number | null;
   /** The ref of the API entry whose list price this is, on a subscription entry. Null = the price is the entry's own. */
   price_from: string | null;
+  /**
+   * The price at the publication time, of every charge: the rates in effect then, whether each rule on the date alone
+   * holds then, and the next dated change. Worked out with price_in and price_out (src/core/price-at.ts). Since 1.12.0.
+   */
+  price_at_publication: PriceAtPublication;
   pricing: Pricing;
   request_controls: RequestControls;
   /** The largest input an evaluation saw accepted on this entry, in tokens. The real limit is at least this. Null = not measured. */
@@ -193,6 +198,7 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     price_in: priceAt(extension.pricing, "input", at),
     price_out: priceAt(extension.pricing, "output", at),
     price_from: extension.pricing.billing === "reference" ? extension.pricing.reference_ref : null,
+    price_at_publication: priceAtPublication(extension.pricing, at),
     pricing: extension.pricing,
     request_controls: extension.request_controls,
     measured_input_accepted: accepted.length > 0 ? Math.max(...accepted) : null,

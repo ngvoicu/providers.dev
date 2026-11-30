@@ -590,7 +590,7 @@ Nothing else writes them.
 | `documented_status` (input window, both profiles) | where a value is documented and one is measured by a kind that counts: `contradicted` where the measured item and the documented value contradict by 2.5, else `not_contradicted`. It no longer says which of the two is the safe value |
 | `limits.input_window.measured_tokens`, `measured_bound`, `measured_kind`, `measured_refused`, `measured_date`, `clients`, `evaluations` | those of the measured statement: over the evaluations of the kind that counts (2.3), where they were over every client. `null` and 0 where no kind that counts measured it |
 | `cache.lifetime.{short,long}.measured_s`, `clients`, `evaluations`, `checks`, `hits`, `checks_inside`, `hits_inside`, `tested_from_s`, `first_miss_s` | the same |
-| `providers_dev.pricing`; `pricing`, `price_in`, `price_out`, `price_from` of a summary | the price of `safe.price.source`, whole. Where that is `pi.dev`: pi's four prices and tiers as rules of the same shape (`pricingOfPi` in `src/core/policies.ts`), `coverage: "partial"`, one evidence item of kind `listed` with pi's address and date |
+| `providers_dev.pricing`; `pricing`, `price_in`, `price_out`, `price_from`, `price_at_publication` of a summary | the price of `safe.price.source`, whole. Where that is `pi.dev`: pi's four prices and tiers as rules of the same shape (`pricingOfPi` in `src/core/policies.ts`), `coverage: "partial"`, one evidence item of kind `listed` with pi's address and date |
 | `max_output` of a summary | `safe.max_output.value` |
 
 Unchanged, key for key: `documented_tokens`, `documented_field`, `documented_source`, `documented_date`;

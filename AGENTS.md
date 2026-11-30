@@ -99,8 +99,11 @@ The baseline is imported from models.dev; our additions, corrections and measure
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
 - The headline price (`price_in`, `price_out` of a summary: the table, the price tile, the page's description) is the
   price in effect at the publication time, `generated_at`: the base rate with every rule on `request.date` alone
-  that holds then applied (`priceAt`, `src/core/price-at.ts`), worked out once in `buildIndex`. A page compares no
-  date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
+  that holds then applied (`priceAt`, `src/core/price-at.ts`), worked out once in `buildIndex`. The same reading of
+  every charge is the summary's `price_at_publication` (API 1.12.0, `priceAtPublication`): `rates` (each charge in
+  effect then, cache-write prices by lifetime included), `date_rules` (whether each rule on `request.date` alone
+  holds) and `next_change` (its instant, rates, and the rules that begin or end). A page that shows the rates in effect
+  prints these, never the base rules beside a moved headline. A page compares no date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
   gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it

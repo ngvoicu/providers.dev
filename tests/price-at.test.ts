@@ -13,9 +13,10 @@ import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { Condition, PricingInput, PricingRuleInput } from "../src/core/policy-contract.ts";
-import { dateSpan, holdsAt, priceAt } from "../src/core/price-at.ts";
+import { dateSpan, holdsAt, priceAt, priceAtPublication, type RateInEffect } from "../src/core/price-at.ts";
 import { conditionText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
+import { openapi } from "../src/core/openapi.ts";
 import { builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const at = (instant: string): number => Date.parse(instant);
@@ -85,6 +86,92 @@ describe("the price in effect at an instant", () => {
 
 const devin = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
 const swe2 = devin.rules.find((rule) => rule.models?.includes("swe-2") && rule.pricing)!;
+const argon = devin.rules.find((rule) => rule.models?.includes("gemini-4-argon") && rule.pricing)!;
+
+/** A rate in effect per million tokens in US dollars, as `ratesAt` gives it. */
+const rate = (meter: string, amount: number, lifetime_s: number | null = null): RateInEffect => ({ meter, lifetime_s, lifetime_value: null, amount, currency: "USD", unit });
+const ids = (prefix: string): string[] => ["input", "output", "cache_read"].map((charge) => `${prefix}.${charge}`);
+
+describe("every charge at the publication time, which dated rule holds, and the next dated change", () => {
+  const swe = derivePricing(swe2.pricing!);
+
+  it("devin/swe-2 on 2026-11-30: free, nothing dated holds yet, the reduced price next at 08:00 UTC on 2026-12-01", () => {
+    const price = priceAtPublication(swe, at("2026-11-30T22:51:00Z"));
+    expect(price.rates).toEqual([rate("text.input", 0), rate("text.output", 0), rate("text.cache_read", 0)]);
+    expect(price.date_rules).toEqual([...ids("reduced"), ...ids("list")].map((id) => ({ id, holds: false })));
+    expect(price.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 0.5), rate("text.output", 2.5), rate("text.cache_read", 0.05)], begins: ids("reduced"), ends: [] });
+  });
+
+  it("devin/swe-2 at 2026-12-01 08:00 UTC: the reduced price, the rows with it, list pricing next", () => {
+    const price = priceAtPublication(swe, at("2026-12-01T08:00:00Z"));
+    expect(price.rates).toEqual([rate("text.input", 0.5), rate("text.output", 2.5), rate("text.cache_read", 0.05)]);
+    expect(price.date_rules).toEqual([...ids("reduced").map((id) => ({ id, holds: true })), ...ids("list").map((id) => ({ id, holds: false }))]);
+    expect(price.next_change).toEqual({ at: "2027-01-01T08:00:00.000Z", rates: [rate("text.input", 3), rate("text.output", 15), rate("text.cache_read", 0.3)], begins: ids("list"), ends: [] });
+    // One reading: the headline is the rates' input and output.
+    expect([priceAt(swe, "input", at("2026-12-01T08:00:00Z")), priceAt(swe, "output", at("2026-12-01T08:00:00Z"))]).toEqual([0.5, 2.5]);
+  });
+
+  it("devin/swe-2 on 2027-01-02: list pricing, every dated rule holds, no change next", () => {
+    const price = priceAtPublication(swe, at("2027-01-02T04:17:00Z"));
+    expect(price.rates).toEqual([rate("text.input", 3), rate("text.output", 15), rate("text.cache_read", 0.3)]);
+    expect(price.date_rules.every((item) => item.holds)).toBe(true);
+    expect(price.next_change).toBeNull();
+  });
+
+  it("devin/gemini-4-argon: cache read moves with input and output at 08:00 UTC on 2026-12-01, cache write stays", () => {
+    const record = derivePricing(argon.pricing!);
+    const before = priceAtPublication(record, at("2026-11-30T22:51:00Z"));
+    expect(before.rates).toEqual([rate("text.input", 2), rate("text.cache_read", 0.1), rate("text.cache_write", 2), rate("text.output", 10)]);
+    expect(before.date_rules).toEqual(["regular.input", "regular.cache_read", "regular.output"].map((id) => ({ id, holds: false })));
+    expect(before.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 4), rate("text.cache_read", 0.2), rate("text.cache_write", 2), rate("text.output", 20)], begins: ["regular.input", "regular.cache_read", "regular.output"], ends: [] });
+    const after = priceAtPublication(record, at("2026-12-01T08:00:00Z"));
+    expect(after.rates).toEqual(before.next_change!.rates);
+    expect(after.date_rules.every((item) => item.holds)).toBe(true);
+    expect(after.next_change).toBeNull();
+  });
+
+  it("leaves an entry with no dated rule as its base rates, the same at every instant", () => {
+    const record = pricing([set("text.input", 1, null), set("text.output", 4, null), set("text.cache_read", 0.1, null), set("text.cache_write", 1.25, null), set("text.reasoning_output", 4, null)]);
+    const expected = { rates: [rate("text.input", 1), rate("text.output", 4), rate("text.cache_read", 0.1), rate("text.cache_write", 1.25), rate("text.reasoning_output", 4)], date_rules: [], next_change: null };
+    for (const instant of ["2026-11-30T22:51:00Z", "2026-12-01T08:00:00Z", "2027-01-02T04:17:00Z"]) expect(priceAtPublication(record, at(instant))).toEqual(expected);
+    // No pricing at all: nothing in effect.
+    expect(priceAtPublication(pricingOf({}, "api", null, []), at("2026-12-01T08:00:00Z"))).toEqual({ rates: [], date_rules: [], next_change: null });
+  });
+
+  it("keeps rules on anything else conditional, reads the cache-write prices by lifetime, and ends a dated multiplier", () => {
+    const tier: Condition = { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" };
+    const lifetime = (seconds: number): Condition => ({ kind: "predicate", field: "cache.retention_s", op: "eq", value: seconds });
+    const record = pricing([
+      set("text.input", 4, null), set("text.output", 20, null),
+      set("text.cache_write", 5, lifetime(300)), set("text.cache_write", 8, lifetime(3600)),
+      set("text.input", 9, tier),
+      set("text.input", 99, { kind: "all", conditions: [tier, date("lt", "2026-12-01")] }),
+      times("text.*", 0.5, date("lt", "2026-12-01")),
+    ]);
+    const before = priceAtPublication(record, at("2026-11-29T13:20:00Z"));
+    expect(before.rates).toEqual([rate("text.input", 2), rate("text.output", 10), rate("text.cache_write", 2.5, 300), rate("text.cache_write", 4, 3600)]);
+    expect(before.date_rules).toEqual([{ id: "text.*x0.5", holds: true }]);
+    expect(before.next_change).toEqual({ at: "2026-12-01T00:00:00.000Z", rates: [rate("text.input", 4), rate("text.output", 20), rate("text.cache_write", 5, 300), rate("text.cache_write", 8, 3600)], begins: [], ends: ["text.*x0.5"] });
+    // Where the order of the rules is not established: the base rates, and no change worked out.
+    const unordered = priceAtPublication(pricing([set("text.input", 1, null), set("text.input", 2, date("gte", "2026-12-01"))], null), at("2027-01-01T00:00:00Z"));
+    expect(unordered).toEqual({ rates: [rate("text.input", 1)], date_rules: [{ id: "text.input:2", holds: true }], next_change: null });
+  });
+
+  it("is in the OpenAPI document as three components and a key of every summary, since 1.12.0", () => {
+    const document = openapi() as { info: { version: string }; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } };
+    const schemas = document.components.schemas;
+    expect(document.info.version).toBe("1.12.0");
+    expect(Object.keys(schemas.PriceAtPublication!.properties!)).toEqual(["rates", "date_rules", "next_change"]);
+    expect(Object.keys(schemas.RateInEffect!.properties!)).toEqual(["meter", "lifetime_s", "lifetime_value", "amount", "currency", "unit"]);
+    expect(Object.keys(schemas.PriceChange!.properties!)).toEqual(["at", "rates", "begins", "ends"]);
+    expect(schemas.EntrySummary!.required).toContain("price_at_publication");
+  });
+
+  it("is the same object at two instants between the same two changes, so the dataset does not move", () => {
+    const swe = derivePricing(swe2.pricing!);
+    expect(priceAtPublication(swe, at("2026-12-02T04:17:00Z"))).toEqual(priceAtPublication(swe, at("2026-12-31T22:51:00Z")));
+  });
+});
 const REF = "added-login/lab/model-2";
 const SITE = "https://providers.dev";
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
@@ -149,6 +236,12 @@ describe("devin/swe-2's schedule, built on several days", () => {
     const deps = builds.get(instant)!;
     const answer = (await (await api(deps, `/api/v1/entries/${REF}`)).json()) as { data: { summary: Summary } };
     expect([answer.data.summary.price_in, answer.data.summary.price_out]).toEqual([...day.price]);
+    // Every charge in effect, beside the headline: the rows of the page print these.
+    const rates = answer.data.summary.price_at_publication.rates;
+    expect(rates.map((item) => item.meter)).toEqual(["text.input", "text.output", "text.cache_read"]);
+    expect([rates[0]!.amount, rates[1]!.amount]).toEqual([...day.price]);
+    expect(rates[2]!.amount).toBe(day.price[0] === 0 ? 0 : day.price[0] === 0.5 ? 0.05 : 0.3);
+    expect(answer.data.summary.price_at_publication.next_change?.at ?? null).toBe(day.price[0] === 0 ? "2026-12-01T08:00:00.000Z" : day.price[0] === 0.5 ? "2027-01-01T08:00:00.000Z" : null);
     // The rules themselves are the same on every day: only the price in effect moves.
     expect(answer.data.summary.pricing.rules?.length).toBe(9);
     const entry = await page(deps, `/entries/${REF}`, instant);
