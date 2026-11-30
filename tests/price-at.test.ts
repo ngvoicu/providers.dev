@@ -63,6 +63,11 @@ describe("a condition on the date of the request, at an instant", () => {
     expect(instantText("2026-12-01T08:00:00.000Z")).toBe("2026-12-01 08:00 UTC");
     expect(instantText("2026-12-01T08:00:30.000Z")).toBe("2026-12-01 08:00:30 UTC");
     expect(instantText("2026-12-01T08:00Z")).toBe("2026-12-01 08:00 UTC");
+    // Milliseconds too: an instant is never written earlier than it is.
+    expect(instantText("2026-12-01T08:00:30.750Z")).toBe("2026-12-01 08:00:30.750 UTC");
+    expect(instantText("2026-12-01T08:00:00.001Z")).toBe("2026-12-01 08:00:00.001 UTC");
+    expect(instantText("2026-12-01T08:00:30.000Z")).toBe("2026-12-01 08:00:30 UTC");
+    expect(conditionText(date("gte", "2026-12-01T08:00:30.750Z"))).toBe("From 2026-12-01 08:00:30.750 UTC");
   });
 });
 

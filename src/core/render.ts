@@ -399,53 +399,82 @@ function underCondition(rule: PricingRule): { when: Condition | null; lifetime: 
   return { when: rest.length === 1 ? rest[0]! : { kind: "all", conditions: rest }, lifetime: lifetimeWord(keyed[0]!) };
 }
 
-/** One charge and its rate in a line of rates; `lifetime` where the charge is a cache write of one lifetime. */
-interface RateItem { meter: string; rate: Pick<PricingRule, "amount" | "currency" | "unit">; lifetime: string | null }
+/** Where a rule on the date alone stands at the publication time, as `price_at_publication` says it. Null = it says nothing of the rule. */
+type DatedState = "now" | "replaced" | "next" | null;
+
+/**
+ * One charge and its rate in a line of rates; `lifetime` where the charge is a cache write of one lifetime. `state` is
+ * set where the charge carries its own mark: the rules of its condition do not stand alike.
+ */
+interface RateItem { meter: string; rate: Pick<PricingRule, "amount" | "currency" | "unit">; lifetime: string | null; state?: DatedState }
 
 /**
  * Charges and their rates on one line, each charge named before its rate: "Input $4, Output $15, Cache read $0.20 / 1M
  * tokens". Where every rate is in US dollars per million tokens the unit is said once, after them; otherwise each rate
  * carries its own. `factor` is the multiplier the rates are the result of, said last. The comma between two charges is
- * read out and written in the markdown; in sight, each charge stands in a column of its own.
+ * read out and written in the markdown; in sight, each charge stands in a column of its own. A charge with a `state`
+ * carries its mark after its rate ("Input $2 Replaced, Output $8 Applies now"); `state` of the line is the mark of a
+ * multiplier's line, after its factor.
  */
-function ratesLine(items: readonly RateItem[], factor: number | null, own: boolean): string {
+function ratesLine(items: readonly RateItem[], factor: number | null, own: boolean, state: DatedState = null): string {
   const compact = items.length > 0 && items.every((item) => perMillionTokens(item.rate));
   const rates = items
     .map((item, at) => {
       const amount = own && item.rate.amount === 0 ? "Free" : compact ? usdUnrounded(item.rate.amount) : rateHtml(item.rate);
       const comma = at < items.length - 1 ? '<span class="sr-only">,</span>' : "";
-      return `<span class="rate"><span class="rate-charge">${e(meterLabel(item.meter))}${item.lifetime ? ` (${e(item.lifetime)})` : ""}</span> <span class="rate-amount">${amount}${comma}</span></span>`;
+      // The comma closes the charge: after its mark where it has one, else after its rate.
+      const mark = item.state ? ` ${datedMark(item.state, comma)}` : "";
+      return `<span class="rate${item.state === "replaced" ? " replaced" : ""}"><span class="rate-charge">${e(meterLabel(item.meter))}${item.lifetime ? ` (${e(item.lifetime)})` : ""}</span> <span class="rate-amount">${amount}${mark ? "" : comma}</span>${mark}</span>`;
     })
     .join("");
-  return `<span class="rates-line">${rates}${compact ? '<span class="rate-unit">/ 1M tokens</span>' : ""}${factor === null ? "" : `<span class="factor" title="The base rates times ${e(String(factor))}.">· × ${e(String(factor))}</span>`}</span>`;
+  return `<span class="rates-line${state === "replaced" ? " replaced" : ""}">${rates}${compact ? '<span class="rate-unit">/ 1M tokens</span>' : ""}${factor === null ? "" : `<span class="factor" title="The base rates times ${e(String(factor))}.">· × ${e(String(factor))}</span>`}${state ? datedMark(state) : ""}</span>`;
 }
 
-/** One condition of the price: what it is, its lines of rates, and what its rates apply to. */
-interface PriceCondition { when: Condition | null; rules: PricingRule[]; lines: string }
+/**
+ * One condition of the price: what it is, its lines of rates, and what its rates apply to. `state` is where its rules
+ * stand at the publication time where they all stand alike; `mixed` where they do not, and each charge carries its own
+ * mark in `lines`.
+ */
+interface PriceCondition { when: Condition | null; rules: PricingRule[]; lines: string; state: DatedState; mixed: boolean }
 
 /**
  * The conditions of the price, in the order of the API: per condition, the charges it sets on one line, then one line
  * per multiplier with the prices it makes of the base rates (`resulting_rates`). A cache write keyed by a lifetime
- * under a condition stands with that condition (`underCondition`).
+ * under a condition stands with that condition (`underCondition`). `stateOf` is where a rule on the date alone stands
+ * at the publication time. The mark belongs to the charge: where the rules of a condition stand alike the condition
+ * has the one mark (`state`); where they do not (one charge of a dated price replaced by a later one, another not),
+ * each charge carries its own, and each multiplier's line its own.
  */
-function priceConditions(conditional: readonly PricingRule[], own: boolean): PriceCondition[] {
-  const groups = new Map<string, { when: Condition | null; rules: PricingRule[]; sets: RateItem[]; scaled: string[] }>();
+function priceConditions(conditional: readonly PricingRule[], own: boolean, stateOf: (rule: PricingRule) => DatedState): PriceCondition[] {
+  const groups = new Map<string, { when: Condition | null; rules: { rule: PricingRule; lifetime: string | null }[] }>();
   for (const rule of conditional) {
     const { when, lifetime } = underCondition(rule);
     const key = JSON.stringify(when);
-    const group = groups.get(key) ?? { when, rules: [], sets: [], scaled: [] };
+    const group = groups.get(key) ?? { when, rules: [] };
     groups.set(key, group);
-    group.rules.push(rule);
-    if (rule.operation === "set") group.sets.push({ meter: rule.meter, rate: rule, lifetime });
-    else if (rule.resulting_rates) group.scaled.push(ratesLine([...rule.resulting_rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map((rate) => ({ meter: rate.meter, rate, lifetime: null })), rule.amount, own));
-    // A multiplier with no base rate to scale: the factor and the charges it is on.
-    else group.scaled.push(`<span class="rates-line"><span class="rate"><span class="rate-charge">${e(meterLabel(rule.meter))}</span> <span class="rate-amount">× ${e(String(rule.amount))}</span></span></span>`);
+    group.rules.push({ rule, lifetime });
   }
-  return [...groups.values()].map((group) => ({
-    when: group.when,
-    rules: group.rules,
-    lines: [...(group.sets.length ? [ratesLine([...group.sets].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)), null, own)] : []), ...group.scaled].join(""),
-  }));
+  return [...groups.values()].map((group) => {
+    const states = new Set(group.rules.map(({ rule }) => stateOf(rule)));
+    const mixed = states.size > 1;
+    const ownState = (rule: PricingRule): DatedState => (mixed ? stateOf(rule) : null);
+    const sets: RateItem[] = group.rules.filter(({ rule }) => rule.operation === "set").map(({ rule, lifetime }) => ({ meter: rule.meter, rate: rule, lifetime, state: ownState(rule) }));
+    const scaled = group.rules
+      .filter(({ rule }) => rule.operation !== "set")
+      .map(({ rule }) =>
+        rule.resulting_rates
+          ? ratesLine([...rule.resulting_rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map((rate) => ({ meter: rate.meter, rate, lifetime: null })), rule.amount, own, ownState(rule))
+          : // A multiplier with no base rate to scale: the factor and the charges it is on.
+            `<span class="rates-line"><span class="rate"><span class="rate-charge">${e(meterLabel(rule.meter))}</span> <span class="rate-amount">× ${e(String(rule.amount))}</span></span>${ownState(rule) ? datedMark(ownState(rule)!) : ""}</span>`,
+      );
+    return {
+      when: group.when,
+      rules: group.rules.map(({ rule }) => rule),
+      lines: [...(sets.length ? [ratesLine([...sets].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)), null, own)] : []), ...scaled].join(""),
+      state: mixed ? null : [...states][0]!,
+      mixed,
+    };
+  });
 }
 
 /** The evidence of a price the provider documents: the page and its date in sight, what the note says of it folded under them. */
@@ -518,9 +547,15 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${terms}${then}${source}</div>`;
 }
 
-const APPLIES_NOW = '<span class="chip dated now" title="A rate on a date that sets a rate in effect at the time this data was published.">Applies now</span>';
-const REPLACED = '<span class="chip dated past" title="A rate on a date that has begun and that a later rate has replaced: no longer what a request pays.">Replaced</span>';
-const NEXT_CHANGE = '<span class="chip dated" title="A rate on a date that has not begun: the next change of the rates in effect.">Next</span>';
+/** The mark of a dated rate: `Applies now`, `Replaced` or `Next`. `after` is text that closes it (the comma between two charges). */
+function datedMark(state: Exclude<DatedState, null>, after = ""): string {
+  const [name, title, word] = {
+    now: ["now", "A rate on a date that sets a rate in effect at the time this data was published.", "Applies now"],
+    replaced: ["past", "A rate on a date that has begun and that a later rate has replaced: no longer what a request pays.", "Replaced"],
+    next: ["", "A rate on a date that has not begun: the next change of the rates in effect.", "Next"],
+  }[state];
+  return `<span class="chip dated${name ? ` ${name}` : ""}" title="${title}">${word}${after}</span>`;
+}
 
 /**
  * The price of an entry, read from the answer down. First the answer (`priceAnswer`): the price in effect, until when,
@@ -529,7 +564,8 @@ const NEXT_CHANGE = '<span class="chip dated" title="A rate on a date that has n
  * (`date_rules`), the base rate of each charge stands beside it, since the rate in effect is then no longer the base.
  * Then the conditional rates, `pricing.rules` whole, one row per condition: its charges and rates on a line, and what
  * they apply to; a dated condition says whether it applies now (`sets_rate`), has been replaced by a later one (it
- * holds and sets no rate) or is the next change, as the API says it. The warning
+ * holds and sets no rate) or is the next change, as the API says it of each of its rules: one mark for the condition
+ * where its rules stand alike, else a mark on each charge. The warning
  * is on a row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
  */
 function priceSection(summary: Summary, providerName: string, today: Today): string {
@@ -564,15 +600,17 @@ function priceSection(summary: Summary, providerName: string, today: Today): str
   const baseHead = held.size > 0 ? '<th scope="col" class="num" title="The rate with no condition applied: what the dated rates that apply now have replaced or scaled.">Base rate</th>' : "";
 
   // One row per condition, in the order of the API: its charges and what each costs when the condition holds.
-  const changes = priceConditions(conditional, own)
+  // Where a rule on the date alone stands at the publication time: it sets a rate in effect, it holds and a later rule
+  // has replaced what it set, or it begins at the next change.
+  const stateOf = (rule: PricingRule): DatedState => (setting.has(rule.id) ? "now" : held.has(rule.id) ? "replaced" : begins.has(rule.id) ? "next" : null);
+  const changes = priceConditions(conditional, own, stateOf)
     .map((item) => {
       const first = item.rules[0]!;
       const period = item.rules.find((rule) => rule.period !== null)?.period;
       const said = e(item.when ? conditionText(item.when) : "Always");
-      // A condition on the date alone: whether it sets a rate in effect at the publication time, holds and has been
-      // replaced by a later one, or begins at the next change.
-      const replaced = !item.rules.some((rule) => setting.has(rule.id)) && item.rules.some((rule) => held.has(rule.id));
-      const state = item.rules.some((rule) => setting.has(rule.id)) ? ` ${APPLIES_NOW}` : replaced ? ` ${REPLACED}` : item.rules.some((rule) => begins.has(rule.id)) ? ` ${NEXT_CHANGE}` : "";
+      // One mark for the condition where its rules stand alike; where they do not, each charge has its own in the line.
+      const replaced = item.state === "replaced";
+      const state = item.state ? ` ${datedMark(item.state)}` : "";
       const label = period ? `<strong>${PERIOD_LABEL[period]}</strong><div class="hint">${item.when ? said : ""}</div>` : `${said}${state}`;
       const applies = item.rules.every((rule) => rule.applies_to === first.applies_to) && first.applies_to ? APPLIES_TO[first.applies_to] : UNKNOWN;
       // One row group per condition: where the table is stacked, the condition, its rates and what they apply to stay together.

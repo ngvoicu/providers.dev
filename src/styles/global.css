@@ -842,9 +842,17 @@
     color: var(--fg-soft);
     font-weight: 450;
   }
-  table.facts.conditional tr.replaced .rate-amount {
+  table.facts.conditional tr.replaced .rate-amount,
+  .rate.replaced .rate-amount,
+  .rates-line.replaced .rate-amount {
     color: var(--muted);
     font-weight: 400;
+  }
+  /* A charge with a mark of its own, where the charges of a condition do not stand alike: the mark after its rate */
+  .rate > .chip.dated,
+  .rates-line > .chip.dated {
+    margin-left: 0;
+    align-self: center;
   }
   /* The base rate beside the rate in effect, where a dated rate applies now: a step quieter than the rate */
   table.facts td.base-rate {

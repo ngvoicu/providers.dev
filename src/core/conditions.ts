@@ -6,8 +6,16 @@ import type { Json } from "./merge.ts";
 import type { Condition } from "./policy-contract.ts";
 
 type Predicate = Extract<Condition, { kind: "predicate" }>;
-/** An instant of the API in UTC as a page writes it: "2026-12-01 08:00 UTC", with its seconds where they are not zero ("08:00:30 UTC"). */
-export const instantText = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, /^:(?!00)\d{2}/.test(stamp.slice(16)) ? 19 : 16)} UTC`;
+/**
+ * An instant of the API in UTC as a page writes it: "2026-12-01 08:00 UTC". Its seconds are written where they or the
+ * milliseconds are not zero ("08:00:30 UTC"), and its milliseconds where they are not zero ("08:00:30.750 UTC"): an
+ * instant is never written earlier than it is.
+ */
+export const instantText = (stamp: string): string => {
+  const [, seconds = "00", fraction = ""] = /^:(\d{2})(?:\.(\d{1,3}))?/.exec(stamp.slice(16)) ?? [];
+  const millis = /[1-9]/.test(fraction) ? `.${fraction}` : "";
+  return `${stamp.slice(0, 10)} ${stamp.slice(11, 16)}${seconds !== "00" || millis ? `:${seconds}` : ""}${millis} UTC`;
+};
 
 /** A window of the day in UTC: from the first time up to, not including, the second. "24:00" is the end of the day. */
 type Range = [start: string, end: string];

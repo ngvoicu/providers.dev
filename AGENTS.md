@@ -152,7 +152,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   multiplier's factor last; a cache write keyed by a lifetime under a condition stands in that condition's row
   (`underCondition`); a dated condition is marked `Applies now` where its rule sets a rate in effect (`sets_rate`),
   `Replaced` where it holds and sets none (a later dated rate took its place), and `Next` where it begins at the next
-  change. Where a provider's own price is "Free", the first sentence of its source's note stands open under the answer
+  change. The mark belongs to the charge: one mark for the condition where its rules stand alike, and where they do not
+  (a later rate replaced one charge of a dated price and not another) each charge carries its own, in the page and in
+  its markdown. Where a provider's own price is "Free", the first sentence of its source's note stands open under the answer
   (`firstSentence`): the API has who an offer is free for in that note and in no field, and "Free" alone would hide it. The page compares no date and no two rates: each of these is a field of the API. Nothing is left out of
   the page or of its markdown.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the

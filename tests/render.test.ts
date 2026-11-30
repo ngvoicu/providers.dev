@@ -11,7 +11,10 @@ import type { Listing, ListingLists, ListingModel, ListingReasoning, ListingSour
 import { canonicalModels, type CacheEvaluationRecord, type CanonicalModel, type Correction, type LimitEvaluationRecord } from "../src/core/resources.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { NS, UpstreamModel, type ModelExtension } from "../src/core/schema.ts";
-import { pricingOf } from "../src/core/policies.ts";
+import { derivePricing, pricingOf } from "../src/core/policies.ts";
+import type { Condition, PricingRuleInput } from "../src/core/policy-contract.ts";
+import { priceAt, priceAtPublication } from "../src/core/price-at.ts";
+import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { finishLifetime, finishWindow, layPiOver, lifetimeSafe, limitOf, NO_CACHE, piShort, resolveWithPi, summaryOf } from "./helpers.ts";
 import { exact, usdUnrounded } from "../src/core/format.ts";
 import { span } from "../src/core/safe-view.ts";
@@ -181,6 +184,68 @@ describe("the entry page", () => {
     expect(context).toBe("Context above 200,000 tokens Input $4 / 1M tokens Whole request");
     // A multiplier: the prices it makes of the base rates, the unit once, then the factor.
     expect(hours).toBe("Off-peak hours From 16:00 UTC Input $1, Output $5, Cache read $0.10 / 1M tokens · × 0.5 Whole request");
+  });
+
+  // A dated price of two charges, a dated multiplier, then a later rate for one charge and a still later one for the
+  // other (the fixture of tests/price-at.test.ts): on 2027-01-02 December's input is replaced and its output is not.
+  const dated = (instant: string, more: PricingRuleInput[] = []): string => {
+    const unit = { name: "token", quantity: 1000000 };
+    const from = (value: string): Condition => ({ kind: "predicate", field: "request.date", op: "gte", value });
+    const set = (meter: string, amount: number, when: Condition | null): PricingRuleInput => ({ id: `${meter}:${amount}`, when, meter, operation: "set", amount, currency: "USD", unit, applies_to: "all_usage", source_path: null });
+    const record = derivePricing({
+      coverage: "partial", billing: "per_use", reference_ref: null, rule_order: "listed", unparsed: [], evidence: [],
+      rules: [
+        set("text.input", 1, null), set("text.output", 4, null),
+        set("text.input", 2, from("2026-12-01")), set("text.output", 8, from("2026-12-01")),
+        { id: "text.*x0.5", when: from("2026-12-15"), meter: "text.*", operation: "multiply", amount: 0.5, currency: null, unit: null, applies_to: "all_usage", source_path: null },
+        set("text.input", 3, from("2027-01-01")),
+        set("text.output", 12, from("2027-02-01")),
+        ...more,
+      ],
+    });
+    const at = Date.parse(instant);
+    const summary = { ...index.entries.find((entry) => entry.ref === "lab/full")!, pricing: record, price_in: priceAt(record, "input", at), price_out: priceAt(record, "output", at), price_at_publication: priceAtPublication(record, at) };
+    return entryHtml({ summary, provider: index.providers.find((item) => item.id === "lab")!, model: catalog.lab!.models.full!, today: { date: new Date(instant), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-11-13" });
+  };
+  const conditional = (html: string): string => html.slice(html.indexOf('<table class="facts conditional'), html.indexOf("</table>", html.indexOf('<table class="facts conditional')) + 8);
+  const rowsOf = (html: string): string[] => htmlToMarkdown(conditional(html), { base: "https://providers.dev/entries/lab/full" }).split("\n").filter((line) => line.startsWith("| From"));
+
+  it("marks the charge, not the row, where the charges of a dated price do not stand alike", () => {
+    // 2026-12-02: both of December's charges set a rate, so the row has the one mark and no charge its own.
+    expect(rowsOf(dated("2026-12-02T00:00:00Z"))).toEqual([
+      "| From 2026-12-01 Applies now | Input $2, Output $8 / 1M tokens | Whole request |",
+      "| From 2026-12-15 Next | Input $0.50, Output $2 / 1M tokens · × 0.5 | Whole request |",
+      "| From 2027-01-01 | Input $3 / 1M tokens | Whole request |",
+      "| From 2027-02-01 | Output $12 / 1M tokens | Whole request |",
+    ]);
+    // 2027-01-02: January's input replaced December's ($3 is the price in effect); December's output still sets a rate.
+    const page = dated("2027-01-02T00:00:00Z");
+    expect(rowsOf(page)).toEqual([
+      "| From 2026-12-01 | Input $2 Replaced, Output $8 Applies now / 1M tokens | Whole request |",
+      "| From 2026-12-15 Applies now | Input $0.50, Output $2 / 1M tokens · × 0.5 | Whole request |",
+      "| From 2027-01-01 Applies now | Input $3 / 1M tokens | Whole request |",
+      "| From 2027-02-01 Next | Output $12 / 1M tokens | Whole request |",
+    ]);
+    const december = conditional(page).split("<tbody>")[1]!;
+    // The row itself carries no mark, and is not faint as a whole: only the replaced charge is.
+    expect(december).toContain('<tr class="group"><th scope="rowgroup">From 2026-12-01</th>');
+    expect(december).toContain('<span class="rate replaced"><span class="rate-charge">Input</span> <span class="rate-amount">$2</span> <span class="chip dated past"');
+    expect(december).toContain('<span class="rate"><span class="rate-charge">Output</span> <span class="rate-amount">$8</span> <span class="chip dated now"');
+    expect(december.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).not.toMatch(/Input \$2 ,? ?Applies now/);
+    expect(count(december, "Applies now")).toBe(1);
+    expect(count(december, "Replaced")).toBe(1);
+    // 2027-02-02: output is replaced too, so the charges stand alike again and the row has the one mark, with its rates faint.
+    expect(rowsOf(dated("2027-02-02T00:00:00Z"))[0]).toBe("| From 2026-12-01 Replaced | Input $2, Output $8 / 1M tokens | Whole request |");
+    expect(conditional(dated("2027-02-02T00:00:00Z"))).toContain('<tr class="group replaced"><th scope="rowgroup">From 2026-12-01 <span class="chip dated past"');
+  });
+
+  it("writes an instant with its milliseconds where they are not zero, in \"until\" and in the condition", () => {
+    const unit = { name: "token", quantity: 1000000 };
+    const late: PricingRuleInput = { id: "late", when: { kind: "predicate", field: "request.date", op: "gte", value: "2027-03-01T08:00:30.750Z" }, meter: "text.input", operation: "set", amount: 5, currency: "USD", unit, applies_to: "all_usage", source_path: null };
+    const page = dated("2027-02-02T00:00:00Z", [late]);
+    const answer = page.slice(page.indexOf('<div class="price-now">'), page.indexOf("</div>", page.indexOf('<div class="price-now">'))).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    expect(answer).toBe("$3 input · $12 output per 1M tokens · until 2027-03-01 08:00:30.750 UTC");
+    expect(rowsOf(page).at(-1)).toBe("| From 2027-03-01 08:00:30.750 UTC Next | Input $5 / 1M tokens | Whole request |");
   });
 
   it("answers first: the price in effect and whose it is, before the base charges", () => {
