@@ -287,6 +287,25 @@ takes no `cost` from the entry it inherits, which stays its reference model. A p
 not name (any more) is left out with a warning. A model the vendor lists without a price has no entry. Devin's
 priced models are in `data/authored/providers/devin.yaml`.
 
+**Devin's models page is a check, not a source** (the owner, 2026-11-30). The Devin prices published are the
+hand-checked ones above, and only those; the page can never change a published price, name or rule. Every
+`npm run build` (so every `Publish` run) reads `https://docs.devin.ai/desktop/models` right after `npm run data`
+(`scripts/devin-check.ts`): the data its price table is drawn from, read as text with a reader that runs nothing
+(`src/core/devin-page.ts`), and every note of the Self-serve tab that gives a price or a date. It compares each Devin
+entry priced from the page with what the page states (`src/core/devin-check.ts`): the list input, output, cache read
+and cache write amounts on every reasoning level (or the list price a dated note ends on: "List pricing",
+"Regular pricing", "Afterward"), the long-context rates on every level and their footnote, the Fast rows (a known
+multiple of their level's row), the name, and the rows the entry's evidence quotes; and it looks for models the page
+prices that providers.dev neither publishes nor knows it leaves out. What it knows beyond the published data (the Fast
+factor, the page's name of an entry published under another name, the models left out and why) is in
+`data/authored/devin-page-check.yaml`. It says **matches**, **differences** (one line each:
+`Kimi K2.7 input: page $1.05, providers.dev $0.95`, `new on the page: …`, `gone from the page: …`), or **unreadable**
+(what the reader could not account for: a price in a `div`, an amount in a unit it does not know, a note's last price
+called anything but a list price, a page that cannot be fetched). Anything it is not sure of is unreadable, never a
+match. Each line is a warning in the build's log, a GitHub Actions warning, and a line of the "Devin page" section of
+the run's job summary; nothing of it is on the site or in the API, nothing is stored, and it never fails the build or
+holds back a deploy. A difference is fixed by hand, in the authored Devin data or in the check's file.
+
 `data/authored/measurement-labels.yaml` gives each client of the measurement file its public name, which names the
 tools that sent the requests (for example "Pi with pi-provimux, through Provimux"; their versions are on each
 evaluation, `tools`), and its `kind`, required: `direct` (plain requests sent straight to the provider), `own-client`

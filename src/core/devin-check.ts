@@ -1,0 +1,278 @@
+// The check of providers.dev's Devin prices against Devin's own models page (the owner's decision, 2026-11-30): the page
+// is a check, never a source. providers.dev's hand-checked Devin data (data/authored/providers/devin.yaml,
+// data/authored/overrides/devin.yaml) is the only thing published; every build reads the page (scripts/devin-check.ts)
+// and compares it with the Devin entries just built. The result is one of:
+// - matches: every entry priced from the page has, on the page, the same list amounts on every reasoning level, the
+//   same long-context rates on every level, its Fast rows the known multiple of it, and its name; and the page prices
+//   no model providers.dev neither publishes nor knows it leaves out;
+// - differences: one line each, naming the exact change ("Kimi K2.7 input: page $1.05, providers.dev $0.95");
+// - unreadable: the page, or a note of it, holds something the reader cannot account for (one line each).
+// Anything the reader is not sure of is unreadable, never a match. Nothing here changes what is published: a fix is a
+// change of the authored data by hand.
+//
+// What the check knows beyond what is published is in data/authored/devin-page-check.yaml (`DevinCheckFile`): the Fast
+// factor (providers.dev publishes no Fast price), the page's names of the entries whose published name is another on
+// purpose, and the models the page prices that providers.dev does not publish.
+import { z } from "zod";
+import { COLUMN, DEVIN_PAGE_URL, dollarsOf, longFamilyOf, METERS, modelOfRow, money, nameOfLabel, readDevinModels, stated, tokensOf, type DevinPage, type DevinPageModel, type DevinRow, type Meter } from "./devin-page.ts";
+
+export const DevinCheckFile = z.strictObject({
+  /** Every Fast row (another id per level, ending -fast or -priority) of these entries' models is `factor` times its level's row. */
+  fast: z.strictObject({ factor: z.number().positive(), models: z.array(z.string().min(1)) }),
+  /** Entry id -> the page's name of it, checked by hand, where providers.dev publishes another name (or none). */
+  names: z.record(z.string().min(1), z.string().min(1)),
+  /** Models the page prices that providers.dev does not publish, with why. */
+  not_published: z.array(z.strictObject({ ids: z.array(z.string().min(1)).min(1), reason: z.string().min(1) })),
+});
+export type DevinCheckFile = z.infer<typeof DevinCheckFile>;
+
+/** A Devin entry as built (data/published/site/data/provider-models/devin.json): the parts the check reads. */
+export const PublishedDevinEntry = z.looseObject({
+  id: z.string(),
+  name: z.string(),
+  providers_dev: z.looseObject({
+    pricing: z
+      .looseObject({
+        billing: z.string(),
+        rules: z.array(z.looseObject({ id: z.string(), when: z.unknown(), meter: z.string(), operation: z.string(), amount: z.number().nullable(), currency: z.string().nullable(), unit: z.looseObject({ name: z.string(), quantity: z.number() }).nullable() })).nullable(),
+        unparsed: z.array(z.looseObject({ path: z.string(), value: z.unknown() })),
+        evidence: z.array(z.looseObject({ url: z.string().nullable().optional(), note: z.string().nullable().optional() })),
+      })
+      .nullable(),
+  }),
+});
+export type PublishedDevinEntry = z.infer<typeof PublishedDevinEntry>;
+
+export interface DevinCheckResult {
+  status: "matches" | "differences" | "unreadable";
+  /** What the reader cannot account for, one line each. Any line makes the result unreadable. */
+  unreadable: string[];
+  /** The differences, one line each. */
+  differences: string[];
+  /** The entries priced from the page that were compared. */
+  checked: number;
+  /** The page's "as of" date, where it was read. */
+  as_of: string | null;
+}
+
+type Amounts = Record<Meter, number | null>;
+interface Long {
+  threshold: number;
+  rates: Amounts;
+}
+
+const same = (a: number | null, b: number | null): boolean => (a === null || b === null ? a === b : Number(a.toPrecision(12)) === Number(b.toPrecision(12)));
+const shownAmount = (amount: number | null): string => (amount === null ? "no price" : amount === 0 ? "free" : money(amount));
+const scaled = (amount: number | null, factor: number): number | null => (amount === null ? null : Number((amount * factor).toPrecision(12)));
+const longText = (long: Long | null): string => (long === null ? "none" : `above ${long.threshold.toLocaleString("en-US")} tokens: ${METERS.map((meter) => `${COLUMN[meter]} ${shownAmount(long.rates[meter])}`).join(", ")}`);
+const sameLong = (a: Long | null, b: Long | null): boolean => (a === null || b === null ? a === b : a.threshold === b.threshold && METERS.every((meter) => same(a.rates[meter], b.rates[meter])));
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const dayWords = (day: string): string => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}, ${day.slice(0, 4)}`;
+const pageEvidence = (entry: PublishedDevinEntry): { note?: string | null | undefined }[] => (entry.providers_dev.pricing?.evidence ?? []).filter((item) => item.url === DEVIN_PAGE_URL);
+
+/** The list amounts providers.dev publishes: unconditional `set` rules per million tokens, one per text charge. */
+function publishedAmounts(entry: PublishedDevinEntry): Amounts | string {
+  const amounts: Amounts = { input: null, cache_read: null, cache_write: null, output: null };
+  for (const rule of entry.providers_dev.pricing?.rules ?? []) {
+    const meter = METERS.find((item) => `text.${item}` === rule.meter);
+    if (!meter || rule.when !== null || rule.operation !== "set" || rule.amount === null || rule.currency !== "USD" || rule.unit?.name !== "token" || rule.unit.quantity !== 1_000_000) return `the rule ${rule.id}`;
+    if (amounts[meter] !== null) return `two rules on ${rule.meter}`;
+    amounts[meter] = rule.amount;
+  }
+  return amounts;
+}
+
+/**
+ * The long-context rates providers.dev quotes (`unparsed`, path long_context): the footnote, then "<family>: above 272K,
+ * input $a / cache input $b / output $c per 1M tokens (cache write: $d)." Null: it quotes none.
+ */
+function publishedLong(entry: PublishedDevinEntry): { footnote: string; long: Long } | null | string {
+  const items = (entry.providers_dev.pricing?.unparsed ?? []).filter((item) => item.path === "long_context");
+  if (items.length === 0) return null;
+  const text = items.length === 1 && typeof items[0]!.value === "string" ? items[0]!.value : "";
+  const match = /^(†.*?\.) ([^:]{1,80}): above (\S+), input (\$[\d.]+) \/ cache input (\$[\d.]+) \/ output (\$[\d.]+) per 1M tokens(?: \(cache write: (\$[\d.]+)\))?\.$/.exec(text);
+  const threshold = match ? tokensOf(match[3]!) : null;
+  if (!match || threshold === null) return "its long-context rates";
+  return { footnote: match[1]!, long: { threshold, rates: { input: dollarsOf(match[4]!), cache_read: dollarsOf(match[5]!), cache_write: match[7] ? dollarsOf(match[7]) : null, output: dollarsOf(match[6]!) } } };
+}
+
+/** The page's long-context rates of a row: null where it has none; a string where they are not plain figures. */
+function pageLong(page: DevinPage, rowId: string): Long | null | string {
+  const family = longFamilyOf(page, rowId);
+  if (!family) return null;
+  const rates = page.long_context.families[family];
+  if (!rates) return `the long-context family "${family}" of ${rowId} has no rates`;
+  const threshold = tokensOf(rates.threshold);
+  const read: Amounts = { input: dollarsOf(rates.input), cache_read: dollarsOf(rates.cache_input), cache_write: rates.cache_write === null ? null : dollarsOf(rates.cache_write), output: dollarsOf(rates.output) };
+  if (threshold === null || METERS.some((meter) => Number.isNaN(read[meter]))) return `the long-context rates of "${family}" are not plain figures: ${JSON.stringify(rates)}`;
+  return { threshold, rates: read };
+}
+
+/**
+ * One aspect compared on every row of a model: one line for the model where every row differs the same way, else one
+ * line per row that differs.
+ */
+function across<T>(out: string[], subject: string, aspect: string, rows: readonly DevinRow[], page: (row: DevinRow) => T, ours: (row: DevinRow) => T, equal: (a: T, b: T) => boolean, show: (value: T) => string, oursShown: (row: DevinRow) => string = (row) => show(ours(row))): void {
+  const off = rows.filter((row) => !equal(page(row), ours(row)));
+  if (off.length === 0) return;
+  const pageTexts = new Set(off.map((row) => show(page(row))));
+  const ourTexts = new Set(off.map(oursShown));
+  if (off.length === rows.length && pageTexts.size === 1 && ourTexts.size === 1) out.push(`${subject} ${aspect}: page ${show(page(off[0]!))}, providers.dev ${oursShown(off[0]!)}`);
+  else for (const row of off) out.push(`${row.label} ${aspect}: page ${show(page(row))}, providers.dev ${oursShown(row)}`);
+}
+
+/** The rows' labels quoted in the published evidence ("Claude Opus 5.5 High": $4.00 | ...), Self-serve tab only. */
+function quotedRows(entry: PublishedDevinEntry): string[] {
+  const labels = new Set<string>();
+  for (const item of pageEvidence(entry)) {
+    const selfServe = (item.note ?? "").split(/Enterprise \(ACUs\) tab/)[0]!;
+    for (const match of selfServe.matchAll(/"([^"]+)"(?: \(model_uid [^)]+\))?: (?:Free|—|\$[\d.,]+) \|/g)) labels.add(match[1]!);
+  }
+  return [...labels];
+}
+
+const firstRowLine = (model: DevinPageModel, free: readonly string[]): string => {
+  const row = model.rows[0]!;
+  return METERS.map((meter) => `${COLUMN[meter]} ${shownAmount(stated(row, meter, free))}`).join(", ");
+};
+
+/** The check. `page` null: the page could not be fetched or read, and `error` says why. */
+export function checkDevin(input: { page: DevinPage | null; error?: string; published: Record<string, PublishedDevinEntry>; known: DevinCheckFile }): DevinCheckResult {
+  const unreadable: string[] = [];
+  const differences: string[] = [];
+  const result = (checked: number, asOf: string | null): DevinCheckResult => ({ status: unreadable.length > 0 ? "unreadable" : differences.length > 0 ? "differences" : "matches", unreadable, differences, checked, as_of: asOf });
+  if (!input.page) {
+    unreadable.push(input.error ?? "the page could not be read");
+    return result(0, null);
+  }
+  const { page, known, published } = input;
+  const free = page.free_prefixes;
+  const { models, problems } = readDevinModels(page);
+  unreadable.push(...problems);
+  const priced = (model: DevinPageModel | undefined): model is DevinPageModel => model !== undefined && (model.note !== null || model.rows.some((row) => METERS.some((meter) => stated(row, meter, free) !== null)));
+
+  // The entries priced from the page: billed per use, with the page as evidence. Others (Muse Wonder: the lab's price as
+  // a reference) are not compared, but the page starting to price one is a difference.
+  const fromPage = Object.values(published)
+    .filter((entry) => entry.providers_dev.pricing?.billing === "per_use" && pageEvidence(entry).length > 0)
+    .sort((a, b) => (a.id < b.id ? -1 : 1));
+  const fromPageIds = new Set(fromPage.map((entry) => entry.id));
+
+  const quotedDays = new Set(fromPage.flatMap((entry) => pageEvidence(entry).map((item) => /Pricing "as of ([A-Z][a-z]+ \d{1,2}, \d{4})"/.exec(item.note ?? "")?.[1]).filter((day): day is string => Boolean(day))));
+  if (quotedDays.size > 0 && !quotedDays.has(dayWords(page.as_of))) differences.push(`"as of" date: page ${dayWords(page.as_of)}, providers.dev ${[...quotedDays].join(", ")}`);
+
+  let footnoteDone = false;
+  for (const entry of fromPage) {
+    const model = models.get(entry.id);
+    const name = entry.name !== entry.id ? entry.name : (model?.family ?? model?.label ?? entry.id);
+    if (!priced(model)) {
+      differences.push(`gone from the page: ${name} (${entry.id})`);
+      continue;
+    }
+    const ours = publishedAmounts(entry);
+    const ourLong = publishedLong(entry);
+    if (typeof ours === "string" || typeof ourLong === "string") {
+      unreadable.push(`providers.dev's price of ${name} (${entry.id}) has ${typeof ours === "string" ? ours : ourLong}, which the check does not compare`);
+      continue;
+    }
+
+    // The name: the page's label of the row whose id is the entry's, or its rows' label without the level.
+    const pageNames = [...new Set([model.label, model.family].filter((item): item is string => item !== null))];
+    if (!pageNames.includes(entry.name)) {
+      const checked = known.names[entry.id];
+      if (checked === undefined || !pageNames.includes(checked)) {
+        differences.push(`name of ${entry.id}: page ${pageNames.map((item) => `"${item}"`).join(" or ") || "none"}, providers.dev "${entry.name}"${checked === undefined ? "" : ` (checked by hand when the page said "${checked}")`}`);
+      }
+    }
+
+    // Its levels' labels agree on one name (an entry has one name).
+    const levelNames = [...new Set(model.rows.map((row) => nameOfLabel(row.label)))];
+    if (levelNames.length > 1) differences.push(`names of ${entry.id}: its levels on the page are named ${levelNames.map((item) => `"${item}"`).join(", ")}`);
+
+    // The rows providers.dev's evidence quotes are still there.
+    for (const label of quotedRows(entry)) if (!model.rows.some((row) => row.label === label)) differences.push(`gone from the page: the row "${label}" of ${name}`);
+
+    // The list amounts: every row's, or the list price the model's note ends on. A note about the model the reader
+    // cannot read is already a line of its own: the table's rates may be its promotion, and are not compared.
+    if (model.unread === null && model.note) {
+      const [now, ...later] = model.note.periods;
+      const list = later.at(-1);
+      // What the note says of now is what the table shows (free where the table shows no price).
+      const laterMeters = METERS.filter((meter) => later.some((period) => period.prices.some(([known]) => known === meter)));
+      const nowPrices: [Meter, number][] = now!.free ? laterMeters.map((meter) => [meter, 0]) : now!.prices;
+      for (const [meter, amount] of nowPrices) {
+        for (const row of model.rows) {
+          const shown = stated(row, meter, free) ?? 0;
+          if (!same(shown, amount)) unreadable.push(`the table gives ${row.label} ${COLUMN[meter]} ${shownAmount(shown)}, and its note ${shownAmount(amount)}: "${model.note.text}"`);
+        }
+      }
+      if (!list || list.free || !["list", "regular", "afterward"].includes(list.label ?? "")) {
+        unreadable.push(`the note of ${name} ends on ${list?.label ? `"${list.label} pricing"` : "a price"}, which the reader does not take as a list price: "${list?.sentence ?? model.note.text}"`);
+      } else {
+        for (const meter of METERS) {
+          const amount = list.prices.find(([known]) => known === meter)?.[1] ?? null;
+          if (!same(amount, ours[meter])) differences.push(`${name} ${COLUMN[meter]}: page ${shownAmount(amount)} (the list price of its note), providers.dev ${shownAmount(ours[meter])}`);
+        }
+      }
+    } else if (model.unread === null) {
+      for (const meter of METERS) across(differences, name, COLUMN[meter], model.rows, (row) => stated(row, meter, free), () => ours[meter], same, shownAmount);
+    }
+
+    // The long-context rates, per reasoning level.
+    const longs = new Map(model.rows.map((row) => [row.id, pageLong(page, row.id)]));
+    for (const value of longs.values()) if (typeof value === "string") unreadable.push(value);
+    if (![...longs.values()].some((value) => typeof value === "string")) {
+      across(differences, name, "long-context rates", model.rows, (row) => longs.get(row.id) as Long | null, () => ourLong?.long ?? null, sameLong, longText);
+    }
+    if (ourLong && !footnoteDone && page.long_context.footnote !== ourLong.footnote) {
+      footnoteDone = true;
+      differences.push(`long-context footnote: page "${page.long_context.footnote}", providers.dev "${ourLong.footnote}"`);
+    }
+
+    // Fast: another id per level, `factor` times its level's row on every charge and on the long-context rates.
+    const fast = [models.get(`${entry.id}-fast`), models.get(`${entry.id}-priority`)].find((item) => priced(item));
+    const expected = known.fast.models.includes(entry.id);
+    if (fast && !expected) differences.push(`new on the page: Fast rows of ${name} (${fast.rows.map((row) => row.id).join(", ")}): ${firstRowLine(fast, free)}`);
+    else if (!fast && expected) differences.push(`gone from the page: the Fast rows of ${name}`);
+    else if (fast) {
+      const factor = known.fast.factor;
+      const level = (row: DevinRow): string | null => modelOfRow(row.id).effort;
+      for (const row of fast.rows) if (!model.rows.some((item) => level(item) === level(row))) differences.push(`${row.label}: a Fast row with no standard row at its level`);
+      for (const meter of METERS) {
+        across(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
+      }
+      const fastLongs = new Map(fast.rows.map((row) => [row.id, pageLong(page, row.id)]));
+      for (const value of fastLongs.values()) if (typeof value === "string") unreadable.push(value);
+      if (![...fastLongs.values()].some((value) => typeof value === "string")) {
+        const want = ourLong ? { threshold: ourLong.long.threshold, rates: Object.fromEntries(METERS.map((meter) => [meter, scaled(ourLong.long.rates[meter], factor)])) as Amounts } : null;
+        across(differences, `${name} Fast`, "long-context rates", fast.rows, (row) => fastLongs.get(row.id) as Long | null, () => want, sameLong, longText, () => (want ? `${longText(want)} (${factor} × its standard rates)` : "none"));
+      }
+    }
+  }
+
+  // The models the page prices that providers.dev does not publish.
+  const notPublished = new Set(known.not_published.flatMap((group) => group.ids));
+  const companion = (id: string): boolean => [...fromPageIds].some((entry) => id === `${entry}-fast` || id === `${entry}-priority`);
+  for (const model of [...models.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+    if (fromPageIds.has(model.id) || companion(model.id) || notPublished.has(model.id) || !priced(model)) continue;
+    const name = model.label ?? model.family ?? model.id;
+    const other = published[model.id];
+    differences.push(`new on the page: ${name} (${model.id}): ${firstRowLine(model, free)}${other ? "; providers.dev shows another price for it, not from the page" : ""}`);
+  }
+  for (const id of [...notPublished].sort()) if (!priced(models.get(id))) differences.push(`gone from the page: ${id} (not published by providers.dev)`);
+
+  return result(fromPage.length, page.as_of);
+}
+
+/** The check's section of the run's job summary, in Markdown. */
+export function devinCheckSummary(result: DevinCheckResult): string {
+  const head = `## Devin page\n\nproviders.dev's Devin prices against [Devin's models page](${DEVIN_PAGE_URL})${result.as_of ? ` (prices "as of ${dayWords(result.as_of)}")` : ""}: a check only; the page never changes what is published.\n\n`;
+  if (result.status === "matches") return `${head}**matches** (${result.checked} entries priced from the page)\n`;
+  const lines = [...result.unreadable.map((line) => `- unreadable: ${line}`), ...result.differences.map((line) => `- ${line}`)];
+  return `${head}**${result.status}** (${result.checked} entries priced from the page):\n\n${lines.join("\n")}\n`;
+}
+
+/** The check's warnings, one per line: the unreadable first. */
+export function devinCheckWarnings(result: DevinCheckResult): string[] {
+  return [...result.unreadable.map((line) => `Devin's models page is unreadable: ${line}`), ...result.differences];
+}

@@ -216,8 +216,9 @@ describe("the file count", () => {
     expect(scripts.build!.split(" && ").at(-1)).toBe("node scripts/count-files.ts");
   });
 
-  it("counts what the build wrote: the data, the templates, then the pages, then the count", () => {
-    expect(scripts.build!.split(" && ")).toEqual(["npm run data", "npm run build:site", "node scripts/build-pages.ts", "node scripts/count-files.ts"]);
+  it("counts what the build wrote: the data, the check of Devin's models page, the templates, then the pages, then the count", () => {
+    // The check of Devin's page only warns (tests/devin-check.test.ts): it never stops the build.
+    expect(scripts.build!.split(" && ")).toEqual(["npm run data", "node scripts/devin-check.ts", "npm run build:site", "node scripts/build-pages.ts", "node scripts/count-files.ts"]);
     // No staging of a snapshot folder and its pointer any more, and no build of the data without the templates.
     expect(scripts.stage).toBeUndefined();
     expect(scripts["refresh:data"]).toBeUndefined();

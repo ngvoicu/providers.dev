@@ -1,0 +1,39 @@
+# What the check of Devin's models page knows beyond what providers.dev publishes (src/core/devin-check.ts, run by
+# `npm run build`). The page is a check, never a source (the owner, 2026-11-30): nothing here is published, and nothing
+# the page says changes a published price, name or rule. Every build compares the page with the Devin entries just
+# built and warns of each difference; the fix is a change by hand, here or in the authored Devin data
+# (data/authored/providers/devin.yaml, data/authored/overrides/devin.yaml). Checked against the page of 2026-11-30.
+
+# Fast mode: the page gives each reasoning level of these models another id ("... Fast", ending -fast or -priority) at
+# `factor` times every rate of its level's row, long-context rates included. providers.dev publishes no Fast price
+# (data/authored/overrides/devin.yaml: "The Fast rows (other ids, twice the rates) are not these entries"); the check
+# warns where a Fast row is another multiple, where these models lose their Fast rows, and where another entry's model
+# gains some.
+fast:
+  factor: 2
+  models: [claude-fable-5-2, claude-opus-5-5, gpt-6-1-sol, gpt-6-1-terra, gpt-6-astra, gpt-6-luna, gpt-6-sol]
+
+# The page's name of an entry whose published name is another (models.dev's name it inherits, or none: the id), as the
+# page gave it when checked by hand. The check warns where the page's name is no longer this one. To publish the page's
+# name instead, give the entry a `name` in its authored file and take its line out of here.
+names:
+  deepseek-v4-1-flash-1017: "DeepSeek V4.1 Flash"
+  glm-5-3-flash: "GLM-5.3 Flash"
+  nemotron-3-5-super: "Nemotron 3.5 Super"
+  swe-2: "SWE-2"
+  swe-2-1: "SWE-2.1"
+
+# Models the page prices that providers.dev does not publish (ids without the reasoning level, as the page groups its
+# rows). Any other model the page prices is "new on the page"; one of these the page no longer prices is "gone from the
+# page".
+not_published:
+  - ids: [claude-5-fable, claude-fable-5-1, claude-opus-4-6, claude-opus-4-6-1m, claude-opus-4-7, claude-opus-4-8, claude-opus-5, claude-sonnet-4-6, claude-sonnet-4-6-1m, claude-sonnet-5, gpt-5-4, gpt-5-4-mini, gpt-5-5, gpt-5-6-luna, gpt-5-6-sol, gpt-5-6-terra]
+    reason: >-
+      Devin's own model list names them, but the versions before Claude Opus and Sonnet 5.5, Claude Fable 5.2 and GPT-6
+      are left out at every provider (data/authored/catalog-rules.yaml).
+  - ids: [claude-opus-4-6-thinking, claude-opus-4-6-thinking-1m, claude-opus-4-8-fast, claude-opus-5-fast, claude-sonnet-4-6-thinking, claude-sonnet-4-6-thinking-1m, gpt-5-4-priority, gpt-5-5-priority, gpt-5-6-luna-priority, gpt-5-6-sol-priority, gpt-5-6-terra-priority]
+    reason: The thinking and Fast ids of those versions; Devin's own model list does not name them either.
+  - ids: [MODEL_GPT_OSS_120B, adaptive, arena-fast, arena-mixed, arena-smart, gpt-5-5-review, opus-4-7-review]
+    reason: >-
+      Devin's own model list (groundtruth's listed.json) does not name them, and none was evaluated: no entry has a
+      basis (AGENTS.md, entries on a subscription).

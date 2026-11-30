@@ -97,6 +97,15 @@ The baseline is imported from models.dev; our additions, corrections and measure
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
   of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
+- Devin's models page is a check, never a source (the owner, 2026-11-30): the hand-checked Devin data is the only thing
+  published, and nothing read from the page is stored or published. `npm run build` runs `scripts/devin-check.ts`
+  after `npm run data`: it reads the page (`src/core/devin-page.ts`) and compares it with the Devin entries just built
+  (`src/core/devin-check.ts`; amounts per level, a note's list price, long-context rates per level and footnote, the
+  Fast factor, names, quoted rows, models priced but not published), with what it knows beyond the published data in
+  `data/authored/devin-page-check.yaml`. It says matches, differences (one line each) or unreadable (anything the
+  reader is not sure of), as build-log warnings, GitHub Actions warnings and the "Devin page" section of the job
+  summary; never on the site or in the API, and it never fails the build or the deploy. Act on a difference by
+  changing the authored data by hand.
 - The headline price (`price_in`, `price_out` of a summary: the table, the price tile, the page's description) is the
   price in effect at the publication time, `generated_at`: the base rate with every rule on `request.date` alone
   that holds then applied (`priceAt`, `src/core/price-at.ts`), worked out once in `buildIndex`. The same reading of
@@ -239,7 +248,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ```
 npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
-npm run build       # data + Worker bundle, template build, every page and twin -> dist/, then the file count (fails at 19,500 files)
+npm run build       # data + the check of Devin's models page (warns only) + Worker bundle, template build, every page and twin -> dist/, then the file count (fails at 19,500 files)
 npm run build:site  # templates and product sites only; the pages are not made again
 npm run dev         # build + wrangler dev
 npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare

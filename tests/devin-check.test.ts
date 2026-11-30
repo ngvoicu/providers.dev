@@ -1,0 +1,248 @@
+// The check of providers.dev's Devin prices against Devin's own models page (src/core/devin-check.ts,
+// scripts/lib/devin-check.ts): the page is a check, never a source (the owner, 2026-11-30).
+// Fixtures, not synced data: the page is the excerpt of 2026-11-29 (tests/fixtures/devin-models-excerpt.html), and
+// providers.dev's side is its Devin entries as built on 2026-11-30 for the models the excerpt holds
+// (tests/fixtures/devin-published.json, trimmed to what the check reads).
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
+import { describe, expect, it } from "vitest";
+import { checkDevin, devinCheckSummary, DevinCheckFile, type PublishedDevinEntry } from "../src/core/devin-check.ts";
+import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels } from "../src/core/devin-page.ts";
+import { DEVIN_BUILT, DEVIN_CHECK_FILE, runDevinCheck } from "../scripts/lib/devin-check.ts";
+import { fetchByAddress, ROOT, tempDataDir } from "./helpers.ts";
+
+const HTML = readFileSync(join(ROOT, "tests", "fixtures", "devin-models-excerpt.html"), "utf8");
+const PUBLISHED = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "devin-published.json"), "utf8")) as Record<string, PublishedDevinEntry>;
+/** What the check knows beyond the published data, for the excerpt: it prices no model providers.dev leaves out. */
+const KNOWN: DevinCheckFile = {
+  fast: { factor: 2, models: ["claude-fable-5-2", "claude-opus-5-5", "gpt-6-1-sol", "gpt-6-1-terra", "gpt-6-astra", "gpt-6-luna", "gpt-6-sol"] },
+  names: { "deepseek-v4-1-flash-1017": "DeepSeek V4.1 Flash", "glm-5-3-flash": "GLM-5.3 Flash", "nemotron-3-5-super": "Nemotron 3.5 Super", "swe-2": "SWE-2", "swe-2-1": "SWE-2.1" },
+  not_published: [],
+};
+
+/** The page with its compiled source (the JSON string that holds the price table's data) changed by `edit`. */
+function withCode(html: string, edit: (code: string) => string): string {
+  const key = '"compiledSource":"';
+  for (let at = html.indexOf(key); at >= 0; at = html.indexOf(key, at + 1)) {
+    const start = at + key.length - 1;
+    let end = start + 1;
+    while (html[end] !== '"') end += html[end] === "\\" ? 2 : 1;
+    const code = JSON.parse(html.slice(start, end + 1)) as string;
+    if (!code.includes("const modelCostData=")) continue;
+    const next = edit(code);
+    if (next === code) throw new Error("the edit changes nothing");
+    return html.slice(0, start) + JSON.stringify(next) + html.slice(end + 1);
+  }
+  throw new Error("no compiled source");
+}
+const replaced = (from: string | RegExp, to: string | ((found: string) => string)) => (code: string): string => {
+  if (typeof from === "string" ? !code.includes(from) : !from.test(code)) throw new Error(`not in the page: ${String(from)}`);
+  return typeof to === "string" ? code.replace(from, () => to) : code.replace(from, to);
+};
+
+/** The check of the excerpt, changed by `edit`, against the published fixture. */
+function check(edit?: (code: string) => string, published: Record<string, PublishedDevinEntry> = PUBLISHED, known: DevinCheckFile = KNOWN) {
+  const html = edit ? withCode(HTML, edit) : HTML;
+  try {
+    return checkDevin({ page: parseDevinPage(html), published, known });
+  } catch (error) {
+    if (!(error instanceof DevinPageError)) throw error;
+    return checkDevin({ page: null, error: error.message, published, known });
+  }
+}
+
+const kimiRow = /\{"tier":`TEAMS_TIER_PRO`,"model_uid":`kimi-k2-7`[^}]*\},?/;
+const opusHighFast = /\{"tier":`TEAMS_TIER_PRO`,"model_uid":`claude-opus-5-5-high-fast`[^}]*\}/;
+const geminiNote = /_jsx\(Note,\{children:`Gemini 3\.7 Flash and Gemini 3\.8 Flash[^`]+`\}\),?/;
+/** The Kimi K2.7 row kept, and a copy of it under another id and label after it. */
+const withRowLike = (id: string, label: string) => replaced(kimiRow, (row) => {
+  const bare = row.replace(/,$/, "");
+  return `${bare},${bare.replace(/kimi-k2-7/g, id).replace("Kimi K2.7", label)}${row.endsWith(",") ? "," : ""}`;
+});
+const regular = "Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.";
+
+describe("the reader of the page (reused from the importer of 3a314e8): one test per kind of field", () => {
+  const page = parseDevinPage(HTML);
+
+  it("reads the price table's data as literals, runs nothing, and finds the date, the tabs and the rows", () => {
+    expect(page.source).toBe(DEVIN_PAGE_URL);
+    expect(page.as_of).toBe("2026-11-09");
+    expect(page.tabs.map((tab) => [tab.id, tab.tier, tab.rows.length])).toEqual([["self-serve", "TEAMS_TIER_PRO", 135], ["enterprise-acus", "TEAMS_TIER_DEVIN_ENTERPRISE", 135]]);
+    expect(literalAt("[{a:`x`,b:.5,c:null}]", 0).value).toEqual([{ a: "x", b: 0.5, c: null }]);
+    expect(() => literalAt("[{a:f()}]", 0)).toThrow(DevinPageError);
+    expect(() => literalAt("[{a:`${f()}`}]", 0)).toThrow(DevinPageError);
+    expect(() => literalAt('{"__proto__":1}', 0)).toThrow(DevinPageError);
+  });
+
+  it("ids and names: the model a row is a level of, and its label without the level", () => {
+    expect(modelOfRow("glm-5-2-max-1m")).toEqual({ model: "glm-5-2-1m", effort: "max" });
+    expect(modelOfRow("swe-2-1-low-lightning")).toEqual({ model: "swe-2-1-lightning", effort: "low" });
+    expect(modelOfRow("claude-opus-5-5-high-fast").model).toBe("claude-opus-5-5-fast");
+    expect(nameOfLabel("GPT-6 Sol No Thinking")).toBe("GPT-6 Sol");
+    expect(nameOfLabel("GLM-5.2 Max 1M")).toBe("GLM-5.2 1M");
+    const { models, problems } = readDevinModels(page);
+    expect(problems).toEqual([]);
+    expect([models.get("glm-5-2")!.label, models.get("glm-5-2")!.family, models.get("swe-1-7")!.label, models.get("swe-1-7")!.family]).toEqual(["GLM-5.2 High", "GLM-5.2", "SWE-1.7 Max", "SWE-1.7"]);
+  });
+
+  it("dated notes: read into periods, the last one with the word the note gives its price", () => {
+    const { models } = readDevinModels(page);
+    expect(models.get("swe-2")!.note!.periods.map((period) => [period.free, period.prices, period.until, period.label])).toEqual([
+      [true, [], "2026-12-01T08:00:00Z", null],
+      [false, [["input", 0.5], ["output", 2.5], ["cache_read", 0.05]], "2027-01-01T08:00:00Z", null],
+      [false, [["input", 3], ["output", 15], ["cache_read", 0.3]], null, "list"],
+    ]);
+    expect(models.get("gemini-4-argon")!.note!.periods.at(-1)!.label).toBe("regular");
+    expect(models.get("swe-2-flash")!.note!.periods.at(-1)!.label).toBe("afterward");
+    expect(models.get("kimi-k2-7")!.note).toBeNull();
+  });
+
+  it("a layout change or a missing field is a DevinPageError", () => {
+    expect(() => parseDevinPage("<html><body>Models</body></html>")).toThrow(DevinPageError);
+    expect(() => parseDevinPage(withCode(HTML, replaced("const modelCostData=", "const modelPriceData=")))).toThrow(/modelCostData/);
+    expect(() => parseDevinPage(withCode(HTML, replaced('"label":`Kimi K2.6`,', "")))).toThrow(/label/);
+    expect(() => parseDevinPage(withCode(HTML, replaced("pricing for generally available models as of", "pricing for models of")))).toThrow(/as of/);
+  });
+});
+
+describe("the check", () => {
+  it("today's saved page matches providers.dev's Devin entries", () => {
+    const result = check();
+    expect(result).toEqual({ status: "matches", unreadable: [], differences: [], checked: 26, as_of: "2026-11-09" });
+    expect(devinCheckSummary(result)).toContain("**matches** (26 entries priced from the page)");
+  });
+
+  it("an amount change is one difference line", () => {
+    const result = check(replaced(kimiRow, (row) => row.replace('"input_cost_per_million_usd":.95', '"input_cost_per_million_usd":1.05')));
+    expect(result).toMatchObject({ status: "differences", unreadable: [], differences: ["Kimi K2.7 input: page $1.05, providers.dev $0.95"] });
+  });
+
+  it("an amount change on one reasoning level names the row", () => {
+    const result = check(replaced(/"tier":`TEAMS_TIER_PRO`,"model_uid":`claude-sonnet-5-5-max`[^}]*"output_cost_per_million_usd":10,/, (found) => found.replace(/:10,$/, ":12,")));
+    expect(result.differences).toEqual(["Claude Sonnet 5.5 Max output: page $12.00, providers.dev $10.00"]);
+  });
+
+  // The reviewers' cases (T-975, T-986): each is a difference or unreadable, never a match.
+  const cases: [string, (code: string) => string, "differences" | "unreadable", RegExp][] = [
+    ['the regular-price note relabelled "Promotional pricing"', replaced(regular, "Promotional pricing ($0.90/1M input, $4.50/1M output) applies afterward."), "unreadable", /the note of Gemini 3\.\d Flash ends on "promotional pricing", which the reader does not take as a list price/],
+    ["the regular-price note moved after the tabs", (code) => {
+      const note = geminiNote.exec(code)![0].replace(/,$/, "");
+      return code.replace(geminiNote, "").replace("_jsx(_components.p,{children:`Claude Fable 5.2 is available", `${note},_jsx(_components.p,{children:\`Claude Fable 5.2 is available`);
+    }, "differences", /^Gemini 3\.7 Flash input: page \$0\.75, providers\.dev \$1\.50$/],
+    ["a table row lost (Kimi K2.7)", replaced(kimiRow, ""), "differences", /^gone from the page: Kimi K2\.7 \(kimi-k2-7\)$/],
+    ["an output field renamed", replaced(kimiRow, (row) => row.replace("output_cost_per_million_usd", "output_price_per_million_usd")), "unreadable", /has no output_cost_per_million_usd/],
+    ["one Fast level repriced (Claude Opus 5.5 High Fast at $9)", replaced(opusHighFast, (row) => row.replace('"input_cost_per_million_usd":8,', '"input_cost_per_million_usd":9,')), "differences", /^Claude Opus 5\.5 High Fast input: page \$9\.00, providers\.dev \$8\.00 \(2 × \$4\.00\)$/],
+    ["the long-context mapping removed for one level (GPT-6.1 Terra High)", replaced('"gpt-6-1-terra-high":`GPT-6.1 Terra`,', ""), "differences", /^GPT-6\.1 Terra High Thinking long-context rates: page none, providers\.dev above 272,000 tokens: input \$2\.00, cache read \$0\.10, cache write \$2\.50, output \$7\.50$/],
+    ["new footnote wording (only the tokens above the threshold)", replaced("The whole request uses long-context rates when total prompt tokens exceed the threshold", "Only tokens above the threshold use long-context rates when total prompt tokens exceed the threshold"), "differences", /^long-context footnote: page "† Only tokens above the threshold/],
+    ["a cache read in another unit (USD)", replaced(regular, "Regular pricing ($1.50/1M input, $7.50/1M output, and USD 0.30 per million cache reads) applies afterward."), "unreadable", /an amount in a form or unit the reader does not know/],
+    ["a list price written \"$7.50 per 1M output tokens\"", replaced("$7.50/1M output) applies afterward.", "$7.50 per 1M output tokens) applies afterward."), "unreadable", /written in a way the reader does not know/],
+    ["a list price per thousand tokens", replaced("$7.50/1M output) applies afterward.", "$7.50 output per thousand tokens) applies afterward."), "unreadable", /without its unit per million tokens/],
+    ["a Self-serve note becomes a div", replaced("_jsx(Note,{children:`Gemini 3.7 Flash and Gemini 3.8 Flash", "_jsx(`div`,{children:`Gemini 3.7 Flash and Gemini 3.8 Flash"), "unreadable", /a price in a div element/],
+    ["a note's date in words the reader does not know", replaced("until December 1, 2026 at 08:00 UTC", "until early December"), "unreadable", /a form the reading does not know|no price after/],
+    ["the table contradicting its note", replaced("introductory pricing ($0.75/1M input", "introductory pricing ($0.70/1M input"), "unreadable", /the table gives Gemini 3\.7 Flash High input \$0\.75, and its note \$0\.70/],
+    ["a model renamed", replaced(/`Kimi K2\.7`/g, "`Kimi K2.7 Code`"), "differences", /^name of kimi-k2-7: page "Kimi K2\.7 Code", providers\.dev "Kimi K2\.7"$/],
+    ["a renamed model whose published name is another on purpose", replaced(/`Nemotron 3\.5 Super /g, "`Nemotron 3.5 Super VL "), "differences", /^name of nemotron-3-5-super: page "Nemotron 3\.5 Super VL", providers\.dev "nemotron-3-5-super" \(checked by hand when the page said "Nemotron 3\.5 Super"\)$/],
+    ["one level of a model renamed", replaced(/`SWE-2\.1 High`/g, "`SWE-2.1 Pro High`"), "differences", /^names of swe-2-1: its levels on the page are named "SWE-2\.1", "SWE-2\.1 Pro"$/],
+    ["a new model", withRowLike("kimi-k2-8", "Kimi K2.8"), "differences", /^new on the page: Kimi K2\.8 \(kimi-k2-8\): input \$0\.95, cache read \$0\.19, cache write no price, output \$4\.00$/],
+    ["the date of the prices moved", replaced("as of November 9, 2026", "as of November 30, 2026"), "differences", /^"as of" date: page November 30, 2026, providers\.dev November 9, 2026$/],
+  ];
+  it.each(cases)("%s", (_name, edit, status, line) => {
+    const result = check(edit);
+    expect(result.status).toBe(status);
+    expect([...result.unreadable, ...result.differences]).toContainEqual(expect.stringMatching(line));
+  });
+
+  it("a Fast row lost, or Fast rows on another entry's model, is a difference", () => {
+    const lost = check((code) => code.replace(/\{"tier":`TEAMS_TIER_PRO`,"model_uid":`gpt-6-luna-[a-z]+-priority`[^}]*\},?/g, ""));
+    expect(lost.differences).toContain("gone from the page: the Fast rows of GPT-6 Luna");
+    const unknown = check(undefined, PUBLISHED, { ...KNOWN, fast: { factor: 2, models: KNOWN.fast.models.filter((id) => id !== "gpt-6-luna") } });
+    expect(unknown.differences).toEqual([expect.stringMatching(/^new on the page: Fast rows of GPT-6 Luna \(gpt-6-luna-high-priority, /)]);
+  });
+
+  it("an entry providers.dev publishes at the lab's price that the page starts pricing is new on the page", () => {
+    const result = check(withRowLike("muse-wonder-1-0", "Muse Wonder"));
+    expect(result.differences).toEqual([expect.stringMatching(/^new on the page: Muse Wonder \(muse-wonder-1-0\): .*; providers\.dev shows another price for it, not from the page$/)]);
+  });
+
+  it("a model providers.dev knows it leaves out is no difference until the page drops it", () => {
+    const without = Object.fromEntries(Object.entries(PUBLISHED).filter(([id]) => id !== "kimi-k2-6"));
+    expect(check(undefined, without).differences).toEqual(["new on the page: Kimi K2.6 (kimi-k2-6): input $0.95, cache read $0.16, cache write no price, output $4.00"]);
+    const known = { ...KNOWN, not_published: [{ ids: ["kimi-k2-6"], reason: "a test" }] };
+    expect(check(undefined, without, known).status).toBe("matches");
+    expect(check(replaced(/\{"tier":`TEAMS_TIER_PRO`,"model_uid":`kimi-k2-6`[^}]*\},?/, ""), without, known).differences).toEqual(["gone from the page: kimi-k2-6 (not published by providers.dev)"]);
+  });
+
+  it("a published price the check does not know how to compare is unreadable, never a match", () => {
+    const changed = structuredClone(PUBLISHED);
+    changed["kimi-k2-7"]!.providers_dev.pricing!.rules!.push({ id: "promo", when: { kind: "predicate" }, meter: "text.input", operation: "set", amount: 0.5, currency: "USD", unit: { name: "token", quantity: 1_000_000 } });
+    expect(check(undefined, changed)).toMatchObject({ status: "unreadable", unreadable: ["providers.dev's price of Kimi K2.7 (kimi-k2-7) has the rule promo, which the check does not compare"] });
+  });
+});
+
+describe("in the build", () => {
+  /** A data folder with the published fixture where `npm run data` writes it, and the check file. */
+  function dataDir(known: DevinCheckFile = KNOWN): string {
+    const dir = tempDataDir();
+    mkdirSync(join(dir, DEVIN_BUILT, ".."), { recursive: true });
+    writeFileSync(join(dir, DEVIN_BUILT), JSON.stringify(PUBLISHED));
+    mkdirSync(join(dir, "authored"), { recursive: true });
+    writeFileSync(join(dir, DEVIN_CHECK_FILE), JSON.stringify(known));
+    return dir;
+  }
+  const answering = (answer: () => Response) => fetchByAddress({ [DEVIN_PAGE_URL]: answer });
+
+  it("matches: one log line, and a Devin page section in the job summary", async () => {
+    const dir = dataDir();
+    const summary = join(dir, "summary.md");
+    const log: string[] = [];
+    const result = await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(HTML)), env: { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary }, log: (line) => log.push(line) });
+    expect(result.status).toBe("matches");
+    expect(log).toEqual([`Devin page: matches (26 entries priced from ${DEVIN_PAGE_URL})`]);
+    expect(readFileSync(summary, "utf8")).toMatch(/^## Devin page\n[\s\S]*\*\*matches\*\* \(26 entries priced from the page\)/);
+  });
+
+  it("differences: a GitHub Actions warning per line, the lines in the job summary; a warning in the log elsewhere", async () => {
+    const dir = dataDir();
+    const summary = join(dir, "summary.md");
+    const changed = withCode(HTML, replaced(kimiRow, (row) => row.replace('"input_cost_per_million_usd":.95', '"input_cost_per_million_usd":1.05')));
+    const log: string[] = [];
+    await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(changed)), env: { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary }, log: (line) => log.push(line) });
+    expect(log).toEqual(["Devin page: differences", "::warning title=Devin page::Kimi K2.7 input: page $1.05, providers.dev $0.95"]);
+    expect(readFileSync(summary, "utf8")).toContain("**differences** (26 entries priced from the page):\n\n- Kimi K2.7 input: page $1.05, providers.dev $0.95\n");
+    const local: string[] = [];
+    await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(changed)), log: (line) => local.push(line) });
+    expect(local).toEqual(["Devin page: differences", "warning: [devin-page] Kimi K2.7 input: page $1.05, providers.dev $0.95"]);
+  });
+
+  it("a fetch failure is unreadable, and the build goes on: the check returns, it never throws", async () => {
+    const dir = dataDir();
+    const failing: [string, typeof fetch, RegExp][] = [
+      ["network loss", (() => Promise.reject(new TypeError("fetch failed"))) as typeof fetch, /could not be fetched \(fetch failed\)/],
+      ["HTTP 503", answering(() => new Response("bad gateway", { status: 503 })), /answered HTTP 503/],
+      ["a timeout", ((_url: unknown, init?: RequestInit) => new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(init.signal!.reason)))) as typeof fetch, /could not be fetched/],
+      ["no price table", answering(() => new Response("<html><body>Models</body></html>")), /no price table data/],
+    ];
+    for (const [what, fetcher, reason] of failing) {
+      const log: string[] = [];
+      const result = await runDevinCheck({ dataDir: dir, fetch: fetcher, timeoutMs: 50, log: (line) => log.push(line) });
+      expect(result.status, what).toBe("unreadable");
+      expect(result.unreadable, what).toEqual([expect.stringMatching(reason)]);
+      expect(log[1], what).toMatch(/^warning: \[devin-page\] Devin's models page is unreadable: /);
+    }
+    // Nothing built yet, or a check file that does not read: unreadable too, never a throw.
+    expect((await runDevinCheck({ dataDir: tempDataDir(), fetch: answering(() => new Response(HTML)), log: () => {} })).unreadable).toEqual([expect.stringMatching(/not built/)]);
+  });
+
+  it("is run by `npm run build` after `npm run data`, stores nothing, and the repository's check file reads", () => {
+    const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> };
+    expect(pkg.scripts.build).toMatch(/^npm run data && node scripts\/devin-check\.ts && /);
+    expect(readFileSync(join(ROOT, "scripts", "devin-check.ts"), "utf8")).toContain("process.exit(0)");
+    expect(DevinCheckFile.safeParse(parseYaml(readFileSync(join(ROOT, "data", DEVIN_CHECK_FILE), "utf8"))).success).toBe(true);
+    // No stored reading: nothing of Devin's page in data/sources/, and the deploy gate and the workflow know nothing of it.
+    expect(readdirSync(join(ROOT, "data", "sources")).filter((file) => file.startsWith("devin"))).toEqual([]);
+    expect(existsSync(join(ROOT, "scripts", "lib", "devin-sync.ts"))).toBe(false);
+    expect(readFileSync(join(ROOT, "scripts", "lib", "deploy-gate.ts"), "utf8")).not.toMatch(/devin/i);
+    expect(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")).not.toMatch(/DEVIN|devin-models/);
+  });
+});

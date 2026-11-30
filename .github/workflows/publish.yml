@@ -74,6 +74,8 @@ jobs:
         if: steps.sync.outputs.listed == 'failed'
         run: echo "::warning title=The discovery file could not be read::groundtruth's listed.json was not taken; the listings are built from the last good copy. /api/v1/meta lists the reason under issues (listed-sync-failed)."
 
+      # The build also checks providers.dev's Devin prices against Devin's models page (scripts/devin-check.ts): each
+      # difference is a warning and a line of the job summary's "Devin page" section; it never fails the build.
       - name: Build the dataset and the site
         id: build
         run: npm run build

@@ -1,0 +1,1595 @@
+{
+ "claude-fable-5-2": {
+  "id": "claude-fable-5-2",
+  "name": "Claude Fable 5.2",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 8,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 40,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Fable 5.2 High\": $8.00 | $0.20 | $10.00 | $40.00; \"Claude Fable 5.2 Low\": $8.00 | $0.20 | $10.00 | $40.00; \"Claude Fable 5.2 Max\": $8.00 | $0.20 | $10.00 | $40.00; \"Claude Fable 5.2 Medium\": $8.00 | $0.20 | $10.00 | $40.00; \"Claude Fable 5.2 XHigh\": $8.00 | $0.20 | $10.00 | $40.00. The Enterprise (ACUs) tab lists the same rates. The page also says: \"Claude Fable 5.2 is available on paid, non-trial plans as rollout reaches your organization, with Low, Medium, High, XHigh, and Max reasoning levels, Fast Mode variants of each, and as a Fusion lead. Token pricing is $8 per million input tokens, $40 per million output tokens, $0.20 per million cache reads, and $10 per million cache writes. Fast Mode costs twice the standard price.\""
+     }
+    ]
+   }
+  }
+ },
+ "claude-opus-5-5": {
+  "id": "claude-opus-5-5",
+  "name": "Claude Opus 5.5",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 20,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Opus 5.5 High\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Low\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Max\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 Medium\": $4.00 | $0.20 | $5.00 | $20.00; \"Claude Opus 5.5 XHigh\": $4.00 | $0.20 | $5.00 | $20.00. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "claude-sonnet-5-5": {
+  "id": "claude-sonnet-5-5",
+  "name": "Claude Sonnet 5.5",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Claude Sonnet 5.5 High\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Low\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Max\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 Medium\": $2.00 | $0.10 | $2.50 | $10.00; \"Claude Sonnet 5.5 XHigh\": $2.00 | $0.10 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "deepseek-v4-1-flash-1017": {
+  "id": "deepseek-v4-1-flash-1017",
+  "name": "deepseek-v4-1-flash-1017",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.22,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.007,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.66,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"DeepSeek V4.1 Flash High\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Low\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Max\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash None\": $0.22 | $0.007 | — | $0.66. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "gemini-3-7-flash": {
+  "id": "gemini-3-7-flash",
+  "name": "Gemini 3.7 Flash",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "regular.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 1.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "regular.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 7.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.7 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The introductory price ends December 31, 2026 and is not shown: the entry shows the regular price. The note gives no regular cache prices, so no cache price is shown."
+     }
+    ]
+   }
+  }
+ },
+ "gemini-3-8-flash": {
+  "id": "gemini-3-8-flash",
+  "name": "Gemini 3.8 Flash",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "regular.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 1.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "regular.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 7.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.8 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The introductory price ends December 31, 2026 and is not shown: the entry shows the regular price. The note gives no regular cache prices, so no cache price is shown."
+     }
+    ]
+   }
+  }
+ },
+ "gemini-4-argon": {
+  "id": "gemini-4-argon",
+  "name": "Gemini 4 Argon",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "regular.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "regular.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "regular.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 20,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 4 Argon High\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Low\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Medium\": $2.00 | $0.10 | $2.00 | $10.00. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 4 Argon costs $2.00/1M input, $10.00/1M output, and $0.10/1M cache reads until December 1, 2026 at 08:00 UTC. Regular pricing ($4.00 input, $20.00 output, and $0.20 cache reads per million tokens) applies afterward.\" Enterprise (ACUs) tab note: \"Gemini 4 Argon is 50% off list price until December 1, 2026 at 08:00 UTC.\" The introductory price ends December 1, 2026 at 08:00 UTC and is not shown: the entry shows the regular price. The note gives no regular cache write price, so no cache write price is shown."
+     }
+    ]
+   }
+  }
+ },
+ "glm-5-2": {
+  "id": "glm-5-2",
+  "name": "GLM-5.2",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 1.4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.26,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 4.4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GLM-5.2 High\": $1.40 | $0.26 | — | $4.40; \"GLM-5.2 Max\": $1.40 | $0.26 | — | $4.40; \"GLM-5.2 No Thinking\": $1.40 | $0.26 | — | $4.40. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "glm-5-2-1m": {
+  "id": "glm-5-2-1m",
+  "name": "GLM-5.2 High 1M",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 1.4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.26,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 4.4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GLM-5.2 High 1M\": $1.40 | $0.26 | — | $4.40; \"GLM-5.2 Max 1M\": $1.40 | $0.26 | — | $4.40; \"GLM-5.2 No Thinking 1M\": $1.40 | $0.26 | — | $4.40. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "glm-5-3-flash": {
+  "id": "glm-5-3-flash",
+  "name": "GLM-5.3-Flash",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.15,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.029,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GLM-5.3 Flash High\": $0.15 | $0.029 | — | $0.50; \"GLM-5.3 Flash Low\": $0.15 | $0.029 | — | $0.50; \"GLM-5.3 Flash Max\": $0.15 | $0.029 | — | $0.50. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "gpt-6-1-sol": {
+  "id": "gpt-6-1-sol",
+  "name": "GPT-6.1 Sol",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00)."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.1 Sol High Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Low Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Max Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol Medium Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.1 Sol XHigh Thinking\": $2.00 | $0.10 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00).\""
+     }
+    ]
+   }
+  }
+ },
+ "gpt-6-1-terra": {
+  "id": "gpt-6-1-terra",
+  "name": "GPT-6.1 Terra",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.05,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 1.25,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50)."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.1 Terra High Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Low Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Max Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra Medium Thinking\": $1.00 | $0.05 | $1.25 | $5.00; \"GPT-6.1 Terra XHigh Thinking\": $1.00 | $0.05 | $1.25 | $5.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50).\""
+     }
+    ]
+   }
+  }
+ },
+ "gpt-6-astra": {
+  "id": "gpt-6-astra",
+  "name": "GPT-6 Astra",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 12.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 50,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00)."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6 Astra High Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Low Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Max Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra Medium Thinking\": $10.00 | $1.00 | $12.50 | $50.00; \"GPT-6 Astra XHigh Thinking\": $10.00 | $1.00 | $12.50 | $50.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00).\""
+     }
+    ]
+   }
+  }
+ },
+ "gpt-6-luna": {
+  "id": "gpt-6-luna",
+  "name": "GPT-6 Luna",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.01,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 0.125,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25)."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6 Luna High Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Low Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Max Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna Medium Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna No Thinking\": $0.10 | $0.01 | $0.125 | $0.50; \"GPT-6 Luna XHigh Thinking\": $0.10 | $0.01 | $0.125 | $0.50. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25).\""
+     }
+    ]
+   }
+  }
+ },
+ "gpt-6-sol": {
+  "id": "gpt-6-sol",
+  "name": "GPT-6 Sol",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Sol: above 272K, input $4.00 / cache input $0.40 / output $15.00 per 1M tokens (cache write: $5.00)."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6 Sol High Thinking\": $2.00 | $0.20 | $2.50 | $10.00; \"GPT-6 Sol Low Thinking\": $2.00 | $0.20 | $2.50 | $10.00; \"GPT-6 Sol Max Thinking\": $2.00 | $0.20 | $2.50 | $10.00; \"GPT-6 Sol Medium Thinking\": $2.00 | $0.20 | $2.50 | $10.00; \"GPT-6 Sol No Thinking\": $2.00 | $0.20 | $2.50 | $10.00; \"GPT-6 Sol XHigh Thinking\": $2.00 | $0.20 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6 Sol: above 272K, input $4.00 / cache input $0.40 / output $15.00 per 1M tokens (cache write: $5.00).\""
+     }
+    ]
+   }
+  }
+ },
+ "grok-4-6": {
+  "id": "grok-4-6",
+  "name": "Grok 4.6",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.3,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 6,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.6: above 200K, input $4.00 / cache input $0.60 / output $12.00 per 1M tokens."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Grok 4.6 High\": $2.00 | $0.30 | — | $6.00; \"Grok 4.6 Low\": $2.00 | $0.30 | — | $6.00; \"Grok 4.6 Medium\": $2.00 | $0.30 | — | $6.00; \"Grok 4.6 XHigh\": $2.00 | $0.30 | — | $6.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"Grok 4.6: above 200K, input $4.00 / cache input $0.60 / output $12.00 per 1M tokens.\""
+     }
+    ]
+   }
+  }
+ },
+ "grok-4-7": {
+  "id": "grok-4-7",
+  "name": "Grok 4.7",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 6,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [
+     {
+      "path": "long_context",
+      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens."
+     }
+    ],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Grok 4.7 High\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 Low\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 Medium\": $2.00 | $0.50 | — | $6.00; \"Grok 4.7 XHigh\": $2.00 | $0.50 | — | $6.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens.\""
+     }
+    ]
+   }
+  }
+ },
+ "kimi-k2-6": {
+  "id": "kimi-k2-6",
+  "name": "Kimi K2.6",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.95,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.16,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Kimi K2.6\": $0.95 | $0.16 | — | $4.00. Enterprise (ACUs) tab: \"Kimi K2.6\": $0.80 | $0.10 | — | $2.00."
+     }
+    ]
+   }
+  }
+ },
+ "kimi-k2-7": {
+  "id": "kimi-k2-7",
+  "name": "Kimi K2.7",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.95,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.19,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Kimi K2.7\": $0.95 | $0.19 | — | $4.00. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "nemotron-3-5-super": {
+  "id": "nemotron-3-5-super",
+  "name": "nemotron-3-5-super",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.04,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Nemotron 3.5 Super High\": $0.20 | $0.04 | — | $0.50; \"Nemotron 3.5 Super Medium\": $0.20 | $0.04 | — | $0.50; \"Nemotron 3.5 Super None\": $0.20 | $0.04 | — | $0.50. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "swe-1-6": {
+  "id": "swe-1-6",
+  "name": "SWE-1.6",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"SWE-1.6\": $0.50 | $0.20 | — | $2.50. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "swe-1-7": {
+  "id": "swe-1-7",
+  "name": "SWE-1.7",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"SWE-1.7 Max\": $0.50 | $0.20 | — | $2.50; \"SWE-1.7 Medium\": $0.50 | $0.20 | — | $2.50. The Enterprise (ACUs) tab lists the same rates."
+     }
+    ]
+   }
+  }
+ },
+ "swe-2-1": {
+  "id": "swe-2-1",
+  "name": "swe-2-1",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "list.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "list.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 10,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "list.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab: \"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions. From December 9, 2026 through January 30, 2027 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads. List pricing ($2.00 input, $10.00 output, and $0.20 cache reads per million tokens) applies afterward. SWE-2.1 Ultrafast is not part of the offer.\" Enterprise (ACUs) tab: \"SWE-2.1 costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through January 30, 2027 (Pacific time).\" The free price (ending December 8, 2026) and the reduced price (ending January 30, 2027) are promotional and are not shown: the entry shows the list price."
+     },
+     {
+      "url": "https://cognition.com/blog/swe-2-1",
+      "note": "\"Free through 12/8 on Desktop and CLI. Available in Devin Desktop, Cloud, and CLI at a discounted price until 1/30\"."
+     }
+    ]
+   }
+  }
+ },
+ "swe-2-1-lightning": {
+  "id": "swe-2-1-lightning",
+  "name": "SWE-2.1 Ultrafast",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "devin.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 25,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens); the table is drawn from data in the page, where each row has a model_uid and a label: \"SWE-2.1 Ultrafast\" (model_uid swe-2-1-lightning): $5.00 | $0.50 | — | $25.00; \"SWE-2.1 Ultrafast Low\" (swe-2-1-low-lightning), \"SWE-2.1 Ultrafast Medium\" (swe-2-1-medium-lightning), \"SWE-2.1 Ultrafast High\" (swe-2-1-high-lightning), \"SWE-2.1 Ultrafast XHigh\" (swe-2-1-xhigh-lightning) and \"SWE-2.1 Ultrafast Max\" (swe-2-1-max-lightning): the same. The Enterprise (ACUs) tab lists the same rates. No cache write price is shown. The page also says: \"SWE-2.1 Ultrafast runs the same model at higher speed and costs $5 per million input tokens, $25 per million output tokens, and $0.50 per million cache reads.\" and, of SWE-2.1's offer, \"SWE-2.1 Ultrafast is not part of the offer.\""
+     }
+    ]
+   }
+  }
+ },
+ "swe-2-flash": {
+  "id": "swe-2-flash",
+  "name": "SWE-2 Flash",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "paid.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "paid.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.01,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "paid.cache_write",
+      "when": null,
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 0.125,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "paid.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"SWE-2 Flash High\": Free | Free | Free | Free; \"SWE-2 Flash Max\": Free | Free | Free | Free; \"SWE-2 Flash Medium\": Free | Free | Free | Free. Enterprise (ACUs) tab: \"SWE-2 Flash High\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Max\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Medium\": $0.075 | $0.0075 | $0.09375 | $0.375. Self-serve tab note: \"SWE-2 Flash is free until December 4, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\" Under the table: \"SWE-2 Flash Medium is available on the Free plan. SWE-2 Flash High and Max require a paid plan.\" Enterprise (ACUs) tab note: \"SWE-2 Flash is 25% off until November 18, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\" The free price (self-serve, ending December 4, 2026 at 18:00 UTC) and the Enterprise discount (ending November 18, 2026 at 18:00 UTC) are promotional and are not shown: the entry shows the price that applies afterward."
+     }
+    ]
+   }
+  }
+ },
+ "swe-2": {
+  "id": "swe-2",
+  "name": "swe-2",
+  "providers_dev": {
+   "pricing": {
+    "billing": "per_use",
+    "rules": [
+     {
+      "id": "list.input",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 3,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "list.output",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 15,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "list.cache_read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.3,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://docs.devin.ai/desktop/models",
+      "note": "Pricing \"as of November 9, 2026\", Self-serve tab: \"SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions. From December 1 through December 31, 2026 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads. List pricing ($3.00/1M input, $15.00/1M output, $0.30/1M cache reads) applies afterward.\" Enterprise (ACUs) tab: \"SWE-2 costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through December 31, 2026 (Pacific time).\" The free price (ending November 30, 2026) and the reduced price (ending December 31, 2026) are promotional and are not shown: the entry shows the list price."
+     }
+    ]
+   }
+  }
+ },
+ "muse-wonder-1-0": {
+  "id": "muse-wonder-1-0",
+  "name": "Muse Wonder",
+  "providers_dev": {
+   "pricing": {
+    "billing": "reference",
+    "rules": [
+     {
+      "id": "cost.text.input.price",
+      "when": null,
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "cost.text.input.cache.read",
+      "when": null,
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "cost.text.output.price",
+      "when": null,
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 20,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "cost.web_search.price",
+      "when": null,
+      "meter": "web_search",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "search",
+       "quantity": 1000
+      }
+     }
+    ],
+    "unparsed": [],
+    "evidence": [
+     {
+      "url": "https://models.dev",
+      "note": "The cost models.dev records for meta/muse-wonder-1.0: the API list price this subscription entry refers to. Rules are in the order models.dev applies them."
+     }
+    ]
+   }
+  }
+ }
+}
