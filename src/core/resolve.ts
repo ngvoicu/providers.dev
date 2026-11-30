@@ -35,6 +35,7 @@ import {
   type AuthoredProvider,
   type Catalog,
   type CatalogRules,
+  type IntroductoryFold,
   type IntroductoryPrices,
   type FamilyExclusion,
   type ReleaseExclusion,
@@ -556,6 +557,9 @@ export function resolve(input: ResolveInput): ResolveResult {
   // 2026-11-30). Only the rules data/authored/introductory-prices.yaml names are folded, each as a correction of the
   // entry's cost with its reason and one evidence sentence. A named rule the import no longer has as written is not
   // folded: a warning, and the entry is published as models.dev gives it.
+  // The folds applied, by entry: the comparison with models.dev reads models.dev's price with the same folds, since
+  // the two agree on the price after the introduction (the owner's word, 2026-11-30).
+  const foldedOf = new Map<string, IntroductoryFold[]>();
   for (const fold of input.introductory?.folds ?? []) {
     const slash = fold.entry.indexOf("/");
     const model = catalog[fold.entry.slice(0, slash)]?.models[fold.entry.slice(slash + 1)];
@@ -569,6 +573,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     // One correction of the whole cost, so that the entry's evidence has the sentence once.
     (modelExt(model).provenance ??= []).push({ path: "cost", op: "set", had_upstream: true, upstream: clone(model.cost as Json), value: clone(folded.cost), reason: fold.reason, evidence: [{ kind: "documented", url: "https://models.dev", date, note: introductoryNote(fold) }] });
     model.cost = folded.cost;
+    foldedOf.set(fold.entry, [...(foldedOf.get(fold.entry) ?? []), fold]);
   }
 
   // 4b. Rules that select their entries by what is documented for them, after every correction is in. Such a rule
@@ -1149,7 +1154,19 @@ export function resolve(input: ResolveInput): ResolveResult {
         price: priceOwn,
       };
       const imported = importedOf(id, model);
-      const importedPrice = importedOwner ? pricingOf(importedOwner, extension.access, reference, [], undefined, ownPrice) : null;
+      // models.dev's price after the introductory rules providers.dev folds (step 4a), so that a fold alone is no
+      // disagreement; any other difference still is one.
+      const importedPriced = ((): JsonObject | undefined => {
+        const applied = ownerParts ? foldedOf.get(`${ownerParts.provider}/${ownerParts.model}`) : undefined;
+        if (!importedOwner || !applied) return importedOwner;
+        let cost: Json | undefined = importedOwner.cost;
+        for (const fold of applied) {
+          const folded = foldIntroductory(cost, fold);
+          if ("cost" in folded) cost = folded.cost;
+        }
+        return { ...importedOwner, cost: cost as Json };
+      })();
+      const importedPrice = importedPriced ? pricingOf(importedPriced, extension.access, reference, [], undefined, ownPrice) : null;
       const contextOf = isObject(model.limit) && typeof model.limit.context === "number" && model.limit.context > 0 && !fromMeasurement.includes("context") ? model.limit.context : null;
       const kindOf = (profile: "short" | "long"): ClientKind | null => cache.lifetime.lifetimes.find((item) => item.retention_profile === profile && item.chosen)?.client_kind ?? null;
       const safe = safeValues({

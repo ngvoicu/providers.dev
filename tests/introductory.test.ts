@@ -77,6 +77,26 @@ describe("introductory prices of imported entries", () => {
     expect(ext(run().catalog.google!.models.argon!).provenance).toEqual([expect.objectContaining({ path: "cost", op: "set", reason: "Introductory until November 30, 2026." })]);
   });
 
+  it("is no disagreement with models.dev: the sign shows only where the prices still differ", () => {
+    const correction = { provider: "bricks", rules: [{ models: ["grok"], set: { cost: { text: { input: { price: 3 } } } }, reason: "A real correction.", evidence: [{ kind: "documented" as const, url: "https://example.com/price", date: "2026-11-30" }] }] };
+    const result = resolve({ upstream: upstream(), additions: [], overrides: [correction], access, routes: {}, upstreamDate: "2026-11-30", introductory: folds });
+    for (const [provider, model] of [["google", "argon"], ["zen", "argon"], ["gate", "flash"]] as const) {
+      const safe = ext(result.catalog[provider]!.models[model]!).safe;
+      expect(safe.price.agreement, `${provider}/${model}`).not.toBe("differ");
+      expect(safe.differing).not.toContain("price");
+    }
+    const corrected = ext(result.catalog.bricks!.models.grok!).safe;
+    expect(corrected.price.agreement).toBe("differ");
+    expect(corrected.differing).toContain("price");
+    // A fold on an entry that providers.dev also corrects otherwise: the other correction still shows.
+    const both = { provider: "google", rules: [{ models: ["argon"], set: { cost: { text: { output: { price: 30 } } } }, reason: "A real correction.", evidence: [{ kind: "documented" as const, url: "https://example.com/price", date: "2026-11-30" }] }] };
+    const again = resolve({ upstream: upstream(), additions: [], overrides: [both], access, routes: {}, upstreamDate: "2026-11-30", introductory: folds });
+    const price = ext(again.catalog.google!.models.argon!).safe.price;
+    expect(price.agreement).toBe("differ");
+    expect(price.differs).toContain("output");
+    expect(price.differs).not.toContain("input");
+  });
+
   it("keeps a dated rule the file does not name: a scheduled rise stays", () => {
     const pricing = pricingOf(run(), "bricks", "grok");
     expect(pricing.rules?.find((rule) => rule.operation === "multiply")).toMatchObject({ amount: 1.25, when: { field: "request.date", op: "gte", value: "2027-02-01" } });
