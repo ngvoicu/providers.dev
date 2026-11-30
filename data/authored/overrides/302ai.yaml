@@ -1,0 +1,55 @@
+# ---- Cache writes above 272,000 tokens. models.dev gives these entries a cache-write price below 272,000 tokens
+# and none in the tier above it; 302.AI's model pages price a cache write in both rows. The rest of each tier stays
+# as models.dev has it.
+provider: 302ai
+rules:
+  - models: [gpt-6-sol]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.4, write: 5 } }
+    reason: &why302 >-
+      302.AI's model page prices a cache write above 272,000 tokens as well as below it; models.dev gives the tier
+      above 272,000 tokens no cache-write price.
+    evidence:
+      - kind: documented
+        url: https://302.ai/product/detail/openai-gpt-6-sol
+        date: "2026-11-30"
+        note: >-
+          API Pricing table, 302.AI Price column: "gpt-6-sol | ≤ 272K | 272000 | Cache Creation $2.5 / 1M tokens,
+          Cache Read $0.2, Input $2, Output $10"; "gpt-6-sol | > 272K | 1050000 | Cache Creation $5 / 1M tokens,
+          Cache Read $0.4, Input $4, Output $15". The Official Price column gives the same rates.
+  - models: [gpt-6.1-sol]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.2, write: 5 } }
+    reason: *why302
+    evidence:
+      - kind: documented
+        url: https://302.ai/product/detail/openai-gpt-6.1-sol
+        date: "2026-11-30"
+        note: >-
+          API Pricing table, 302.AI Price column: "gpt-6.1-sol | ≤ 272K | 272000 | Cache Creation $2.5 / 1M tokens,
+          Cache Read $0.1, Input $2, Output $10"; "gpt-6.1-sol | > 272K | 1050000 | Cache Creation $5 / 1M tokens,
+          Cache Read $0.2, Input $4, Output $15". The Official Price column gives the same rates.
+  - models: [gpt-6-luna]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 0.2, cache: { read: 0.02, write: 0.25 } }
+    reason: *why302
+    evidence:
+      - kind: documented
+        url: https://302.ai/product/detail/openai-gpt-6-luna
+        date: "2026-11-30"
+        note: >-
+          API Pricing table, 302.AI Price column: "gpt-6-luna | ≤ 272K | 272000 | Cache Creation $0.125 / 1M tokens,
+          Cache Read $0.01, Input $0.1, Output $0.5"; "gpt-6-luna | > 272K | 1050000 | Cache Creation $0.25 / 1M
+          tokens, Cache Read $0.02, Input $0.2, Output $0.75". The Official Price column gives the same rates.

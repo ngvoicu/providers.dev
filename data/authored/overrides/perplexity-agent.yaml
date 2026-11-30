@@ -1,0 +1,71 @@
+# ---- Cache writes above a prompt size. models.dev gives these entries a cache-write price below the size and none
+# in the tier above it; Perplexity's Agent API models page gives the cache-write rate on both sides of it. The rest
+# of each tier stays as models.dev has it.
+provider: perplexity-agent
+rules:
+  - models: [anthropic/claude-haiku-5-5]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 100000 } }, price: 0.5, cache: { read: 0.05, write: 0.625 } }
+    reason: &whyPplx >-
+      Perplexity's Agent API models page gives a cache-write rate above the prompt size at which the other rates
+      change; models.dev gives that tier no cache-write price.
+    evidence: &pplx
+      - kind: documented
+        url: https://docs.perplexity.ai/docs/agent-api/models
+        date: "2026-11-30"
+        note: >-
+          "A rate with a context-length range, such as (≤272k), changes when the input is above that range."
+          "Cache write is the rate for input tokens written to the prompt cache, billed instead of the input rate for
+          those tokens." Cache write ($/1M): anthropic/claude-haiku-5-5 "0.125 (≤100k) 0.625 (>100k)";
+          openai/gpt-6.1-sol "2.50 (≤272k) 5.00 (>272k)"; openai/gpt-6-astra "12.50 (≤272k) 25.00 (>272k)";
+          openai/gpt-6-sol "2.50 (≤272k) 5.00 (>272k)"; openai/gpt-6-luna "0.125 (≤272k) 0.25 (>272k)";
+          xai/grok-4.7 "2.00 (<200k) 4.00 (≥200k)".
+  - models: [openai/gpt-6-astra]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 20, cache: { read: 2, write: 25 } }
+    reason: *whyPplx
+    evidence: *pplx
+  - models: [openai/gpt-6-sol]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.4, write: 5 } }
+    reason: *whyPplx
+    evidence: *pplx
+  - models: [openai/gpt-6.1-sol]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.2, write: 5 } }
+    reason: *whyPplx
+    evidence: *pplx
+  - models: [openai/gpt-6-luna]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 272000 } }, price: 0.2, cache: { read: 0.02, write: 0.25 } }
+    reason: *whyPplx
+    evidence: *pplx
+  - models: [xai/grok-4.7]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 200000 } }, price: 4, cache: { read: 1, write: 4 } }
+    reason: *whyPplx
+    evidence: *pplx

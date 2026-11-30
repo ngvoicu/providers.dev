@@ -341,6 +341,25 @@ export function lifetimeKey(rule: Pick<PricingRule, "operation" | "when">): { li
   return null;
 }
 
+const emptyTier = (threshold: number): PriceTier => ({ input_tokens_above: threshold, input: null, output: null, cache_read: null, cache_write: null, cache_write_lifetimes: [] });
+
+/**
+ * The tier and the lifetime a cache-write rule is keyed by, where its condition is `all` of exactly two predicates:
+ * `request.context_tokens` `gt N` (threshold N) or `gte N` (N less 1), N whole and the threshold 0 or more, and a
+ * lifetime (`lifetimeKey`). Null on every other rule.
+ */
+function tierLifetime(rule: Pick<PricingRule, "operation" | "when">): { threshold: number; lifetime: { lifetime_s: number | null; lifetime_value: string | null } } | null {
+  const when = rule.when;
+  if (rule.operation !== "set" || when?.kind !== "all" || when.conditions.length !== 2) return null;
+  const context = when.conditions.find((item) => item.kind === "predicate" && item.field === "request.context_tokens");
+  const other = when.conditions.find((item) => item !== context);
+  if (context?.kind !== "predicate" || other === undefined || (context.op !== "gt" && context.op !== "gte") || typeof context.value !== "number") return null;
+  const threshold = context.op === "gt" ? context.value : context.value - 1;
+  if (!Number.isInteger(threshold) || threshold < 0) return null;
+  const lifetime = lifetimeKey({ operation: rule.operation, when: other });
+  return lifetime ? { threshold, lifetime } : null;
+}
+
 /**
  * A price in the parts sources are compared on (2.6), read from the normalized rules: the base rule of `text.input`,
  * `text.output`, `text.cache_read` and `text.cache_write` (`when: null`, `set`, US dollars per million tokens; where
@@ -349,8 +368,10 @@ export function lifetimeKey(rule: Pick<PricingRule, "operation" | "when">): { li
  * threshold, ascending, null where such a rule is in another unit or its threshold is not a whole number of 0 or more;
  * and everything else of the price, `other`, compared as a whole. The cache-write prices keyed by lifetime
  * (`lifetimeKey`, US dollars per million tokens) are also read out, in the order of the rules, as
- * `cache_write_lifetimes`: published beside the base prices, and still compared as part of `other`. Null = the record
- * states no price (no rule).
+ * `cache_write_lifetimes`: published beside the base prices, and still compared as part of `other`. So are those of a
+ * tier: a cache-write rule whose condition is `all` of the tier's `request.context_tokens` predicate and a lifetime
+ * (`lifetimeKey`) gives the tier's `cache_write_lifetimes` (1.17.0), and is still compared as part of `other`. Null =
+ * the record states no price (no rule).
  */
 export function priceParts(pricing: Pricing): PriceParts | null {
   const rules = pricing.rules;
@@ -372,13 +393,19 @@ export function priceParts(pricing: Pricing): PriceParts | null {
         readable = false;
         continue;
       }
-      const tier = tiers.get(threshold) ?? { input_tokens_above: threshold, input: null, output: null, cache_read: null, cache_write: null };
+      const tier = tiers.get(threshold) ?? emptyTier(threshold);
       tier[part] = rule.amount;
       tiers.set(threshold, tier);
       continue;
     }
     const keyed = part === "cache_write" && perMillionTokens(rule) ? lifetimeKey(rule) : null;
     if (keyed) parts.cache_write_lifetimes.push({ ...keyed, price: rule.amount });
+    const tierKeyed = part === "cache_write" && perMillionTokens(rule) ? tierLifetime(rule) : null;
+    if (tierKeyed) {
+      const tier = tiers.get(tierKeyed.threshold) ?? emptyTier(tierKeyed.threshold);
+      tier.cache_write_lifetimes.push({ ...tierKeyed.lifetime, price: rule.amount });
+      tiers.set(tierKeyed.threshold, tier);
+    }
     parts.other.push(rule);
   }
   for (const part of Object.keys(bases) as PartName[]) {

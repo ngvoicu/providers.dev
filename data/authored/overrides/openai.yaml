@@ -76,3 +76,19 @@ rules:
         url: https://developers.openai.com/api/docs/models/gpt-live-1.1
         date: "2026-11-30"
         note: '"Voice sessions are billed by duration." Live session duration: "Active $0.05 minute", "Standby $0.02 minute". No context window, output limit, cached-input price or cache lifetime is stated.'
+  # ---- GPT-6 Cyber is gated: OpenAI serves it to organizations with Daybreak Red access and approval only. Gated
+  # models are not listed.
+  - models: [gpt-6-cyber]
+    exclude: true
+    reason: >-
+      A gated model: OpenAI's model page says an organization needs Daybreak Red access and approval to use GPT-6
+      Cyber, and its pricing page lists it under "Cyber — Trusted Access". Gated models are not listed.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6-cyber
+        date: "2026-11-30"
+        note: >-
+          "Your organization needs Daybreak Red access and approval to use GPT-6 Cyber. Your account team can confirm
+          access." The pricing page (https://developers.openai.com/api/docs/pricing#cyber-models) lists it under
+          "Cyber — Trusted Access: Daybreak", short context $20 / $100 / $2 / 30m write $25 / 12h write $50, long
+          context $40 / $150 / $4 and "-" for both writes.

@@ -342,3 +342,65 @@ rules:
       cache_long: { kind: not_published, text: "OpenRouter's caching guide says nothing of Meta models: no longer lifetime is documented." }
     reason: OpenRouter's caching guide does not name Meta's models.
     evidence: *orGuide
+  # ---- Cache writes above 200,000 tokens on Gemini 3.1 Pro Preview. models.dev gives a cache-write price ($0.375)
+  # below 200,000 tokens and none above. OpenRouter's own list gives these models one cache-write price, which its
+  # override above 200,000 prompt tokens does not change, and its caching guide makes a Gemini cache write the input
+  # price plus five minutes of cache storage, which Google bills at one rate at every prompt size. So the tier above
+  # 200,000 tokens takes the same cache-write price. The rest of the tier stays as models.dev has it.
+  - models: [google/gemini-3.1-pro-preview, google/gemini-3.1-pro-preview-customtools]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 200000 } }, price: 4, cache: { read: 0.4, write: 0.375 } }
+    reason: >-
+      OpenRouter's model list gives Gemini 3.1 Pro Preview one cache-write price, which its rates above 200,000 prompt
+      tokens leave as it is, and its caching guide prices a Gemini cache write as five minutes of storage on top of
+      the input, a storage rate Google does not change with the prompt size. models.dev gives the tier above 200,000
+      tokens no cache-write price.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-11-30"
+        note: >-
+          google/gemini-3.1-pro-preview and google/gemini-3.1-pro-preview-customtools: "input_cache_write":
+          "0.000000375", and "overrides": [{"min_prompt_tokens": 200000, "prompt": "0.000004", "completion":
+          "0.000018", "audio": "0.000004", "input_audio_cache": "0.0000004", "input_cache_read": "0.0000004"}], which
+          names no cache-write price.
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#google-gemini
+        date: "2026-11-30"
+        note: >-
+          Google Gemini, Pricing Changes for Cached Requests: "Cache Writes: Charged at the input token cost plus 5
+          minutes of cache storage, calculated as follows: Cache write cost = Input token price + (Cache storage price
+          × (5 minutes / 60 minutes))".
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview
+        date: "2026-11-30"
+        note: >-
+          Gemini 3.1 Pro Preview, Standard, Paid Tier: "Context caching price: $0.20, prompts <= 200k tokens; $0.40,
+          prompts > 200k; $4.50 / 1,000,000 tokens per hour (storage price)": one storage price at both sizes; five
+          minutes of it is $0.375.
+  # ---- Gemini Pro Latest: OpenRouter's alias now points to Gemini 4 Carbon, which its list prices at one rate at
+  # every prompt size. models.dev still gives it a tier above 200,000 tokens (Gemini 3.1 Pro's), with no cache-write
+  # price; the tier is removed. The base rates stay as models.dev has them, which are the list's.
+  - models: ["~google/gemini-pro-latest"]
+    set:
+      cost:
+        text:
+          input: { overrides: "$delete" }
+          output: { overrides: "$delete" }
+    reason: >-
+      OpenRouter's model list states no price above a prompt size for Gemini Pro Latest, an alias of Gemini 4 Carbon,
+      and gives the same base rates models.dev has; models.dev's tier above 200,000 tokens, with no cache-write
+      price, is not OpenRouter's.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-11-30"
+        note: >-
+          ~google/gemini-pro-latest: "alias_target": {"name": "Google: Gemini 4 Carbon", "slug":
+          "google/gemini-4-carbon"}; "pricing": {"prompt": "0.000002", "completion": "0.00001", "input_cache_read":
+          "0.0000001", "input_cache_write": "0.0000001875", ...} with no "overrides". google/gemini-4-carbon has the
+          same pricing, also without overrides.

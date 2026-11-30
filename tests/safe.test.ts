@@ -410,12 +410,20 @@ describe("8. the price", () => {
     } } }, "api", null, []);
     const parts = priceParts(pricing)!;
     expect([parts.input, parts.output, parts.cache_read, parts.cache_write]).toEqual([3, 15, 0.3, null]);
-    expect(parts.tiers).toEqual([{ input_tokens_above: 200000, input: 6, output: 22.5, cache_read: 0.6, cache_write: null }]);
+    expect(parts.tiers).toEqual([{ input_tokens_above: 200000, input: 6, output: 22.5, cache_read: 0.6, cache_write: null, cache_write_lifetimes: [] }]);
     // The write prices keyed by lifetime and the priority rate are the rest of the price.
     expect((parts.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.output"]);
     // The write prices keyed by lifetime are also read out, in the order of the rules (since 1.10.0).
     expect(parts.cache_write_lifetimes).toEqual([{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }]);
     expect(priceParts(pricingOf({}, "api", null, []))).toBeNull();
+    // A tier's write prices keyed by lifetime are its cache_write_lifetimes (since 1.17.0), and still part of the rest.
+    const tiered = priceParts(pricingOf({ cost: { text: {
+      input: { price: 2, cache: { read: 0.1, write: { "30m": 2.5, "12h": 5 } }, overrides: [{ when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.2, write: { "30m": 5, "12h": 10 } } }] },
+      output: { price: 10, overrides: [{ when: { context: { gt: 272000 } }, price: 15 }] },
+    } } }, "api", null, []))!;
+    expect(tiered.tiers).toEqual([{ input_tokens_above: 272000, input: 4, output: 15, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [{ lifetime_s: 1800, lifetime_value: null, price: 5 }, { lifetime_s: 43200, lifetime_value: null, price: 10 }] }]);
+    expect(tiered.cache_write_lifetimes).toEqual([{ lifetime_s: 1800, lifetime_value: null, price: 2.5 }, { lifetime_s: 43200, lifetime_value: null, price: 5 }]);
+    expect((tiered.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.cache_write", "text.cache_write"]);
     // A tier whose threshold is not a whole number cannot be read as tiers.
     expect(priceParts(pricingOf({ cost: { text: { input: { price: 1, overrides: [{ when: { context: { gt: 1.5 } }, price: 2 }] } } } }, "api", null, []))!.tiers).toBeNull();
   });
@@ -684,7 +692,7 @@ describe("11. piStatements is total", () => {
   it("reads pi's numbers: 0 states nothing for a limit or a price, and is a lifetime", () => {
     const { catalog } = fixtureWithPi();
     const statements = piStatements(ext(catalog.lab!.models.m!).pi!, PI_DAY);
-    expect(statements).toEqual({ date: PI_DAY, input_window: 1000000, max_output: 64000, cache_short: 300, cache_long: 3600, price: { input: 3, output: 12, cache_read: null, cache_write: 3.75, tiers: [{ input_tokens_above: 199999, input: 6, output: null, cache_read: 0.6, cache_write: null }] } });
+    expect(statements).toEqual({ date: PI_DAY, input_window: 1000000, max_output: 64000, cache_short: 300, cache_long: 3600, price: { input: 3, output: 12, cache_read: null, cache_write: 3.75, tiers: [{ input_tokens_above: 199999, input: 6, output: null, cache_read: 0.6, cache_write: null, cache_write_lifetimes: [] }] } });
     expect(piStatements(ext(catalog.lab!.models.zero!).pi!, PI_DAY)).toMatchObject({ input_window: 4096, price: null, cache_short: null });
   });
 });

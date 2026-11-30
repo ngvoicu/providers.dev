@@ -317,16 +317,6 @@ export const SafeValueSchema = z
   })
   .describe("The safe value of one quantity and every statement it was chosen from. Since 1.4.0.") satisfies z.ZodType<SafeValue>;
 
-export const PriceTierSchema = z
-  .strictObject({
-    input_tokens_above: z.int().min(0).describe("The tier holds for a request whose context is above this many tokens."),
-    input: z.number().min(0).nullable().describe("US dollars per million tokens. Null = the source states none in this tier."),
-    output: z.number().min(0).nullable(),
-    cache_read: z.number().min(0).nullable(),
-    cache_write: z.number().min(0).nullable(),
-  })
-  .describe("One price tier by size of request, as a source states it. Since 1.4.0.") satisfies z.ZodType<PriceTier>;
-
 export const CacheWriteLifetimeSchema = z
   .strictObject({
     lifetime_s: z.int().positive().nullable().describe("The cache lifetime the price is for, in seconds. Null where the source names it otherwise (lifetime_value)."),
@@ -334,6 +324,17 @@ export const CacheWriteLifetimeSchema = z
     price: z.number().min(0).describe("US dollars per million tokens written to the cache with that lifetime."),
   })
   .describe("A cache-write price the source keys by the cache lifetime a request asks for, as the price table of the entry's page shows it beside the base rates. Since 1.10.0.") satisfies z.ZodType<CacheWriteLifetime>;
+
+export const PriceTierSchema = z
+  .strictObject({
+    input_tokens_above: z.int().min(0).describe("The tier holds for a request whose context is above this many tokens."),
+    input: z.number().min(0).nullable().describe("US dollars per million tokens. Null = the source states none in this tier."),
+    output: z.number().min(0).nullable(),
+    cache_read: z.number().min(0).nullable(),
+    cache_write: z.number().min(0).nullable().describe("The tier's price of a cache write. Null where the source states none, or keys it by lifetime (cache_write_lifetimes)."),
+    cache_write_lifetimes: z.array(CacheWriteLifetimeSchema).describe("The tier's cache-write prices the source keys by lifetime (a rule whose condition is request.context_tokens above the tier's size together with cache.retention_s or cache.retention_value equal to a value, in US dollars per million tokens), in the order of its rules. Empty = it keys none in this tier; Pi's catalog keys none. Between providers.dev and models.dev they are compared as part of other. Since 1.17.0."),
+  })
+  .describe("One price tier by size of request, as a source states it. Since 1.4.0.") satisfies z.ZodType<PriceTier>;
 
 export const PriceStatementSchema = z
   .strictObject({

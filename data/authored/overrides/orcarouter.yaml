@@ -1,0 +1,24 @@
+# ---- Cache writes above a prompt size. models.dev gives Qwen3.7 Flash a cache-write price up to 32,000 tokens and
+# none in its two tiers above; OrcaRouter's model page prices a cache write in all three. The rest of each tier
+# stays as models.dev has it.
+provider: orcarouter
+rules:
+  - models: [qwen/qwen3.7-flash]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 32000 } }, price: 0.1, cache: { read: 0.02, write: 0.125 } }
+              - { when: { context: { gt: 256000 } }, price: 0.2, cache: { read: 0.04, write: 0.25 } }
+    reason: >-
+      OrcaRouter's model page gives a cache-write price in each of its three tiers by input size; models.dev gives the
+      tiers above 32,000 tokens no cache-write price.
+    evidence:
+      - kind: documented
+        url: https://www.orcarouter.ai/models/qwen/qwen3.7-flash
+        date: "2026-11-30"
+        note: >-
+          Pricing, columns Input | Output | Cache read | Cache write (per 1M tokens): "Up to 32K $0.030 $0.130 $0.0060
+          $0.038"; ">32K–256K $0.100 $0.400 $0.020 $0.125"; "Over 256K $0.200 $0.800 $0.040 $0.250". "Tier selected by
+          input token count of each request".

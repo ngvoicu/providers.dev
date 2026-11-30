@@ -130,11 +130,16 @@ export function safeWarning(safe: SafeValue, quantity: Exclude<SafeQuantity, "pr
 const dollars = (value: number | null): string => (value === null ? '<span class="muted">Not stated</span>' : `${usdUnrounded(value)} <span class="unit">/ 1M</span>`);
 const TIER_PARTS = [["input", "input"], ["output", "output"], ["cache_read", "cache read"], ["cache_write", "cache write"]] as const;
 
-/** A source's tiers by size of request, one per line: "Above 200,000: input $4, output $18". */
+/**
+ * A source's tiers by size of request, one per line: "Above 200,000: input $4, output $18", and a cache write keyed by
+ * lifetime with its lifetime: "cache write $5 (30 min)".
+ */
 function tiersText(tiers: readonly PriceTier[] | null): string {
   if (tiers === null) return '<span class="muted">Not readable as tiers</span>';
   if (tiers.length === 0) return "No tiers";
-  return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${TIER_PARTS.filter(([key]) => tier[key] !== null).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`).join(", ")}</span>`).join("")}</span>`;
+  const keyed = (tier: PriceTier): string[] =>
+    tier.cache_write_lifetimes.map((rate) => `cache write ${usdUnrounded(rate.price)} (${e(rate.lifetime_s === null ? (rate.lifetime_value ?? "") : duration(rate.lifetime_s))})`);
+  return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${[...TIER_PARTS.filter(([key]) => tier[key] !== null).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`), ...keyed(tier)].join(", ")}</span>`).join("")}</span>`;
 }
 
 /** A source's cache-write prices keyed by lifetime, one per line: "$5 / 1M · 5 min lifetime". */

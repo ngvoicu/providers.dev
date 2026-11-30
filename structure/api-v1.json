@@ -5132,7 +5132,7 @@
         "tiers": {
           "type": "array",
           "items": {
-            "ref": "PiCostTier"
+            "ref": "PriceTier"
           },
           "nullable": true
         },
@@ -5192,6 +5192,12 @@
           "type": "number",
           "minimum": 0,
           "nullable": true
+        },
+        "cache_write_lifetimes": {
+          "type": "array",
+          "items": {
+            "ref": "CacheWriteLifetime"
+          }
         }
       }
     },

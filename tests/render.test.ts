@@ -862,7 +862,7 @@ describe("the safe values of an entry page", () => {
     const price = base.safe.price;
     return {
       input_window: pair("tokens", 200000, 190000), max_output: pair("tokens", 32000, 16000), cache_short: pair("seconds", 300, 600), cache_long: pair("seconds", 3600, 0),
-      price: { ...price, agreement: differ ? "differ" : "agree", differs: differ ? ["input", "cache_read", "tiers"] : [], sources: [...price.sources, { ...price.sources[0]!, source: "pi.dev", input: differ ? 0.1 : 0.083333, date: "2026-11-12", tiers: differ ? [{ input_tokens_above: 200000, input: 0.2, output: 8, cache_read: null, cache_write: null }] : [] }] },
+      price: { ...price, agreement: differ ? "differ" : "agree", differs: differ ? ["input", "cache_read", "tiers"] : [], sources: [...price.sources, { ...price.sources[0]!, source: "pi.dev", input: differ ? 0.1 : 0.083333, date: "2026-11-12", tiers: differ ? [{ input_tokens_above: 200000, input: 0.2, output: 8, cache_read: null, cache_write: null, cache_write_lifetimes: [] }] : [] }] },
       differing: differ ? ["input_window", "max_output", "cache_short", "cache_long", "price"] : [],
     };
   };
@@ -1274,7 +1274,7 @@ describe("pi's catalog on an entry's page and in a row", () => {
   it("6. a price in a warning is never rounded, a part and a tier alike", () => {
     // The second review: 0.0156275 and 0.0156276 both read $0.015628.
     const summary = structuredClone(index.entries.find((entry) => entry.ref === "lab/full")!);
-    const tier = { input_tokens_above: 100, input: 0.123451, output: 3, cache_read: 0.2, cache_write: null };
+    const tier = { input_tokens_above: 100, input: 0.123451, output: 3, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [] };
     summary.safe.price = {
       source: "models.dev", date: "2026-11-13", agreement: "differ", differs: ["output", "tiers"],
       sources: [

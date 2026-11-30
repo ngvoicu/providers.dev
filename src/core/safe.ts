@@ -83,6 +83,11 @@ export interface PriceTier {
   output: number | null;
   cache_read: number | null;
   cache_write: number | null;
+  /**
+   * The cache-write prices of the tier the source keys by lifetime (a rule whose condition is the context above the
+   * tier's size and the lifetime a request asks for), in the order of its rules. Empty = it keys none. Since 1.17.0.
+   */
+  cache_write_lifetimes: CacheWriteLifetime[];
 }
 /**
  * A cache-write price the source keys by the cache lifetime a request asks for (`cache.retention_s` or
@@ -538,7 +543,7 @@ export function piStatements(block: PiBlock, date: string | null): PiStatements 
       cache_write: above0(block.cost.cache_write),
       tiers: [...block.cost.tiers]
         .sort((a, b) => a.input_tokens_above - b.input_tokens_above)
-        .map((tier) => ({ input_tokens_above: tier.input_tokens_above, input: above0(tier.input), output: above0(tier.output), cache_read: above0(tier.cache_read), cache_write: above0(tier.cache_write) })),
+        .map((tier) => ({ input_tokens_above: tier.input_tokens_above, input: above0(tier.input), output: above0(tier.output), cache_read: above0(tier.cache_read), cache_write: above0(tier.cache_write), cache_write_lifetimes: [] })),
     },
   };
 }
