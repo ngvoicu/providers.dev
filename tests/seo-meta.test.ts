@@ -476,8 +476,16 @@ describe("structured data", () => {
     for (const path of ["site-shell/index.html", "provimux/index.html", "provimux/support/index.html", "provimux/not-found/index.html", "pi-cache-keeper/index.html", "pi-cache-keeper/not-found/index.html", "teamvssolo/index.html", "teamvssolo/results/index.html", "teamvssolo/tests/index.html", "teamvssolo/method/index.html", "teamvssolo/not-found/index.html"]) {
       const html = readFileSync(join(built, path), "utf8");
       expect(footer(html).split(OWNER_LINK).length - 1, path).toBe(1);
-      // The link is followed by the contact, as the plan places it.
-      expect(footer(html), path).toMatch(/Gabriel Voicu<\/a><\/li>\s*<li><a href="mailto:office@providers\.dev">Contact<\/a>/);
+      // The link is followed by the contact, as the plan places it; on every site but Team vs Solo, the LLM cost audit
+      // sits between them. The benchmark carries no offer, so it stays independent.
+      const audit = '<li><a href="https://ngvoicu.dev/consulting/#llm-cost-audit">LLM cost audit</a></li>';
+      if (path.startsWith("teamvssolo/")) {
+        expect(footer(html), path).toMatch(/Gabriel Voicu<\/a><\/li>\s*<li><a href="mailto:office@providers\.dev">Contact<\/a>/);
+        expect(html, path).not.toContain("llm-cost-audit");
+      } else {
+        expect(footer(html), path).toMatch(/Gabriel Voicu<\/a><\/li>\s*<li><a href="https:\/\/ngvoicu\.dev\/consulting\/#llm-cost-audit">LLM cost audit<\/a><\/li>\s*<li><a href="mailto:office@providers\.dev">Contact<\/a>/);
+        expect(footer(html).split(audit).length - 1, path).toBe(1);
+      }
     }
     for (const path of ["provimux/index.html.md", "provimux/support/index.html.md", "pi-cache-keeper/index.html.md", "teamvssolo/index.html.md", "teamvssolo/method/index.html.md"]) {
       expect(readFileSync(join(built, path), "utf8"), path).toContain("[Gabriel Voicu](https://ngvoicu.dev/)");
