@@ -221,9 +221,10 @@ describe("the results file as the pages read it", () => {
   });
 
   it("says in plain words why a run is not ranked, for every word a record can carry", () => {
-    // The words of the record's vocabularies the pages say in words.
+    // The words of the record's vocabularies the pages say in words. unranked_why is every word the benchmark can write
+    // (its results tool's WORDS_ANY_STATUS and WORDS_DONE, v1/tools/results/eligibility.mjs).
     const vocabularies: Record<string, string[]> = {
-      unranked_why: ["no-audit", "needs-look", "change-unanswered", "no-progress", "runaway-price", "price-stop", "price-unknown", "not-judged", "suite-dirty", "pin-not-matched", "parts-missing", "model-mismatch", "extension-changed"],
+      unranked_why: ["tests-setting", "no-audit", "needs-look", "change-unanswered", "no-progress", "runaway-price", "price-stop", "price-unknown", "not-judged", "suite-dirty", "pin-not-matched", "parts-missing", "model-mismatch", "extension-changed"],
       status_why: ["read-outside", "mode-not-kept", "by-hand", "owner-setup-seen", "scoring-failed"],
       ended_by: ["done-word", "chief-ended", "owner-turns-used-up", "time-up", "price-stop", "no-progress", "runaway-price", "chief-failed", "aborted", "runner-error"],
       status: ["done", "cut", "stopped", "failed", "void"],

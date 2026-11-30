@@ -18,7 +18,7 @@ const jsonLd = productPage(TEAMVSSOLO_SITE, "/tests/", { title, description }, [
     <p class="crumbs"><a href="/">Team vs Solo</a> / Tests</p>
     <h1>The tests</h1>
     <p class="tvs-lead">Each test is one written request for a piece of software. The model gets the request and the starting files. Checks it never sees then score what it built.</p>
-    <p class="tvs-sub">providers.dev keeps its requests and scoring checks private. <a href="/method/#public">What is public and what is not</a></p>
+    <p class="tvs-sub">providers.dev keeps its requests private. The checks are hidden from the model: for Valkey they are a fixed subset of Valkey's own public integration tests, for the other tests they are private. <a href="/method/#public">What is public and what is not</a></p>
     <div class="tvs-tests">
       {TESTS.map((test) => {
         const own = all.filter((board) => board.suite === test.name);

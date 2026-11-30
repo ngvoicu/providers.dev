@@ -134,7 +134,7 @@ const others = all.slice(1);
         <li><strong>Few runs.</strong> A setup is played once or a few times. Models do not do the same thing twice, so one run is one sample, and a small difference between two runs says little.</li>
         <li><strong>List prices, not bills.</strong> The price is the tokens at list price. A subscription changes what you pay, not the price counted here.</li>
         <li><strong>A few tests, not all of programming.</strong> Each test is one kind of job. A setup that leads here may not lead on your work.</li>
-        <li>providers.dev keeps its scoring checks private. You can read how a run is scored, but you cannot read the checks.</li>
+        <li>The models never see the checks. For Valkey they are a fixed subset of Valkey's own public integration tests; for the other tests providers.dev keeps them private. You can read how a run is scored, but you cannot read those checks.</li>
         <li><strong>Models and tools change.</strong> A result holds for the models, the tools and their versions it was run with, on its date.</li>
       </ul>
       <p class="tvs-more"><a href="/method/#limits">All limits</a></p>

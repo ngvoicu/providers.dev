@@ -104,8 +104,9 @@ const toc = [
 
         <h2 id="public">Public and private</h2>
         <p><strong>Public:</strong> this method, and the results of each round once it is complete, with one record for each run.</p>
-        <p><strong>Private:</strong> the benchmark's code, the requests and the scoring checks.</p>
-        <p>This means nobody outside can repeat a run today. Weigh the results with that in mind.</p>
+        <p><strong>Private:</strong> the benchmark's code and the requests.</p>
+        <p><strong>The checks</strong> are hidden from the model. For Valkey they are a fixed subset of Valkey's own public integration tests, chosen by the benchmark, with a few of their lines changed. For the other tests they are private.</p>
+        <p>Without the code and the requests, nobody outside can repeat a run today. Weigh the results with that in mind.</p>
 
         <h2 id="limits">Limits</h2>
         <ul>
@@ -118,7 +119,7 @@ const toc = [
           <li><strong>Models and tools change.</strong> A result holds for the models, tools and versions it was run with, on its date.</li>
           <li><strong>Through a gateway, the account may differ.</strong> A model reached through a gateway can be answered by a subscription login or by an API key of the same model. It is still that model's run.</li>
           <li><strong>The screen is not proof.</strong> A clean run showed no sign of reading the checks. That is all it means.</li>
-          <li><strong>One party runs it.</strong> providers.dev makes and runs this benchmark, and the checks are private, so no one else can repeat a run.</li>
+          <li><strong>One party runs it.</strong> providers.dev makes and runs this benchmark. Its requests are private, and so are the checks of every test but Valkey, so no one else can repeat a run.</li>
         </ul>
         <p>Questions about the method: <a href="mailto:office@providers.dev">office@providers.dev</a></p>
       </div>

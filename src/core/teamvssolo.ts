@@ -147,6 +147,7 @@ const ENDED_BY: Record<string, string> = {
 export const endedWords = (endedBy: string | null): string => (endedBy === null ? "How it ended is not known." : (ENDED_BY[endedBy] ?? endedBy));
 
 const UNRANKED: Record<string, string> = {
+  "tests-setting": "A run made while testing the benchmark's own program, never ranked.",
   "no-audit": "Its records were not screened for reads outside the project.",
   "needs-look": "The screen flagged its records and no person has looked at them yet.",
   "change-unanswered": "It did not answer the change to the request.",
@@ -400,7 +401,7 @@ export const TESTS: readonly TestText[] = [
   {
     name: "valkey",
     line: "Build a Valkey-compatible server in Go or Rust.",
-    text: "The model builds a server that speaks the Redis and Valkey protocol, in Go or Rust, using the language's standard library only. Hidden checks score it on 1,707 cases.",
+    text: "The model builds a server that speaks the Redis and Valkey protocol, in Go or Rust, using the language's standard library only. Checks hidden from the model score it on 1,707 cases: a fixed subset of Valkey's own public integration tests, chosen by the benchmark, with a few of their lines changed.",
   },
   {
     name: "ferry",
