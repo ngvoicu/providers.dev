@@ -639,7 +639,7 @@ describe("resolve: measurements", () => {
   });
 
   it("refuses an excluded run marked no_cached_tokens that does not say what a page needs", () => {
-    const base = { schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, cache: [] };
+    const base = { schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, counting_rules: COUNTING_RULES, cache: [] };
     const marked = { id: "night/V1", reason: "r", route: "lab-api", client: "vendor-cli", model: "m", date: "2026-11-23", source: "results/V1.jsonl", no_cached_tokens: true, mark: "the vendor's CLI reported no cached tokens" };
     expect(ObservedFileSchema.safeParse({ ...base, excluded: [marked, { id: "x", reason: "r" }] }).success).toBe(true);
     expect(ObservedFileSchema.safeParse({ ...base, excluded: [{ ...marked, mark: undefined }] }).success).toBe(false);
