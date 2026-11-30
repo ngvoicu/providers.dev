@@ -133,10 +133,12 @@ describe("catalog rules: GPT, read in the id only", () => {
     ["gpt-sol", "gpt-5.6-sol"], ["gpt-sol", "gpt-5-6-sol"], ["gpt-sol", "openai-gpt-56-sol"], ["gpt", "openai-gpt-52"], ["gpt-mini", "openai-gpt-54-mini"],
     ["gpt-sol", "gpt-5.6-sol:official"], ["gpt", "gpt-5.1-instant"], ["gpt", "gpt-5-thinking"], ["gpt", "gpt-5.2-fast"], ["gpt-codex", "gpt-5.3-codex-xhigh"],
     ["gpt", "gpt-5-image"], ["gpt", "gpt-5.4-image-2"], ["gpt", "gpt-5-search-api"], ["gpt-codex", "duo-chat-gpt-5-3-codex"], ["gpt-luna", "us.openai.gpt-5.6-luna"],
+    ["gpt-free", "gpt-5.4:free"], ["gpt-free", "gpt-5.5:free"],
   ];
   const kept: GptEntry[] = [
     ["gpt-sol", "gpt-6-sol"], ["gpt-sol", "gpt-6.1-sol@eu"], ["gpt-sol", "openai-gpt-61-sol"], ["gpt-sol", "gpt-6-1-sol"], ["gpt-astra", "gpt-6-astra:low-cost"],
     ["gpt", "gpt-6.2"], ["gpt", "gpt-7"], ["gpt-sol", "gpt-7-sol"], ["gpt-sol", "openai-gpt-62-sol"],
+    ["gpt-free", "gpt-6:free"], ["gpt-free", "gpt-6.1-sol:free"],
     // Moving aliases: no version in the id, whatever the canonical id or the name says.
     ["gpt", "gpt-latest"], ["gpt", "gpt-chat-latest"], ["gpt-sol", "gpt-sol-latest"], ["gpt-mini", "openai/gpt-mini-latest", "openai/gpt-5-4-mini", "GPT mini latest (GPT-5.4 mini)"],
     ["gpt", "gpt-daybreak-red-latest", "openai/gpt-5-6-sol"],
