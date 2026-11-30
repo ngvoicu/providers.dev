@@ -700,7 +700,7 @@ describe("pi's catalog on the pages", () => {
     expect(listOf("warn-row-max_output")).toMatch(/^Not all sources agree Maximum output models\.dev 5,000 tokens \(the value on this page\) \d{4}-\d\d-\d\d pi\.dev 4,000 tokens 2026-11-20 How a value is chosen$/);
     // The input price: providers.dev's, with its evidence, is the value (the fixture's models.dev lists none); pi's beside it.
     expect(listOf("warn-price-input")).toBe("Not all sources agree Input providers.dev $2 / 1M (the value on this page) 2026-11-01 Evidence pi.dev $4 / 1M 2026-11-20 How a value is chosen");
-    expect([...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1])).toEqual(["tile-input_window", "tile-max_output", "tile-price", "row-input_window", "row-max_output", "price-input"]);
+    expect([...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1])).toEqual(["tile-input_window", "tile-max_output", "tile-price", "row-input_window", "row-max_output", "answer-price", "price-input"]);
     // The values stay the entry's own; pi's cache write is 0, which is not a statement.
     expect(text(html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")).replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, ""))).toMatch(/^Context window 500,000 tokens Maximum output 5,000 tokens Price \$2 \/ \$16/);
     expect(html).not.toContain('popovertarget="warn-price-cache_write"');

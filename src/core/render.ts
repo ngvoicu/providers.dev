@@ -15,7 +15,7 @@ import {
 import type { ProviderSummary, Summary } from "./entries.ts";
 import type { InputWindowMeasurement } from "./limits.ts";
 import { conditionText } from "./conditions.ts";
-import type { PricingRule, RequestControl } from "./policy-contract.ts";
+import type { Condition, PricingRule, RequestControl } from "./policy-contract.ts";
 import {
   duration,
   entryHref,
@@ -33,6 +33,7 @@ import {
 import type { Json, JsonObject } from "./merge.ts";
 import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
+import type { RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
 import { lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
@@ -374,70 +375,189 @@ function lifetimeOf(rule: PricingRule): string | null {
 /** The part of the price each of the four text charges is, where the sources compare it (`safe.price.differs`). */
 const PRICE_PART: Readonly<Record<string, PricePart>> = { "text.input": "input", "text.output": "output", "text.cache_read": "cache_read", "text.cache_write": "cache_write" };
 
+/** A rate in US dollars per million tokens: the unit a line of rates says once, after its amounts. */
+const perMillionTokens = (rate: Pick<PricingRule, "currency" | "unit">): boolean => rate.currency === "USD" && rate.unit?.name === "token" && rate.unit.quantity === 1000000;
+
+/** The lifetime a condition names where it is a cache lifetime and nothing else: "30 min", or the provider's own word for it. */
+function lifetimeWord(condition: Condition): string | null {
+  if (condition.kind !== "predicate" || condition.op !== "eq") return null;
+  if (condition.field === "cache.retention_s" && typeof condition.value === "number") return duration(condition.value);
+  return condition.field === "cache.retention_value" && typeof condition.value === "string" ? condition.value : null;
+}
+
 /**
- * The price of an entry, `pricing` whole: one row per base charge, then one block per condition. The warning is on a
- * row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
+ * A price set under a condition and a cache lifetime together ("context above 272,000 tokens and cache lifetime 30
+ * min") is the price of that lifetime under the condition: the condition without the lifetime, and the lifetime, which
+ * the charge is then named with. Anything else is its condition whole. The words move; no rate does.
  */
-function priceSection(summary: Summary, today: Today): string {
+function underCondition(rule: PricingRule): { when: Condition | null; lifetime: string | null } {
+  const when = rule.when;
+  if (rule.operation !== "set" || when?.kind !== "all") return { when, lifetime: null };
+  const keyed = when.conditions.filter((part) => lifetimeWord(part) !== null);
+  const rest = when.conditions.filter((part) => lifetimeWord(part) === null);
+  if (keyed.length !== 1 || rest.length === 0) return { when, lifetime: null };
+  return { when: rest.length === 1 ? rest[0]! : { kind: "all", conditions: rest }, lifetime: lifetimeWord(keyed[0]!) };
+}
+
+/** One charge and its rate in a line of rates; `lifetime` where the charge is a cache write of one lifetime. */
+interface RateItem { meter: string; rate: Pick<PricingRule, "amount" | "currency" | "unit">; lifetime: string | null }
+
+/**
+ * Charges and their rates on one line, each charge named before its rate: "Input $4, Output $15, Cache read $0.20 / 1M
+ * tokens". Where every rate is in US dollars per million tokens the unit is said once, after them; otherwise each rate
+ * carries its own. `factor` is the multiplier the rates are the result of, said last. The comma between two charges is
+ * read out and written in the markdown; in sight, each charge stands in a column of its own.
+ */
+function ratesLine(items: readonly RateItem[], factor: number | null, own: boolean): string {
+  const compact = items.length > 0 && items.every((item) => perMillionTokens(item.rate));
+  const rates = items
+    .map((item, at) => {
+      const amount = own && item.rate.amount === 0 ? "Free" : compact ? usdUnrounded(item.rate.amount) : rateHtml(item.rate);
+      const comma = at < items.length - 1 ? '<span class="sr-only">,</span>' : "";
+      return `<span class="rate"><span class="rate-charge">${e(meterLabel(item.meter))}${item.lifetime ? ` (${e(item.lifetime)})` : ""}</span> <span class="rate-amount">${amount}${comma}</span></span>`;
+    })
+    .join("");
+  return `<span class="rates-line">${rates}${compact ? '<span class="rate-unit">/ 1M tokens</span>' : ""}${factor === null ? "" : `<span class="factor" title="The base rates times ${e(String(factor))}.">· × ${e(String(factor))}</span>`}</span>`;
+}
+
+/** One condition of the price: what it is, its lines of rates, and what its rates apply to. */
+interface PriceCondition { when: Condition | null; rules: PricingRule[]; lines: string }
+
+/**
+ * The conditions of the price, in the order of the API: per condition, the charges it sets on one line, then one line
+ * per multiplier with the prices it makes of the base rates (`resulting_rates`). A cache write keyed by a lifetime
+ * under a condition stands with that condition (`underCondition`).
+ */
+function priceConditions(conditional: readonly PricingRule[], own: boolean): PriceCondition[] {
+  const groups = new Map<string, { when: Condition | null; rules: PricingRule[]; sets: RateItem[]; scaled: string[] }>();
+  for (const rule of conditional) {
+    const { when, lifetime } = underCondition(rule);
+    const key = JSON.stringify(when);
+    const group = groups.get(key) ?? { when, rules: [], sets: [], scaled: [] };
+    groups.set(key, group);
+    group.rules.push(rule);
+    if (rule.operation === "set") group.sets.push({ meter: rule.meter, rate: rule, lifetime });
+    else if (rule.resulting_rates) group.scaled.push(ratesLine([...rule.resulting_rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map((rate) => ({ meter: rate.meter, rate, lifetime: null })), rule.amount, own));
+    // A multiplier with no base rate to scale: the factor and the charges it is on.
+    else group.scaled.push(`<span class="rates-line"><span class="rate"><span class="rate-charge">${e(meterLabel(rule.meter))}</span> <span class="rate-amount">× ${e(String(rule.amount))}</span></span></span>`);
+  }
+  return [...groups.values()].map((group) => ({
+    when: group.when,
+    rules: group.rules,
+    lines: [...(group.sets.length ? [ratesLine([...group.sets].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)), null, own)] : []), ...group.scaled].join(""),
+  }));
+}
+
+/** The evidence of a price the provider documents: the page and its date in sight, what the note says of it folded under them. */
+function priceEvidence(items: readonly PublishedEvidence[]): string {
+  return `<ul class="evidence price-evidence">${items
+    .map(
+      (item) =>
+        `<li><span class="badge ${item.kind}">${item.kind}</span> <a href="${e(item.url)}" rel="noopener">${e(shortUrl(item.url))}</a> <span class="muted date">${e(item.date)}</span>${item.note ? `<details class="source-note"><summary>Source note</summary><p class="hint">${e(item.note)}</p></details>` : ""}</li>`,
+    )
+    .join("")}</ul>`;
+}
+
+/** An instant of the API in UTC as a page writes it: "2026-12-01 08:00 UTC". */
+const instantText = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, 16)} UTC`;
+
+/** A rate in effect as an item of a line of rates: its charge, and the cache lifetime it is keyed by where it is. */
+const inEffectItem = (rate: RateInEffect): RateItem => ({ meter: rate.meter, rate, lifetime: rate.lifetime_s !== null ? duration(rate.lifetime_s) : rate.lifetime_value });
+
+/**
+ * The answer of the Price section, before any table: the price of text input and output in effect when the data was
+ * published (`price_in`, `price_out`, as the tile has them) and until when (`next_change.at` of
+ * `price_at_publication`); whose price it is; then the rate of every charge from that instant (`next_change.rates`);
+ * then, for a provider's own price, the page it is from. Every word is a field of the API: the page compares no date.
+ */
+function priceAnswer(summary: Summary, providerName: string, today: Today): string {
+  const pricing = summary.pricing;
+  const own = ownPrice(summary);
+  const { price_in: input, price_out: output } = summary;
+  const next = summary.price_at_publication.next_change;
+  const side = (value: number | null, word: string): string => `<span class="side">${value === null ? DASH : `<span class="amount">${usdUnrounded(value)}</span>`} ${word}</span>`;
+  let now: string;
+  if (input === null && output === null) {
+    // No price per token for text: the first charge in effect, in its own unit, with its name.
+    const other = summary.price_at_publication.rates.filter((rate) => rate.lifetime_s === null && rate.lifetime_value === null).sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+    now = other ? `<span class="amount">${rateHtml(other)}</span> <span class="per">${e(meterLabel(other.meter))}</span>` : `<span class="amount none">${pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}</span>`;
+  } else if (own && input === 0 && output === 0) now = '<span class="amount">Free</span>';
+  else now = `${side(input, "input")}<span class="dot">·</span>${side(output, "output")} <span class="per">per 1M tokens</span>`;
+  const until = next ? `<span class="until"><span class="dot">·</span> until <span class="date">${e(instantText(next.at))}</span></span>` : "";
+  const whose = pricing.reference_ref
+    ? `<p class="price-whose">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>, as a reference. This entry is a subscription and is not paid per token.</p>`
+    : own
+      ? `<p class="price-whose">${e(providerName)}'s own price for this entry</p>`
+      : summary.access === "subscription" && pricing.rules !== null
+        ? `<p class="price-whose">${e(LISTED_PRICE)}</p>`
+        : "";
+  const then = next ? `<p class="price-then"><span class="when">Then</span>${ratesLine([...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map(inEffectItem), null, own)}</p>` : "";
+  // The page the provider's own price is from, last: the answer and when it changes come before their source.
+  const source = own ? priceEvidence(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" }))) : "";
+  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${then}${source}</div>`;
+}
+
+const APPLIES_NOW = '<span class="chip dated now" title="A rate on a date that holds at the time this data was published.">Applies now</span>';
+const NEXT_CHANGE = '<span class="chip dated" title="A rate on a date that has not begun: the next change of the rates in effect.">Next</span>';
+
+/**
+ * The price of an entry, read from the answer down. First the answer (`priceAnswer`): the price in effect, until when,
+ * whose it is, and the rates that follow. Then one row per charge with its rate in effect at the publication time
+ * (`rates` of `price_at_publication`), the same rows on every entry; where a rule on the date alone holds
+ * (`date_rules`), the base rate of each charge stands beside it, since the rate in effect is then no longer the base.
+ * Then the conditional rates, `pricing.rules` whole, one row per condition: its charges and rates on a line, and what
+ * they apply to; a dated condition says whether it applies now or is the next change, as the API says it. The warning
+ * is on a row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
+ */
+function priceSection(summary: Summary, providerName: string, today: Today): string {
   const pricing = summary.pricing;
   const price = summary.safe.price;
+  const atPublication = summary.price_at_publication;
   const rules = pricing.rules ?? [];
   const base = rules.filter((rule) => rule.when === null && rule.operation === "set");
   const byLifetime = rules.filter((rule) => lifetimeOf(rule) !== null);
   const conditional = rules.filter((rule) => (rule.when !== null || rule.operation === "multiply") && lifetimeOf(rule) === null);
+  const held = new Set(atPublication.date_rules.filter((rule) => rule.holds).map((rule) => rule.id));
+  const begins = new Set(atPublication.next_change?.begins ?? []);
   // Every entry has the same five rows, the text charges; a charge the source prices beyond them gets a row too
   // (cache storage, and audio, image, video and web search, each in its own unit).
-  const meters = [...new Set([...METER_ORDER.slice(0, 5), ...base.map((rule) => rule.meter), ...byLifetime.map((rule) => rule.meter)])].sort((a, b) => meterRank(a) - meterRank(b));
+  const meters = [...new Set([...METER_ORDER.slice(0, 5), ...atPublication.rates.map((rate) => rate.meter), ...base.map((rule) => rule.meter), ...byLifetime.map((rule) => rule.meter)])].sort((a, b) => meterRank(a) - meterRank(b));
   const absent = pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN;
   const own = ownPrice(summary);
+  const amount = (rate: Pick<PricingRule, "amount" | "currency" | "unit">): string => (own && rate.amount === 0 ? FREE : rateHtml(rate));
+  const keyed = (rate: string, lifetime: string): string => `${rate} <span class="muted">· ${e(lifetime)} lifetime</span>`;
   const rows = meters
     .map((meter) => {
-      const ownRates = base.filter((rule) => rule.meter === meter).map((rule) => (own && rule.amount === 0 ? FREE : rateHtml(rule)));
-      const lifetimes = byLifetime.filter((rule) => rule.meter === meter).map((rule) => `${rateHtml(rule)} <span class="muted">· ${e(lifetimeOf(rule)!)} lifetime</span>`);
-      const value = [...ownRates, ...lifetimes];
+      const inEffect = atPublication.rates.filter((rate) => rate.meter === meter).map((rate) => (rate.lifetime_s === null && rate.lifetime_value === null ? amount(rate) : keyed(amount(rate), rate.lifetime_s !== null ? duration(rate.lifetime_s) : rate.lifetime_value!)));
       const part = PRICE_PART[meter];
       const warning = part ? priceWarning(price, [part], meterLabel(meter), warnId("price", part), today) : "";
-      return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${value.length ? value.join("<br>") : absent}</span></span></td></tr>`;
+      // The base rate, where a dated rule holds: the rate with no condition applied, and the rates keyed by a lifetime.
+      const listed = [...base.filter((rule) => rule.meter === meter).map(amount), ...byLifetime.filter((rule) => rule.meter === meter).map((rule) => keyed(amount(rule), lifetimeOf(rule)!))];
+      const baseCell = held.size > 0 ? `<td class="num base-rate" data-label="Base rate"><span class="rates">${listed.length ? listed.join("<br>") : absent}</span></td>` : "";
+      return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}</tr>`;
     })
     .join("");
+  const baseHead = held.size > 0 ? '<th scope="col" class="num" title="The rate with no condition applied: what the dated rates that apply now have replaced or scaled.">Base rate</th>' : "";
 
-  // One block per condition, in the order of the API: its charges and what each costs when the condition holds.
-  const groups = new Map<string, PricingRule[]>();
-  for (const rule of conditional) {
-    const key = JSON.stringify(rule.when);
-    groups.set(key, [...(groups.get(key) ?? []), rule]);
-  }
-  const changes = [...groups.values()]
-    .map((members) => {
-      const first = members[0]!;
-      const lines = members
-        .flatMap((rule) => {
-          if (rule.operation === "set") return [{ meter: rule.meter, rate: rateHtml(rule) }];
-          const factor = `<span class="muted">· × ${e(String(rule.amount))}</span>`;
-          if (!rule.resulting_rates) return [{ meter: rule.meter, rate: `× ${e(String(rule.amount))}` }];
-          return rule.resulting_rates.map((rate) => ({ meter: rate.meter, rate: `${rateHtml(rate)} ${factor}` }));
-        })
-        .sort((a, b) => meterRank(a.meter) - meterRank(b.meter));
-      const period = members.find((rule) => rule.period !== null)?.period;
-      const label = period ? `<strong>${PERIOD_LABEL[period]}</strong><div class="hint">${e(first.when ? conditionText(first.when) : "")}</div>` : e(first.when ? conditionText(first.when) : "Always");
-      const applies = members.every((rule) => rule.applies_to === first.applies_to) && first.applies_to ? APPLIES_TO[first.applies_to] : UNKNOWN;
-      const span = lines.length > 1 ? ` rowspan="${lines.length}"` : "";
-      // One row group per condition: where the table is stacked, the condition, its charges and what it applies to stay together.
-      return `<tbody>${lines.map((line, at) => `<tr${at === 0 ? ' class="group"' : ""}>${at === 0 ? `<th scope="rowgroup"${span}>${label}</th>` : ""}<td>${e(meterLabel(line.meter))}</td><td class="num">${line.rate}</td>${at === 0 ? `<td class="applies"${span} data-label="Applies to">${applies}</td>` : ""}</tr>`).join("")}</tbody>`;
+  // One row per condition, in the order of the API: its charges and what each costs when the condition holds.
+  const changes = priceConditions(conditional, own)
+    .map((item) => {
+      const first = item.rules[0]!;
+      const period = item.rules.find((rule) => rule.period !== null)?.period;
+      const said = e(item.when ? conditionText(item.when) : "Always");
+      // A condition on the date alone: whether it holds at the publication time, or begins at the next change.
+      const state = item.rules.some((rule) => held.has(rule.id)) ? ` ${APPLIES_NOW}` : item.rules.some((rule) => begins.has(rule.id)) ? ` ${NEXT_CHANGE}` : "";
+      const label = period ? `<strong>${PERIOD_LABEL[period]}</strong><div class="hint">${item.when ? said : ""}</div>` : `${said}${state}`;
+      const applies = item.rules.every((rule) => rule.applies_to === first.applies_to) && first.applies_to ? APPLIES_TO[first.applies_to] : UNKNOWN;
+      // One row group per condition: where the table is stacked, the condition, its rates and what they apply to stay together.
+      return `<tbody><tr class="group"><th scope="rowgroup">${label}</th><td class="rates-cell span-row">${item.lines}</td><td class="applies" data-label="Applies to">${applies}</td></tr></tbody>`;
     })
     .join("");
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";
-  const note = pricing.reference_ref
-    ? `<p class="hint">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>. This entry is a subscription and is not paid per token.</p>`
-    : own
-      ? `<p class="hint">The provider's own price for this entry, as its documentation states it. Where it changes on a date, the dated rates are under Conditional rates.</p>${evidenceList(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" })))}`
-      : summary.access === "subscription" && pricing.rules !== null
-        ? `<p class="hint">${e(LISTED_PRICE)}</p>`
-        : "";
   const ratesWarning = priceWarning(price, ["tiers", "other"], "Conditional rates", warnId("price", "rates"), today);
-  return `${note}<div class="scroll"><table class="facts pairs stack-phone"><thead><tr><th scope="col">Base charge</th><th scope="col" class="num">Rate</th></tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="scroll price-card">${priceAnswer(summary, providerName, today)}<table class="facts pairs stack-phone"><thead><tr><th scope="col">Charge</th><th scope="col" class="num">Rate</th>${baseHead}</tr></thead><tbody>${rows}</tbody></table></div>
 <h3 class="with-warning"><span>Conditional rates</span>${ratesWarning}</h3>
-<div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Charge</th><th scope="col" class="num">Rate</th><th scope="col">Applies to</th></tr></thead>${changes || `<tbody><tr class="empty-row"><td colspan="4" class="muted">${none}</td></tr></tbody>`}</table></div>
+<div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Rates</th><th scope="col">Applies to</th></tr></thead>${changes || `<tbody><tr class="empty-row"><td colspan="3" class="muted">${none}</td></tr></tbody>`}</table></div>
 <details><summary>Other prices in the source, not shown above (${pricing.unparsed.length})</summary>${pricing.unparsed.length ? `<pre>${e(JSON.stringify(pricing.unparsed, null, 2))}</pre>` : `<p class="muted mt-3">No other prices</p>`}</details>`;
 }
 
@@ -931,7 +1051,7 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="price">
   <h2 id="price">Price</h2>
-  ${priceSection(summary, today)}
+  ${priceSection(summary, provider.name, today)}
   <h3>Request controls</h3>
   ${requestControlTable(summary.request_controls.items.filter((control) => control.id !== "cache.retention"))}
 </section>

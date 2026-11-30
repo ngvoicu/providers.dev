@@ -188,7 +188,8 @@ describe("uniform pricing and controls", () => {
     expect(html).toContain("Input above 200,000 tokens");
     expect(html).toContain("<strong>Off-peak hours</strong>");
     expect(html).toContain("From 16:00 UTC");
-    expect(html).toContain('$1 <span class="muted">/ 1M tokens</span> <span class="muted">· × 0.5</span>');
+    // One line per condition: each charge before its rate, the unit once, then the multiplier the rates come from.
+    expect(html).toContain('<span class="rate"><span class="rate-charge">Input</span> <span class="rate-amount">$1<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Output</span> <span class="rate-amount">$5<span class="sr-only">,</span></span></span><span class="rate"><span class="rate-charge">Cache read</span> <span class="rate-amount">$0.10</span></span><span class="rate-unit">/ 1M tokens</span><span class="factor" title="The base rates times 0.5.">· × 0.5</span>');
     expect(html).toContain("Whole request");
     expect(html).toContain("x-example-cache");
     expect(html).not.toContain("the prices above do not change");

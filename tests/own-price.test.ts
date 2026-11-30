@@ -117,8 +117,23 @@ describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Dev
     expect(page).toContain(words);
     expect(price).toContain(`[docs.devin.ai/desktop/models](${DOCS})`);
     expect(price).toContain(`through ${expected.free_until} (Pacific time)`);
-    expect(price).toContain("| Input | Free |");
-    expect(price).toContain(`| From ${expected.reduced_from.slice(0, 10)} 08:00 UTC | Input | $0.50 / 1M tokens |`);
+    // The answer first: the price in effect and until when, whose it is, then the rates from the next change.
+    const t = Date.parse(generatedAt);
+    const stage = t < Date.parse(expected.reduced_from) ? 0 : t < Date.parse(expected.list_from) ? 1 : 2;
+    const reduced = `${expected.reduced_from.slice(0, 10)} 08:00 UTC`;
+    const list = `${expected.list_from.slice(0, 10)} 08:00 UTC`;
+    const [inList, outList, readList] = expected.list.map((amount) => `$${amount.toFixed(amount < 1 ? 2 : 0)}`);
+    const rates: string[] = ["Input $0.50, Output $2.50, Cache read $0.05 / 1M tokens", `Input ${inList}, Output ${outList}, Cache read ${readList} / 1M tokens`];
+    const now = tile === "Free" ? "Free" : `${tile.replace(" / ", " input · ")} output per 1M tokens`;
+    expect(price.split("\n").slice(2, 5)).toEqual([stage === 2 ? now : `${now} · until ${[reduced, list][stage]}`, "", "Devin's own price for this entry"]);
+    if (stage < 2) expect(price).toContain(`\n\nThen ${rates[stage]}\n\n`);
+    else expect(price).not.toContain("Then ");
+    // Each charge at its rate in effect; the base rate beside it once a dated rate applies.
+    expect(price).toContain(["| Input | Free |", "| Input | $0.50 / 1M tokens | Free |", `| Input | ${inList} / 1M tokens | Free |`][stage]);
+    // The dated changes among the conditional rates, one row each, and where each stands.
+    const mark = (at: number): string => (stage > at ? " Applies now" : stage === at ? " Next" : "");
+    expect(price).toContain(`| From ${reduced}${mark(0)} | ${rates[0]} | Whole request |`);
+    expect(price).toContain(`| From ${list}${mark(1)} | ${rates[1]} | Whole request |`);
     expect(price).not.toContain("$0 /");
   });
 });

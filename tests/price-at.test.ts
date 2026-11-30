@@ -255,6 +255,32 @@ describe("devin/swe-2's schedule, built on several days", () => {
     if (day.tile !== "Free") expect(row).not.toContain("Free");
   }, 60_000);
 
+  it.each(DAYS.map((day) => [day.instant, day] as const))("on %s: the Price section answers with the price in effect, until when, and what follows", async (instant, day) => {
+    const entry = await page(builds.get(instant)!, `/entries/${REF}`, instant);
+    const price = plain(entry.slice(entry.indexOf('<h2 id="price">'), entry.indexOf("<h3>Request controls"))).replace(/ ,/g, ",");
+    const reduced = "Input $0.50, Output $2.50, Cache read $0.05 / 1M tokens";
+    const list = "Input $3, Output $15, Cache read $0.30 / 1M tokens";
+    if (day.tile === "Free") {
+      expect(price).toContain(`Free · until 2026-12-01 08:00 UTC`);
+      expect(price).toContain(`Then ${reduced}`);
+      // No dated rate applies yet: each charge at its base rate, and no column for it.
+      expect(price).toContain("Charge Rate Input Free Output Free Reasoning output Unknown Cache read Free Cache write Unknown");
+      expect(price).toContain(`From 2026-12-01 08:00 UTC Next ${reduced} Whole request From 2027-01-01 08:00 UTC ${list} Whole request`);
+      expect(price).not.toContain("Applies now");
+    } else if (day.tile === "$0.50 / $2.50") {
+      expect(price).toContain("$0.50 input · $2.50 output per 1M tokens · until 2027-01-01 08:00 UTC");
+      expect(price).toContain(`Then ${list}`);
+      // The rate in effect, and beside it the base rate it replaced.
+      expect(price).toContain("Charge Rate Base rate Input $0.50 / 1M tokens Free Output $2.50 / 1M tokens Free Reasoning output Unknown Unknown Cache read $0.05 / 1M tokens Free Cache write Unknown Unknown");
+      expect(price).toContain(`From 2026-12-01 08:00 UTC Applies now ${reduced} Whole request From 2027-01-01 08:00 UTC Next ${list} Whole request`);
+    } else {
+      expect(price).toContain("$3 input · $15 output per 1M tokens Added login's own price for this entry");
+      expect(price).not.toMatch(/until|Then |Next/);
+      expect(price).toContain("Charge Rate Base rate Input $3 / 1M tokens Free Output $15 / 1M tokens Free Reasoning output Unknown Unknown Cache read $0.30 / 1M tokens Free Cache write Unknown Unknown");
+      expect(price).toContain(`From 2026-12-01 08:00 UTC Applies now ${reduced} Whole request From 2027-01-01 08:00 UTC Applies now ${list} Whole request`);
+    }
+  }, 60_000);
+
   it("gives the same data at two instants of one day between two changes", async () => {
     const first = await builtAt("2026-12-02T04:17:00Z");
     const second = await builtAt("2026-12-02T22:51:00Z");

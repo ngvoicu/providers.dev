@@ -169,13 +169,27 @@ describe("the entry page", () => {
     expect(pages.login).toContain("API list prices of");
   });
 
-  it("keeps a condition, its charges and what it applies to in one row group", () => {
+  it("gives each condition one row: the condition, its charges and rates on a line, and what they apply to", () => {
     const table = pages.full.slice(pages.full.indexOf('<table class="facts conditional'), pages.full.indexOf("</table>", pages.full.indexOf('<table class="facts conditional')));
+    const said = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ,/g, ",").trim();
     // Two conditions in the fixture: the context above 200,000 tokens, and the hours from 16:00.
     expect(count(table, "<tbody>")).toBe(2);
+    expect(count(table, "<tr")).toBe(3);
     expect(count(table, '<th scope="rowgroup"')).toBe(2);
     expect(count(table, '<td class="applies"')).toBe(2);
-    for (const group of table.split("<tbody>").slice(1)) expect(count(group, '<th scope="rowgroup"')).toBe(1);
+    const [context, hours] = table.split("<tbody>").slice(1).map(said);
+    expect(context).toBe("Context above 200,000 tokens Input $4 / 1M tokens Whole request");
+    // A multiplier: the prices it makes of the base rates, the unit once, then the factor.
+    expect(hours).toBe("Off-peak hours From 16:00 UTC Input $1, Output $5, Cache read $0.10 / 1M tokens · × 0.5 Whole request");
+  });
+
+  it("answers first: the price in effect and whose it is, before the base charges", () => {
+    const answer = (html: string): string => html.slice(html.indexOf('<div class="price-answer">'), html.indexOf('<table class="facts pairs', html.indexOf('<div class="price-answer">'))).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    expect(answer(pages.full)).toBe("$2 input · $10 output per 1M tokens");
+    expect(answer(pages.login)).toBe("$2 input · $10 output per 1M tokens API list prices of lab/full , as a reference. This entry is a subscription and is not paid per token.");
+    expect(answer(pages.bare)).toBe("Unknown");
+    // The answer and the base charges are one card, on every entry.
+    for (const html of Object.values(pages)) expect(count(html, '<div class="scroll price-card"><div class="price-answer">')).toBe(1);
   });
 });
 
@@ -676,7 +690,7 @@ describe("the safe values of an entry page", () => {
   const signs = (html: string): string[] => [...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1]!);
 
   it("warns on each of the five quantities exactly where its agreement is differ, in its tile and its row; on the price, on the parts of differs", () => {
-    expect(signs(page(safeOf(true)))).toEqual(["tile-input_window", "tile-max_output", "tile-price", "tile-cache_short", "tile-cache_long", "row-input_window", "row-max_output", "price-input", "price-cache_read", "price-rates", "row-cache_short", "row-cache_long"]);
+    expect(signs(page(safeOf(true)))).toEqual(["tile-input_window", "tile-max_output", "tile-price", "tile-cache_short", "tile-cache_long", "row-input_window", "row-max_output", "answer-price", "price-input", "price-cache_read", "price-rates", "row-cache_short", "row-cache_long"]);
     expect(signs(page(safeOf(false)))).toEqual([]);
     // agreement alone decides: the same numbers that differ, published as agreeing, carry no warning.
     const told = safeOf(true);
@@ -940,7 +954,9 @@ describe("pi's catalog on an entry's page and in a row", () => {
     const pricey = page("pricey");
     expect((listOf(pricey, "warn-price-input"))).toBe("Not all sources agree Input models.dev $2 / 1M (the value on this page) 2026-11-13 pi.dev $1 / 1M 2026-11-12 How a value is chosen");
     expect((listOf(pricey, "warn-tile-price"))).toBe(text(listOf(pricey, "warn-price-input")).replace("Agree Input", "Agree Price").replace("agree Input", "agree Price"));
-    expect([...pricey.matchAll(/popovertarget="([^"]+)"/g)].map((match) => match[1])).toEqual(["warn-tile-price", "warn-price-input"]);
+    expect([...pricey.matchAll(/popovertarget="([^"]+)"/g)].map((match) => match[1])).toEqual(["warn-tile-price", "warn-answer-price", "warn-price-input"]);
+    // The answer of the Price section is the price as a whole, as the tile is: the same list.
+    expect(listOf(pricey, "warn-answer-price")).toBe(listOf(pricey, "warn-tile-price"));
     // Without pi's data, no warning on either.
     for (const model of ["full", "pricey"]) expect(page(model, meta(), true), model).not.toContain("warn-sign");
   });

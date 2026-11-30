@@ -687,22 +687,197 @@
   table.facts td.wide {
     min-width: 17rem;
   }
-  /* Conditional rates: one block of rows per condition. The line runs between conditions, not between its charges. */
-  table.facts.conditional tbody th,
-  table.facts.conditional tbody td {
-    border-bottom: 0;
+  /* The price of an entry, read from the answer down. One card: on a band, the price in effect, until when and whose
+     price it is, then the rates that follow; under the band, the rate of each charge in effect. */
+  .price-card {
+    --band: color-mix(in oklab, var(--panel) 45%, var(--bg));
   }
-  table.facts.conditional tbody + tbody > tr.group > * {
+  .price-answer {
+    padding: 0.9rem 0.9rem 1rem;
+    background: var(--band);
+    border-bottom: 1px solid var(--line-strong);
+  }
+  .price-now {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.5rem;
+    margin: 0;
+    color: var(--fg-soft);
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+  .price-now .side {
+    white-space: nowrap;
+  }
+  .price-now .amount {
+    color: var(--fg);
+    font-size: 1.5rem;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+  /* A unit inside the figure (a price per second or per image) is set as words, not as the figure */
+  .price-now .amount:not(.none) .muted {
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0;
+  }
+  .price-now .dot,
+  .price-now .per {
+    color: var(--muted);
+  }
+  .price-now .per {
+    font-size: 0.82rem;
+  }
+  .price-now .warn-sign {
+    align-self: center;
+    margin-block: 0;
+  }
+  .price-whose {
+    max-width: 62rem;
+    margin: 0.3rem 0 0;
+    color: var(--fg-soft);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
+  /* The page a provider's own price is from: the page and its date on a line, what the note says of it folded */
+  .price-evidence {
+    margin-top: 0.6rem;
+  }
+  .price-evidence li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    padding: 0;
+    font-size: 0.84rem;
+  }
+  details.source-note > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-size: 0.8rem;
+    color: var(--link);
+    list-style: none;
+  }
+  details.source-note > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.source-note > summary::before {
+    content: "▸";
+    font-size: 0.7rem;
+  }
+  details.source-note[open] {
+    flex-basis: 100%;
+  }
+  details.source-note[open] > summary::before {
+    content: "▾";
+  }
+  details.source-note > .hint {
+    max-width: 62rem;
+    margin: 0.25rem 0 0;
+    color: var(--fg-soft);
+  }
+  /* Until when the price in effect holds, on the line of the price; then the rates from that instant, a line down
+     their side tying them to the answer */
+  .price-now .until {
+    font-size: 0.95rem;
+    white-space: nowrap;
+  }
+  .price-now .until .date {
+    color: var(--fg);
+    font-size: inherit;
+    font-weight: 560;
+  }
+  .price-then {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 1.1rem;
+    margin: 0.7rem 0 0;
+    padding: 0.05rem 0 0.05rem 0.8rem;
+    box-shadow: inset 2px 0 var(--line-strong);
+    font-size: 0.9rem;
+  }
+  .price-then .when {
+    color: var(--fg);
+    font-weight: 560;
+  }
+  /* One line, with no row under it to line up with: the unit follows the last rate directly */
+  .price-then .rate:has(+ .rate-unit) {
+    min-width: 0;
+  }
+  /* A dated condition among the conditional rates: whether it applies now, or is the next change */
+  .chip.dated {
+    margin-left: 0.35rem;
+    font-family: var(--font-sans);
+    background: transparent;
+    border: 1px solid var(--line-strong);
+    color: var(--fg-soft);
+  }
+  .chip.dated.now {
+    background: var(--brand-bg);
+    border-color: var(--brand-line);
+    color: var(--brand);
+  }
+  /* The base rate beside the rate in effect, where a dated rate applies now: a step quieter than the rate */
+  table.facts td.base-rate {
+    color: var(--muted);
+  }
+  /* Charges and their rates on a line: each charge named before its rate, in a column of its own, so that the same
+     charge reads down from one line to the next; the unit once, after them; then the multiplier they come from */
+  .rates-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0;
+  }
+  .rates-line + .rates-line {
+    margin-top: 0.3rem;
+  }
+  .rate {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    min-width: 9.25rem;
+    padding-right: 1.1rem;
+    white-space: nowrap;
+  }
+  .rate-charge {
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .rate-amount {
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .rate-amount .muted {
+    font-weight: 400;
+  }
+  .rate-unit,
+  .factor {
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .factor {
+    margin-left: 0.45rem;
+    font-variant-numeric: tabular-nums;
+  }
+  /* Conditional rates: one row per condition, a line between two conditions */
+  table.facts.conditional tbody + tbody > tr > * {
     border-top: 1px solid var(--line);
-  }
-  table.facts.conditional tbody tr:not(.group):not(.empty-row) > td {
-    padding-top: 0.1rem;
-  }
-  table.facts.conditional tbody tr:has(+ tr:not(.group)) > td:not([rowspan]) {
-    padding-bottom: 0.1rem;
   }
   table.facts.conditional tbody th {
     max-width: 26rem;
+  }
+  table.facts.conditional td.applies {
+    color: var(--fg-soft);
+    white-space: nowrap;
   }
   thead th button {
     font: inherit;
@@ -2438,36 +2613,32 @@
     table.controls.stack-phone > tbody > tr > td:not(.span-row) {
       order: -1;
     }
-    /* Conditional rates: one block per condition, its charges and rates under it, then what it applies to */
-    table.facts.conditional.stack-phone > tbody {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 0.25rem 1rem;
-      padding: 0.8rem 0.9rem;
-      border-bottom: 1px solid var(--line);
-    }
-    table.facts.conditional.stack-phone > tbody:last-child {
-      border-bottom: 0;
+    /* Conditional rates: the condition, its rates under it, then what they apply to */
+    table.facts.conditional.stack-phone > tbody + tbody > tr > * {
+      border-top: 0;
     }
     table.facts.conditional.stack-phone > tbody > tr {
-      display: contents;
-    }
-    table.facts.conditional.stack-phone > tbody > tr > :is(th, td) {
-      padding: 0;
-      border: 0;
-    }
-    table.facts.conditional.stack-phone > tbody > tr > :is(th, .applies, [colspan]) {
-      grid-column: 1 / -1;
-    }
-    table.facts.conditional.stack-phone > tbody > tr > th {
-      margin-bottom: 0.2rem;
+      gap: 0.35rem 1rem;
     }
     table.facts.conditional.stack-phone > tbody > tr > .applies {
-      order: 1;
-      margin-top: 0.35rem;
+      font-size: 0.82rem;
     }
-    table.facts.conditional.stack-phone > tbody > tr > td.num {
-      text-align: right;
+    /* What a condition applies to, on one line with its label */
+    table.facts.conditional.stack-phone > tbody > tr > .applies[data-label]::before {
+      display: inline;
+      margin: 0 0.45rem 0 0;
+    }
+    table.pairs.stack-phone > tbody > tr > td.base-rate {
+      flex-basis: 100%;
+      font-size: 0.82rem;
+    }
+    table.pairs.stack-phone > tbody > tr > td.base-rate[data-label]::before {
+      display: inline;
+      margin: 0 0.45rem 0 0;
+    }
+    /* "until" on a line of its own needs no dot before it */
+    .price-now .until .dot {
+      display: none;
     }
   }
 }

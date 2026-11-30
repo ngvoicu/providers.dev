@@ -139,6 +139,18 @@ The baseline is imported from models.dev; our additions, corrections and measure
   Never "Not counted": it reads as a run thrown out. Everything else is under the row, out of sight until it is opened: the age it was
   tested from, the ages without a column, and each evaluation with its settings, raw result, own results and note.
   Nothing is left out of the page or of its markdown; a note never goes back into the row.
+- The Price section of an entry reads from the answer down (`priceSection` in `src/core/render.ts`). First the answer
+  (`priceAnswer`): `price_in` and `price_out` in words, as the tile has them, until when (`next_change.at` of the
+  summary's `price_at_publication`), and whose price it is (the provider's own, the API list price as a reference, a
+  listed price); then the rate of every charge from that instant (`next_change.rates`, "Then"); then, for a provider's
+  own price, the page it is from, its note folded. Under the answer, one row per charge with its rate in effect
+  (`price_at_publication.rates`), the same rows on every entry; where a rule on the date alone holds (`date_rules`), a
+  column beside it gives the base rate, which the rate in effect then no longer is. Then the conditional rates,
+  `pricing.rules` whole, one row per condition: its charges on a line, each named before its rate, the unit once, a
+  multiplier's factor last; a cache write keyed by a lifetime under a condition stands in that condition's row
+  (`underCondition`); a dated condition is marked `Applies now` where its rule holds and `Next` where it begins at the
+  next change. The page compares no date and no two rates: each of these is a field of the API. Nothing is left out of
+  the page or of its markdown.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the
   price) is worked out once, in `safeValues` (`src/core/safe.ts`), by one order of sources: the most direct
   measurement, providers.dev, models.dev, pi.dev; the first that states a value gives it. It is published as

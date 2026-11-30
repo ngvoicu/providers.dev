@@ -221,8 +221,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>
         The catalog shows the price of text input and output in effect when the data was published, and marks an entry that has conditional rates. That is the base price, changed by
         every rule that depends on the date alone and has taken effect: a price that changes on a date shows the new price from the first publication after it (four a day). The
-        price tile of an entry and its description say the same. The conditional rates are on the entry page, one block per condition with the price of each
-        charge: a context size ("Context above 272,000 tokens"), a service tier, a region, a date from which a price changes, or the time of day.
+        price tile of an entry and its description say the same, and so does the first line under Price on its page, which also says until when that price holds, where a dated change
+        is still to come, and whose price it is; under it stand the rates from that change on. The charges follow, each at its rate in effect when the data was published; where a dated
+        rate applies, the base rate it replaced stands beside it. The API gives all of this as <code>price_at_publication</code>. The conditional rates are on the entry page, one row
+        per condition with the price of each charge: a context size ("Context above 272,000 tokens"), a service tier, a region, a date from which a price changes, marked{" "}
+        <em>Applies now</em> or <em>Next</em>, or the time of day.
       </li>
       <li>
         <strong>Peak and off-peak hours.</strong> Some providers charge by the hour or the day of the week. The base price is the price outside the window. A rule that raises it in its
