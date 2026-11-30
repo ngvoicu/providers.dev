@@ -36,3 +36,47 @@ rules:
         default: { value: "5m" }
         conditions: []
         evidence: *source
+  # ---- Why the Gemini 4 cache lifetimes are blank on Vertex AI: Google states no lifetime for implicit caching there,
+  # only a ceiling. Explicit caching with a set lifetime ("cache control features with TTL configuration") starts on
+  # January 12, 2027 for Gemini 4 Hydrogen and later models.
+  - models: [gemini-4-carbon, gemini-4-hydrogen]
+    unknown:
+      cache_short: &vertexImplicit { kind: not_published, text: "Google states no lifetime for implicit caching on Vertex AI. A cached prefix expires no later than 24 hours after it is written, and most are evicted earlier." }
+      cache_long: *vertexImplicit
+    reason: Google's context caching page for Vertex AI states only a ceiling for an implicitly cached prefix, not a lifetime.
+    evidence: &vertexCaching
+      - kind: documented
+        url: https://cloud.google.com/vertex-ai/generative-ai/docs/context-cache/context-cache-overview
+        date: "2026-11-30"
+        note: >-
+          The page shows no date. "Implicit caching stores prefixes in two storage tiers: In-memory caching ...
+          prefixes are evicted as capacity is reclaimed. Durable caching ..." "A cached prefix expires no later than 24
+          hours after it's created, and most entries are evicted earlier." Limits: "Maximum lifetime of an implicitly
+          cached prefix: Up to 24 hours". "Starting on January 12, 2027, Gemini 4 Hydrogen and later models support
+          cache control features with TTL configuration." The in-memory and durable caching lists name Gemini 4
+          Hydrogen, Carbon and Argon; neither names Gemini 4 Neon or Gemini Omni.
+  - models: [gemini-4-neon]
+    unknown:
+      cache_short: &vertexNeon { kind: not_published, text: "Google's caching page for Vertex AI does not name Gemini 4 Neon, and states no lifetime for implicit caching: only that a cached prefix expires within 24 hours." }
+      cache_long: *vertexNeon
+    reason: Google's context caching page for Vertex AI does not name Gemini 4 Neon among the models with implicit caching, and states no lifetime.
+    evidence: *vertexCaching
+  - models: [gemini-omni-1.2-flash]
+    unknown:
+      cache_short: &vertexOmni { kind: not_published, text: "Google's caching page for Vertex AI does not name Gemini Omni, and Google states no cache lifetime for it." }
+      cache_long: *vertexOmni
+    reason: Google's context caching page for Vertex AI does not name Gemini Omni 1.2 Flash among the models with caching.
+    evidence: *vertexCaching
+  - models: [muse-ember-1.0]
+    unknown:
+      cache_short: &vertexMuse { kind: not_published, text: "Google's caching page for open models on Vertex AI does not name Muse Ember, and states no cache lifetime." }
+      cache_long: *vertexMuse
+    reason: Google's page on open models served on Vertex AI names three models with implicit caching, not Muse Ember, and states no lifetime.
+    evidence:
+      - kind: documented
+        url: https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/maas/use-open-models
+        date: "2026-11-30"
+        note: >-
+          Context caching (Preview): "The supported type of caching is implicit caching". "Supported models:
+          deepseek-v4.1-flash-maas, gemma-4-26b-a4b-it-maas, glm-5.2-maas". "Cache hits aren't guaranteed". No
+          lifetime is stated.

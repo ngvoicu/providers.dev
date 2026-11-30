@@ -571,3 +571,426 @@ rules:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"Nemotron 3.5 Super High\", \"Nemotron 3.5 Super Medium\", \"Nemotron 3.5 Super None\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
+  # ---- Limits: Devin's own model list (the owner's decision of 2026-11-30: the provider's own statement ranks above
+  # models.dev and below our measurement). Devin's list, read through a Devin login by groundtruth's discovery
+  # (listed.json), gives each model's context window and maximum output; every Devin entry takes the two figures, with
+  # the list as evidence. A measured input window still comes first; where it is above the list's window (swe-2,
+  # swe-2-1) the page shows the warning that the sources disagree.
+  - models: [claude-fable-5-2]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives claude-fable-5-2 a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id claude-fable-5-2, context_window 1000000, max_output 128000.'
+  - models: [claude-haiku-5-5]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives claude-haiku-5-5 a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id claude-haiku-5-5, context_window 1000000, max_output 128000.'
+  - models: [claude-opus-5-5]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives claude-opus-5-5 a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id claude-opus-5-5, context_window 1000000, max_output 128000.'
+  - models: [claude-sonnet-5-5]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives claude-sonnet-5-5 a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id claude-sonnet-5-5, context_window 1000000, max_output 128000.'
+  - models: [deepseek-v4-1-flash-1017]
+    set:
+      limit: { context: 1048576, output: 384000 }
+    reason: Devin's own model list gives deepseek-v4-1-flash-1017 a context window of 1,048,576 tokens and a maximum output of 384,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id deepseek-v4-1-flash-1017, context_window 1048576, max_output 384000.'
+  - models: [deepseek-v4-flash]
+    set:
+      limit: { context: 1048576, output: 384000 }
+    reason: Devin's own model list gives deepseek-v4-flash a context window of 1,048,576 tokens and a maximum output of 384,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id deepseek-v4-flash, context_window 1048576, max_output 384000.'
+  - models: [deepseek-v4-pro]
+    set:
+      limit: { context: 1048576, output: 384000 }
+    reason: Devin's own model list gives deepseek-v4-pro a context window of 1,048,576 tokens and a maximum output of 384,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id deepseek-v4-pro, context_window 1048576, max_output 384000.'
+  - models: [gemini-3-5-flash]
+    set:
+      limit: { context: 1048576, output: 65535 }
+    reason: Devin's own model list gives gemini-3-5-flash a context window of 1,048,576 tokens and a maximum output of 65,535 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-3-5-flash, context_window 1048576, max_output 65535.'
+  - models: [gemini-3-6-flash]
+    set:
+      limit: { context: 1048576, output: 65535 }
+    reason: Devin's own model list gives gemini-3-6-flash a context window of 1,048,576 tokens and a maximum output of 65,535 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-3-6-flash, context_window 1048576, max_output 65535.'
+  - models: [gemini-3-7-flash]
+    set:
+      limit: { context: 1048576, output: 65535 }
+    reason: Devin's own model list gives gemini-3-7-flash a context window of 1,048,576 tokens and a maximum output of 65,535 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-3-7-flash, context_window 1048576, max_output 65535.'
+  - models: [gemini-3-8-flash]
+    set:
+      limit: { context: 1048576, output: 65535 }
+    reason: Devin's own model list gives gemini-3-8-flash a context window of 1,048,576 tokens and a maximum output of 65,535 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-3-8-flash, context_window 1048576, max_output 65535.'
+  - models: [gemini-4-argon]
+    set:
+      limit: { context: 1048576, output: 1000000 }
+    reason: Devin's own model list gives gemini-4-argon a context window of 1,048,576 tokens and a maximum output of 1,000,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-4-argon, context_window 1048576, max_output 1000000.'
+  - models: [gemini-4-neon]
+    set:
+      limit: { context: 1048576, output: 1000000 }
+    reason: Devin's own model list gives gemini-4-neon a context window of 1,048,576 tokens and a maximum output of 1,000,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gemini-4-neon, context_window 1048576, max_output 1000000.'
+  - models: [glm-5-2]
+    set:
+      limit: { context: 200000, output: 128000 }
+    reason: Devin's own model list gives glm-5-2 a context window of 200,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id glm-5-2, context_window 200000, max_output 128000.'
+  - models: [glm-5-2-1m]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives glm-5-2-1m a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id glm-5-2-1m, context_window 1000000, max_output 128000.'
+  - models: [glm-5-3]
+    set:
+      limit: { context: 1048576, output: 128000 }
+    reason: Devin's own model list gives glm-5-3 a context window of 1,048,576 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id glm-5-3, context_window 1048576, max_output 128000.'
+  - models: [glm-5-3-flash]
+    set:
+      limit: { context: 1000000, output: 131072 }
+    reason: Devin's own model list gives glm-5-3-flash a context window of 1,000,000 tokens and a maximum output of 131,072 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id glm-5-3-flash, context_window 1000000, max_output 131072.'
+  - models: [gpt-6-1-sol]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives gpt-6-1-sol a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gpt-6-1-sol, context_window 1000000, max_output 128000.'
+  - models: [gpt-6-1-terra]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives gpt-6-1-terra a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gpt-6-1-terra, context_window 1000000, max_output 128000.'
+  - models: [gpt-6-astra]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives gpt-6-astra a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gpt-6-astra, context_window 1000000, max_output 128000.'
+  - models: [gpt-6-luna]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives gpt-6-luna a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gpt-6-luna, context_window 1000000, max_output 128000.'
+  - models: [gpt-6-sol]
+    set:
+      limit: { context: 1000000, output: 128000 }
+    reason: Devin's own model list gives gpt-6-sol a context window of 1,000,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id gpt-6-sol, context_window 1000000, max_output 128000.'
+  - models: [grok-4-6]
+    set:
+      limit: { context: 500000, output: 100000 }
+    reason: Devin's own model list gives grok-4-6 a context window of 500,000 tokens and a maximum output of 100,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id grok-4-6, context_window 500000, max_output 100000.'
+  - models: [grok-4-7]
+    set:
+      limit: { context: 500000, output: 100000 }
+    reason: Devin's own model list gives grok-4-7 a context window of 500,000 tokens and a maximum output of 100,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id grok-4-7, context_window 500000, max_output 100000.'
+  - models: [kimi-k2-6]
+    set:
+      limit: { context: 262144, output: 8192 }
+    reason: Devin's own model list gives kimi-k2-6 a context window of 262,144 tokens and a maximum output of 8,192 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id kimi-k2-6, context_window 262144, max_output 8192.'
+  - models: [kimi-k2-7]
+    set:
+      limit: { context: 262144, output: 16000 }
+    reason: Devin's own model list gives kimi-k2-7 a context window of 262,144 tokens and a maximum output of 16,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id kimi-k2-7, context_window 262144, max_output 16000.'
+  - models: [kimi-k3]
+    set:
+      limit: { context: 1048576, output: 131072 }
+    reason: Devin's own model list gives kimi-k3 a context window of 1,048,576 tokens and a maximum output of 131,072 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id kimi-k3, context_window 1048576, max_output 131072.'
+  - models: [kimi-k3-1-pro]
+    set:
+      limit: { context: 1048576, output: 131072 }
+    reason: Devin's own model list gives kimi-k3-1-pro a context window of 1,048,576 tokens and a maximum output of 131,072 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id kimi-k3-1-pro, context_window 1048576, max_output 131072.'
+  - models: [muse-wonder-1-0]
+    set:
+      limit: { context: 1048576, output: 131072 }
+    reason: Devin's own model list gives muse-wonder-1-0 a context window of 1,048,576 tokens and a maximum output of 131,072 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id muse-wonder-1-0, context_window 1048576, max_output 131072.'
+  - models: [nemotron-3-5-super]
+    set:
+      limit: { context: 1048576, output: 65536 }
+    reason: Devin's own model list gives nemotron-3-5-super a context window of 1,048,576 tokens and a maximum output of 65,536 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id nemotron-3-5-super, context_window 1048576, max_output 65536.'
+  - models: [nemotron-3-ultra]
+    set:
+      limit: { context: 1000000, output: 32768 }
+    reason: Devin's own model list gives nemotron-3-ultra a context window of 1,000,000 tokens and a maximum output of 32,768 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id nemotron-3-ultra, context_window 1000000, max_output 32768.'
+  - models: [swe-1-6]
+    set:
+      limit: { context: 200000, output: 128000 }
+    reason: Devin's own model list gives swe-1-6 a context window of 200,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-1-6, context_window 200000, max_output 128000.'
+  - models: [swe-1-7]
+    set:
+      limit: { context: 262000, output: 128000 }
+    reason: Devin's own model list gives swe-1-7 a context window of 262,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-1-7, context_window 262000, max_output 128000.'
+  - models: [swe-2]
+    set:
+      limit: { context: 262000, output: 128000 }
+    reason: Devin's own model list gives swe-2 a context window of 262,000 tokens and a maximum output of 128,000 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-2, context_window 262000, max_output 128000.'
+  - models: [swe-2-1]
+    set:
+      limit: { context: 262144, output: 65536 }
+    reason: Devin's own model list gives swe-2-1 a context window of 262,144 tokens and a maximum output of 65,536 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-2-1, context_window 262144, max_output 65536.'
+  - models: [swe-2-1-lightning]
+    set:
+      limit: { context: 262144, output: 65536 }
+    reason: Devin's own model list gives swe-2-1-lightning a context window of 262,144 tokens and a maximum output of 65,536 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-2-1-lightning, context_window 262144, max_output 65536.'
+  - models: [swe-2-flash]
+    set:
+      limit: { context: 262144, output: 131072 }
+    reason: Devin's own model list gives swe-2-flash a context window of 262,144 tokens and a maximum output of 131,072 tokens.
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: 'Devin''s own model list, read through a Devin login by groundtruth''s discovery on 2026-11-29: id swe-2-flash, context_window 262144, max_output 131072.'
+  # ---- Why the long cache lifetime is blank on Devin: Devin documents none. Its models page prices cache reads and
+  # writes and says nothing of how long a cached prompt lasts or how a request asks for a longer one.
+  - models:
+      - claude-fable-5-2
+      - deepseek-v4-1-flash-1017
+      - deepseek-v4-flash
+      - deepseek-v4-pro
+      - gemini-3-5-flash
+      - gemini-3-6-flash
+      - gemini-3-7-flash
+      - gemini-3-8-flash
+      - gemini-4-argon
+      - gemini-4-neon
+      - glm-5-2
+      - glm-5-2-1m
+      - glm-5-3
+      - glm-5-3-flash
+      - gpt-6-1-sol
+      - gpt-6-1-terra
+      - gpt-6-astra
+      - gpt-6-luna
+      - gpt-6-sol
+      - grok-4-6
+      - grok-4-7
+      - kimi-k2-6
+      - kimi-k2-7
+      - kimi-k3
+      - kimi-k3-1-pro
+      - muse-wonder-1-0
+      - nemotron-3-5-super
+      - nemotron-3-ultra
+      - swe-1-6
+      - swe-1-7
+      - swe-2
+      - swe-2-1
+      - swe-2-1-lightning
+      - swe-2-flash
+    unknown:
+      cache_long: { kind: not_published, text: "Devin documents no cache lifetime and no way for a request to ask for a longer one." }
+    reason: Devin's models page prices cache reads and writes and states no cache lifetime.
+    evidence: &devinNoLifetime
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-30"
+        note: The models page, read on this day, prices cache reads and cache writes per model and says nothing of a cache lifetime or of a field that sets one.
+  - models:
+      - claude-haiku-5-5
+      - claude-opus-5-5
+      - claude-sonnet-5-5
+    unknown:
+      cache_long: { kind: not_published, text: "Devin documents no cache lifetime, and serves its Claude models with the 5-minute cache only (measured)." }
+    reason: Devin's models page states no cache lifetime; the measurements file states that Devin serves the 5-minute cache on its Claude models.
+    evidence: *devinNoLifetime
+  # ---- Why the short cache lifetime is blank: no cache evaluation of the entry on Devin yet.
+  - models:
+      - claude-fable-5-2
+      - deepseek-v4-flash
+      - gemini-3-5-flash
+      - gemini-3-6-flash
+      - gemini-3-7-flash
+      - gemini-3-8-flash
+      - glm-5-2
+      - glm-5-2-1m
+      - glm-5-3-flash
+      - gpt-6-sol
+      - grok-4-6
+      - kimi-k2-6
+      - kimi-k2-7
+      - nemotron-3-ultra
+      - swe-1-6
+      - swe-1-7
+      - swe-2-1-lightning
+      - swe-2-flash
+    unknown:
+      cache_short: { kind: not_evaluated, text: "Not measured on Devin yet. Devin documents no cache lifetime." }
+    reason: The measurements file has no cache evaluation of these entries on Devin, and Devin's models page states no cache lifetime.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-11-30"
+        note: The measurements file of 2026-11-30 has no cache evaluation of these entries on Devin.
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-30"
+        note: The models page, read on this day, says nothing of a cache lifetime.

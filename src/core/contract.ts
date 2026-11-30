@@ -18,7 +18,7 @@ import type { CanonicalModel, CanonicalModelDetail, Correction, Documentation, F
 import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } from "./pi.ts";
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
-import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue } from "./safe.ts";
+import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "./safe.ts";
 import { Access, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -293,6 +293,15 @@ export const SourceValueSchema = z
   })
   .describe("What one source states of one quantity. Since 1.4.0.") satisfies z.ZodType<SourceValue>;
 
+export const UnknownReasonSchema = z
+  .strictObject({
+    kind: z.enum(["not_published", "not_evaluated", "unsupported"]).describe("not_published = the provider publishes no value. not_evaluated = providers.dev has not measured it yet. unsupported = a request for it was refused (measured), so there is nothing to rely on: the website says Not supported in place of Unknown. Other values may be added."),
+    text: z.string().min(1).describe("Why, in one or two short sentences, as the entry's page prints it beside the blank."),
+    date: date.nullable().describe("The day of the newest evidence the statement rests on."),
+    evidence_url: z.url().nullable().describe("That evidence."),
+  })
+  .describe("providers.dev's statement of why a quantity has no value, with its evidence. Since 1.16.0.") satisfies z.ZodType<UnknownReason>;
+
 export const SafeValueSchema = z
   .strictObject({
     value: z.number().min(0).nullable().describe("The safe value: the statement of the first source in sources (measured, providers.dev, models.dev, pi.dev) that makes one. Input window only: where that is a window and a later source states a cap on the input not above it, the cap. Null = no source states one, or providers.dev withholds it."),
@@ -304,6 +313,7 @@ export const SafeValueSchema = z
     date: date.nullable().describe("The date of that statement."),
     agreement,
     sources: z.array(SourceValueSchema).describe("One item per source that states something, in the order measured, providers.dev, models.dev, pi.dev. Empty = none does."),
+    unknown_reason: UnknownReasonSchema.nullable().describe("Since 1.16.0. Why the value is unknown, where providers.dev states it with evidence: the provider publishes none, it is not measured yet, or a request for it was refused. Null where providers.dev states nothing, and where measured, providers.dev or models.dev gives a value. A value from pi.dev leaves it as it is: the website prints it only where value is null."),
   })
   .describe("The safe value of one quantity and every statement it was chosen from. Since 1.4.0.") satisfies z.ZodType<SafeValue>;
 
@@ -675,6 +685,7 @@ export const ListingSourcesSchema = z
     variants: fieldSource,
     plans: fieldSource,
     hidden: fieldSource,
+    removed_on: fieldSource.describe("Since 1.16.0."),
   })
   .describe("Per field of a listed model, the source that gave it: listed (the vendor's own list as one signed-in account received it, through groundtruth's discovery; another plan's list may differ), providers.dev (an authored statement with evidence), models.dev, pi.dev. Null = no source states it. Other values may be added.") satisfies z.ZodType<ListingSources>;
 
@@ -697,6 +708,7 @@ export const ListingModelSchema = z
     variants: z.array(z.string()).describe("The vendor's own ids where it has one id per reasoning level (Devin), from an authored statement. Empty where id itself is what a request names. Never taken from the vendor's list."),
     plans: z.array(z.string()).describe("Plan names the vendor's own list attaches to the model, from a fixed list of single words (free, go, plus, pro, team, business, enterprise, edu, education, max), in lower case; any other name is left out. Empty = none. No prices, allowances or quotas."),
     hidden: z.boolean().nullable().describe("The vendor's list marks the model as not shown in pickers. Null = not stated."),
+    removed_on: date.nullable().describe("Since 1.16.0. The day the provider's own page says the model is removed from its list (a removal it announces, or one past), from an authored statement with evidence. Null = none stated."),
     listed_by: z.array(listingSource).min(1).describe("The sources whose list of the provider names this model, in the fixed order listed, providers.dev, models.dev, pi.dev. listed: the vendor's own list as one signed-in account received it, read through a client by groundtruth's discovery (on a subscription login, the model is offered on that account's plan; another plan's list may differ). The others are public or authored lists. Never empty. The date of each list is in the listing's lists. Since 1.6.0. Other values may be added."),
     sources: ListingSourcesSchema,
   })

@@ -33,3 +33,17 @@ rules:
           - Documented for the Responses API.
           - '"24h" asks for up to 24 hours. It is not a lifetime the cache is sure to have.'
         evidence: *source
+  # ---- Why Muse Ember 1.0's cache lifetimes are blank: Meta states no duration for either retention.
+  - models: [muse-ember-1.0]
+    unknown:
+      cache_short: { kind: not_published, text: "Meta states no duration for its default in-memory cache. A cached prefix is evicted under memory pressure or after inactivity." }
+      cache_long: { kind: not_published, text: 'Meta''s "24h" retention keeps a cached prefix up to 24 hours: a ceiling, not a lifetime to rely on.' }
+    reason: Meta's prompt caching page gives no duration for the default in-memory cache, and "up to 24 hours" for the longer retention.
+    evidence:
+      - kind: documented
+        url: https://dev.meta.ai/docs/prompt-caching#cache-retention
+        date: "2026-11-30"
+        note: >-
+          "By default a cached prefix lives in memory and is evicted under pressure or after inactivity." "in_memory":
+          "Keep the cache in memory (the default behavior). Fastest access; evicted under memory pressure." "24h":
+          "Request extended retention, keeping the cached prefix active for longer, up to 24 hours."

@@ -153,6 +153,8 @@ What the build reports (in the console, on the *Our data* page and in `/api/v1/m
   folded: the entry is published with models.dev's price and its dated rule. Review the fold.
 - **rule-date-unread**: an entry's `release_date` is neither a day (`YYYY-MM-DD`) nor a month (`YYYY-MM`), so the
   release rules cannot place it. It is published; correct the date with an override.
+- **unknown-reason-unused**: an override says why a quantity of an entry is unknown (`unknown`), but a source now gives
+  it a value. The statement is not published; remove it.
 
 ## Authoring
 
@@ -177,6 +179,29 @@ rules:
 
 `id`, `models` and `providers_dev` cannot be overridden. To remove an entry, use `exclude: true` instead of `set`.
 To remove a whole provider, put `exclude: { reason, evidence }` at the top of the file.
+
+### Say why a value is unknown
+
+Where no source gives an entry's context window, maximum output or a cache lifetime, the page says Unknown. Where
+providers.dev knows why, a rule says it with `unknown`, per quantity, with the rule's `reason` and `evidence`:
+
+```yaml
+  - models: [gpt-6.1-terra]
+    unknown:
+      cache_long: { kind: not_published, text: OpenAI documents no cache lifetime for the plan, and no request for a longer lifetime has been sent on Terra. }
+    reason: OpenAI's Codex pages state no cache lifetime for the ChatGPT plan.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/codex/models
+        date: "2026-11-30"
+        note: The page says nothing of prompt caching or a cache lifetime.
+```
+
+`kind` is `not_published` (the provider publishes none), `not_evaluated` (not measured yet) or `unsupported` (a
+request for it was refused: the page shows "Not supported" in place of Unknown). The text is printed under the blank,
+on the entry's page, and published as `safe.<quantity>.unknown_reason` with the newest evidence's date and address.
+It is a statement about a blank: where a source gives the quantity a value, it is not published and the build warns
+(`unknown-reason-unused`). It never sets a value.
 
 ### Leave out earlier versions of a family
 
@@ -446,6 +471,10 @@ rules:                    # optional: fields of models, by id or for every model
     evidence:
       - { kind: documented, url: https://example.com/limits, date: "2026-11-22" }
 ```
+
+A rule may also set `removed_on` (a day), where the provider's own page gives the day a model leaves its list; the
+provider's page prints "Removed on" and the day under the model (since API 1.16.0). Once the model is gone from the
+provider's page, take it out of the list instead.
 
 `set` takes the fields of a listed model: `name`, `owner`, `released`, `context_window`, `max_input`, `max_output`,
 `input_modalities`, `output_modalities`, `reasoning` (`supported`, `levels`, `budget_min`, `budget_max`,
@@ -812,6 +841,13 @@ page says both in the cache section's band, under its answer. `[]` where the fil
 `unchecked_between_s`, `setting_id`, `stands` and `added_by_proxy` on every cache evaluation, and `setting_id`,
 `request_settings` and `added_by_proxy` on every lifetime item. A measured item is now one client with one request setting (`setting_id`, reasoning
 included), where it was one client with one lifetime asked for; its evaluations are those that stand.
+1.16.0 added `unknown_reason` to every safe value of a number quantity (`safe.input_window`, `max_output`,
+`cache_short`, `cache_long`): why the value is unknown, where providers.dev states it in an override's `unknown`
+("Say why a value is unknown", under Authoring), `{ kind, text, date, evidence_url }`, `kind` one of `not_published`,
+`not_evaluated` and `unsupported`; null where it states nothing and where a source other than pi.dev gives a value. The
+entry's page prints the text under the blank, and "Not supported" in place of Unknown for `unsupported`. It also added
+`removed_on` to every listed model, with its source: the day the provider's own page gives for the model's removal
+from its list, from an authored listing.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

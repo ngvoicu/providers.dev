@@ -24,6 +24,8 @@ rules:
       groundtruth sent one request on a ChatGPT plan's Codex login with prompt_cache_options.ttl "12h" (OpenAI's field
       for the 12-hour lifetime on the API) and the plan refused it with HTTP 400, "prompt_cache_options is not
       supported on this model". The message refuses the field itself, not the value.
+    unknown:
+      cache_long: { kind: unsupported, text: 'The plan refused a request for the 12-hour lifetime (HTTP 400, measured 2026-11-29). OpenAI documents no cache lifetime for the plan.' }
     evidence:
       - kind: measured
         url: https://github.com/ngvoicu/groundtruth/blob/main/results/codex-cache-ab-2026-11-29/ttl-probe.jsonl
@@ -52,3 +54,16 @@ rules:
             url: https://developers.openai.com/codex/models
             date: "2026-11-29"
             note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.
+  # ---- Why the long cache lifetime is blank on the other Codex entries: OpenAI documents no cache lifetime for the
+  # ChatGPT plan, and no request for a longer lifetime has been sent on these models (only on gpt-6.2-sol, above).
+  - models: [gpt-6-astra, gpt-6-luna, gpt-6-sol, gpt-6.1-sol, gpt-6.1-terra, gpt-6.2-astra]
+    unknown:
+      cache_long: { kind: not_published, text: "OpenAI documents no cache lifetime for the plan, and no request for a longer lifetime has been sent on this model yet." }
+    reason: >-
+      OpenAI's Codex pages state no cache lifetime for the ChatGPT plan. The one request for the 12-hour lifetime on
+      the plan was sent on gpt-6.2-sol (refused); none was sent on these models.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/codex/models
+        date: "2026-11-30"
+        note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.

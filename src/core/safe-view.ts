@@ -38,11 +38,25 @@ export const span = (seconds: number): string => (seconds > 0 && seconds % 86400
 /** A lifetime as a page prints it: 0 is "No safe lifetime", whatever the source; the exact seconds go in a title. */
 export const lifetimeWords = (seconds: number): string => (seconds === 0 ? "No safe lifetime" : span(seconds));
 
-const UNKNOWN_VALUE = '<span class="unknown">Unknown</span>';
+/**
+ * A blank, in words: "Not supported" where providers.dev states that a request for it was refused (`unknown_reason`
+ * of kind unsupported), else "Unknown"; the statement's text in its title, where there is one.
+ */
+export function blankText(safe: Partial<Pick<SafeValue, "unknown_reason">>): string {
+  const reason = safe.unknown_reason ?? null;
+  const words = reason?.kind === "unsupported" ? "Not supported" : "Unknown";
+  return `<span class="unknown"${reason ? ` title="${e(reason.text)}"` : ""}>${words}</span>`;
+}
+
+/** Why a blank is blank, under it on an entry's page: providers.dev's statement (`unknown_reason`), and nothing where there is none or a value. */
+export function blankReason(safe: Pick<SafeValue, "value" | "unknown_reason">): string {
+  if (safe.value !== null || safe.unknown_reason === null) return "";
+  return `<div class="blank-why">${e(safe.unknown_reason.text)}</div>`;
+}
 
 /** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No safe lifetime". */
-export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit">): string {
-  if (safe.value === null) return UNKNOWN_VALUE;
+export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+  if (safe.value === null) return blankText(safe);
   if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value)}</span>`;
   return `${safe.at_least ? '<span class="bound">at least</span> ' : ""}${exact(safe.value)} <span class="unit">tokens</span>`;
 }
@@ -55,8 +69,8 @@ export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit">
 }
 
 /** The value in words, for a title: "at least 921,500 tokens", "300 s". */
-export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens">): string {
-  if (safe.value === null) return "Unknown: no source states a value.";
+export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+  if (safe.value === null) return safe.unknown_reason ? safe.unknown_reason.text : "Unknown: no source states a value.";
   if (safe.unit === "seconds") return safe.value === 0 ? "No safe lifetime: 0 s." : `${exact(safe.value)} s.`;
   const note = safe.window_tokens === null ? "" : ` ${windowNote(safe.window_tokens)}.`;
   return `${safe.at_least ? "At least " : ""}${exact(safe.value)} tokens.${note}`;

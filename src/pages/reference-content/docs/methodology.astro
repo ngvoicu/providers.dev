@@ -146,6 +146,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         things: <em>Unknown</em> (no source gives the value), <em>Unsupported</em> (a source says the entry cannot do it), <em>Not evaluated</em> (providers.dev has not measured it) or{" "}
         <em>Not applicable</em> (the field has no meaning for this entry). A subscription entry with no API price to refer to says <em>In plan</em>: there is no price per token.
         A list with nothing in it says so in words, such as <em>No corrections</em> or <em>No evidence</em>.
+        Where providers.dev knows why a context window, maximum output or cache lifetime is unknown (the provider publishes none, it has not been measured yet, or a request for it was refused), the page says so under the value, with evidence in the API (<code>unknown_reason</code>). Where the request for a lifetime was refused, the page shows <em>Not supported</em>.
       </li>
       <li>
         The API follows the same rule. Every object providers.dev publishes has all of its fields on every entry: an unknown value is <code>null</code>, never a missing field

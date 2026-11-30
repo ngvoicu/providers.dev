@@ -1,0 +1,13 @@
+# Muse Code (Meta's subscription login): what providers.dev states of its entries beyond the measurements.
+provider: meta-subscription
+rules:
+  # ---- Why the maximum output of Muse Ember 1.0 is blank on the login: the output limit has not been tested there.
+  - models: [muse-ember-1.0]
+    unknown:
+      max_output: { kind: not_evaluated, text: "Not tested on Muse Code yet. Meta's API states 524,288 tokens." }
+    reason: The limit evaluation of Muse Ember 1.0 on Muse Code measured the window only; its output limit was not tested.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/results/limits-2026-11-16/limits.jsonl
+        date: "2026-11-16"
+        note: 'The limit evaluation of muse-ember-1.0 on the Muse Code login accepted 1,047,604 tokens of input and says: "the output limit was not tested". No later limit evaluation of the model on the login is in the measurements file of 2026-11-30.'

@@ -37,7 +37,7 @@ import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
 import type { RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
-import { lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
+import { blankReason, blankText, lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const UNKNOWN = '<span class="unknown" title="The source does not say. Unknown is not zero and not unlimited.">Unknown</span>';
@@ -149,7 +149,7 @@ const LIFETIME_KEY = { short: "cache_short", long: "cache_long" } as const;
 function listValue(entry: Pick<Summary, "ref" | "safe">, quantity: Exclude<SafeQuantity, "price">, href: string, today: Today, after = false): string {
   const safe: SafeValue = entry.safe[quantity];
   const warning = safeWarning(safe, quantity, warnId(entry.ref, quantity), today);
-  const value = safe.value === null ? '<span class="unknown">Unknown</span>' : `<a class="plain" href="${e(href)}" title="${e(safeTitle(safe))}">${safeCompact(safe)}</a>`;
+  const value = safe.value === null ? blankText(safe) : `<a class="plain" href="${e(href)}" title="${e(safeTitle(safe))}">${safeCompact(safe)}</a>`;
   return `<span class="safe-cell">${after ? value + warning : warning + value}</span>`;
 }
 
@@ -1203,7 +1203,7 @@ export function entryHtml(view: EntryView): string {
   };
   /** A safe value in its row: the warning first, so that the column's numbers stay aligned on the right. */
   const row = (quantity: Exclude<SafeQuantity, "price">, more = ""): string =>
-    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${QUANTITY_HINT[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${more}</td></tr>`;
+    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${QUANTITY_HINT[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${blankReason(safe[quantity])}${more}</td></tr>`;
   const valueTable = (head: string, rows: string): string =>
     `<div class="scroll"><table class="facts safe-facts stack-phone"><thead><tr><th scope="col">${head}</th><th scope="col" class="num">Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
 
@@ -1221,11 +1221,11 @@ export function entryHtml(view: EntryView): string {
 </header>
 
 <div class="tiles tiles-five mt-6">
-  ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), note)}
-  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), "")}
+  ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), note + blankReason(safe.input_window))}
+  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), blankReason(safe.max_output))}
   ${priceTile()}
-  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), "")}
-  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), "")}
+  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), blankReason(safe.cache_short))}
+  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), blankReason(safe.cache_long))}
 </div>
 
 <section aria-labelledby="limits">

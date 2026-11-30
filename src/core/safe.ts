@@ -62,6 +62,19 @@ export interface SafeValue {
   agreement: Agreement;
   /** One item per source that states something, in the order of the sources. Empty = none does. */
   sources: SourceValue[];
+  /**
+   * Why the value is unknown, as providers.dev states it with evidence (an override's `unknown`). Null where it states
+   * nothing, and where a source other than pi.dev states a value. Since 1.16.0.
+   */
+  unknown_reason: UnknownReason | null;
+}
+
+/** providers.dev's statement of why a quantity has no value. Since 1.16.0. */
+export interface UnknownReason {
+  kind: "not_published" | "not_evaluated" | "unsupported";
+  text: string;
+  date: string | null;
+  evidence_url: string | null;
 }
 
 export interface PriceTier {
@@ -385,6 +398,7 @@ export function safeNumber(quantity: NumberQuantity, sources: readonly SourceVal
     date: picked?.date ?? null,
     agreement: agreementOf(list, (a, b) => contradicts(quantity, a, b, chosen)),
     sources: list,
+    unknown_reason: null,
   };
 }
 
@@ -546,7 +560,8 @@ export interface PiLayFacts {
 function resettle(safe: SafeValues, numbers: Record<NumberQuantity, SourceValue[]>, price: PriceStatement[], facts: PiLayFacts): SafeValues {
   const again = (quantity: NumberQuantity): SafeValue => {
     const old = safe[quantity];
-    const settled = safeNumber(quantity, numbers[quantity], facts.chosen);
+    // providers.dev's statement of why the value is unknown stays as it was: pi's item does not touch it.
+    const settled = { ...safeNumber(quantity, numbers[quantity], facts.chosen), unknown_reason: old.unknown_reason };
     const others = numbers[quantity].filter((item) => item.source !== "pi.dev");
     if (old.source === "pi.dev" || others.length === 0) return settled;
     return { ...old, sources: settled.sources, agreement: settled.agreement };
@@ -626,7 +641,7 @@ export function mirror(extension: ModelExtension): ModelExtension {
 
 /** The safe values of an entry no source states anything about. */
 export function emptySafeValues(): SafeValues {
-  const none = (unit: SafeValue["unit"]): SafeValue => ({ value: null, unit, at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [] });
+  const none = (unit: SafeValue["unit"]): SafeValue => ({ value: null, unit, at_least: false, scope: null, window_tokens: null, source: null, date: null, agreement: "none", sources: [], unknown_reason: null });
   return {
     input_window: none("tokens"),
     max_output: none("tokens"),

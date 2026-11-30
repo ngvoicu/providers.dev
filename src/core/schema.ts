@@ -129,6 +129,19 @@ export const RuleSelect = z.strictObject({
 });
 export type RuleSelect = z.infer<typeof RuleSelect>;
 
+/**
+ * Why a quantity of an entry has no value, as providers.dev states it with the rule's evidence (since API 1.16.0).
+ * not_published: the provider publishes none. not_evaluated: providers.dev has not measured it yet. unsupported: a
+ * request for it was refused, so there is none to rely on (the page says "Not supported" in place of Unknown).
+ */
+export const UNKNOWN_KINDS = ["not_published", "not_evaluated", "unsupported"] as const;
+export const UnknownStatement = z.strictObject({
+  kind: z.enum(UNKNOWN_KINDS),
+  /** One or two short sentences, shown beside the blank on the entry's page. */
+  text: z.string().min(1).max(300),
+});
+export type UnknownStatement = z.infer<typeof UnknownStatement>;
+
 export const OverrideRule = z
   .strictObject({
     /** Model ids this rule applies to. */
@@ -142,13 +155,17 @@ export const OverrideRule = z
     request_controls: RequestControlDeclarationsSchema.optional(),
     /** True removes the entries from the published catalog (a tombstone). */
     exclude: z.boolean().optional(),
+    /** Why a quantity has no value, per quantity: shown beside the blank (safe.<quantity>.unknown_reason). */
+    unknown: z
+      .strictObject({ input_window: UnknownStatement.optional(), max_output: UnknownStatement.optional(), cache_short: UnknownStatement.optional(), cache_long: UnknownStatement.optional() })
+      .optional(),
     reason: z.string().min(1),
     evidence: z.array(Evidence).min(1),
   })
   .superRefine((rule, ctx) => {
     if ((rule.models === undefined) === (rule.select === undefined)) ctx.addIssue({ code: "custom", message: "A rule names its entries with `models` or selects them with `select`: exactly one of the two." });
     // A correction changes what is published for an entry, so it names the entry. A selection follows the catalog.
-    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.cache_retention !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
+    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
     if (rule.select && !rule.request_controls?.length) ctx.addIssue({ code: "custom", path: ["request_controls"], message: "A `select` rule needs `request_controls`." });
   });
 export type OverrideRule = z.infer<typeof OverrideRule>;
@@ -462,6 +479,8 @@ export const ListingFields = z.strictObject({
   variants: z.array(ListingModelId).max(32).optional(),
   plans: z.array(planName).max(16).optional(),
   hidden: z.boolean().optional(),
+  /** The day the vendor's own page says the model is (or was) removed from the list. Since API 1.16.0. */
+  removed_on: isoDate.optional(),
 });
 export type ListingFields = z.infer<typeof ListingFields>;
 
@@ -912,6 +931,7 @@ export interface Issue {
   level: IssueLevel;
   code:
     | "orphan-override"
+    | "unknown-reason-unused"
     | "orphan-observation"
     | "excluded-observation"
     | "served-run-missing"

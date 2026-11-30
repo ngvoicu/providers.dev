@@ -40,6 +40,7 @@ import {
   type ReleaseExclusion,
   type DraftProvenance,
   type Evidence,
+  type UnknownStatement,
   type Exclusion,
   type Issue,
   type MeasuredLimit,
@@ -335,6 +336,8 @@ export function resolve(input: ResolveInput): ResolveResult {
   const retentionDeclarations = new Map<PublishedModel, CacheRetention>();
   const pricingDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>();
   const controlDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>();
+  /** providers.dev's statements of why a quantity has no value (an override's `unknown`), with the rule's evidence. */
+  const unknownDeclarations = new Map<PublishedModel, Partial<Record<Exclude<SafeQuantity, "price">, { statement: UnknownStatement; evidence: readonly Evidence[] }>>>();
 
   // 1. The upstream baseline, untouched except for our namespaced block.
   for (const [id, upstream] of Object.entries(input.upstream)) {
@@ -548,6 +551,11 @@ export function resolve(input: ResolveInput): ResolveResult {
         if (rule.cache_retention) retentionDeclarations.set(model, rule.cache_retention);
         if (rule.pricing) pricingDeclarations.set(model, rule.pricing);
         if (rule.request_controls) controlDeclarations.set(model, [...new Map([...(controlDeclarations.get(model) ?? []), ...rule.request_controls].map((control) => [control.id, control])).values()]);
+        if (rule.unknown) {
+          const stated = { ...(unknownDeclarations.get(model) ?? {}) };
+          for (const [quantity, statement] of Object.entries(rule.unknown) as [Exclude<SafeQuantity, "price">, UnknownStatement | undefined][]) if (statement) stated[quantity] = { statement, evidence: rule.evidence };
+          unknownDeclarations.set(model, stated);
+        }
         if (!rule.set) continue;
         const reserved = Object.keys(rule.set).filter((key) => RESERVED.has(key));
         if (reserved.length > 0) {
@@ -1186,6 +1194,16 @@ export function resolve(input: ResolveInput): ResolveResult {
         },
         context: contextOf,
       });
+      // Why a quantity has no value, where providers.dev states it: beside the blank on the page. A statement on a
+      // quantity some source gives a value is not published, and the build says so: the value has come since.
+      for (const [quantity, declared] of Object.entries(unknownDeclarations.get(model) ?? {}) as [Exclude<SafeQuantity, "price">, { statement: UnknownStatement; evidence: readonly Evidence[] }][]) {
+        if (safe[quantity].value !== null) {
+          issues.push({ level: "warning", code: "unknown-reason-unused", target: `${ref}#safe.${quantity}`, message: `An override says why ${quantity} of ${ref} is unknown ("${declared.statement.text}"), but a source now gives it a value. Remove the statement.` });
+          continue;
+        }
+        const source = newestSource(declared.evidence);
+        safe[quantity].unknown_reason = { kind: declared.statement.kind, text: declared.statement.text, date: source.date, evidence_url: source.evidence_url };
+      }
       // One fixed set of keys, in one order, on every entry.
       const published: ModelExtension = {
         origin: extension.origin,

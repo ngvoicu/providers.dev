@@ -51,6 +51,10 @@ The baseline is imported from models.dev; our additions, corrections and measure
   `kind`, `url` and `date`. The build fails without them. Do not invent limits, lifetimes, model mappings or dates.
 - Unknown is not zero and not unsupported. A missing value stays missing; `null` in an override means "publish as
   unknown"; `"$delete"` removes a field.
+- Every blank says why, on the page (the owner's decision of 2026-11-30): where providers.dev knows why an entry's
+  context window, maximum output or cache lifetime has no value (the provider publishes none, it is not measured yet,
+  a request for it was refused), an override's `unknown` states it with evidence, and the page prints it under the
+  blank (`safe.<quantity>.unknown_reason`, API 1.16.0; README, "Say why a value is unknown"). It never sets a value.
 - One structure. Everything providers.dev publishes of its own (a summary, a `providers_dev` record, an evaluation,
   a correction, evidence, `/api/v1/meta`) has a fixed set of keys: `null` for a value that is not known, `[]` for
   an empty list, never a missing key, and the same keys whatever the query parameters. Do not add an optional field
@@ -183,7 +187,10 @@ The baseline is imported from models.dev; our additions, corrections and measure
   safe value. One page rule only: on a provider's page, an entry's row whose safe input window or max output is null
   shows the listing's `context_window` or `max_output` of the model instead, with the list's mark (`limitCell` in
   `src/core/render.ts`). Where the entry has a measured window the listing states none (1.6.1), so nothing displaces
-  it; the API, the catalog and the entry's page are unchanged.
+  it; the API, the catalog and the entry's page are unchanged. One exception, by the owner's decision of 2026-11-30 (the
+  provider's own statement ranks above models.dev and below our measurement): Devin's entries take the context window
+  and maximum output Devin's own model list states, as corrections in `data/authored/overrides/devin.yaml` with the
+  list as `listed` evidence; a measurement still comes first.
 - Pi's values stand last. They are never written into a field of the entry (`limit`, `cost` or any other), and a safe
   value is Pi's only where no other source states one: laid on by `layPi` after the fence, from the statements the
   fence reads with `piStatements`. No value a measurement, providers.dev or models.dev states differs with or without

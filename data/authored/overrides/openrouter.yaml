@@ -228,3 +228,117 @@ rules:
         url: https://developers.openai.com/api/docs/changelog
         date: "2026-11-29"
         note: 'Under "Nov 4" (2026): "Feature · Model: gpt-image-2.6-sunburst · Model: gpt-image-2.6-flare ... Released GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare for image generation and editing". The entry under "Oct 28" is about API credits for ChatGPT subscribers.'
+  # ---- Figures OpenRouter's own model list states (openrouter.ai/api/v1/models, with ?output_modalities=all for the
+  # models that do not answer in text), re-read 2026-11-30, where models.dev gives none or another. The provider's own
+  # statement ranks above models.dev (the owner's decision of 2026-11-30).
+  - models: [openai/gpt-image-2.6-flare, openai/gpt-image-2.6-sunburst]
+    set:
+      limit: { context: 400000, output: 360000 }
+      cost:
+        image:
+          input:
+            cache: { read: 2, write: 10 }
+    reason: >-
+      OpenRouter's model list gives GPT-Image-2.6 Flare and Sunburst a context of 400,000 tokens, a maximum output of
+      360,000 tokens, and cache prices: reads $2 and writes $10 per million tokens, beside its prompt price of $8,
+      which is the image input price models.dev has. models.dev gives no limits (0) and no cache price.
+    evidence:
+      - &orList
+        kind: listed
+        url: https://openrouter.ai/api/v1/models?output_modalities=all
+        date: "2026-11-30"
+        note: >-
+          openai/gpt-image-2.6-flare and openai/gpt-image-2.6-sunburst: "context_length": 400000,
+          "top_provider": {"context_length": 400000, "max_completion_tokens": 360000}, "pricing": {"prompt":
+          "0.000008", "completion": "0.000008", "image_output": "0.00003", "input_cache_read": "0.000002",
+          "input_cache_write": "0.00001"}. Neither is in the default list, which shows text models only.
+  - models: [google/gemini-decision-1]
+    set:
+      limit: { output: 235929 }
+    reason: OpenRouter's model list gives Gemini Decision 1 a maximum output of 235,929 tokens. models.dev gives none.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models?output_modalities=all
+        date: "2026-11-30"
+        note: 'google/gemini-decision-1: "context_length": 262144, "top_provider": {"context_length": 262144, "max_completion_tokens": 235929}, "pricing": {"prompt": "0.0000001", "completion": "0", "web_search": "0.014"}, output_modalities ["decisions"].'
+  - models: [google/gemini-4-argon, google/gemini-4-carbon, google/gemini-4-hydrogen, google/gemini-4-neon]
+    set:
+      limit: { output: 943718 }
+    reason: OpenRouter's model list gives each Gemini 4 model a maximum output of 943,718 tokens; models.dev gives 65,536.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-11-30"
+        note: 'google/gemini-4-argon, google/gemini-4-carbon, google/gemini-4-hydrogen and google/gemini-4-neon: "context_length": 1048576, "top_provider": {"context_length": 1048576, "max_completion_tokens": 943718}.'
+  - models: [meta/muse-ember]
+    set:
+      limit: { output: 943718 }
+    reason: OpenRouter's model list gives Muse Ember a maximum output of 943,718 tokens; models.dev gives 524,288.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models
+        date: "2026-11-30"
+        note: 'meta/muse-ember: "context_length": 1048576, "top_provider": {"context_length": 1048576, "max_completion_tokens": 943718}, "pricing": {"prompt": "0.0000001", "completion": "0.0000005", "input_cache_read": "0.000000004", "input_cache_write": "0.000000125"}.'
+  # ---- Why cache lifetimes are blank at OpenRouter, where its caching guide (re-read 2026-11-30) says nothing more.
+  - models: [openai/gpt-6.1-terra-pro, openai/gpt-6.2-sol-pro, openai/gpt-6.2-astra-pro]
+    unknown:
+      cache_long: &orPro { kind: not_published, text: "OpenRouter's caching guide does not name the -pro models, and models.dev states no caching for them: no cache lifetime is documented." }
+    reason: OpenRouter's prompt caching guide does not name the -pro models; its list prices a cache write for them, and models.dev states no caching for them.
+    evidence: &orGuide
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching
+        date: "2026-11-30"
+        note: >-
+          The page shows no date. OpenAI: "Prompt caching with OpenAI is automated"; explicit caching: "Cached prefixes
+          have a minimum 30-minute TTL by default, or 12 hours with "ttl": "12h"." "OpenAI explicit prompt caching is
+          only supported by OpenAI GPT-5.6 and newer." Google Gemini: "Note that the TTL is on average 3-5 minutes, but
+          will vary." "Cache Writes have a 5 minute Time-to-Live (TTL) that does not update." The guide names no -pro
+          model, no image model and no Meta model, and Gemini's 5-minute TTL is the only Gemini lifetime it gives.
+  - models: [openai/gpt-6.2-astra-pro]
+    unknown:
+      cache_short: { kind: not_evaluated, text: "Not measured on OpenRouter yet, and no lifetime is documented for the -pro models." }
+    reason: The measurements file has no cache evaluation of openai/gpt-6.2-astra-pro; OpenRouter's caching guide does not name the -pro models.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-11-30"
+        note: The measurements file of 2026-11-30 has no cache evaluation of this entry.
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching
+        date: "2026-11-30"
+        note: The guide names no -pro model, and gives Gemini one cache lifetime, 5 minutes for a cache write.
+  - models: [openai/gpt-image-2.6-flare, openai/gpt-image-2.6-sunburst]
+    unknown:
+      cache_short: &orImage { kind: not_published, text: "OpenRouter's list prices cache reads and writes for this image model, and its caching guide states no cache lifetime for it." }
+      cache_long: *orImage
+    reason: OpenRouter's caching guide says nothing of image models.
+    evidence: *orGuide
+  - models: [google/gemini-decision-1, google/gemini-omni-1.2-flash]
+    unknown:
+      cache_short: &orNoCache { kind: not_published, text: "OpenRouter's list gives no cache price for this model, and its caching guide states no cache lifetime for it." }
+      cache_long: *orNoCache
+    reason: OpenRouter's list gives these two models no cache price, and its caching guide does not name them.
+    evidence: *orGuide
+  - models: [google/gemini-4-carbon, google/gemini-4-hydrogen, google/gemini-4-neon, google/gemini-4-argon]
+    unknown:
+      cache_long: { kind: not_published, text: "OpenRouter documents one lifetime for Gemini's cache, 5 minutes, and no longer one a request can ask for." }
+    reason: OpenRouter's caching guide gives Gemini one cache lifetime, 5 minutes for a cache write, and no longer one.
+    evidence: *orGuide
+  - models: [google/gemini-4-neon]
+    unknown:
+      cache_short: { kind: not_evaluated, text: "Not measured on OpenRouter yet." }
+    reason: The measurements file has no cache evaluation of google/gemini-4-neon at OpenRouter.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-11-30"
+        note: The measurements file of 2026-11-30 has no cache evaluation of this entry.
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching
+        date: "2026-11-30"
+        note: The guide names no -pro model, and gives Gemini one cache lifetime, 5 minutes for a cache write.
+  - models: [meta/muse-ember]
+    unknown:
+      cache_long: { kind: not_published, text: "OpenRouter's caching guide says nothing of Meta models: no longer lifetime is documented." }
+    reason: OpenRouter's caching guide does not name Meta's models.
+    evidence: *orGuide

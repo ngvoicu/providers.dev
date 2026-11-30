@@ -119,11 +119,15 @@ const from = (source: ListingSource | null): string => (source ? ` From ${source
 const listingTokens = (value: number | null, source: ListingSource | null): string =>
   value === null ? LISTING_UNKNOWN : `<span title="${e(`${exact(value)} tokens.${from(source)}`)}">${compactTokens(value)}</span>`;
 
-/** Lines under a model's id: the plan names the vendor's list attaches, as it writes them, and a model hidden in its picker. */
+/** A day as words: "November 30, 2026". */
+const longDate = (day: string): string => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
+
+/** Lines under a model's id: the plan names the vendor's list attaches, as it writes them, a model hidden in its picker, and the day the provider removes it. */
 function listedNotes(model: ListingModel): string {
   return [
     model.plans.length > 0 ? `<div class="hint" title="${e(`Plan names the vendor's list attaches to the model, as it writes them.${from(model.sources.plans)}`)}">Plans: ${model.plans.map(e).join(", ")}</div>` : "",
     model.hidden === true ? `<div class="hint" title="${e(`The vendor's list marks the model as not shown in its model picker.${from(model.sources.hidden)}`)}">Hidden in the vendor's picker</div>` : "",
+    model.removed_on !== null ? `<div class="hint removed-on" title="${e(`The provider's own page gives this day for the model's removal.${from(model.sources.removed_on)}`)}">Removed on ${e(longDate(model.removed_on))}</div>` : "",
   ].join("");
 }
 

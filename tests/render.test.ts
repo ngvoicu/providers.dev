@@ -854,7 +854,7 @@ describe("the safe values of an entry page", () => {
   });
   const index = buildIndex(catalog, "fixture", "2026-11-15T00:00:00Z", "2026-11-15T00:00:00Z");
   const stated = (source: SourceValue["source"], value: number, more: Partial<SourceValue> = {}): SourceValue => ({ source, value, withheld: false, at_least: false, below: null, scope: null, date: source === "pi.dev" ? "2026-11-12" : "2026-11-15", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null, ...more });
-  const number = (unit: "tokens" | "seconds", sources: SourceValue[], agreement: SafeValue["agreement"]): SafeValue => ({ value: sources[0]?.value ?? null, unit, at_least: false, scope: null, window_tokens: null, source: sources[0]?.source ?? null, date: sources[0]?.date ?? null, agreement, sources });
+  const number = (unit: "tokens" | "seconds", sources: SourceValue[], agreement: SafeValue["agreement"]): SafeValue => ({ value: sources[0]?.value ?? null, unit, at_least: false, scope: null, window_tokens: null, source: sources[0]?.source ?? null, date: sources[0]?.date ?? null, agreement, sources, unknown_reason: null });
   const base = index.entries[0]!;
   /** Every quantity stated by models.dev and pi alike, or otherwise where `differ`. */
   const safeOf = (differ: boolean): SafeValues => {
@@ -876,6 +876,27 @@ describe("the safe values of an entry page", () => {
     html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")),
   ].join(" "));
   const signs = (html: string): string[] => [...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1]!);
+
+  it("prints providers.dev's reason under a blank, in the tile and in the row, and Not supported for a refused lifetime", () => {
+    const none = (unit: "tokens" | "seconds", unknown_reason: SafeValue["unknown_reason"]): SafeValue => ({ ...number(unit, [], "none"), unknown_reason });
+    const safe: SafeValues = {
+      ...safeOf(false),
+      max_output: none("tokens", { kind: "not_evaluated", text: "Not tested on the login yet.", date: "2026-11-17", evidence_url: "https://example.com/limits" }),
+      cache_long: none("seconds", { kind: "unsupported", text: "The plan refused a request for the 12-hour lifetime.", date: "2026-11-29", evidence_url: "https://example.com/probe" }),
+      cache_short: none("seconds", null),
+    };
+    const html = page(safe);
+    const tiles = html.slice(html.indexOf('<div class="tiles'), html.indexOf('<section aria-labelledby="limits">'));
+    expect(tiles).toContain('<div class="foot"><div class="blank-why">Not tested on the login yet.</div></div>');
+    expect(tiles).toContain('<span class="unknown" title="The plan refused a request for the 12-hour lifetime.">Not supported</span>');
+    expect(tiles).toContain('<div class="foot"><div class="blank-why">The plan refused a request for the 12-hour lifetime.</div></div>');
+    const limits = html.slice(html.indexOf('<h2 id="limits">'), html.indexOf("<h3>Limit evaluations"));
+    expect(limits).toContain('<span class="unknown" title="Not tested on the login yet.">Unknown</span></span></span><div class="blank-why">Not tested on the login yet.</div></td>');
+    const cache = html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>"));
+    expect(cache).toContain(">Not supported</span></span></span><div class=\"blank-why\">The plan refused a request for the 12-hour lifetime.</div></td>");
+    // A blank with no reason is Unknown and nothing more.
+    expect(text(cache)).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown Cache lifetime, long");
+  });
 
   it("warns on each of the five quantities exactly where its agreement is differ, in its tile and its row; on the price, on the parts of differs", () => {
     expect(signs(page(safeOf(true)))).toEqual(["tile-input_window", "tile-max_output", "tile-price", "tile-cache_short", "tile-cache_long", "row-input_window", "row-max_output", "answer-price", "price-input", "price-cache_read", "price-rates", "row-cache_short", "row-cache_long"]);
@@ -1389,13 +1410,13 @@ describe("the models of a provider", () => {
   const sources = (source: ListingSource | null): ListingSources => ({
     name: source, owner: source, released: source, context_window: source, max_input: null, max_output: source, input_modalities: source, output_modalities: source,
     reasoning: { supported: source, levels: source, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null },
-    web_search: null, aliases: null, variants: null, plans: null, hidden: null,
+    web_search: null, aliases: null, variants: null, plans: null, hidden: null, removed_on: null,
   });
   const reasoning = (more: Partial<ListingReasoning>): ListingReasoning => ({ supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null, ...more });
   const model = (more: Partial<ListingModel>): ListingModel => ({
     id: "gemini-4-neon", name: "Gemini 4 Neon", owner: "google", entry: null, canonical: null, released: "2026-11-01", context_window: 1048576, max_input: null, max_output: 65536,
     input_modalities: ["text", "image"], output_modalities: ["text"], reasoning: reasoning({ supported: true, levels: ["low", "medium", "high"] }), web_search: null,
-    aliases: [], variants: [], plans: [], hidden: null, listed_by: ["listed"], sources: sources("listed"), ...more,
+    aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], sources: sources("listed"), ...more,
   });
   // One source's list, as basis says, unless the test gives lists.
   const listing = (models: ListingModel[], more: Partial<Listing> = {}): Listing => {
@@ -1496,6 +1517,12 @@ describe("the models of a provider", () => {
     expect(rowOf(html, "gemini-4-neon")).toContain(">Hidden in the vendor's picker</div>");
     expect(rowOf(html, "other")).not.toContain("Plans:");
     expect(rowOf(html, "other")).not.toContain("Hidden");
+  });
+
+  it("prints the day the provider gives for a model's removal, under its id, and nothing where it gives none", () => {
+    const html = table([], listing([model({ removed_on: "2026-11-30", sources: { ...sources("listed"), removed_on: "providers.dev" } }), model({ id: "other" })]));
+    expect(rowOf(html, "gemini-4-neon")).toContain('title="The provider&#39;s own page gives this day for the model&#39;s removal. From providers.dev.">Removed on November 30, 2026</div>');
+    expect(rowOf(html, "other")).not.toContain("Removed on");
   });
 
   it("gives each list in the page's facts, with its date and, in the hover text, how many models it names; and says when there is none", () => {

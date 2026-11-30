@@ -585,6 +585,17 @@ describe("10. layPi and withoutPi", () => {
     expect(compared).toBeGreaterThan(100);
   });
 
+  it("keeps providers.dev's reason for a blank as it is, whether pi fills the value or not, and withoutPi gives it back", () => {
+    const reason = { kind: "not_published" as const, text: "The provider documents none.", date: "2026-11-30", evidence_url: "https://example.com/docs" };
+    for (const { safe, facts } of withBlocks(piFixtures()[1]!)) {
+      const stated: SafeValues = { ...safe, cache_long: { ...safe.cache_long, unknown_reason: safe.cache_long.value === null ? reason : null } };
+      const filled: PiStatements = { date: PI_DAY, input_window: null, max_output: null, cache_short: null, cache_long: 3600, price: null };
+      const laid = layPi(stated, filled, facts);
+      expect(laid.cache_long.unknown_reason).toEqual(stated.cache_long.unknown_reason);
+      expect(withoutPi(laid, facts)).toEqual(stated);
+    }
+  });
+
   it("a block without statements changes nothing", () => {
     const nothing: PiStatements = { date: PI_DAY, input_window: null, max_output: null, cache_short: null, cache_long: null, price: null };
     for (const { safe, facts } of withBlocks(piFixtures()[1]!)) expect(layPi(safe, nothing, facts)).toEqual(safe);

@@ -118,3 +118,25 @@ rules:
           Page "Latest update: November 2026". Context caching: "Supported (Implicit only)", "Note: Explicit caching is
           not supported." Pricing: "Implicit caching only (explicit caching is not supported)."
     request_controls: *noRetention
+  # ---- Genie 4: Google's model page says context caching is not supported and gives no caching price. models.dev
+  # says nothing of caching for it.
+  - models: [genie-4]
+    set:
+      capabilities: { cache: false }
+    reason: Google's model page marks context caching "not supported" for Genie 4, and its price table gives the context caching price as "Not available".
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/genie-4
+        date: "2026-11-30"
+        note: 'Page "Latest update: November 2026". Capabilities: "Context caching": not supported. Pricing, Standard: "Context caching price: Not available" (free and paid tier).'
+  # ---- Why Gemini Omni 1.2 Flash's cache lifetimes are blank: Google's model page says nothing of caching for it.
+  - models: [gemini-omni-1.2-flash]
+    unknown:
+      cache_short: { kind: not_published, text: "Google's model page states no context caching and no cache price for this model." }
+      cache_long: { kind: not_published, text: "Google's model page states no context caching and no cache price for this model." }
+    reason: Google's model page for Gemini Omni 1.2 Flash lists no context caching capability and no cache price.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash
+        date: "2026-11-30"
+        note: 'Page "Latest update: November 2026", gemini-omni-1.2-flash: limits, versions and a price table of input and output only; the page has no row on context caching and no cache price.'

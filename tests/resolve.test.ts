@@ -146,6 +146,34 @@ describe("resolve: overrides", () => {
     expect(invalid({ request_controls: [control] })).toBe(false);
   });
 
+  it("says why a blank is blank where an override states it, and warns where a value has come since", () => {
+    const override: OverrideFile = {
+      provider: "lab",
+      rules: [{
+        models: ["model-a"],
+        unknown: {
+          cache_long: { kind: "not_published", text: "The lab documents no cache lifetime." },
+          max_output: { kind: "not_evaluated", text: "Not tested yet." },
+        },
+        reason: "The lab's page states no lifetime.",
+        evidence,
+      }],
+    };
+    const { catalog, issues } = resolve(input([override]));
+    const safe = ext(catalog.lab!.models["model-a"]!).safe;
+    expect(safe.cache_long.value).toBeNull();
+    expect(safe.cache_long.unknown_reason).toEqual({ kind: "not_published", text: "The lab documents no cache lifetime.", date: "2026-11-01", evidence_url: "https://example.com/docs" });
+    // models.dev gives the output limit: the statement is not published, and the build says so.
+    expect(safe.max_output.value).toBe(64000);
+    expect(safe.max_output.unknown_reason).toBeNull();
+    expect(issues.some((issue) => issue.code === "unknown-reason-unused" && issue.target === "lab/model-a#safe.max_output")).toBe(true);
+    // Nothing stated: null on every quantity of the other entry.
+    const other = ext(catalog.lab!.models["model-b"]!).safe;
+    expect([other.input_window, other.max_output, other.cache_short, other.cache_long].map((value) => value.unknown_reason)).toEqual([null, null, null, null]);
+    // A selection says nothing of blanks: `unknown` names its entries.
+    expect(OverrideFileSchema.safeParse({ provider: "lab", rules: [{ select: { cache_mode: "implicit" }, unknown: { cache_long: { kind: "not_published", text: "x" } }, request_controls: [], reason: "r", evidence }] }).success).toBe(false);
+  });
+
   it("publishes our value for an overridden field and upstream for the rest", () => {
     const { catalog } = resolve(input([contextOverride]));
     const model = catalog.lab?.models["model-a"];

@@ -49,6 +49,7 @@ export interface ListingSources {
   variants: ListingSource | null;
   plans: ListingSource | null;
   hidden: ListingSource | null;
+  removed_on: ListingSource | null;
 }
 
 export interface ListingModel {
@@ -79,6 +80,8 @@ export interface ListingModel {
   plans: string[];
   /** The vendor's list marks the model as not shown in pickers. Null = not stated. */
   hidden: boolean | null;
+  /** The day the provider's own page says the model is removed from its list. Null = not stated. Since 1.16.0. */
+  removed_on: string | null;
   /** The sources whose list names this model, in the fixed order of LISTING_SOURCES. Never empty. Since 1.6.0. */
   listed_by: ListingSource[];
   sources: ListingSources;
@@ -237,7 +240,7 @@ export interface ListingsInput {
 }
 
 const REASONING_KEYS = ["supported", "levels", "budget_min", "budget_max", "can_disable", "dynamic", "disable_with"] as const;
-const PLAIN_KEYS = ["name", "owner", "released", "context_window", "max_input", "max_output", "input_modalities", "output_modalities", "web_search", "aliases", "variants", "plans", "hidden"] as const;
+const PLAIN_KEYS = ["name", "owner", "released", "context_window", "max_input", "max_output", "input_modalities", "output_modalities", "web_search", "aliases", "variants", "plans", "hidden", "removed_on"] as const;
 type PlainKey = (typeof PLAIN_KEYS)[number];
 type ReasoningKey = (typeof REASONING_KEYS)[number];
 
@@ -409,6 +412,7 @@ function merged(id: string, listedBy: ListingSource[], statements: [ListingSourc
     variants: list("variants"),
     plans: list("plans"),
     hidden: plain.hidden.value as boolean | null,
+    removed_on: plain.removed_on.value as string | null,
     listed_by: listedBy,
     sources: {
       name: plain.name.source,
@@ -425,6 +429,7 @@ function merged(id: string, listedBy: ListingSource[], statements: [ListingSourc
       variants: plain.variants.source,
       plans: plain.plans.source,
       hidden: plain.hidden.source,
+      removed_on: plain.removed_on.source,
     },
   };
 }

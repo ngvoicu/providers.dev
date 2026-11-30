@@ -15,11 +15,12 @@
 #     (512,000 or 524,288); it is quoted in the evidence.
 #   thinking levels of Carbon, Argon and the others: the page says "Most adjustable Gemini models offer Low, Medium
 #     (default), and High" without naming them; only Neon's and Hydrogen's four levels are named.
-#   Orchestrator (a pairing of two listed models, not a model) and Nano Banana 2 (used by the image tool, not
-#     selectable).
+#   Orchestrator (a pairing of two listed models, not a model; the list's reason says so) and Nano Banana 2 (used by
+#     the image tool, not selectable).
 # Leaving: the page marks Gemini 4 Argon, Gemini 3.8 Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b "Will
-# be removed on November 30, 2026". A listing has no field for a removal date; the reasons say it. Remove them from
-# the list once Antigravity has removed them.
+# be removed on November 30, 2026" (still so on 2026-11-30). Each has `removed_on`, which the provider's page prints.
+# Remove them from the list, and leave out the entry gemini-3.8-flash-high with evidence, once Antigravity's page no
+# longer lists them.
 provider: antigravity
 list:
   models:
@@ -38,8 +39,22 @@ list:
     - gpt-oss-120b
   reason: >-
     Antigravity's models page lists these reasoning models, with the plans that offer each. Gemini 4 Argon, Gemini 3.8
-    Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b are marked to be removed on November 30, 2026.
+    Flash, Claude Sonnet 4.6, Claude Opus 4.6 and GPT-OSS-120b are marked to be removed on November 30, 2026. The
+    page's table also has a row Orchestrator, which is not listed here: it is not a model but a selector option that
+    pairs two listed models in one conversation, a planner (Gemini 4 Neon, Carbon or Argon, or Claude Opus 5.5) and an
+    executor (Gemini 4 Hydrogen or Claude Sonnet 5.5).
   evidence:
+    - kind: documented
+      url: https://antigravity.google/docs/models
+      date: "2026-11-30"
+      note: >-
+        Re-read on this day: the same table and marks. "* Will be removed on November 30, 2026." "Gemini 4 Argon,
+        Gemini 3.8 Flash, GPT-OSS-120b, and Claude 4.6 models are leaving on November 30, 2026." "Orchestrator is a
+        model selector option ... that pairs two models in a single conversation: a larger orchestrator (planner) model
+        plans and reviews the work, while a faster executor model carries out searches, file edits, builds, and tests."
+        Planner: Gemini 4 Neon (default), Gemini 4 Carbon, Gemini 4 Argon, Claude Opus 5.5; executor: Gemini 4 Hydrogen
+        (default), Claude Sonnet 5.5. "Each planner and executor model is also available as a standalone option in the
+        model selector".
     - kind: documented
       url: https://antigravity.google/docs/models
       date: "2026-11-29"
@@ -178,3 +193,12 @@ rules:
         date: "2026-11-29"
         note: 'GPT-OSS-120b*: ✅ Free & Google AI Plus, ✅ Google AI Pro, ✅ Google AI Ultra, ❌ Enterprise. "* Will be removed on November 30, 2026."'
       - *agy
+  # ---- The day Antigravity's page gives for the removal of five models (re-read 2026-11-30: still listed and marked).
+  - models: [gemini-4-argon, gemini-3.8-flash-high, claude-sonnet-4-6, claude-opus-4-6-thinking, gpt-oss-120b]
+    set: { removed_on: "2026-11-30" }
+    reason: Antigravity's models page marks these five models "Will be removed on November 30, 2026".
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-11-30"
+        note: 'Gemini 4 Argon*, Gemini 3.8 Flash*, Claude Sonnet 4.6 (thinking)*, Claude Opus 4.6 (thinking)*, GPT-OSS-120b*: "* Will be removed on November 30, 2026." "Gemini 4 Argon, Gemini 3.8 Flash, GPT-OSS-120b, and Claude 4.6 models are leaving on November 30, 2026."'
