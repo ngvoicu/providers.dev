@@ -7,7 +7,7 @@
 // known is null and a list with nothing in it is empty; no key is left out. So none of these schemas has an optional
 // field. Only the models.dev part of an entry or a provider keeps models.dev's shape, where a field can be absent.
 import { z } from "zod";
-import type { CacheEvaluation, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, SafeLifetime } from "./cache.ts";
+import type { CacheEvaluation, CacheFinding, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, SafeLifetime } from "./cache.ts";
 import { CacheDocumentationSchema, CacheModeDocumentationSchema, CacheRetentionSchema, RetentionProfileSchema, SupportSchema } from "./cache-contract.ts";
 import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, DocumentedCacheSchema, ModelMetadataShape, PriceConditionSchema, TextPriceSchema } from "./metadata-contract.ts";
 import { BillingUnitSchema, ConditionSchema, PolicyEvidenceSchema, PricingRuleSchema, PricingSchema, RequestBindingSchema, RequestControlSchema, RequestControlsSchema, RequestOptionSchema, RequestSettingSchema } from "./policy-contract.ts";
@@ -153,12 +153,35 @@ export const CacheLifetimeRecordSchema = z
   })
   .describe("Every cache lifetime of an entry in one list, and the safe value of each retention profile. Worked out once when the data is built. What the documentation says and what evaluations found on their dates, not a guarantee.") satisfies z.ZodType<CacheLifetimeRecord>;
 
+export const CacheFindingRunSchema = z
+  .strictObject({
+    id: z.string().describe("The id of the run in the results repository. On a served_lifetime finding, a cache run of the entry's model on its route, which is one of its evaluations where it is the newest of its client and setting."),
+    date,
+    client: z.string().describe("What sent the requests, as on an evaluation."),
+    client_label: z.string(),
+    source: z.url().describe("The raw result."),
+  })
+  .describe("Since 1.14.0. A run a cache finding rests on.") satisfies z.ZodType<CacheFindingRun>;
+
+export const CacheFindingSchema = z
+  .strictObject({
+    kind: z.enum(["no_cached_tokens", "served_lifetime"]).describe("no_cached_tokens: the vendor's own client (client) reported no cached token on any reply of these runs: they measured nothing, so they are no evaluation and set no value (the measurements file leaves them out, and the value comes from another client). served_lifetime: the one cache lifetime (lifetime_s) the provider serves the model with, as these runs of the entry's model show: each hit at some age, none after lifetime_s, and each missed at every check of a later age."),
+    retention_profile: RetentionProfileSchema.describe("The retention profile the runs are of: short, where they asked for no lifetime."),
+    text: z.string().describe("The finding, in the measurements file's words, its first letter a capital: \"The Devin CLI reported no cached tokens\", \"Devin serves the 5-minute cache\"."),
+    lifetime_s: z.int().min(1).nullable().describe("served_lifetime: the lifetime in whole seconds. Null on no_cached_tokens."),
+    client: z.string().nullable().describe("no_cached_tokens: the public id of the client whose runs reported no cached token, as on the evaluations. Null on served_lifetime."),
+    client_label: z.string().nullable().describe("Its name. Null together with client."),
+    runs: z.array(CacheFindingRunSchema).min(1).describe("The runs it rests on, newest first, then by id in plain character order."),
+  })
+  .describe("Since 1.14.0. A statement of the measurements file about an entry's cache, with the runs it rests on.") satisfies z.ZodType<CacheFinding>;
+
 export const EntryCacheSchema = z
   .strictObject({
     documented: CacheDocumentationSchema,
     retention: CacheRetentionSchema,
     lifetime: CacheLifetimeRecordSchema,
     evaluations: z.array(CacheEvaluationSchema).describe("Every published evaluation of the entry, each with its own results, newest first, then by id in plain character order. The measured items of lifetime name them by id."),
+    findings: z.array(CacheFindingSchema).describe("Since 1.14.0. What the measurements file states of the entry's cache beyond its evaluations: no_cached_tokens findings first, then served_lifetime, each kind by text. Empty = none."),
   })
   .describe("Documented caching, confirmed retention controls and evaluations, shared by the website and API.") satisfies z.ZodType<EntryCache>;
 
@@ -925,6 +948,8 @@ export const COMPONENTS = {
   CacheLifetimeItem: CacheLifetimeItemSchema,
   CacheResult: CacheResultSchema,
   CacheEvaluation: CacheEvaluationSchema,
+  CacheFinding: CacheFindingSchema,
+  CacheFindingRun: CacheFindingRunSchema,
   Capabilities: CapabilitiesSchema,
   DocumentedCache: DocumentedCacheSchema,
   Cost: CostSchema,

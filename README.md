@@ -772,6 +772,13 @@ API key (`api_key`) and with a subscription login (`login`), and how that is kno
 1.11.1 corrected the text, a patch step: the Pi import pairs each Pi provider through that list where it states the
 provider (Pi's `zai` blocks moved from `zai` to `zai-coding-plan`), and a Pi provider new to Pi's catalog is published
 as not matched yet, with a warning, instead of failing the check.
+1.14.0 added `findings` to the cache record of an entry (`providers_dev.cache.findings`): what groundtruth's
+`observed.json` states of the entry's cache beyond its evaluations, in its words, each with its runs (`id`, `date`,
+`client`, `client_label`, `source`). `no_cached_tokens`: a vendor's own client reported no cached token on any reply of
+these runs (`excluded` runs marked `no_cached_tokens`); they measured nothing and set no value, as the Devin CLI on
+Devin's GPT models, where Pi through Provimux reads cache hits on the same account. `served_lifetime`: the one lifetime
+a provider serves a model with (`served`), as "Devin serves the 5-minute cache" on Devin's Claude models. The entry's
+page says both in the cache section's band, under its answer. `[]` where the file states nothing.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

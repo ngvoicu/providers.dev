@@ -652,6 +652,43 @@ export const ObservedKnown = z.looseObject({
 });
 
 /**
+ * A run the measurements file leaves out, and why. One marked no_cached_tokens (groundtruth, from 2026-11-29) is an own
+ * client's run in which no reply reported a cached token: it names its route, client, model, date, raw result and the
+ * mark in words ("the Devin CLI reported no cached tokens"), and the entry's page says it.
+ */
+export const ObservedExcluded = z
+  .looseObject({
+    id: z.string(),
+    reason: z.string(),
+    route: z.string().optional(),
+    client: z.string().optional(),
+    model: z.string().optional(),
+    models_dev: z.string().nullable().optional(),
+    date: isoDate.optional(),
+    source: z.string().optional(),
+    no_cached_tokens: z.literal(true).optional(),
+    mark: z.string().min(1).optional(),
+  })
+  .superRefine((item, ctx) => {
+    if (!item.no_cached_tokens) return;
+    for (const field of ["route", "client", "model", "date", "source", "mark"] as const) {
+      if (item[field] === undefined) ctx.addIssue({ code: "custom", path: [field], message: `The excluded run "${item.id}" is marked no_cached_tokens and has no ${field}.` });
+    }
+  });
+export type ObservedExcluded = z.infer<typeof ObservedExcluded>;
+
+/** The one cache lifetime a provider serves a model with, in words, from the published runs it names (groundtruth, from 2026-11-29). */
+export const ObservedServed = z.looseObject({
+  route: z.string(),
+  model: z.string(),
+  models_dev: z.string().nullable().optional(),
+  ttl_s: z.int().min(1),
+  text: z.string().min(1),
+  runs: z.array(z.string()).min(1),
+});
+export type ObservedServed = z.infer<typeof ObservedServed>;
+
+/**
  * A client of the measurements file: a text that describes it, as today, or an object that may state its kind
  * (design/sources-side-by-side.md, section 13, point 4). Both are read.
  */
@@ -670,6 +707,10 @@ export const ObservedFile = z
     cache: z.array(ObservedRun),
     limits: z.array(ObservedLimit).default([]),
     known: z.array(ObservedKnown).default([]),
+    /** Runs left out, and why. Absent in files written before groundtruth published it. */
+    excluded: z.array(ObservedExcluded).optional(),
+    /** The one cache lifetime a provider serves a model with. Absent in files written before 2026-11-29. */
+    served: z.array(ObservedServed).optional(),
   })
   // One limits row per route, client and model: a new measurement of the same three replaces the row. A file with
   // two is refused rather than read in an order-dependent way, as a run with two checks at one age is.
@@ -793,6 +834,7 @@ export interface Issue {
     | "orphan-override"
     | "orphan-observation"
     | "excluded-observation"
+    | "served-run-missing"
     | "rule-version-unread"
     | "rule-date-unread"
     | "redundant-override"

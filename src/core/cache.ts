@@ -139,6 +139,37 @@ export interface EntryCache {
   /** Every lifetime known for the entry, documented or measured, and the safe value of each retention profile. */
   lifetime: CacheLifetimeRecord;
   evaluations: CacheEvaluation[];
+  /** What the measurements file states of the entry's cache beyond its evaluations, in its own words. Since 1.14.0. */
+  findings: CacheFinding[];
+}
+
+/**
+ * A statement of the measurements file about an entry's cache, in its words (groundtruth's observed.json), with the
+ * runs it rests on. no_cached_tokens: a vendor's own client reported no cached token on any reply of these runs, so
+ * they measured nothing and are no evaluation (groundtruth leaves them out); served_lifetime: the one lifetime the
+ * provider serves the model with, read from these cache runs of the entry's model, older ones of a client included. Since 1.14.0.
+ */
+export interface CacheFinding {
+  kind: "no_cached_tokens" | "served_lifetime";
+  retention_profile: RetentionProfile;
+  /** The statement, as the measurements file words it, its first letter a capital. */
+  text: string;
+  /** served_lifetime: the lifetime in seconds. Null on no_cached_tokens. */
+  lifetime_s: number | null;
+  /** no_cached_tokens: the client whose runs reported no cached token. Null on served_lifetime. */
+  client: string | null;
+  client_label: string | null;
+  /** The runs, newest first, then by id. */
+  runs: CacheFindingRun[];
+}
+
+/** A run a finding rests on: its id, date, client and raw result. */
+export interface CacheFindingRun {
+  id: string;
+  date: string;
+  client: string;
+  client_label: string;
+  source: string;
 }
 
 /** Who a lifetime is from: models.dev's documentation as imported, or providers.dev (a correction, an added entry, a measurement). */

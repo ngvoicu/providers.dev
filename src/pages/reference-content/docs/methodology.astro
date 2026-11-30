@@ -76,7 +76,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
       <li>
         On an entry reached with an API key, only requests sent straight to the provider count. On a subscription login, the vendor's own client counts first; where it measured
-        nothing, requests sent straight to the provider; where none of those either, a proxy. Measurements of the other kinds stay published on the entry's page, marked{" "}
+        nothing, requests sent straight to the provider; where none of those either, a proxy. A run in which the vendor's own client reported no cached token on any reply
+        measured nothing: it is no evaluation, and the entry's page says so with its runs. Measurements of the other kinds stay published on the entry's page, marked{" "}
         <em>For comparison</em> with what sets the value instead, and give no value.
       </li>
       <li>
@@ -509,7 +510,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       measured, what that value rests on: the age up to which every check hit and the age of the first miss, then the client that measured it and the date. It then lists the
       lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, the one that gives the value marked{" "}
       <em>Sets the value</em> and any other of its kind <em>Counts too</em>; then the others, marked <em>For comparison</em> with the client or source the value comes from
-      instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
+      instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and
+      with the runs and raw results it rests on, a vendor's own client whose runs reported no cached token (the Devin CLI on Devin's GPT models, where Pi through Provimux reads
+      cache hits on the same account), and the one lifetime a provider serves a model with (Devin serves the 5-minute cache on its Claude models). Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
       are in the hover text and in the API.
     </p>
     <p>

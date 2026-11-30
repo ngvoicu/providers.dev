@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText, type CacheEvaluation, type EntryCache, type RetentionProfile } from "../src/core/cache.ts";
+import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText, type CacheEvaluation, type CacheFinding, type EntryCache, type RetentionProfile } from "../src/core/cache.ts";
 import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
@@ -446,6 +446,39 @@ describe("prompt caching on an entry page", () => {
     expect(text(wonder.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("No lifetime asked for · Tested from 2.5 min");
   });
 
+  it("says under the answer, in the file's words, that the vendor's own client measured nothing, and which lifetime the provider serves, each with its runs (1.14.0)", () => {
+    const findingRun = (id: string, date: string, client: string, client_label: string) => ({ id, date, client, client_label, source: `https://example.com/raw/${id}.jsonl` });
+    // devin/gpt-6-1-terra: the Devin CLI reported no cached token on any reply; Pi through Provimux sets the value.
+    const pi = run("harness-2026-11-07/H10", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 2, 2], [1800, 2, 2], [2700, 0, 2]], { date: "2026-11-07" });
+    const silent: CacheFinding = {
+      kind: "no_cached_tokens", retention_profile: "short", text: "The Devin CLI reported no cached tokens", lifetime_s: null, client: "devin-cli", client_label: "The Devin CLI",
+      runs: [findingRun("own-clients-2026-11-10/DV5", "2026-11-10", "devin-cli", "The Devin CLI"), findingRun("harness-2026-11-07/H9", "2026-11-07", "devin-cli", "The Devin CLI")],
+    };
+    const gpt = page({ ...cacheOf(undefined, [pi], "subscription"), findings: [silent] });
+    const gptRows = bodies(section(gpt));
+    expect(gptRows[0]).toBe("profile: Short retention Every check hit up to 30 min. The first miss came at 45 min. Measured · Requests sent through agent+cliproxyapi · 2026-11-07 The Devin CLI reported no cached tokens on any reply: its 2 runs measured nothing, and it sets no value. Runs: own-clients-2026-11-10/DV5 2026-11-10 · harness-2026-11-07/H9 2026-11-07 1 client and setting");
+    expect(gptRows[2]).toBe("profile: Long retention No evaluation");
+    // The rows stay as they were: Pi's sets the value; the runs that measured nothing are no row, each a link to its raw result.
+    expect(gptRows[1]).toMatch(/^item measured counted: 30 min .* Requests sent through agent\+cliproxyapi Sets the value /);
+    expect(gptRows).toHaveLength(3);
+    expect(gpt).toContain('<a href="https://example.com/raw/harness-2026-11-07/H9.jsonl" rel="noopener" title="The raw result of harness-2026-11-07/H9."><code>harness-2026-11-07/H9</code></a>');
+    // One run: said in the singular.
+    expect(text(section(page({ ...cacheOf(undefined, [pi], "subscription"), findings: [{ ...silent, runs: silent.runs.slice(1) }] })))).toContain("The Devin CLI reported no cached tokens on any reply: its run measured nothing, and it sets no value. Run: harness-2026-11-07/H9 2026-11-07");
+    // devin/claude-opus-5-5: Devin serves the 5-minute cache, shown by the runs of both clients.
+    const own = run("own-clients-2026-11-10/DV1", "muse-code", "short", [[0, 1, 1], [150, 3, 3], [300, 2, 3], [450, 0, 3]], { date: "2026-11-10" });
+    const h8 = run("harness-2026-11-07/H8", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 2, 2], [1800, 0, 2]], { date: "2026-11-07" });
+    const served: CacheFinding = {
+      kind: "served_lifetime", retention_profile: "short", text: "Devin serves the 5-minute cache", lifetime_s: 300, client: null, client_label: null,
+      runs: [findingRun("own-clients-2026-11-10/DV1", "2026-11-10", "devin-cli", "The Devin CLI"), findingRun("harness-2026-11-07/H8", "2026-11-07", "agent+cliproxyapi", "Pi with pi-provimux, through Provimux")],
+    };
+    const opus = bodies(section(page({ ...cacheOf(undefined, [own, h8], "subscription"), findings: [served] })));
+    expect(opus[0]).toBe("profile: Short retention Every check hit up to 2.5 min. The first miss came at 5 min. Measured · Requests sent through muse-code · 2026-11-10 Devin serves the 5-minute cache. Shown by 2 evaluations: own-clients-2026-11-10/DV1 2026-11-10 · harness-2026-11-07/H8 2026-11-07 2 clients and settings");
+    expect(opus.map((body) => body.split(":")[0])).toEqual(["profile", "item measured counted", "item measured not-counted", "profile"]);
+    // A finding of a profile with no evaluation is said under "No evaluation"; none, and the band is as before.
+    expect(bodies(section(page({ ...cacheOf(undefined), findings: [served] })))[0]).toBe("profile: Short retention No evaluation Devin serves the 5-minute cache. Shown by 2 evaluations: own-clients-2026-11-10/DV1 2026-11-10 · harness-2026-11-07/H8 2026-11-07");
+    expect(bodies(section(page(cacheOf(undefined))))[0]).toBe("profile: Short retention No evaluation");
+  });
+
   it("says where the proxy, not the client, asked for the lifetime: its own lifetime, apart from the one the client asked for", () => {
     // claude-subscription/claude-fable-5-2 as filed on 2026-11-29: LF1 sent no ttl and Provimux asked for the hour; LF2 sent it.
     const settings = { format: "messages", ttl: "1h" };
@@ -619,7 +652,7 @@ describe("the deleted cache fields", () => {
 
   it("are in neither the summary nor the entry", () => {
     for (const key of ["cache_ttl_s", "cache_ttl_by_mode_s", "cache_results"]) expect(index.entries[0]).not.toHaveProperty(key);
-    expect(Object.keys(cache)).toEqual(["documented", "retention", "lifetime", "evaluations"]);
+    expect(Object.keys(cache)).toEqual(["documented", "retention", "lifetime", "evaluations", "findings"]);
     expect(Object.keys(cache.documented.modes.explicit)).toEqual(["support", "min_tokens", "max_breakpoints", "targets"]);
   });
 

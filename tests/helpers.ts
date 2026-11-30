@@ -40,7 +40,7 @@ import { DOCUMENTS } from "../src/core/resources.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 
 /** The cache record of an entry nothing is known about. */
-export const NO_CACHE: EntryCache = { documented: documentedCache({}), retention: { support: "unknown", parameter: null, accepted_values: null, default: null, profiles: [], conditions: [], evidence: [] }, lifetime: emptyCacheLifetime(), evaluations: [] };
+export const NO_CACHE: EntryCache = { documented: documentedCache({}), retention: { support: "unknown", parameter: null, accepted_values: null, default: null, profiles: [], conditions: [], evidence: [] }, lifetime: emptyCacheLifetime(), evaluations: [], findings: [] };
 
 /** A complete providers_dev record, as published: every key is there. */
 export function extensionOf(more: Partial<ModelExtension> = {}): ModelExtension {

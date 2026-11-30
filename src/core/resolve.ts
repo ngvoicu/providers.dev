@@ -13,6 +13,8 @@ import {
   profileOf,
   retentionOf,
   type CacheEvaluation,
+  type CacheFinding,
+  type CacheFindingRun,
   type CacheMode,
   type EvaluationTools,
   type CacheRetention,
@@ -658,6 +660,7 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   // 5. Measurements land on the entry they were taken on. They never replace a documented value.
   const evaluations = new Map<PublishedModel, CacheEvaluation[]>();
+  const findings = new Map<PublishedModel, CacheFinding[]>();
   if (observed) {
     const routeLabel = (route: string): string => observed.routes[route] ?? route;
     const unknownClients = new Set<string>();
@@ -832,6 +835,59 @@ export function resolve(input: ResolveInput): ResolveResult {
         if (Object.keys(limits).length === 0) delete model.limit;
       }
     }
+
+    // What the measurements file states of an entry's cache beyond its evaluations, in its words (since 1.14.0): the
+    // runs of a vendor's own client that reported no cached token (left out of `cache`, marked in `excluded`), one
+    // finding per client and mark; and the one lifetime a provider serves a model with (`served`), from runs of `cache`.
+    const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
+    const findingRun = (run: { id: string; date?: string; client?: string; source?: string }): CacheFindingRun => ({
+      id: run.id, date: run.date as string, ...clientOf(run.client as string), source: sourceUrl(run.source as string),
+    });
+    const newestFirst = (a: CacheFindingRun, b: CacheFindingRun): number => byCharacters(b.date, a.date) || byCharacters(a.id, b.id);
+    const add = (model: PublishedModel, finding: CacheFinding): void => {
+      (findings.get(model) ?? findings.set(model, []).get(model)!).push(finding);
+    };
+    const silent = new Map<PublishedModel, Map<string, CacheFinding>>();
+    for (const item of observed.excluded ?? []) {
+      if (!item.no_cached_tokens) continue;
+      const { ref, model } = targetOf(item as { route: string; model: string; models_dev?: string | null });
+      if (!model) {
+        orphan(ref, item.route as string);
+        continue;
+      }
+      const run = findingRun(item);
+      const key = JSON.stringify([run.client, item.mark]);
+      const byKey = silent.get(model) ?? silent.set(model, new Map()).get(model)!;
+      const finding = byKey.get(key);
+      if (finding) finding.runs.push(run);
+      else {
+        const created: CacheFinding = { kind: "no_cached_tokens", retention_profile: profileOf(null, model), text: capital(item.mark as string), lifetime_s: null, client: run.client, client_label: run.client_label, runs: [run] };
+        byKey.set(key, created);
+        add(model, created);
+      }
+    }
+    for (const item of observed.served ?? []) {
+      const { ref, model } = targetOf(item);
+      if (!model) {
+        orphan(ref, item.route);
+        continue;
+      }
+      const runs = item.runs.map((id) => observed.cache.find((run) => run.id === id && run.route === item.route && run.model === item.model));
+      if (runs.some((run) => run === undefined)) {
+        issues.push({
+          level: "warning",
+          code: "served-run-missing",
+          target: ref,
+          message: `The measurements file says of ${ref} "${item.text}" from runs of which ${item.runs.filter((_, at) => runs[at] === undefined).join(", ")} are not among its cache runs of that route and model. The statement is not published.`,
+        });
+        continue;
+      }
+      add(model, { kind: "served_lifetime", retention_profile: profileOf(null, model), text: capital(item.text), lifetime_s: item.ttl_s, client: null, client_label: null, runs: runs.map((run) => findingRun(run!)) });
+    }
+    for (const list of findings.values()) {
+      for (const finding of list) finding.runs.sort(newestFirst);
+      list.sort((a, b) => (a.kind === b.kind ? byCharacters(a.text, b.text) : a.kind === "no_cached_tokens" ? -1 : 1));
+    }
   }
 
   // 5b. A subscription entry we add is not paid per token, so it has no price of its own. It takes the API list price
@@ -992,6 +1048,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         retention,
         lifetime: cacheLifetime(caching, own, lifetimeSource, extension.access),
         evaluations: own,
+        findings: findings.get(model) ?? [],
       };
       // The lifetime an option of the retention control asks for is kept equal to the documented lifetime of its profile.
       for (const control of requestControls.items.filter((item) => item.id === "cache.retention")) {

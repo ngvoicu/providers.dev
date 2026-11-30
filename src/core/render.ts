@@ -7,6 +7,7 @@ import {
   toolsText,
   type CacheDocumentation,
   type CacheEvaluation,
+  type CacheFinding,
   type CacheLifetimeItem,
   type CacheResult,
   type EntryCache,
@@ -699,24 +700,42 @@ function restsOn(measured: SourceValue): string {
  * gives it (the measured statement of `safe`: what the checks did, the client and the date), and how many clients and
  * settings were evaluated. With no evaluation, or none that counts, it says so.
  */
-function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], safe: SafeValue, access: Summary["access"], columns: readonly Column[], today: Today): string {
+function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], safe: SafeValue, access: Summary["access"], columns: readonly Column[], today: Today, findings: readonly CacheFinding[] = []): string {
   const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
   const count = `<div class="profile-count">${items.length === 1 ? "1 client and setting" : `${exact(items.length)} clients and settings`}</div>`;
+  const said = findings.map((finding) => findingLine(finding, today)).join("");
   let facts: string;
-  if (items.length === 0) facts = '<span class="muted">No evaluation</span>';
+  if (items.length === 0) facts = said ? `<div class="profile-line"><div class="rests"><div class="rests-on no-count">No evaluation</div>${said}</div></div>` : '<span class="muted">No evaluation</span>';
   else if (measured) {
     const date = measured.date === null
       ? "Date unknown"
       : isStale(measured.date, today)
         ? `<span class="stale" title="More than ${plural(today.stale_after_days, "day")} ago.">${e(measured.date)} · stale</span>`
         : `<span class="date">${e(measured.date)}</span>`;
-    facts = `<div class="profile-line"><div class="rests"><div class="rests-on">${restsOn(measured)}</div><div class="rests-by"><span class="rests-source">Measured</span> · ${e(measured.client_label ?? measured.client ?? "Client unknown")} · ${date}</div></div>${count}</div>`;
+    facts = `<div class="profile-line"><div class="rests"><div class="rests-on">${restsOn(measured)}</div><div class="rests-by"><span class="rests-source">Measured</span> · ${e(measured.client_label ?? measured.client ?? "Client unknown")} · ${date}</div>${said}</div>${count}</div>`;
   } else {
     // Evaluations, and none of a kind that counts on this entry: the value above is not from them, and why.
-    const none = items.some((item) => item.chosen) ? "" : `<div class="rests"><div class="rests-on no-count">${noneSetsValue(access)}</div></div>`;
-    facts = `<div class="profile-line">${none}${count}</div>`;
+    const none = items.some((item) => item.chosen) ? "" : `<div class="rests-on no-count">${noneSetsValue(access)}</div>`;
+    facts = `<div class="profile-line">${none || said ? `<div class="rests">${none}${said}</div>` : ""}${count}</div>`;
   }
   return `<tbody class="profile"><tr><th scope="rowgroup" title="${PROFILE_TITLE[profile]}">${PROFILE_WORD[profile]} retention</th><td class="profile-facts" colspan="${1 + columns.length}">${facts}</td></tr></tbody>`;
+}
+
+/**
+ * A finding of the measurements file in a retention's band, under what its value rests on (`findings` of the entry's
+ * cache, since 1.14.0): its words, then the runs it rests on, each with its date and raw result. A client whose runs
+ * reported no cached token measured nothing and sets no value; a lifetime the provider serves is shown by its runs.
+ */
+function findingLine(finding: CacheFinding, today: Today): string {
+  const runs = finding.runs.map((run) => {
+    const date = isStale(run.date, today) ? `<span class="stale" title="More than ${plural(today.stale_after_days, "day")} ago.">${e(run.date)} · stale</span>` : `<span class="date">${e(run.date)}</span>`;
+    return `<a href="${e(run.source)}" rel="noopener" title="The raw result of ${e(run.id)}."><code>${e(run.id)}</code></a> ${date}`;
+  }).join(" · ");
+  const said = finding.kind === "no_cached_tokens"
+    ? `${e(finding.text)} on any reply: ${finding.runs.length === 1 ? "its run measured" : `its ${exact(finding.runs.length)} runs measured`} nothing, and it sets no value.`
+    : `${e(finding.text)}.`;
+  const by = finding.kind === "no_cached_tokens" ? (finding.runs.length === 1 ? "Run" : "Runs") : `Shown by ${plural(finding.runs.length, "evaluation")}`;
+  return `<div class="rests-finding ${finding.kind === "no_cached_tokens" ? "no-cache" : "served"}"><div class="finding-text">${said}</div><div class="rests-by">${by}: ${runs}</div></div>`;
 }
 
 /** The lifetime one client held, and the date of its newest evaluation: the first cell of each lifetime. */
@@ -832,7 +851,8 @@ function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, Safe
     const ordered = [...measured.filter((item) => item.chosen), ...measured.filter((item) => !item.chosen)];
     const named = safe[profile].source === "measured" ? (safe[profile].sources.find((item) => item.source === "measured")?.evaluation_id ?? null) : null;
     const value: ProfileValue = { named, from: valueFrom(safe[profile], "The value") };
-    return profileRow(profile, ordered, safe[profile], access, columns, today) + ordered.map((item) => itemRows(item, cache.evaluations, value, today, columns)).join("");
+    const findings = cache.findings.filter((finding) => finding.retention_profile === profile);
+    return profileRow(profile, ordered, safe[profile], access, columns, today, findings) + ordered.map((item) => itemRows(item, cache.evaluations, value, today, columns)).join("");
   }).join("");
   // An evaluation that is in no lifetime (no timed result, and a control that hit) is still on the page.
   const named = new Set(record.lifetimes.flatMap((item) => item.evaluation_ids));

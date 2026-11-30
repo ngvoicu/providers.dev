@@ -210,7 +210,7 @@ describe("API response boundary", () => {
       "the client's own system prompt and tool definitions included", "it is what the route accepts, the client's own prompt and tools included, not what is left after them",
       "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>", "<strong>pi.dev</strong>",
       "only requests sent straight to the provider count", "the vendor's own client counts first", "<em>For comparison</em> with what sets the value instead",
-      "says first, for each retention profile whose value is measured, what that value rests on", "<em>Sets the value</em>", "<em>Counts too</em>", "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations",
+      "says first, for each retention profile whose value is measured, what that value rests on", "<em>Sets the value</em>", "<em>Counts too</em>", "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations", "reported no cached token on any reply measured nothing: it is no evaluation", "Devin serves the 5-minute cache on its Claude models",
       "A price is taken whole from one source, never mixed", "Pi's 0 states nothing", "the cap is the value",
       "at or below 99 %", "at or above 101 %", "A source that states nothing does not disagree", "prices agree only when exactly equal",
       "<code>agreement: \"differ\"</code>", "<code>disagree</code>", "<code>safe.input_window.window_tokens</code>", "rounded down, never up",
@@ -378,7 +378,7 @@ describe("API response boundary", () => {
 
   it("shows the version and the Stability section of the OpenAPI document on /docs/api/", async () => {
     const html = await (await page("/docs/api/")).text();
-    expect(html).toContain("Version 1.13.0 ·");
+    expect(html).toContain("Version 1.14.0 ·");
     expect(html).toContain('<h2 id="stability">Stability</h2>');
     expect(html).toContain("/api/v1 only grows.");
   });

@@ -6,7 +6,7 @@ import { summarize } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
 import { listsPrice, resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { inputWindowRuleBreaks } from "./helpers.ts";
-import { MeasurementLabels, OverrideFile as OverrideFileSchema, ext, providerExt, type AccessRules, type AuthoredProvider, type Evidence, type ObservedFile, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
+import { MeasurementLabels, ObservedFile as ObservedFileSchema, OverrideFile as OverrideFileSchema, ext, providerExt, type AccessRules, type AuthoredProvider, type Evidence, type ObservedFile, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 
 /** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
 const PUBLISHED = "2026-11-14T00:00:00Z";
@@ -593,6 +593,57 @@ describe("resolve: measurements", () => {
     expect(long.map((item) => [item.asked_by, item.evaluation_ids])).toEqual([["client", ["by-client"]], ["proxy", ["by-proxy"]]]);
   });
 
+  it("publishes the file's findings on the entry: an own client's runs that reported no cached token, and the lifetime the provider serves (1.14.0)", () => {
+    // As groundtruth publishes Devin from 2026-11-29: the Devin CLI's runs on a GPT model in excluded, marked; Devin's
+    // 5-minute cache on Claude in served, from runs of cache, an older one of a client (not latest) included.
+    const labels = { clients: { ...directLabel.clients, "vendor-cli": { id: "vendor-cli", label: "The vendor's CLI", kind: "own_client" as const } }, omit_note_parts_mentioning: [] };
+    const silent = (id: string, date: string, model = "model-a") => ({ id, reason: "every read was zero", route: "lab-api", client: "vendor-cli", model, date, source: `results/${id}.jsonl`, no_cached_tokens: true as const, mark: "the vendor's CLI reported no cached tokens" });
+    const file: ObservedFile = {
+      ...observed,
+      excluded: [silent("night-1/V0", "2026-11-07"), { id: "late-run", reason: "ran late" }, silent("night-2/V1", "2026-11-23"), silent("night-2/Z1", "2026-11-23", "model-z")],
+      served: [
+        { route: "lab-api", model: "model-a", ttl_s: 300, text: "Lab serves the 5-minute cache", runs: ["old", "run-1"] },
+        { route: "lab-api", model: "model-a", ttl_s: 3600, text: "Lab serves the 1-hour cache", runs: ["run-1", "elsewhere"] },
+      ],
+    };
+    const { catalog, issues } = resolve(input([], { observed: file, routes, labels, additions: [login] }));
+    const url = (path: string): string => `https://github.com/example/probe/blob/main/${path}`;
+    expect(ext(catalog.lab!.models["model-a"]!).cache.findings).toEqual([
+      {
+        kind: "no_cached_tokens", retention_profile: "short", text: "The vendor's CLI reported no cached tokens", lifetime_s: null, client: "vendor-cli", client_label: "The vendor's CLI",
+        runs: [
+          { id: "night-2/V1", date: "2026-11-23", client: "vendor-cli", client_label: "The vendor's CLI", source: url("results/night-2/V1.jsonl") },
+          { id: "night-1/V0", date: "2026-11-07", client: "vendor-cli", client_label: "The vendor's CLI", source: url("results/night-1/V0.jsonl") },
+        ],
+      },
+      {
+        kind: "served_lifetime", retention_profile: "short", text: "Lab serves the 5-minute cache", lifetime_s: 300, client: null, client_label: null,
+        runs: [
+          { id: "run-1", date: "2026-11-05", client: "direct", client_label: "Straight to the provider", source: url("results/run-1.json") },
+          { id: "old", date: "2026-10-01", client: "direct", client_label: "Straight to the provider", source: url("results/old.json") },
+        ],
+      },
+    ]);
+    // The runs that measured nothing are no evaluation: nothing of them is in the lifetimes or the evaluations.
+    expect(ext(catalog.lab!.models["model-a"]!).cache.evaluations.map((run) => run.id)).toEqual(["run-1"]);
+    // A statement whose runs are not all in the file is not published, and says so; a run of an entry not in the catalog
+    // is reported as any measurement of it.
+    expect(issues).toContainEqual(expect.objectContaining({ code: "served-run-missing", target: "lab/model-a", message: expect.stringContaining("elsewhere") }));
+    expect(issues).toContainEqual(expect.objectContaining({ code: "orphan-observation", target: "lab/model-z" }));
+    // Every other entry has the key, empty; a file without either list gives none.
+    expect(ext(catalog["lab-login"]!.models.a!).cache.findings).toEqual([]);
+    expect(ext(resolve(input([], { observed, routes, labels, additions: [login] })).catalog.lab!.models["model-a"]!).cache.findings).toEqual([]);
+  });
+
+  it("refuses an excluded run marked no_cached_tokens that does not say what a page needs", () => {
+    const base = { schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, cache: [] };
+    const marked = { id: "night/V1", reason: "r", route: "lab-api", client: "vendor-cli", model: "m", date: "2026-11-23", source: "results/V1.jsonl", no_cached_tokens: true, mark: "the vendor's CLI reported no cached tokens" };
+    expect(ObservedFileSchema.safeParse({ ...base, excluded: [marked, { id: "x", reason: "r" }] }).success).toBe(true);
+    expect(ObservedFileSchema.safeParse({ ...base, excluded: [{ ...marked, mark: undefined }] }).success).toBe(false);
+    expect(ObservedFileSchema.safeParse({ ...base, excluded: [{ ...marked, no_cached_tokens: false }] }).success).toBe(false);
+    expect(ObservedFileSchema.safeParse({ ...base, served: [{ route: "r", model: "m", ttl_s: 300, text: "Lab serves the 5-minute cache", runs: [] }] }).success).toBe(false);
+  });
+
   it("creates an entry for a route upstream does not list, and reports routes it cannot place", () => {
     const { catalog, issues } = resolve(input([], { observed, routes, labels: directLabel, additions: [login] }));
     const added = catalog["lab-login"]!.models.a!;
@@ -818,9 +869,9 @@ describe("resolve: measurements", () => {
       // The run on the login route has no result: it stays in the evaluations of the added entry and counts for no lifetime.
       expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations.map((item) => item.id)).toEqual(["run-2"]);
       expect(ext(catalog["lab-login"]!.models.a!).cache.lifetime).toEqual(emptyCacheLifetime());
-      // The cache record has four keys; verified and origin are as they were.
+      // The cache record has five keys (findings since 1.14.0); verified and origin are as they were.
       const model = catalog.lab!.models["model-a"]!;
-      expect(Object.keys(ext(model).cache)).toEqual(["documented", "retention", "lifetime", "evaluations"]);
+      expect(Object.keys(ext(model).cache)).toEqual(["documented", "retention", "lifetime", "evaluations", "findings"]);
       expect(ext(model).verified).toBe("2026-11-05");
       expect(summarize("lab", model, 0, PUBLISHED).origin).toBe("modified");
       expect(issues.filter((issue) => ["lifetime-differs", "unparsed-lifetime", "retention-lifetime-differs"].includes(issue.code))).toEqual([]);
