@@ -6733,17 +6733,20 @@
   },
   "bytedance/ui-tars-1.5-7b": {
    "id": "bytedance/ui-tars-1.5-7b",
-   "name": "UI-TARS 7B ",
+   "name": "UI-TARS 1.5 7B",
    "description": "Multimodal model for analyzing text, images, documents, and rich media",
    "type": "chat",
    "family": "ui-tars",
-   "release_date": "2025-07-22",
+   "canonical_id": "bytedance-seed/ui-tars-1.5-7b",
+   "release_date": "2025-04-16",
    "limit": {
     "context": 128000,
     "output": 2048
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -6806,8 +6809,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-01-31",
-   "last_updated": "2025-07-22",
+   "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
   "canopylabs/orpheus-3b-0.1-ft": {
@@ -10691,13 +10693,16 @@
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
    "family": "glimpse",
-   "release_date": "2026-10-17",
+   "canonical_id": "elorian-labs/glimpse-1.0",
+   "release_date": "2026-10-16",
    "limit": {
     "context": 262144,
     "output": 256000
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -10795,7 +10800,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
   "fireworks/ember-1": {
@@ -15324,6 +15329,15 @@
     "output": 65536
    },
    "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "5m"
+      ],
+      "max_breakpoints": 1
+     }
+    },
     "temperature": true,
     "top_k": false,
     "top_p": false,
@@ -18954,12 +18968,15 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "kev",
-   "release_date": "2026-09-25",
+   "canonical_id": "jaredpalmer/kev-4b",
+   "release_date": "2026-09-24",
    "limit": {
     "context": 8192
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -18998,7 +19015,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-09-25",
+   "last_updated": "2026-09-24",
    "recommended_api": "systemone"
   },
   "krea/k3-edit": {
@@ -19484,6 +19501,7 @@
    "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
    "family": "lfm",
+   "canonical_id": "liquid/lfm2.5-24b-a2b",
    "release_date": "2026-10-13",
    "limit": {
     "context": 128000,
@@ -19491,6 +19509,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -27057,12 +27077,15 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "morph-reflex",
+   "canonical_id": "morph/reflex",
    "release_date": "2026-11-03",
    "limit": {
     "context": 65536
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -36384,11 +36407,22 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -36491,7 +36525,15 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add",
+        "remove"
+       ]
       }
      }
     },
@@ -36701,11 +36743,22 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024
+     }
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -36808,7 +36861,15 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add",
+        "remove"
+       ]
       }
      }
     },
@@ -40381,6 +40442,7 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen",
+   "canonical_id": "alibaba/qwen2.5-72b-instruct",
    "release_date": "2024-09-19",
    "limit": {
     "context": 32768,
@@ -40388,6 +40450,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -40473,7 +40537,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2024-06-30",
    "last_updated": "2024-09-19",
    "recommended_api": "chat-completions"
   },
@@ -51228,14 +51291,17 @@
    "name": "DeepSeek R1T2 Chimera",
    "description": "DeepSeek chat model for instruction following, coding, and analysis",
    "type": "chat",
-   "family": "deepseek",
-   "release_date": "2025-07-08",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
    "limit": {
     "context": 131072,
     "output": 32768
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -51291,8 +51357,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2024-07-31",
-   "last_updated": "2025-07-08",
+   "last_updated": "2025-07-02",
    "recommended_api": "chat-completions"
   },
   "togethercomputer/tev1-4b-experimental": {

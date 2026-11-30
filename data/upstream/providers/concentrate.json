@@ -1287,9 +1287,6 @@
      "output": {
       "price": 15
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {

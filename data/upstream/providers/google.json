@@ -312,6 +312,9 @@
       "when": {
        "service_tier": {
         "equals": "priority"
+       },
+       "date": {
+        "lt": "2026-12-01"
        }
       },
       "factor": {
@@ -323,6 +326,9 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       },
+       "date": {
+        "lt": "2026-12-01"
        }
       },
       "factor": {
@@ -340,6 +346,64 @@
         }
        }
       }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       },
+       "date": {
+        "gte": "2026-12-01"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.6666666666666667
+         }
+        },
+        "output": 1.8
+       },
+       "audio": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.6666666666666667
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       },
+       "date": {
+        "gte": "2026-12-01"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.6666666666666666
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.6666666666666666
+         }
+        }
+       }
+      }
      }
     ],
     "audio": {
@@ -348,7 +412,20 @@
       "cache": {
        "read": 0.1,
        "storage": 1
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2026-12-01"
+         }
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.03
+        }
+       }
+      ]
      }
     },
     "web_search": {
@@ -964,6 +1041,18 @@
         "cache": {
          "read": 0.25
         }
+       },
+       {
+        "when": {
+         "date": {
+          "gte": "2026-12-01"
+         }
+        },
+        "price": 0.75,
+        "cache": {
+         "read": 0.075,
+         "storage": 0.5
+        }
        }
       ]
      },
@@ -977,6 +1066,14 @@
          }
         },
         "price": 15
+       },
+       {
+        "when": {
+         "date": {
+          "gte": "2026-12-01"
+         }
+        },
+        "price": 3.75
        }
       ]
      }
@@ -986,6 +1083,9 @@
       "when": {
        "service_tier": {
         "equals": "priority"
+       },
+       "date": {
+        "lt": "2026-12-01"
        }
       },
       "factor": {
@@ -996,6 +1096,9 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       },
+       "date": {
+        "lt": "2026-12-01"
        }
       },
       "factor": {
@@ -1007,6 +1110,58 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       },
+       "date": {
+        "gte": "2026-12-01"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        },
+        "output": 1.8
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       },
+       "date": {
+        "gte": "2026-12-01"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       }
+      }
+     },
+     {
+      "when": {
+       "date": {
+        "gte": "2027-01-01"
+       }
+      },
+      "factor": {
+       "text": 2
       }
      }
     ],

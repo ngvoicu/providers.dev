@@ -2739,13 +2739,16 @@
    "description": "Multimodal model for analyzing text, images, documents, and rich media",
    "type": "chat",
    "family": "ui-tars",
-   "release_date": "2025-07-22",
+   "canonical_id": "bytedance-seed/ui-tars-1.5-7b",
+   "release_date": "2025-04-16",
    "limit": {
     "context": 128000,
     "output": 2048
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -2771,8 +2774,8 @@
    },
    "modalities": {
     "input": [
-     "image",
-     "text"
+     "text",
+     "image"
     ],
     "output": [
      "text"
@@ -2787,8 +2790,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2025-07-22",
+   "open_weights": true,
+   "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
   "callstack/apex": {
@@ -4579,13 +4582,16 @@
    "description": "Glimpse is a multimodal visual reasoning model from Elorian, built for visual understanding and complex visual reasoning in the physical world. It reasons directly over images and video rather than...",
    "type": "chat",
    "family": "glimpse",
-   "release_date": "2026-10-17",
+   "canonical_id": "elorian-labs/glimpse-1.0",
+   "release_date": "2026-10-16",
    "limit": {
     "context": 262144,
     "output": 256000
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -4616,8 +4622,15 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "video/webm",
+     "video/x-matroska",
+     "video/x-msvideo"
     ],
     "output": [
      "text"
@@ -4638,7 +4651,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
   "fireworks/ember-1": {
@@ -9358,6 +9371,7 @@
    "description": "LFM2.5-24B-A2B is a mixture-of-experts reasoning model from Liquid AI with 24B total and 2.45B active parameters. It always reasons before answering and is built for agents that call tools. Liquid...",
    "type": "chat",
    "family": "lfm",
+   "canonical_id": "liquid/lfm2.5-24b-a2b",
    "release_date": "2026-10-13",
    "limit": {
     "context": 128000,
@@ -9365,6 +9379,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -9413,7 +9429,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
   },
@@ -9611,6 +9627,7 @@
    "description": "LongCat 2.5 is Meituan’s native multimodal model for coding and long-running agent workflows. It combines visual understanding with multi-step reasoning and tool use to work across complex codebases and full-project development. Its 1M-token context window supports tasks involving large documents, codebases, and text and image inputs.",
    "type": "chat",
    "family": "longcat",
+   "canonical_id": "meituan/longcat-2.5",
    "release_date": "2026-11-02",
    "limit": {
     "context": 1048576,
@@ -9618,6 +9635,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -9649,7 +9668,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -9669,7 +9691,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-02",
    "recommended_api": "chat-completions"
   },
@@ -10838,13 +10860,16 @@
    "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
    "type": "chat",
    "family": "phi",
-   "release_date": "2025-01-10",
+   "canonical_id": "microsoft/phi-4",
+   "release_date": "2024-12-12",
    "limit": {
     "context": 16384,
     "output": 14745
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -10882,8 +10907,9 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2025-01-10",
+   "open_weights": true,
+   "knowledge": "2024-06",
+   "last_updated": "2024-12-12",
    "recommended_api": "chat-completions"
   },
   "minimax/minimax-m2.1": {
@@ -22386,6 +22412,7 @@
    "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
    "type": "chat",
    "family": "particle",
+   "canonical_id": "particle-ai/particle-1",
    "release_date": "2026-10-28",
    "limit": {
     "context": 1048576,
@@ -22393,6 +22420,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -22527,6 +22556,7 @@
    "description": "Particle-1 is Particle AI’s model for agentic coding and software engineering, post-trained on DeepSeek V4.1 Flash to complete tasks with fewer tokens. It supports text and image inputs, reasoning, tool use, and implicit prompt caching.",
    "type": "chat",
    "family": "particle",
+   "canonical_id": "particle-ai/particle-1",
    "release_date": "2026-10-28",
    "limit": {
     "context": 1048576,
@@ -22534,6 +22564,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -23324,6 +23356,7 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen",
+   "canonical_id": "alibaba/qwen2.5-72b-instruct",
    "release_date": "2024-09-19",
    "limit": {
     "context": 32768,
@@ -23331,6 +23364,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -23373,7 +23408,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2024-09-19",
    "recommended_api": "chat-completions"
   },
@@ -23440,6 +23475,7 @@
    "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models. Built upon extensive training, Qwen3 delivers groundbreaking advancements in reasoning, instruction-following, agent capabilities, and multilingual support",
    "type": "chat",
    "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
    "release_date": "2025-04-28",
    "limit": {
     "context": 40960,
@@ -23447,6 +23483,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -23494,7 +23532,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -29108,14 +29146,17 @@
    "name": "TNG: DeepSeek R1T2 Chimera",
    "description": "DeepSeek-TNG-R1T2-Chimera is the second-generation Chimera model from TNG Tech. It is a 671 B-parameter mixture-of-experts text-generation model assembled from DeepSeek-AI’s R1-0528, R1, and V3-0324 checkpoints with an Assembly-of-Experts merge. The...",
    "type": "chat",
-   "family": "deepseek",
-   "release_date": "2025-07-08",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
    "limit": {
     "context": 131072,
     "output": 32768
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -29159,8 +29200,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2025-07-08",
+   "open_weights": true,
+   "last_updated": "2025-07-02",
    "recommended_api": "chat-completions"
   },
   "undi95/remm-slerp-l2-13b": {

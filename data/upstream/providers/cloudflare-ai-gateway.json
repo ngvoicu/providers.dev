@@ -9805,10 +9805,14 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "system_updates": false,
+    "structured_output": true,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9868,7 +9872,9 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [
+        "add"
+       ]
       }
      }
     }
@@ -9890,10 +9896,14 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "system_updates": false,
+    "structured_output": true,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9953,7 +9963,9 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [
+        "add"
+       ]
       }
      }
     }

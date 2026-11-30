@@ -6514,13 +6514,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     }
    },
@@ -6615,13 +6615,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.2,
+      "price": 4.4,
       "cache": {
-       "read": 0.11
+       "read": 0.22
       }
      },
      "output": {
-      "price": 11
+      "price": 22
      }
     }
    },
@@ -6716,14 +6716,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 2
+       "read": 0.2,
+       "write": 4
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     }
    },
@@ -6818,14 +6818,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.2,
+      "price": 4.4,
       "cache": {
-       "read": 0.11,
-       "write": 2.2
+       "read": 0.22,
+       "write": 4.4
       }
      },
      "output": {
-      "price": 11
+      "price": 22
      }
     }
    },
@@ -15790,160 +15790,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-05",
-   "recommended_api": "chat-completions"
-  },
-  "mistral-medium-3-5": {
-   "id": "mistral-medium-3-5",
-   "name": "Mistral Medium 3.5",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mistral-medium",
-   "canonical_id": "mistral/mistral-medium-3-5",
-   "release_date": "2026-04-28",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.65,
-      "cache": {
-       "read": 1.65
-      }
-     },
-     "output": {
-      "price": 8.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.requesty.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-04-28",
-   "recommended_api": "chat-completions"
-  },
-  "mistral-medium-3-5@eu": {
-   "id": "mistral-medium-3-5@eu",
-   "name": "Mistral Medium 3.5 (EU)",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mistral-medium",
-   "canonical_id": "mistral/mistral-medium-3-5",
-   "release_date": "2026-04-28",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.65,
-      "cache": {
-       "read": 1.65
-      }
-     },
-     "output": {
-      "price": 8.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.requesty.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-04-28",
    "recommended_api": "chat-completions"
   },
   "mistral-medium-latest": {

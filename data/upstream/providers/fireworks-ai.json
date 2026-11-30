@@ -1224,9 +1224,7 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": [
-        "add"
-       ]
+       "updates": []
       }
      },
      "compatibility": {
@@ -1351,6 +1349,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": []
       }
@@ -4587,9 +4586,7 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": [
-        "add"
-       ]
+       "updates": []
       }
      },
      "compatibility": {
@@ -4704,6 +4701,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": []
       }
@@ -4821,8 +4819,11 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
-       "updates": []
+       "updates": [
+        "add"
+       ]
       }
      },
      "compatibility": {

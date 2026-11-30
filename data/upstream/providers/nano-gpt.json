@@ -365,8 +365,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -430,8 +430,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -10328,13 +10328,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
@@ -10401,13 +10401,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
@@ -13134,8 +13134,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13199,8 +13199,8 @@
    "family": "gemma",
    "release_date": "2026-10-08",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13262,8 +13262,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13327,8 +13327,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13392,8 +13392,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13457,8 +13457,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13522,8 +13522,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -13587,8 +13587,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -16316,8 +16316,8 @@
    "family": "gemma",
    "release_date": "2026-09-19",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 131072,
+    "input": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -16782,6 +16782,138 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-16",
+   "recommended_api": "chat-completions"
+  },
+  "hemmingway/hemmingway-1": {
+   "id": "hemmingway/hemmingway-1",
+   "name": "Hemmingway-1",
+   "description": "Hemmingway AI's first writing model, for everyday messages, emails, dialogue and fiction. Thinks before it answers (off, low, medium or high) and supports tool calling. Text only. Developed by Hemmingway AI (hemmingway.io).",
+   "type": "chat",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.72
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "chat-completions"
+  },
+  "hemmingway/hemmingway-1.5": {
+   "id": "hemmingway/hemmingway-1.5",
+   "name": "Hemmingway-1.5",
+   "description": "Hemmingway AI's specialist writing model for emails, articles, dialogue and fiction, tuned to write like a person. Thinks before it answers (off, low, medium or high) and supports tool calling. Text only. Developed by Hemmingway AI (hemmingway.io).",
+   "type": "chat",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.72
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
    "recommended_api": "chat-completions"
   },
   "hermes-high": {
@@ -37648,13 +37780,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.7506,
       "cache": {
-       "read": 0.042
+       "read": 0.0378
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.2509
      }
     }
    },
@@ -39406,8 +39538,8 @@
    "canonical_id": "xiaomi/mimo-v2.5",
    "release_date": "2026-04-22",
    "limit": {
-    "context": 1000000,
-    "input": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -39623,8 +39755,8 @@
    "canonical_id": "xiaomi/mimo-v2.5",
    "release_date": "2026-04-22",
    "limit": {
-    "context": 1000000,
-    "input": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {

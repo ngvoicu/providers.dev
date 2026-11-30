@@ -1623,6 +1623,61 @@
    "last_updated": "2026-06",
    "recommended_api": "transcriptions"
   },
+  "qwen-audio-3.0-tts-plus": {
+   "id": "qwen-audio-3.0-tts-plus",
+   "name": "Qwen-Audio-3.0-TTS Plus",
+   "description": "Quality-first hosted text-to-speech model",
+   "type": "speech",
+   "family": "qwen-tts-plus",
+   "canonical_id": "alibaba/qwen-audio-3.0-tts-plus",
+   "release_date": "2026-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://token-plan.cn-beijing.maas.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07",
+   "recommended_api": "speech"
+  },
   "qwen-image-2.0": {
    "id": "qwen-image-2.0",
    "name": "Qwen Image 2.0",

@@ -12,6 +12,7 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
    "release_date": "2025-04-28",
    "limit": {
     "context": 40960,
@@ -19,6 +20,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -103,9 +106,8 @@
      }
     }
    },
-   "open_weights": false,
-   "knowledge": "2025-04",
-   "last_updated": "2025-04",
+   "open_weights": true,
+   "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
   "alibaba/qwen-3-30b": {
@@ -344,7 +346,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": false
     }
    },
    "cost": {
@@ -449,7 +451,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": false
     }
    },
    "cost": {
@@ -3755,7 +3757,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -3797,6 +3799,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -3804,6 +3817,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -3811,6 +3835,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -6862,11 +6897,15 @@
    "description": "Bison-1 is a 31B decision model from Baseten's Base Labs, post-trained from Gemma 4 31B for classification, routing, and scoring. It answers choice, yes/no, and ordered scoring questions about text and images with probabilities over predefined options rather than generated text, with a 131,072-token context window.",
    "type": "decision",
    "family": "bison",
+   "canonical_id": "baseten/bison-1",
    "release_date": "2026-11-20",
    "limit": {
     "context": 131072
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -6889,10 +6928,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -6904,7 +6945,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-20",
    "recommended_api": "decisions"
   },
@@ -6965,11 +7006,15 @@
    "description": "Groundhog-1 is a 26B mixture-of-experts decision model (about 4B active parameters) from Baseten's Base Labs, post-trained from Gemma 4 26B A4B for classification, routing, and scoring. It answers choice, yes/no, and ordered scoring questions about text and images with probabilities over predefined options rather than generated text, with a 131,072-token context window at low latency and cost.",
    "type": "decision",
    "family": "groundhog",
+   "canonical_id": "baseten/groundhog-1",
    "release_date": "2026-11-20",
    "limit": {
     "context": 131072
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -6992,10 +7037,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -7007,7 +7054,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-20",
    "recommended_api": "decisions"
   },
@@ -7017,11 +7064,15 @@
    "description": "Joey-1 is a 2B decision model from Baseten's Base Labs for classification, routing, and scoring. It evaluates text context against choice, yes/no, and ordered scoring questions, returning answer probabilities and confidence in a single forward pass without generating free-form text.",
    "type": "decision",
    "family": "joey",
-   "release_date": "2026-10-29",
+   "canonical_id": "baseten/joey-1",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 16384
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -7058,8 +7109,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-29",
+   "open_weights": true,
+   "last_updated": "2026-10-27",
    "recommended_api": "decisions"
   },
   "baseten/mammoth-1": {
@@ -8458,9 +8509,10 @@
   "bytedance/seedance-v1.0-pro": {
    "id": "bytedance/seedance-v1.0-pro",
    "name": "Seedance v1.0 Pro",
-   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "description": "Seedance 1.0 large-parameter video model with multi-shot storytelling, from text, a first frame or first and last frames",
    "type": "video",
    "family": "seedance-pro",
+   "canonical_id": "bytedance-seed/seedance-1.0-pro",
    "release_date": "2025-06-11",
    "limit": {
     "context": 0,
@@ -8534,9 +8586,10 @@
   "bytedance/seedance-v1.0-pro-fast": {
    "id": "bytedance/seedance-v1.0-pro-fast",
    "name": "Seedance v1.0 Pro Fast",
-   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "description": "Faster, lower-cost Seedance 1.0 Pro variant for text-to-video and first-frame image-to-video",
    "type": "video",
    "family": "seedance-pro",
+   "canonical_id": "bytedance-seed/seedance-1.0-pro-fast",
    "release_date": "2025-10-24",
    "limit": {
     "context": 0,
@@ -8604,7 +8657,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2025-10-31",
+   "last_updated": "2025-10-24",
    "recommended_api": "videos"
   },
   "bytedance/seedream-4.0": {
@@ -8838,10 +8891,11 @@
   "bytedance/seedream-5.5": {
    "id": "bytedance/seedream-5.5",
    "name": "Seedream 5.5",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Image generation and multi-turn editing model with native RGBA output and layer decomposition",
    "type": "image",
    "family": "seedream",
-   "release_date": "2026-11-17",
+   "canonical_id": "bytedance-seed/seedream-5.5",
+   "release_date": "2026-11-09",
    "limit": {
     "context": 0,
     "output": 0
@@ -8882,7 +8936,8 @@
      "text"
     ],
     "output": [
-     "image"
+     "image/png",
+     "image/jpeg"
     ]
    },
    "api": {
@@ -8895,7 +8950,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-17",
+   "last_updated": "2026-11-09",
    "recommended_api": "images"
   },
   "callstack/apex": {
@@ -9412,8 +9467,10 @@
   "cohere/rerank-v5-fast": {
    "id": "cohere/rerank-v5-fast",
    "name": "Cohere Rerank 5 Fast",
-   "description": "Reranking model for improving retrieval quality in search and recommendation systems",
+   "description": "Low-latency multilingual reranker for high-volume search and agent loops",
    "type": "reranking",
+   "family": "cohere-rerank-fast",
+   "canonical_id": "cohere/rerank-v5.0-fast",
    "release_date": "2026-10-21",
    "limit": {
     "context": 32768,
@@ -9462,8 +9519,10 @@
   "cohere/rerank-v5-pro": {
    "id": "cohere/rerank-v5-pro",
    "name": "Cohere Rerank 5 Pro",
-   "description": "Reranking model for improving retrieval quality in search and recommendation systems",
+   "description": "Highest-quality multilingual reranker for reasoning-heavy queries and long documents",
    "type": "reranking",
+   "family": "cohere-rerank-pro",
+   "canonical_id": "cohere/rerank-v5.0-pro",
    "release_date": "2026-10-21",
    "limit": {
     "context": 32768,
@@ -9801,7 +9860,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -9831,6 +9890,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -9838,6 +9908,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -9845,6 +9926,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -11915,6 +12007,7 @@
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
    "family": "glimpse",
+   "canonical_id": "elorian-labs/glimpse-1.0",
    "release_date": "2026-10-16",
    "limit": {
     "context": 220000,
@@ -11924,6 +12017,9 @@
     "cache": {
      "implicit": true
     },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -16190,7 +16286,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true
     }
    },
    "cost": {
@@ -18116,7 +18212,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -18153,6 +18249,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -18160,6 +18267,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -18167,6 +18285,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -19046,6 +19175,7 @@
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
    "family": "longcat",
+   "canonical_id": "meituan/longcat-2.5",
    "release_date": "2026-11-02",
    "limit": {
     "context": 1048576,
@@ -19055,6 +19185,9 @@
     "cache": {
      "implicit": true
     },
+    "temperature": false,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -19081,7 +19214,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -19143,7 +19279,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-02",
    "recommended_api": "chat-completions"
   },
@@ -20831,11 +20967,16 @@
    "name": "Decision-1.1",
    "description": "Microsoft Decision-1.1 is a text decision model from Microsoft AI for classification, routing, and evaluation. It answers yes/no questions, selects among predefined options, and scores inputs against custom criteria, returning calibrated probabilities and confidence values. With support for multiple questions per request and a 32,768-token context window, it helps developers triage support requests, guide automated workflows, and evaluate AI responses against a rubric.",
    "type": "decision",
+   "family": "microsoft-decision",
+   "canonical_id": "microsoft/microsoft-decision-1.1",
    "release_date": "2026-11-17",
    "limit": {
     "context": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -21423,11 +21564,15 @@
    "description": "Microsoft Decision-1 is a text decision model from Microsoft AI for classification, routing, and evaluation. It answers yes/no questions, selects among predefined options, and scores inputs against custom criteria, returning calibrated probabilities and confidence values. With support for multiple questions per request and a 32,768-token context window, it helps developers triage support requests, guide automated workflows, and evaluate AI responses against a rubric.",
    "type": "decision",
    "family": "microsoft-decision",
+   "canonical_id": "microsoft/microsoft-decision-1",
    "release_date": "2026-10-09",
    "limit": {
     "context": 32768
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -21452,7 +21597,7 @@
      "text"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -22517,7 +22662,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -22555,6 +22700,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -22562,6 +22718,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -22569,6 +22736,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -22875,7 +23053,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -22914,7 +23092,16 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
-      "system_updates": true
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -22922,6 +23109,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -22929,6 +23127,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -23394,9 +23603,10 @@
   "mistral/voxtral-mini-transcribe-3": {
    "id": "mistral/voxtral-mini-transcribe-3",
    "name": "Voxtral Mini Transcribe 3",
-   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "description": "Speech-to-text model with transcription, diarization and timestamps at a low price point",
    "type": "transcription",
    "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-3-0",
    "release_date": "2026-10-20",
    "limit": {
     "context": 0,
@@ -23450,9 +23660,10 @@
   "mistral/voxtral-mini-tts-3": {
    "id": "mistral/voxtral-mini-tts-3",
    "name": "Voxtral TTS 3",
-   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "description": "Multilingual text-to-speech model with zero-shot and professional voice cloning and streaming",
    "type": "speech",
    "family": "voxtral-tts",
+   "canonical_id": "mistral/voxtral-mini-tts-3-0",
    "release_date": "2026-10-20",
    "limit": {
     "context": 0,
@@ -23506,9 +23717,10 @@
   "mistral/voxtral-small-transcribe-3": {
    "id": "mistral/voxtral-small-transcribe-3",
    "name": "Voxtral Small Transcribe 3",
-   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "description": "Mistral's flagship speech-to-text model for transcription, diarization and timestamps",
    "type": "transcription",
    "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-small-transcribe-3-0",
    "release_date": "2026-10-20",
    "limit": {
     "context": 0,
@@ -25119,7 +25331,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -25155,6 +25367,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -25162,6 +25385,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -25169,6 +25403,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
@@ -38609,7 +38854,15 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -42934,10 +43187,129 @@
    "last_updated": "2026-05-29",
    "recommended_api": "chat-completions"
   },
+  "stepfun/step-5": {
+   "id": "stepfun/step-5",
+   "name": "Step 5",
+   "description": "StepFun's flagship model for agentic work, coding and professional tasks, with native text, image and video input and a 1M-token context window",
+   "type": "chat",
+   "family": "step",
+   "canonical_id": "stepfun/step-5",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 64000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "chat-completions"
+  },
   "stepfun/step-5-preview": {
    "id": "stepfun/step-5-preview",
    "name": "Step 5 Preview",
-   "description": "StepFun flash model for efficient multimodal reasoning, coding, and tool use",
+   "description": "StepFun's next-generation flagship base model for coding and professional knowledge work, with native text, image, and video input and a 1M-token context window",
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5-preview",
@@ -42957,10 +43329,16 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -42994,6 +43372,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/gateway",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -43001,6 +43390,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/open-responses",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -43008,6 +43408,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },

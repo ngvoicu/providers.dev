@@ -9425,6 +9425,104 @@
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-max-preview": {
+   "id": "qwen/qwen3-max-preview",
+   "name": "Qwen3 Max Preview",
+   "description": "Flagship Qwen model for complex reasoning, coding, and agentic workflows",
+   "type": "chat",
+   "family": "qwen-max",
+   "canonical_id": "alibaba/qwen3-max-preview",
+   "release_date": "2025-09-05",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.861,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 32000
+         }
+        },
+        "price": 1.434
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 2.151
+       }
+      ]
+     },
+     "output": {
+      "price": 3.441,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 32000
+         }
+        },
+        "price": 5.735
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 128000
+         }
+        },
+        "price": 8.602
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.orcarouter.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-04",
+   "last_updated": "2025-09-23",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3-vl-235b-a22b-instruct": {
    "id": "qwen/qwen3-vl-235b-a22b-instruct",
    "name": "Qwen3 VL 235B A22B Instruct",

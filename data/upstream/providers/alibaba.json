@@ -6,6 +6,182 @@
   "DASHSCOPE_API_KEY"
  ],
  "models": {
+  "ZHIPU/GLM-5.2": {
+   "id": "ZHIPU/GLM-5.2",
+   "name": "GLM-5.2",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "release_date": "2026-06-13",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 512
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-13",
+   "recommended_api": "chat-completions"
+  },
+  "ZHIPU/GLM-5.3": {
+   "id": "ZHIPU/GLM-5.3",
+   "name": "GLM-5.3",
+   "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 512
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4-flash-0731": {
    "id": "deepseek-v4-flash-0731",
    "name": "DeepSeek V4 Flash 0731",
@@ -2188,6 +2364,88 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "kimi/kimi-k3": {
+   "id": "kimi/kimi-k3",
+   "name": "Kimi K3",
+   "description": "Multimodal Kimi model with 1M context and always-on thinking for long-horizon agent work",
+   "type": "chat",
+   "family": "kimi",
+   "canonical_id": "moonshotai/kimi-k3",
+   "release_date": "2026-07-16",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-16",
+   "recommended_api": "chat-completions"
+  },
   "mindlab/macaron-v1-tall": {
    "id": "mindlab/macaron-v1-tall",
    "name": "Macaron V1 Tall",
@@ -2715,6 +2973,116 @@
    "last_updated": "2026-06",
    "recommended_api": "transcriptions"
   },
+  "qwen-audio-3.0-tts-flash": {
+   "id": "qwen-audio-3.0-tts-flash",
+   "name": "Qwen-Audio-3.0-TTS Flash",
+   "description": "Fast hosted text-to-speech model for real-time use",
+   "type": "speech",
+   "family": "qwen-tts-flash",
+   "canonical_id": "alibaba/qwen-audio-3.0-tts-flash",
+   "release_date": "2026-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07",
+   "recommended_api": "speech"
+  },
+  "qwen-audio-3.0-tts-plus": {
+   "id": "qwen-audio-3.0-tts-plus",
+   "name": "Qwen-Audio-3.0-TTS Plus",
+   "description": "Quality-first hosted text-to-speech model",
+   "type": "speech",
+   "family": "qwen-tts-plus",
+   "canonical_id": "alibaba/qwen-audio-3.0-tts-plus",
+   "release_date": "2026-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 20,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07",
+   "recommended_api": "speech"
+  },
   "qwen-flash": {
    "id": "qwen-flash",
    "name": "Qwen Flash",
@@ -2875,6 +3243,73 @@
    "open_weights": false,
    "knowledge": "2024-04",
    "last_updated": "2025-07-28",
+   "recommended_api": "chat-completions"
+  },
+  "qwen-flash-character": {
+   "id": "qwen-flash-character",
+   "name": "Qwen Flash Character",
+   "description": "Fast, low-cost Qwen role-playing model for multilingual character chat",
+   "type": "chat",
+   "family": "qwen-flash",
+   "release_date": "2026-01-13",
+   "limit": {
+    "context": 32768,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-13",
    "recommended_api": "chat-completions"
   },
   "qwen-image-2.0": {
@@ -3345,6 +3780,118 @@
    "last_updated": "2025-01-25",
    "recommended_api": "chat-completions"
   },
+  "qwen-mt-flash": {
+   "id": "qwen-mt-flash",
+   "name": "Qwen-MT Flash",
+   "description": "Fast, low-cost translation model across 92 languages with terminology and format control",
+   "type": "chat",
+   "release_date": "2025-11-11",
+   "limit": {
+    "context": 16384,
+    "output": 8192
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.16
+     },
+     "output": {
+      "price": 0.49
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-11-11",
+   "recommended_api": "chat-completions"
+  },
+  "qwen-mt-lite": {
+   "id": "qwen-mt-lite",
+   "name": "Qwen-MT Lite",
+   "description": "Lightweight translation model across 32 languages for real-time, low-cost use",
+   "type": "chat",
+   "release_date": "2025-11-19",
+   "limit": {
+    "context": 16384,
+    "output": 8192
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-11-19",
+   "recommended_api": "chat-completions"
+  },
   "qwen-mt-plus": {
    "id": "qwen-mt-plus",
    "name": "Qwen-MT Plus",
@@ -3568,6 +4115,74 @@
    "open_weights": false,
    "knowledge": "2024-04",
    "last_updated": "2025-09-11",
+   "recommended_api": "chat-completions"
+  },
+  "qwen-plus-character": {
+   "id": "qwen-plus-character",
+   "name": "Qwen Plus Character",
+   "description": "Qwen role-playing model for character chat with consistent personas and empathetic dialogue",
+   "type": "chat",
+   "family": "qwen-plus",
+   "release_date": "2026-01-30",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-30",
    "recommended_api": "chat-completions"
   },
   "qwen-plus-character-ja": {
@@ -7682,6 +8297,61 @@
    "last_updated": "2025-12-03",
    "recommended_api": "videos"
   },
+  "wan2.6-image": {
+   "id": "wan2.6-image",
+   "name": "Wan2.6 Image",
+   "description": "Wan image model for editing, multi-image fusion and interleaved text-and-image output",
+   "type": "image",
+   "release_date": "2025-12-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/alibaba/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-15",
+   "recommended_api": "images"
+  },
   "wan2.6-r2v": {
    "id": "wan2.6-r2v",
    "name": "Wan2.6 Reference-to-Video",
@@ -7897,6 +8567,57 @@
    "open_weights": false,
    "last_updated": "2025-12-03",
    "recommended_api": "videos"
+  },
+  "wan2.6-t2i": {
+   "id": "wan2.6-t2i",
+   "name": "Wan2.6 Text-to-Image",
+   "description": "Wan text-to-image model with style control, realistic portraits and long-prompt understanding",
+   "type": "image",
+   "release_date": "2025-12-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/alibaba/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-15",
+   "recommended_api": "images"
   },
   "wan2.6-t2v": {
    "id": "wan2.6-t2v",
@@ -8404,7 +9125,7 @@
     "video": {
      "input": {
       "unit": "second",
-      "price": 0.2,
+      "price": 0.14,
       "overrides": [
        {
         "when": {
@@ -8412,7 +9133,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.1
+        "price": 0.07
        },
        {
         "when": {
@@ -8420,13 +9141,13 @@
           "equals": "480P"
          }
         },
-        "price": 0.05
+        "price": 0.035
        }
       ]
      },
      "output": {
       "unit": "second",
-      "price": 0.2,
+      "price": 0.14,
       "overrides": [
        {
         "when": {
@@ -8434,7 +9155,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.1
+        "price": 0.07
        },
        {
         "when": {
@@ -8442,7 +9163,7 @@
           "equals": "480P"
          }
         },
-        "price": 0.05
+        "price": 0.035
        }
       ]
      }
@@ -8576,6 +9297,59 @@
    "open_weights": false,
    "last_updated": "2026-08-20",
    "recommended_api": "videos"
+  },
+  "z-image-turbo": {
+   "id": "z-image-turbo",
+   "name": "Z-Image-Turbo",
+   "description": "Distilled 6B text-to-image model with 8-step generation and bilingual English and Chinese text rendering",
+   "type": "image",
+   "family": "z-image-turbo",
+   "canonical_id": "alibaba/z-image-turbo",
+   "release_date": "2025-11-26",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.015
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/png"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/alibaba/images"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-11-26",
+   "recommended_api": "images"
   }
  }
 }

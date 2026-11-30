@@ -224,6 +224,16 @@
       "price": 2.2433
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "megapixels": {
+        "gte": 16.6
+       }
+      },
+      "factor": 0.5
+     }
+    ],
     "image": {
      "input": {
       "price": 1.4955
@@ -291,6 +301,16 @@
       "price": 2.2436
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "megapixels": {
+        "gte": 16.6
+       }
+      },
+      "factor": 0.5
+     }
+    ],
     "image": {
      "input": {
       "price": 2.9914
@@ -1710,6 +1730,65 @@
    "open_weights": true,
    "last_updated": "2026-10-19",
    "recommended_api": "messages"
+  },
+  "asr-1.0": {
+   "id": "asr-1.0",
+   "name": "ASR 1.0",
+   "description": "Multilingual speech-to-text model with streaming, speaker diarization and subtitle export",
+   "type": "transcription",
+   "family": "minimax-asr",
+   "canonical_id": "minimax/asr-1.0",
+   "release_date": "2026-09-19",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0062526
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/aiff",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/aac",
+     "audio/opus",
+     "audio/ogg"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.minimax.cn/v1",
+     "path": "/speech_to_text",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-19",
+   "recommended_api": "transcriptions"
   },
   "image-01": {
    "id": "image-01",

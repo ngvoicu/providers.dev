@@ -1295,10 +1295,9 @@
      "supported": true,
      "effort": [
       "none",
-      "minimal",
       "low",
-      "medium",
-      "high"
+      "high",
+      "xhigh"
      ]
     }
    },

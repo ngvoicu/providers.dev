@@ -394,7 +394,7 @@
   },
   "LiquidAI/LFM2.5-24B-A2B": {
    "id": "LiquidAI/LFM2.5-24B-A2B",
-   "name": "LFM2.5 24B A2B",
+   "name": "LFM2.5-24B-A2B",
    "description": "Efficient open Liquid MoE reasoning model for on-device agents and tool calling",
    "type": "chat",
    "family": "lfm",
@@ -1128,10 +1128,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.17
      },
      "output": {
-      "price": 0.22
+      "price": 0.34
      }
     }
    },
@@ -1185,7 +1185,7 @@
    "canonical_id": "alibaba/qwen3-235b-a22b-instruct-2507",
    "release_date": "2025-07-21",
    "limit": {
-    "context": 262144,
+    "context": 131072,
     "output": 16384
    },
    "capabilities": {
@@ -1205,10 +1205,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.15
      },
      "output": {
-      "price": 0.55
+      "price": 0.75
      }
     }
    },
@@ -1282,10 +1282,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.18
      },
      "output": {
-      "price": 0.5
+      "price": 0.75
      }
     }
    },
@@ -1416,7 +1416,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 40960,
+    "context": 20000,
     "output": 16384
    },
    "capabilities": {
@@ -1436,10 +1436,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08
+      "price": 0.14
      },
      "output": {
-      "price": 0.28
+      "price": 0.4
      }
     }
    },
@@ -1572,7 +1572,7 @@
    "canonical_id": "alibaba/qwen3-coder-480b-a35b-instruct",
    "release_date": "2025-07-22",
    "limit": {
-    "context": 262144,
+    "context": 256000,
     "output": 65536
    },
    "capabilities": {
@@ -1592,10 +1592,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3
+      "price": 0.35
      },
      "output": {
-      "price": 1
+      "price": 1.5
      }
     }
    },
@@ -2244,10 +2244,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26
+      "price": 0.39
      },
      "output": {
-      "price": 2.6
+      "price": 3.9
      }
     }
    },
@@ -2666,10 +2666,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.114
      },
      "output": {
-      "price": 0.89
+      "price": 0.857
      }
     }
    },
@@ -3925,10 +3925,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.07
      },
      "output": {
-      "price": 0.18
+      "price": 0.14
      }
     }
    },
@@ -4175,10 +4175,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188
+      "price": 0.76909
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5851
      }
     }
    },
@@ -4647,10 +4647,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.35
      },
      "output": {
-      "price": 0.15
+      "price": 0.45
      }
     }
    },
@@ -5567,10 +5567,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02
+      "price": 0.05
      },
      "output": {
-      "price": 0.04
+      "price": 0.08
      }
     }
    },
@@ -5723,10 +5723,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.22
      },
      "output": {
-      "price": 0.32
+      "price": 0.5
      }
     }
    },
@@ -7112,7 +7112,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06
+      "price": 0.05
      },
      "output": {
       "price": 0.16

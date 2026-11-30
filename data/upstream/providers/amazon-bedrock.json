@@ -8528,10 +8528,10 @@
   "global.moonshotai.kimi-k3.1": {
    "id": "global.moonshotai.kimi-k3.1",
    "name": "Kimi K3.1 Pro Highspeed (Global)",
-   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -11130,10 +11130,10 @@
   "in.moonshotai.kimi-k3.1": {
    "id": "in.moonshotai.kimi-k3.1",
    "name": "Kimi K3.1 Pro Highspeed (India)",
-   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -20656,10 +20656,10 @@
   "us.moonshotai.kimi-k3.1": {
    "id": "us.moonshotai.kimi-k3.1",
    "name": "Kimi K3.1 Pro Highspeed (US)",
-   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,

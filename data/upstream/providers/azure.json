@@ -6354,7 +6354,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -6392,7 +6393,10 @@
       "price": 0.2,
       "cache": {
        "read": 0.02,
-       "write": 0.25
+       "write": {
+        "30m": 0.25,
+        "12h": 0.5
+       }
       },
       "overrides": [
        {
@@ -6404,7 +6408,10 @@
         "price": 0.4,
         "cache": {
          "read": 0.04,
-         "write": 0.5
+         "write": {
+          "30m": 0.5,
+          "12h": 1
+         }
         }
        }
       ]
@@ -6545,7 +6552,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -6584,7 +6592,10 @@
       "price": 4,
       "cache": {
        "read": 0.4,
-       "write": 5
+       "write": {
+        "30m": 5,
+        "12h": 10
+       }
       },
       "overrides": [
        {
@@ -6596,7 +6607,10 @@
         "price": 8,
         "cache": {
          "read": 0.8,
-         "write": 10
+         "write": {
+          "30m": 10,
+          "12h": 20
+         }
         }
        }
       ]
@@ -6757,7 +6771,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -6796,7 +6811,10 @@
       "price": 2,
       "cache": {
        "read": 0.2,
-       "write": 2.5
+       "write": {
+        "30m": 2.5,
+        "12h": 5
+       }
       },
       "overrides": [
        {
@@ -6808,7 +6826,10 @@
         "price": 4,
         "cache": {
          "read": 0.4,
-         "write": 5
+         "write": {
+          "30m": 5,
+          "12h": 10
+         }
         }
        }
       ]
@@ -6969,7 +6990,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -7007,7 +7029,10 @@
       "price": 10,
       "cache": {
        "read": 1,
-       "write": 12.5
+       "write": {
+        "30m": 12.5,
+        "12h": 25
+       }
       },
       "overrides": [
        {
@@ -7019,7 +7044,10 @@
         "price": 20,
         "cache": {
          "read": 2,
-         "write": 25
+         "write": {
+          "30m": 25,
+          "12h": 50
+         }
         }
        }
       ]
@@ -7160,7 +7188,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -7198,7 +7227,10 @@
       "price": 0.1,
       "cache": {
        "read": 0.01,
-       "write": 0.125
+       "write": {
+        "30m": 0.125,
+        "12h": 0.25
+       }
       },
       "overrides": [
        {
@@ -7210,7 +7242,10 @@
         "price": 0.2,
         "cache": {
          "read": 0.02,
-         "write": 0.25
+         "write": {
+          "30m": 0.25,
+          "12h": 0.5
+         }
         }
        }
       ]
@@ -7352,7 +7387,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -7391,7 +7427,10 @@
       "price": 2,
       "cache": {
        "read": 0.2,
-       "write": 2.5
+       "write": {
+        "30m": 2.5,
+        "12h": 5
+       }
       },
       "overrides": [
        {
@@ -7403,7 +7442,10 @@
         "price": 4,
         "cache": {
          "read": 0.4,
-         "write": 5
+         "write": {
+          "30m": 5,
+          "12h": 10
+         }
         }
        }
       ]
@@ -7555,7 +7597,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -7592,7 +7635,10 @@
       "price": 2,
       "cache": {
        "read": 0.1,
-       "write": 2.5
+       "write": {
+        "30m": 2.5,
+        "12h": 5
+       }
       },
       "overrides": [
        {
@@ -7604,7 +7650,10 @@
         "price": 4,
         "cache": {
          "read": 0.2,
-         "write": 5
+         "write": {
+          "30m": 5,
+          "12h": 10
+         }
         }
        }
       ]
@@ -7745,7 +7794,8 @@
      },
      "explicit": {
       "ttl": [
-       "30m"
+       "30m",
+       "12h"
       ],
       "min_tokens": 1024,
       "max_breakpoints": 4
@@ -7780,7 +7830,10 @@
       "price": 1,
       "cache": {
        "read": 0.05,
-       "write": 1.25
+       "write": {
+        "30m": 1.25,
+        "12h": 2.5
+       }
       },
       "overrides": [
        {
@@ -7792,7 +7845,10 @@
         "price": 2,
         "cache": {
          "read": 0.1,
-         "write": 2.5
+         "write": {
+          "30m": 2.5,
+          "12h": 5
+         }
         }
        }
       ]

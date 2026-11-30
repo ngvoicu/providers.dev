@@ -586,13 +586,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.299808,
+      "price": 0.075031,
       "cache": {
-       "read": 0.059962
+       "read": 0.015006
       }
      },
      "output": {
-      "price": 0.899425
+      "price": 0.225093
      }
     }
    },
@@ -761,65 +761,6 @@
    "last_updated": "2025-05-28",
    "recommended_api": "chat-completions"
   },
-  "deepseek-r1-distill-llama-70b": {
-   "id": "deepseek-r1-distill-llama-70b",
-   "name": "DeepSeek R1 Distill Llama 70B",
-   "description": "DeepSeek reasoning model for multi-step analysis, math, coding, and tools",
-   "type": "chat",
-   "family": "deepseek-r",
-   "release_date": "2025-01-01",
-   "limit": {
-    "context": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "cache": false,
-    "temperature": true,
-    "top_k": false,
-    "stream_usage": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.287
-     },
-     "output": {
-      "price": 0.861
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/alibaba/chat"
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-01-01",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-r1-distill-llama-8b": {
    "id": "deepseek-r1-distill-llama-8b",
    "name": "DeepSeek R1 Distill Llama 8B",
@@ -876,65 +817,6 @@
        ],
        "updates": []
       }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-01-01",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-r1-distill-qwen-1-5b": {
-   "id": "deepseek-r1-distill-qwen-1-5b",
-   "name": "DeepSeek R1 Distill Qwen 1.5B",
-   "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
-   "type": "chat",
-   "family": "deepseek-r",
-   "release_date": "2025-01-01",
-   "limit": {
-    "context": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "cache": false,
-    "temperature": true,
-    "top_k": false,
-    "stream_usage": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "compatibility": {
       "max_tokens_field": "max_tokens"
@@ -8214,12 +8096,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.276,
+      "price": 0.2208,
       "cache": {
-       "read": 0.0552,
+       "read": 0.04416,
        "explicit": {
-        "read": 0.0276,
-        "write": 0.345
+        "read": 0.02208,
+        "write": 0.276
        }
       },
       "overrides": [
@@ -8229,19 +8111,19 @@
           "gt": 256000
          }
         },
-        "price": 0.826,
+        "price": 0.6608,
         "cache": {
-         "read": 0.1652,
+         "read": 0.13216,
          "explicit": {
-          "read": 0.0826,
-          "write": 1.0325
+          "read": 0.06608,
+          "write": 0.826
          }
         }
        }
       ]
      },
      "output": {
-      "price": 1.101,
+      "price": 0.8808,
       "overrides": [
        {
         "when": {
@@ -8249,7 +8131,7 @@
           "gt": 256000
          }
         },
-        "price": 3.301
+        "price": 2.6408
        }
       ]
      }
@@ -10939,7 +10821,7 @@
     "video": {
      "input": {
       "unit": "second",
-      "price": 0.1795,
+      "price": 0.1261,
       "overrides": [
        {
         "when": {
@@ -10947,7 +10829,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.0897
+        "price": 0.063
        },
        {
         "when": {
@@ -10955,13 +10837,13 @@
           "equals": "480P"
          }
         },
-        "price": 0.0449
+        "price": 0.0315
        }
       ]
      },
      "output": {
       "unit": "second",
-      "price": 0.1795,
+      "price": 0.1261,
       "overrides": [
        {
         "when": {
@@ -10969,7 +10851,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.0897
+        "price": 0.063
        },
        {
         "when": {
@@ -10977,7 +10859,7 @@
           "equals": "480P"
          }
         },
-        "price": 0.0449
+        "price": 0.0315
        }
       ]
      }
