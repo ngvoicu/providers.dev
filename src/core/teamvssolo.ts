@@ -403,11 +403,6 @@ export const TESTS: readonly TestText[] = [
     line: "Build a Valkey-compatible server in Go or Rust.",
     text: "The model builds a server that speaks the Redis and Valkey protocol, in Go or Rust, using the language's standard library only. Checks hidden from the model score it on 1,707 cases: a fixed subset of Valkey's own public integration tests, chosen by the benchmark, with a few of their lines changed.",
   },
-  {
-    name: "ferry",
-    line: "Extend a message relay from version 1.0 to 2.0.",
-    text: "The model gets version 1.0 of a small message relay written in Node.js and a written request for version 2.0. After the first request, the run can be given a scripted clarification and a changed requirement. Hidden checks then report the groups of behaviour held, out of the groups counted.",
-  },
 ];
 export const testText = (name: string): TestText | null => TESTS.find((test) => test.name === name) ?? null;
 export const testName = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);

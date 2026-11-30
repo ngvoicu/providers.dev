@@ -318,12 +318,12 @@ describe("Team vs Solo's pages", () => {
   });
 
   it("describe each test in a paragraph, with the size of its checks", () => {
-    expect(TESTS.map((test) => test.name)).toEqual(["tally", "conduit", "valkey", "ferry"]);
-    for (const words of ["440 hidden tests and 67 harder probes", "157 through the API, 139 in a browser and 13 more", "1,707 cases", "the groups of behaviour held, out of the groups counted"]) expect(text, words).toContain(words);
+    expect(TESTS.map((test) => test.name)).toEqual(["tally", "conduit", "valkey"]);
+    for (const words of ["440 hidden tests and 67 harder probes", "157 through the API, 139 in a browser and 13 more", "1,707 cases"]) expect(text, words).toContain(words);
   });
 
   it("give every check of a shown test a plain label, never the name its suite gives it", () => {
-    const names: Record<string, string[]> = { tally: ["hidden", "probes"], conduit: ["api", "browser", "own"], valkey: ["valkey-tests"], ferry: ["hidden"] };
+    const names: Record<string, string[]> = { tally: ["hidden", "probes"], conduit: ["api", "browser", "own"], valkey: ["valkey-tests"] };
     for (const [test, checks] of Object.entries(names)) for (const check of checks) expect(checkName(check), `${test}: ${check}`).not.toBe(check);
     expect(checkName("valkey-tests")).toBe("Valkey's integration tests");
   });
