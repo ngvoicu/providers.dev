@@ -92,3 +92,31 @@ rules:
           access." The pricing page (https://developers.openai.com/api/docs/pricing#cyber-models) lists it under
           "Cyber — Trusted Access: Daybreak", short context $20 / $100 / $2 / 30m write $25 / 12h write $50, long
           context $40 / $150 / $4 and "-" for both writes.
+  # ---- The Daybreak aliases are deprecated and gated: OpenAI points to its Daybreak program for access. Gated models
+  # are not listed.
+  - models: [gpt-daybreak-blue-latest]
+    exclude: true
+    reason: >-
+      A deprecated alias of a gated model: OpenAI's model page marks Daybreak Blue deprecated and points to the
+      Daybreak program, which an organization applies to join. Gated models are not listed.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-daybreak-blue-latest
+        date: "2026-11-30"
+        note: >-
+          "Status: Deprecated" "This alias is deprecated, please use the latest cyber model available to you. You can
+          apply to join the Daybreak program here." "An alias for flagship general-purpose models with safeguards for
+          defensive cybersecurity work." Default snapshot: gpt-5.6-sol.
+  - models: [gpt-daybreak-red-latest]
+    exclude: true
+    reason: >-
+      A deprecated alias of a gated model: OpenAI's model page marks Daybreak Red deprecated and points to the
+      Daybreak program, which an organization applies to join. Gated models are not listed.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-daybreak-red-latest
+        date: "2026-11-30"
+        note: >-
+          "Status: Deprecated" "This alias is deprecated, please use the latest cyber model available to you. You can
+          apply to join the Daybreak program here." "An alias for advanced cybersecurity models for authorized
+          vulnerability research and security testing." Default snapshot: gpt-5.6-cyber.
