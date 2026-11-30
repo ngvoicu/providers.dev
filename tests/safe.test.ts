@@ -416,12 +416,15 @@ describe("8. the price", () => {
     // The write prices keyed by lifetime are also read out, in the order of the rules (since 1.10.0).
     expect(parts.cache_write_lifetimes).toEqual([{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }]);
     expect(priceParts(pricingOf({}, "api", null, []))).toBeNull();
-    // A tier's write prices keyed by lifetime are its cache_write_lifetimes (since 1.17.0), and still part of the rest.
+    // A tier's write prices keyed by lifetime are its cache_write_lifetimes (since 1.17.0), and still part of the rest;
+    // its cache_write is the shortest lifetime's price, whatever the order, while the base cache_write stays null.
+    const reversed = priceParts(pricingOf({ cost: { text: { input: { price: 1, cache: { write: { "1h": 2 } }, overrides: [{ when: { context: { gt: 100 } }, price: 2, cache: { write: { "1h": 4, "5m": 2.5 } } }] } } } }, "api", null, []))!;
+    expect([reversed.cache_write, reversed.tiers![0]!.cache_write]).toEqual([null, 2.5]);
     const tiered = priceParts(pricingOf({ cost: { text: {
       input: { price: 2, cache: { read: 0.1, write: { "30m": 2.5, "12h": 5 } }, overrides: [{ when: { context: { gt: 272000 } }, price: 4, cache: { read: 0.2, write: { "30m": 5, "12h": 10 } } }] },
       output: { price: 10, overrides: [{ when: { context: { gt: 272000 } }, price: 15 }] },
     } } }, "api", null, []))!;
-    expect(tiered.tiers).toEqual([{ input_tokens_above: 272000, input: 4, output: 15, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [{ lifetime_s: 1800, lifetime_value: null, price: 5 }, { lifetime_s: 43200, lifetime_value: null, price: 10 }] }]);
+    expect(tiered.tiers).toEqual([{ input_tokens_above: 272000, input: 4, output: 15, cache_read: 0.2, cache_write: 5, cache_write_lifetimes: [{ lifetime_s: 1800, lifetime_value: null, price: 5 }, { lifetime_s: 43200, lifetime_value: null, price: 10 }] }]);
     expect(tiered.cache_write_lifetimes).toEqual([{ lifetime_s: 1800, lifetime_value: null, price: 2.5 }, { lifetime_s: 43200, lifetime_value: null, price: 5 }]);
     expect((tiered.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.cache_write", "text.cache_write"]);
     // A tier whose threshold is not a whole number cannot be read as tiers.

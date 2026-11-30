@@ -2,7 +2,7 @@
 import { byCharacters, durationSeconds, type CacheRetention } from "./cache.ts";
 import { isObject, type Json, type JsonObject } from "./merge.ts";
 import type { Condition, PolicyEvidence, Pricing, PricingInput, PricingRule, PricingRuleInput, RequestControl, RequestControls, ResultingRate } from "./policy-contract.ts";
-import type { PriceParts, PriceStatement, PriceTier } from "./safe.ts";
+import type { CacheWriteLifetime, PriceParts, PriceStatement, PriceTier } from "./safe.ts";
 
 // The condition keys of models.dev's cost schema (`CostConditionKeyV2Values`), as fields of a request.
 const fields: Record<string, string> = {
@@ -341,6 +341,13 @@ export function lifetimeKey(rule: Pick<PricingRule, "operation" | "when">): { li
   return null;
 }
 
+/** The price of the shortest lifetime of a list (the first listed where none is in seconds); null for an empty list. */
+function defaultWrite(rates: readonly CacheWriteLifetime[]): number | null {
+  const timed = rates.filter((rate) => rate.lifetime_s !== null);
+  const pick = timed.length > 0 ? timed.reduce((a, b) => (b.lifetime_s! < a.lifetime_s! ? b : a)) : rates[0];
+  return pick?.price ?? null;
+}
+
 const emptyTier = (threshold: number): PriceTier => ({ input_tokens_above: threshold, input: null, output: null, cache_read: null, cache_write: null, cache_write_lifetimes: [] });
 
 /**
@@ -370,7 +377,8 @@ function tierLifetime(rule: Pick<PricingRule, "operation" | "when">): { threshol
  * (`lifetimeKey`, US dollars per million tokens) are also read out, in the order of the rules, as
  * `cache_write_lifetimes`: published beside the base prices, and still compared as part of `other`. So are those of a
  * tier: a cache-write rule whose condition is `all` of the tier's `request.context_tokens` predicate and a lifetime
- * (`lifetimeKey`) gives the tier's `cache_write_lifetimes` (1.17.0), and is still compared as part of `other`. Null =
+ * (`lifetimeKey`) gives the tier's `cache_write_lifetimes` (1.17.0), and is still compared as part of `other`; where the tier states no plain write price, its `cache_write` is
+ * the price of the shortest of those lifetimes (`defaultWrite`). Null =
  * the record states no price (no rule).
  */
 export function priceParts(pricing: Pricing): PriceParts | null {
@@ -412,6 +420,10 @@ export function priceParts(pricing: Pricing): PriceParts | null {
     const amounts = bases[part];
     parts[part] = (amounts.length === 1 ? amounts[0] : pricing.rule_order === "listed" ? amounts.at(-1) : undefined) ?? null;
   }
+  // A tier whose writes are keyed by lifetime and that states no plain write price: its `cache_write` is the price of
+  // its default write, the shortest lifetime (the first listed where none is in seconds), the write a client that
+  // reads one price per tier takes, as it takes the shortest of the base lifetimes for the base (since 1.17.0).
+  for (const tier of tiers.values()) if (tier.cache_write === null) tier.cache_write = defaultWrite(tier.cache_write_lifetimes);
   parts.tiers = readable ? [...tiers.values()].sort((a, b) => a.input_tokens_above - b.input_tokens_above) : null;
   return parts;
 }

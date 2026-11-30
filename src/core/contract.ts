@@ -331,7 +331,7 @@ export const PriceTierSchema = z
     input: z.number().min(0).nullable().describe("US dollars per million tokens. Null = the source states none in this tier."),
     output: z.number().min(0).nullable(),
     cache_read: z.number().min(0).nullable(),
-    cache_write: z.number().min(0).nullable().describe("The tier's price of a cache write. Null where the source states none, or keys it by lifetime (cache_write_lifetimes)."),
+    cache_write: z.number().min(0).nullable().describe("The tier's price of a cache write. Where the source keys the tier's writes by lifetime (cache_write_lifetimes) and states no other, since 1.17.0 the price of the shortest of those lifetimes, the default write (5 minutes at Anthropic, 30 minutes at OpenAI); the base cache_write of such a source stays null. Null where the source states none."),
     cache_write_lifetimes: z.array(CacheWriteLifetimeSchema).describe("The tier's cache-write prices the source keys by lifetime (a rule whose condition is request.context_tokens above the tier's size together with cache.retention_s or cache.retention_value equal to a value, in US dollars per million tokens), in the order of its rules. Empty = it keys none in this tier; Pi's catalog keys none. Between providers.dev and models.dev they are compared as part of other. Since 1.17.0."),
   })
   .describe("One price tier by size of request, as a source states it. Since 1.4.0.") satisfies z.ZodType<PriceTier>;

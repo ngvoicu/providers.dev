@@ -82,6 +82,7 @@ export interface PriceTier {
   input: number | null;
   output: number | null;
   cache_read: number | null;
+  /** Where the writes are keyed by lifetime and no plain price is stated: the shortest lifetime's price (1.17.0). */
   cache_write: number | null;
   /**
    * The cache-write prices of the tier the source keys by lifetime (a rule whose condition is the context above the

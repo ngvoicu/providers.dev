@@ -139,7 +139,7 @@ function tiersText(tiers: readonly PriceTier[] | null): string {
   if (tiers.length === 0) return "No tiers";
   const keyed = (tier: PriceTier): string[] =>
     tier.cache_write_lifetimes.map((rate) => `cache write ${usdUnrounded(rate.price)} (${e(rate.lifetime_s === null ? (rate.lifetime_value ?? "") : duration(rate.lifetime_s))})`);
-  return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${[...TIER_PARTS.filter(([key]) => tier[key] !== null).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`), ...keyed(tier)].join(", ")}</span>`).join("")}</span>`;
+  return `<span class="warn-tiers">${tiers.map((tier) => `<span>Above ${exact(tier.input_tokens_above)}: ${[...TIER_PARTS.filter(([key]) => tier[key] !== null && !(key === "cache_write" && tier.cache_write_lifetimes.length > 0)).map(([key, label]) => `${label} ${usdUnrounded(tier[key]!)}`), ...keyed(tier)].join(", ")}</span>`).join("")}</span>`;
 }
 
 /** A source's cache-write prices keyed by lifetime, one per line: "$5 / 1M · 5 min lifetime". */

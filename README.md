@@ -852,7 +852,9 @@ from its list, from an authored listing.
 cache-write prices a source keys by lifetime above the tier's size, read from a rule whose condition is `all` of the
 tier's `request.context_tokens` predicate and a lifetime (OpenAI's 30 minutes and 12 hours above 272,000 tokens,
 Anthropic's 5 minutes and 1 hour above 100,000 on Haiku), each `{ lifetime_s, lifetime_value, price }`. The tier's
-`cache_write` stays null for such a source, as the base one does; they are compared as part of `other`. Until then a
+`cache_write` is the price of the shortest of them, the default write (5 minutes at Anthropic, 30 minutes at OpenAI),
+so a client reading one write price per tier gets it; the base `cache_write` of such a source stays null. They are
+compared as part of `other`. Until then a
 client reading the tiers found no cache-write price above the size on these entries. Pi's tiers key none (`[]`).
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
