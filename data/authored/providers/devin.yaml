@@ -19,7 +19,9 @@ evidence:
 # The page's price table is rendered by a script from data in the page: the rows quoted are its Self-serve tab
 # (tier TEAMS_TIER_PRO), with the Enterprise (ACUs) tab (TEAMS_TIER_DEVIN_ENTERPRISE) where it differs. A cache price
 # the table shows as "—" (0) is not a price and is not written. Long-context rates are kept in `unparsed` with the
-# page's words: the page gives the threshold as "272K" or "200K", not as a number of tokens.
+# page's words: the page gives the threshold as "272K" or "200K", not as a number of tokens. Where the page gives a
+# free, introductory or reduced price and the price that follows it, the entry shows the price that follows (the
+# owner's word, 2026-11-30); a charge the following price does not name is not written.
 # Not here, and why: the Claude Opus and Sonnet versions before 5.5, Claude Fable before 5.2 and GPT before 6 that
 # the page prices (claude-5-fable, claude-fable-5-1, claude-opus-4-6, -4-6-1m, -4-7, -4-8, claude-opus-5,
 # claude-sonnet-4-6, -4-6-1m, claude-sonnet-5, gpt-5-4, gpt-5-4-mini, gpt-5-5, gpt-5-6-luna, -sol, -terra) are left
@@ -149,17 +151,13 @@ models:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.075, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 3.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: regular.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T00:00:00Z" }, meter: text.input, operation: set, amount: 1.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: regular.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T00:00:00Z" }, meter: text.output, operation: set, amount: 7.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.input, when: null, meter: text.input, operation: set, amount: 1.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.output, when: null, meter: text.output, operation: set, amount: 7.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
           date: "2026-11-29"
-          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.7 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The note gives no time zone; the change is written at 2027-01-01 00:00 UTC. It gives no regular cache prices, so the cache rates stay as the table lists them."
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.7 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.7 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The introductory price ends December 31, 2026 and is not shown: the entry shows the regular price. The note gives no regular cache prices, so no cache price is shown."
     evidence:
       - kind: listed
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
@@ -179,17 +177,13 @@ models:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.075, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 3.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: regular.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T00:00:00Z" }, meter: text.input, operation: set, amount: 1.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: regular.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T00:00:00Z" }, meter: text.output, operation: set, amount: 7.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.input, when: null, meter: text.input, operation: set, amount: 1.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.output, when: null, meter: text.output, operation: set, amount: 7.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
           date: "2026-11-29"
-          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.8 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The note gives no time zone; the change is written at 2027-01-01 00:00 UTC. It gives no regular cache prices, so the cache rates stay as the table lists them."
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 3.8 Flash High\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Low\": $0.75 | $0.075 | $0.75 | $3.75; \"Gemini 3.8 Flash Medium\": $0.75 | $0.075 | $0.75 | $3.75. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 3.7 Flash and Gemini 3.8 Flash are available at introductory pricing ($0.75/1M input, $3.75/1M output) through December 31, 2026. Regular pricing ($1.50/1M input, $7.50/1M output) applies afterward.\" The introductory price ends December 31, 2026 and is not shown: the entry shows the regular price. The note gives no regular cache prices, so no cache price is shown."
     evidence:
       - kind: listed
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
@@ -513,19 +507,15 @@ models:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: paid.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-04T18:00:00Z" }, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: paid.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-04T18:00:00Z" }, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: paid.cache_write, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-04T18:00:00Z" }, meter: text.cache_write, operation: set, amount: 0.125, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: paid.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-04T18:00:00Z" }, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: paid.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: paid.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: paid.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.125, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: paid.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
           date: "2026-11-29"
-          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"SWE-2 Flash High\": Free | Free | Free | Free; \"SWE-2 Flash Max\": Free | Free | Free | Free; \"SWE-2 Flash Medium\": Free | Free | Free | Free. Enterprise (ACUs) tab: \"SWE-2 Flash High\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Max\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Medium\": $0.075 | $0.0075 | $0.09375 | $0.375. Self-serve tab note: \"SWE-2 Flash is free until December 4, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\" Under the table: \"SWE-2 Flash Medium is available on the Free plan. SWE-2 Flash High and Max require a paid plan.\" Enterprise (ACUs) tab note: \"SWE-2 Flash is 25% off until November 18, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\""
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"SWE-2 Flash High\": Free | Free | Free | Free; \"SWE-2 Flash Max\": Free | Free | Free | Free; \"SWE-2 Flash Medium\": Free | Free | Free | Free. Enterprise (ACUs) tab: \"SWE-2 Flash High\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Max\": $0.075 | $0.0075 | $0.09375 | $0.375; \"SWE-2 Flash Medium\": $0.075 | $0.0075 | $0.09375 | $0.375. Self-serve tab note: \"SWE-2 Flash is free until December 4, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\" Under the table: \"SWE-2 Flash Medium is available on the Free plan. SWE-2 Flash High and Max require a paid plan.\" Enterprise (ACUs) tab note: \"SWE-2 Flash is 25% off until November 18, 2026 at 18:00 UTC. Afterward, all three variants cost $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.\" The free price (self-serve, ending December 4, 2026 at 18:00 UTC) and the Enterprise discount (ending November 18, 2026 at 18:00 UTC) are promotional and are not shown: the entry shows the price that applies afterward."
     evidence:
       - kind: listed
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json

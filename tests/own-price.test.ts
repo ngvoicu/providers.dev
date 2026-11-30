@@ -1,6 +1,7 @@
 // A subscription entry with a price of its own: the price the provider documents for the entry itself, declared in
 // its override with the provider's page as evidence (billing per_use). Devin's SWE-2 and SWE-2.1 are free in Devin
-// Desktop and CLI for a time; the entries say Free, name the page, and carry the dated rates that follow.
+// Desktop and CLI for a time, then reduced, then at list price; the entries show the list price only (the owner's
+// word, 2026-11-30), name the page, and say the free and reduced prices are not shown.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
@@ -57,8 +58,8 @@ describe("a subscription entry's own price", () => {
 
 // The entries as authored, as published and as built (the last two where `npm run data` and `npm run build` have run).
 const ENTRIES = {
-  "swe-2": { free_until: "November 30, 2026", reduced_from: "2026-12-01T08:00:00Z", list_from: "2027-01-01T08:00:00Z", list: [3, 15, 0.3] },
-  "swe-2-1": { free_until: "December 8, 2026", reduced_from: "2026-12-09T08:00:00Z", list_from: "2027-01-31T08:00:00Z", list: [2, 10, 0.2] },
+  "swe-2": { free_until: "November 30, 2026", reduced_until: "December 31, 2026", list: [3, 15, 0.3] },
+  "swe-2-1": { free_until: "December 8, 2026", reduced_until: "January 30, 2027", list: [2, 10, 0.2] },
 } as const;
 
 type Published = { canonical_id?: string; cost?: unknown; providers_dev: { origin: string; pricing: { billing: string; reference_ref: string | null; rules: { meter: string; when: unknown; amount: number }[]; evidence: { url: string }[] }; safe: { price: { source: string | null; agreement: string; sources: { input: number | null; output: number | null; evidence_url: string | null }[] } } } };
@@ -68,75 +69,49 @@ const devinEntries = (): Record<string, Published> => {
   return Object.assign({}, ...readdirSync(dir).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as Record<string, Published>));
 };
 
-describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Devin's models page", () => {
+describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models page", () => {
   const overrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
 
-  it.each(Object.entries(ENTRIES))("%s: the override declares rates of 0, then the dated rates, quoting Devin's page", (id, expected) => {
+  it.each(Object.entries(ENTRIES))("%s: the override declares the list rates and nothing dated, quoting Devin's page and saying what is not shown", (id, expected) => {
     const declared = overrides.rules.find((item) => item.models?.includes(id) && item.pricing)?.pricing;
     expect(declared).toBeDefined();
     expect(declared!.billing).toBe("per_use");
     expect(declared!.reference_ref).toBeNull();
-    const base = declared!.rules!.filter((item) => item.when === null);
-    expect(base.map((item) => [item.meter, item.amount])).toEqual([["text.input", 0], ["text.output", 0], ["text.cache_read", 0]]);
-    const from = (date: string) => declared!.rules!.filter((item) => item.when?.kind === "predicate" && item.when.value === date).map((item) => item.amount);
-    expect(from(expected.reduced_from)).toEqual([0.5, 2.5, 0.05]);
-    expect(from(expected.list_from)).toEqual([...expected.list]);
+    expect(declared!.rules!.every((item) => item.when === null)).toBe(true);
+    expect(declared!.rules!.map((item) => [item.meter, item.amount])).toEqual([["text.input", expected.list[0]], ["text.output", expected.list[1]], ["text.cache_read", expected.list[2]]]);
     const docs = declared!.evidence.find((item) => item.url === DOCS);
     expect(docs?.kind).toBe("documented");
-    expect(docs?.note.replace(/\s+/g, " ")).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${expected.free_until} (Pacific time)`);
+    const note = docs!.note.replace(/\s+/g, " ");
+    expect(note).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${expected.free_until} (Pacific time)`);
+    expect(note).toContain(`The free price (ending ${expected.free_until}) and the reduced price (ending ${expected.reduced_until}) are promotional and are not shown: the entry shows the list price.`);
   });
 
   const published = join(ROOT, "data/published/site/data/entries/devin");
-  it.skipIf(!existsSync(published)).each(Object.keys(ENTRIES))("%s: published billed per use at 0, providers.dev's price with Devin's page as its source", (id) => {
+  it.skipIf(!existsSync(published)).each(Object.entries(ENTRIES))("%s: published billed per use at the list price, providers.dev's price with Devin's page as its source", (id, expected) => {
     const entry = devinEntries()[id]!;
     const { pricing, safe } = entry.providers_dev;
     expect(pricing.billing).toBe("per_use");
     expect(pricing.reference_ref).toBeNull();
-    expect(pricing.rules.filter((item) => item.when === null).every((item) => item.amount === 0)).toBe(true);
+    expect(pricing.rules.map((item) => [item.meter, item.when, item.amount])).toEqual([["text.input", null, expected.list[0]], ["text.output", null, expected.list[1]], ["text.cache_read", null, expected.list[2]]]);
     expect(pricing.evidence.map((item) => item.url)).toContain(DOCS);
     expect(safe.price.source).toBe("providers.dev");
-    expect(safe.price.sources[0]).toMatchObject({ input: 0, output: 0, evidence_url: DOCS });
+    expect(safe.price.sources[0]).toMatchObject({ input: expected.list[0], output: expected.list[1], evidence_url: DOCS });
   });
 
-  // What the headline says depends on when the data was published (src/core/price-at.ts): free before the first
-  // change, then the reduced price, then the list price. The rules and the evidence are the same on every day.
-  const headline = (generatedAt: string, expected: (typeof ENTRIES)[keyof typeof ENTRIES]): { tile: string; words: string } => {
-    const t = Date.parse(generatedAt);
-    if (t < Date.parse(expected.reduced_from)) return { tile: "Free", words: "price: free (the provider's price)" };
-    const [input, output] = t < Date.parse(expected.list_from) ? ["$0.50", "$2.50"] : [`$${expected.list[0]}`, `$${expected.list[1]}`];
-    return { tile: `${input} / ${output}`, words: `price ${input} / ${output} per 1M input / output tokens (the provider's price)` };
-  };
   const built = join(ROOT, "dist/entries/devin");
-  const builtMeta = join(ROOT, "dist/data/meta.json");
-  it.skipIf(!existsSync(join(built, "swe-2.md")) || !existsSync(builtMeta)).each(Object.entries(ENTRIES))("%s: the built page gives the price in effect when it was published, names Devin's page, and dates the changes", (id, expected) => {
-    const generatedAt = (JSON.parse(readFileSync(builtMeta, "utf8")) as { generated_at: string }).generated_at;
+  it.skipIf(!existsSync(join(built, "swe-2.md"))).each(Object.entries(ENTRIES))("%s: the built page gives the list price, names Devin's page, and no free or dated price", (id, expected) => {
     const page = readFileSync(join(built, `${id}.md`), "utf8");
     const price = page.slice(page.indexOf("## Price"), page.indexOf("## Prompt caching"));
-    const { tile, words } = headline(generatedAt, expected);
-    expect(page).toContain(`- Price\n  ${tile}\n  Provider's price\n`);
-    expect(page).toContain(words);
+    const [input, output, read] = expected.list.map((amount) => `$${amount.toFixed(amount < 1 ? 2 : 0)}`);
+    expect(page).toContain(`- Price\n  ${input} / ${output}\n  Input / output, per 1M tokens\n  Provider's price\n`);
+    expect(page).toContain(`price ${input} / ${output} per 1M input / output tokens (the provider's price)`);
     expect(price).toContain(`[docs.devin.ai/desktop/models](${DOCS})`);
-    expect(price).toContain(`through ${expected.free_until} (Pacific time)`);
-    // The answer first: the price in effect and until when, whose it is, then the rates from the next change.
-    const t = Date.parse(generatedAt);
-    const stage = t < Date.parse(expected.reduced_from) ? 0 : t < Date.parse(expected.list_from) ? 1 : 2;
-    const reduced = `${expected.reduced_from.slice(0, 10)} 08:00 UTC`;
-    const list = `${expected.list_from.slice(0, 10)} 08:00 UTC`;
-    const [inList, outList, readList] = expected.list.map((amount) => `$${amount.toFixed(amount < 1 ? 2 : 0)}`);
-    const rates: string[] = ["Input $0.50, Output $2.50, Cache read $0.05 / 1M tokens", `Input ${inList}, Output ${outList}, Cache read ${readList} / 1M tokens`];
-    const now = tile === "Free" ? "Free" : `${tile.replace(" / ", " input · ")} output per 1M tokens`;
-    expect(price.split("\n").slice(2, 5)).toEqual([stage === 2 ? now : `${now} · until ${[reduced, list][stage]}`, "", "Devin's own price for this entry"]);
-    // While it is free: who it is free for, the first sentence of the source's note, between whose price it is and what follows.
-    if (stage === 0) expect(price).toMatch(new RegExp(`Devin's own price for this entry\\n\\nFrom the source: Pricing "as of [^\\n]*through ${expected.free_until} \\(Pacific time\\); it does not apply to Devin cloud sessions\\. …\\n\\nThen `));
-    else expect(price).not.toContain("From the source:");
-    if (stage < 2) expect(price).toContain(`\n\nThen ${rates[stage]}\n\n`);
-    else expect(price).not.toContain("Then ");
-    // Each charge at its rate in effect; the base rate beside it once a dated rate applies.
-    expect(price).toContain(["| Input | Free |", "| Input | $0.50 / 1M tokens | Free |", `| Input | ${inList} / 1M tokens | Free |`][stage]);
-    // The dated changes among the conditional rates, one row each, and where each stands.
-    const mark = (at: number): string => (stage === at ? " Next" : stage === at + 1 ? " Applies now" : stage > at + 1 ? " Replaced" : "");
-    expect(price).toContain(`| From ${reduced}${mark(0)} | ${rates[0]} | Whole request |`);
-    expect(price).toContain(`| From ${list}${mark(1)} | ${rates[1]} | Whole request |`);
+    expect(price.split("\n").slice(2, 5)).toEqual([`${input} input · ${output} output per 1M tokens`, "", "Devin's own price for this entry"]);
+    expect(price).toContain(`| Input | ${input} / 1M tokens |`);
+    expect(price).toContain(`| Cache read | ${read} / 1M tokens |`);
+    // Free and dated words only in the quoted evidence: none in the headline or the tables.
+    const shown = [...price.split("\n").slice(0, 5), price.slice(price.indexOf("| Charge"))].join("\n");
+    expect(shown).not.toMatch(/Free|until 20|Then |From 20\d\d-\d\d-\d\d|Next|Applies now|Replaced/);
     expect(price).not.toContain("$0 /");
   });
 });
@@ -153,11 +128,16 @@ describe("devin: the models Devin's own list names and its models page prices (t
     expect(pricing.evidence.map((item) => item.url)).toContain(DOCS);
     expect(safe.price).toMatchObject({ source: "providers.dev", agreement: "single" });
   });
-  it.skipIf(!existsSync(published))("SWE-2 Flash is free until 2026-12-04 18:00 UTC, then Devin's dated price", () => {
+  it.skipIf(!existsSync(published))("SWE-2 Flash shows the price after its free period, nothing dated", () => {
     const rules = devinEntries()["swe-2-flash"]!.providers_dev.pricing.rules;
-    expect(rules.filter((rule) => rule.when === null).map((rule) => rule.amount)).toEqual([0, 0, 0, 0]);
-    expect(rules.filter((rule) => rule.when !== null).map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 0.1], ["text.cache_read", 0.01], ["text.cache_write", 0.125], ["text.output", 0.5]]);
-    expect(rules.filter((rule) => rule.when !== null).every((rule) => JSON.stringify(rule.when).includes("2026-12-04T18:00:00Z"))).toBe(true);
+    expect(rules.map((rule) => [rule.meter, rule.when, rule.amount])).toEqual([["text.input", null, 0.1], ["text.cache_read", null, 0.01], ["text.cache_write", null, 0.125], ["text.output", null, 0.5]]);
+  });
+  it.skipIf(!existsSync(published)).each(["gemini-3-7-flash", "gemini-3-8-flash"])("%s shows its regular input and output price, no cache price the page does not give, nothing dated", (id) => {
+    const rules = devinEntries()[id]!.providers_dev.pricing.rules;
+    expect(rules.map((rule) => [rule.meter, rule.when, rule.amount])).toEqual([["text.input", null, 1.5], ["text.output", null, 7.5]]);
+  });
+  it("no Devin entry declares a dated price: promotional, introductory and reduced prices are not shown (the owner's word, 2026-11-30)", () => {
+    for (const file of ["data/authored/overrides/devin.yaml", "data/authored/providers/devin.yaml"]) expect(readFileSync(join(ROOT, file), "utf8")).not.toContain("request.date");
   });
   it.skipIf(!existsSync(published))("swe-2-1-lightning is SWE-2.1 Ultrafast, at the price Devin's table gives that model_uid, no cache write", () => {
     const entry = devinEntries()["swe-2-1-lightning"]! as Published & { name: string };
@@ -183,7 +163,7 @@ describe("devin: the measured entries whose model Devin's models page prices", (
     "claude-sonnet-5-5": [2, 0.1, 2.5, 10, "anthropic/claude-sonnet-5-5"],
     "deepseek-v4-pro": [1.32, 0.044, null, 3.96, "deepseek/deepseek-v4-pro-0813"],
     "deepseek-v4-1-flash-1017": [0.22, 0.007, null, 0.66, "deepseek/deepseek-v4.1-flash-1017"],
-    "gemini-4-argon": [2, 0.1, 2, 10, "google/gemini-4-argon"],
+    "gemini-4-argon": [4, 0.2, null, 20, "google/gemini-4-argon"],
     "gemini-4-neon": [3, 0.15, 3, 15, "google/gemini-4-neon"],
     "glm-5-3": [1.4, 0.26, null, 4.4, "zhipuai/glm-5.3"],
     "gpt-6-astra": [10, 1, 12.5, 50, "openai/gpt-6-astra"],
@@ -204,10 +184,10 @@ describe("devin: the measured entries whose model Devin's models page prices", (
     expect(pricing!.evidence.some((item) => item.kind === "documented" && item.url === DOCS)).toBe(true);
   });
 
-  it("Gemini 4 Argon: $2 / $10 until 2026-12-01 08:00 UTC, then $4 / $20 and $0.20 cache reads", () => {
-    const later = declared("gemini-4-argon")!.rules!.filter((item) => item.when !== null);
-    expect(later.map((item) => [item.meter, item.amount])).toEqual([["text.input", 4], ["text.cache_read", 0.2], ["text.output", 20]]);
-    expect(later.every((item) => JSON.stringify(item.when).includes("2026-12-01T08:00:00Z"))).toBe(true);
+  it("Gemini 4 Argon: the regular $4 / $20 and $0.20 cache reads, nothing dated, and the note says the introductory price is not shown", () => {
+    const pricing = declared("gemini-4-argon")!;
+    expect(pricing.rules!.every((item) => item.when === null)).toBe(true);
+    expect(pricing.evidence.find((item) => item.url === DOCS)!.note).toContain("The introductory price ends December 1, 2026 at 08:00 UTC and is not shown: the entry shows the regular price.");
   });
 
   it("Muse Wonder, which Devin's page does not price, declares no price of Devin's", () => {

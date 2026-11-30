@@ -1,0 +1,68 @@
+# Devin's own SWE-2 and Gemini 4 Argon schedules as data/authored/overrides/devin.yaml declared them on 2026-11-29
+# (free, then a reduced price, then list pricing; an introductory price, then the regular one). The entries now show
+# the list price only (the owner's word, 2026-11-30); tests/price-at.test.ts keeps the schedules to test dated prices.
+provider: devin
+rules:
+  - models: [swe-2]
+    reason: >-
+      Devin's models page says SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30,
+      2026 (Pacific time), not in Devin cloud sessions; then a reduced price through December 31, 2026, then list
+      pricing. Enterprise (ACU) plans pay the reduced price until December 31, 2026.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: free.input, when: null, meter: text.input, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.output, when: null, meter: text.output, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: free.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.input, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.output, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: reduced.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T08:00:00Z" }, meter: text.input, operation: set, amount: 3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T08:00:00Z" }, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2027-01-01T08:00:00Z" }, meter: text.cache_read, operation: set, amount: 0.3, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: >-
+            Pricing "as of November 9, 2026", Self-serve tab: "SWE-2 is free for self-serve plans in Devin Desktop and
+            Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions. From
+            December 1 through December 31, 2026 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and
+            $0.05/1M cache reads. List pricing ($3.00/1M input, $15.00/1M output, $0.30/1M cache reads) applies
+            afterward." Enterprise (ACUs) tab: "SWE-2 costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads
+            through December 31, 2026 (Pacific time)."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: '"SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions."'
+  - models: [gemini-4-argon]
+    reason: "Devin's models page prices Gemini 4 Argon on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model. The page dates the end of its introductory price: from 2026-12-01 08:00 UTC, $4 / $20 and $0.20 cache reads."
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.input, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: regular.output, when: { kind: predicate, field: request.date, op: gte, value: "2026-12-01T08:00:00Z" }, meter: text.output, operation: set, amount: 20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-11-29"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 4 Argon High\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Low\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Medium\": $2.00 | $0.10 | $2.00 | $10.00. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 4 Argon costs $2.00/1M input, $10.00/1M output, and $0.10/1M cache reads until December 1, 2026 at 08:00 UTC. Regular pricing ($4.00 input, $20.00 output, and $0.20 cache reads per million tokens) applies afterward.\" Enterprise (ACUs) tab note: \"Gemini 4 Argon is 50% off list price until December 1, 2026 at 08:00 UTC.\" The note gives no regular cache write price, so the cache write rate stays as the table lists it."
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: "Devin prices \"Gemini 4 Argon High\", \"Gemini 4 Argon Low\", \"Gemini 4 Argon Medium\" on its models page (Self-serve and Enterprise (ACUs) tabs)."

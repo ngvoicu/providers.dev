@@ -1,6 +1,7 @@
 // The headline price follows the date (src/core/price-at.ts): price_in and price_out, and with them the table, the
 // price tile and the page's description, are the price in effect at the publication time. Built "on" several days
-// with Devin's own SWE-2 schedule, as data/authored/overrides/devin.yaml declares it.
+// with Devin's own SWE-2 schedule, as data/authored/overrides/devin.yaml declared it on 2026-11-29 (kept in
+// tests/fixtures/devin-dated-schedules.yaml: the entry itself now shows the list price only).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
@@ -92,9 +93,9 @@ describe("the price in effect at an instant", () => {
   });
 });
 
-// ---- built on several days, with SWE-2's schedule as Devin's override declares it
+// ---- built on several days, with SWE-2's schedule as Devin's override declared it on 2026-11-29
 
-const devin = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
+const devin = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "tests/fixtures/devin-dated-schedules.yaml"), "utf8")));
 const swe2 = devin.rules.find((rule) => rule.models?.includes("swe-2") && rule.pricing)!;
 const argon = devin.rules.find((rule) => rule.models?.includes("gemini-4-argon") && rule.pricing)!;
 
