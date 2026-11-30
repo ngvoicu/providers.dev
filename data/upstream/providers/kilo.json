@@ -4089,7 +4089,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.881228,
+      "price": 0.888188,
       "cache": {
        "read": 0.2
       }
@@ -7781,13 +7781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04704,
+      "price": 0.047,
       "cache": {
-       "read": 0.0125
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.16954
+      "price": 0.17
      }
     }
    },
@@ -14652,70 +14652,6 @@
    "open_weights": true,
    "knowledge": "2025-09",
    "last_updated": "2026-06-04",
-   "recommended_api": "chat-completions"
-  },
-  "nvidia/nemotron-3.5-content-safety": {
-   "id": "nvidia/nemotron-3.5-content-safety",
-   "name": "Nemotron 3.5 Content Safety",
-   "description": "NVIDIA Nemotron 3.5 Content Safety is a compact 4B-parameter multimodal guardrail model from NVIDIA, fine-tuned from Google Gemma-3-4B. It moderates both inputs to and responses from LLMs and VLMs, accepting...",
-   "type": "chat",
-   "family": "nemotron-safety",
-   "canonical_id": "nvidia/nemotron-3.5-content-safety",
-   "release_date": "2026-06-02",
-   "limit": {
-    "context": 131072,
-    "output": 117964
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/gif",
-     "image/jpeg",
-     "image/png"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
   "nvidia/nemotron-3.5-lightning": {
@@ -24976,13 +24912,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.036,
+      "price": 0.037,
       "cache": {
        "read": 0.033
       }
      },
      "output": {
-      "price": 0.053
+      "price": 0.054
      }
     }
    },

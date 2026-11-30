@@ -26,6 +26,12 @@ clients:
     id: cliproxyapi
     label: groundtruth's probe, through Provimux
     kind: proxy
+  # Pi straight to the provider with the login's own credential: the `pi` arm of groundtruth's cache-parity windows
+  # (from 30 November 2026). On a login it comes after the vendor's own client, before Provimux.
+  pi:
+    id: pi
+    label: Pi, straight to the provider
+    kind: direct
   pi+cliproxyapi:
     id: agent+cliproxyapi
     label: Pi with pi-provimux, through Provimux

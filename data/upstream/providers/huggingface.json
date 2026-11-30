@@ -2666,10 +2666,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.108
+      "price": 0.114
      },
      "output": {
-      "price": 0.809
+      "price": 0.857
      }
     }
    },
@@ -4175,7 +4175,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.881228
+      "price": 0.888188
      },
      "output": {
       "price": 1.5069
@@ -4813,10 +4813,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -4978,10 +4978,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.133
+      "price": 0.34
      },
      "output": {
-      "price": 0.223
+      "price": 0.1
      }
     }
    },
@@ -5069,7 +5069,7 @@
       "price": 0.06
      },
      "output": {
-      "price": 0.15
+      "price": 0.25
      }
     }
    },
@@ -5723,10 +5723,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.22
+      "price": 0.1
      },
      "output": {
-      "price": 0.5
+      "price": 0.32
      }
     }
    },
@@ -6325,6 +6325,74 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-05",
+   "recommended_api": "chat-completions"
+  },
+  "moondream/moondream3.1-9B-A2B": {
+   "id": "moondream/moondream3.1-9B-A2B",
+   "name": "Moondream 3.1",
+   "description": "9B mixture-of-experts vision language model (2B active) for visual question answering, captioning, OCR, pointing and open-vocabulary detection",
+   "type": "chat",
+   "family": "moondream",
+   "canonical_id": "moondream/moondream3.1-9b-a2b",
+   "release_date": "2026-07-07",
+   "limit": {
+    "context": 32000,
+    "output": 4096
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3
+     },
+     "output": {
+      "price": 2.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-07",
    "recommended_api": "chat-completions"
   },
   "moonshotai/Kimi-K2.5": {
