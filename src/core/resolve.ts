@@ -6,7 +6,6 @@ import {
   byCharacters,
   documentedCaching,
   documentedItems,
-  evaluationLifetime,
   lifetimeAsked,
   lifetimeAskedBy,
   lifetimeSeconds,
@@ -318,6 +317,13 @@ export function entryBasis(
   return null;
 }
 
+/**
+ * A cache run is published where it is the newest of its access method, client, model and setting (`latest`), or the
+ * one that gives the setting's value (`stands`, groundtruth's counting rules: the newest that counts, where the newest
+ * is held back), and was not taken with a client that lacked what the route needs.
+ */
+const published = (run: ObservedFile["cache"][number]): boolean => (run.latest === true || run.stands) && !run.lacks;
+
 function newestDate(dates: (string | undefined)[]): string | undefined {
   return dates.filter((date): date is string => Boolean(date)).sort().at(-1);
 }
@@ -396,7 +402,7 @@ export function resolve(input: ResolveInput): ResolveResult {
 
     for (const authored of addition.models) {
       const target = `${addition.id}/${authored.id}`;
-      const evaluated = Boolean(input.observed && [...input.observed.cache.filter((run) => run.latest && !run.lacks), ...input.observed.limits].some((row) => row.model === authored.id && input.routes[row.route]?.provider === addition.id));
+      const evaluated = Boolean(input.observed && [...input.observed.cache.filter((run) => published(run)), ...input.observed.limits].some((row) => row.model === authored.id && input.routes[row.route]?.provider === addition.id));
       const basis = entryBasis(addition, authored, { evaluated, listed: input.listed?.[addition.id] });
       if (basis) {
         issues.push({ ...basis, target });
@@ -465,7 +471,7 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   if (observed) {
     for (const run of observed.cache) {
-      if (!run.latest || run.lacks || run.models_dev) continue;
+      if (!published(run) || run.models_dev) continue;
       ensureMeasuredModel(run.route, run.model, run.base_model, { kind: "measured", url: sourceUrl(run.source), date: run.date });
     }
     for (const limit of observed.limits) {
@@ -768,8 +774,9 @@ export function resolve(input: ResolveInput): ResolveResult {
     };
 
     for (const run of observed.cache) {
-      // A run taken with a client that lacked what the route needs says nothing about the provider.
-      if (!run.latest || run.lacks) continue;
+      // A run taken with a client that lacked what the route needs says nothing about the provider. The runs published
+      // are the newest of each setting and the one that gives the setting's value (`stands`), where they differ.
+      if (!published(run)) continue;
       const { ref, model } = targetOf(run);
       if (!model) {
         orphan(ref, run.route);
@@ -803,24 +810,19 @@ export function resolve(input: ResolveInput): ResolveResult {
         source: sourceUrl(run.source),
         client_kind: clientKind(run.client),
         tools: toolsOf(run.tools),
+        // How the run counts is groundtruth's (its counting rules), read as it is: the site walks no check of its own.
+        counts: run.counts,
+        lifetime_s: run.all_warm_through_s,
+        first_miss_s: run.first_miss_s,
+        tested_from_s: run.tested_from_s,
+        why_not: run.why_not,
+        thin_ages_s: [...run.thin_ages_s],
+        unchecked_documented_age_s: run.unchecked_documented_age_s,
+        unchecked_between_s: run.unchecked_between_s ? [...run.unchecked_between_s] : null,
+        setting_id: run.setting_id,
+        stands: run.stands,
       };
       (evaluations.get(model) ?? evaluations.set(model, []).get(model)!).push(evaluation);
-      // The lifetime is derived from the published checks. Where groundtruth gives its own reading of the same run,
-      // and the control did not miss (groundtruth's reading ignores the control), the two must agree, null read as 0.
-      // A run that does not count has no value of its own; groundtruth giving it a lifetime above 0 is a disagreement too.
-      const derived = evaluationLifetime(evaluation);
-      const controlMissed = run.control !== undefined && run.control.total > 0 && run.control.warm < run.control.total;
-      const reading = run.all_warm_through_s;
-      if (!controlMissed && reading !== undefined && (derived ? derived.safe_s !== (reading ?? 0) : (reading ?? 0) > 0)) {
-        issues.push({
-          level: "warning",
-          code: "lifetime-differs",
-          target: run.id,
-          message: derived
-            ? `The checks of ${run.id} give a lifetime of ${derived.safe_s} s; groundtruth's all_warm_through_s is ${reading ?? "null"}. The value derived from the checks is published.`
-            : `${run.id} has no timed check and no control that missed, so its checks give no lifetime; groundtruth's all_warm_through_s is ${reading}. It counts for no lifetime.`,
-        });
-      }
     }
 
     for (const limit of observed.limits) {

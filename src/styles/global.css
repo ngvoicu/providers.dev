@@ -1650,6 +1650,21 @@
     color: var(--muted);
     font-weight: 400;
   }
+  /* An evaluation held back, and the ages a lifetime did not check: said in sight, in plain words */
+  table.lifetimes .held-back,
+  table.lifetimes .unchecked-ages {
+    color: var(--fg);
+    font-size: 0.82rem;
+    font-weight: 400;
+    line-height: 1.45;
+  }
+  table.lifetimes .rests-on.held-back {
+    color: var(--muted);
+  }
+  table.lifetimes .client + .setting {
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
   .rests-by {
     margin-top: 0.1rem;
     color: var(--muted);

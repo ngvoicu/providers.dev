@@ -437,8 +437,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       route reports cache hits, so that a later miss means the cache is gone and not that nothing was cached. Older evaluations keep the ages they were made with, and some start at 5 minutes.
     </p>
     <p>
-      Results are shown per client. On an entry's page each lifetime in the <em>Cache evaluations</em> table is one client and one request setting, on one row with its results by
-      age. The row opens onto the rest: the age it was tested from, and each of its evaluations with its settings, its own results, its note and its raw result. The columns are the
+      Results are shown per client. On an entry's page each lifetime in the <em>Cache evaluations</em> table is one client with one request setting, reasoning included, on one row with its results by
+      age: a client evaluated with two settings has two rows, each named by its setting. The row opens onto the rest: the age it was tested from, and each of its evaluations with its settings, its own results, its note and its raw result. The columns are the
       control and the ages above. A cell is the share of re-sends at exactly that age that were served
       from the cache, in percent rounded to a whole number, with the hits and checks under it; the hover text has the exact percentage. Nothing is rounded into a neighbouring age:
       7.5 minutes and 10 minutes are two cells. A cell with no check shows a dot; it is not a miss. A check made at an age that has no column (an older evaluation at 3 hours, say) is in
@@ -503,11 +503,26 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         again does not raise it. Within the kind of client that counts, the lowest across evaluations. A measured 0, also shown as <em>No safe lifetime</em>, means that a check already
         missed at the immediate re-send or at the youngest tested age; later ages may still have hit.
       </li>
+      <li>
+        Where a client was evaluated with more than one request setting (two reasoning levels, say), each setting is a lifetime of its own, and the value is the lowest of them;
+        the band names the setting it comes from.
+      </li>
       <li>Where no source states a lifetime it is not known and is shown as <em>Unknown</em>, never as 0.</li>
     </ul>
     <p>
+      How an evaluation counts is decided once, where the evaluations are made, by <span data-meta="counting_rules_doc"><code>counting_rules</code></span>, and the site reads
+      the result. The immediate re-send is the first step: where a check missed there, the lifetime is 0 and nothing after it counts, even where a second re-send in a fresh session
+      hit. An age holds only with at least <span data-meta="counting_rules_min_samples"><code>min_samples</code></span> checks made on time, every one served from the cache. An age
+      with fewer, all served, says nothing: it neither holds nor ends the lifetime. One check that missed is a miss, whatever the count. An evaluation whose youngest ages all have
+      too few checks is <em>Held back</em>: it gives no lifetime, not 0, and its results stay on the page under <em>Other evaluations</em>. Where it is the newest evaluation of
+      its client and setting, the newest one of that setting that counts gives the lifetime instead, and its row says that a newer evaluation is held back. Two marks under a
+      lifetime say where it may be short because an age was not checked; the lifetime is published all the same, since every check hit up to it. <em>1 h was not checked</em>: a
+      lifetime the provider documents, between the oldest age that held and the first that missed. <em>Nothing was checked between 5 min and 1 h</em>: the next age checked after
+      the lifetime is more than <span data-meta="counting_rules_sparse_ratio"><code>sparse_ratio</code></span> times the lifetime.
+    </p>
+    <p>
       On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> says first, for each retention profile whose value is
-      measured, what that value rests on: the age up to which every check hit and the age of the first miss, then the client that measured it and the date. It then lists the
+      measured, what that value rests on: the age up to which every check of the evaluation that gives it hit and the age of that evaluation's first miss, then the client that measured it and the date. It then lists the
       lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, the one that gives the value marked{" "}
       <em>Sets the value</em> and any other of its kind <em>Counts too</em>; then the others, marked <em>For comparison</em> with the client or source the value comes from
       instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and

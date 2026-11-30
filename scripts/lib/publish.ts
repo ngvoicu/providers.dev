@@ -320,6 +320,17 @@ export function publish(input: PublishOptions): PublishReport {
       observed && observedMeta
         ? { source: observedMeta.source, fetched_at: observedMeta.fetched_at, checked_at: observedMeta.checked_at, etag: observedMeta.etag ?? null, sha256: observedMeta.sha256, repository: observed.repository }
         : null,
+    // The rules the evaluations were counted by, as groundtruth gives them: the methodology prints them from here.
+    counting_rules: observed
+      ? {
+          version: observed.counting_rules.version,
+          control: observed.counting_rules.control,
+          min_samples: observed.counting_rules.min_samples,
+          sparse_ratio: observed.counting_rules.sparse_ratio,
+          revive: observed.counting_rules.revive,
+          doc: `${observed.repository}/blob/main/${observed.counting_rules.doc}`,
+        }
+      : null,
     sync: { last_attempt_at: status?.last_attempt_at ?? null, last_attempt_ok: status?.last_attempt_ok ?? null, last_error: status?.last_error ?? null },
     exclusions,
     issues,

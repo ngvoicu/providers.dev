@@ -6,15 +6,15 @@ import { MetaSchema } from "../src/core/contract.ts";
 import { ObservedFile } from "../src/core/schema.ts";
 import { loadUpstream, sync, SyncBusyError, UPSTREAM_URL } from "../scripts/lib/sync.ts";
 import { stringify } from "yaml";
-import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { COUNTING_RULES, fetchReturning, fixtureUpstream, observedRun, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const good = JSON.stringify(fixtureUpstream());
 
 /** A measurements file with one run; `ages` are the ages of its checks, in the order the file lists them. */
 const observedWith = (ages: number[]): string =>
   JSON.stringify({
-    schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {},
-    cache: [{ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: ages.map((age_s, index) => ({ age_s, warm: index === 0 ? 1 : 0, total: 1 })) }],
+    schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, counting_rules: COUNTING_RULES,
+    cache: [observedRun({ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: ages.map((age_s, index) => ({ age_s, warm: index === 0 ? 1 : 0, total: 1 })) })],
   });
 const REPEATED_AGE = /Run "probe\/R1" has two checks at age 150 s\. A run has one check result per age\./;
 

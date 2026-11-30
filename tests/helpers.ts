@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,13 +24,13 @@ import {
   ProviderSummarySchema,
 } from "../src/core/contract.ts";
 import { entryHref } from "../src/core/format.ts";
-import { addResults, documentedCache, emptyCacheLifetime, RETENTION_PROFILES, type CacheDocumentation, type CacheEvaluation, type CacheLifetimeRecord, type CacheResult, type EntryCache } from "../src/core/cache.ts";
+import { addResults, cacheResult, documentedCache, emptyCacheLifetime, RETENTION_PROFILES, type CacheDocumentation, type CacheEvaluation, type CacheLifetimeRecord, type CacheResult, type EntryCache } from "../src/core/cache.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
 import { controlsOf, pricingOf } from "../src/core/policies.ts";
 import { emptyInputWindow, type InputWindow } from "../src/core/limits.ts";
 import { countingKind, emptySafeValues, layPi, measuredLifetime, measuredWindow, mirror, piStatements, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { priceParts } from "../src/core/policies.ts";
-import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type PiAliases, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type PiAliases, type UpstreamCatalog } from "../src/core/schema.ts";
 import { piPart, type PiBlock, type PiCatalog, type PiModel, type PiReport, type PiSummary } from "../src/core/pi.ts";
 import { resolve, type ResolveInput, type ResolveResult } from "../src/core/resolve.ts";
 import { pretty, ROOT } from "../scripts/lib/files.ts";
@@ -38,6 +39,102 @@ import { MARK } from "../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
+
+// ---- groundtruth's counting rules, redone for the runs the tests make
+// groundtruth decides how a cache run counts (its docs/counting-rules.md, section 2.5) and writes it into observed.json;
+// the site reads it. The tests make their own runs, so they need what groundtruth would write on them: `readRun` is that
+// walk, written apart from groundtruth's, and `lifetimeRuleBreaks` checks the published fields against it.
+
+/** The rules in force, as observed.json gives them (`counting_rules`). */
+export const COUNTING_RULES = { version: 1, control: "walk", min_samples: 2, sparse_ratio: 3, revive: true, doc: "docs/counting-rules.md" };
+
+/** What the counting rules give a run, in the names of a published evaluation. */
+export interface RunReading {
+  counts: boolean;
+  lifetime_s: number | null;
+  first_miss_s: number | null;
+  tested_from_s: number | null;
+  why_not: "thin" | "no_timed_check" | null;
+  thin_ages_s: number[];
+  unchecked_between_s: number[] | null;
+}
+
+/**
+ * The walk of the counting rules over a run's results (the control, then the timed checks by age): a control that
+ * missed ends it at 0; an age with a cold check is the first miss; an age with fewer than `min_samples` checks, all
+ * warm, is thin and passed; an age with enough, all warm, holds. No age that holds: held back where a thin age was
+ * passed, else 0. Then the thin ages after the value, and a jump past `sparse_ratio` times the value.
+ */
+export function readRun(results: readonly CacheResult[], rules: { min_samples: number; sparse_ratio: number } = COUNTING_RULES): RunReading {
+  const control = results.filter((result) => result.kind === "control");
+  const ages = results.filter((result) => result.kind === "timed").sort((a, b) => a.age_s - b.age_s);
+  const out: RunReading = { counts: true, lifetime_s: null, first_miss_s: null, tested_from_s: ages[0]?.age_s ?? null, why_not: null, thin_ages_s: [], unchecked_between_s: null };
+  if (control.some((result) => result.hits < result.checks)) return { ...out, lifetime_s: 0, first_miss_s: 0 };
+  if (ages.length === 0) return { ...out, counts: false, why_not: "no_timed_check" };
+  let value: number | null = null;
+  let thin: number[] = [];
+  for (const age of ages) {
+    if (age.hits < age.checks) {
+      out.first_miss_s = age.age_s;
+      break;
+    }
+    if (age.checks < rules.min_samples) thin.push(age.age_s);
+    else {
+      value = age.age_s;
+      thin = [];
+    }
+  }
+  if (value === null) return thin.length > 0 ? { ...out, counts: false, why_not: "thin", thin_ages_s: thin } : { ...out, lifetime_s: 0 };
+  const next = ages.find((age) => age.age_s > value);
+  return { ...out, lifetime_s: value, thin_ages_s: thin, unchecked_between_s: next && next.age_s > rules.sparse_ratio * value ? [value, next.age_s] : null };
+}
+
+/** JSON with every object's keys in order: Python's json.dumps(sort_keys=True, separators=(",", ":")). */
+const canonical = (value: unknown): string =>
+  Array.isArray(value) ? `[${value.map(canonical).join(",")}]`
+    : value !== null && typeof value === "object" ? `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${canonical((value as Record<string, unknown>)[key])}`).join(",")}}`
+      : JSON.stringify(value);
+
+/** groundtruth's `setting_id`: 12 hex digits of the SHA-256 of [options, added_by_proxy or {}]. */
+export const settingIdOf = (options: object | undefined, added?: object): string => createHash("sha256").update(canonical([options ?? {}, added ?? {}])).digest("hex").slice(0, 12);
+
+/** A run as a test writes it: any fields of observed.json, the counting fields optional. */
+type MadeRun = { control?: { warm: number; total: number }; checks?: { age_s: number; warm: number; total: number }[]; options?: object; added_by_proxy?: object | null; [key: string]: unknown };
+type CountingFields = Pick<ObservedRun, "counts" | "all_warm_through_s" | "first_miss_s" | "tested_from_s" | "why_not" | "thin_ages_s" | "unchecked_between_s" | "unchecked_documented_age_s" | "setting_id" | "stands">;
+
+/**
+ * A cache run of observed.json as groundtruth's builder writes it: the counting fields by `readRun` over its control and
+ * checks, its `setting_id`, and `stands` where it counts (each run a test makes is its setting's only one). A field the
+ * run gives itself is kept.
+ */
+export function observedRun(run: MadeRun): ObservedRun {
+  const results = [
+    ...(run.control && run.control.total > 0 ? [cacheResult("control", 0, run.control.warm, run.control.total)] : []),
+    ...(run.checks ?? []).filter((check) => check.total > 0).map((check) => cacheResult("timed", check.age_s, check.warm, check.total)),
+  ];
+  const reading = readRun(results);
+  const made: CountingFields = {
+    counts: reading.counts,
+    all_warm_through_s: reading.lifetime_s,
+    first_miss_s: reading.first_miss_s,
+    tested_from_s: reading.tested_from_s,
+    why_not: reading.why_not,
+    thin_ages_s: reading.thin_ages_s,
+    unchecked_between_s: reading.unchecked_between_s,
+    unchecked_documented_age_s: null,
+    setting_id: settingIdOf(run.options, run.added_by_proxy ?? undefined),
+    stands: reading.counts,
+  };
+  return { ...made, ...run } as ObservedRun;
+}
+
+type MadeEvaluation = Omit<CacheEvaluation, "counts" | "lifetime_s" | "first_miss_s" | "tested_from_s" | "why_not" | "thin_ages_s" | "unchecked_between_s" | "unchecked_documented_age_s" | "setting_id" | "stands"> & Partial<CacheEvaluation>;
+
+/** A published cache evaluation with the fields the counting rules give its results (`readRun`); a field it gives itself is kept. */
+export function countedEvaluation(evaluation: MadeEvaluation): CacheEvaluation {
+  const reading = readRun(evaluation.results);
+  return { ...reading, unchecked_documented_age_s: null, setting_id: settingIdOf(evaluation.request_settings), stands: reading.counts, ...evaluation };
+}
 
 /** The cache record of an entry nothing is known about. */
 export const NO_CACHE: EntryCache = { documented: documentedCache({}), retention: { support: "unknown", parameter: null, accepted_values: null, default: null, profiles: [], conditions: [], evidence: [] }, lifetime: emptyCacheLifetime(), evaluations: [], findings: [] };
@@ -126,8 +223,8 @@ export function finishLifetime(record: CacheLifetimeRecord, evaluations: readonl
 /**
  * What always holds for the cache lifetime record of an entry (section 2.6 of design/safe-cache-lifetime.md, with the
  * rule of design/sources-side-by-side.md), checked from the record, the entry's evaluations, its documented caching
- * and its access. Written apart from `cacheLifetime` and `safeValues`: the walk, which kind counts and the test for
- * "contradicted" are redone here. Returns the rules that fail, empty when all hold.
+ * and its access. Written apart from `cacheLifetime` and `safeValues`: the counting rules (`readRun`), which kind counts
+ * and the test for "contradicted" are redone here. Returns the rules that fail, empty when all hold.
  */
 export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[], documented: CacheDocumentation, access: EntryAccess = "api"): string[] {
   const broken: string[] = [];
@@ -138,16 +235,8 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
     const known = values.filter((value): value is number => value !== null);
     return known.length > 0 ? Math.min(...known) : null;
   };
-  const walk = (results: readonly CacheResult[]): { safe: number; miss: number | null } => {
-    const ordered = [...results.filter((result) => result.kind === "control"), ...results.filter((result) => result.kind === "timed").sort((a, b) => a.age_s - b.age_s)];
-    let safe = 0;
-    for (const result of ordered) {
-      if (result.hits !== result.checks) return { safe, miss: result.age_s };
-      safe = result.age_s;
-    }
-    return { safe, miss: null };
-  };
-  const counts = (evaluation: CacheEvaluation): boolean => evaluation.results.some((result) => result.kind === "timed") || evaluation.results.some((result) => result.kind === "control" && result.hits < result.checks);
+  // An evaluation is in a lifetime where it counts and stands; what it counts for is groundtruth's, checked below.
+  const counts = (evaluation: CacheEvaluation): boolean => evaluation.counts && evaluation.stands;
   const counted = evaluations.filter(counts);
   const byId = new Map(evaluations.map((evaluation) => [evaluation.id, evaluation]));
   for (const profile of RETENTION_PROFILES) {
@@ -176,7 +265,7 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
     }
     if (p.basis === "measured") {
       const runs = counted.filter((run) => run.retention_profile === profile && measured.some((item) => item.evaluation_ids.includes(run.id)));
-      fail(`${profile} 5 measured`, p.measured_s !== null && p.safe_s === p.measured_s && p.source === "providers.dev" && runs.some((run) => run.date === p.date && walk(run.results).safe === p.measured_s));
+      fail(`${profile} 5 measured`, p.measured_s !== null && p.safe_s === p.measured_s && p.source === "providers.dev" && runs.some((run) => run.date === p.date && run.lifetime_s === p.measured_s));
     }
     // The first source that states a value gives it: a measurement that counts, else the documentation.
     if (!fromPi) fail(`${profile} 7 order`, p.basis === (p.measured_s !== null ? "measured" : p.documented_s !== null ? "documented" : "none"));
@@ -197,15 +286,17 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
     const results = addResults(members.flatMap((member) => (member ? [member.results] : [])));
     fail(`${where} 10 results`, JSON.stringify(item.results) === JSON.stringify(results));
     fail(`${where} 10 sums`, item.checks === results.reduce((sum, result) => sum + result.checks, 0) && item.hits === results.reduce((sum, result) => sum + result.hits, 0));
-    const summed = walk(results).safe;
-    fail(`${where} 10 walk`, item.evaluations === 1 ? summed === item.lifetime_s : summed >= item.lifetime_s);
-    fail(`${where} 10 minimum`, item.lifetime_s === Math.min(...members.map((member) => walk(member!.results).safe)));
+    if (item.evaluations === 1) fail(`${where} 10 walk`, readRun(results).lifetime_s === item.lifetime_s);
+    fail(`${where} 10 minimum`, item.lifetime_s === Math.min(...members.map((member) => member!.lifetime_s ?? Infinity)));
     if (item.first_miss_s !== null) fail(`${where} 9 first miss`, item.first_miss_s > item.lifetime_s || (item.first_miss_s === 0 && item.lifetime_s === 0));
-    fail(`${where} kind`, item.mode === null && item.documented_as === null && item.source === "providers.dev" && members.every((member) => member?.client === item.client && member.client_kind === item.client_kind && member.retention_profile === item.retention_profile && member.parameter === item.parameter && member.value === item.value));
+    fail(`${where} kind`, item.mode === null && item.documented_as === null && item.source === "providers.dev" && members.every((member) => member?.client === item.client && member.client_kind === item.client_kind && member.retention_profile === item.retention_profile && member.parameter === item.parameter && member.value === item.value && member.setting_id === item.setting_id && counts(member)));
   }
   for (const evaluation of evaluations) {
     const named = record.lifetimes.filter((item) => item.evaluation_ids.includes(evaluation.id)).length;
     fail(`11 ${evaluation.id}`, named === (counts(evaluation) ? 1 : 0));
+    // What the evaluation counts for is what the counting rules give its results.
+    const reading = readRun(evaluation.results);
+    fail(`13 ${evaluation.id} counting`, (Object.keys(reading) as (keyof RunReading)[]).every((key) => JSON.stringify(reading[key]) === JSON.stringify(evaluation[key])) && (!evaluation.stands || evaluation.counts));
   }
   for (const profile of RETENTION_PROFILES) {
     const zero = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "documented" && item.lifetime_s === 0 && item.mode === null && item.documented_as === null).length;

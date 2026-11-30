@@ -582,6 +582,20 @@ export const ListedSyncRecord = z.strictObject({
 export type ListedSyncRecord = z.infer<typeof ListedSyncRecord>;
 
 // ---- measurements (observed.json from groundtruth)
+/**
+ * The counting rules groundtruth's builder applied to every cache run (its docs/counting-rules.md): the control (`walk`:
+ * a control that missed ends the run), the on-time checks an age needs, the ratio past which the next age checked is a
+ * jump, whether an older run of a setting stands where the newest is held back, and the document.
+ */
+export const CountingRules = z.looseObject({
+  version: z.int().min(1),
+  control: z.string(),
+  min_samples: z.int().min(1),
+  sparse_ratio: z.number().positive(),
+  revive: z.boolean(),
+  doc: z.string(),
+});
+export type CountingRules = z.infer<typeof CountingRules>;
 const check = z.looseObject({ age: z.string().optional(), age_s: z.number(), warm: z.number(), total: z.number() });
 export const ObservedRun = z.looseObject({
   id: z.string(),
@@ -596,10 +610,31 @@ export const ObservedRun = z.looseObject({
   control: z.looseObject({ warm: z.number(), total: z.number() }).optional(),
   checks: z.array(check).optional(),
   late_excluded: z.number().optional(),
-  all_warm_through_s: z.number().nullable().optional(),
   last_warm_s: z.number().nullable().optional(),
   first_all_cold_s: z.number().nullable().optional(),
   latest: z.boolean().optional(),
+  // When the run counts, and what it gives: groundtruth's counting rules (its docs/counting-rules.md), decided once in
+  // its builder. The site reads them and walks no check of its own.
+  /** The run gives a value (0 is one). False: it is held back (`why_not`). */
+  counts: z.boolean(),
+  /** The safe value of the run in seconds, 0 included. Null exactly when `counts` is false. */
+  all_warm_through_s: z.int().min(0).nullable(),
+  /** The age of the first miss; 0 = a control. Null = no miss. */
+  first_miss_s: z.int().min(0).nullable(),
+  /** The youngest age with an on-time check. Null = none. */
+  tested_from_s: z.int().min(0).nullable(),
+  /** Why the run gives no value: too few on-time checks (`thin`), or no timed check. Null exactly when it counts. */
+  why_not: z.enum(["thin", "no_timed_check"]).nullable(),
+  /** Ages with too few on-time checks, all warm, above the value and below the first miss; on a held-back run, those it was held back for. */
+  thin_ages_s: z.array(z.int().min(0)),
+  /** [value, next age checked] where that age is more than `sparse_ratio` times the value. Null = no jump. */
+  unchecked_between_s: z.array(z.int().min(0)).length(2).nullable(),
+  /** A documented lifetime the run never checked, below its first age not fully warm. Null = none. */
+  unchecked_documented_age_s: z.int().min(0).nullable(),
+  /** The run's request setting (`options` and `added_by_proxy`, whole), as 12 hex digits. */
+  setting_id: z.string().regex(/^[0-9a-f]{12}$/),
+  /** The run gives its setting's value: the newest of its route, client, model and setting that counts. */
+  stands: z.boolean(),
   /** Set on runs taken with a client that lacked something the route needs; such runs are not published. */
   lacks: z.string().optional(),
   note: z.string().optional(),
@@ -618,6 +653,16 @@ export const ObservedRun = z.looseObject({
       }
       seen.add(item.age_s);
     }
+    // A run whose counting fields contradict each other is refused rather than read one way or another.
+    const refuse = (path: string, message: string): void => ctx.addIssue({ code: "custom", path: [path], message: `Run "${run.id}" ${message}` });
+    const value = run.all_warm_through_s;
+    if (run.counts && value === null) refuse("all_warm_through_s", "counts and has no all_warm_through_s. A run that counts gives a value, 0 included.");
+    if (!run.counts && value !== null) refuse("all_warm_through_s", `does not count and has all_warm_through_s ${value}. A run held back gives no value.`);
+    if (run.counts !== (run.why_not === null)) refuse("why_not", run.counts ? `counts and says why not (${run.why_not}).` : "does not count and does not say why.");
+    if (value !== null && value > 0 && run.first_miss_s !== null && value >= run.first_miss_s) {
+      refuse("all_warm_through_s", `has all_warm_through_s ${value}, not below its first_miss_s ${run.first_miss_s}. A value is below the first miss.`);
+    }
+    if (run.stands && !run.counts) refuse("stands", "stands and does not count. The run that stands is one that counts.");
   });
 export type ObservedRun = z.infer<typeof ObservedRun>;
 
@@ -737,6 +782,8 @@ export const ObservedFile = z
     client_kinds: z.record(z.string(), ClientKindText).optional(),
     /** How each route is reached: with an API key or a login. Read and checked; the entry's own access decides which kind counts. */
     route_kinds: z.record(z.string(), z.enum(["api_key", "login"])).optional(),
+    /** The counting rules in force, as groundtruth gives them; published in /api/v1/meta as `counting_rules`. */
+    counting_rules: CountingRules,
     cache: z.array(ObservedRun),
     limits: z.array(ObservedLimit).default([]),
     known: z.array(ObservedKnown).default([]),
@@ -882,7 +929,6 @@ export interface Issue {
     | "reserved-field"
     | "entry-without-basis"
     | "entry-not-listed"
-    | "lifetime-differs"
     | "unparsed-lifetime"
     | "retention-lifetime-differs"
     | "limit-not-counted"
@@ -953,6 +999,8 @@ export interface Meta {
   upstream: Nulled<UpstreamMeta>;
   /** The results repository the evaluations come from. Null = the dataset has none. */
   measurements: (Nulled<SourceMeta> & { repository: string }) | null;
+  /** The counting rules of the evaluations, as the measurements file gives them; `doc` as an address. Null = no measurements file. Since 1.14.0. */
+  counting_rules: MetaCountingRules | null;
   sync: { last_attempt_at: string | null; last_attempt_ok: boolean | null; last_error: string | null };
   exclusions: Exclusion[];
   issues: Issue[];
@@ -961,6 +1009,17 @@ export interface Meta {
   pi: MetaPi;
   /** The listings (/api/v1/listings) and the discovery file they read. Since 1.5.0. */
   listings: MetaListings;
+}
+
+/** `counting_rules` of /api/v1/meta: the rules groundtruth counted the cache evaluations by. */
+export interface MetaCountingRules {
+  version: number;
+  control: string;
+  min_samples: number;
+  sparse_ratio: number;
+  revive: boolean;
+  /** The document of the rules, at the results repository. */
+  doc: string;
 }
 
 export interface MetaListings {

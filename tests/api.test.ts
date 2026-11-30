@@ -28,7 +28,7 @@ import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, r
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
-import { builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { COUNTING_RULES, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 let deps: Deps;
 let published: string;
@@ -54,7 +54,7 @@ function writeFixtureLimits(dataDir: string): void {
   const row = { route: "login", model: "lab/model-2", models_dev: "added-login/lab/model-2", source: "results/limits-2026-11-09/limits.jsonl" };
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   writeFileSync(join(dataDir, "sources", "observed.json"), JSON.stringify({
-    schema: 1, repository: "https://github.com/example/probe", routes: { login: "The added login" }, clients: {}, cache: [],
+    schema: 1, repository: "https://github.com/example/probe", routes: { login: "The added login" }, clients: {}, counting_rules: COUNTING_RULES, cache: [],
     limits: [
       { ...row, client: "direct", context: 900000, date: "2026-11-10" },
       { ...row, client: "proxy", input_accepted: 850000, input_refused: 880000 },
@@ -602,7 +602,7 @@ describe("HTTP behaviour", () => {
 
   it("describes the cache lifetime record: its components and a guide section", async () => {
     const document = await json<{ info: { version: string; contact: unknown; license: unknown }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown> }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.14.0");
+    expect(document.info.version).toBe("1.15.0");
     expect(document.info.contact).toEqual({ name: "providers.dev", email: "office@providers.dev", url: "https://providers.dev/docs/contributing/" });
     expect(document.info.license).toEqual({ name: "MIT", url: "https://providers.dev/docs/licensing/" });
     const schemas = document.components.schemas;
@@ -610,11 +610,14 @@ describe("HTTP behaviour", () => {
     expect(Object.keys(schemas.SafeLifetime!.properties!)).toEqual(["safe_s", "basis", "source", "date", "documented_s", "measured_s", "documented_status", "clients", "evaluations", "checks", "hits", "checks_inside", "hits_inside", "tested_from_s", "first_miss_s"]);
     expect(JSON.stringify(schemas.SafeLifetime!.properties!.source)).toContain("pi.dev");
     expect(Object.keys(schemas.CacheLifetimeItem!.properties!)).toEqual([
-      "retention_profile", "basis", "source", "date", "lifetime_s", "mode", "documented_as", "client", "client_label", "parameter", "value", "asked_by", "evaluations", "evaluation_ids", "checks", "hits", "tested_from_s", "first_miss_s", "results", "client_kind", "chosen",
+      "retention_profile", "basis", "source", "date", "lifetime_s", "mode", "documented_as", "client", "client_label", "parameter", "value", "asked_by", "setting_id", "request_settings", "evaluations", "evaluation_ids", "checks", "hits", "tested_from_s", "first_miss_s", "results", "client_kind", "chosen",
     ]);
     expect(Object.keys(schemas.EntryCache!.properties!)).toEqual(["documented", "retention", "lifetime", "evaluations", "findings"]);
     expect(Object.keys(schemas.CacheFinding!.properties!)).toEqual(["kind", "retention_profile", "text", "lifetime_s", "client", "client_label", "runs"]);
     expect(Object.keys(schemas.CacheFindingRun!.properties!)).toEqual(["id", "date", "client", "client_label", "source"]);
+    // Since 1.12.0 an evaluation carries how it counts, as the results repository decides it, and /meta the rules.
+    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-10)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands"]);
+    expect(Object.keys(schemas.Meta!.properties!)).toContain("counting_rules");
     expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("cache_lifetime");
     // The fields folded into the record are gone from the contract (task 6).
     expect(schemas).not.toHaveProperty("CacheSummaryRow");
@@ -669,7 +672,7 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
 
   it("is version 1.14.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
     const document = await json<{ info: { version: string; description: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.14.0");
+    expect(document.info.version).toBe("1.15.0");
     expect(document.info.description).toContain("A second catalog, Pi's (MIT), is imported beside it: what it states for an entry is under providers_dev.pi.");
     const schemas = document.components.schemas;
     for (const name of ["PiBlock", "PiCost", "PiCostTier", "PiDifference", "PiSummary", "PiValue"]) expect(schemas[name], name).toBeDefined();
@@ -727,7 +730,7 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
 describe("the input window in the OpenAPI document", () => {
   it("has the two components, the key on the entry and the summary, input_read on an evaluation, and a guide section after Unknown values", async () => {
     const document = await json<{ info: { version: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.14.0");
+    expect(document.info.version).toBe("1.15.0");
     const schemas = document.components.schemas;
     expect(Object.keys(schemas.InputWindow!.properties!)).toEqual([
       "tokens", "basis", "bound", "scope", "source", "date", "documented_tokens", "documented_field", "documented_source", "documented_date", "documented_status",
@@ -1020,7 +1023,8 @@ describe("the contract", () => {
           sums.set(key(result), { hits: sum.hits + sign * result.hits, checks: sum.checks + sign * result.checks });
         };
         for (const evaluation of cache.evaluations) {
-          const counted = evaluation.results.some((result) => result.kind === "timed") || evaluation.results.some((result) => result.kind === "control" && result.hits < result.checks);
+          // In exactly one item where it counts and stands (groundtruth's counting rules); held back, or of no lifetime, in none.
+          const counted = evaluation.counts && evaluation.stands;
           const holders = measured.filter((item) => item.evaluation_ids.includes(evaluation.id));
           if (holders.length !== (counted ? 1 : 0)) lost.push(`${ref} ${evaluation.id}: in ${holders.length} items`);
           if (counted) for (const result of evaluation.results) add(result, 1);

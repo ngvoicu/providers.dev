@@ -2852,6 +2852,17 @@
           ],
           "nullable": true
         },
+        "setting_id": {
+          "type": "string",
+          "nullable": true
+        },
+        "request_settings": {
+          "type": "object",
+          "additional": {
+            "type": "json"
+          },
+          "nullable": true
+        },
         "evaluations": {
           "type": "integer",
           "minimum": 0
@@ -3049,6 +3060,60 @@
               "nullable": true
             }
           }
+        },
+        "counts": {
+          "type": "boolean"
+        },
+        "lifetime_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "first_miss_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "tested_from_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "why_not": {
+          "type": "string",
+          "enum": [
+            "no_timed_check",
+            "thin"
+          ],
+          "nullable": true
+        },
+        "thin_ages_s": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "unchecked_documented_age_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "unchecked_between_s": {
+          "minItems": 2,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nullable": true
+        },
+        "setting_id": {
+          "type": "string"
+        },
+        "stands": {
+          "type": "boolean"
         }
       }
     },
@@ -5759,6 +5824,60 @@
               "nullable": true
             }
           }
+        },
+        "counts": {
+          "type": "boolean"
+        },
+        "lifetime_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "first_miss_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "tested_from_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "why_not": {
+          "type": "string",
+          "enum": [
+            "no_timed_check",
+            "thin"
+          ],
+          "nullable": true
+        },
+        "thin_ages_s": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "unchecked_documented_age_s": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
+        },
+        "unchecked_between_s": {
+          "minItems": 2,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "nullable": true
+        },
+        "setting_id": {
+          "type": "string"
+        },
+        "stands": {
+          "type": "boolean"
         }
       }
     },
@@ -5960,6 +6079,34 @@
               "type": "string"
             },
             "repository": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "nullable": true
+        },
+        "counting_rules": {
+          "type": "object",
+          "properties": {
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "control": {
+              "type": "string"
+            },
+            "min_samples": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "sparse_ratio": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "revive": {
+              "type": "boolean"
+            },
+            "doc": {
               "type": "string",
               "format": "uri"
             }

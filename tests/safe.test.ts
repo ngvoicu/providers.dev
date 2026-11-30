@@ -9,7 +9,7 @@ import { PiBlockSchema, PiStatementsSchema } from "../src/core/contract.ts";
 import type { PiBlock, PiCatalog, PiModel } from "../src/core/pi.ts";
 import { countingKind, layPi, mirror, piStatements, safeNumber, SAFE_QUANTITIES, tiersAgree, withoutPi, type PiLayFacts, type PiStatements, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { ext, MeasurementLabels, ObservedFile, type AccessRules, type AuthoredProvider, type Catalog, type Evidence, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
-import { fixturePi, fixtureUpstream, limitOf, resolveWithPi, safeBreaks } from "./helpers.ts";
+import { COUNTING_RULES, fixturePi, fixtureUpstream, limitOf, observedRun, resolveWithPi, safeBreaks } from "./helpers.ts";
 
 const REPO = "https://github.com/example/probe";
 const IMPORT_DATE = "2026-11-20";
@@ -60,7 +60,7 @@ const ROUTE_OF: Record<string, string> = { lab: "lab-api", login: "lab-login", u
 /** A cache run on `ref`, its checks as [age, warm, total]; the control hit. */
 const run = (id: string, ref: string, client: string, checks: [number, number, number][], more: Partial<Run> = {}): Run => {
   const [provider, model] = ref.split("/") as [string, string];
-  return { id, route: ROUTE_OF[provider]!, client, model, models_dev: ref, date: "2026-11-10", source: `results/${id}.json`, control: { warm: 1, total: 1 }, checks: checks.map(([age_s, warm, total]) => ({ age_s, warm, total })), latest: true, ...more };
+  return observedRun({ id, route: ROUTE_OF[provider]!, client, model, models_dev: ref, date: "2026-11-10", source: `results/${id}.json`, control: { warm: 1, total: 1 }, checks: checks.map(([age_s, warm, total]) => ({ age_s, warm, total })), latest: true, ...more });
 };
 const limit = (ref: string, client: string, more: Partial<Limit>): Limit => {
   const [provider, model] = ref.split("/") as [string, string];
@@ -73,7 +73,7 @@ const built: Catalog[] = [];
 function build(more: { cache?: Run[]; limits?: Limit[]; overrides?: OverrideFile[]; additions?: AuthoredProvider[]; observed?: Partial<ObservedFile>; upstream?: UpstreamCatalog } = {}): ReturnType<typeof resolve> & { safe: (ref: string) => SafeValues } {
   const observed: ObservedFile = {
     schema: 1, repository: REPO, routes: { "lab-api": "Lab API key", "lab-login": "Lab login", "unk-api": "Unclassified" },
-    clients: {}, cache: more.cache ?? [], limits: more.limits ?? [], known: [], ...more.observed,
+    clients: {}, counting_rules: COUNTING_RULES, cache: more.cache ?? [], limits: more.limits ?? [], known: [], ...more.observed,
   };
   const input: ResolveInput = { upstream: more.upstream ?? upstream(), additions: more.additions ?? [], overrides: more.overrides ?? [], access, routes, labels: LABELS, observed, upstreamDate: IMPORT_DATE };
   const result = resolve(input);
@@ -463,7 +463,7 @@ describe("the kind of a client, from the measurements file or the labels file", 
   });
 
   it("reads both forms of the measurements file, own_client and own-client alike, and refuses another kind", () => {
-    const base = { schema: 1, repository: REPO, routes: {}, cache: [] };
+    const base = { schema: 1, repository: REPO, routes: {}, counting_rules: COUNTING_RULES, cache: [] };
     expect(ObservedFile.safeParse({ ...base, clients: { a: "text" } }).success).toBe(true);
     const parsed = ObservedFile.parse({ ...base, clients: { a: { kind: "own-client" }, b: "text" }, client_kinds: { b: "own_client" }, route_kinds: { r: "login" } });
     expect([parsed.clients.a, parsed.client_kinds]).toEqual([{ kind: "own_client" }, { b: "own_client" }]);
@@ -539,7 +539,7 @@ function piOfFixture(): PiCatalog {
   };
 }
 const fixtureWithPi = (more: { cache?: Run[]; limits?: Limit[]; overrides?: OverrideFile[] } = {}) => {
-  const observed: ObservedFile = { schema: 1, repository: REPO, routes: { "lab-api": "Lab API key", "lab-login": "Lab login", "unk-api": "x" }, clients: {}, cache: more.cache ?? [], limits: more.limits ?? [], known: [] };
+  const observed: ObservedFile = { schema: 1, repository: REPO, routes: { "lab-api": "Lab API key", "lab-login": "Lab login", "unk-api": "x" }, clients: {}, counting_rules: COUNTING_RULES, cache: more.cache ?? [], limits: more.limits ?? [], known: [] };
   return resolveWithPi({ upstream: upstream(), additions: [], overrides: more.overrides ?? [], access, routes, labels: LABELS, observed, upstreamDate: IMPORT_DATE }, { catalog: piOfFixture() });
 };
 /** The fixtures of the pi cases: this file's, with measurements and corrections, and the shared fixture of 30 providers. */

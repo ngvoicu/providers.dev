@@ -18,7 +18,7 @@ import { pretty } from "../scripts/lib/files.ts";
 import { PI_DEADLINE_MS, storedPi } from "../scripts/lib/pi-sync.ts";
 import { publish, writeBuildOutputs, type PublishReport } from "../scripts/lib/publish.ts";
 import { OBSERVED_URL, sync, UPSTREAM_COMMIT_URL, UPSTREAM_URL, writeStepOutputs, type SyncReport, type SyncStatus } from "../scripts/lib/sync.ts";
-import { contractProblems, fetchByAddress, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { COUNTING_RULES, contractProblems, fetchByAddress, observedRun, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 /** The hooks of this file run whole data builds: well over vitest's 10 s default on a CI runner. */
 const HOOK_TIMEOUT = 120_000;
@@ -896,8 +896,8 @@ describe("6. a part that fits and has no block is published whole, with the fenc
 
 describe("2. the sync, by the same table", () => {
   const OBSERVED = JSON.stringify({
-    schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {},
-    cache: [{ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: [{ age_s: 150, warm: 1, total: 1 }, { age_s: 300, warm: 0, total: 1 }] }],
+    schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, counting_rules: COUNTING_RULES,
+    cache: [observedRun({ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: [{ age_s: 150, warm: 1, total: 1 }, { age_s: 300, warm: 0, total: 1 }] })],
   });
   const FIRST = JSON.stringify(fixturePi(20, 30));
   const CHANGED = (() => {

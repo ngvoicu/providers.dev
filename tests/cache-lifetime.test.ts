@@ -24,7 +24,7 @@ import {
 } from "../src/core/cache.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { ClientKind, EntryAccess } from "../src/core/safe.ts";
-import { finishLifetime, lifetimeRuleBreaks } from "./helpers.ts";
+import { countedEvaluation, finishLifetime, lifetimeRuleBreaks, readRun, settingIdOf } from "./helpers.ts";
 
 const LABELS: Record<string, string> = {
   cliproxyapi: "Requests sent through Provimux",
@@ -51,15 +51,19 @@ function results(text: string): CacheResult[] {
   });
 }
 
+/**
+ * An evaluation as the build publishes it, with what the counting rules give its results (`countedEvaluation`). Its
+ * request settings are the lifetime it asked for, unless the test gives its own: one setting per lifetime asked.
+ */
 function evaluation(id: string, client: string, date: string, text: string, more: Partial<CacheEvaluation> = {}): CacheEvaluation {
-  return {
+  return countedEvaluation({
     id,
     route: "route",
     route_label: "Route",
     client,
     client_label: LABELS[client] ?? client,
     date,
-    request_settings: {},
+    request_settings: more.parameter && more.value ? { [more.parameter]: more.value } : {},
     retention_profile: "short",
     parameter: null,
     value: null,
@@ -71,7 +75,7 @@ function evaluation(id: string, client: string, date: string, text: string, more
     client_kind: kindOf(client),
     tools: { probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null },
     ...more,
-  };
+  });
 }
 
 const long1h = { retention_profile: "long" as const, parameter: "cache_control.ttl", value: "1h" };
@@ -108,18 +112,22 @@ const lifetimeOf = (documented: ReturnType<typeof docs>, runs: CacheEvaluation[]
 /** A documented item, every key written. */
 const documentedOf = (profile: RetentionProfile, lifetime: number, mode: CacheMode | null, text: string | null, from: { source: LifetimeSource; date: string | null } = IMPORT): CacheLifetimeItem => ({
   retention_profile: profile, basis: "documented", source: from.source, date: from.date, lifetime_s: lifetime, mode, documented_as: text,
-  client: null, client_label: null, parameter: null, value: null, asked_by: null, evaluations: 0, evaluation_ids: [], checks: 0, hits: 0, tested_from_s: null, first_miss_s: null, results: null,
+  client: null, client_label: null, parameter: null, value: null, asked_by: null, setting_id: null, request_settings: null, evaluations: 0, evaluation_ids: [], checks: 0, hits: 0, tested_from_s: null, first_miss_s: null, results: null,
   client_kind: null, chosen: false,
 });
 /** A measured item, every key written. */
-const measuredOf = (more: Pick<CacheLifetimeItem, "date" | "lifetime_s" | "client" | "evaluation_ids" | "checks" | "hits" | "tested_from_s" | "first_miss_s" | "results"> & Partial<CacheLifetimeItem>): CacheLifetimeItem => ({
-  retention_profile: "short", basis: "measured", source: "providers.dev", mode: null, documented_as: null, client_label: LABELS[more.client!]!, parameter: null, value: null, asked_by: null, evaluations: more.evaluation_ids.length,
-  client_kind: kindOf(more.client!), chosen: true, ...more,
-});
+const measuredOf = (more: Pick<CacheLifetimeItem, "date" | "lifetime_s" | "client" | "evaluation_ids" | "checks" | "hits" | "tested_from_s" | "first_miss_s" | "results"> & Partial<CacheLifetimeItem>): CacheLifetimeItem => {
+  // The setting of the evaluations, as `evaluation` makes it: the lifetime asked for.
+  const settings: JsonObject = more.parameter && more.value ? { [more.parameter]: more.value } : {};
+  return {
+    retention_profile: "short", basis: "measured", source: "providers.dev", mode: null, documented_as: null, client_label: LABELS[more.client!]!, parameter: null, value: null, asked_by: null,
+    setting_id: settingIdOf(settings), request_settings: settings, evaluations: more.evaluation_ids.length, client_kind: kindOf(more.client!), chosen: true, ...more,
+  };
+};
 const NOTHING: SafeLifetime = { safe_s: null, basis: "none", source: null, date: null, documented_s: null, measured_s: null, documented_status: null, clients: 0, evaluations: 0, checks: 0, hits: 0, checks_inside: null, hits_inside: null, tested_from_s: null, first_miss_s: null };
 const profileOf = (more: Partial<SafeLifetime>): SafeLifetime => ({ ...NOTHING, ...more });
 
-describe("evaluationLifetime (3.2)", () => {
+describe("evaluationLifetime (3.2): what the counting rules give, as the evaluation carries it", () => {
   it("gives every row of the tables of section 10", () => {
     const rows: [CacheEvaluation, number, number | null, number | null][] = [
       [X1, 300, 900, 300],
@@ -170,6 +178,27 @@ describe("evaluationLifetime (3.2)", () => {
     expect(evaluationLifetime(shuffled)).toEqual({ safe_s: 600, first_miss_s: 900, tested_from_s: 150 });
     const late = evaluation("late", "direct", "2026-11-01", "600: 0/3 · c 1/1 · 300: 3/3 · 150: 3/3");
     expect(evaluationLifetime(late)).toEqual({ safe_s: 300, first_miss_s: 600, tested_from_s: 150 });
+  });
+
+  it("walks nothing: it reads the fields the measurements file gave, whatever the results", () => {
+    // groundtruth's reading stands, also where the results alone would give another one.
+    expect(evaluationLifetime({ ...H6, lifetime_s: 900, first_miss_s: 1800, tested_from_s: 150 })).toEqual({ safe_s: 900, first_miss_s: 1800, tested_from_s: 150 });
+    // An evaluation that does not count gives nothing, whatever its results.
+    expect(evaluationLifetime({ ...H6, counts: false, lifetime_s: null, why_not: "thin" })).toBeNull();
+  });
+
+  it("holds an evaluation back where its youngest ages have too few checks, and passes a thin age before one that holds", () => {
+    // CX3 of 2026-11-24: one on-time check at 2.5, 5 and 7.5 minutes, 1 of 3 at 10.
+    const cx3 = evaluation("own-clients-2026-11-24/CX3", "codex-cli", "2026-11-24", "c 1/1 · 150: 1/1 · 300: 1/1 · 450: 1/1 · 600: 1/3");
+    expect(cx3).toMatchObject({ counts: false, lifetime_s: null, why_not: "thin", thin_ages_s: [150, 300, 450], first_miss_s: 600 });
+    expect(evaluationLifetime(cx3)).toBeNull();
+    // A thin age before one that holds is covered; thin ages after the value are named.
+    expect(readRun(results("c 1/1 · 150: 1/1 · 300: 3/3 · 450: 1/1 · 600: 0/3"))).toMatchObject({ counts: true, lifetime_s: 300, thin_ages_s: [450], first_miss_s: 600 });
+    // One cold check is a miss, whatever the count; a missed control ends the walk, a hit after it does not undo it.
+    expect(readRun(results("c 1/1 · 150: 0/1"))).toMatchObject({ counts: true, lifetime_s: 0, first_miss_s: 150 });
+    expect(readRun(results("c 1/2 · 1500: 3/3 · 2100: 1/3"))).toMatchObject({ counts: true, lifetime_s: 0, first_miss_s: 0, tested_from_s: 1500 });
+    // The next age checked more than three times the value away: a jump.
+    expect(readRun(results("c 1/1 · 300: 3/3 · 3600: 0/3"))).toMatchObject({ lifetime_s: 300, unchecked_between_s: [300, 3600] });
   });
 });
 
@@ -291,6 +320,8 @@ describe("cacheLifetime: the worked examples of section 10", () => {
         {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-11", lifetime_s: 1800, mode: null, documented_as: null,
           client: "cliproxyapi", client_label: "Requests sent through Provimux", parameter: null, value: null, asked_by: null,
+          // groundtruth's setting_id of a run with no options and nothing a proxy added.
+          setting_id: "d827049039f8", request_settings: {},
           evaluations: 1, evaluation_ids: ["gpt6-2026-11-11/G5"], checks: 16, hits: 10, tested_from_s: 300, first_miss_s: 2400,
           results: [
             { kind: "control", age_s: 0, hits: 1, checks: 1, hit_rate_pct: 100 },
@@ -597,15 +628,37 @@ describe("cacheLifetime: the rules", () => {
     expect(lifetimeRuleBreaks(record, [], documented.documented)).toEqual([]);
   });
 
-  it("counts a timed result with a single check like any other", () => {
+  it("leaves an evaluation held back out of every item: it gives no lifetime, not 0", () => {
     const single = twoMinutes("single", "direct", "c 1/1 · 150: 1/1 · 300: 1/1 · 600: 0/1");
-    expect(evaluationLifetime(single)).toEqual({ safe_s: 300, first_miss_s: 600, tested_from_s: 150 });
+    expect(single).toMatchObject({ counts: false, lifetime_s: null, why_not: "thin", thin_ages_s: [150, 300], first_miss_s: 600 });
+    expect(evaluationLifetime(single)).toBeNull();
     const record = lifetimeOf(documentedCaching({}), [single]);
-    expect(record.short).toMatchObject({ safe_s: 300, measured_s: 300, checks: 4, hits: 3, tested_from_s: 150, first_miss_s: 600 });
-    expect(record.lifetimes[0]!.results).toEqual(results("c 1/1 · 150: 1/1 · 300: 1/1 · 600: 0/1"));
+    expect(record).toEqual(emptyCacheLifetime());
+    expect(lifetimeRuleBreaks(record, [single], documentedCaching({}).documented)).toEqual([]);
     // A single timed check that missed inside the documented lifetime contradicts it.
     const cold = twoMinutes("cold-single", "direct", "c 1/1 · 150: 0/1");
     expect(lifetimeOf(docs({ explicit: { ttl: ["5m"] } }), [cold]).short).toMatchObject({ safe_s: 0, basis: "measured", documented_status: "contradicted", checks_inside: 2, hits_inside: 1 });
+  });
+
+  it("makes one item per client and request setting, and puts only the evaluation that stands in it", () => {
+    // Two settings that ask for the same lifetime (with and without a beta header) are two items.
+    const beta = twoMinutes("K1-beta", "direct", "c 1/1 · 600: 3/3 · 1800: 2/3", { ...long1h, request_settings: { ttl: "1h", beta: "extended-cache-ttl" } });
+    const nobeta = twoMinutes("K1-nobeta", "direct", "c 1/1 · 600: 3/3 · 1800: 3/3 · 3900: 0/3", { ...long1h, request_settings: { ttl: "1h" } });
+    const two = lifetimeOf(documentedCaching({}), [beta, nobeta]);
+    const items = two.lifetimes.map((item) => [item.evaluation_ids, item.lifetime_s, item.request_settings]);
+    expect(items).toHaveLength(2);
+    expect(items).toEqual(expect.arrayContaining([[["K1-nobeta"], 1800, { ttl: "1h" }], [["K1-beta"], 600, { ttl: "1h", beta: "extended-cache-ttl" }]]));
+    expect(two.long).toMatchObject({ safe_s: 600, evaluations: 2 });
+    // Of one setting, the evaluation that stands gives the item; a newer one held back is in none.
+    const older = twoMinutes("H1", "codex-cli", "c 1/1 · 150: 3/3 · 300: 3/3 · 900: 1/3", { date: "2026-11-07" });
+    const newer = twoMinutes("CX3", "codex-cli", "c 1/1 · 150: 1/1 · 300: 1/1 · 450: 1/1 · 600: 1/3", { date: "2026-11-24" });
+    const stood = lifetimeOf(documentedCaching({}), [older, newer], fromImport, LOGIN);
+    expect(stood.lifetimes.map((item) => [item.evaluation_ids, item.lifetime_s, item.date])).toEqual([[["H1"], 300, "2026-11-07"]]);
+    expect(stood.short).toMatchObject({ safe_s: 300, date: "2026-11-07", evaluations: 1 });
+    expect(lifetimeRuleBreaks(stood, [older, newer], documentedCaching({}).documented, LOGIN)).toEqual([]);
+    // An evaluation that counts and does not stand (a newer one of its setting replaced it) is in no item either.
+    const replaced = lifetimeOf(documentedCaching({}), [{ ...older, stands: false }, twoMinutes("H1b", "codex-cli", "c 1/1 · 150: 0/3", { date: "2026-11-08" })], fromImport, LOGIN);
+    expect(replaced.lifetimes.map((item) => item.evaluation_ids)).toEqual([["H1b"]]);
   });
 
   it("makes one item per parameter: the same client and value sent in two request fields are two items", () => {

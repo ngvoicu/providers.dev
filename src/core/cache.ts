@@ -86,7 +86,30 @@ export interface CacheEvaluation {
   client_kind: ClientKind | null;
   /** What sent the requests, with versions, as the raw result records them. Since 1.7.0. */
   tools: EvaluationTools;
+  // How the evaluation counts, as the measurements file gives it (groundtruth's counting rules). Since 1.14.0.
+  /** The evaluation gives a lifetime (0 is one). False: it is held back (`why_not`). */
+  counts: boolean;
+  /** Its lifetime in seconds: the oldest age through which every check hit, the control first. Null exactly when it does not count. */
+  lifetime_s: number | null;
+  /** The age of its first miss; 0 = the control. Null = no miss. */
+  first_miss_s: number | null;
+  /** The youngest timed age it checked on time. Null = none. */
+  tested_from_s: number | null;
+  /** Why it gives no lifetime: `thin`, too few on-time checks at its youngest ages; `no_timed_check`, a control that hit and no age. Null where it counts. */
+  why_not: EvaluationWhyNot | null;
+  /** Ages with too few on-time checks, all served from the cache: above its lifetime and below its first miss, or those it was held back for. */
+  thin_ages_s: number[];
+  /** A documented lifetime it never checked, where it was warm below it and not above it. Null = none. */
+  unchecked_documented_age_s: number | null;
+  /** [lifetime, next age checked] where that age is more than `sparse_ratio` times the lifetime. Null = no such jump. */
+  unchecked_between_s: number[] | null;
+  /** Its request setting (`request_settings` and what the proxy added, whole), as 12 hex digits. One row per client and setting. */
+  setting_id: string;
+  /** It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. */
+  stands: boolean;
 }
+
+export type EvaluationWhyNot = "thin" | "no_timed_check";
 
 /** The tools of an evaluation and their versions, as the measurements file gives them; null = not recorded. */
 export interface EvaluationTools {
@@ -199,6 +222,10 @@ export interface CacheLifetimeItem {
   value: string | null;
   /** Measured: who asked for that lifetime, as on its evaluations. Null on a documented item. Since 1.8.0. */
   asked_by: LifetimeAskedBy;
+  /** Measured: the request setting of its evaluations (`setting_id`). Null on a documented item. Since 1.14.0. */
+  setting_id: string | null;
+  /** Measured: that setting, as its evaluations' `request_settings`. Null on a documented item. Since 1.14.0. */
+  request_settings: JsonObject | null;
   evaluations: number;
   evaluation_ids: string[];
   checks: number;
@@ -414,25 +441,17 @@ export interface EvaluationLifetime {
 }
 
 /**
- * The strict measured value of one evaluation: walk the control, then the timed results by age, and stop at the
- * first result where not every check hit. Null = the evaluation does not count: it has no timed result and its
- * control (if any) hit, so it says that a prompt is cached and nothing about how long.
+ * The lifetime one evaluation gives, as the measurements file decided it (groundtruth's counting rules): its
+ * `lifetime_s`, first miss and youngest age. Null = it does not count (`counts` false): it is held back, or it says
+ * that a prompt is cached and nothing about how long. Nothing is walked here.
  */
 export function evaluationLifetime(evaluation: CacheEvaluation): EvaluationLifetime | null {
-  const control = evaluation.results.find((result) => result.kind === "control");
-  const timed = evaluation.results.filter((result) => result.kind === "timed").sort((a, b) => a.age_s - b.age_s);
-  if (timed.length === 0 && !(control && control.hits < control.checks)) return null;
-  let safe = 0;
-  let firstMiss: number | null = null;
-  for (const result of [...(control ? [control] : []), ...timed]) {
-    if (result.hits === result.checks) safe = result.age_s;
-    else {
-      firstMiss = result.age_s;
-      break;
-    }
-  }
-  return { safe_s: safe, first_miss_s: firstMiss, tested_from_s: timed[0]?.age_s ?? null };
+  if (!evaluation.counts || evaluation.lifetime_s === null) return null;
+  return { safe_s: evaluation.lifetime_s, first_miss_s: evaluation.first_miss_s, tested_from_s: evaluation.tested_from_s };
 }
+
+/** The evaluation gives its setting's lifetime: it counts, and it is the one of its setting that stands. */
+export const givesLifetime = (evaluation: CacheEvaluation): boolean => evaluation.counts && evaluation.stands;
 
 const documentedItem = (profile: RetentionProfile, lifetime: number, mode: CacheMode | null, text: string | null, from: { source: LifetimeSource; date: string | null }): CacheLifetimeItem => ({
   retention_profile: profile,
@@ -447,6 +466,8 @@ const documentedItem = (profile: RetentionProfile, lifetime: number, mode: Cache
   parameter: null,
   value: null,
   asked_by: null,
+  setting_id: null,
+  request_settings: null,
   evaluations: 0,
   evaluation_ids: [],
   checks: 0,
@@ -524,7 +545,8 @@ export function emptyCacheLifetime(): CacheLifetimeRecord {
 }
 
 /**
- * One measured item: the counted evaluations of one profile, one setting and one client, combined by the minimum.
+ * One measured item: the evaluations that stand for one profile, one setting and one client, combined by the minimum.
+ * As a rule one: one evaluation stands per access method, client, model and setting.
  * Every key taken from one member is part of the group's key, or a function of it: the label of a public client id is
  * one (`MeasurementLabels`), so the item does not depend on which evaluation comes first.
  */
@@ -544,6 +566,8 @@ function measuredItem(members: readonly { evaluation: CacheEvaluation; lifetime:
     parameter: first.parameter,
     value: first.value,
     asked_by: first.asked_by,
+    setting_id: first.setting_id,
+    request_settings: first.request_settings,
     evaluations: members.length,
     evaluation_ids: members.map((member) => member.evaluation.id).sort(),
     checks: results.reduce((sum, result) => sum + result.checks, 0),
@@ -557,7 +581,7 @@ function measuredItem(members: readonly { evaluation: CacheEvaluation; lifetime:
 }
 
 /**
- * The cache lifetime record of an entry: the documented items, a measured item per client and retention setting, in
+ * The cache lifetime record of an entry: the documented items, a measured item per client and request setting, in
  * one ordered list, each measured item marked `chosen` where its client is of the kind that counts for its profile
  * (`countingKind`), and per profile the documented and the measured lifetime, the latter over the chosen items only.
  * The safe value of a profile is not chosen here: `safeValues` (src/core/safe.ts) does, and `mirror` writes it.
@@ -568,14 +592,16 @@ export function cacheLifetime(
   sourceOf: (mode: CacheMode | null) => { source: LifetimeSource; date: string | null },
   access: EntryAccess = "api",
 ): CacheLifetimeRecord {
+  // A row's members are the evaluations that stand; one held back, or one a newer evaluation of its setting replaced,
+  // is in no row. The lifetime, the parameter, the value and who asked are functions of the setting.
   const counted = evaluations.flatMap((evaluation) => {
-    const lifetime = evaluationLifetime(evaluation);
+    const lifetime = givesLifetime(evaluation) ? evaluationLifetime(evaluation) : null;
     return lifetime ? [{ evaluation, lifetime }] : [];
   });
   const groups = new Map<string, typeof counted>();
   for (const member of counted) {
-    const { retention_profile, parameter, value, client, asked_by } = member.evaluation;
-    const key = JSON.stringify([retention_profile, parameter, value, client, member.evaluation.client_kind, asked_by]);
+    const { retention_profile, client, client_kind, setting_id } = member.evaluation;
+    const key = JSON.stringify([retention_profile, client, client_kind, setting_id]);
     groups.set(key, [...(groups.get(key) ?? []), member]);
   }
   const measured = [...groups.values()].map(measuredItem).sort(
@@ -587,7 +613,8 @@ export function cacheLifetime(
       byCharacters(a.client, b.client) ||
       byCharacters(a.parameter, b.parameter) ||
       byCharacters(a.client_kind, b.client_kind) ||
-      byCharacters(a.asked_by, b.asked_by),
+      byCharacters(a.asked_by, b.asked_by) ||
+      byCharacters(a.setting_id, b.setting_id),
   );
   // Which kind counts, per profile (design/sources-side-by-side.md, 2.3): the items of the others stay, not chosen.
   for (const profile of RETENTION_PROFILES) {

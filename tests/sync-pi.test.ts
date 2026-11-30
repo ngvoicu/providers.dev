@@ -8,11 +8,11 @@ import { loadUpstream, OBSERVED_URL, sync, SyncBusyError, UPSTREAM_COMMIT_URL, U
 import { PI_URL, PiSyncRecord } from "../src/core/schema.ts";
 import { sha256 } from "../scripts/lib/files.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
-import { fetchByAddress, fixturePi, fixtureUpstream, tempDataDir, type RecordedRequest } from "./helpers.ts";
+import { COUNTING_RULES, fetchByAddress, fixturePi, fixtureUpstream, observedRun, tempDataDir, type RecordedRequest } from "./helpers.ts";
 
 const OBSERVED = JSON.stringify({
-  schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {},
-  cache: [{ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: [{ age_s: 150, warm: 1, total: 1 }, { age_s: 300, warm: 0, total: 1 }] }],
+  schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, counting_rules: COUNTING_RULES,
+  cache: [observedRun({ id: "probe/R1", route: "provider-00", client: "direct", model: "model-1", date: "2026-11-12", source: "results/r1.json", latest: true, control: { warm: 1, total: 1 }, checks: [{ age_s: 150, warm: 1, total: 1 }, { age_s: 300, warm: 0, total: 1 }] })],
 });
 const COMMIT = JSON.stringify({ sha: "abc123", commit: { committer: { date: "2026-11-12T00:00:00Z" } } });
 /** The first pi import: 20 providers of 30 models, big enough that losing 40 % of either still passes the size floor. */

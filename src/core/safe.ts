@@ -3,7 +3,7 @@
 // source states beside it. Worked out once, when the data is built; `mirror` copies it into the records that carried
 // the safe values before (`limits.input_window`, `cache.lifetime`). A page prints `safe` and applies no rule.
 // Pure: no file, no network, no clock. Imports nothing of pi's.
-import { evaluationLifetime, byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
+import { evaluationLifetime, givesLifetime, byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
 import { windowContradicts, type DocumentedField, type InputWindowMeasurement } from "./limits.ts";
 import { pricingOfPi } from "./policies.ts";
 import type { PiBlock } from "./pi.ts";
@@ -206,14 +206,14 @@ export function measuredOutput(access: EntryAccess, limits: readonly MeasuredLim
 
 /**
  * The measured statement of one lifetime profile: over the counted evaluations of the profile made with a client of
- * `kind`, the lowest strict value (`evaluationLifetime`), never a lower bound; `below` the youngest age with a miss
- * among them. It names the evaluation with the lowest value, among equals the newest, then the first by id. Null =
- * no kind, or no counted evaluation of it.
+ * `kind` that count and stand (groundtruth's counting rules: `counts`, `stands`), the lowest lifetime, never a lower
+ * bound; `below` the youngest age with a miss among them. It names the evaluation with the lowest value, among equals
+ * the newest, then the first by id. Null = no kind, or no counted evaluation of it.
  */
 export function measuredLifetime(evaluations: readonly CacheEvaluation[], profile: RetentionProfile, kind: ClientKind | null): SourceValue | null {
   if (kind === null) return null;
   const counted = evaluations.flatMap((evaluation) => {
-    if (evaluation.retention_profile !== profile || evaluation.client_kind !== kind) return [];
+    if (evaluation.retention_profile !== profile || evaluation.client_kind !== kind || !givesLifetime(evaluation)) return [];
     const lifetime = evaluationLifetime(evaluation);
     return lifetime ? [{ evaluation, lifetime }] : [];
   });

@@ -5,7 +5,7 @@ import { clone, type Json, type JsonObject } from "../src/core/merge.ts";
 import { summarize } from "../src/core/entries.ts";
 import { emptyInputWindow } from "../src/core/limits.ts";
 import { listsPrice, resolve, type ResolveInput } from "../src/core/resolve.ts";
-import { inputWindowRuleBreaks } from "./helpers.ts";
+import { COUNTING_RULES, inputWindowRuleBreaks, lifetimeRuleBreaks, observedRun, settingIdOf } from "./helpers.ts";
 import { MeasurementLabels, ObservedFile as ObservedFileSchema, OverrideFile as OverrideFileSchema, ext, providerExt, type AccessRules, type AuthoredProvider, type Evidence, type ObservedFile, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 
 /** The publication time a summary is made at (generated_at); nothing in these tests has a price that changes by date. */
@@ -458,12 +458,13 @@ describe("resolve: the base model of a measured entry, and the lab's price it re
     },
     trial: { id: "trial", name: "Trial", models: { "free-model": { id: "free-model", name: "Free model", canonical_id: "trial/free-model-120b", cost: { text: { input: { price: 0 }, output: { price: 0 } } } } } },
   });
-  const run = (id: string, model: string, base: string) => ({ id, route: "lab-login", client: "direct", model, base_model: base, date: "2026-11-06", source: `results/${id}.json`, latest: true });
+  const run = (id: string, model: string, base: string) => observedRun({ id, route: "lab-login", client: "direct", model, base_model: base, date: "2026-11-06", source: `results/${id}.json`, latest: true });
   const observed: ObservedFile = {
     schema: 1,
     repository: "https://github.com/example/probe",
     routes: { "lab-login": "Lab login" },
     clients: { direct: "plain requests" },
+    counting_rules: COUNTING_RULES,
     cache: [run("r1", "flash", "lab/lab-v2-flash-1017"), run("r2", "ghost", "lab/nothing-like-it"), run("r3", "free", "trial/free-model-120b")],
     limits: [],
     known: [],
@@ -512,30 +513,32 @@ describe("resolve: the base model of a measured entry, and the lab's price it re
 });
 
 describe("resolve: measurements", () => {
+  /** A run as the tests write it; `observedRun` adds what groundtruth's counting rules give it. */
+  const RUN_1 = {
+    id: "run-1",
+    route: "lab-api",
+    client: "direct",
+    model: "model-a",
+    models_dev: "lab/model-a",
+    date: "2026-11-05",
+    source: "results/run-1.json",
+    checks: [{ age_s: 300, warm: 3, total: 3 }],
+    last_warm_s: 300,
+    first_all_cold_s: null,
+    latest: true,
+  };
   const observed: ObservedFile = {
     schema: 1,
     repository: "https://github.com/example/probe",
     routes: { "lab-api": "Lab API key", "lab-login": "Lab login" },
     clients: { direct: "plain requests", "tool-x": "internal tool" },
+    counting_rules: COUNTING_RULES,
     cache: [
-      {
-        id: "run-1",
-        route: "lab-api",
-        client: "direct",
-        model: "model-a",
-        models_dev: "lab/model-a",
-        date: "2026-11-05",
-        source: "results/run-1.json",
-        checks: [{ age_s: 300, warm: 3, total: 3 }],
-        all_warm_through_s: 300,
-        last_warm_s: 300,
-        first_all_cold_s: null,
-        latest: true,
-      },
+      RUN_1,
       { id: "old", route: "lab-api", client: "direct", model: "model-a", models_dev: "lab/model-a", date: "2026-10-01", source: "results/old.json" },
       { id: "run-2", route: "lab-login", client: "direct", model: "a", base_model: "lab/model-a", date: "2026-11-06", source: "results/run-2.json", latest: true },
       { id: "run-3", route: "nowhere", client: "direct", model: "x", date: "2026-11-06", source: "results/run-3.json", latest: true },
-    ],
+    ].map(observedRun),
     limits: [],
     known: [],
   };
@@ -580,7 +583,7 @@ describe("resolve: measurements", () => {
 
   it("files a run by the lifetime that reached the provider, and says where the proxy asked for it (added_by_proxy)", () => {
     const one = observed.cache[0]!;
-    const asked = (id: string, more: Partial<ObservedFile["cache"][number]>) => ({ ...one, id, source: `results/${id}.json`, options: { format: "messages", ttl: "1h" }, ...more });
+    const asked = (id: string, more: Partial<ObservedFile["cache"][number]>) => observedRun({ ...RUN_1, id, source: `results/${id}.json`, options: { format: "messages", ttl: "1h" }, ...more });
     const file: ObservedFile = { ...observed, cache: [asked("by-proxy", { added_by_proxy: { ttl: "1h" } }), asked("by-client", {}), one] };
     const { catalog } = resolve(input([], { observed: file, routes, labels: directLabel, additions: [login] }));
     const cache = ext(catalog.lab!.models["model-a"]!).cache;
@@ -705,10 +708,10 @@ describe("resolve: measurements", () => {
     const labelled: ObservedFile = {
       ...observed,
       cache: [
-        { ...observed.cache[0]!, id: "runs-1.0/R7", client: "tool-x", note: "ToolX 1.0 with patch 12; 5 samples per age", control: { warm: 1, total: 1 }, options: { ttl: "1h" } },
-        { ...observed.cache[0]!, id: "runs-1.0/R8", lacks: "patch 12" },
-        { ...observed.cache[0]!, id: "other/R9", client: "mystery" },
-      ],
+        { ...RUN_1, id: "runs-1.0/R7", client: "tool-x", note: "ToolX 1.0 with patch 12; 5 samples per age", control: { warm: 1, total: 1 }, options: { ttl: "1h" } },
+        { ...RUN_1, id: "runs-1.0/R8", lacks: "patch 12" },
+        { ...RUN_1, id: "other/R9", client: "mystery" },
+      ].map(observedRun),
     };
     const labels = { clients: { "tool-x": { id: "gateway", label: "Through a gateway", kind: "direct" as const } }, omit_note_parts_mentioning: ["toolx"] };
     const { catalog, issues } = resolve(input([], { observed: labelled, routes, labels, additions: [login] }));
@@ -847,7 +850,7 @@ describe("resolve: measurements", () => {
       catalog.lab!.models["model-c"] = { id: "model-c", name: "Model C", capabilities: { cache: { implicit: { ttl: ["30m"] } } } };
       return catalog;
     };
-    const run = (id: string, checks: { age_s: number; warm: number; total: number }[], more: Partial<ObservedFile["cache"][number]> = {}) => ({
+    const run = (id: string, checks: { age_s: number; warm: number; total: number }[], more: Partial<ObservedFile["cache"][number]> = {}) => observedRun({
       id, route: "lab-api", client: "direct", model: "model-a", models_dev: "lab/model-a", date: "2026-11-07", source: `results/${id}.json`, control: { warm: 1, total: 1 }, checks, latest: true, ...more,
     });
 
@@ -857,7 +860,7 @@ describe("resolve: measurements", () => {
       expect(lifetime.lifetimes).toEqual([
         {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-05", lifetime_s: 300, mode: null, documented_as: null,
-          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, asked_by: null, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
+          client: "direct", client_label: "Straight to the provider", parameter: null, value: null, asked_by: null, setting_id: settingIdOf({}), request_settings: {}, evaluations: 1, evaluation_ids: ["run-1"], checks: 3, hits: 3,
           tested_from_s: 300, first_miss_s: null, results: [{ kind: "timed", age_s: 300, hits: 3, checks: 3, hit_rate_pct: 100 }],
           client_kind: "direct", chosen: true,
         },
@@ -931,10 +934,10 @@ describe("resolve: measurements", () => {
       expect(ext(catalog["lab-login"]!.models.named!).cache.lifetime).toEqual(emptyCacheLifetime());
     });
 
-    it("leaves a run marked as lacking, or one that is not the latest, out of every item", () => {
+    it("leaves a run marked as lacking, or one that is neither the latest nor the one that stands, out of every item", () => {
       const runs: ObservedFile = {
         ...observed,
-        cache: [run("kept", [{ age_s: 300, warm: 3, total: 3 }]), run("lacking", [{ age_s: 150, warm: 0, total: 3 }], { lacks: "patch" }), run("older", [{ age_s: 150, warm: 0, total: 3 }], { latest: false })],
+        cache: [run("kept", [{ age_s: 300, warm: 3, total: 3 }]), run("lacking", [{ age_s: 150, warm: 0, total: 3 }], { lacks: "patch" }), run("older", [{ age_s: 150, warm: 0, total: 3 }], { latest: false, stands: false })],
       };
       const { catalog } = resolve(input([], { observed: runs, routes, labels: directLabel, additions: [login] }));
       const lifetime = ext(catalog.lab!.models["model-a"]!).cache.lifetime;
@@ -942,26 +945,22 @@ describe("resolve: measurements", () => {
       expect(lifetime.short).toMatchObject({ safe_s: 300, evaluations: 1 });
     });
 
-    it("reports a lifetime that differs from groundtruth's reading of the same run", () => {
+    it("reads groundtruth's reading of each run and walks no check of its own: there is one number, and no lifetime-differs", () => {
       const runs: ObservedFile = {
         ...observed,
         cache: [
-          run("agrees", [{ age_s: 300, warm: 3, total: 3 }, { age_s: 600, warm: 1, total: 3 }], { all_warm_through_s: 300 }),
-          run("differs", [{ age_s: 300, warm: 3, total: 3 }, { age_s: 600, warm: 3, total: 3 }], { all_warm_through_s: 300 }),
-          run("null-is-0", [{ age_s: 300, warm: 2, total: 3 }], { all_warm_through_s: null }),
-          run("null-differs", [{ age_s: 300, warm: 3, total: 3 }], { all_warm_through_s: null }),
-          // groundtruth's reading ignores the control: a run whose control missed is not compared.
-          run("cold-control", [{ age_s: 300, warm: 3, total: 3 }], { all_warm_through_s: 300, control: { warm: 0, total: 1 } }),
-          run("no-reading", [{ age_s: 300, warm: 3, total: 3 }]),
+          // The checks alone would give 600; groundtruth's 300 is what is published.
+          run("read", [{ age_s: 300, warm: 3, total: 3 }, { age_s: 600, warm: 3, total: 3 }], { all_warm_through_s: 300, first_miss_s: null }),
+          // A run that does not count gives no lifetime, whatever its checks.
+          run("held", [{ age_s: 300, warm: 3, total: 3 }], { counts: false, all_warm_through_s: null, why_not: "thin", thin_ages_s: [300], stands: false, options: { reasoning: "low" } }),
         ],
       };
       const { catalog, issues } = resolve(input([], { observed: runs, routes, labels: directLabel, additions: [login] }));
-      expect(issues.filter((issue) => issue.code === "lifetime-differs")).toEqual([
-        expect.objectContaining({ level: "warning", target: "differs" }),
-        expect.objectContaining({ level: "warning", target: "null-differs" }),
-      ]);
-      // The value derived from the checks is published all the same.
-      expect(ext(catalog.lab!.models["model-a"]!).cache.lifetime.lifetimes[0]!.evaluation_ids).toContain("differs");
+      const cache = ext(catalog.lab!.models["model-a"]!).cache;
+      expect(cache.lifetime.lifetimes.map((item) => [item.evaluation_ids, item.lifetime_s])).toEqual([[["read"], 300]]);
+      expect(cache.lifetime.short).toMatchObject({ safe_s: 300, evaluations: 1 });
+      expect(cache.evaluations.find((item) => item.id === "held")).toMatchObject({ counts: false, lifetime_s: null, why_not: "thin", thin_ages_s: [300], stands: false });
+      expect(issues.filter((issue) => (issue.code as string) === "lifetime-differs")).toEqual([]);
     });
 
     it("reports a lifetime that is not a whole number of seconds, makes no item of it, and keeps the record valid", () => {
@@ -993,23 +992,109 @@ describe("resolve: measurements", () => {
       expect([extension.cache.lifetime.short.date, extension.cache.lifetime.long.date]).toEqual(["2026-11-14", "2026-11-14"]);
     });
 
-    it("reports groundtruth's lifetime for a run whose checks give none", () => {
-      const runs: ObservedFile = {
-        ...observed,
-        cache: [
-          run("warm-only", [], { all_warm_through_s: 300 }),
-          run("warm-only-null", [], { all_warm_through_s: null }),
-          run("warm-only-zero", [], { all_warm_through_s: 0 }),
-          // Only a reading above 0 claims a lifetime the checks do not give.
-          run("warm-only-negative", [], { all_warm_through_s: -1 }),
-        ],
+    it("refuses a run that contradicts itself, and one without the counting fields", () => {
+      const file = (cache: object[]) => ({ ...observed, cache });
+      const good = run("good", [{ age_s: 300, warm: 3, total: 3 }, { age_s: 600, warm: 1, total: 3 }]);
+      expect(ObservedFileSchema.safeParse(file([good])).success).toBe(true);
+      const refused = (more: object): string[] => {
+        const parsed = ObservedFileSchema.safeParse(file([{ ...good, ...more }]));
+        return parsed.success ? [] : parsed.error.issues.map((issue) => issue.message);
       };
-      const { catalog, issues } = resolve(input([], { observed: runs, routes, labels: directLabel, additions: [login] }));
-      expect(issues.filter((issue) => issue.code === "lifetime-differs")).toEqual([expect.objectContaining({ level: "warning", target: "warm-only" })]);
-      // It stays an evaluation that counts for no lifetime.
-      const cache = ext(catalog.lab!.models["model-a"]!).cache;
-      expect(cache.evaluations.map((item) => item.id).sort()).toEqual(["warm-only", "warm-only-negative", "warm-only-null", "warm-only-zero"]);
-      expect(cache.lifetime).toEqual(emptyCacheLifetime());
+      // A number on a run that does not count; no number on one that counts.
+      expect(refused({ counts: false, why_not: "thin", stands: false })).toEqual([expect.stringMatching(/does not count and has all_warm_through_s 300/)]);
+      expect(refused({ all_warm_through_s: null })).toEqual([expect.stringMatching(/counts and has no all_warm_through_s/)]);
+      // A value above 0 that is not below its first miss.
+      expect(refused({ first_miss_s: 300 })).toEqual([expect.stringMatching(/all_warm_through_s 300, not below its first_miss_s 300/)]);
+      // stands on a run that does not count.
+      expect(refused({ counts: false, all_warm_through_s: null, why_not: "thin", stands: true })).toEqual([expect.stringMatching(/stands and does not count/)]);
+      // why_not exactly where the run does not count.
+      expect(refused({ why_not: "thin" })).toEqual([expect.stringMatching(/counts and says why not/)]);
+      // A value of 0 with its first miss at once is a run that counts.
+      expect(refused({ all_warm_through_s: 0, first_miss_s: 0 })).toEqual([]);
+      // groundtruth's fields are required: a file without them is refused, so the sync keeps the last good one.
+      const { counts: _counts, ...without } = good;
+      expect(ObservedFileSchema.safeParse(file([without])).success).toBe(false);
+      const { counting_rules: _rules, ...noRules } = file([good]);
+      expect(ObservedFileSchema.safeParse(noRules).success).toBe(false);
+    });
+
+    // The seven runs of groundtruth's design (docs/counting-rules.md, section 3), with their checks and the fields its
+    // builder wrote for them on its counting-rules branch (fe8a5e7), on entries of an added login.
+    it("publishes the seven runs of section 3 as groundtruth reads them", () => {
+      type Checks = [number, number, number][];
+      const made = (id: string, client: string, model: string, date: string, control: [number, number], checks: Checks, fields: Partial<ObservedFile["cache"][number]>, options: JsonObject = { reasoning: "low" }) => ({
+        id, route: "lab-login", client, model, base_model: "lab/model-a", date, source: `results/${id}.json`, options, latest: true,
+        control: { warm: control[0], total: control[1] }, checks: checks.map(([age_s, warm, total]) => ({ age_s, warm, total })), unchecked_documented_age_s: null, ...fields,
+      });
+      const counted = (value: number, miss: number | null, from: number | null, more: Partial<ObservedFile["cache"][number]> = {}) => ({ counts: true, all_warm_through_s: value, first_miss_s: miss, tested_from_s: from, why_not: null, thin_ages_s: [], unchecked_between_s: null, stands: true, ...more });
+      const runs = [
+        // A2: a cold first control, one warm control in a fresh session (with A1): 0, first miss at once.
+        made("agent-gateway-2026-11-27/A2", "pi+cliproxyapi", "astra", "2026-11-27", [1, 2], [[1500, 3, 3], [2100, 1, 3], [3300, 3, 3], [3900, 1, 3], [7200, 2, 3]], counted(0, 0, 1500)),
+        made("own-clients-2026-11-23/CX2", "codex-cli", "astra", "2026-11-23", [1, 1], [[150, 3, 3], [300, 3, 3], [450, 3, 3], [600, 3, 3], [900, 3, 3], [1200, 3, 3], [1500, 2, 3], [1800, 3, 3]], counted(1200, 1500, 150)),
+        // DV13 and DV16: the own client's own run, 1 of 2 at once: 0, the entry's value.
+        made("own-clients-2026-11-24/DV13", "devin-cli", "argon", "2026-11-24", [1, 2], [[150, 3, 3], [300, 3, 3], [450, 0, 3]], counted(0, 0, 150)),
+        made("own-clients-2026-11-24/DV16", "devin-cli", "wonder", "2026-11-24", [1, 2], [[150, 2, 3], [300, 0, 3]], counted(0, 0, 150)),
+        // CL4: the probe through Provimux, 1 of 2 at once: 0; the entry is CX6's 2.5 min.
+        made("logins-long-2026-11-17/CL4", "cliproxyapi", "luna", "2026-11-17", [1, 2], [[150, 1, 3], [300, 3, 3]], counted(0, 0, 150), {}),
+        made("own-clients-2026-11-24/CX6", "codex-cli", "luna", "2026-11-24", [1, 1], [[150, 3, 3], [300, 2, 3]], counted(150, 300, 150)),
+        // CX3 is held back (one on-time check at 2.5, 5 and 7.5 min); H1, older, of the same setting, stands.
+        made("own-clients-2026-11-24/CX3", "codex-cli", "sol", "2026-11-24", [1, 1], [[150, 1, 1], [300, 1, 1], [450, 1, 1], [600, 1, 3], [900, 1, 1]], { counts: false, all_warm_through_s: null, first_miss_s: 600, tested_from_s: 150, why_not: "thin", thin_ages_s: [150, 300, 450], unchecked_between_s: null, stands: false }),
+        made("harness-2026-11-07/H1", "codex-cli", "sol", "2026-11-07", [1, 1], [[300, 3, 3], [900, 2, 3], [1800, 3, 3]], counted(300, 900, 300, { latest: false })),
+        // N1c and DV11: two settings of the Devin CLI on one entry, two rows; the lowest is the value.
+        made("devin-cache-investigation-2026-11-09/N1c", "devin-cli", "nemotron", "2026-11-09", [0, 1], [[120, 0, 2]], counted(0, 0, 120), { reasoning: "medium" }),
+        made("own-clients-2026-11-23/DV11", "devin-cli", "nemotron", "2026-11-23", [1, 1], [[150, 3, 3], [300, 3, 3], [43200, 3, 3]], counted(43200, null, 150), { reasoning: "none" }),
+        // M3 and LM2: Spark with 24 h asked by Provimux; M3 checked nothing between 5 min and 1 h.
+        made("meta-24h-2026-11-10/M3", "pi+cliproxyapi", "spark", "2026-11-10", [1, 1], [[300, 3, 3], [3600, 0, 3], [14400, 0, 3]], counted(300, 3600, 300, { unchecked_between_s: [300, 3600], added_by_proxy: { prompt_cache_retention: "24h" } }), { prompt_cache_retention: "24h", reasoning: "low" }),
+        made("logins-2026-11-17/LM2", "cliproxyapi", "spark", "2026-11-17", [1, 1], [[150, 3, 3], [300, 3, 3], [450, 3, 3], [600, 3, 3], [900, 2, 3], [1800, 0, 3]], counted(600, 900, 150, { added_by_proxy: { prompt_cache_retention: "24h" } }), { prompt_cache_retention: "24h" }),
+      ].map(observedRun);
+      // Each is what groundtruth's builder wrote; the tests' own reading of the rules gives the same.
+      const file = ObservedFileSchema.parse({ ...observed, cache: runs });
+      const labels = {
+        clients: {
+          "codex-cli": { id: "codex-cli", label: "Codex CLI", kind: "own_client" as const },
+          "devin-cli": { id: "devin-cli", label: "Devin CLI", kind: "own_client" as const },
+          cliproxyapi: { id: "cliproxyapi", label: "the probe, through Provimux", kind: "proxy" as const },
+          "pi+cliproxyapi": { id: "agent+cliproxyapi", label: "Pi, through Provimux", kind: "proxy" as const },
+        },
+        omit_note_parts_mentioning: [],
+      };
+      const { catalog, issues } = resolve(input([], { observed: file, routes, labels, additions: [login] }));
+      expect(issues.filter((issue) => (issue.code as string) === "lifetime-differs")).toEqual([]);
+      const entry = (model: string) => ext(catalog["lab-login"]!.models[model]!);
+      const value = (model: string, profile: "cache_short" | "cache_long" = "cache_short") => {
+        const safe = entry(model).safe[profile];
+        return [safe.value, safe.sources.find((item) => item.source === "measured")?.evaluation_id ?? null];
+      };
+      const items = (model: string) => entry(model).cache.lifetime.lifetimes.filter((item) => item.basis === "measured").map((item) => [item.evaluation_ids.join(), item.lifetime_s, item.first_miss_s, item.chosen]);
+      for (const model of ["astra", "argon", "wonder", "luna", "sol", "nemotron", "spark"]) {
+        const cache = entry(model).cache;
+        expect(lifetimeRuleBreaks(cache.lifetime, cache.evaluations, cache.documented, "subscription"), model).toEqual([]);
+      }
+      // A2: 0, first miss at once; the entry stays CX2's 20 minutes.
+      expect(items("astra")).toEqual([["agent-gateway-2026-11-27/A2", 0, 0, false], ["own-clients-2026-11-23/CX2", 1200, 1500, true]]);
+      expect(value("astra")).toEqual([1200, "own-clients-2026-11-23/CX2"]);
+      // DV13 and DV16: 0, first miss at once, the entry's value.
+      expect(value("argon")).toEqual([0, "own-clients-2026-11-24/DV13"]);
+      expect(items("wonder")).toEqual([["own-clients-2026-11-24/DV16", 0, 0, true]]);
+      // CL4: 0 at once, for comparison; CX6 gives 2.5 min.
+      expect(items("luna")).toEqual([["logins-long-2026-11-17/CL4", 0, 0, false], ["own-clients-2026-11-24/CX6", 150, 300, true]]);
+      expect(value("luna")).toEqual([150, "own-clients-2026-11-24/CX6"]);
+      // Sol: CX3 held back and published; H1 of 2026-11-07 stands: 5 min, first miss 15 min.
+      expect(entry("sol").cache.evaluations.map((run) => [run.id, run.counts, run.stands, run.why_not])).toEqual([
+        ["own-clients-2026-11-24/CX3", false, false, "thin"],
+        ["harness-2026-11-07/H1", true, true, null],
+      ]);
+      expect(items("sol")).toEqual([["harness-2026-11-07/H1", 300, 900, true]]);
+      expect(value("sol")).toEqual([300, "harness-2026-11-07/H1"]);
+      expect(entry("sol").cache.lifetime.short).toMatchObject({ safe_s: 300, date: "2026-11-07", first_miss_s: 900 });
+      // Nemotron: two rows of the Devin CLI, one per setting; the lowest (reasoning medium) is the value.
+      const nemotron = entry("nemotron").cache.lifetime.lifetimes.filter((item) => item.basis === "measured");
+      expect(nemotron.map((item) => [item.request_settings, item.lifetime_s, item.chosen]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([[{ reasoning: "medium" }, 0, true], [{ reasoning: "none" }, 43200, true]]);
+      expect(new Set(nemotron.map((item) => item.setting_id)).size).toBe(2);
+      expect(value("nemotron")).toEqual([0, "devin-cache-investigation-2026-11-09/N1c"]);
+      // Spark, long: 5 min from M3, marked; LM2 10 min, no mark.
+      expect(value("spark", "cache_long")).toEqual([300, "meta-24h-2026-11-10/M3"]);
+      expect(entry("spark").cache.evaluations.map((run) => [run.id, run.unchecked_between_s])).toEqual([["logins-2026-11-17/LM2", null], ["meta-24h-2026-11-10/M3", [300, 3600]]]);
     });
 
     it("reports a documented lifetime that is not a duration, and does not make an item of it", () => {

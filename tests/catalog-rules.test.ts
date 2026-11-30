@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { familyRuleVerdict, releaseRuleVerdict, resolve, versionNextTo, type ResolveInput } from "../src/core/resolve.ts";
 import { CatalogRules, type AccessRules, type Evidence, type ObservedFile, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT } from "../scripts/lib/files.ts";
+import { COUNTING_RULES, observedRun } from "./helpers.ts";
 
 const evidence: Evidence[] = [{ kind: "documented", url: "https://example.com/docs", date: "2026-11-01" }];
 const access: AccessRules = { default: "api", default_basis: "default", patterns: [], providers: {} };
@@ -241,8 +242,9 @@ describe("catalog rules: in the build", () => {
       repository: "https://github.com/example/probe",
       routes: { "gateway-api": "Gateway API key" },
       clients: { direct: "plain requests" },
+      counting_rules: COUNTING_RULES,
       cache: [
-        { id: "run-1", route: "gateway-api", client: "direct", model: "anthropic/claude-opus-5", models_dev: "gateway/anthropic/claude-opus-5", date: "2026-11-05", source: "results/run-1.json", checks: [{ age_s: 300, warm: 3, total: 3 }], latest: true },
+        observedRun({ id: "run-1", route: "gateway-api", client: "direct", model: "anthropic/claude-opus-5", models_dev: "gateway/anthropic/claude-opus-5", date: "2026-11-05", source: "results/run-1.json", checks: [{ age_s: 300, warm: 3, total: 3 }], latest: true }),
       ],
       limits: [],
       known: [],

@@ -8,6 +8,10 @@ const META_SLOTS = {
   stale_after_days: (meta: Meta) => exact(meta.stale_after_days),
   // Each age as the column heads of the results by age write it ("2.5 min", "1 h 15"), in the published order.
   cache_ages_s: (meta: Meta) => wordList(meta.cache_ages_s.map(shortAge)),
+  // The counting rules of the evaluations, as the measurements file gives them (`counting_rules`).
+  counting_rules_doc: (meta: Meta) => (meta.counting_rules ? `<a href="${e(meta.counting_rules.doc)}" rel="noopener">groundtruth's counting rules</a>` : "groundtruth's counting rules"),
+  counting_rules_min_samples: (meta: Meta) => (meta.counting_rules ? exact(meta.counting_rules.min_samples) : "Unknown"),
+  counting_rules_sparse_ratio: (meta: Meta) => (meta.counting_rules ? exact(meta.counting_rules.sparse_ratio) : "Unknown"),
 } as const;
 
 /** "a", "a and b", "a, b and c". */

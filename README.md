@@ -782,6 +782,12 @@ these runs (`excluded` runs marked `no_cached_tokens`); they measured nothing an
 Devin's GPT models, where Pi through Provimux reads cache hits on the same account. `served_lifetime`: the one lifetime
 a provider serves a model with (`served`), as "Devin serves the 5-minute cache" on Devin's Claude models. The entry's
 page says both in the cache section's band, under its answer. `[]` where the file states nothing.
+1.15.0 added how each cache evaluation counts, as groundtruth decides it by its counting rules
+(`docs/counting-rules.md` there, given in `observed.json` and published as `counting_rules` of `/api/v1/meta`):
+`counts`, `lifetime_s`, `first_miss_s`, `tested_from_s`, `why_not`, `thin_ages_s`, `unchecked_documented_age_s`,
+`unchecked_between_s`, `setting_id` and `stands` on every cache evaluation, and `setting_id` and `request_settings`
+on every lifetime item. A measured item is now one client with one request setting (`setting_id`, reasoning
+included), where it was one client with one lifetime asked for; its evaluations are those that stand.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
@@ -797,9 +803,18 @@ apart. A profile with no measured item has no lifetime measured, which is not 0 
 that has no timed check counts for no lifetime). The sums are made once, in
 `src/core/cache.ts`, when the data is built.
 
+When an evaluation gives a lifetime, and what it is, is groundtruth's to decide, once, in its builder (its
+`docs/counting-rules.md`): every cache run of `observed.json` carries `counts`, `all_warm_through_s` (the lifetime,
+`null` exactly when it does not count), `first_miss_s`, `tested_from_s`, `why_not`, `thin_ages_s`,
+`unchecked_between_s`, `unchecked_documented_age_s`, `setting_id` and `stands`, and the file gives the rules in force
+(`counting_rules`). The site walks no check of its own: it publishes the runs that are `latest` or `stands`, makes one
+row per client and `setting_id` of the runs that stand, and takes the lowest of the kind that counts. The schema
+refuses a run whose fields contradict each other (a number on a run that does not count, a lifetime above 0 that is not
+below its first miss, `stands` on a run that does not count), so a sync keeps the last good file.
+
 Every entry has one cache lifetime record (`providers_dev.cache.lifetime`, and `cache_lifetime` of a summary):
 `lifetimes`, one list of every lifetime known for the entry, documented by models.dev or providers.dev and measured
-per client and retention setting, each item with its source and date, its client's `client_kind` and whether it is
+per client and request setting, each item with its source and date, its client's `client_kind` and whether it is
 `chosen`; and for the `short` and the `long` profile a safe value, `safe_s` in seconds, with its `basis`: the safe
 lifetime of `safe.cache_short` and `safe.cache_long`, copied (see the safe values below). `documented_s` (the lowest
 documented lifetime) and `measured_s` (the lowest lifetime of the chosen items, the oldest age through which every
