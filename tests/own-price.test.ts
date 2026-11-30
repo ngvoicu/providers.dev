@@ -126,12 +126,15 @@ describe("devin/swe-2 and devin/swe-2-1: free in Devin Desktop and CLI, from Dev
     const rates: string[] = ["Input $0.50, Output $2.50, Cache read $0.05 / 1M tokens", `Input ${inList}, Output ${outList}, Cache read ${readList} / 1M tokens`];
     const now = tile === "Free" ? "Free" : `${tile.replace(" / ", " input · ")} output per 1M tokens`;
     expect(price.split("\n").slice(2, 5)).toEqual([stage === 2 ? now : `${now} · until ${[reduced, list][stage]}`, "", "Devin's own price for this entry"]);
+    // While it is free: who it is free for, the first sentence of the source's note, between whose price it is and what follows.
+    if (stage === 0) expect(price).toMatch(new RegExp(`Devin's own price for this entry\\n\\nFrom the source: Pricing "as of [^\\n]*through ${expected.free_until} \\(Pacific time\\); it does not apply to Devin cloud sessions\\. …\\n\\nThen `));
+    else expect(price).not.toContain("From the source:");
     if (stage < 2) expect(price).toContain(`\n\nThen ${rates[stage]}\n\n`);
     else expect(price).not.toContain("Then ");
     // Each charge at its rate in effect; the base rate beside it once a dated rate applies.
     expect(price).toContain(["| Input | Free |", "| Input | $0.50 / 1M tokens | Free |", `| Input | ${inList} / 1M tokens | Free |`][stage]);
     // The dated changes among the conditional rates, one row each, and where each stands.
-    const mark = (at: number): string => (stage > at ? " Applies now" : stage === at ? " Next" : "");
+    const mark = (at: number): string => (stage === at ? " Next" : stage === at + 1 ? " Applies now" : stage > at + 1 ? " Replaced" : "");
     expect(price).toContain(`| From ${reduced}${mark(0)} | ${rates[0]} | Whole request |`);
     expect(price).toContain(`| From ${list}${mark(1)} | ${rates[1]} | Whole request |`);
     expect(price).not.toContain("$0 /");

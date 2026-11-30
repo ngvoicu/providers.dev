@@ -6,6 +6,9 @@ import type { Json } from "./merge.ts";
 import type { Condition } from "./policy-contract.ts";
 
 type Predicate = Extract<Condition, { kind: "predicate" }>;
+/** An instant of the API in UTC as a page writes it: "2026-12-01 08:00 UTC", with its seconds where they are not zero ("08:00:30 UTC"). */
+export const instantText = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, /^:(?!00)\d{2}/.test(stamp.slice(16)) ? 19 : 16)} UTC`;
+
 /** A window of the day in UTC: from the first time up to, not including, the second. "24:00" is the end of the day. */
 type Range = [start: string, end: string];
 
@@ -202,7 +205,7 @@ function predicate(condition: Predicate): string {
   if (field === "request.endpoint" && (op === "eq" || op === "in")) return `endpoint ${oneOf(value)}`;
   if (field === "request.date") {
     // A date is a day in UTC; an instant (2026-12-01T08:00:00Z) is written as a time in UTC.
-    const when = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/.test(value) ? `${value.slice(0, 10)} ${value.slice(11, 16)} UTC` : text(value);
+    const when = typeof value === "string" && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,3})?)?Z$/.test(value) ? instantText(value) : text(value);
     return op === "gte" ? `from ${when}` : op === "gt" ? `after ${when}` : op === "lt" ? `before ${when}` : op === "lte" ? `until ${when}` : `on ${oneOf(value)}`;
   }
   if (field === "request.utc_hours") {

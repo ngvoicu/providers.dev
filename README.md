@@ -924,8 +924,9 @@ responses. The website renders these objects. `price_in` and `price_out` are the
 effect at the publication time (`generated_at`): the base rate with every rule on `request.date` alone that holds
 then; conditional prices are in `pricing.rules`. Original source fields are preserved. `price_at_publication` (API
 1.12.0) gives the same for every charge: `rates` (cache-write prices by lifetime included), `date_rules` (whether each
-rule on the date alone holds then) and `next_change` (its instant, rates, and the rules that begin or end), worked out
-in `priceAtPublication` (`src/core/price-at.ts`).
+rule on the date alone holds then, and since 1.13.0 `sets_rate`: whether it sets a rate in effect, which a rule that
+holds no longer does once a later rule has replaced every rate it set) and `next_change` (its instant, rates, and the
+rules that begin or end), worked out in `priceAtPublication` (`src/core/price-at.ts`).
 
 The shared contract is in `src/core/policy-contract.ts`. It covers context thresholds, cache lifetimes, service
 tiers, region/date conditions, nested AND/OR/NOT conditions, rates and multipliers, and body/header/query bindings.

@@ -14,7 +14,7 @@ import {
 } from "./cache.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import type { InputWindowMeasurement } from "./limits.ts";
-import { conditionText } from "./conditions.ts";
+import { conditionText, instantText } from "./conditions.ts";
 import type { Condition, PricingRule, RequestControl } from "./policy-contract.ts";
 import {
   duration,
@@ -458,8 +458,14 @@ function priceEvidence(items: readonly PublishedEvidence[]): string {
     .join("")}</ul>`;
 }
 
-/** An instant of the API in UTC as a page writes it: "2026-12-01 08:00 UTC". */
-const instantText = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, 16)} UTC`;
+/**
+ * The first sentence of a source's note: up to the first full stop, question or exclamation mark that a space and a
+ * capital letter or an opening quotation mark follow. The whole note where it is one sentence.
+ */
+function firstSentence(note: string): string {
+  const end = /[.!?]["”')\]]?(?=\s+["“(]?[A-Z])/.exec(note);
+  return end ? note.slice(0, end.index + end[0].length) : note;
+}
 
 /** A rate in effect as an item of a line of rates: its charge, and the cache lifetime it is keyed by where it is. */
 const inEffectItem = (rate: RateInEffect): RateItem => ({ meter: rate.meter, rate, lifetime: rate.lifetime_s !== null ? duration(rate.lifetime_s) : rate.lifetime_value });
@@ -467,21 +473,24 @@ const inEffectItem = (rate: RateInEffect): RateItem => ({ meter: rate.meter, rat
 /**
  * The answer of the Price section, before any table: the price of text input and output in effect when the data was
  * published (`price_in`, `price_out`, as the tile has them) and until when (`next_change.at` of
- * `price_at_publication`); whose price it is; then the rate of every charge from that instant (`next_change.rates`);
- * then, for a provider's own price, the page it is from. Every word is a field of the API: the page compares no date.
+ * `price_at_publication`); whose price it is; where a provider's own price is free, the first sentence of its source's
+ * note, which is where the API has the terms of such an offer (who it is free for); then the rate of every charge from
+ * that instant (`next_change.rates`); then, for a provider's own price, the page it is from, the whole note folded.
+ * Every word is a field of the API: the page compares no date.
  */
 function priceAnswer(summary: Summary, providerName: string, today: Today): string {
   const pricing = summary.pricing;
   const own = ownPrice(summary);
   const { price_in: input, price_out: output } = summary;
   const next = summary.price_at_publication.next_change;
+  const free = own && input === 0 && output === 0;
   const side = (value: number | null, word: string): string => `<span class="side">${value === null ? DASH : `<span class="amount">${usdUnrounded(value)}</span>`} ${word}</span>`;
   let now: string;
   if (input === null && output === null) {
     // No price per token for text: the first charge in effect, in its own unit, with its name.
     const other = summary.price_at_publication.rates.filter((rate) => rate.lifetime_s === null && rate.lifetime_value === null).sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
     now = other ? `<span class="amount">${rateHtml(other)}</span> <span class="per">${e(meterLabel(other.meter))}</span>` : `<span class="amount none">${pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}</span>`;
-  } else if (own && input === 0 && output === 0) now = '<span class="amount">Free</span>';
+  } else if (free) now = '<span class="amount">Free</span>';
   else now = `${side(input, "input")}<span class="dot">·</span>${side(output, "output")} <span class="per">per 1M tokens</span>`;
   const until = next ? `<span class="until"><span class="dot">·</span> until <span class="date">${e(instantText(next.at))}</span></span>` : "";
   const whose = pricing.reference_ref
@@ -491,13 +500,26 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
       : summary.access === "subscription" && pricing.rules !== null
         ? `<p class="price-whose">${e(LISTED_PRICE)}</p>`
         : "";
+  // "Free" alone would hide who it is free for. The API has the terms of an offer in the note of its source and
+  // nowhere else: its first sentence stands open beside the answer, the whole note stays folded with the source.
+  const terms = free
+    ? pricing.evidence
+        .filter((item) => item.note)
+        .slice(0, 1)
+        .map((item) => {
+          const sentence = firstSentence(item.note!);
+          return `<p class="price-terms"><span class="label">From the source:</span> ${e(sentence)}${sentence.length < item.note!.length ? ' <span class="more">…</span>' : ""}</p>`;
+        })
+        .join("")
+    : "";
   const then = next ? `<p class="price-then"><span class="when">Then</span>${ratesLine([...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map(inEffectItem), null, own)}</p>` : "";
   // The page the provider's own price is from, last: the answer and when it changes come before their source.
   const source = own ? priceEvidence(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" }))) : "";
-  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${then}${source}</div>`;
+  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${terms}${then}${source}</div>`;
 }
 
-const APPLIES_NOW = '<span class="chip dated now" title="A rate on a date that holds at the time this data was published.">Applies now</span>';
+const APPLIES_NOW = '<span class="chip dated now" title="A rate on a date that sets a rate in effect at the time this data was published.">Applies now</span>';
+const REPLACED = '<span class="chip dated past" title="A rate on a date that has begun and that a later rate has replaced: no longer what a request pays.">Replaced</span>';
 const NEXT_CHANGE = '<span class="chip dated" title="A rate on a date that has not begun: the next change of the rates in effect.">Next</span>';
 
 /**
@@ -506,7 +528,8 @@ const NEXT_CHANGE = '<span class="chip dated" title="A rate on a date that has n
  * (`rates` of `price_at_publication`), the same rows on every entry; where a rule on the date alone holds
  * (`date_rules`), the base rate of each charge stands beside it, since the rate in effect is then no longer the base.
  * Then the conditional rates, `pricing.rules` whole, one row per condition: its charges and rates on a line, and what
- * they apply to; a dated condition says whether it applies now or is the next change, as the API says it. The warning
+ * they apply to; a dated condition says whether it applies now (`sets_rate`), has been replaced by a later one (it
+ * holds and sets no rate) or is the next change, as the API says it. The warning
  * is on a row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
  */
 function priceSection(summary: Summary, providerName: string, today: Today): string {
@@ -518,6 +541,7 @@ function priceSection(summary: Summary, providerName: string, today: Today): str
   const byLifetime = rules.filter((rule) => lifetimeOf(rule) !== null);
   const conditional = rules.filter((rule) => (rule.when !== null || rule.operation === "multiply") && lifetimeOf(rule) === null);
   const held = new Set(atPublication.date_rules.filter((rule) => rule.holds).map((rule) => rule.id));
+  const setting = new Set(atPublication.date_rules.filter((rule) => rule.sets_rate).map((rule) => rule.id));
   const begins = new Set(atPublication.next_change?.begins ?? []);
   // Every entry has the same five rows, the text charges; a charge the source prices beyond them gets a row too
   // (cache storage, and audio, image, video and web search, each in its own unit).
@@ -545,12 +569,14 @@ function priceSection(summary: Summary, providerName: string, today: Today): str
       const first = item.rules[0]!;
       const period = item.rules.find((rule) => rule.period !== null)?.period;
       const said = e(item.when ? conditionText(item.when) : "Always");
-      // A condition on the date alone: whether it holds at the publication time, or begins at the next change.
-      const state = item.rules.some((rule) => held.has(rule.id)) ? ` ${APPLIES_NOW}` : item.rules.some((rule) => begins.has(rule.id)) ? ` ${NEXT_CHANGE}` : "";
+      // A condition on the date alone: whether it sets a rate in effect at the publication time, holds and has been
+      // replaced by a later one, or begins at the next change.
+      const replaced = !item.rules.some((rule) => setting.has(rule.id)) && item.rules.some((rule) => held.has(rule.id));
+      const state = item.rules.some((rule) => setting.has(rule.id)) ? ` ${APPLIES_NOW}` : replaced ? ` ${REPLACED}` : item.rules.some((rule) => begins.has(rule.id)) ? ` ${NEXT_CHANGE}` : "";
       const label = period ? `<strong>${PERIOD_LABEL[period]}</strong><div class="hint">${item.when ? said : ""}</div>` : `${said}${state}`;
       const applies = item.rules.every((rule) => rule.applies_to === first.applies_to) && first.applies_to ? APPLIES_TO[first.applies_to] : UNKNOWN;
       // One row group per condition: where the table is stacked, the condition, its rates and what they apply to stay together.
-      return `<tbody><tr class="group"><th scope="rowgroup">${label}</th><td class="rates-cell span-row">${item.lines}</td><td class="applies" data-label="Applies to">${applies}</td></tr></tbody>`;
+      return `<tbody><tr class="group${replaced ? " replaced" : ""}"><th scope="rowgroup">${label}</th><td class="rates-cell span-row">${item.lines}</td><td class="applies" data-label="Applies to">${applies}</td></tr></tbody>`;
     })
     .join("");
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";

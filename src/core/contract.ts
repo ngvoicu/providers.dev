@@ -500,7 +500,8 @@ export const PriceAtPublicationSchema = z
     date_rules: z.array(z.strictObject({
       id: z.string().describe("The id of the rule in pricing.rules."),
       holds: z.boolean().describe("Whether the rule holds at generated_at."),
-    })).describe("Every rule of pricing whose condition is the date of the request alone (request.date), in the order of the rules, and whether it holds at generated_at. Empty = the entry has none."),
+      sets_rate: z.boolean().describe("Whether the rule sets a rate in effect at generated_at: it holds, and for at least one charge no rule listed after it has replaced the rate it set (a multiply that holds sets the rate it scales, unless a later set replaced that rate). False on a rule that holds = a later rule has replaced every rate it set, for example a price from one date after the price from a later date began: it is no longer what a request pays. False on every rule where rule_order is null. Since 1.13.0."),
+    })).describe("Every rule of pricing whose condition is the date of the request alone (request.date), in the order of the rules, whether it holds at generated_at, and whether it sets a rate in effect then. Empty = the entry has none."),
     next_change: PriceChangeSchema.nullable().describe("The first instant after generated_at at which the rates in effect change, and the rates from then. Null = no dated rule changes them after generated_at, or rule_order is null."),
   })
   .describe("The price of an entry at the publication time, generated_at, worked out once when the data is built, as price_in and price_out are: what a page prints as the rates in effect, so that it compares no date. Two publications between the same two dated changes give the same object. Since 1.12.0.") satisfies z.ZodType<PriceAtPublication>;

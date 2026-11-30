@@ -126,8 +126,11 @@ export interface RateInEffect {
   currency: string | null;
   unit: PricingRule["unit"];
 }
-/** A rule whose condition is the date of the request alone, and whether it holds at the publication time. */
-export interface DateRuleState { id: string; holds: boolean }
+/**
+ * A rule whose condition is the date of the request alone, at the publication time: whether it holds then, and whether
+ * it sets a rate in effect then (it holds, and for a charge no rule listed after it has replaced what it set).
+ */
+export interface DateRuleState { id: string; holds: boolean; sets_rate: boolean }
 /** The next instant at which the rates in effect change, what they are from then, and the date rules that begin or end holding then. */
 export interface NextPriceChange { at: string; rates: RateInEffect[]; begins: string[]; ends: string[] }
 /** The price of an entry at the publication time (`price_at_publication` of a summary). */
@@ -170,6 +173,15 @@ const sameUnit = (a: PricingRule["unit"], b: PricingRule["unit"]): boolean => (a
  * read anything else (tier, context, region, the hour) are conditional rates and stay out.
  */
 export function ratesAt(pricing: Pricing, at: number | null): RateInEffect[] {
+  return ratesAndSetters(pricing, at).rates;
+}
+
+/**
+ * `ratesAt`, with the ids of the conditional rules a rate in effect comes from: for each charge, the last set that
+ * replaced its rate and every multiply applied after it. A set that a later set replaced is not among them.
+ */
+function ratesAndSetters(pricing: Pricing, at: number | null): { rates: RateInEffect[]; setters: Set<string> } {
+  const setters = new Set<string>();
   const rules = pricing.rules ?? [];
   const live = at !== null && pricing.rule_order === "listed";
   // The charges, each with the lifetime it is keyed by, in the order of the rules that name them.
@@ -194,29 +206,39 @@ export function ratesAt(pricing: Pricing, at: number | null): RateInEffect[] {
       // A lifetime's rate is set by the rules that hold for a request asking for it, in their order: its own keyed rule,
       // and any rule on the date alone listed after it.
       if (lifetime !== null) rate = null;
+      // The rules this charge's rate comes from: a set starts them again, a multiply joins them.
+      let from: string[] = [];
       for (const rule of rules) {
         if (rule.when === null || holdsAt(rule.when, at, lifetime) !== true) continue;
-        if (rule.operation === "set" && rule.meter === meter && (rate === null || (rate.currency === rule.currency && sameUnit(rate.unit, rule.unit)))) rate = { amount: rule.amount, currency: rule.currency, unit: rule.unit };
-        else if (rule.operation === "multiply" && rate !== null && covers(rule.meter, meter)) rate = { ...rate, amount: product(rate.amount, rule.amount) };
+        if (rule.operation === "set" && rule.meter === meter && (rate === null || (rate.currency === rule.currency && sameUnit(rate.unit, rule.unit)))) {
+          rate = { amount: rule.amount, currency: rule.currency, unit: rule.unit };
+          from = [rule.id];
+        } else if (rule.operation === "multiply" && rate !== null && covers(rule.meter, meter)) {
+          rate = { ...rate, amount: product(rate.amount, rule.amount) };
+          from.push(rule.id);
+        }
       }
+      if (rate) for (const id of from) setters.add(id);
     }
     if (rate) rates.push({ meter, lifetime_s: lifetime?.lifetime_s ?? null, lifetime_value: lifetime?.lifetime_value ?? null, ...rate });
   }
-  return rates;
+  return { rates, setters };
 }
 
 /**
  * The price of an entry at the publication time `at`, worked out once with its summary: the rate of every charge in
- * effect then (`ratesAt`), whether each rule whose condition is the date alone holds then, and the next instant after
- * it at which the rates in effect change, with the rates from then. Nothing in it is the publication time itself, so
- * two publications between the same two changes give the same object.
+ * effect then (`ratesAt`), whether each rule whose condition is the date alone holds then and whether it sets one of
+ * those rates (a rule that holds sets none once a rule listed after it has replaced every rate it set: a price "from
+ * December" after the price "from January" began), and the next instant after it at which the rates in effect change,
+ * with the rates from then. Nothing in it is the publication time itself, so two publications between the same two
+ * changes give the same object.
  */
 export function priceAtPublication(pricing: Pricing, at: number | null): PriceAtPublication {
-  const rates = ratesAt(pricing, at);
+  const { rates, setters } = ratesAndSetters(pricing, at);
   if (at === null) return { rates, date_rules: [], next_change: null };
   const rules = pricing.rules ?? [];
   const dated = rules.filter((rule) => dateOnly(rule.when));
-  const date_rules = dated.map((rule) => ({ id: rule.id, holds: holdsAt(rule.when!, at) === true }));
+  const date_rules = dated.map((rule) => ({ id: rule.id, holds: holdsAt(rule.when!, at) === true, sets_rate: setters.has(rule.id) }));
   let next_change: NextPriceChange | null = null;
   if (pricing.rule_order === "listed") {
     const now = JSON.stringify(rates);

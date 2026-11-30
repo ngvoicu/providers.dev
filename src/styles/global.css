@@ -741,6 +741,18 @@
     font-size: 0.88rem;
     line-height: 1.45;
   }
+  /* Who a free price is free for, in the source's words: in sight under the answer, in the text colour */
+  .price-terms {
+    max-width: 62rem;
+    margin: 0.45rem 0 0;
+    color: var(--fg);
+    font-size: 0.88rem;
+    line-height: 1.5;
+  }
+  .price-terms .label,
+  .price-terms .more {
+    color: var(--muted);
+  }
   /* The page a provider's own price is from: the page and its date on a line, what the note says of it folded */
   .price-evidence {
     margin-top: 0.6rem;
@@ -820,6 +832,19 @@
     background: var(--brand-bg);
     border-color: var(--brand-line);
     color: var(--brand);
+  }
+  /* A dated rate a later one has replaced: said, and its rates a step fainter, so the eye goes to the one that applies */
+  .chip.dated.past {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  table.facts.conditional tr.replaced > th {
+    color: var(--fg-soft);
+    font-weight: 450;
+  }
+  table.facts.conditional tr.replaced .rate-amount {
+    color: var(--muted);
+    font-weight: 400;
   }
   /* The base rate beside the rate in effect, where a dated rate applies now: a step quieter than the rate */
   table.facts td.base-rate {

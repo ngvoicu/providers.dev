@@ -102,7 +102,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   that holds then applied (`priceAt`, `src/core/price-at.ts`), worked out once in `buildIndex`. The same reading of
   every charge is the summary's `price_at_publication` (API 1.12.0, `priceAtPublication`): `rates` (each charge in
   effect then, cache-write prices by lifetime included), `date_rules` (whether each rule on `request.date` alone
-  holds) and `next_change` (its instant, rates, and the rules that begin or end). A page that shows the rates in effect
+  holds, and since 1.13.0 `sets_rate`: whether it sets a rate in effect, which a rule that holds no longer does once a
+  rule listed after it has replaced every rate it set) and `next_change` (its instant, rates, and the rules that begin
+  or end). A page that shows the rates in effect
   prints these, never the base rules beside a moved headline. A page compares no date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
   gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
@@ -148,8 +150,10 @@ The baseline is imported from models.dev; our additions, corrections and measure
   column beside it gives the base rate, which the rate in effect then no longer is. Then the conditional rates,
   `pricing.rules` whole, one row per condition: its charges on a line, each named before its rate, the unit once, a
   multiplier's factor last; a cache write keyed by a lifetime under a condition stands in that condition's row
-  (`underCondition`); a dated condition is marked `Applies now` where its rule holds and `Next` where it begins at the
-  next change. The page compares no date and no two rates: each of these is a field of the API. Nothing is left out of
+  (`underCondition`); a dated condition is marked `Applies now` where its rule sets a rate in effect (`sets_rate`),
+  `Replaced` where it holds and sets none (a later dated rate took its place), and `Next` where it begins at the next
+  change. Where a provider's own price is "Free", the first sentence of its source's note stands open under the answer
+  (`firstSentence`): the API has who an offer is free for in that note and in no field, and "Free" alone would hide it. The page compares no date and no two rates: each of these is a field of the API. Nothing is left out of
   the page or of its markdown.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the
   price) is worked out once, in `safeValues` (`src/core/safe.ts`), by one order of sources: the most direct
