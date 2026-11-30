@@ -1,0 +1,113 @@
+// Introductory prices on imported entries: an entry shows the price that follows an introductory or promotional
+// price, not that price (the owner's word, 2026-11-30). Which dated rule of which entry is one is never guessed from
+// its shape: data/authored/introductory-prices.yaml names each, and the build folds exactly those. A rule a later
+// sync dropped or changed is not folded, and the build says so (resolve(): introductory-price-unmatched).
+import { clone, deepEqual, isObject, type Json, type JsonObject } from "./merge.ts";
+import type { IntroductoryFold } from "./schema.ts";
+
+/** A price times a factor, without the float's noise (0.075 × 1.1 is 0.0825, not 0.08250000000000002). */
+const times = (price: number, factor: number): number => Number((price * factor).toPrecision(12));
+
+/** Every price under `node` times `factor`: models.dev's "a plain number multiplies every price in the cost". */
+function scaleAll(node: Json, factor: number): Json {
+  if (typeof node === "number") return times(node, factor);
+  if (Array.isArray(node)) return node.map((item) => scaleAll(item, factor));
+  if (!isObject(node)) return node;
+  return Object.fromEntries(Object.entries(node).map(([key, value]) => [key, key === "when" ? clone(value) : scaleAll(value, factor)]));
+}
+
+/**
+ * The prices under `node` times `factor`, as models.dev applies a multiplier: a number multiplies every price under
+ * it, an object only the prices it names. A multiplier applies after the overrides, so an override's price of a
+ * part the factor names is multiplied too.
+ */
+function scale(node: Json, factor: Json): Json {
+  if (typeof factor === "number") return scaleAll(node, factor);
+  if (!isObject(factor) || !isObject(node)) return clone(node);
+  const out = clone(node);
+  for (const [key, part] of Object.entries(factor)) if (out[key] !== undefined) out[key] = scale(out[key] as Json, part);
+  if (Array.isArray(out.overrides) && !("overrides" in factor)) {
+    out.overrides = out.overrides.map((override) => {
+      if (!isObject(override)) return override;
+      const { when, ...prices } = override;
+      return { when: clone(when) as Json, ...(scale(prices, factor) as JsonObject) };
+    });
+  }
+  return out;
+}
+
+function deepMerge(base: JsonObject, over: JsonObject): JsonObject {
+  const out = clone(base);
+  for (const [key, value] of Object.entries(over)) {
+    const here = out[key];
+    out[key] = isObject(here) && isObject(value) ? deepMerge(here, value) : clone(value);
+  }
+  return out;
+}
+
+/** Every override of the cost with the condition `when`, taken out of its list and laid on the prices it belongs to. */
+function foldOverrides(node: JsonObject, when: Json): { node: JsonObject; prices: JsonObject } {
+  let out = clone(node);
+  const prices: JsonObject = {};
+  if (Array.isArray(out.overrides)) {
+    const kept: Json[] = [];
+    for (const override of out.overrides) {
+      if (isObject(override) && deepEqual(override.when, when)) {
+        const { when: _when, ...set } = override;
+        Object.assign(prices, deepMerge(prices, set));
+      } else kept.push(override);
+    }
+    if (kept.length > 0) out.overrides = kept;
+    else delete out.overrides;
+    out = deepMerge(out, prices);
+  }
+  for (const [key, value] of Object.entries(out)) {
+    if (key === "multipliers" || key === "overrides" || !isObject(value)) continue;
+    const below = foldOverrides(value, when);
+    out[key] = below.node;
+    if (Object.keys(below.prices).length > 0) prices[key] = below.prices;
+  }
+  return { node: out, prices };
+}
+
+const compact = (value: unknown): string => JSON.stringify(value);
+
+/**
+ * The cost with the named rule folded: from a `gte` date, the price that day on (a multiplier's factor laid on the
+ * prices, an override's prices laid over them); before an `lt` date, the price after it (the multiplier dropped).
+ * `problem` when the cost no longer has that rule as the file names it: then nothing is folded.
+ */
+export function foldIntroductory(cost: Json | undefined, fold: Pick<IntroductoryFold, "when" | "factor" | "sets">): { cost: JsonObject } | { problem: string } {
+  if (!isObject(cost)) return { problem: "the entry has no price" };
+  const when = fold.when as unknown as Json;
+  const from = "gte" in fold.when.date;
+  if (fold.factor !== undefined) {
+    const multipliers = Array.isArray(cost.multipliers) ? cost.multipliers : [];
+    const found = multipliers.filter((item) => isObject(item) && deepEqual(item.when, when)) as JsonObject[];
+    if (found.length === 0) return { problem: `models.dev no longer has a multiplier with the condition ${compact(when)}` };
+    if (found.length > 1) return { problem: `models.dev has ${found.length} multipliers with the condition ${compact(when)}` };
+    const [rule] = found as [JsonObject];
+    const { when: _when, factor, ...rest } = rule;
+    if (Object.keys(rest).length > 0) return { problem: `the multiplier with the condition ${compact(when)} now has ${Object.keys(rest).join(", ")} besides its factor` };
+    if (!deepEqual(factor, fold.factor)) return { problem: `the multiplier with the condition ${compact(when)} now has the factor ${compact(factor)}, not ${compact(fold.factor)}` };
+    const { multipliers: _all, ...prices } = cost;
+    const left = multipliers.filter((item) => item !== rule);
+    const folded = (from ? scale(prices, factor as Json) : clone(prices)) as JsonObject;
+    return { cost: { ...folded, ...(left.length > 0 ? { multipliers: clone(left) } : {}) } };
+  }
+  const { node, prices } = foldOverrides(cost, when);
+  if (Object.keys(prices).length === 0) return { problem: `models.dev no longer has an override with the condition ${compact(when)}` };
+  if (!deepEqual(prices, fold.sets)) return { problem: `the overrides with the condition ${compact(when)} now set ${compact(prices)}, not ${compact(fold.sets)}` };
+  return { cost: node };
+}
+
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const spoken = (day: Date): string => `${MONTHS[day.getUTCMonth()]} ${day.getUTCDate()}, ${day.getUTCFullYear()}`;
+
+/** The evidence sentence of a folded entry: which price is not shown, and until when. */
+export function introductoryNote(fold: Pick<IntroductoryFold, "when">): string {
+  const change = "gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt;
+  const first = new Date(`${change}T00:00:00Z`);
+  const last = new Date(first.getTime() - 86_400_000);
+  return `models.dev gives this entry an introductory price, ending ${spoken(last)}; it is not shown: the entry shows the price that follows it, from ${spoken(first)}.`;
+}

@@ -18,6 +18,7 @@ import {
   AuthoredListing,
   AuthoredProvider,
   CatalogRules,
+  IntroductoryPrices,
   ext,
   ListedFile,
   ListedSyncRecord,
@@ -123,6 +124,9 @@ export function publish(input: PublishOptions): PublishReport {
   const labels = existsSync(labelsPath) ? loadYaml(labelsPath, MeasurementLabels, errors) : undefined;
   const rulesPath = join(authored, "catalog-rules.yaml");
   const catalogRules = existsSync(rulesPath) ? loadYaml(rulesPath, CatalogRules, errors) : undefined;
+  // The introductory prices of imported entries that are folded into the price that follows. May be absent.
+  const introductoryPath = join(authored, "introductory-prices.yaml");
+  const introductory = existsSync(introductoryPath) ? loadYaml(introductoryPath, IntroductoryPrices, errors) : undefined;
   // The adapter between pi's spelling and the catalog's. May be absent: then only equal ids match.
   const aliasesPath = join(authored, "pi-aliases.yaml");
   const piAliases = existsSync(aliasesPath) ? loadYaml(aliasesPath, PiAliases, errors) : undefined;
@@ -169,6 +173,7 @@ export function publish(input: PublishOptions): PublishReport {
     upstreamDate: upstream.meta.fetched_at.slice(0, 10),
     ...(labels ? { labels } : {}),
     ...(catalogRules ? { catalogRules } : {}),
+    ...(introductory ? { introductory } : {}),
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });

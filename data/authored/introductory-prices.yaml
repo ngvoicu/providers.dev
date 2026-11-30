@@ -1,0 +1,129 @@
+# Introductory prices of imported (models.dev) entries, folded into the price that follows them. An entry shows
+# the list price: an introductory or promotional price is not shown, the price after it is (the owner's word,
+# 2026-11-30). The build folds exactly the rules named here (src/core/introductory.ts), never one by its shape, so a
+# scheduled rise or a dated service tier stays a dated rule. Each folded entry's evidence says which price is not
+# shown and until when. A rule a later sync drops or changes is not folded: the build warns
+# (introductory-price-unmatched) and publishes the entry as models.dev gives it.
+#
+#   entry   provider/model of the imported entry.
+#   when    the rule's condition as models.dev writes it: { date: { gte: D } } folds the change from D into the
+#           price; { date: { lt: D } } drops the price before D.
+#   factor  the multiplier's factor as models.dev writes it; or
+#   sets    the prices models.dev's overrides with that condition set (for an override).
+#   reason  one line: why this is an introductory price.
+#
+# Kept as dated rules (not introductory): the databricks x1.25 from 2027-02-01 (a scheduled rise), and the
+# gpt-6.2-astra/sol ultrafast x3 before 2027-03-01, x6 from it (a service tier tied to a date).
+folds:
+  - entry: databricks/databricks-gemini-3-7-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: databricks/databricks-gemini-3-8-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: databricks/databricks-gemini-4-argon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: 2
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: databricks/system.ai.gemini-4-carbon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: 2
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-3.6-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-3.7-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-3.8-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-3.8-flash-lite-tts
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-3.8-flash-tts
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-4-argon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-4-carbon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google-vertex/gemini-robotics-er-2-preview
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-3.6-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-3.7-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-3.8-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-3.8-flash-lite-tts
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-3.8-flash-tts
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-4-argon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-4-carbon
+    when: {"date": {"gte": "2026-12-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-flash-latest
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-robotics-er-2-preview
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: google/gemini-robotics-er-2-streaming-preview
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: {"text": 2, "audio": 2}
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: opencode/gemini-3.6-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: opencode/gemini-3.7-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: opencode/gemini-3.8-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    factor: 2
+    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
+  - entry: opencode/gemini-4-argon
+    when: {"date": {"lt": "2026-12-01"}}
+    factor: 0.5
+    reason: "OpenCode Zen's half price before December 1, 2026 is introductory: the entry shows the full price."
+  - entry: opencode/gemini-4-carbon
+    when: {"date": {"lt": "2026-12-01"}}
+    factor: 0.5
+    reason: "OpenCode Zen's half price before December 1, 2026 is introductory: the entry shows the full price."
+  - entry: impossibl/google/gemini-3.6-flash
+    when: {"date": {"gte": "2027-01-01"}}
+    sets: {"text": {"input": {"price": 1.5, "cache": {"read": 0.15}}, "output": {"price": 7.5}}}
+    reason: "The price before January 1, 2027 is introductory; from that day it is $1.50 / $7.50 and $0.15 cache read: the entry shows that price."

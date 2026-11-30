@@ -1,0 +1,114 @@
+// Introductory prices of imported entries (data/authored/introductory-prices.yaml, src/core/introductory.ts): a folded
+// entry shows the price that follows the introductory one on any day; a dated rule the file does not name (a
+// scheduled rise) stays; a named rule a later sync dropped or changed is not folded, and the build warns.
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
+import { describe, expect, it } from "vitest";
+import { foldIntroductory } from "../src/core/introductory.ts";
+import type { JsonObject } from "../src/core/merge.ts";
+import { priceAt } from "../src/core/price-at.ts";
+import { resolve, type ResolveInput } from "../src/core/resolve.ts";
+import { ext, IntroductoryPrices, type AccessRules, type UpstreamCatalog } from "../src/core/schema.ts";
+import { ROOT } from "./helpers.ts";
+
+const access: AccessRules = { default: "api", default_basis: "default", patterns: [], providers: {} };
+const DAYS = ["2026-11-15T12:00:00Z", "2026-11-30T23:59:59Z", "2026-12-01T00:00:00Z", "2026-12-31T12:00:00Z", "2027-01-01T00:00:00Z", "2027-03-01T00:00:00Z"].map((day) => Date.parse(day));
+
+function upstream(): UpstreamCatalog {
+  return {
+    google: {
+      id: "google", name: "Google", models: {
+        argon: { id: "argon", name: "Argon", cost: {
+          text: { input: { price: 2, cache: { read: 0.1 } }, output: { price: 10 } },
+          audio: { input: { price: 2 } },
+          multipliers: [
+            { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8 } },
+            { when: { date: { gte: "2026-12-01" } }, factor: { text: 2, audio: 2 } },
+          ],
+        } },
+      },
+    },
+    zen: { id: "zen", name: "Zen", models: { argon: { id: "argon", name: "Argon", cost: { text: { input: { price: 4 }, output: { price: 20 } }, multipliers: [{ when: { date: { lt: "2026-12-01" } }, factor: 0.5 }] } } } },
+    gate: { id: "gate", name: "Gate", models: { flash: { id: "flash", name: "Flash", cost: { text: {
+      input: { price: 0.75, cache: { read: 0.075 }, overrides: [{ when: { date: { gte: "2027-01-01" } }, price: 1.5, cache: { read: 0.15 } }] },
+      output: { price: 3.75, overrides: [{ when: { date: { gte: "2027-01-01" } }, price: 7.5 }] },
+    } } } } },
+    bricks: { id: "bricks", name: "Bricks", models: { grok: { id: "grok", name: "Grok", cost: { text: { input: { price: 2 }, output: { price: 6 } }, multipliers: [{ when: { date: { gte: "2027-02-01" } }, factor: 1.25 }] } } } },
+  } as unknown as UpstreamCatalog;
+}
+
+const folds = IntroductoryPrices.parse({
+  folds: [
+    { entry: "google/argon", when: { date: { gte: "2026-12-01" } }, factor: { text: 2, audio: 2 }, reason: "Introductory until November 30, 2026." },
+    { entry: "zen/argon", when: { date: { lt: "2026-12-01" } }, factor: 0.5, reason: "Half price until November 30, 2026." },
+    { entry: "gate/flash", when: { date: { gte: "2027-01-01" } }, sets: { text: { input: { price: 1.5, cache: { read: 0.15 } }, output: { price: 7.5 } } }, reason: "Introductory until December 31, 2026." },
+  ],
+});
+
+const run = (catalog = upstream(), introductory = folds) => resolve({ upstream: catalog, additions: [], overrides: [], access, routes: {}, upstreamDate: "2026-11-30", introductory } satisfies ResolveInput);
+const pricingOf = (result: ReturnType<typeof run>, provider: string, model: string) => ext(result.catalog[provider]!.models[model]!).pricing;
+
+describe("introductory prices of imported entries", () => {
+  it("a folded entry shows the price after the date, on any day", () => {
+    const result = run();
+    expect(result.issues.filter((issue) => issue.code === "introductory-price-unmatched")).toEqual([]);
+    const expected: [string, string, number, number][] = [["google", "argon", 4, 20], ["zen", "argon", 4, 20], ["gate", "flash", 1.5, 7.5]];
+    for (const [provider, model, input, output] of expected) {
+      const pricing = pricingOf(result, provider, model);
+      expect(pricing.rules?.some((rule) => JSON.stringify(rule.when ?? null).includes("request.date"))).toBe(false);
+      for (const day of DAYS) {
+        expect(priceAt(pricing, "input", day)).toBe(input);
+        expect(priceAt(pricing, "output", day)).toBe(output);
+      }
+    }
+    // The cache read follows, and a rule of another kind stays as it was.
+    const google = pricingOf(result, "google", "argon");
+    expect(google.rules?.find((rule) => rule.meter === "text.cache_read")?.amount).toBe(0.2);
+    expect(google.rules?.find((rule) => rule.meter === "audio.input")?.amount).toBe(4);
+    expect(google.rules?.filter((rule) => rule.operation === "multiply").map((rule) => rule.amount)).toEqual([1.8]);
+    expect(pricingOf(result, "gate", "flash").rules?.find((rule) => rule.meter === "text.cache_read")?.amount).toBe(0.15);
+  });
+
+  it("says once, in the entry's price evidence, which price is not shown and until when", () => {
+    const pricing = pricingOf(run(), "google", "argon");
+    const notes = pricing.evidence.map((item) => item.note).filter((note) => note?.includes("introductory"));
+    expect(notes).toEqual(["models.dev gives this entry an introductory price, ending November 30, 2026; it is not shown: the entry shows the price that follows it, from December 1, 2026."]);
+    expect(ext(run().catalog.google!.models.argon!).provenance).toEqual([expect.objectContaining({ path: "cost", op: "set", reason: "Introductory until November 30, 2026." })]);
+  });
+
+  it("keeps a dated rule the file does not name: a scheduled rise stays", () => {
+    const pricing = pricingOf(run(), "bricks", "grok");
+    expect(pricing.rules?.find((rule) => rule.operation === "multiply")).toMatchObject({ amount: 1.25, when: { field: "request.date", op: "gte", value: "2027-02-01" } });
+    expect(priceAt(pricing, "input", Date.parse("2027-01-31T12:00:00Z"))).toBe(2);
+    expect(priceAt(pricing, "input", Date.parse("2027-02-01T00:00:00Z"))).toBe(2.5);
+  });
+
+  it("warns, and does not fail or fold, when a later sync drops or changes a named rule", () => {
+    const catalog = upstream() as unknown as Record<string, { models: Record<string, { cost: JsonObject }> }>;
+    (catalog.google!.models.argon!.cost.multipliers as JsonObject[])[1]!.factor = { text: 3, audio: 3 };
+    delete catalog.zen!.models.argon!.cost.multipliers;
+    delete catalog.gate!.models.flash;
+    const result = run(catalog as unknown as UpstreamCatalog);
+    const warned = result.issues.filter((issue) => issue.code === "introductory-price-unmatched");
+    expect(warned.map((issue) => [issue.level, issue.target])).toEqual([["warning", "google/argon"], ["warning", "zen/argon"], ["warning", "gate/flash"]]);
+    expect(warned[0]!.message).toContain('now has the factor {"text":3,"audio":3}, not {"text":2,"audio":2}');
+    expect(result.issues.some((issue) => issue.level === "error")).toBe(false);
+    // Not folded: the entry keeps models.dev's price and its dated rule.
+    const google = pricingOf(result, "google", "argon");
+    expect(priceAt(google, "input", Date.parse("2026-11-30T12:00:00Z"))).toBe(2);
+    expect(priceAt(google, "input", Date.parse("2026-12-01T12:00:00Z"))).toBe(6);
+  });
+
+  it("folds only what matches as written", () => {
+    expect(foldIntroductory({ text: { input: { price: 1 } } }, { when: { date: { gte: "2027-01-01" } }, factor: 2 })).toEqual({ problem: 'models.dev no longer has a multiplier with the condition {"date":{"gte":"2027-01-01"}}' });
+    expect(foldIntroductory(undefined, { when: { date: { gte: "2027-01-01" } }, factor: 2 })).toEqual({ problem: "the entry has no price" });
+  });
+
+  it("the authored file reads, names each entry once per rule, and keeps the rises and service tiers out", () => {
+    const file = IntroductoryPrices.parse(parseYaml(readFileSync(join(ROOT, "data/authored/introductory-prices.yaml"), "utf8")));
+    expect(file.folds.length).toBeGreaterThan(0);
+    expect(file.folds.some((fold) => JSON.stringify(fold.factor) === "1.25")).toBe(false);
+    expect(file.folds.some((fold) => fold.entry.includes("gpt-6.2"))).toBe(false);
+  });
+});

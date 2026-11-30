@@ -167,6 +167,39 @@ export const OverrideFile = z.strictObject({
 });
 export type OverrideFile = z.infer<typeof OverrideFile>;
 
+// ---- authored: introductory prices folded on imported entries (data/authored/introductory-prices.yaml)
+/**
+ * One dated rule of an imported entry's price that is an introductory or promotional price, named with the entry.
+ * The entry shows the price that follows it (the owner's word, 2026-11-30). `when` is the rule's condition as
+ * models.dev writes it: `{ date: { gte: … } }` (the price changes from that day: the change is folded into the price)
+ * or `{ date: { lt: … } }` (the price before that day is the introductory one: the rule is dropped). `factor` names a
+ * multiplier, `sets` the prices of the overrides with that condition; exactly one of the two, as models.dev has it.
+ */
+export const IntroductoryFold = z
+  .strictObject({
+    /** `provider/model` of the imported entry. */
+    entry: z.string().regex(/^[^/]+\/.+$/, "Write the entry as provider/model"),
+    when: z.strictObject({ date: z.union([z.strictObject({ gte: isoDate }), z.strictObject({ lt: isoDate })]) }),
+    factor: z.json().optional(),
+    sets: z.record(z.string(), z.json()).optional(),
+    reason: z.string().min(1),
+  })
+  .superRefine((fold, ctx) => {
+    if ((fold.factor === undefined) === (fold.sets === undefined)) ctx.addIssue({ code: "custom", message: "A fold names a multiplier (`factor`) or the overrides' prices (`sets`): exactly one of the two." });
+    if (fold.sets !== undefined && "lt" in fold.when.date) ctx.addIssue({ code: "custom", path: ["when"], message: "An override folds only from its date on (`gte`)." });
+  });
+export type IntroductoryFold = z.infer<typeof IntroductoryFold>;
+
+export const IntroductoryPrices = z.strictObject({ folds: z.array(IntroductoryFold).default([]) }).superRefine((file, ctx) => {
+  const seen = new Set<string>();
+  file.folds.forEach((fold, index) => {
+    const key = `${fold.entry} ${JSON.stringify(fold.when)}`;
+    if (seen.has(key)) ctx.addIssue({ code: "custom", path: ["folds", index], message: `${fold.entry} has two folds of the same rule.` });
+    seen.add(key);
+  });
+});
+export type IntroductoryPrices = z.infer<typeof IntroductoryPrices>;
+
 // ---- authored: rules over the whole catalog (data/authored/catalog-rules.yaml)
 /**
  * Leaves out the versions of a model family before a given one, at every provider, whoever added the entry. An
@@ -837,6 +870,7 @@ export interface Issue {
     | "served-run-missing"
     | "rule-version-unread"
     | "rule-date-unread"
+    | "introductory-price-unmatched"
     | "redundant-override"
     | "addition-collides"
     | "inherit-target-missing"

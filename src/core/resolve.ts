@@ -25,6 +25,7 @@ import {
 import { documentedInput, inputWindow, windowMeasurement, type DocumentedField, type LimitSource } from "./limits.ts";
 import { clone, isObject, mergePatch, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
+import { foldIntroductory, introductoryNote } from "./introductory.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import {
@@ -34,6 +35,7 @@ import {
   type AuthoredProvider,
   type Catalog,
   type CatalogRules,
+  type IntroductoryPrices,
   type FamilyExclusion,
   type ReleaseExclusion,
   type DraftProvenance,
@@ -65,6 +67,8 @@ export interface ResolveInput {
   observed?: ObservedFile;
   /** Rules over the whole catalog (data/authored/catalog-rules.yaml). */
   catalogRules?: CatalogRules;
+  /** The introductory prices of imported entries that are folded (data/authored/introductory-prices.yaml). */
+  introductory?: IntroductoryPrices;
   /** The date of the models.dev import (YYYY-MM-DD): the date of what is taken from its documentation. */
   upstreamDate?: string;
   /**
@@ -548,6 +552,25 @@ export function resolve(input: ResolveInput): ResolveResult {
     }
   }
 
+  // 4a. Introductory prices of imported entries: the entry shows the price that follows (the owner's word,
+  // 2026-11-30). Only the rules data/authored/introductory-prices.yaml names are folded, each as a correction of the
+  // entry's cost with its reason and one evidence sentence. A named rule the import no longer has as written is not
+  // folded: a warning, and the entry is published as models.dev gives it.
+  for (const fold of input.introductory?.folds ?? []) {
+    const slash = fold.entry.indexOf("/");
+    const model = catalog[fold.entry.slice(0, slash)]?.models[fold.entry.slice(slash + 1)];
+    const unmatched = (why: string): void => {
+      issues.push({ level: "warning", code: "introductory-price-unmatched", target: fold.entry, message: `The introductory price data/authored/introductory-prices.yaml names for ${fold.entry} (${JSON.stringify(fold.when)}) was not folded: ${why}. The entry is published with models.dev's price as it is; review the fold.` });
+    };
+    if (!model || modelExt(model).origin !== "upstream") { unmatched("the entry is not in the models.dev import"); continue; }
+    const folded = foldIntroductory(model.cost, fold);
+    if ("problem" in folded) { unmatched(folded.problem); continue; }
+    const date = input.upstreamDate ?? ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);
+    // One correction of the whole cost, so that the entry's evidence has the sentence once.
+    (modelExt(model).provenance ??= []).push({ path: "cost", op: "set", had_upstream: true, upstream: clone(model.cost as Json), value: clone(folded.cost), reason: fold.reason, evidence: [{ kind: "documented", url: "https://models.dev", date, note: introductoryNote(fold) }] });
+    model.cost = folded.cost;
+  }
+
   // 4b. Rules that select their entries by what is documented for them, after every correction is in. Such a rule
   // is a statement about the provider's API ("a request sets the cache lifetime with this field"), applied to each
   // entry that documents the lifetimes. It is not evidence about any one entry: the control carries its source, and
@@ -649,7 +672,7 @@ export function resolve(input: ResolveInput): ResolveResult {
   // What an override said of an entry a rule then left out is moot, not a problem with the override.
   for (let index = issues.length - 1; index >= 0; index -= 1) {
     const issue = issues[index] as Issue;
-    if ((issue.code === "orphan-override" || issue.code === "redundant-override") && ruledOut.has(issue.target.split("#")[0] as string)) issues.splice(index, 1);
+    if ((issue.code === "orphan-override" || issue.code === "redundant-override" || issue.code === "introductory-price-unmatched") && ruledOut.has(issue.target.split("#")[0] as string)) issues.splice(index, 1);
   }
 
   // A richer cache control is also the source for the legacy cache representation and evaluation profiles.

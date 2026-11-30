@@ -148,6 +148,9 @@ What the build reports (in the console, on the *Our data* page and in `/api/v1/m
 - **excluded-observation**: an evaluation names an entry that a catalog-wide rule leaves out. It is not published.
 - **rule-version-unread**: an entry of a family a catalog-wide rule covers has no version the rule can read. It is
   published; correct its `canonical_id` with an override, or add the word it uses to the rule's `aliases`.
+- **introductory-price-unmatched**: `data/authored/introductory-prices.yaml` names an introductory price of an imported
+  entry that the import no longer has as written (the rule was dropped or changed, or the entry is gone). It is not
+  folded: the entry is published with models.dev's price and its dated rule. Review the fold.
 - **rule-date-unread**: an entry's `release_date` is neither a day (`YYYY-MM-DD`) nor a month (`YYYY-MM`), so the
   release rules cannot place it. It is published; correct the date with an override.
 
