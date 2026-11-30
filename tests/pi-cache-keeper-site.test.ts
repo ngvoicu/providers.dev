@@ -170,7 +170,7 @@ describe("pi-cache-keeper's page", () => {
       "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. Through pi-claude-bridge, Claude Code keeps a tool result over about 50 KB as a 2 KB preview, so the summary sees that preview.",
       '<a href="${docs}/live-tests.md#how-much-tool-output-pis-compaction-shows">Nico Bailon\'s tool-output comparison</a>',
       // The cache-read price is the provider's, not a tenth; 99% stays with the run it was recorded in.
-      "at its cache-read price", "Read from the cache, at your provider's cache-read price", "99% in the 667k run, from 76% in smaller ones",
+      "at its cache-read price", "Read from the cache, at your provider's cache-read price", "99.7% in our 642k run, from 76% in Nico's smaller ones",
     ]) expect(text, words).toContain(words);
     // What you get, in the order given: the four that lead, then the others, named as the package's README names them.
     const list = home.slice(home.indexOf("const lead:"), home.indexOf("const runs:"));
@@ -299,19 +299,27 @@ describe("pi-cache-keeper's page", () => {
     expect(layout.replace(/\s+/g, " ")).toContain("It is based on <a href=\"https://github.com/nicobailon/pi-cached-compaction\" class=\"underline\">pi-cached-compaction</a> by Nico Bailon.");
   });
 
-  it("gives every dollar figure as what it is: Nico Bailon's run, re-priced at API rates, against his estimate", () => {
+  it("leads with our measured run, and gives Nico Bailon's figures as his: re-priced at API rates, against his estimate", () => {
     for (const words of [
-      "figure is Nico Bailon's, from his runs for pi-cached-compaction (2026-10-21), and is said to be his",
-      // The reconstruction, said beside the prices in the hero and again where the figure is used.
-      "Nico Bailon's run · a reconstruction", "<strong>$0.19</strong>{\" \"}<span>at Anthropic API rates, against an estimated $1.40 for Pi's usual summary</span>",
-      "<dt>Estimated Pi cost</dt>", "<dt>Recorded token use at API rates</dt>",
-      "It has not been made again with pi-cache-keeper.",
+      // The hero: our own run of 0.11.1, one session at list prices, linked to its live test.
+      "is our own run of pi-cache-keeper 0.11.1 (docs/live-tests.md#measured-by-us): one 642k-token Opus 5.5 session at",
+      "Our run · pi-cache-keeper 0.11.1",
+      "<strong>$0.224</strong>{\" \"}<span>to compact a 642k-token session 19 s before the cache expired, against $0.796 for Pi's own compaction</span>",
+      "<dt>Pi's own compaction</dt>", "<dt>pi-cache-keeper</dt>", '<span style="width: 28.2%"></span>',
+      "One real 642k-token session on Claude Opus 5.5, at Anthropic's list prices. pi-cache-keeper read 99.7% of it from the cache and cost 72% less than Pi's own compaction of the same session.",
+      "<strong>90% less</strong> for the next message after a break: $0.53 with the compaction, against $5.14 once the cache had expired.",
+      "<strong>21%</strong> of the tool output reached Pi's summarizer. It wrote \"about 50 failures\"; ours recorded \"438 of 488 pass and 50 fail\".",
+      "One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/live-tests.md#measured-by-us`}>Our live test</a>",
+      "Our run of pi-cache-keeper 0.11.1, one 642k-token Opus 5.5 session at Anthropic's list prices: $0.224 to compact, 99.7% from the cache, against $0.796 for Pi's own compaction (72% less); $0.53 to compact and send the next message, against $5.14 once the cache had expired (90% less). The table is Nico Bailon's:",
+      "In our 642k session, Pi's summarizer saw 21% of the tool output. In Nico's 11 chats",
+      "Our run, with its raw usage: <a href={`${docs}/live-tests.md#measured-by-us`}>Measured by us</a>.",
+      // His figures, said to be his.
+      "The table's dollar figures are Nico Bailon's, from his runs for pi-cached-compaction",
       "The first row is a reconstruction.", "The $0.19 is the recorded token use at Anthropic API rates. Pi's compaction did not run: the ~$1.40 is his estimate.",
       "In his tests the estimate of the tokens Pi would send came out 2–12% high, so the saving reads a few points better than the real one.",
       "The $5.33 for a cold restart of the 667k chat is his calculation at the one-hour write price.",
       "counted over whole chats, recent messages included.", "The tests count what goes in; none compared the summaries.",
-      "the runs have not been made again with it. The two sessions where Pi's compaction cost less are in the table.",
-      "What pi-cache-keeper added since the fork has no live runs there yet.",
+      "he ran these for pi-cached-compaction on 2026-10-21, with Pi 1.3.0, and pi-cache-keeper compacts from the cache the way his extension does. The two sessions where Pi's compaction cost less are in the table.",
       // His own pages, at the commit of his release.
       "const nico = `${original}/blob/e1e20de0a7e433070414602f1105cdcac258ef4f`;", "<a href={nicoCosts}>Nico's cost table</a>", "<a href={nicoTests}>Nico's live tests</a>",
       "<th scope=\"col\">pi-cached-compaction (Nico's run)</th>",
@@ -321,12 +329,13 @@ describe("pi-cache-keeper's page", () => {
       'piCost: "$0.00090", sent: "44k sent", share: "99% cached", cost: "$0.00097", less: "pi"',
       'piCost: "$0.00009", sent: "2.2k sent", share: "83% cached", cost: "$0.00035", less: "pi"',
     ]) expect(text, words).toContain(words);
-    // The three sentences of the reconstruction, beside the price in the hero's card.
-    expect(text.match(/Nico Bailon replayed a 667k-token chat on a Claude subscription using pi-cached-compaction\. Its recorded token use works out to \$0\.19 at Anthropic API rates\. He estimated about \$1\.40 for Pi's usual summary\./g)).toHaveLength(1);
+    // Our figure leads: the hero's proof comes before the card drawn from Nico's run, and before his table.
+    expect(home.indexOf("Our run · pi-cache-keeper 0.11.1")).toBeLessThan(home.indexOf("vs Pi's compaction: 86% less"));
+    expect(home.indexOf("Our run of pi-cache-keeper 0.11.1")).toBeLessThan(home.indexOf("{runs.map((run) => ("));
     expect(home.match(/, less: "cache" \}/g)).toHaveLength(4);
     expect(home.match(/, less: "pi" \}/g)).toHaveLength(2);
-    // No figure of a session nobody recorded, and no dollar amount called measured.
-    for (const words of ["904k", "$0.59", "$2.4 ", "75% less", "Measured ·", "Measured by", "one measured session", "compacted for $0.19"]) expect(text, words).not.toContain(words);
+    // No figure of a session nobody recorded; no invoice or bill; Nico's $0.19 never called ours or measured by us.
+    for (const words of ["904k", "$0.59", "$2.4 ", "75% less", "Measured ·", "one measured session", "compacted for $0.19", "invoice", "our $0.19", "Nico Bailon's run · a reconstruction"]) expect(text, words).not.toContain(words);
   });
 
   it("says of each picture that it is drawn, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
