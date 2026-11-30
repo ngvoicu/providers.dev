@@ -324,13 +324,16 @@ describe("pi-cache-keeper's page", () => {
       "const nico = `${original}/blob/e1e20de0a7e433070414602f1105cdcac258ef4f`;", "<a href={nicoCosts}>Nico's cost table</a>", "<a href={nicoTests}>Nico's live tests</a>",
       "<th scope=\"col\">pi-cached-compaction (Nico's run)</th>",
       // The card's own line, and the six sessions of his table, the two Pi's compaction won among them.
-      "vs Pi's compaction: 86% less, $0.19 instead of ~$1.4 (it sends ~328k tokens, none from cache)",
+      // The hero's card is our run, as the extension's describeTrace and comparison print the logged record.
+      "compact before expiry: cached, 99% of 642k from cache, 4k out, 35.8s, summary 9569 chars",
+      "vs Pi's compaction: 70% less, $0.22 instead of ~$0.75 (it sends ~166k tokens, none from cache)",
+      "saved, 642k tokens summarized", "sub, counted at $4/$20<span class=\"t-dim\"> per M</span>",
       'piSent: "~328k sent, estimated", piCost: "~$1.40", sent: "667k sent", share: "99% cached", cost: "$0.19 at API rates", less: "cache"',
       'piCost: "$0.00090", sent: "44k sent", share: "99% cached", cost: "$0.00097", less: "pi"',
       'piCost: "$0.00009", sent: "2.2k sent", share: "83% cached", cost: "$0.00035", less: "pi"',
     ]) expect(text, words).toContain(words);
-    // Our figure leads: the hero's proof comes before the card drawn from Nico's run, and before his table.
-    expect(home.indexOf("Our run · pi-cache-keeper 0.11.1")).toBeLessThan(home.indexOf("vs Pi's compaction: 86% less"));
+    // Our figure leads, before Nico's table; the hero card is no longer his run.
+    for (const words of ["86% less", "07:42:48", "summary 5791 chars", "drawn from Nico"]) expect(text, words).not.toContain(words);
     expect(home.indexOf("Our run of pi-cache-keeper 0.11.1")).toBeLessThan(home.indexOf("{runs.map((run) => ("));
     expect(home.match(/, less: "cache" \}/g)).toHaveLength(4);
     expect(home.match(/, less: "pi" \}/g)).toHaveLength(2);
@@ -341,9 +344,9 @@ describe("pi-cache-keeper's page", () => {
   it("says of each picture that it is drawn, and keeps to the public wording: no other e-mail, no local paths, no promises", () => {
     for (const words of [
       // The card was not the one the original displayed: its bridge card compared tokens.
-      "This card is drawn from Nico Bailon's recorded run. Its dollar amounts use Anthropic API rates. The original bridge card compared tokens. The footer is a drawn example.",
-      "A compaction card drawn from Nico Bailon's recorded run, with its dollar amounts at Anthropic API rates; the original bridge card compared tokens.",
-      "<em>pi · drawn from a recorded run</em>",
+      "This card is drawn from our recorded run on 2026-11-30, with the values its log recorded; the time of day is left out. It compares against Pi's estimate ($0.745); Pi's real compaction of the same session cost $0.796. The footer is drawn for claude-opus-5-5 on the 1 h cache.",
+      "A compaction card drawn from our recorded run of 2026-11-30, with the values its log recorded.",
+      "<em>pi · drawn from our recorded run</em>",
       "Illustration using a 40 KB text log", "What each compaction sends · an illustration", "Example footer with illustrative prices",
       "pi · the footer's last line, drawn examples", "A sample session, shortened.",
       // /cache-keeper's sample is the docs', cut to its start and its last entry.
