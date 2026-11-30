@@ -7781,13 +7781,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.047,
+      "price": 0.04704,
       "cache": {
-       "read": 0.024
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.17
+      "price": 0.16954
      }
     }
    },
@@ -8499,75 +8499,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionai/ling-3.0-tiny": {
-   "id": "inclusionai/ling-3.0-tiny",
-   "name": "inclusionAI: Ling 3.0 Tiny",
-   "description": "Ling 3.0 Tiny is a mixture-of-experts model from InclusionAI, with 1.3B active parameters out of 7.9B total. It is designed for responsive agents, instruction following, and multi-turn conversations, with switchable...",
-   "type": "chat",
-   "family": "ling-tiny",
-   "canonical_id": "inclusionai/ling-3.0-tiny",
-   "release_date": "2026-08-07",
-   "limit": {
-    "context": 262144,
-    "output": 250000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.015,
-      "cache": {
-       "read": 0.003
-      }
-     },
-     "output": {
-      "price": 0.045
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-07",
    "recommended_api": "chat-completions"
   },
   "inclusionai/ling-3.1-flash": {
@@ -24912,13 +24843,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.037,
+      "price": 0.0425,
       "cache": {
-       "read": 0.033
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.054
+      "price": 0.0625
      }
     }
    },

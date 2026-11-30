@@ -969,6 +969,135 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "morph-transcribe": {
+   "id": "morph-transcribe",
+   "name": "Nemotron 3.5 Transcribe",
+   "description": "Open speech LLM for transcription, translation, speaker labels and audio Q&A in 40 languages",
+   "type": "transcription",
+   "family": "nemotron-asr",
+   "canonical_id": "nvidia/nemotron-3.5-transcribe-30b-a4b",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 65536,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.00005
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/webm",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.morphllm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    },
+    "realtime": {
+     "base_url": "wss://api.morphllm.com/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-28",
+   "recommended_api": "transcriptions"
+  },
+  "morph-transcribe-live": {
+   "id": "morph-transcribe-live",
+   "name": "Nemotron 3.5 ASR Streaming Multilingual 0.6B",
+   "description": "Open streaming speech recognition model for 40 language-locales",
+   "type": "transcription",
+   "family": "nemotron-asr",
+   "canonical_id": "nvidia/nemotron-3.5-asr-streaming-multilingual-0.6b",
+   "release_date": "2026-08",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.000055
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/wav",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/webm",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "realtime": {
+     "base_url": "wss://api.morphllm.com/v1",
+     "sdk": {}
+    },
+    "transcriptions": {
+     "base_url": "https://api.morphllm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08",
+   "recommended_api": "realtime"
+  },
   "morph-v3-fast": {
    "id": "morph-v3-fast",
    "name": "Morph V3 Fast",

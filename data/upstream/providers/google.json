@@ -475,6 +475,10 @@
     "top_p": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
     "tools": {
      "supported": false
     },
@@ -491,6 +495,24 @@
       "price": 2.5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": 1.8
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": 0.5
+     }
+    ],
     "image": {
      "output": {
       "price": 30

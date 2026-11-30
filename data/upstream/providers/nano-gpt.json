@@ -16403,13 +16403,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0675,
+      "price": 0.07,
       "cache": {
-       "read": 0.0375
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.24
      }
     }
    },

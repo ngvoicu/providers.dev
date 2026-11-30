@@ -958,8 +958,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg"
+     "image"
     ],
     "output": [
      "text"
@@ -1083,8 +1082,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg"
+     "image"
     ],
     "output": [
      "text"
