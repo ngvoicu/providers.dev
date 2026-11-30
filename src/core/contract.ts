@@ -92,17 +92,17 @@ export const CacheEvaluationSchema = z
         cache_warming: z.string().nullable().describe("Pi's cache warming setting, for example off: Pi kept no cache warm, and no extension that warms one was loaded."),
       })
       .describe("Since 1.7.0. What sent the requests, with versions, as the raw result records them. Every key is on every evaluation; null = not recorded. The probe records its version from 4 November 2026; the runs through Pi record theirs from 27 November 2026, and those of 7 to 11 November name Pi's extension and the proxy with no version of Pi; the vendors' own clients give theirs from the night of 23 November 2026 (since 1.9.0)."),
-    counts: z.boolean().describe("Since 1.14.0. The evaluation gives a lifetime, 0 included, by the counting rules of the results repository (counting_rules of /api/v1/meta). false: it is held back, and why_not says why."),
-    lifetime_s: z.int().min(0).nullable().describe("Since 1.14.0. Its lifetime in seconds: the oldest age up to which every check hit, from the immediate re-send on; an age with fewer than min_samples on-time checks, all served from the cache, neither holds nor ends it. 0 = a check missed at once or at the youngest age that holds. Null exactly when counts is false."),
-    first_miss_s: z.int().min(0).nullable().describe("Since 1.14.0. The age of its first miss; 0 = the immediate re-send. Null = no check missed."),
-    tested_from_s: z.int().min(0).nullable().describe("Since 1.14.0. The youngest timed age it checked on time. Null = none."),
-    why_not: z.enum(["thin", "no_timed_check"]).nullable().describe("Since 1.14.0. Why it gives no lifetime. thin: held back, too few on-time checks at its youngest ages (thin_ages_s) and no age that holds before a miss. no_timed_check: its control hit and it checked no age, so it shows that the prompt was cached and nothing about how long. Null exactly when counts is true."),
-    thin_ages_s: z.array(z.int().min(0)).describe("Since 1.14.0. Ages with fewer than min_samples on-time checks, all served from the cache: above its lifetime and below its first miss, where its lifetime may be short for them; on an evaluation held back, those it was held back for. Empty = none."),
-    unchecked_documented_age_s: z.int().min(0).nullable().describe("Since 1.14.0. A documented lifetime it did not check: every check hit at each age below it and not at the first age above it. Null = none."),
-    unchecked_between_s: z.array(z.int().min(0)).length(2).nullable().describe("Since 1.14.0. Two ages, [lifetime, next age checked] where the next age it checked after its lifetime is more than sparse_ratio times the lifetime: nothing was checked between the two, and the lifetime may be short for that. Null = no such gap."),
-    setting_id: z.string().describe("Since 1.14.0. Its request setting (request_settings, and what a proxy added to it, whole) as 12 hexadecimal digits. Evaluations of one client with the same setting_id are one lifetime of the entry."),
-    stands: z.boolean().describe("Since 1.14.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
-    added_by_proxy: z.record(z.string(), json).describe("Since 1.14.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none): Provimux adds cache_control.ttl=1h on a Claude login. request_settings and added_by_proxy are the whole setting that setting_id names."),
+    counts: z.boolean().describe("Since 1.15.0. The evaluation gives a lifetime, 0 included, by the counting rules of the results repository (counting_rules of /api/v1/meta). false: it is held back, and why_not says why."),
+    lifetime_s: z.int().min(0).nullable().describe("Since 1.15.0. Its lifetime in seconds: the oldest age up to which every check hit, from the immediate re-send on; an age with fewer than min_samples on-time checks, all served from the cache, neither holds nor ends it. 0 = a check missed at once or at the youngest age that holds. Null exactly when counts is false."),
+    first_miss_s: z.int().min(0).nullable().describe("Since 1.15.0. The age of its first miss; 0 = the immediate re-send. Null = no check missed."),
+    tested_from_s: z.int().min(0).nullable().describe("Since 1.15.0. The youngest timed age it checked on time. Null = none."),
+    why_not: z.enum(["thin", "no_timed_check"]).nullable().describe("Since 1.15.0. Why it gives no lifetime. thin: held back, too few on-time checks at its youngest ages (thin_ages_s) and no age that holds before a miss. no_timed_check: its control hit and it checked no age, so it shows that the prompt was cached and nothing about how long. Null exactly when counts is true."),
+    thin_ages_s: z.array(z.int().min(0)).describe("Since 1.15.0. Ages with fewer than min_samples on-time checks, all served from the cache: above its lifetime and below its first miss, where its lifetime may be short for them; on an evaluation held back, those it was held back for. Empty = none."),
+    unchecked_documented_age_s: z.int().min(0).nullable().describe("Since 1.15.0. A documented lifetime it did not check: every check hit at each age below it and not at the first age above it. Null = none."),
+    unchecked_between_s: z.array(z.int().min(0)).length(2).nullable().describe("Since 1.15.0. Two ages, [lifetime, next age checked] where the next age it checked after its lifetime is more than sparse_ratio times the lifetime: nothing was checked between the two, and the lifetime may be short for that. Null = no such gap."),
+    setting_id: z.string().describe("Since 1.15.0. Its request setting (request_settings, and what a proxy added to it, whole) as 12 hexadecimal digits. Evaluations of one client with the same setting_id are one lifetime of the entry."),
+    stands: z.boolean().describe("Since 1.15.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
+    added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none): Provimux adds cache_control.ttl=1h on a Claude login. request_settings and added_by_proxy are the whole setting that setting_id names."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 
@@ -124,9 +124,9 @@ export const CacheLifetimeItemSchema = z
     parameter: z.string().nullable().describe("Measured: the request field that asked for the lifetime, as on the evaluations. Null = no lifetime was asked for, and on a documented item."),
     value: z.string().nullable().describe("Measured: the value sent in it. Null together with parameter."),
     asked_by: askedBy.describe("Since 1.8.0. Measured: who asked for that lifetime, as on its evaluations (client or proxy); an item holds evaluations of one only. Null together with parameter, and on a documented item."),
-    setting_id: z.string().nullable().describe("Since 1.14.0. Measured: the request setting of its evaluations (setting_id): an item is one client with one setting, reasoning included. Null on a documented item."),
-    request_settings: z.record(z.string(), json).nullable().describe("Since 1.14.0. Measured: that setting, as the request_settings of its evaluations. Null on a documented item."),
-    added_by_proxy: z.record(z.string(), json).nullable().describe("Since 1.14.0. Measured: what the proxy added to that setting, as the added_by_proxy of its evaluations ({} = nothing): with request_settings, the whole setting. Null on a documented item."),
+    setting_id: z.string().nullable().describe("Since 1.15.0. Measured: the request setting of its evaluations (setting_id): an item is one client with one setting, reasoning included. Null on a documented item."),
+    request_settings: z.record(z.string(), json).nullable().describe("Since 1.15.0. Measured: that setting, as the request_settings of its evaluations. Null on a documented item."),
+    added_by_proxy: z.record(z.string(), json).nullable().describe("Since 1.15.0. Measured: what the proxy added to that setting, as the added_by_proxy of its evaluations ({} = nothing): with request_settings, the whole setting. Null on a documented item."),
     evaluations: z.int().min(0).describe("Measured: how many evaluations the item is made from, at least 1: those of its client and setting that stand (since 1.12.0; as a rule one). 0 on a documented item."),
     evaluation_ids: z.array(z.string()).describe("Measured: their ids, sorted, as in the entry's evaluations and in /api/v1/evaluations/cache. Empty on a documented item."),
     checks: z.int().min(0).describe("Measured: re-sends made in them, the control included. 0 on a documented item."),
@@ -804,7 +804,7 @@ export const MetaSchema = z
         doc: z.url().describe("The rules, written out, in the results repository."),
       })
       .nullable()
-      .describe("Since 1.14.0. The rules the cache evaluations are counted by, as the results repository gives them: when an evaluation gives a lifetime, and which evaluation of a setting gives the value. Null = the dataset has no evaluations file."),
+      .describe("Since 1.15.0. The rules the cache evaluations are counted by, as the results repository gives them: when an evaluation gives a lifetime, and which evaluation of a setting gives the value. Null = the dataset has no evaluations file."),
     sync: z
       .strictObject({ last_attempt_at: z.string().nullable(), last_attempt_ok: z.boolean().nullable(), last_error: z.string().nullable() })
       .describe("The last attempt to import. All null = no attempt is recorded."),

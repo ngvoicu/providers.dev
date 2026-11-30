@@ -999,7 +999,7 @@ export interface Meta {
   upstream: Nulled<UpstreamMeta>;
   /** The results repository the evaluations come from. Null = the dataset has none. */
   measurements: (Nulled<SourceMeta> & { repository: string }) | null;
-  /** The counting rules of the evaluations, as the measurements file gives them; `doc` as an address. Null = no measurements file. Since 1.14.0. */
+  /** The counting rules of the evaluations, as the measurements file gives them; `doc` as an address. Null = no measurements file. Since 1.15.0. */
   counting_rules: MetaCountingRules | null;
   sync: { last_attempt_at: string | null; last_attempt_ok: boolean | null; last_error: string | null };
   exclusions: Exclusion[];

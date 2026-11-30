@@ -86,7 +86,7 @@ export interface CacheEvaluation {
   client_kind: ClientKind | null;
   /** What sent the requests, with versions, as the raw result records them. Since 1.7.0. */
   tools: EvaluationTools;
-  // How the evaluation counts, as the measurements file gives it (groundtruth's counting rules). Since 1.14.0.
+  // How the evaluation counts, as the measurements file gives it (groundtruth's counting rules). Since 1.15.0.
   /** The evaluation gives a lifetime (0 is one). False: it is held back (`why_not`). */
   counts: boolean;
   /** Its lifetime in seconds: the oldest age through which every check hit, the control first. Null exactly when it does not count. */
@@ -224,11 +224,11 @@ export interface CacheLifetimeItem {
   value: string | null;
   /** Measured: who asked for that lifetime, as on its evaluations. Null on a documented item. Since 1.8.0. */
   asked_by: LifetimeAskedBy;
-  /** Measured: the request setting of its evaluations (`setting_id`). Null on a documented item. Since 1.14.0. */
+  /** Measured: the request setting of its evaluations (`setting_id`). Null on a documented item. Since 1.15.0. */
   setting_id: string | null;
-  /** Measured: that setting, as its evaluations' `request_settings`. Null on a documented item. Since 1.14.0. */
+  /** Measured: that setting, as its evaluations' `request_settings`. Null on a documented item. Since 1.15.0. */
   request_settings: JsonObject | null;
-  /** Measured: what the proxy added to that setting, as its evaluations' `added_by_proxy`; {} = nothing. Null on a documented item. Since 1.14.0. */
+  /** Measured: what the proxy added to that setting, as its evaluations' `added_by_proxy`; {} = nothing. Null on a documented item. Since 1.15.0. */
   added_by_proxy: JsonObject | null;
   evaluations: number;
   evaluation_ids: string[];
