@@ -254,6 +254,13 @@ The baseline is imported from models.dev; our additions, corrections and measure
   tests make their own records with made-up names and numbers. Every sentence about the method must match the
   benchmark as it is. A number on a page carries its date and what it rests on, and a setup with one run is said to
   have one.
+- Clients read the data as is (the owner, 2026-12-01; `docs/design/clients-read-as-is.md`): the rules R1 to R8 are the
+  API guide's "Reading the data as a client", the reference reader `src/core/reading.ts` is them as code, and
+  `public/reading-examples.json` holds the worked examples each client copies into its tests. A change of a rule
+  changes the three in one commit; `tests/reading.test.ts` holds them together. The reader reads the API's answers
+  only: no other entry, source or model name, no multiplied rate, no filled blank. `npm run check:clients` (by hand,
+  never in `npm run check` or Publish) compares the clients with it; it never uses port 8317 or 8787, sends no model
+  request, reads no credential and runs the extensions with a temporary `HOME` and Pi folder.
 - Commit messages carry no links to agent sessions (no `Claude-Session:` line). `scripts/commit-msg` removes one;
   install it once per clone with `ln -sf ../../scripts/commit-msg .git/hooks/commit-msg`.
 
@@ -268,6 +275,7 @@ npm run dev         # build + wrangler dev
 npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare
 npm run check       # eslint + tsc + astro check + vitest
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
+npm run check:clients -- --provimux <binary>   # the clients against the reference reader (README, "The clients' consistency check")
 ```
 
 `npm run build` is the one build: the pages are made of the templates and the data, so a change of either needs it.

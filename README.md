@@ -1093,6 +1093,65 @@ follows it within `/api/v1` (see [One contract](#one-contract)).
 `/api.json` is a superset of the models.dev v2 export in the same shape, not a byte-compatible copy: every provider
 and model has an extra `providers_dev` key, and entries we add can lack fields that models.dev requires.
 
+### Reading the data as a client
+
+A client that takes its values from the API (Provimux, pi-provimux, pi-cache-keeper, or any other) reads the data as
+it is published: it finds the entry by a key and chooses among published values by eight rules, R1 to R8, and does
+nothing else. It never takes a value from another entry, another source or a model's name, never multiplies a rate,
+and never fills a blank. The rules are the API guide's section "Reading the data as a client" (`/docs/api/#reading`,
+from the guide in `src/core/openapi.ts`); the design they come from, with the decisions of 2026-12-01, is
+`docs/design/clients-read-as-is.md`.
+
+- **The reference reader**, `src/core/reading.ts`: `read(dataset, route, situation)` gives the values of a route (Pi
+  with a key or a login, or a gateway's model and its accounts) for a request's facts (its size, the lifetime it
+  asks for, its service tier, its instant). It reads the API's answers and nothing else.
+- **The worked examples**, `public/reading-examples.json`, published at `https://providers.dev/reading-examples.json`:
+  a small fictional dataset, cut to the fields the rules read, with routes, situations and the values a reader must
+  give. Each client copies the file into its tests; `tests/reading.test.ts` runs the reference reader over it. A
+  change of a rule changes the reader, the guide and the examples in one commit.
+
+### The clients' consistency check
+
+`npm run check:clients` puts four columns side by side for every model and route in scope, logins as much as keys:
+what providers.dev publishes (read by the reference reader), the figures a scratch Provimux holds, what pi-provimux
+would register in Pi, and what pi-cache-keeper would show. It reports every difference: `guessed` (providers.dev has
+no value, the client has one), `differs`, `missing` (the client shows unknown), `not held` (Provimux holds no figures
+for the entry) and `not reached` (a value the client's exports do not give yet). It is run by hand, and before each
+client's release; it is not part of `npm run check` nor of `Publish`, since it needs the other repositories and a
+gateway.
+
+```
+npm run check:clients -- --provimux <Provimux binary> [--pi-provimux ../pi-provimux] [--pi-cache-keeper ../pi-cache-keeper] \
+                         [--out <folder>] [--json <file>] [--only <provider or provider/model>]
+npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/provimux-figures.json   # offline
+```
+
+- **What it needs:** Node 24, this repository with `npm ci`, pi-provimux and pi-cache-keeper checked out at the
+  commits to check, each with its dependencies installed (by default the folders beside this one), and a Provimux
+  binary. The network, for `GET` to providers.dev and Pi's catalog (`https://pi.dev/api/models`), and for the
+  gateway's own reads.
+- **The scratch gateway:** the script starts the binary in a temporary folder (also its `HOME`) with a
+  configuration it writes: no account, a management key made for the run, the figures on, a free port on
+  127.0.0.1. It never uses 8317 or 8787. It waits until the figures are held, reads them
+  (`/v8/management/provimux/figures?all=true`) and the gateway's own model catalog, and stops it.
+- **Nothing of the user's:** it sends no model request and reads no credential. The two extensions run in a process
+  of their own whose `HOME` and Pi folder (`PI_CODING_AGENT_DIR`) are temporary, so `~/.pi` is neither read nor
+  written, and whose `fetch` refuses every request: the gateway's model list and providers.dev's `/api.json` are
+  handed to them from what the script read.
+- **The routes** are worked out from the data on the day: Pi with a key (every entry with a Pi block at a provider
+  its Pi provider's key reaches), Pi with a login, Provimux on a login and on a key (the providers its map names),
+  a login with its API fallback as two accounts of one name, and models with no entry, which must show nothing. Each
+  is checked once per case its entry's data distinguishes: below and above each price tier, each lifetime its
+  control names, each service tier, and the instant of its next dated price change.
+- **The report:** `report.txt` and `report.json` in `--out` (a temporary folder if not given), with the answers it
+  read (`providers.dev/`, `provimux-figures.json`) for an offline run of the same data. A table of routes, cases and
+  differences per column, logins and keys on rows of their own; the counts by kind; the subscription entries no route
+  reaches; then one line per difference, `guessed` first. The exit code is 1 where there is any difference, 2 where
+  the run could not be made (the gateway and providers.dev answering two datasets, a checkout missing).
+- **Until the extensions export `registeredValues` and `shownValues`** (the seam of the design, section 6), it reads
+  them through adapters over what they export today (`scripts/lib/clients-check/client-runner.ts`). `--gateway`, to
+  read a user's own running gateway, is not built yet.
+
 ## Deploying to Cloudflare
 
 The site is one Cloudflare Worker with static assets, on the Workers Free plan. Every page is a file made when the

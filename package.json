@@ -13,6 +13,7 @@
     "og-card": "node scripts/og-card.ts",
     "structure:update": "node scripts/api-structure.ts",
     "compare:published": "node scripts/compare-published.ts",
+    "check:clients": "node scripts/check-clients.ts",
     "dev": "npm run build && CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=2000 wrangler dev",
     "build": "npm run data && node scripts/devin-check.ts && npm run build:site && node scripts/build-pages.ts && node scripts/count-files.ts",
     "preview": "CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=2000 wrangler dev",
