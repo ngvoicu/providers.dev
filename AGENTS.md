@@ -224,7 +224,13 @@ The baseline is imported from models.dev; our additions, corrections and measure
   one provider to another: a reseller needs its own page.
 - Pricing and request controls come from `providers_dev.pricing` and `providers_dev.request_controls`, also present
   on every summary. Normalize conditions once; preserve unfamiliar source shapes and mark coverage partial. Never
-  infer flat pricing from absent rules or invent request headers from free-text locations.
+  infer flat pricing from absent rules or invent request headers from free-text locations. A price change the source
+  states with a size, time, date or tier is a rule (a tier is `request.context_tokens` above a size, never free text
+  in `unparsed`); what it states that no rule can say (a promotional price with no end date and no later price) is an
+  override's `price_conditions`, published as `pricing.conditions` (API 1.19.0) and shown with the conditional rates.
+- An entry's list price is what the provider's own price list states: for OpenRouter, its model list
+  (`openrouter.ai/api/v1/models`), never one endpoint's price. Where models.dev holds another, an override sets the
+  list's price with the list quoted in its evidence (`tests/list-prices.test.ts` checks the quote against the value).
 - Imported pricing follows the models.dev v2 schema (`packages/core/src/schema-v2.ts` there): rules are published in
   the order models.dev applies them (`rule_order: listed`: base, overrides in order, then multipliers), each for the
   whole matching request (`applies_to: all_usage`), and a factor scales every price under it. What follows from the
