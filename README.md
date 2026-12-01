@@ -203,6 +203,28 @@ on the entry's page, and published as `safe.<quantity>.unknown_reason` with the 
 It is a statement about a blank: where a source gives the quantity a value, it is not published and the build warns
 (`unknown-reason-unused`). It never sets a value.
 
+### Say what a price's source states beyond its rates
+
+Where the provider says something of a price that no rule can carry (that it is promotional until at least a date,
+with no later price stated), a rule says it with `price_conditions`, one sentence each, with the rule's `reason` and
+`evidence`:
+
+```yaml
+  - models: [gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare, gpt-6-astra-healthcare, gpt-6.1-sol-healthcare]
+    price_conditions:
+      - "OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."
+    reason: OpenAI's pricing page calls the price promotional, at least through December 31, 2026, and gives no later price.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/pricing#healthcare-model-configurations
+        date: "2026-12-01"
+        note: '"... promotional pricing is available at least through December 31, 2026."'
+```
+
+It is published as `pricing.conditions` (API 1.19.0), its evidence among the price's, and the entry's page prints each
+as a row of the conditional rates, for the rates above as they stand. It changes no rate. A price that has a date and
+a later price is a dated rule, or an introductory fold, not a condition in words.
+
 ### Leave out earlier versions of a family
 
 An editorial choice that holds for the whole catalog ("no Claude Opus before 5.5") is one rule in

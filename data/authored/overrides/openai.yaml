@@ -120,3 +120,20 @@ rules:
           "Status: Deprecated" "This alias is deprecated, please use the latest cyber model available to you. You can
           apply to join the Daybreak program here." "An alias for advanced cybersecurity models for authorized
           vulnerability research and security testing." Default snapshot: gpt-5.6-cyber.
+  # ---- The healthcare models' price is promotional, and OpenAI states no price after it. The price stays as it is,
+  # with what OpenAI says of it (pricing.conditions): neither a date on which it ends nor a later price is known.
+  - models: [gpt-6.2-astra-healthcare, gpt-6.2-sol-healthcare, gpt-6-astra-healthcare, gpt-6.1-sol-healthcare]
+    price_conditions:
+      - "OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."
+    reason: >-
+      OpenAI's pricing page calls the price of its healthcare models promotional, available at least through December
+      31, 2026, and gives no later price: the price is kept, with that said beside it.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/pricing#healthcare-model-configurations
+        date: "2026-12-01"
+        note: >-
+          Under the table: "GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, GPT-6.2 Astra Healthcare,
+          GPT-6.2 Sol Healthcare, GPT-6 Astra Healthcare, and GPT-6.1 Sol Healthcare promotional pricing is available
+          at least through December 31, 2026." The page gives no other price for these models but the Priority one
+          (twice the standard rates), and no date on which the promotion ends.

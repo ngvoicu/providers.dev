@@ -152,6 +152,12 @@ export const OverrideRule = z
     set: z.record(z.string(), z.json()).optional(),
     cache_retention: CacheRetentionDeclarationSchema.optional(),
     pricing: PricingDeclarationSchema.optional(),
+    /**
+     * What the source states of the entry's price that no rule can say, one sentence each (since API 1.19.0): published
+     * as `pricing.conditions`, with the rule's evidence among the price's, and shown with the conditional rates. It
+     * changes no rate.
+     */
+    price_conditions: z.array(z.string().min(1).max(400)).min(1).optional(),
     request_controls: RequestControlDeclarationsSchema.optional(),
     /** True removes the entries from the published catalog (a tombstone). */
     exclude: z.boolean().optional(),
@@ -165,7 +171,7 @@ export const OverrideRule = z
   .superRefine((rule, ctx) => {
     if ((rule.models === undefined) === (rule.select === undefined)) ctx.addIssue({ code: "custom", message: "A rule names its entries with `models` or selects them with `select`: exactly one of the two." });
     // A correction changes what is published for an entry, so it names the entry. A selection follows the catalog.
-    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
+    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.price_conditions !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
     if (rule.select && !rule.request_controls?.length) ctx.addIssue({ code: "custom", path: ["request_controls"], message: "A `select` rule needs `request_controls`." });
   });
 export type OverrideRule = z.infer<typeof OverrideRule>;

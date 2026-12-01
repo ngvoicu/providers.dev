@@ -73,6 +73,7 @@ export const PricingSchema = z.strictObject({
   rules: z.array(PricingRuleSchema).nullable().describe(rulesText),
   rule_order: pricingShape.rule_order,
   unparsed: pricingShape.unparsed,
+  conditions: z.array(z.string().min(1)).describe("Since 1.19.0. What the source states of the price that no rule can say, in words, each as providers.dev words it from the source in evidence: for example that a price is promotional until at least a date and no later price is stated. Nonempty means a caller must not treat the rates as unconditional. [] = none stated. On billing reference, those of the API entry the rates are taken from."),
   evidence: pricingShape.evidence,
 }).describe("Normalized pricing present on every entry and summary. Source imports are partial unless completeness is explicitly confirmed. Unknown applicability, units or rule interactions must not silently resolve to a base price.");
 export type Pricing = z.infer<typeof PricingSchema>;

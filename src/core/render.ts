@@ -307,7 +307,7 @@ const FREE = '<span class="price">Free</span>';
 /** The base price of text in a list, input then output, and the warning of the price before it where its sources disagree. */
 function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing">, warning = ""): string {
   const { price_in: input, price_out: output } = entry;
-  const conditional = entry.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply");
+  const conditional = entry.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") || entry.pricing.conditions.length > 0;
   const conditionNote = conditional ? '<div class="hint">Conditional rates</div>' : "";
   const cell = (html: string): string => `<span class="safe-cell">${warning}${html}</span>`;
   // A subscription entry with no API entry of the same model to refer to has no price per token at all.
@@ -587,7 +587,8 @@ function datedMark(state: Exclude<DatedState, null>, after = ""): string {
  * Then the conditional rates, `pricing.rules` whole, one row per condition: its charges and rates on a line, and what
  * they apply to; a dated condition says whether it applies now (`sets_rate`), has been replaced by a later one (it
  * holds and sets no rate) or is the next change, as the API says it of each of its rules: one mark for the condition
- * where its rules stand alike, else a mark on each charge. The warning
+ * where its rules stand alike, else a mark on each charge. Before them, a row for each thing the source states of the
+ * price that no rule can say (`pricing.conditions`), in its words, for the rates above as they stand. The warning
  * is on a row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
  */
 function priceSection(summary: Summary, providerName: string, today: Today): string {
@@ -639,11 +640,15 @@ function priceSection(summary: Summary, providerName: string, today: Today): str
       return `<tbody><tr class="group${replaced ? " replaced" : ""}"><th scope="rowgroup">${label}</th><td class="rates-cell span-row">${item.lines}</td><td class="applies" data-label="Applies to">${applies}</td></tr></tbody>`;
     })
     .join("");
+  // What the source states of the price that no rule can say: a row each, for the rates above as they stand.
+  const stated = pricing.conditions
+    .map((text) => `<tbody><tr class="group"><th scope="rowgroup">${e(text)}</th><td class="rates-cell span-row">The rates above</td><td class="applies" data-label="Applies to">${APPLIES_TO.all_usage}</td></tr></tbody>`)
+    .join("");
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";
   const ratesWarning = priceWarning(price, ["tiers", "other"], "Conditional rates", warnId("price", "rates"), today);
   return `<div class="scroll price-card">${priceAnswer(summary, providerName, today)}<table class="facts pairs stack-phone"><thead><tr><th scope="col">Charge</th><th scope="col" class="num">Rate</th>${baseHead}</tr></thead><tbody>${rows}</tbody></table></div>
 <h3 class="with-warning"><span>Conditional rates</span>${ratesWarning}</h3>
-<div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Rates</th><th scope="col">Applies to</th></tr></thead>${changes || `<tbody><tr class="empty-row"><td colspan="3" class="muted">${none}</td></tr></tbody>`}</table></div>
+<div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Rates</th><th scope="col">Applies to</th></tr></thead>${stated + changes || `<tbody><tr class="empty-row"><td colspan="3" class="muted">${none}</td></tr></tbody>`}</table></div>
 <details><summary>Other prices in the source, not shown above (${pricing.unparsed.length})</summary>${pricing.unparsed.length ? `<pre>${e(JSON.stringify(pricing.unparsed, null, 2))}</pre>` : `<p class="muted mt-3">No other prices</p>`}</details>`;
 }
 

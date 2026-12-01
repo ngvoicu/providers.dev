@@ -339,6 +339,8 @@ export function resolve(input: ResolveInput): ResolveResult {
   const catalog: Catalog = {};
   const retentionDeclarations = new Map<PublishedModel, CacheRetention>();
   const pricingDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>();
+  /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
+  const priceConditions = new Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>();
   const controlDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>();
   /** providers.dev's statements of why a quantity has no value (an override's `unknown`), with the rule's evidence. */
   const unknownDeclarations = new Map<PublishedModel, Partial<Record<Exclude<SafeQuantity, "price">, { statement: UnknownStatement; evidence: readonly Evidence[] }>>>();
@@ -554,6 +556,10 @@ export function resolve(input: ResolveInput): ResolveResult {
         }
         if (rule.cache_retention) retentionDeclarations.set(model, rule.cache_retention);
         if (rule.pricing) pricingDeclarations.set(model, rule.pricing);
+        if (rule.price_conditions) {
+          const stated = priceConditions.get(model) ?? { texts: [], evidence: [] };
+          priceConditions.set(model, { texts: [...stated.texts, ...rule.price_conditions], evidence: [...stated.evidence, ...rule.evidence] });
+        }
         if (rule.request_controls) controlDeclarations.set(model, [...new Map([...(controlDeclarations.get(model) ?? []), ...rule.request_controls].map((control) => [control.id, control])).values()]);
         if (rule.unknown) {
           const stated = { ...(unknownDeclarations.get(model) ?? {}) };
@@ -1048,6 +1054,15 @@ export function resolve(input: ResolveInput): ResolveResult {
         ? `The cost models.dev records for ${reference}: the API list price this subscription entry refers to. Rules are in the order models.dev applies them.`
         : "The cost models.dev records for this entry. Rules are in the order models.dev applies them: base prices, overrides in their order, then multipliers.";
       const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, "cost", priceNote), priceDeclaration, ownPrice);
+      // What the source states of the price beyond its rules: the priced entry's, so a reference carries those of the
+      // API entry it refers to. Its evidence is the price's evidence too.
+      const conditions = pricing.rules === null ? undefined : priceConditions.get(priced);
+      if (conditions) {
+        pricing.conditions = [...conditions.texts];
+        for (const source of conditions.evidence) {
+          if (!pricing.evidence.some((item) => item.kind === source.kind && item.url === source.url && item.date === source.date && item.note === (source.note ?? ""))) pricing.evidence.push({ kind: source.kind, url: source.url, date: source.date, note: source.note ?? "" });
+        }
+      }
       const requestControls = controlsOf(model, retention, sourcesOf(model, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance."), controlDeclarations.get(model));
       // A declaration made for this entry by name is evidence about the entry. One that reached it through a
       // provider-wide selection is not: its source stays with the control.
