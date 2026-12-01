@@ -80,3 +80,68 @@ rules:
           Context caching (Preview): "The supported type of caching is implicit caching". "Supported models:
           deepseek-v4.1-flash-maas, gemma-4-26b-a4b-it-maas, glm-5.2-maas". "Cache hits aren't guaranteed". No
           lifetime is stated.
+  # ---- Grok 4.3 above 200,000 input tokens. Google's partner-model pricing gives Grok 4.3 a second column of rates
+  # above 200K input tokens, for every token of the request, as for Grok 4.6, 4.7 and 4.20 (which models.dev has).
+  # models.dev gives Grok 4.3 the base rates only.
+  - models: [xai/grok-4.3]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { context: { gt: 200000 } }, price: 2.5, cache: { read: 0.4 } }
+          output:
+            overrides:
+              - { when: { context: { gt: 200000 } }, price: 5 }
+    reason: >-
+      Google's partner-model pricing charges every token of a Grok 4.3 request above 200,000 input tokens at long
+      context rates: $2.50 input, $5.00 output, $0.40 cache hit. models.dev gives the base rates only.
+    evidence:
+      - kind: documented
+        url: https://cloud.google.com/model-garden/partner-models/pricing
+        date: "2026-12-01"
+        note: >-
+          xAI's Grok models, columns "Price (/1M tokens) =< 200K input tokens" and "Price (/1M tokens) > 200K input
+          tokens": "Grok 4.3 | Input | $1.25 | $2.50 | Output | $2.50 | $5.00 | Cache Hit | $0.20 | $0.40". Under the
+          table: "* If a query input context is longer than 200K tokens, all tokens are charged at long context rates."
+  # ---- Cache writes of Gemini 4 Neon and Hydrogen from January 12, 2027 (when explicit caching with a set lifetime
+  # starts on Vertex AI). models.dev gives no cache-write price. The page prices text, image, video and audio input alike, so the write is
+  # given to text and to audio. The global price is written; the non-global (x1.1)
+  # and Priority (x1.8) prices on the page are the multipliers models.dev already has, applied to it.
+  - models: [gemini-4-neon]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 3.75 } }
+        audio:
+          input:
+            overrides:
+              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 3.75 } }
+    reason: &vertexWrite >-
+      Google's Vertex AI pricing gives Gemini 4 Neon and Hydrogen a cache-write price effective January 12, 2027:
+      $3.75 and $1.875 per million tokens (global). models.dev gives none.
+    evidence: &vertexWriteSource
+      - kind: documented
+        url: https://cloud.google.com/vertex-ai/generative-ai/pricing
+        date: "2026-12-01"
+        note: >-
+          Gemini 4, Standard (Model | Type | Region | Price | Cache read | Cache write): "Gemini 4 Neon | Input (text,
+          image, video, audio) | Global | $3.00 | $0.15 | $3.75 *** | Non-global | $3.30 | $0.165 | $4.125 ***";
+          "Gemini 4 Hydrogen | Input (text, image, video, audio) | Global | $1.50 | $0.075 | $1.875 *** | Non-global |
+          $1.65 | $0.0825 | $2.0625 ***". Priority: Neon cache write $6.75 global, Hydrogen $3.375. "*** Pricing for
+          cache write effective January 12, 2027".
+  - models: [gemini-4-hydrogen]
+    set:
+      cost:
+        text:
+          input:
+            overrides:
+              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 1.875 } }
+        audio:
+          input:
+            overrides:
+              - { when: { date: { gte: "2027-01-12" } }, cache: { write: 1.875 } }
+    reason: *vertexWrite
+    evidence: *vertexWriteSource
