@@ -366,25 +366,26 @@ the published threshold, and that is the only thing a page works out.
 then the first matching id pattern, then the default. Only providers named there, and the ones we add, count as
 reviewed; the site marks the rest "by default" or "by name".
 
-### Name the API twin of a subscription entry
+### Name the API model of a subscription entry
 
-Every entry of a subscription (a Claude or Codex login, GitHub Copilot, a coding plan) publishes `api_twin`: the same
-model's entry on the maker's own API, which a client such as pi-provimux or pi-cache-keeper counts the subscription at,
-and `counted_price`, that entry's `safe.price` copied whole (API 1.18.0, `src/core/twin.ts`). Its own price stays as it
-is. The choice is made once, in this order:
+A subscription entry is counted at the API list price of the same model: `pricing.reference_ref` (`price_from` of the
+summary), the maker's API entry its canonical model names (`labEntry` in `src/core/resolve.ts`), whose price the entry
+carries as `billing: reference`. The same choice is published as `api_twin`, with `counted_price` the twin's
+`safe.price` (API 1.18.0, `src/core/twin.ts`). A client follows `reference_ref` and works nothing out.
 
-1. its canonical model (`canonical_id`), where that names an API entry at the maker's own provider: the entry of that
-   id, else the first by id whose canonical model it is (`basis: "canonical_id"`);
-2. a rule for the entry in `data/authored/api-twins.yaml` (`entries`): `twin: provider/model`, or `twin: null` with
-   `unknown` (`no_api_model`, `not_established`, `not_listed`) and the text the page prints;
-3. a rule for its provider there (`providers`): every entry is the maker's API model of the same id at `lab` (the
-   Claude login is `anthropic/<id>`, the Codex login `openai/<id>`).
+- Where models.dev gives an entry no canonical model, give it one with an override in
+  `data/authored/overrides/<provider>.yaml`: `set: { canonical_id: <lab>/<model> }`, with the maker's page for the
+  model as `documented` evidence (the Claude login's Opus 5.5 and Fable 5.2, the MiniMax plans, Alibaba's Coding
+  Plan). Never another or the nearest model.
+- An entry whose provider documents its own price keeps it (`billing: per_use`, Devin): no reference.
+- An entry with no API entry of its model has `billing: not_applicable`, and `api_twin_unknown_reason` says why. Where
+  the canonical model names an API entry the catalog lacks, the reason is made by the build; where the model has no API
+  at all or cannot be told (Cognition's SWE models, Tencent's Auto model), state it in `data/authored/api-twins.yaml`
+  (`twin: null` with `unknown`: `no_api_model`, `not_established` or `not_listed`, a reason and evidence).
 
-Each rule has a reason and `documented` evidence: the maker's own page for the model. A twin is the same model, never
-the nearest one: a twin of another canonical model fails the build (**api-twin-conflict**). With no twin,
-`api_twin_unknown_reason` says why; an entry with no canonical model and no rule is published so, with the warning
-**api-twin-unmapped**. A rule the canonical model makes needless warns **api-twin-redundant**; one for an entry or
-provider not in the catalog, **api-twin-orphan**.
+An authored twin of another canonical model fails the build (**api-twin-conflict**); a subscription entry with no
+canonical model and no rule warns **api-twin-unmapped**; a rule the canonical model makes needless,
+**api-twin-redundant**; one for an entry or provider not in the catalog, **api-twin-orphan**.
 
 ### Pair Pi's spelling with the catalog's
 

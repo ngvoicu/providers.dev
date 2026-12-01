@@ -955,7 +955,7 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   /**
    * The API entry of a lab's own provider for the canonical model of `model`: the entry with that very id, else the
-   * first by id. Null where the lab is not in the catalog, is not reached by API key, or lists no price for it. An
+   * first by id whose canonical model it is. Null where the lab is not in the catalog, is not reached by API key, or lists no price for it. An
    * entry whose every listed price is 0 (a free trial, say) is no list price, and is not taken.
    */
   const labEntry = (model: PublishedModel): string | null => {
@@ -963,7 +963,8 @@ export function resolve(input: ResolveInput): ResolveResult {
     const parts = canonical ? splitRef(canonical) : null;
     const provider = parts ? catalog[parts.provider] : undefined;
     if (!parts || !provider || provExt(provider).access !== "api") return null;
-    const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && listsPrice(item.cost) && (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical);
+    // The entry of that very id counts whatever canonical model it names itself (the same choice as the API twin, src/core/twin.ts).
+    const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && listsPrice(item.cost) && (item.id === parts.model || (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical));
     const chosen = serving.find((item) => item.id === parts.model) ?? serving.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
     return chosen ? `${parts.provider}/${chosen.id}` : null;
   };

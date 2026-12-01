@@ -1,0 +1,44 @@
+provider: alibaba-coding-plan-cn
+# The model each entry is: models.dev gives these entries of Alibaba's Coding Plan no canonical model, so they had no
+# reference price. The plan names each model by its maker's API id (the Coding Plan overview lists them).
+rules:
+  - models: [qwen3.5-plus]
+    set: { canonical_id: alibaba/qwen3.5-plus }
+    reason: The plan's qwen3.5-plus is Alibaba Cloud Model Studio's API model qwen3.5-plus.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.5-plus > Current capabilities are equivalent to qwen3.5-plus-2026-02-15 International 0<Token≤256K $0.4 $2.4".'
+  - models: [qwen3.6-plus]
+    set: { canonical_id: alibaba/qwen3.6-plus }
+    reason: The plan's qwen3.6-plus is Alibaba Cloud Model Studio's API model qwen3.6-plus.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.6-plus > Current capabilities are equivalent to qwen3.6-plus-2026-04-02 International 0<Token≤256K $0.5 $3".'
+  - models: [glm-5]
+    set: { canonical_id: zhipuai/glm-5 }
+    reason: The plan's glm-5 is Zhipu's API model glm-5.
+    evidence:
+      - kind: documented
+        url: https://docs.bigmodel.cn/cn/guide/models/text/glm-5
+        date: "2026-12-01"
+        note: 'Zhipu''s GLM-5 page: the call example sends "model": "glm-5" to https://open.bigmodel.cn/api/paas/v4/chat/completions.'
+  - models: [MiniMax-M2.5]
+    set: { canonical_id: minimax/MiniMax-M2.5 }
+    reason: The plan's MiniMax-M2.5 is MiniMax's API model MiniMax-M2.5.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026).'
+  - models: [kimi-k2.5]
+    set: { canonical_id: moonshotai/kimi-k2.5 }
+    reason: The plan's kimi-k2.5 is Moonshot AI's model kimi-k2.5, the canonical model models.dev gives kimi-k2.5 at every other provider.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/coding-plan
+        date: "2026-12-01"
+        note: 'Coding Plan overview, Pro Plan: "Featured Models: qwen3.7-plus, qwen3.6-plus, kimi-k2.5, glm-5, MiniMax-M2.5; More Models: qwen3.5-plus".'

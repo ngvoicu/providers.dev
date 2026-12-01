@@ -1,0 +1,44 @@
+provider: minimax-coding-plan
+# The model each entry is: models.dev gives these entries of MiniMax's coding plan no canonical model, so they had no
+# reference price. The plan serves MiniMax's own models under their API ids.
+rules:
+  - models: [MiniMax-M2.5]
+    set: { canonical_id: minimax/MiniMax-M2.5 }
+    reason: The plan's MiniMax-M2.5 is MiniMax's API model MiniMax-M2.5.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+  - models: [MiniMax-M2.5-highspeed]
+    set: { canonical_id: minimax/MiniMax-M2.5-highspeed }
+    reason: The plan's MiniMax-M2.5-highspeed is MiniMax's API model MiniMax-M2.5-highspeed.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+  - models: [MiniMax-M2.7]
+    set: { canonical_id: minimax/MiniMax-M2.7 }
+    reason: The plan's MiniMax-M2.7 is MiniMax's API model MiniMax-M2.7.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+  - models: [MiniMax-M2.7-highspeed]
+    set: { canonical_id: minimax/MiniMax-M2.7-highspeed }
+    reason: The plan's MiniMax-M2.7-highspeed is MiniMax's API model MiniMax-M2.7-highspeed.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+  - models: [MiniMax-M3]
+    set: { canonical_id: minimax/MiniMax-M3 }
+    reason: The plan's MiniMax-M3 is MiniMax's API model MiniMax-M3.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'

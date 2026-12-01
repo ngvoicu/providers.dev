@@ -6,8 +6,9 @@ import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { entryHtml } from "../src/core/render.ts";
-import { buildIndex } from "../src/core/entries.ts";
+import { buildIndex, summarize } from "../src/core/entries.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
+import type { JsonObject } from "../src/core/merge.ts";
 import { ApiTwins, ext, type AccessRules, type Catalog, type Evidence, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -162,6 +163,38 @@ describe.skipIf(!existsSync(API))("the published catalog", () => {
     expect(records.filter(([, record]) => record.access !== "subscription" && (record.api_twin !== null || record.api_twin_unknown_reason !== null || record.counted_price !== null)).map(([ref]) => ref)).toEqual([]);
   });
 
+  // What a client reads: its own documented price, the API price of the entry pricing.reference_ref names, or none
+  // with a reason the API states. The summaries are made as the index makes them (summarize, at generated_at).
+  const generatedAt = (JSON.parse(readFileSync(join(ROOT, "data/published/site/data/meta.json"), "utf8")) as { generated_at: string }).generated_at;
+  const summaryOf = (ref: string) => {
+    const at = ref.indexOf("/");
+    return summarize(ref.slice(0, at), catalog[ref.slice(0, at)]!.models[ref.slice(at + 1)]! as unknown as JsonObject, 0, generatedAt);
+  };
+
+  it("has for every subscription entry its own price, or a reference_ref to a listed API entry, or a stated reason", () => {
+    const broken = records.filter(([, record]) => record.access === "subscription").flatMap(([ref, record]) => {
+      const { billing, reference_ref: target } = record.pricing;
+      if (billing === "per_use") return target === null ? [] : [`${ref}: own price with a reference`];
+      if (billing === "reference") return target !== null && byRef.get(target)?.access === "api" && summaryOf(ref).price_from === target ? [] : [`${ref}: reference ${target} is not a listed API entry`];
+      return record.api_twin === null && record.api_twin_unknown_reason !== null ? [] : [`${ref}: ${billing} with no reason`];
+    });
+    expect(broken).toEqual([]);
+  });
+
+  it("names the same entry as reference_ref and as api_twin", () => {
+    expect(records.filter(([, record]) => record.pricing.billing === "reference" && record.api_twin?.id !== record.pricing.reference_ref).map(([ref]) => ref)).toEqual([]);
+  });
+
+  it("keeps Devin's own documented prices (Muse Wonder, which Devin does not price, keeps the reference)", () => {
+    expect(records.filter(([ref, record]) => ref.startsWith("devin/") && record.pricing.billing !== "per_use").map(([ref]) => ref)).toEqual(["devin/muse-wonder-1-0"]);
+  });
+
+  it("counts the Claude login's Opus 5.5 and Fable 5.2 at Anthropic's API prices", () => {
+    const opus = summaryOf("claude-subscription/claude-opus-5-5");
+    expect([opus.pricing.reference_ref, opus.price_from, opus.price_in, opus.price_out]).toEqual(["anthropic/claude-opus-5-5", "anthropic/claude-opus-5-5", 4, 20]);
+    expect(summaryOf("claude-subscription/claude-fable-5-2").pricing.reference_ref).toBe("anthropic/claude-fable-5-2");
+  });
+
   it("counts the Claude login's Opus 5.5 at Anthropic's $4 / $20, and the Codex login's GPT-6.2 Sol at OpenAI's", () => {
     const opus = byRef.get("claude-subscription/claude-opus-5-5")!;
     expect(opus.api_twin?.id).toBe("anthropic/claude-opus-5-5");
@@ -170,3 +203,4 @@ describe.skipIf(!existsSync(API))("the published catalog", () => {
     expect(byRef.get("openai-codex/gpt-6.2-sol")!.api_twin?.id).toBe("openai/gpt-6.2-sol");
   });
 });
+

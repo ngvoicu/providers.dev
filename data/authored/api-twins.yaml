@@ -1,115 +1,16 @@
-# The API twin of a subscription entry: the same model's entry on the maker's own API, which a client counts the
-# subscription at (`api_twin` and `counted_price`, API 1.18.0; src/core/twin.ts). The entry's canonical model names it
-# first: these rules are read only where it names no API entry in the catalog. Never a different model, never "the
-# nearest": a twin of another canonical model fails the build.
+# Why a subscription entry has no API twin, where its canonical model does not say it (`api_twin`,
+# `api_twin_unknown_reason`, API 1.18.0; src/core/twin.ts). The twin is the entry the canonical model names, the same
+# choice as the reference price (`pricing.reference_ref`, `labEntry` in src/core/resolve.ts): give an entry its model
+# with an override of `canonical_id`, with evidence, not here. These rules are for an entry whose model has no API
+# entry, or cannot be told.
 #
-# providers: every entry of a subscription provider is the maker's API model of the same id at `lab`.
+# providers: every entry of a subscription provider is the maker's API model of the same id at `lab` (none today).
 # entries:   one entry: `twin` is the API entry, or null with `unknown` (no_api_model, not_established, not_listed)
 #            saying why.
-# Each rule has the maker's own page for the model as its evidence.
-providers:
-  - provider: claude-subscription
-    lab: anthropic
-    reason: >-
-      The Claude login (Claude Code with a Pro or Max plan) serves Anthropic's models under their Claude API ids:
-      claude-opus-5-5 is Claude Opus 5.5 on the Claude API, claude-fable-5-2 Claude Fable 5.2.
-    evidence:
-      - kind: documented
-        url: https://platform.claude.com/docs/en/about-claude/models/overview
-        date: "2026-12-01"
-        note: 'Models overview, "Latest models": "Claude API ID | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5`"; "Pricing | $8 / input MTok, $40 / output MTok | $4 / input MTok, $20 / output MTok | $2 / input MTok, $10 / output MTok | From $0.10 / input MTok, From $0.50 / output MTok".'
-  - provider: openai-codex
-    lab: openai
-    reason: >-
-      The Codex sign-in with a ChatGPT plan serves OpenAI's models under their API ids: a Codex-login GPT entry is
-      openai/<the same id>.
-    evidence:
-      - kind: documented
-        url: https://platform.openai.com/docs/models
-        date: "2026-12-01"
-        note: OpenAI's models page lists its API models by id. Every openai-codex entry's canonical model names openai/<its id> today, so this rule is read only for a Codex entry with no canonical model.
-  - provider: minimax-coding-plan
-    lab: minimax
-    reason: MiniMax's coding plan serves MiniMax's own models under their API ids (MiniMax-M2.5, MiniMax-M2.5-highspeed, MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M3).
-    evidence:
-      - kind: documented
-        url: https://platform.minimax.io/docs/release-notes/models
-        date: "2026-12-01"
-        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026). The pricing page of the same day lists MiniMax-M3.1-Flash and MiniMax-M3 only.'
-  - provider: minimax-cn-coding-plan
-    lab: minimax
-    reason: MiniMax's coding plan (China) serves MiniMax's own models under their API ids (MiniMax-M2.5, MiniMax-M2.5-highspeed, MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M3).
-    evidence:
-      - kind: documented
-        url: https://platform.minimax.io/docs/release-notes/models
-        date: "2026-12-01"
-        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+# Each rule has the maker's own page for the model, or the vendor's, as its evidence.
+providers: []
 entries:
-  # ---- Alibaba's Coding Plan: Qwen, GLM, Kimi and MiniMax models; each twin is at its own maker.
-  - entry: alibaba-coding-plan/qwen3.5-plus
-    twin: alibaba/qwen3.5-plus
-    reason: Alibaba Cloud Model Studio's API model qwen3.5-plus, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-        date: "2026-12-01"
-        note: 'Model Invocation Pricing, International: "qwen3.5-plus > Current capabilities are equivalent to qwen3.5-plus-2026-02-15 International 0<Token≤256K $0.4 $2.4". The Coding Plan overview lists "qwen3.5-plus (supports image understanding)".'
-  - entry: alibaba-coding-plan-cn/qwen3.5-plus
-    twin: alibaba/qwen3.5-plus
-    reason: Alibaba Cloud Model Studio's API model qwen3.5-plus, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-        date: "2026-12-01"
-        note: 'Model Invocation Pricing, International: "qwen3.5-plus > Current capabilities are equivalent to qwen3.5-plus-2026-02-15 International 0<Token≤256K $0.4 $2.4".'
-  - entry: alibaba-coding-plan/qwen3.6-plus
-    twin: alibaba/qwen3.6-plus
-    reason: Alibaba Cloud Model Studio's API model qwen3.6-plus, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-        date: "2026-12-01"
-        note: 'Model Invocation Pricing, International: "qwen3.6-plus > Current capabilities are equivalent to qwen3.6-plus-2026-04-02 International 0<Token≤256K $0.5 $3". The Coding Plan overview lists "qwen3.6-plus (supports image understanding)".'
-  - entry: alibaba-coding-plan-cn/qwen3.6-plus
-    twin: alibaba/qwen3.6-plus
-    reason: Alibaba Cloud Model Studio's API model qwen3.6-plus, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
-        date: "2026-12-01"
-        note: 'Model Invocation Pricing, International: "qwen3.6-plus > Current capabilities are equivalent to qwen3.6-plus-2026-04-02 International 0<Token≤256K $0.5 $3".'
-  - entry: alibaba-coding-plan/glm-5
-    twin: zhipuai/glm-5
-    reason: Zhipu's API model glm-5, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://docs.bigmodel.cn/cn/guide/models/text/glm-5
-        date: "2026-12-01"
-        note: 'Zhipu''s GLM-5 page: the call example sends "model": "glm-5" to https://open.bigmodel.cn/api/paas/v4/chat/completions.'
-  - entry: alibaba-coding-plan-cn/glm-5
-    twin: zhipuai/glm-5
-    reason: Zhipu's API model glm-5, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://docs.bigmodel.cn/cn/guide/models/text/glm-5
-        date: "2026-12-01"
-        note: 'Zhipu''s GLM-5 page: the call example sends "model": "glm-5" to https://open.bigmodel.cn/api/paas/v4/chat/completions.'
-  - entry: alibaba-coding-plan/MiniMax-M2.5
-    twin: minimax/MiniMax-M2.5
-    reason: MiniMax's API model MiniMax-M2.5, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://platform.minimax.io/docs/release-notes/models
-        date: "2026-12-01"
-        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026).'
-  - entry: alibaba-coding-plan-cn/MiniMax-M2.5
-    twin: minimax/MiniMax-M2.5
-    reason: MiniMax's API model MiniMax-M2.5, which the Coding Plan names.
-    evidence:
-      - kind: documented
-        url: https://platform.minimax.io/docs/release-notes/models
-        date: "2026-12-01"
-        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026).'
+  # ---- Alibaba's Coding Plan: Kimi K2.5, which the catalog has no Moonshot AI entry of.
   - entry: alibaba-coding-plan/kimi-k2.5
     twin: null
     unknown:

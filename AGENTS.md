@@ -101,12 +101,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
   of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
-- A subscription entry's API twin (`api_twin`) and the price a client counts it at (`counted_price`, the twin's
-  `safe.price` copied whole) are chosen once, in `chooseTwins` and `layCounted` (`src/core/twin.ts`): the canonical
-  model first, then `data/authored/api-twins.yaml` (one entry, or a login whose models keep the maker's API ids), each
-  rule with the maker's page as evidence. Never a different model or "the nearest"; with none, `api_twin: null` and
-  `api_twin_unknown_reason` says why. The entry's own price is not changed by it. No client guesses a twin (README,
-  "Name the API twin of a subscription entry").
+- What a subscription entry is counted at is `pricing.reference_ref`: the API entry of the same model, chosen once by
+  `labEntry` (`src/core/resolve.ts`), the same entry `api_twin` names (`src/core/twin.ts`; `counted_price` is its
+  `safe.price`). Where models.dev gives no canonical model, set `canonical_id` with an override and the maker's page as
+  evidence; never another or the nearest model. A provider's own documented price (Devin) stays `per_use`. Where there
+  is no API entry of the model, `api_twin_unknown_reason` says why (`data/authored/api-twins.yaml` for a reason the
+  build cannot make). No client guesses a model (README, "Name the API model of a subscription entry").
 - Devin's models page is a check, never a source (the owner, 2026-11-30): the hand-checked Devin data is the only thing
   published, and nothing read from the page is stored or published. `npm run build` runs `scripts/devin-check.ts`
   after `npm run data`: it reads the page (`src/core/devin-page.ts`) and compares it with the Devin entries just built
