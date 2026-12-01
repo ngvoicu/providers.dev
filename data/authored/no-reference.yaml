@@ -1,0 +1,19 @@
+# Why a subscription entry is counted at no API price, where the catalog cannot say it (src/core/reference.ts).
+#
+# A subscription entry is counted at the API list price of the same model: pricing.reference_ref, chosen by its
+# canonical model (`labEntry` in src/core/resolve.ts). An entry whose model is known gets its canonical_id with an
+# override in data/authored/overrides/<provider>.yaml and the maker's page as evidence, never here. Where the canonical
+# model names an API entry the catalog lacks, the build says so itself. This file is for the rest: an entry whose model
+# has no API (no_api_model), or whose model cannot be told (not_established). Each statement has a reason and evidence.
+entries:
+  # ---- Tencent's Coding Plan: one id, "Auto", which picks a model per request.
+  - entry: tencent-coding-plan/tc-code-latest
+    unknown:
+      kind: not_established
+      text: tc-code-latest is Tencent's "Auto" model, which picks a model for each request; no single API model is the same.
+    reason: Tencent documents tc-code-latest as Auto, matched to a model by an algorithm.
+    evidence:
+      - kind: documented
+        url: https://cloud.tencent.com/document/product/1772/128947
+        date: "2026-12-01"
+        note: '"选择 Auto 模型会通过算法自动匹配模型" (choosing the Auto model matches a model automatically by an algorithm); table "模型 | model 参数值": "Auto | tc-code-latest".'

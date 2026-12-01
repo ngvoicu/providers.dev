@@ -4,7 +4,7 @@
   "shapes": {
     "situation": "input_tokens: the request's input, cached tokens included. lifetime: the value of the cache.retention control the client's request carries, null for none. service_tier: the tier the request names, null for none. at: the instant of the request.",
     "route": "pi_key, pi_login: Pi's provider and model, with an API key or a subscription login. provimux: a gateway's model and its accounts in the order they are tried, each with the entries its answers named, the entry it expects, and what the gateway adds to a request.",
-    "values": "null = unknown. price: US dollars per million tokens in effect for the situation; on a subscription entry, the price it is counted at (counted_price), whose twin counted_at names. lifetime_s: seconds to rely on for the lifetime asked. from_listing: the values the provider's listing gave (R7)."
+    "values": "null = unknown. price: US dollars per million tokens in effect for the situation, from the entry's own price fields; on a subscription entry with billing reference they hold the API list price of price_from, which names it. lifetime_s: seconds to rely on for the lifetime asked. from_listing: the values the provider's listing gave (R7)."
   },
   "dataset": {
     "meta": {
@@ -832,12 +832,68 @@
         "provider": "acme-plan",
         "model": "acme-pro",
         "access": "subscription",
-        "price_from": null,
+        "price_from": "acme/acme-pro",
         "pricing": {
-          "billing": "not_applicable"
+          "billing": "reference"
         },
         "price_at_publication": {
-          "rates": [],
+          "rates": [
+            {
+              "meter": "text.input",
+              "lifetime_s": null,
+              "lifetime_value": null,
+              "amount": 5,
+              "currency": "USD",
+              "unit": {
+                "name": "token",
+                "quantity": 1000000
+              }
+            },
+            {
+              "meter": "text.output",
+              "lifetime_s": null,
+              "lifetime_value": null,
+              "amount": 25,
+              "currency": "USD",
+              "unit": {
+                "name": "token",
+                "quantity": 1000000
+              }
+            },
+            {
+              "meter": "text.cache_read",
+              "lifetime_s": null,
+              "lifetime_value": null,
+              "amount": 0.5,
+              "currency": "USD",
+              "unit": {
+                "name": "token",
+                "quantity": 1000000
+              }
+            },
+            {
+              "meter": "text.cache_write",
+              "lifetime_s": 300,
+              "lifetime_value": null,
+              "amount": 6.25,
+              "currency": "USD",
+              "unit": {
+                "name": "token",
+                "quantity": 1000000
+              }
+            },
+            {
+              "meter": "text.cache_write",
+              "lifetime_s": 3600,
+              "lifetime_value": null,
+              "amount": 10,
+              "currency": "USD",
+              "unit": {
+                "name": "token",
+                "quantity": 1000000
+              }
+            }
+          ],
           "next_change": null
         },
         "safe": {
@@ -854,8 +910,30 @@
             "value": 3600
           },
           "price": {
-            "source": null,
-            "sources": []
+            "source": "models.dev",
+            "sources": [
+              {
+                "source": "models.dev",
+                "withheld": false,
+                "input": 5,
+                "output": 25,
+                "cache_read": 0.5,
+                "cache_write": null,
+                "cache_write_lifetimes": [
+                  {
+                    "lifetime_s": 300,
+                    "lifetime_value": null,
+                    "price": 6.25
+                  },
+                  {
+                    "lifetime_s": 3600,
+                    "lifetime_value": null,
+                    "price": 10
+                  }
+                ],
+                "tiers": []
+              }
+            ]
           }
         },
         "cache_lifetime": {
@@ -1125,8 +1203,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1165,8 +1242,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1211,8 +1287,7 @@
         ],
         "from_listing": [
           "window"
-        ],
-        "counted_at": null
+        ]
       }
     },
     {
@@ -1249,8 +1324,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1287,8 +1361,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1336,8 +1409,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": "acme/acme-large"
+        "from_listing": []
       }
     },
     {
@@ -1386,8 +1458,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": "acme/acme-large"
+        "from_listing": []
       }
     },
     {
@@ -1436,8 +1507,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1485,8 +1555,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1525,8 +1594,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1574,8 +1642,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1623,8 +1690,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1672,8 +1738,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1731,8 +1796,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1783,8 +1847,7 @@
         ],
         "from_listing": [
           "window"
-        ],
-        "counted_at": null
+        ]
       }
     },
     {
@@ -1828,8 +1891,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1875,8 +1937,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1937,8 +1998,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -1999,8 +2059,7 @@
         "input_kinds": null,
         "from_listing": [
           "window"
-        ],
-        "counted_at": "acme/acme-large"
+        ]
       }
     },
     {
@@ -2048,8 +2107,7 @@
           "text",
           "image"
         ],
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -2088,8 +2146,7 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
@@ -2128,16 +2185,15 @@
         "long_retention": null,
         "reasoning_levels": null,
         "input_kinds": null,
-        "from_listing": [],
-        "counted_at": null
+        "from_listing": []
       }
     },
     {
-      "id": "row10-counted-at-the-api-twin",
+      "id": "row10-reference-price",
       "rules": [
         "R1"
       ],
-      "says": "A subscription entry with no per-token price of its own (not_applicable) is counted at counted_price, its API twin's safe.price: the statement of counted_price.source, its write by R5 (no lifetime known: the shortest).",
+      "says": "A subscription entry with billing reference: its own price fields (price_at_publication.rates, the tiers) hold the API list price of price_from, read like any entry's; price_from names it. Its write by R5 (no lifetime known: the shortest). api_twin and counted_price are deprecated mirrors of the same price and are not read.",
       "route": {
         "kind": "pi_login",
         "pi_provider": "acme",
@@ -2154,15 +2210,14 @@
           "acme-plan/acme-pro"
         ],
         "access": "subscription",
-        "billing": "not_applicable",
-        "price_from": null,
+        "billing": "reference",
+        "price_from": "acme/acme-pro",
         "price": {
           "input": 5,
           "output": 25,
           "cache_read": 0.5,
           "cache_write": 6.25
         },
-        "counted_at": "acme/acme-pro",
         "window": 300000,
         "max_output": 32000,
         "lifetime_s": 300,
@@ -2173,11 +2228,11 @@
       }
     },
     {
-      "id": "row10-counted-price-has-no-service-tier",
+      "id": "row10-reference-price-has-no-service-tier",
       "rules": [
         "R1"
       ],
-      "says": "counted_price states no price of a service tier: a request that names one is unknown.",
+      "says": "The reference price states no price of a service tier (price_at_publication.service_tiers has none): a request that names one is unknown, never the base price.",
       "route": {
         "kind": "pi_login",
         "pi_provider": "acme",
@@ -2194,15 +2249,14 @@
           "acme-plan/acme-pro"
         ],
         "access": "subscription",
-        "billing": "not_applicable",
-        "price_from": null,
+        "billing": "reference",
+        "price_from": "acme/acme-pro",
         "price": {
           "input": null,
           "output": null,
           "cache_read": null,
           "cache_write": null
         },
-        "counted_at": "acme/acme-pro",
         "window": 300000,
         "max_output": 32000,
         "lifetime_s": 300,
@@ -2218,7 +2272,7 @@
         "R1",
         "R7"
       ],
-      "says": "A subscription entry with no per-token price (not_applicable) and no API twin: nothing to count it at. Its output limit is not published: the listing's, marked as listed. acme has no acme-old, so the login reaches one entry.",
+      "says": "A subscription entry with no price of its own and no reference_ref (billing not_applicable): no price to count it at. Its output limit is not published: the listing's, marked as listed. acme has no acme-old, so the login reaches one entry.",
       "route": {
         "kind": "pi_login",
         "pi_provider": "acme",
@@ -2253,8 +2307,7 @@
         ],
         "from_listing": [
           "max_output"
-        ],
-        "counted_at": null
+        ]
       }
     }
   ]

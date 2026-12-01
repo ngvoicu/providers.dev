@@ -531,7 +531,7 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
       : summary.access === "subscription" && pricing.rules !== null
         ? `<p class="price-whose">${e(LISTED_PRICE)}</p>`
         : "";
-  // A subscription entry: the API price a client counts it at (`api_twin`, `counted_price`), or why there is none.
+  // A subscription entry with no price: why there is no API price to count it at.
   const counted = countedLine(summary);
   // "Free" alone would hide who it is free for. The API has the terms of an offer in the note of its source and
   // nowhere else: its first sentence stands open beside the answer, the whole note stays folded with the source.
@@ -552,21 +552,13 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
 }
 
 /**
- * What a client counts a subscription entry at: the API price of its twin, from `counted_price` (the statement of its
- * source), linking the twin; or why it has none (`api_twin_unknown_reason`). Nothing on an entry that is no subscription.
+ * Why a subscription entry has no price to count it at (billing not_applicable): the API's statement of it
+ * (`api_twin_unknown_reason`). A reference price says whose it is in the line above; an own price is the provider's.
  */
 function countedLine(summary: Summary): string {
-  if (summary.access !== "subscription") return "";
-  const twin = summary.api_twin;
-  if (!twin) {
-    const why = summary.api_twin_unknown_reason;
-    return `<p class="price-counted">Counted at no API price: ${e(why ? why.text : UNKNOWN)}</p>`;
-  }
-  const price = summary.counted_price;
-  const stated = price ? price.sources.find((item) => item.source === price.source) : undefined;
-  const amount = (value: number | null | undefined): string => (value === null || value === undefined ? UNKNOWN : usdUnrounded(value));
-  const rates = stated ? `${amount(stated.input)} / ${amount(stated.output)} per 1M tokens (input / output)` : UNKNOWN;
-  return `<p class="price-counted">Counted at the API price of <a href="${e(entryHref(twin.id))}"><code>${e(twin.id)}</code></a>: ${rates}</p>`;
+  if (summary.access !== "subscription" || summary.pricing.billing !== "not_applicable") return "";
+  const why = summary.api_twin_unknown_reason;
+  return `<p class="price-counted">No API price to count it at: ${e(why ? why.text : UNKNOWN)}</p>`;
 }
 
 /** The mark of a dated rate: `Applies now`, `Replaced` or `Next`. `after` is text that closes it (the comma between two charges). */

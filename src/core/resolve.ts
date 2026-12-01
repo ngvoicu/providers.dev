@@ -25,13 +25,13 @@ import { documentedInput, inputWindow, windowMeasurement, type DocumentedField, 
 import { clone, isObject, mergePatch, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
 import { foldIntroductory, introductoryNote } from "./introductory.ts";
-import { chooseTwins, layCounted } from "./twin.ts";
+import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import {
   NS,
   type AccessRules,
-  type ApiTwins,
+  type NoReference,
   type AuthoredModel,
   type AuthoredProvider,
   type Catalog,
@@ -79,8 +79,8 @@ export interface ResolveInput {
    * Read only to decide whether an entry providers.dev adds to a subscription has a basis (`entryBasis`).
    */
   listed?: Record<string, readonly string[]>;
-  /** The API twins providers.dev states where a canonical model names none (data/authored/api-twins.yaml). */
-  apiTwins?: ApiTwins;
+  /** Why a subscription entry has no reference price, where the catalog cannot say it (data/authored/no-reference.yaml). */
+  noReference?: NoReference;
 }
 
 /** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
@@ -479,14 +479,26 @@ export function resolve(input: ResolveInput): ResolveResult {
   };
 
   if (observed) {
+    // The base model of a measured model is the first any of its rows names, cache runs then limit evaluations: a
+    // row with none (a later run's raw result may not carry it) does not leave the entry without its model.
+    const baseOf = new Map<string, string>();
+    for (const row of [...observed.cache.filter((run) => published(run) && !run.models_dev), ...observed.limits.filter((limit) => !limit.models_dev)]) {
+      if (!row.base_model) continue;
+      const key = `${row.route}/${row.model}`;
+      const named = baseOf.get(key);
+      if (named === undefined) baseOf.set(key, row.base_model);
+      else if (named !== row.base_model) {
+        issues.push({ level: "warning", code: "base-model-differs", target: key, message: `The measurements of ${row.model} on route ${row.route} name two base models, ${named} and ${row.base_model}. The first is used.` });
+      }
+    }
     for (const run of observed.cache) {
       if (!published(run) || run.models_dev) continue;
-      ensureMeasuredModel(run.route, run.model, run.base_model, { kind: "measured", url: sourceUrl(run.source), date: run.date });
+      ensureMeasuredModel(run.route, run.model, run.base_model || baseOf.get(`${run.route}/${run.model}`), { kind: "measured", url: sourceUrl(run.source), date: run.date });
     }
     for (const limit of observed.limits) {
       if (limit.models_dev) continue;
       const date = limitDate(limit);
-      if (date) ensureMeasuredModel(limit.route, limit.model, limit.base_model, { kind: "measured", url: sourceUrl(limit.source), date });
+      if (date) ensureMeasuredModel(limit.route, limit.model, limit.base_model || baseOf.get(`${limit.route}/${limit.model}`), { kind: "measured", url: sourceUrl(limit.source), date });
     }
   }
 
@@ -969,7 +981,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     const parts = canonical ? splitRef(canonical) : null;
     const provider = parts ? catalog[parts.provider] : undefined;
     if (!parts || !provider || provExt(provider).access !== "api") return null;
-    // The entry of that very id counts whatever canonical model it names itself (the same choice as the API twin, src/core/twin.ts).
+    // The entry of that very id counts whatever canonical model it names itself.
     const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && listsPrice(item.cost) && (item.id === parts.model || (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical));
     const chosen = serving.find((item) => item.id === parts.model) ?? serving.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
     return chosen ? `${parts.provider}/${chosen.id}` : null;
@@ -1232,7 +1244,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         inherited: extension.inherited ?? null,
         cache,
         pricing,
-        // Chosen once the whole catalog is published (src/core/twin.ts), below.
+        // The deprecated mirrors of the reference price, laid once the whole catalog is published (src/core/reference.ts).
         api_twin: null,
         api_twin_unknown_reason: null,
         counted_price: null,
@@ -1272,11 +1284,11 @@ export function resolve(input: ResolveInput): ResolveResult {
     }
   }
 
-  // 7. The API twin of every subscription entry, and the price it is counted at: the twin's safe price.
+  // 7. Why a subscription entry has no reference price, and the deprecated mirrors of the reference price.
   issues.push(
-    ...chooseTwins({
+    ...layReferences({
       catalog: sorted,
-      rules: input.apiTwins,
+      statements: input.noReference,
       ruledOut,
       excluded: new Map(exclusions.filter((item) => item.kind === "entry").map((item) => [item.target, item.reason])),
       upstreamDate: input.upstreamDate ?? null,

@@ -300,49 +300,28 @@ export const CatalogRules = z
   });
 export type CatalogRules = z.infer<typeof CatalogRules>;
 
-// ---- authored: the API twin of a subscription entry (data/authored/api-twins.yaml)
-const entryRef = z.string().regex(/^[^/]+\/.+$/, "Write the entry as provider/model");
+// ---- authored: why a subscription entry has no reference price (data/authored/no-reference.yaml)
 /**
- * The API twin of a subscription entry where its canonical model names none: the same model's entry on the maker's own
- * API, or none, with why. The maker's own page for the model is the evidence. Never a different model.
+ * Why a subscription entry is counted at no API price, where the build cannot say it from the catalog: the entry's
+ * model has no API, or which model it is cannot be told. Never a price and never a model: an entry whose model is known
+ * gets its canonical_id with an override, and its reference price follows.
  */
-export const ApiTwinEntryRule = z
-  .strictObject({
-    /** `provider/model` of the subscription entry. */
-    entry: entryRef,
-    /** `provider/model` of the maker's API entry of the same model. Null = it has none, `unknown` says why. */
-    twin: entryRef.nullable(),
-    unknown: z.strictObject({ kind: z.enum(["no_api_model", "not_established", "not_listed"]), text: z.string().min(1) }).optional(),
-    reason: z.string().min(1),
-    evidence: z.array(Evidence).min(1),
-  })
-  .superRefine((rule, ctx) => {
-    if ((rule.twin === null) !== (rule.unknown !== undefined)) ctx.addIssue({ code: "custom", message: "A rule names a twin, or says why there is none (`twin: null` with `unknown`): exactly one of the two." });
-  });
-export type ApiTwinEntryRule = z.infer<typeof ApiTwinEntryRule>;
-/** Every entry of a subscription provider is the maker's API model of the same id at `lab`, where its canonical model names none. */
-export const ApiTwinProviderRule = z.strictObject({
-  provider: z.string().regex(PROVIDER_ID),
-  lab: z.string().regex(PROVIDER_ID),
+export const NoReferenceStatement = z.strictObject({
+  /** `provider/model` of the subscription entry. */
+  entry: z.string().regex(/^[^/]+\/.+$/, "Write the entry as provider/model"),
+  unknown: z.strictObject({ kind: z.enum(["no_api_model", "not_established", "not_listed"]), text: z.string().min(1) }),
   reason: z.string().min(1),
   evidence: z.array(Evidence).min(1),
 });
-export type ApiTwinProviderRule = z.infer<typeof ApiTwinProviderRule>;
-export const ApiTwins = z
-  .strictObject({ providers: z.array(ApiTwinProviderRule).default([]), entries: z.array(ApiTwinEntryRule).default([]) })
-  .superRefine((file, ctx) => {
-    const seen = new Set<string>();
-    file.entries.forEach((rule, index) => {
-      if (seen.has(rule.entry)) ctx.addIssue({ code: "custom", path: ["entries", index], message: `${rule.entry} has two rules.` });
-      seen.add(rule.entry);
-    });
-    const providers = new Set<string>();
-    file.providers.forEach((rule, index) => {
-      if (providers.has(rule.provider)) ctx.addIssue({ code: "custom", path: ["providers", index], message: `${rule.provider} has two rules.` });
-      providers.add(rule.provider);
-    });
+export type NoReferenceStatement = z.infer<typeof NoReferenceStatement>;
+export const NoReference = z.strictObject({ entries: z.array(NoReferenceStatement).default([]) }).superRefine((file, ctx) => {
+  const seen = new Set<string>();
+  file.entries.forEach((rule, index) => {
+    if (seen.has(rule.entry)) ctx.addIssue({ code: "custom", path: ["entries", index], message: `${rule.entry} has two statements.` });
+    seen.add(rule.entry);
   });
-export type ApiTwins = z.infer<typeof ApiTwins>;
+});
+export type NoReference = z.infer<typeof NoReference>;
 
 // ---- authored: access classification (data/authored/access.yaml)
 export const AccessRules = z.strictObject({
@@ -933,11 +912,11 @@ export interface MeasuredLimit {
   client_kind: ClientKind | null;
 }
 
-/** The same model's entry on the maker's own API, which a subscription entry is counted at (src/core/twin.ts). */
+/** Deprecated since it was added: the entry's reference price (pricing.reference_ref), named again (src/core/reference.ts). */
 export interface ApiTwin {
   /** provider/model of the API entry. */
   id: string;
-  /** canonical_id = the entry's canonical model names it; authored = data/authored/api-twins.yaml does. */
+  /** canonical_id = the entry's canonical model names it; authored = the entry it inherits from does. */
   basis: "canonical_id" | "authored";
   /** The page the choice rests on. Null on a canonical model imported from models.dev. */
   source: string | null;
@@ -962,11 +941,11 @@ export interface ModelExtension {
   /** Prompt caching beyond what the source documents: what a request can ask for, and what evaluations measured. On every entry. */
   cache: EntryCache;
   pricing: Pricing;
-  /** On a subscription entry: the same model's entry on the maker's own API. Null = none, or not a subscription entry. */
+  /** Deprecated: pricing.reference_ref where billing is reference, named again. Null otherwise. */
   api_twin: ApiTwin | null;
-  /** Why a subscription entry has no twin. Null where it has one, and on every other entry. */
+  /** Why a subscription entry has no reference price and no price of its own (billing not_applicable). Null otherwise. */
   api_twin_unknown_reason: ApiTwinUnknown | null;
-  /** The twin's safe.price, copied when the data is built: what a client counts the subscription at, never its bill. */
+  /** Deprecated: safe.price of the entry reference_ref names, copied. Null where reference_ref is. */
   counted_price: SafePrice | null;
   request_controls: RequestControls;
   limits: {
@@ -1017,6 +996,7 @@ export interface Issue {
     | "addition-collides"
     | "inherit-target-missing"
     | "base-model-unmatched"
+    | "base-model-differs"
     | "unmapped-route"
     | "unmapped-client"
     | "client-kind-differs"
@@ -1045,11 +1025,9 @@ export interface Issue {
     | "listed-sync-failed"
     | "unmapped-listing-client"
     | "page-address-taken"
-    | "api-twin-redundant"
-    | "api-twin-not-listed"
-    | "api-twin-conflict"
-    | "api-twin-unmapped"
-    | "api-twin-orphan";
+    | "reference-unmapped"
+    | "no-reference-orphan"
+    | "no-reference-redundant";
   target: string;
   message: string;
 }

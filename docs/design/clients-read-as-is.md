@@ -662,6 +662,13 @@ of section 5. Each client's cleanup then adds its seam and the adapter goes.
   `price_from` published as they are; the one exception is a subscription entry the provider prices per use, read as
   an API entry. `Values.counted_at` names the twin. Addition 1 (the price in effect by size and service tier) takes
   a later version; the guide names none for it.
+- **Superseded the same day (the chief's decision, 2026-12-01): row 10 reads the reference price.** No second way to
+  the same price: a subscription entry with `billing: reference` already carries the API list price of `price_from`
+  in its own price fields (`price_in`, `price_out`, `price_at_publication.rates`, the tiers), and a client reads those,
+  with `price_from` for the label. `api_twin`, `api_twin_unknown_reason` and `counted_price` stay in 1.18.0 as
+  deprecated mirrors of the reference (removed in v2), derived from the one choice in `labEntry`. `Values.counted_at`
+  is gone; the examples' `acme-plan/acme-pro` is a reference entry. Subscription entries that lacked a canonical model
+  got one as authored data, so their reference price is published.
 - **The worked examples:** `public/reading-examples.json`, published at `https://providers.dev/reading-examples.json`:
   a fictional dataset cut to the fields the rules read, and 25 examples (a route, a situation, the values), each
   naming the rules it shows. `tests/reading.test.ts` runs the reader over them.

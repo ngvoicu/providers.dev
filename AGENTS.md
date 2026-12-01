@@ -101,12 +101,13 @@ The baseline is imported from models.dev; our additions, corrections and measure
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
   of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
-- What a subscription entry is counted at is `pricing.reference_ref`: the API entry of the same model, chosen once by
-  `labEntry` (`src/core/resolve.ts`), the same entry `api_twin` names (`src/core/twin.ts`; `counted_price` is its
-  `safe.price`). Where models.dev gives no canonical model, set `canonical_id` with an override and the maker's page as
-  evidence; never another or the nearest model. A provider's own documented price (Devin) stays `per_use`. Where there
-  is no API entry of the model, `api_twin_unknown_reason` says why (`data/authored/api-twins.yaml` for a reason the
-  build cannot make). No client guesses a model (README, "Name the API model of a subscription entry").
+- What a subscription entry is counted at is its own price fields: with `billing: reference` they hold the API list
+  price of `pricing.reference_ref` (`price_from`), chosen once by `labEntry` (`src/core/resolve.ts`). Where an entry has
+  no canonical model, set `canonical_id` with an override and the maker's page as evidence; never another or the
+  nearest model. A provider's own documented price (Devin) stays `per_use`. Where there is no priced API entry of the
+  model, `api_twin_unknown_reason` says why (`data/authored/no-reference.yaml` for a reason the build cannot make).
+  `api_twin` and `counted_price` are deprecated mirrors of the reference (`src/core/reference.ts`), removed in v2: no
+  second choice, and nothing reads them (README, "Name the API model of a subscription entry").
 - Devin's models page is a check, never a source (the owner, 2026-11-30): the hand-checked Devin data is the only thing
   published, and nothing read from the page is stored or published. `npm run build` runs `scripts/devin-check.ts`
   after `npm run data`: it reads the page (`src/core/devin-page.ts`) and compares it with the Devin entries just built

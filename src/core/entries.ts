@@ -61,11 +61,11 @@ export interface Summary {
    * holds then, and the next dated change. Worked out with price_in and price_out (src/core/price-at.ts). Since 1.12.0.
    */
   price_at_publication: PriceAtPublication;
-  /** On a subscription entry: the same model's entry on the maker's own API (src/core/twin.ts). Since 1.18.0. */
+  /** Deprecated: pricing.reference_ref where billing is reference (src/core/reference.ts). Since 1.18.0. */
   api_twin: ApiTwin | null;
-  /** Why a subscription entry has no twin. Null where it has one, and on every other entry. Since 1.18.0. */
+  /** Why a subscription entry has no price (billing not_applicable). Null on every other entry. Deprecated. Since 1.18.0. */
   api_twin_unknown_reason: ApiTwinUnknown | null;
-  /** The twin's safe.price: what a client counts the subscription at, never what it is billed. Since 1.18.0. */
+  /** Deprecated: safe.price of the entry pricing.reference_ref names, copied. Since 1.18.0. */
   counted_price: SafePrice | null;
   pricing: Pricing;
   request_controls: RequestControls;

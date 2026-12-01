@@ -57,10 +57,8 @@ export interface Values {
   access: "subscription" | "api" | null;
   billing: "per_use" | "reference" | "not_applicable" | "unknown" | null;
   price_from: string | null;
-  /** US dollars per million tokens, in effect for the situation: on a subscription entry, the price it is counted at. */
+  /** US dollars per million tokens, in effect for the situation: the entry's own price fields; with billing reference, the API list price of price_from. */
   price: PriceValues;
-  /** On a subscription entry counted at its API twin's price (counted_price): the twin's ref. null otherwise. */
-  counted_at: string | null;
   /** Tokens of input a request can carry. */
   window: number | null;
   max_output: number | null;
@@ -113,9 +111,6 @@ interface Summary {
     cache_long: { value: number | null };
     price: SafePrice;
   };
-  /** Since 1.18.0: the API twin of a subscription entry, and its safe.price copied whole. Absent before. */
-  api_twin?: { id: string } | null;
-  counted_price?: SafePrice | null;
   cache_lifetime: { lifetimes: LifetimeItem[] };
   request_controls: { items: Control[] };
   pi: { ref: string } | null;
@@ -275,17 +270,6 @@ function tiersOf(summary: Summary, held: Tier[] | undefined): { tiers: Tier[]; f
   return { tiers: statement?.tiers ?? [], filled: false };
 }
 
-/** R3 and R5 over one price statement (counted_price's): its base parts, then the tier the request is above. */
-function statementPrice(statement: Statement, situation: Situation, asked: Asked): PriceValues {
-  const price: PriceValues = {
-    input: statement.input ?? null,
-    output: statement.output ?? null,
-    cache_read: statement.cache_read ?? null,
-    cache_write: writePrice(asked, statement.cache_write_lifetimes ?? [], statement.cache_write ?? null),
-  };
-  return tiered(price, statement.tiers ?? [], situation, asked);
-}
-
 /** R3: the tier with the largest input_tokens_above the request is above; a part a tier leaves null keeps the rate below it. */
 function tiered(price: PriceValues, tiers: Tier[], situation: Situation, asked: Asked): PriceValues {
   const out = { ...price };
@@ -300,24 +284,11 @@ function tiered(price: PriceValues, tiers: Tier[], situation: Situation, asked: 
   return out;
 }
 
-/** Whether an entry is counted at its API twin's price: a subscription entry that the provider does not price per use. */
-const countedAtTwin = (summary: Summary) => summary.access === "subscription" && summary.pricing.billing !== "per_use";
-
 /**
- * Row 10: a subscription entry is counted at counted_price (since 1.18.0), the statement of its API twin's safe.price
- * whose source is counted_price.source, by R3 and R5. It states no dated change and no price of a service tier. None:
- * nothing to count it at.
+ * R3, R4, R5 and rows 9 and 10: the price of one entry for the situation, from its own price fields. On a subscription
+ * entry with billing reference they hold the API list price of price_from (row 10); billing not_applicable: no price.
  */
-function countedPrice(summary: Summary, situation: Situation, asked: Asked): PriceValues {
-  const counted = summary.counted_price;
-  const statement = counted?.source ? counted.sources.find((one) => one.source === counted.source) : undefined;
-  if (!statement || statement.withheld || situation.service_tier !== null) return NO_PRICE;
-  return statementPrice(statement, situation, asked);
-}
-
-/** R3, R4, R5 and rows 9 and 10: the price of one entry for the situation. */
 function priceOf(summary: Summary, situation: Situation, asked: Asked): PriceValues {
-  if (countedAtTwin(summary)) return countedPrice(summary, situation, asked);
   if (summary.pricing.billing === "not_applicable") return NO_PRICE;
   const pap = summary.price_at_publication;
   let rates: Rate[];
@@ -392,7 +363,6 @@ function memberValues(member: Member, situation: Situation, client: string | nul
     billing: null,
     price_from: null,
     price: NO_PRICE,
-    counted_at: null,
     window,
     max_output: maxOutput,
     lifetime_s: null,
@@ -409,7 +379,6 @@ function memberValues(member: Member, situation: Situation, client: string | nul
     billing: summary.pricing.billing,
     price_from: summary.price_from,
     price: priceOf(summary, situation, asked),
-    counted_at: countedAtTwin(summary) && summary.counted_price ? (summary.api_twin?.id ?? null) : null,
     lifetime_s: lifetimeOf(summary, asked, client),
     long_retention: longRetention(summary),
   };
@@ -447,7 +416,6 @@ function combine(all: Values[]): Values {
     billing: dearest ? dearest.billing : null,
     price_from: dearest ? dearest.price_from : null,
     price: dearest ? dearest.price : NO_PRICE,
-    counted_at: dearest ? dearest.counted_at : null,
     window: smallest(all.map((one) => one.window)),
     max_output: smallest(all.map((one) => one.max_output)),
     lifetime_s: smallest(all.map((one) => one.lifetime_s)),
@@ -465,7 +433,6 @@ export const UNKNOWN: Values = {
   billing: null,
   price_from: null,
   price: NO_PRICE,
-  counted_at: null,
   window: null,
   max_output: null,
   lifetime_s: null,

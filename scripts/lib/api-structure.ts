@@ -66,8 +66,11 @@ export interface Structure {
 
 const LOWER = ["minimum", "exclusiveMinimum", "minLength", "minItems"] as const;
 const UPPER = ["maximum", "exclusiveMaximum", "maxLength", "maxItems"] as const;
-/** Keywords that are words for people, not structure. */
-const PROSE = new Set(["description", "examples", "example", "title", "$comment", "summary"]);
+/**
+ * Keywords that are words for people, not structure. `deprecated` (JSON Schema's annotation) says a field is kept for
+ * readers that have it and is to go in the next major version: it changes no shape, so marking a field takes no step.
+ */
+const PROSE = new Set(["description", "examples", "example", "title", "$comment", "summary", "deprecated"]);
 const METHODS = ["get", "put", "post", "delete", "options", "head", "patch", "trace"];
 
 type Schema = Record<string, unknown>;

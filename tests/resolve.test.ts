@@ -501,6 +501,16 @@ describe("resolve: the base model of a measured entry, and the lab's price it re
   const labels = { clients: { direct: { id: "direct", label: "Straight to the provider", kind: "direct" as const } }, omit_note_parts_mentioning: [] };
   const resolved = () => resolve(input([], { upstream: labs(), observed, routes: { "lab-login": { provider: "lab-login" } }, labels, additions: [login] }));
 
+  it("takes a measured model's base model from any of its rows, where its first names none", () => {
+    // The newest run comes first in the file and names no base model; an older one names it.
+    const first = { ...observed, cache: [{ ...observed.cache[0]!, id: "r0", base_model: undefined, date: "2026-11-30" }, ...observed.cache] } as ObservedFile;
+    const { catalog } = resolve(input([], { upstream: labs(), observed: first, routes: { "lab-login": { provider: "lab-login" } }, labels, additions: [login] }));
+    const flash = catalog["lab-login"]!.models.flash!;
+    expect(flash.canonical_id).toBe("lab/lab-v2-flash-1017");
+    expect(ext(flash).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/lab-flash" });
+    expect(ext(flash).cache.evaluations.map((one) => one.id).sort()).toEqual(["r0", "r1"]);
+  });
+
   it("finds the lab's entry by its canonical id where the base model is no entry, and refers to its price", () => {
     const { catalog } = resolved();
     const flash = catalog["lab-login"]!.models.flash!;

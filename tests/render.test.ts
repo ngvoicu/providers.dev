@@ -259,7 +259,7 @@ describe("the entry page", () => {
   it("answers first: the price in effect and whose it is, before the base charges", () => {
     const answer = (html: string): string => html.slice(html.indexOf('<div class="price-answer">'), html.indexOf('<table class="facts pairs', html.indexOf('<div class="price-answer">'))).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
     expect(answer(pages.full)).toBe("$2 input · $10 output per 1M tokens");
-    expect(answer(pages.login)).toBe("$2 input · $10 output per 1M tokens API list prices of lab/full , as a reference. This entry is a subscription and is not paid per token. Counted at the API price of lab/full : $2 / $10 per 1M tokens (input / output)");
+    expect(answer(pages.login)).toBe("$2 input · $10 output per 1M tokens API list prices of lab/full , as a reference. This entry is a subscription and is not paid per token.");
     expect(answer(pages.bare)).toBe("Unknown");
     // The answer and the base charges are one card, on every entry.
     for (const html of Object.values(pages)) expect(count(html, '<div class="scroll price-card"><div class="price-answer">')).toBe(1);

@@ -13,11 +13,11 @@ import { openapi } from "../../src/core/openapi.ts";
 import { facets, listCorrections, listEvaluations } from "../../src/core/resources.ts";
 import { resolve } from "../../src/core/resolve.ts";
 import { layPi, mirror } from "../../src/core/safe.ts";
-import { layCounted } from "../../src/core/twin.ts";
+import { layCounted } from "../../src/core/reference.ts";
 import {
   AccessRules,
   AuthoredListing,
-  ApiTwins,
+  NoReference,
   AuthoredProvider,
   CatalogRules,
   IntroductoryPrices,
@@ -135,9 +135,9 @@ export function publish(input: PublishOptions): PublishReport {
   // Which providers.dev provider each of Pi's providers is (/api/v1/pi-providers). May be absent.
   const piProvidersPath = join(authored, "pi-providers.yaml");
   const piProvidersFile = existsSync(piProvidersPath) ? loadYaml(piProvidersPath, PiProvidersFile, errors) : undefined;
-  // The API twins of subscription entries where a canonical model names none (src/core/twin.ts). May be absent.
-  const twinsPath = join(authored, "api-twins.yaml");
-  const apiTwins = existsSync(twinsPath) ? loadYaml(twinsPath, ApiTwins, errors) : undefined;
+  // Why a subscription entry has no reference price, where the catalog cannot say it (src/core/reference.ts). May be absent.
+  const noReferencePath = join(authored, "no-reference.yaml");
+  const noReference = existsSync(noReferencePath) ? loadYaml(noReferencePath, NoReference, errors) : undefined;
 
   const observedPath = join(dataDir, "sources", "observed.json");
   let observed: ObservedFile | undefined;
@@ -179,7 +179,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(labels ? { labels } : {}),
     ...(catalogRules ? { catalogRules } : {}),
     ...(introductory ? { introductory } : {}),
-    ...(apiTwins ? { apiTwins } : {}),
+    ...(noReference ? { noReference } : {}),
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });
@@ -207,7 +207,7 @@ export function publish(input: PublishOptions): PublishReport {
       mirror(extension);
     }
   }
-  // Pi's statements may have given a twin its safe price: the counted prices are copied again.
+  // Pi's statements may have given a referenced entry its safe price: the deprecated counted prices are copied again.
   layCounted(catalog);
   const withPi = (index: Index): Index => {
     for (const summary of index.entries) {

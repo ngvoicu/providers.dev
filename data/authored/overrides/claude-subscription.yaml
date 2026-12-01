@@ -35,31 +35,23 @@ rules:
           the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable"; "Everything else: the subagentPromptCacheTtl
           setting, or the CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL environment variable"; both require Claude Code
           v2.1.242 or later.
-  # ---- Why the maximum output of Claude Fable 5.2 is blank on the login: the output limit has not been tested there.
+  # ---- The maximum output of Claude Fable 5.2 on the login. Not measured there (the limit evaluation of 2026-11-17
+  # measured the window only). Claude Code documents its output cap by model through Anthropic's table: its
+  # CLAUDE_CODE_MAX_OUTPUT_TOKENS "defaults and caps vary by model" and links the platform's max output tokens, which
+  # gives 128K for Claude Fable 5.2. A Claude-format client must send max_tokens, so the documented cap is published;
+  # a measurement on the login, when there is one, comes first.
   - models: [claude-fable-5-2]
-    unknown:
-      max_output: { kind: not_evaluated, text: "Not tested on the Claude login yet. Anthropic's API states 128,000 tokens." }
-    reason: The limit evaluation of Claude Fable 5.2 on the Claude login measured the input window only; its output limit was not tested.
+    set:
+      limit: { output: 128000 }
+    reason: >-
+      Claude Code caps a request's output by model as Anthropic's model table gives it, and the table gives Claude
+      Fable 5.2 a maximum output of 128K tokens. Not measured on the login yet.
     evidence:
-      - kind: measured
-        url: https://github.com/ngvoicu/groundtruth/blob/main/results/logins-2026-11-17/limits-claude.jsonl
-        date: "2026-11-17"
-        note: 'The limit evaluation of claude-fable-5-2 on the Claude login names the window (1,000,000) and says: "the output limit was not tested". No later limit evaluation of the model on the login is in the measurements file of 2026-11-30.'
-  # ---- The model each entry is: the measurements name no base model for these two, so they had no canonical model and
-  # no reference price. The login serves Anthropic's models under their Claude API ids.
-  - models: [claude-opus-5-5]
-    set: { canonical_id: anthropic/claude-opus-5-5 }
-    reason: The Claude login's claude-opus-5-5 is Claude Opus 5.5, whose Claude API id is claude-opus-5-5.
-    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/env-vars
+        date: "2026-12-01"
+        note: '"CLAUDE_CODE_MAX_OUTPUT_TOKENS | Set the maximum number of output tokens for most requests. Defaults and caps vary by model; see max output tokens" (a link to Anthropic''s platform documentation).'
       - kind: documented
         url: https://platform.claude.com/docs/en/about-claude/models/overview
         date: "2026-12-01"
-        note: 'Models overview, "Latest models": "Claude API ID | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5`"; "Pricing | $8 / input MTok, $40 / output MTok | $4 / input MTok, $20 / output MTok | ...".'
-  - models: [claude-fable-5-2]
-    set: { canonical_id: anthropic/claude-fable-5-2 }
-    reason: The Claude login's claude-fable-5-2 is Claude Fable 5.2, whose Claude API id is claude-fable-5-2.
-    evidence:
-      - kind: documented
-        url: https://platform.claude.com/docs/en/about-claude/models/overview
-        date: "2026-12-01"
-        note: 'Models overview, "Latest models": "Claude API ID | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5`"; "Pricing | $8 / input MTok, $40 / output MTok | ...".'
+        note: 'Models overview, "Latest models": "Max output | 128K tokens | 128K tokens | 128K tokens | 128K tokens" (Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5); "Max output: Synchronous Messages API limit."'

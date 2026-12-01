@@ -391,23 +391,24 @@ reviewed; the site marks the rest "by default" or "by name".
 ### Name the API model of a subscription entry
 
 A subscription entry is counted at the API list price of the same model: `pricing.reference_ref` (`price_from` of the
-summary), the maker's API entry its canonical model names (`labEntry` in `src/core/resolve.ts`), whose price the entry
-carries as `billing: reference`. The same choice is published as `api_twin`, with `counted_price` the twin's
-`safe.price` (API 1.18.0, `src/core/twin.ts`). A client follows `reference_ref` and works nothing out.
+summary), the maker's API entry its canonical model names (`labEntry` in `src/core/resolve.ts`: the entry of that very
+id, else the first by id whose canonical model it is), whose price the entry carries in its own price fields as
+`billing: reference`. A client reads those fields and works nothing out.
 
-- Where models.dev gives an entry no canonical model, give it one with an override in
-  `data/authored/overrides/<provider>.yaml`: `set: { canonical_id: <lab>/<model> }`, with the maker's page for the
-  model as `documented` evidence (the Claude login's Opus 5.5 and Fable 5.2, the MiniMax plans, Alibaba's Coding
-  Plan). Never another or the nearest model.
+- Where an entry has no canonical model, give it one with an override in `data/authored/overrides/<provider>.yaml`:
+  `set: { canonical_id: <lab>/<model> }`, with the maker's page for the model as `documented` evidence (the MiniMax
+  plans, Alibaba's Coding Plan). Never another or the nearest model. An entry providers.dev adds from measurements
+  takes the base model any of its rows names.
 - An entry whose provider documents its own price keeps it (`billing: per_use`, Devin): no reference.
-- An entry with no API entry of its model has `billing: not_applicable`, and `api_twin_unknown_reason` says why. Where
-  the canonical model names an API entry the catalog lacks, the reason is made by the build; where the model has no API
-  at all or cannot be told (Cognition's SWE models, Tencent's Auto model), state it in `data/authored/api-twins.yaml`
-  (`twin: null` with `unknown`: `no_api_model`, `not_established` or `not_listed`, a reason and evidence).
+- An entry with no priced API entry of its model has `billing: not_applicable`, and `api_twin_unknown_reason` says why.
+  Where its canonical model names an API entry the catalog lacks, the build says so itself; where the model has no
+  API or cannot be told (Tencent's Auto model), state it in `data/authored/no-reference.yaml` (`unknown`:
+  `no_api_model`, `not_established` or `not_listed`, a reason and evidence).
 
-An authored twin of another canonical model fails the build (**api-twin-conflict**); a subscription entry with no
-canonical model and no rule warns **api-twin-unmapped**; a rule the canonical model makes needless,
-**api-twin-redundant**; one for an entry or provider not in the catalog, **api-twin-orphan**.
+`api_twin` and `counted_price` (API 1.18.0) are deprecated mirrors of the reference, laid by `src/core/reference.ts`
+from the same choice. The build warns **reference-unmapped** for a subscription entry with no canonical model and no
+statement, **no-reference-redundant** for a statement on an entry that has a reference, and **no-reference-orphan**
+for one on an entry not in the catalog.
 
 ### Pair Pi's spelling with the catalog's
 
