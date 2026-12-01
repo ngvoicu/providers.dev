@@ -1,8 +1,8 @@
 // The reference reader: the rules R1 to R8 of "Reading the data as a client" (the API guide, section `reading`;
 // docs/design/clients-read-as-is.md, section 1), as code, over the API's answers and nothing else. A client of
 // providers.dev (Provimux, pi-provimux, pi-cache-keeper) gives the same values for the same answers: the worked
-// examples in public/reading-examples.json are its tests and theirs, and the consistency check
-// (scripts/check-clients.ts) takes its expected values from here.
+// examples in examples.json (this package's; published at https://providers.dev/reading-examples.json) are its tests
+// and theirs, and the consistency check (scripts/check-clients.ts of the site) takes its expected values from here.
 //
 // It looks up and chooses, and does nothing else: it never multiplies a rate, takes a value from another entry or
 // another source, fills a blank or matches a name. Unknown is null. It reads no file and fetches nothing.

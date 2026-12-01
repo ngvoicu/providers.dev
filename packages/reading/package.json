@@ -1,0 +1,58 @@
+{
+  "name": "providers-dev-reading",
+  "version": "1.0.0",
+  "description": "providers.dev's reading rules (R1 to R8) as code: the values of a model on a route, for a request, from providers.dev's answers. With the worked examples every client tests against.",
+  "type": "module",
+  "keywords": [
+    "providers.dev",
+    "llm",
+    "models",
+    "context-window",
+    "pricing",
+    "prompt-cache",
+    "pi",
+    "provimux"
+  ],
+  "author": "Gabriel Voicu <office@providers.dev>",
+  "license": "MIT",
+  "homepage": "https://providers.dev/docs/api/#reading",
+  "bugs": {
+    "url": "https://github.com/ngvoicu/providers.dev/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ngvoicu/providers.dev.git",
+    "directory": "packages/reading"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./examples.json": "./examples.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "examples.json",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "test:packed": "node --experimental-strip-types test/packed.ts",
+    "check": "npm run build && npm test && npm run test:packed"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3"
+  }
+}

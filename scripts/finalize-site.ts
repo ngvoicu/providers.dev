@@ -5,6 +5,7 @@
 // from the HTML of that build, so they cannot fall out of step with the pages. Written into dist/ (Astro has already
 // copied public/ there). Team vs Solo's site has a page per test and per run of its results file: those are found in the
 // build, each gets its markdown version, and the site's sitemap.xml is written from the pages the build really has.
+// Last, the worked examples of the reading rules, from the package providers-dev-reading, at /reading-examples.json.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { ARTICLES_COMPILED, ArticleSchema } from "../src/core/articles.ts";
@@ -16,6 +17,7 @@ import { PROVIMUX } from "../src/core/provimux-site.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
 import { ROOT } from "./lib/files.ts";
+import { publishReadingExamples } from "./lib/reading-examples.ts";
 
 for (const name of DOCUMENTS) {
   const directory = join(ROOT, "dist", "reference-content", "docs", name);
@@ -70,3 +72,5 @@ for (const site of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
     writeFileSync(join(folder, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.join("\n")}\n</urlset>\n`);
   }
 }
+
+publishReadingExamples(join(ROOT, "dist"));

@@ -12,6 +12,6 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node"]
   },
-  "include": ["src", "scripts", "worker", "tests", "*.ts", "*.mjs", ".astro/types.d.ts"],
-  "exclude": ["dist", "node_modules", "data"]
+  "include": ["src", "scripts", "worker", "tests", "packages/reading/src", "packages/reading/test", "*.ts", "*.mjs", ".astro/types.d.ts"],
+  "exclude": ["dist", "node_modules", "data", "packages/*/dist", "packages/*/node_modules"]
 }

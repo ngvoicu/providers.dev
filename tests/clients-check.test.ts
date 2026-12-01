@@ -9,10 +9,10 @@ import { COLUMNS, differenceOf, FAILING, KINDS, NO_EXPECTED, NOT_LISTED } from "
 import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, scratchOffering, type EntriesAnswer } from "../scripts/lib/clients-check/gateway.ts";
 import { contract2Differences, contract2Rows, gatewayNamesOf, UNNAMED_TYPES } from "../scripts/lib/clients-check/provimux-names.ts";
 import { routesOf, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
-import type { Dataset } from "../src/core/reading.ts";
+import type { Dataset } from "../packages/reading/src/index.ts";
 import { ROOT } from "./helpers.ts";
 
-const examples = JSON.parse(readFileSync(join(ROOT, "public", "reading-examples.json"), "utf8")) as { dataset: Dataset };
+const examples = JSON.parse(readFileSync(join(ROOT, "packages", "reading", "examples.json"), "utf8")) as { dataset: Dataset };
 
 describe("the scratch gateway", () => {
   it("never uses 8317 or 8787", async () => {

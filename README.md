@@ -1235,13 +1235,20 @@ and never fills a blank. The rules are the API guide's section "Reading the data
 from the guide in `src/core/openapi.ts`); the design they come from, with the decisions of 2026-12-01, is
 `docs/design/clients-read-as-is.md`.
 
-- **The reference reader**, `src/core/reading.ts`: `read(dataset, route, situation)` gives the values of a route (Pi
-  with a key or a login, or a gateway's model and its accounts) for a request's facts (its size, the lifetime it
-  asks for, its service tier, its instant). It reads the API's answers and nothing else.
-- **The worked examples**, `public/reading-examples.json`, published at `https://providers.dev/reading-examples.json`:
-  a small fictional dataset, cut to the fields the rules read, with routes, situations and the values a reader must
-  give. Each client copies the file into its tests; `tests/reading.test.ts` runs the reference reader over it. A
-  change of a rule changes the reader, the guide and the examples in one commit.
+- **The reference reader**, the npm package `providers-dev-reading` (`packages/reading/`, with its own README,
+  version and changelog): `read(dataset, route, situation)` gives the values of a route (Pi with a key or a login,
+  or a gateway's model and its accounts) for a request's facts (its size, the lifetime it asks for, its service tier,
+  its instant). It reads the API's answers and nothing else. The site and the consistency check import its source;
+  pi-provimux and pi-cache-keeper install it from npm at an exact version.
+- **The worked examples**, `packages/reading/examples.json`, published at `https://providers.dev/reading-examples.json`
+  (the build copies it there): a small fictional dataset, cut to the fields the rules read, with routes, situations
+  and the values a reader must give. It is the package's test suite (`npm run test:reading`, part of `npm run
+  check`), and each client runs it through its own path to the values. A change of a rule changes the reader, the
+  guide and the examples in one commit, with a minor version of the package.
+- **Publishing the package**: `.github/workflows/publish-reading.yml`, started by pushing a tag `reading-v<version>`
+  to GitHub. It checks that the tag's version is the package's, builds, tests the packed archive and publishes that
+  archive through npm's trusted publisher (OIDC, no token) with provenance. `packages/reading/PUBLISHING.md` has the
+  details and the owner's one-time steps on npmjs.com.
 
 ### The clients' consistency check
 

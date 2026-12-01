@@ -32,6 +32,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `worker/` | the Cloudflare Worker; `worker/generated/` is its bundle (not in git) | `npm run data` writes `worker/generated/` |
 | `src/pages/`, `src/client/` | the site | |
 | `src/pages/reference-content/articles/`, `src/components/articles/`, `public/articles/` | the articles (`/articles/`), their components and pictures (README, "Write an article") | writers |
+| `packages/reading/` | the npm package `providers-dev-reading`: the reference reader and the worked examples (`examples.json`), with its own version, tests, README and changelog | people; published by a tag `reading-v<version>` (`.github/workflows/publish-reading.yml`) |
 
 ## Rules
 
@@ -276,9 +277,15 @@ The baseline is imported from models.dev; our additions, corrections and measure
   benchmark as it is. A number on a page carries its date and what it rests on, and a setup with one run is said to
   have one.
 - Clients read the data as is (the owner, 2026-12-01; `docs/design/clients-read-as-is.md`): the rules R1 to R8 are the
-  API guide's "Reading the data as a client", the reference reader `src/core/reading.ts` is them as code, and
-  `public/reading-examples.json` holds the worked examples each client copies into its tests. A change of a rule
-  changes the three in one commit; `tests/reading.test.ts` holds them together. The reader reads the API's answers
+  API guide's "Reading the data as a client", the npm package `providers-dev-reading` (`packages/reading/`, the
+  reference reader) is them as code, and its `examples.json` holds the worked examples, its test suite and every
+  client's; the build publishes that file at `/reading-examples.json`. The site, the check and the clients import the
+  package; nothing keeps a copy, and the site imports its source (`packages/reading/src/index.ts`). A change of a rule
+  changes the guide, the reader and the examples in one commit, with a minor version of the package (its README,
+  "Versions"); `tests/reading.test.ts` and the package's own tests (`npm run test:reading`) hold them together. The
+  package has no runtime dependency and imports nothing. To publish a version: raise it in `package.json`,
+  `examples.json` (`reader`), the README's table and `CHANGELOG.md`, push `main`, then push the tag
+  `reading-v<version>` at that commit to GitHub. Never `npm publish` by hand. The reader reads the API's answers
   only: no other entry, source or model name, no multiplied rate, no filled blank. `npm run check:clients` (by hand,
   never in `npm run check` or Publish) compares the clients with it; it never uses port 8317 or 8787, sends no model
   request, reads no credential and runs the extensions with a temporary `HOME` and Pi folder.
@@ -294,7 +301,7 @@ npm run build       # data + the check of Devin's models page (warns only) + Wor
 npm run build:site  # templates and product sites only; the pages are not made again
 npm run dev         # build + wrangler dev
 npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare
-npm run check       # eslint + tsc + astro check + vitest
+npm run check       # eslint + tsc + astro check + vitest + the reading package's tests
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
 npm run check:clients -- --provimux <binary>   # the clients against the reference reader (README, "The clients' consistency check")
 ```
