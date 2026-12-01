@@ -1,6 +1,6 @@
 {
   "name": "providers-dev-reading",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "providers.dev's reading rules (R1 to R8) as code: the values of a model on a route, for a request, from providers.dev's answers. With the worked examples every client tests against.",
   "type": "module",
   "keywords": [

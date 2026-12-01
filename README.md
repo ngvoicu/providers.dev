@@ -998,6 +998,11 @@ billing state, and the gateways that do the same, with the first released versio
 while not released). `[]` on every control but `cache.retention` of the Claude subscription entries, where it holds
 Claude Code's main-conversation rule (1 hour on included usage, 5 minutes on usage credits; 5 minutes for other
 requests) and Provimux. Its format is under "Pricing and request controls" below.
+1.22.1 changed a reading rule, a patch step: the structure is the same. R5: where a gateway cannot say what it adds
+to a request on an account (Provimux's `adds` is `null` in its contract 2, since 8.1.8-pmx.4, where a configured
+payload rule can reach the request's cache fields), the lifetime asked for is unknown. Neither the client's value nor
+the control's default stands in, so a client relies on no cache lifetime and prices no cache write there; the other
+parts of the price stand. The reference reader, `providers-dev-reading` 1.1.0, and its worked examples say the same.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

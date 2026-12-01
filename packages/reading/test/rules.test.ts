@@ -1,5 +1,5 @@
-// Cases of a rule beside the worked examples, over the examples' dataset: the edges of R4's introductory price and of
-// R8's accounts.
+// Cases of a rule beside the worked examples, over the examples' dataset: the edges of R4's introductory price, of
+// R5's unknown adds and of R8's accounts.
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import type { Dataset, GatewayAccount, Route, Situation } from "../src/index.ts";
@@ -82,5 +82,39 @@ describe(`R8: one entry named on two accounts, on ${testing}`, () => {
   it("two accounts that add the same read as one", () => {
     assert.deepEqual(read(file.dataset, routeOf([login, { ...key, adds: login.adds }]), at), read(file.dataset, routeOf([login]), at));
     assert.deepEqual(read(file.dataset, routeOf([key, { ...login, adds: {} }]), at), read(file.dataset, routeOf([key]), at));
+  });
+});
+
+describe(`R5: a gateway that cannot say what it adds (adds null), on ${testing}`, () => {
+  const { askedLifetime } = reading;
+  const at = (lifetime: string | null): Situation => ({ input_tokens: 50_000, lifetime, service_tier: null, at: "2027-01-10T06:00:00.000Z" });
+  const claude = (adds: GatewayAccount["adds"]): Route => ({ kind: "provimux", model: "claude-opus-5-5", accounts: [{ access: "login", answered: ["claude-subscription/claude-opus-5-5"], expected: null, adds }] });
+  const summary = (file.dataset.summaries as Array<{ ref: string }>).find((one) => one.ref === "claude-subscription/claude-opus-5-5")!;
+
+  it("the lifetime asked is unknown whatever the client sends and whatever the default", () => {
+    for (const lifetime of [null, "5m", "1h", "12h"]) {
+      assert.deepEqual(askedLifetime(summary, { lifetime }, null), { value: null, selected: false, retention_s: null, profile: null });
+      const values = read(file.dataset, claude(null), at(lifetime));
+      assert.equal(values.lifetime_s, null, String(lifetime));
+      assert.equal(values.price.cache_write, null, String(lifetime));
+      assert.deepEqual([values.price.input, values.price.output, values.price.cache_read], [4, 20, 0.2]);
+    }
+  });
+
+  it("{} is not null: the client's value, then the default, stand", () => {
+    assert.equal(read(file.dataset, claude({}), at("1h")).price.cache_write, 8);
+    assert.equal(read(file.dataset, claude({}), at(null)).price.cache_write, 5);
+    assert.equal(read(file.dataset, claude({}), at(null)).lifetime_s, 300);
+  });
+
+  it("an account with adds null beside one that adds 1h, in either order: no lifetime and no write price", () => {
+    const one = { access: "login" as const, answered: [], expected: "claude-subscription/claude-opus-5-5", adds: { "cache.retention": "1h" } };
+    const unknown = { ...one, adds: null };
+    for (const accounts of [[one, unknown], [unknown, one]]) {
+      const values = read(file.dataset, { kind: "provimux", model: "claude-opus-5-5", accounts }, at(null));
+      assert.equal(values.lifetime_s, null);
+      assert.equal(values.price.cache_write, null);
+      assert.equal(values.price.input, 4);
+    }
   });
 });

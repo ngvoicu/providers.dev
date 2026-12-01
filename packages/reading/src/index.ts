@@ -5,4 +5,4 @@
 export * from "./read.ts";
 
 /** The version of providers.dev's API (/api/v1) whose answers and rules this version of the package reads. */
-export const API = "1.22.0";
+export const API = "1.22.1";

@@ -2,6 +2,22 @@
 
 One entry per published version. A minor version is one rule change (README, "Versions").
 
+## [1.1.0] - 2026-12-02
+
+API 1.22.1. R5: a gateway account whose `adds` is `null` makes the lifetime asked for unknown. Provimux's contract 2
+(`GET /v1/models?include=entries`) states `null` where a configured payload rule can reach the request's cache fields
+(Codex and OpenAI `prompt_cache_options` or `prompt_cache_retention`, Claude and Kimi `cache_control`), since
+8.1.8-pmx.4; `{}` still means it adds nothing. With `null` neither the client's value nor the control's default
+stands in: `lifetime_s` and `price.cache_write` are `null`, and the other parts of the price stand.
+
+- `GatewayAccount.adds` is `Record<string, string> | null`; `askedLifetime(summary, situation, null)` selects nothing.
+- R8: for one entry on two accounts, an unknown cache-write price comes before any known one, since it may be any, so
+  the whole price has no cache-write price where one account's `adds` is `null`.
+- Worked examples: `r5-codex-login-adds-nothing`, `r5-codex-login-adds-unknown`, `r5-claude-login-adds-unknown`,
+  `r8-claude-entry-on-two-accounts-one-adds-unknown`, over `openai-codex/gpt-6.2-astra` and
+  `claude-subscription/claude-opus-5-5`, cut from providers.dev's answers of 2 December 2026. No earlier example
+  changes its values.
+
 ## [1.0.0] - 2026-12-02
 
 API 1.22.0. The reference reader of providers.dev (R1 to R8) and its worked examples, moved out of the site's

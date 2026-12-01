@@ -45,7 +45,7 @@ The exports:
 | `UNKNOWN` | The values when nothing is known. |
 | `PROVIMUX_READER_CLIENT` | The client id providers.dev's measurements give Pi with pi-provimux, through Provimux (R6). |
 | `API` | The version of providers.dev's API this version of the package reads. |
-| `Dataset`, `Route`, `GatewayAccount`, `Situation`, `Values`, `PriceValues`, `ReaderOptions` | The shapes. |
+| `Dataset`, `Route`, `GatewayAccount` (its `adds` is `null` where the gateway cannot say what it adds), `Situation`, `Values`, `PriceValues`, `ReaderOptions` | The shapes. |
 
 ## The rules
 
@@ -58,7 +58,7 @@ The rules are the API guide's section
 | R2 | The entry of a model behind a gateway: the one the gateway names, exactly as named. |
 | R3 | The price by size of request: the tier the request's input tokens are above, else the base rates. |
 | R4 | A dated change: the price at publication until `next_change.at`, then the next one; an introductory price before `list_from`. |
-| R5 | The lifetime a request asks for: what the answer reports, else what the request carries, else the control's default. |
+| R5 | The lifetime a request asks for: what the answer reports, else what the request carries, else the control's default. Where the gateway cannot say what it adds (`adds: null`), unknown. |
 | R6 | Through a proxy: the lifetime measured for the reader's own client, else the safe value. |
 | R7 | A limit the entry lacks: the provider's listing gives it, marked as listed. |
 | R8 | Several entries, and it is not known which serves: the smallest limit and lifetime, the dearest whole price. |
@@ -89,8 +89,9 @@ Each version reads one version of providers.dev's API, the `API` export:
 | Package | API |
 |---|---|
 | 1.0.0 | 1.22.0 |
+| 1.1.0 | 1.22.1 |
 
-A client names the exact version (`"providers-dev-reading": "1.0.0"`, no range), so that what its users run is what
+A client names the exact version (`"providers-dev-reading": "1.1.0"`, no range), so that what its users run is what
 was tested.
 
 ## Where it lives

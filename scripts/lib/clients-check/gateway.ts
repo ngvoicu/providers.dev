@@ -32,7 +32,7 @@ export interface EntriesAnswer {
   contract?: number;
   data: Array<{ id: string; accounts?: EntriesRow[] }>;
 }
-export interface EntriesRow { provider: string; kind: string; account?: string; answered?: Array<{ entry: string | null }>; expected?: string | null; adds?: Record<string, string> }
+export interface EntriesRow { provider: string; kind: string; account?: string; answered?: Array<{ entry: string | null }>; expected?: string | null; adds?: Record<string, string> | null }
 
 /**
  * The made-up account of each providers.dev provider the gateway's map names: the gateway's provider and kind its row

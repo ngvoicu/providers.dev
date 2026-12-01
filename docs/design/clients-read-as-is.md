@@ -125,7 +125,12 @@ a client", `/docs/api/#reading`). A client implements them and no other. The rul
   the write price is the rate with no lifetime key, else the rate of the shortest lifetime (the default write, as
   1.17.0 states for a tier). A value no option names selects nothing. [A write rate keyed by no lifetime is the price
   of every lifetime; where the rates are keyed by other lifetimes only, the lifetime asked has none. An option whose
-  value is null is what a request sends when it names none: no value selects it.]
+  value is null is what a request sends when it names none: no value selects it. Where the gateway cannot say what it
+  adds on the account (contract 2's `adds: null`, Provimux 8.1.8-pmx.4, where a configured payload rule can reach the
+  request's cache fields), the lifetime asked is unknown: neither the client's value nor the default stands in, so no
+  lifetime to rely on and no cache-write price (the chief, 2026-12-02, on the review that found a payload override can
+  turn a 30-minute write at 10 into a 12-hour write at 20; worked examples `r5-codex-login-adds-unknown`,
+  `r5-claude-login-adds-unknown`, `r8-claude-entry-on-two-accounts-one-adds-unknown`).]
 - **R6. Through a proxy** (decision D1). A reader that is one of the clients providers.dev measures with reads, for
   the profile, the lowest `lifetime_s` of the measured items of `cache_lifetime.lifetimes` whose `client` is its own.
   Pi with pi-provimux through Provimux is `agent+cliproxyapi`. Where there is no such item it reads the safe value.
@@ -686,7 +691,7 @@ interface GatewayAccount {
   access: "login" | "key";
   answered: string[];             // the entries its answers named, newest first
   expected: string | null;        // the entry the gateway expects (D2)
-  adds: Record<string, string>;   // what the gateway adds to the request, by control id: { "cache.retention": "1h" }
+  adds: Record<string, string> | null; // what the gateway adds to the request, by control id: { "cache.retention": "1h" }; null = unknown (R5)
 }
 
 /** The answers of providers.dev a client holds. */
