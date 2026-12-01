@@ -741,6 +741,14 @@
     font-size: 0.88rem;
     line-height: 1.45;
   }
+  /* What a subscription entry is counted at: its API twin's price, or why it has none */
+  .price-counted {
+    max-width: 62rem;
+    margin: 0.3rem 0 0;
+    color: var(--fg);
+    font-size: 0.88rem;
+    line-height: 1.45;
+  }
   /* Who a free price is free for, in the source's words: in sight under the answer, in the text colour */
   .price-terms {
     max-width: 62rem;

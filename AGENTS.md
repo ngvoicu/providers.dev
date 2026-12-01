@@ -24,7 +24,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 |---|---|---|
 | `data/upstream/` | the last good import of models.dev, one file per provider | `npm run sync` only |
 | `data/sources/` | the measurements file (`observed.json`) and the discovery file (`listed.json`) from groundtruth | `npm run sync` only |
-| `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels | people |
+| `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels, API twins | people |
 | `data/published/` | the resolved publication (not in git) | `npm run data` only |
 | `data/teamvssolo/` | the results file of teamvssolo.providers.dev, in the Team vs Solo benchmark's published shape; absent until the first round is complete (README, "Team vs Solo's site") | copied from the benchmark, never edited by hand |
 | `src/core/` | pure logic shared by scripts, Worker, pages and browser: merge, resolve, entries, query, api, render | |
@@ -101,6 +101,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
   of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
   that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
+- A subscription entry's API twin (`api_twin`) and the price a client counts it at (`counted_price`, the twin's
+  `safe.price` copied whole) are chosen once, in `chooseTwins` and `layCounted` (`src/core/twin.ts`): the canonical
+  model first, then `data/authored/api-twins.yaml` (one entry, or a login whose models keep the maker's API ids), each
+  rule with the maker's page as evidence. Never a different model or "the nearest"; with none, `api_twin: null` and
+  `api_twin_unknown_reason` says why. The entry's own price is not changed by it. No client guesses a twin (README,
+  "Name the API twin of a subscription entry").
 - Devin's models page is a check, never a source (the owner, 2026-11-30): the hand-checked Devin data is the only thing
   published, and nothing read from the page is stored or published. `npm run build` runs `scripts/devin-check.ts`
   after `npm run data`: it reads the page (`src/core/devin-page.ts`) and compares it with the Devin entries just built

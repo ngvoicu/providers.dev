@@ -19,7 +19,7 @@ import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } fr
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
 import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "./safe.ts";
-import { Access, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
+import { Access, type ApiTwin, type ApiTwinUnknown, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const json = z.json();
@@ -485,6 +485,27 @@ export const PiSummarySchema = z
   })
   .describe("The Pi block of an entry in short.") satisfies z.ZodType<PiSummary>;
 
+// ---- the API twin of a subscription entry, and the price it is counted at (since 1.18.0)
+export const ApiTwinSchema = z
+  .strictObject({
+    id: z.string().describe("provider/model of the same model's entry on the maker's own API (anthropic, openai, google, alibaba, minimax, zhipuai and so on), an entry of the catalog reached by API key."),
+    basis: z.enum(["canonical_id", "authored"]).describe("canonical_id = the entry's canonical model names it: the maker's entry of that id, else the first by id whose canonical model it is. authored = providers.dev names it in its data (data/authored/api-twins.yaml), with the maker's page as source, where the canonical model names none: for one entry, or for every entry of a login whose models keep the maker's API ids (the Claude login: anthropic/<the same id>; the Codex login: openai/<the same id>)."),
+    source: z.url().nullable().describe("The page the choice rests on: for authored, the maker's page of the model; for canonical_id, the evidence of a canonical model providers.dev set. Null on a canonical model as models.dev imports it."),
+    date: date.nullable().describe("The day of that source; for a canonical model imported from models.dev, the import date."),
+  })
+  .describe("The same model's entry on the maker's own API: what a client counts a subscription entry at. Never a different model, never the nearest one. Since 1.18.0.") satisfies z.ZodType<ApiTwin>;
+export const ApiTwinUnknownSchema = z
+  .strictObject({
+    kind: z.enum(["no_api_model", "not_established", "not_listed"]).describe("no_api_model = the maker offers the model in its own products and no API of it is listed (Cognition's SWE models). not_established = which API model the entry is is not established (an Auto model that picks one per request, a name the vendor does not tie to one checkpoint). not_listed = the twin is known, and the catalog has no API entry of it (the maker's provider lists none, or providers.dev leaves it out). Other values may be added."),
+    text: z.string().min(1).describe("Why, in one or two short sentences, as the entry's page prints it."),
+    date: date.nullable().describe("The day of the evidence the statement rests on. Null where it rests on the catalog itself."),
+    evidence_url: z.url().nullable().describe("That evidence."),
+  })
+  .describe("Why a subscription entry has no API twin. Since 1.18.0.") satisfies z.ZodType<ApiTwinUnknown>;
+const apiTwin = ApiTwinSchema.nullable().describe("On a subscription entry: the same model's entry on the maker's own API, which a client counts the subscription at. Null on a subscription entry with none (api_twin_unknown_reason says why), and on every entry not reached by a subscription. Since 1.18.0.");
+const apiTwinUnknown = ApiTwinUnknownSchema.nullable().describe("Why a subscription entry has no API twin. Null where it has one, and on every entry not reached by a subscription. Since 1.18.0.");
+const countedPrice = SafePriceSchema.nullable().describe("The price a client counts a subscription entry at: safe.price of the API twin (api_twin.id), copied whole when the data is built, its sources, tiers and cache-write prices by lifetime included. It is never what the subscription bills; the entry's own price stays in pricing and safe.price. Null where api_twin is null. Since 1.18.0.");
+
 // ---- the providers_dev record of an entry and of a provider
 export const EntryExtensionSchema = z
   .strictObject({
@@ -497,6 +518,9 @@ export const EntryExtensionSchema = z
       .describe("Fields an added entry takes from another entry: identity, and cost where a subscription entry carries the API list price. Null = nothing is inherited."),
     cache: EntryCacheSchema,
     pricing: PricingSchema,
+    api_twin: apiTwin,
+    api_twin_unknown_reason: apiTwinUnknown,
+    counted_price: countedPrice,
     request_controls: RequestControlsSchema,
     limits: z.strictObject({
       measured: z.array(MeasuredLimitSchema).describe("Limit evaluations on this entry. Empty = none."),
@@ -583,6 +607,9 @@ export const EntrySummarySchema = z
     price_out: z.number().nullable().describe("The same for output."),
     price_from: z.string().nullable().describe("On a subscription entry: the ref of the API entry whose list price this is. The entry itself is not paid per token. Null = the price is the entry's own."),
     price_at_publication: PriceAtPublicationSchema.describe("The price at generated_at of every charge, which rule on the date alone holds then, and the next dated change. Since 1.12.0."),
+    api_twin: apiTwin.describe("providers_dev.api_twin of the full entry. Since 1.18.0."),
+    api_twin_unknown_reason: apiTwinUnknown.describe("providers_dev.api_twin_unknown_reason of the full entry. Since 1.18.0."),
+    counted_price: countedPrice.describe("providers_dev.counted_price of the full entry: safe.price of the API twin. Since 1.18.0."),
     pricing: PricingSchema.describe("The same normalized pricing record as providers_dev.pricing on the full entry, including all conditions and unparsed source fields."),
     request_controls: RequestControlsSchema.describe("The same controls as providers_dev.request_controls on the full entry. Unknown and unsupported are distinct."),
     measured_input_accepted: z.number().nullable().describe("Tokens: the largest input a limit evaluation saw accepted. The real limit is at least this. Null = not measured."),
@@ -1013,6 +1040,8 @@ export const COMPONENTS = {
   SafeValue: SafeValueSchema,
   SourceValue: SourceValueSchema,
   SafePrice: SafePriceSchema,
+  ApiTwin: ApiTwinSchema,
+  ApiTwinUnknown: ApiTwinUnknownSchema,
   PriceStatement: PriceStatementSchema,
   CacheWriteLifetime: CacheWriteLifetimeSchema,
   PriceTier: PriceTierSchema,

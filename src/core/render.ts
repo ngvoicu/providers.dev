@@ -531,6 +531,8 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
       : summary.access === "subscription" && pricing.rules !== null
         ? `<p class="price-whose">${e(LISTED_PRICE)}</p>`
         : "";
+  // A subscription entry: the API price a client counts it at (`api_twin`, `counted_price`), or why there is none.
+  const counted = countedLine(summary);
   // "Free" alone would hide who it is free for. The API has the terms of an offer in the note of its source and
   // nowhere else: its first sentence stands open beside the answer, the whole note stays folded with the source.
   const terms = free
@@ -546,7 +548,25 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   const then = next ? `<p class="price-then"><span class="when">Then</span>${ratesLine([...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map(inEffectItem), null, own)}</p>` : "";
   // The page the provider's own price is from, last: the answer and when it changes come before their source.
   const source = own ? priceEvidence(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" }))) : "";
-  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${terms}${then}${source}</div>`;
+  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${counted}${terms}${then}${source}</div>`;
+}
+
+/**
+ * What a client counts a subscription entry at: the API price of its twin, from `counted_price` (the statement of its
+ * source), linking the twin; or why it has none (`api_twin_unknown_reason`). Nothing on an entry that is no subscription.
+ */
+function countedLine(summary: Summary): string {
+  if (summary.access !== "subscription") return "";
+  const twin = summary.api_twin;
+  if (!twin) {
+    const why = summary.api_twin_unknown_reason;
+    return `<p class="price-counted">Counted at no API price: ${e(why ? why.text : UNKNOWN)}</p>`;
+  }
+  const price = summary.counted_price;
+  const stated = price ? price.sources.find((item) => item.source === price.source) : undefined;
+  const amount = (value: number | null | undefined): string => (value === null || value === undefined ? UNKNOWN : usdUnrounded(value));
+  const rates = stated ? `${amount(stated.input)} / ${amount(stated.output)} per 1M tokens (input / output)` : UNKNOWN;
+  return `<p class="price-counted">Counted at the API price of <a href="${e(entryHref(twin.id))}"><code>${e(twin.id)}</code></a>: ${rates}</p>`;
 }
 
 /** The mark of a dated rate: `Applies now`, `Replaced` or `Next`. `after` is text that closes it (the comma between two charges). */

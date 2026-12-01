@@ -366,6 +366,26 @@ the published threshold, and that is the only thing a page works out.
 then the first matching id pattern, then the default. Only providers named there, and the ones we add, count as
 reviewed; the site marks the rest "by default" or "by name".
 
+### Name the API twin of a subscription entry
+
+Every entry of a subscription (a Claude or Codex login, GitHub Copilot, a coding plan) publishes `api_twin`: the same
+model's entry on the maker's own API, which a client such as pi-provimux or pi-cache-keeper counts the subscription at,
+and `counted_price`, that entry's `safe.price` copied whole (API 1.18.0, `src/core/twin.ts`). Its own price stays as it
+is. The choice is made once, in this order:
+
+1. its canonical model (`canonical_id`), where that names an API entry at the maker's own provider: the entry of that
+   id, else the first by id whose canonical model it is (`basis: "canonical_id"`);
+2. a rule for the entry in `data/authored/api-twins.yaml` (`entries`): `twin: provider/model`, or `twin: null` with
+   `unknown` (`no_api_model`, `not_established`, `not_listed`) and the text the page prints;
+3. a rule for its provider there (`providers`): every entry is the maker's API model of the same id at `lab` (the
+   Claude login is `anthropic/<id>`, the Codex login `openai/<id>`).
+
+Each rule has a reason and `documented` evidence: the maker's own page for the model. A twin is the same model, never
+the nearest one: a twin of another canonical model fails the build (**api-twin-conflict**). With no twin,
+`api_twin_unknown_reason` says why; an entry with no canonical model and no rule is published so, with the warning
+**api-twin-unmapped**. A rule the canonical model makes needless warns **api-twin-redundant**; one for an entry or
+provider not in the catalog, **api-twin-orphan**.
+
 ### Pair Pi's spelling with the catalog's
 
 A Pi model reaches the entry with its own provider id and model id. Where Pi spells a provider or a model otherwise,

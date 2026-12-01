@@ -4,10 +4,10 @@ import { cacheFacts, type CacheLifetimeRecord, type CacheMode, type CacheRetenti
 import type { InputWindow } from "./limits.ts";
 import { isObject, type JsonObject } from "./merge.ts";
 import type { PiSummary } from "./pi.ts";
-import type { SafeValues } from "./safe.ts";
+import type { SafePrice, SafeValues } from "./safe.ts";
 import type { Pricing, RequestControls } from "./policy-contract.ts";
 import { priceAt, priceAtPublication, type PriceAtPublication } from "./price-at.ts";
-import { NS, type Access, type Catalog, type ModelExtension, type ProviderExtension } from "./schema.ts";
+import { NS, type Access, type ApiTwin, type ApiTwinUnknown, type Catalog, type ModelExtension, type ProviderExtension } from "./schema.ts";
 
 export { cacheFacts, durationSeconds } from "./cache.ts";
 export type { CacheMode, CacheSupport } from "./cache.ts";
@@ -61,6 +61,12 @@ export interface Summary {
    * holds then, and the next dated change. Worked out with price_in and price_out (src/core/price-at.ts). Since 1.12.0.
    */
   price_at_publication: PriceAtPublication;
+  /** On a subscription entry: the same model's entry on the maker's own API (src/core/twin.ts). Since 1.18.0. */
+  api_twin: ApiTwin | null;
+  /** Why a subscription entry has no twin. Null where it has one, and on every other entry. Since 1.18.0. */
+  api_twin_unknown_reason: ApiTwinUnknown | null;
+  /** The twin's safe.price: what a client counts the subscription at, never what it is billed. Since 1.18.0. */
+  counted_price: SafePrice | null;
   pricing: Pricing;
   request_controls: RequestControls;
   /** The largest input an evaluation saw accepted on this entry, in tokens. The real limit is at least this. Null = not measured. */
@@ -199,6 +205,9 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     price_out: priceAt(extension.pricing, "output", at),
     price_from: extension.pricing.billing === "reference" ? extension.pricing.reference_ref : null,
     price_at_publication: priceAtPublication(extension.pricing, at),
+    api_twin: extension.api_twin,
+    api_twin_unknown_reason: extension.api_twin_unknown_reason,
+    counted_price: extension.counted_price,
     pricing: extension.pricing,
     request_controls: extension.request_controls,
     measured_input_accepted: accepted.length > 0 ? Math.max(...accepted) : null,

@@ -1,0 +1,223 @@
+# The API twin of a subscription entry: the same model's entry on the maker's own API, which a client counts the
+# subscription at (`api_twin` and `counted_price`, API 1.18.0; src/core/twin.ts). The entry's canonical model names it
+# first: these rules are read only where it names no API entry in the catalog. Never a different model, never "the
+# nearest": a twin of another canonical model fails the build.
+#
+# providers: every entry of a subscription provider is the maker's API model of the same id at `lab`.
+# entries:   one entry: `twin` is the API entry, or null with `unknown` (no_api_model, not_established, not_listed)
+#            saying why.
+# Each rule has the maker's own page for the model as its evidence.
+providers:
+  - provider: claude-subscription
+    lab: anthropic
+    reason: >-
+      The Claude login (Claude Code with a Pro or Max plan) serves Anthropic's models under their Claude API ids:
+      claude-opus-5-5 is Claude Opus 5.5 on the Claude API, claude-fable-5-2 Claude Fable 5.2.
+    evidence:
+      - kind: documented
+        url: https://platform.claude.com/docs/en/about-claude/models/overview
+        date: "2026-12-01"
+        note: 'Models overview, "Latest models": "Claude API ID | `claude-fable-5-2` | `claude-opus-5-5` | `claude-sonnet-5-5` | `claude-haiku-5-5`"; "Pricing | $8 / input MTok, $40 / output MTok | $4 / input MTok, $20 / output MTok | $2 / input MTok, $10 / output MTok | From $0.10 / input MTok, From $0.50 / output MTok".'
+  - provider: openai-codex
+    lab: openai
+    reason: >-
+      The Codex sign-in with a ChatGPT plan serves OpenAI's models under their API ids: a Codex-login GPT entry is
+      openai/<the same id>.
+    evidence:
+      - kind: documented
+        url: https://platform.openai.com/docs/models
+        date: "2026-12-01"
+        note: OpenAI's models page lists its API models by id. Every openai-codex entry's canonical model names openai/<its id> today, so this rule is read only for a Codex entry with no canonical model.
+  - provider: minimax-coding-plan
+    lab: minimax
+    reason: MiniMax's coding plan serves MiniMax's own models under their API ids (MiniMax-M2.5, MiniMax-M2.5-highspeed, MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M3).
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026). The pricing page of the same day lists MiniMax-M3.1-Flash and MiniMax-M3 only.'
+  - provider: minimax-cn-coding-plan
+    lab: minimax
+    reason: MiniMax's coding plan (China) serves MiniMax's own models under their API ids (MiniMax-M2.5, MiniMax-M2.5-highspeed, MiniMax-M2.7, MiniMax-M2.7-highspeed, MiniMax-M3).
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026); "Released MiniMax-M2.7 series (MiniMax-M2.7 / M2.7-highspeed)" (Mar. 18, 2026); "Released MiniMax-M3" (Jun. 1, 2026).'
+entries:
+  # ---- Alibaba's Coding Plan: Qwen, GLM, Kimi and MiniMax models; each twin is at its own maker.
+  - entry: alibaba-coding-plan/qwen3.5-plus
+    twin: alibaba/qwen3.5-plus
+    reason: Alibaba Cloud Model Studio's API model qwen3.5-plus, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.5-plus > Current capabilities are equivalent to qwen3.5-plus-2026-02-15 International 0<Token≤256K $0.4 $2.4". The Coding Plan overview lists "qwen3.5-plus (supports image understanding)".'
+  - entry: alibaba-coding-plan-cn/qwen3.5-plus
+    twin: alibaba/qwen3.5-plus
+    reason: Alibaba Cloud Model Studio's API model qwen3.5-plus, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.5-plus > Current capabilities are equivalent to qwen3.5-plus-2026-02-15 International 0<Token≤256K $0.4 $2.4".'
+  - entry: alibaba-coding-plan/qwen3.6-plus
+    twin: alibaba/qwen3.6-plus
+    reason: Alibaba Cloud Model Studio's API model qwen3.6-plus, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.6-plus > Current capabilities are equivalent to qwen3.6-plus-2026-04-02 International 0<Token≤256K $0.5 $3". The Coding Plan overview lists "qwen3.6-plus (supports image understanding)".'
+  - entry: alibaba-coding-plan-cn/qwen3.6-plus
+    twin: alibaba/qwen3.6-plus
+    reason: Alibaba Cloud Model Studio's API model qwen3.6-plus, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-01"
+        note: 'Model Invocation Pricing, International: "qwen3.6-plus > Current capabilities are equivalent to qwen3.6-plus-2026-04-02 International 0<Token≤256K $0.5 $3".'
+  - entry: alibaba-coding-plan/glm-5
+    twin: zhipuai/glm-5
+    reason: Zhipu's API model glm-5, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://docs.bigmodel.cn/cn/guide/models/text/glm-5
+        date: "2026-12-01"
+        note: 'Zhipu''s GLM-5 page: the call example sends "model": "glm-5" to https://open.bigmodel.cn/api/paas/v4/chat/completions.'
+  - entry: alibaba-coding-plan-cn/glm-5
+    twin: zhipuai/glm-5
+    reason: Zhipu's API model glm-5, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://docs.bigmodel.cn/cn/guide/models/text/glm-5
+        date: "2026-12-01"
+        note: 'Zhipu''s GLM-5 page: the call example sends "model": "glm-5" to https://open.bigmodel.cn/api/paas/v4/chat/completions.'
+  - entry: alibaba-coding-plan/MiniMax-M2.5
+    twin: minimax/MiniMax-M2.5
+    reason: MiniMax's API model MiniMax-M2.5, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026).'
+  - entry: alibaba-coding-plan-cn/MiniMax-M2.5
+    twin: minimax/MiniMax-M2.5
+    reason: MiniMax's API model MiniMax-M2.5, which the Coding Plan names.
+    evidence:
+      - kind: documented
+        url: https://platform.minimax.io/docs/release-notes/models
+        date: "2026-12-01"
+        note: 'Release notes, Models: "Released MiniMax-M2.5 series models (MiniMax-M2.5 / M2.5-highspeed)" (Feb. 2026).'
+  - entry: alibaba-coding-plan/kimi-k2.5
+    twin: null
+    unknown:
+      kind: not_listed
+      text: Its twin is Moonshot AI's API model kimi-k2.5, and the catalog has no moonshotai entry of it.
+    reason: The Coding Plan names kimi-k2.5, Moonshot AI's model; models.dev lists no kimi-k2.5 at moonshotai.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/coding-plan
+        date: "2026-12-01"
+        note: 'Coding Plan overview, Pro Plan, "Featured Models: qwen3.7-plus, qwen3.6-plus, kimi-k2.5, glm-5, MiniMax-M2.5; More Models: qwen3.5-plus".'
+  - entry: alibaba-coding-plan-cn/kimi-k2.5
+    twin: null
+    unknown:
+      kind: not_listed
+      text: Its twin is Moonshot AI's API model kimi-k2.5, and the catalog has no moonshotai entry of it.
+    reason: The Coding Plan names kimi-k2.5, Moonshot AI's model; models.dev lists no kimi-k2.5 at moonshotai.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/coding-plan
+        date: "2026-12-01"
+        note: 'Coding Plan overview, Pro Plan, "Featured Models: qwen3.7-plus, qwen3.6-plus, kimi-k2.5, glm-5, MiniMax-M2.5".'
+  # ---- Tencent's Coding Plan: one id, "Auto", which picks a model per request.
+  - entry: tencent-coding-plan/tc-code-latest
+    twin: null
+    unknown:
+      kind: not_established
+      text: tc-code-latest is Tencent's "Auto" model, which picks a model for each request; no single API model is the same.
+    reason: Tencent documents tc-code-latest as Auto, matched to a model by an algorithm.
+    evidence:
+      - kind: documented
+        url: https://cloud.tencent.com/document/product/1772/128947
+        date: "2026-12-01"
+        note: '"选择 Auto 模型会通过算法自动匹配模型" (choosing the Auto model matches a model automatically by an algorithm); table "模型 | model 参数值": "Auto | tc-code-latest".'
+  # ---- Devin: models whose maker's API model Devin does not name, and Cognition's own models.
+  - entry: devin/deepseek-v4-flash
+    twin: null
+    unknown:
+      kind: not_established
+      text: DeepSeek routes the id deepseek-v4-flash to V4.1 Flash since 2026-09-10, and Devin does not say which of the two it serves.
+    reason: Devin's page names "DeepSeek V4 Flash" and no DeepSeek API model.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: Devin prices "DeepSeek V4 Flash High" and "DeepSeek V4 Flash Max" on its models page, and names no DeepSeek model id.
+  - entry: devin/nemotron-3-ultra
+    twin: null
+    unknown:
+      kind: not_established
+      text: NVIDIA's API model is nemotron-3-ultra-550b-a55b, and Devin does not say which checkpoint it serves.
+    reason: Devin's page names "Nemotron 3 Ultra" and no NVIDIA API model.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: Devin prices "Nemotron 3 Ultra High", "Nemotron 3 Ultra Medium" and "Nemotron 3 Ultra None" on its models page, and names no NVIDIA model id.
+  - entry: devin/swe-1-6
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin and Windsurf; no API of it is listed." }
+    reason: SWE-1.6 is Cognition's in-house model.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-1-6
+        date: "2026-12-01"
+        note: '"We''re releasing SWE-1.6, our latest model built for software engineering agents, and we''re making it generally available in Windsurf."'
+  - entry: devin/swe-1-7
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin; no API of it is listed." }
+    reason: SWE-1.7 is Cognition's in-house model.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: Devin's models page lists SWE-1.7 among Cognition's SWE models, with Devin's own price.
+  - entry: devin/swe-2
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin; no API of it is listed." }
+    reason: SWE-2 is Cognition's in-house model.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-2
+        date: "2026-12-01"
+        note: '"Today we''re introducing SWE-2, our most advanced coding model yet." (2026-09-10). Available in Devin Desktop and the Devin CLI.'
+  - entry: devin/swe-2-1
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin; no API of it is listed." }
+    reason: SWE-2.1 is Cognition's in-house model.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: Devin's models page lists SWE-2.1 among Cognition's SWE models, with Devin's own price.
+  - entry: devin/swe-2-1-lightning
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin; no API of it is listed." }
+    reason: SWE-2.1 Ultrafast is Cognition's in-house model at a higher speed.
+    evidence:
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-11-29"
+        note: '"SWE-2.1 Ultrafast runs the same model at higher speed and costs $5 per million input tokens, $25 per million output tokens, and $0.50 per million cache reads."'
+  - entry: devin/swe-2-flash
+    twin: null
+    unknown: { kind: no_api_model, text: "Cognition's own model, which Cognition makes available in Devin; no API of it is listed." }
+    reason: SWE-2 Flash is Cognition's in-house model.
+    evidence:
+      - kind: documented
+        url: https://cognition.com/blog/swe-2-flash
+        date: "2026-12-01"
+        note: '"We''re introducing SWE-2 Flash, a fully American coding model that sets a new bar for intelligence at low cost and high speed." (2026-11-04).'

@@ -1998,6 +1998,18 @@
         "price_at_publication": {
           "ref": "PriceAtPublication"
         },
+        "api_twin": {
+          "ref": "ApiTwin",
+          "nullable": true
+        },
+        "api_twin_unknown_reason": {
+          "ref": "ApiTwinUnknown",
+          "nullable": true
+        },
+        "counted_price": {
+          "ref": "SafePrice",
+          "nullable": true
+        },
         "pricing": {
           "ref": "Pricing"
         },
@@ -2186,6 +2198,18 @@
         },
         "pricing": {
           "ref": "Pricing"
+        },
+        "api_twin": {
+          "ref": "ApiTwin",
+          "nullable": true
+        },
+        "api_twin_unknown_reason": {
+          "ref": "ApiTwinUnknown",
+          "nullable": true
+        },
+        "counted_price": {
+          "ref": "SafePrice",
+          "nullable": true
         },
         "request_controls": {
           "ref": "RequestControls"
@@ -5086,6 +5110,58 @@
           "items": {
             "ref": "PriceStatement"
           }
+        }
+      }
+    },
+    "ApiTwin": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "authored",
+            "canonical_id"
+          ]
+        },
+        "source": {
+          "type": "string",
+          "format": "uri",
+          "nullable": true
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "nullable": true
+        }
+      }
+    },
+    "ApiTwinUnknown": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "no_api_model",
+            "not_established",
+            "not_listed"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "nullable": true
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri",
+          "nullable": true
         }
       }
     },

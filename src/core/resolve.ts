@@ -25,11 +25,13 @@ import { documentedInput, inputWindow, windowMeasurement, type DocumentedField, 
 import { clone, isObject, mergePatch, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
 import { foldIntroductory, introductoryNote } from "./introductory.ts";
+import { chooseTwins, layCounted } from "./twin.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import {
   NS,
   type AccessRules,
+  type ApiTwins,
   type AuthoredModel,
   type AuthoredProvider,
   type Catalog,
@@ -77,6 +79,8 @@ export interface ResolveInput {
    * Read only to decide whether an entry providers.dev adds to a subscription has a basis (`entryBasis`).
    */
   listed?: Record<string, readonly string[]>;
+  /** The API twins providers.dev states where a canonical model names none (data/authored/api-twins.yaml). */
+  apiTwins?: ApiTwins;
 }
 
 /** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
@@ -1212,6 +1216,10 @@ export function resolve(input: ResolveInput): ResolveResult {
         inherited: extension.inherited ?? null,
         cache,
         pricing,
+        // Chosen once the whole catalog is published (src/core/twin.ts), below.
+        api_twin: null,
+        api_twin_unknown_reason: null,
+        counted_price: null,
         request_controls: requestControls,
         limits: { measured: measuredLimits, from_measurement: fromMeasurement, input_window: entryWindow },
         safe,
@@ -1247,6 +1255,18 @@ export function resolve(input: ResolveInput): ResolveResult {
       }
     }
   }
+
+  // 7. The API twin of every subscription entry, and the price it is counted at: the twin's safe price.
+  issues.push(
+    ...chooseTwins({
+      catalog: sorted,
+      rules: input.apiTwins,
+      ruledOut,
+      excluded: new Map(exclusions.filter((item) => item.kind === "entry").map((item) => [item.target, item.reason])),
+      upstreamDate: input.upstreamDate ?? null,
+    }),
+  );
+  layCounted(sorted);
 
   return { catalog: sorted, issues, exclusions, before, ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })) };
 }

@@ -8,7 +8,7 @@ import { ModelMetadataShape } from "./metadata-contract.ts";
 import { PricingDeclarationSchema, RequestControlDeclarationsSchema, type Pricing, type RequestControls } from "./policy-contract.ts";
 import type { Change, Json, JsonObject } from "./merge.ts";
 import type { PiBlock } from "./pi.ts";
-import type { ClientKind, SafeValues } from "./safe.ts";
+import type { ClientKind, SafePrice, SafeValues } from "./safe.ts";
 
 export const UPSTREAM_SCHEMA = "models.dev v2 (experimental)";
 /** Everything we add to a provider or model lives under this one key. */
@@ -293,6 +293,50 @@ export const CatalogRules = z
     }
   });
 export type CatalogRules = z.infer<typeof CatalogRules>;
+
+// ---- authored: the API twin of a subscription entry (data/authored/api-twins.yaml)
+const entryRef = z.string().regex(/^[^/]+\/.+$/, "Write the entry as provider/model");
+/**
+ * The API twin of a subscription entry where its canonical model names none: the same model's entry on the maker's own
+ * API, or none, with why. The maker's own page for the model is the evidence. Never a different model.
+ */
+export const ApiTwinEntryRule = z
+  .strictObject({
+    /** `provider/model` of the subscription entry. */
+    entry: entryRef,
+    /** `provider/model` of the maker's API entry of the same model. Null = it has none, `unknown` says why. */
+    twin: entryRef.nullable(),
+    unknown: z.strictObject({ kind: z.enum(["no_api_model", "not_established", "not_listed"]), text: z.string().min(1) }).optional(),
+    reason: z.string().min(1),
+    evidence: z.array(Evidence).min(1),
+  })
+  .superRefine((rule, ctx) => {
+    if ((rule.twin === null) !== (rule.unknown !== undefined)) ctx.addIssue({ code: "custom", message: "A rule names a twin, or says why there is none (`twin: null` with `unknown`): exactly one of the two." });
+  });
+export type ApiTwinEntryRule = z.infer<typeof ApiTwinEntryRule>;
+/** Every entry of a subscription provider is the maker's API model of the same id at `lab`, where its canonical model names none. */
+export const ApiTwinProviderRule = z.strictObject({
+  provider: z.string().regex(PROVIDER_ID),
+  lab: z.string().regex(PROVIDER_ID),
+  reason: z.string().min(1),
+  evidence: z.array(Evidence).min(1),
+});
+export type ApiTwinProviderRule = z.infer<typeof ApiTwinProviderRule>;
+export const ApiTwins = z
+  .strictObject({ providers: z.array(ApiTwinProviderRule).default([]), entries: z.array(ApiTwinEntryRule).default([]) })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.entries.forEach((rule, index) => {
+      if (seen.has(rule.entry)) ctx.addIssue({ code: "custom", path: ["entries", index], message: `${rule.entry} has two rules.` });
+      seen.add(rule.entry);
+    });
+    const providers = new Set<string>();
+    file.providers.forEach((rule, index) => {
+      if (providers.has(rule.provider)) ctx.addIssue({ code: "custom", path: ["providers", index], message: `${rule.provider} has two rules.` });
+      providers.add(rule.provider);
+    });
+  });
+export type ApiTwins = z.infer<typeof ApiTwins>;
 
 // ---- authored: access classification (data/authored/access.yaml)
 export const AccessRules = z.strictObject({
@@ -883,6 +927,25 @@ export interface MeasuredLimit {
   client_kind: ClientKind | null;
 }
 
+/** The same model's entry on the maker's own API, which a subscription entry is counted at (src/core/twin.ts). */
+export interface ApiTwin {
+  /** provider/model of the API entry. */
+  id: string;
+  /** canonical_id = the entry's canonical model names it; authored = data/authored/api-twins.yaml does. */
+  basis: "canonical_id" | "authored";
+  /** The page the choice rests on. Null on a canonical model imported from models.dev. */
+  source: string | null;
+  date: string | null;
+}
+
+/** Why a subscription entry has no API twin. */
+export interface ApiTwinUnknown {
+  kind: "no_api_model" | "not_established" | "not_listed";
+  text: string;
+  date: string | null;
+  evidence_url: string | null;
+}
+
 export interface ModelExtension {
   origin: "upstream" | "added";
   access: Access;
@@ -893,6 +956,12 @@ export interface ModelExtension {
   /** Prompt caching beyond what the source documents: what a request can ask for, and what evaluations measured. On every entry. */
   cache: EntryCache;
   pricing: Pricing;
+  /** On a subscription entry: the same model's entry on the maker's own API. Null = none, or not a subscription entry. */
+  api_twin: ApiTwin | null;
+  /** Why a subscription entry has no twin. Null where it has one, and on every other entry. */
+  api_twin_unknown_reason: ApiTwinUnknown | null;
+  /** The twin's safe.price, copied when the data is built: what a client counts the subscription at, never its bill. */
+  counted_price: SafePrice | null;
   request_controls: RequestControls;
   limits: {
     /** Limit evaluations. Empty = none. */
@@ -969,7 +1038,12 @@ export interface Issue {
     | "listed-provider-unknown"
     | "listed-sync-failed"
     | "unmapped-listing-client"
-    | "page-address-taken";
+    | "page-address-taken"
+    | "api-twin-redundant"
+    | "api-twin-not-listed"
+    | "api-twin-conflict"
+    | "api-twin-unmapped"
+    | "api-twin-orphan";
   target: string;
   message: string;
 }
