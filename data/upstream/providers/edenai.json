@@ -4642,20 +4642,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },
@@ -4751,20 +4751,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },
@@ -11736,7 +11736,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -12978,7 +12978,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -17385,7 +17385,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -19449,20 +19449,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },

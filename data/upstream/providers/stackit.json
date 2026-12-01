@@ -203,7 +203,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 128000,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -254,70 +254,6 @@
    "open_weights": true,
    "knowledge": "2023-12",
    "last_updated": "2024-12-06",
-   "recommended_api": "chat-completions"
-  },
-  "google/gemma-3-27b-it": {
-   "id": "google/gemma-3-27b-it",
-   "name": "Gemma 3 27B",
-   "description": "Open Gemma instruction model for efficient chat and self-hosted deployments",
-   "type": "chat",
-   "family": "gemma",
-   "canonical_id": "google/gemma-3-27b-it",
-   "status": "deprecated",
-   "release_date": "2025-03-12",
-   "limit": {
-    "context": 37000,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.53
-     },
-     "output": {
-      "price": 0.76
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.openai-compat.model-serving.eu01.onstackit.cloud/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08",
-   "last_updated": "2025-03-12",
    "recommended_api": "chat-completions"
   },
   "intfloat/e5-mistral-7b-instruct": {

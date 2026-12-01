@@ -879,68 +879,6 @@
    "knowledge": "2025-12-01",
    "last_updated": "2026-04-23",
    "recommended_api": "chat-completions"
-  },
-  "o4-mini": {
-   "id": "o4-mini",
-   "name": "o4-mini",
-   "description": "Fast o-series model for compact reasoning, coding, and tool use",
-   "type": "chat",
-   "family": "o-mini",
-   "canonical_id": "openai/o4-mini",
-   "release_date": "2025-04-16",
-   "limit": {
-    "context": 200000,
-    "output": 100000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.modeloracle.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05",
-   "last_updated": "2025-04-16",
-   "recommended_api": "chat-completions"
   }
  }
 }

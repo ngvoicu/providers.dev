@@ -1,7 +1,7 @@
 {
  "id": "minimax-cn",
  "name": "MiniMax (minimax.cn)",
- "doc": "https://platform.minimaxi.com/docs/guides/quickstart",
+ "doc": "https://platform.minimax.cn/docs/guides/quickstart-preparation",
  "env": [
   "MINIMAX_API_KEY"
  ],

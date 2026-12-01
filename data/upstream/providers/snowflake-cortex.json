@@ -2488,7 +2488,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 128000,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "cache": false,

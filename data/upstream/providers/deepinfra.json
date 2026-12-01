@@ -2282,7 +2282,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -2631,6 +2631,82 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "RadixArk/DaisyRose-27B": {
+   "id": "RadixArk/DaisyRose-27B",
+   "name": "DaisyRose-27B",
+   "description": "Open-weight multimodal reasoning model based on Qwen3.8-27B, post-trained with RL on long-horizon agent tasks",
+   "type": "chat",
+   "family": "daisyrose",
+   "canonical_id": "radixark/daisyrose-27b",
+   "release_date": "2026-11-18",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.0375
+      }
+     },
+     "output": {
+      "price": 1.875
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-18",
+   "recommended_api": "chat-completions"
+  },
   "Sao10K/L3-8B-Lunaris-v1-Turbo": {
    "id": "Sao10K/L3-8B-Lunaris-v1-Turbo",
    "name": "Llama 3 8B Lunaris",
@@ -2638,6 +2714,7 @@
    "type": "chat",
    "family": "lunaris",
    "canonical_id": "sao10k/l3-lunaris-8b",
+   "status": "deprecated",
    "release_date": "2024-08-13",
    "limit": {
     "context": 8192,
@@ -2709,6 +2786,7 @@
    "type": "chat",
    "family": "euryale",
    "canonical_id": "sao10k/l3.1-euryale-70b",
+   "status": "deprecated",
    "release_date": "2024-08-28",
    "limit": {
     "context": 131072,
@@ -4113,63 +4191,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-06",
-   "recommended_api": "embeddings"
-  },
-  "google/embeddinggemma-300m": {
-   "id": "google/embeddinggemma-300m",
-   "name": "EmbeddingGemma 300M",
-   "description": "Compact multilingual open text embedding model with Matryoshka output dimensions",
-   "type": "embedding",
-   "family": "gemma-embedding",
-   "canonical_id": "google/embeddinggemma-300m",
-   "status": "deprecated",
-   "release_date": "2025-09-04",
-   "limit": {
-    "context": 2048,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.002
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "embedding"
-    ]
-   },
-   "api": {
-    "embeddings": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra/embeddings"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-09-04",
    "recommended_api": "embeddings"
   },
   "google/gemma-3-12b-it": {
@@ -7853,81 +7874,6 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "tencent/Hy4-preview": {
-   "id": "tencent/Hy4-preview",
-   "name": "Hy4 preview",
-   "description": "A next-generation productivity model with significantly enhanced Agent and complex task execution capabilities.",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy4-preview",
-   "status": "deprecated",
-   "release_date": "2026-08-28",
-   "limit": {
-    "context": 1048576,
-    "input": 983040,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.834,
-      "cache": {
-       "read": 0.042
-      }
-     },
-     "output": {
-      "price": 2.501
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-28",
-   "recommended_api": "chat-completions"
-  },
   "thenlper/gte-base": {
    "id": "thenlper/gte-base",
    "name": "GTE Base",
@@ -8131,7 +8077,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "cache": {

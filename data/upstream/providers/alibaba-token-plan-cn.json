@@ -1712,7 +1712,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/bmp",
+     "image/gif",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp"
     ],
     "output": [
      "image/png"
@@ -1764,7 +1770,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/bmp",
+     "image/gif",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp"
     ],
     "output": [
      "image/png"
@@ -2890,7 +2902,11 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "image/png"
@@ -2941,7 +2957,11 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "image/png"

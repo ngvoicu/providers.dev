@@ -2326,7 +2326,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -2409,7 +2409,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "cache": {

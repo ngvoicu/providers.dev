@@ -1,7 +1,7 @@
 {
  "id": "echo",
  "name": "Echo",
- "doc": "https://echo.tracerml.ai/docs/api",
+ "doc": "https://app.tracerml.ai/docs",
  "env": [
   "ECHO_API_KEY"
  ],

@@ -16,7 +16,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 131072,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

@@ -1185,7 +1185,7 @@
    "canonical_id": "alibaba/qwen3-235b-a22b-instruct-2507",
    "release_date": "2025-07-21",
    "limit": {
-    "context": 131072,
+    "context": 262144,
     "output": 16384
    },
    "capabilities": {
@@ -1205,10 +1205,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15
+      "price": 0.09
      },
      "output": {
-      "price": 0.75
+      "price": 0.55
      }
     }
    },
@@ -1282,10 +1282,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18
+      "price": 0.12
      },
      "output": {
-      "price": 0.75
+      "price": 0.5
      }
     }
    },
@@ -1416,7 +1416,7 @@
    "canonical_id": "alibaba/qwen3-32b",
    "release_date": "2025-04-28",
    "limit": {
-    "context": 20000,
+    "context": 40960,
     "output": 16384
    },
    "capabilities": {
@@ -1436,10 +1436,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14
+      "price": 0.08
      },
      "output": {
-      "price": 0.4
+      "price": 0.28
      }
     }
    },
@@ -1572,7 +1572,7 @@
    "canonical_id": "alibaba/qwen3-coder-480b-a35b-instruct",
    "release_date": "2025-07-22",
    "limit": {
-    "context": 256000,
+    "context": 262144,
     "output": 65536
    },
    "capabilities": {
@@ -1592,10 +1592,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35
+      "price": 0.3
      },
      "output": {
-      "price": 1.5
+      "price": 1
      }
     }
    },
@@ -1916,7 +1916,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.09
      },
      "output": {
       "price": 1.1
@@ -1974,7 +1974,7 @@
    "canonical_id": "alibaba/qwen3-vl-235b-a22b-instruct",
    "release_date": "2025-09-23",
    "limit": {
-    "context": 131072,
+    "context": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -1994,10 +1994,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21
+      "price": 0.2
      },
      "output": {
-      "price": 1.9
+      "price": 0.88
      }
     }
    },
@@ -2244,10 +2244,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.39
+      "price": 0.26
      },
      "output": {
-      "price": 3.9
+      "price": 2.6
      }
     }
    },
@@ -2666,10 +2666,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.114
+      "price": 0.1
      },
      "output": {
-      "price": 0.857
+      "price": 0.89
      }
     }
    },
@@ -2812,7 +2812,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -2890,22 +2890,23 @@
    "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   },
-  "Qwen/Qwen3.8-Flash-Next": {
-   "id": "Qwen/Qwen3.8-Flash-Next",
-   "name": "Qwen3.8 Flash Next",
-   "description": "Open-weight experimental preview of the Qwen4 architecture: hybrid-attention MoE (125B total, 6B active) with vision encoder for coding, agent tasks, and image and video understanding",
+  "RadixArk/DaisyRose-27B": {
+   "id": "RadixArk/DaisyRose-27B",
+   "name": "DaisyRose-27B",
+   "description": "Open-weight multimodal reasoning model based on Qwen3.8-27B, post-trained with RL on long-horizon agent tasks",
    "type": "chat",
-   "family": "qwen-flash",
-   "canonical_id": "alibaba/qwen3.8-flash-next",
-   "release_date": "2026-08-27",
+   "family": "daisyrose",
+   "canonical_id": "radixark/daisyrose-27b",
+   "release_date": "2026-11-18",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2926,19 +2927,14 @@
       "price": 0.15
      },
      "output": {
-      "price": 0.5
+      "price": 1.875
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic"
+     "image"
     ],
     "output": [
      "text"
@@ -2974,7 +2970,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-08-27",
+   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "RekaAI/reka-edge-2603": {
@@ -3189,90 +3185,6 @@
    "open_weights": true,
    "knowledge": "2023-06-30",
    "last_updated": "2023-07-22",
-   "recommended_api": "chat-completions"
-  },
-  "XiaomiMiMo/MiMo-V2.6-Flash-MOPD": {
-   "id": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
-   "name": "MiMo-V2.6-Flash-MOPD",
-   "description": "MiMo Flash checkpoint distilled from domain teachers to cut repeated tool calls in agent workflows",
-   "type": "chat",
-   "family": "mimo-flash",
-   "canonical_id": "xiaomi/mimo-v2.6-flash-mopd",
-   "release_date": "2026-09-27",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5
-     },
-     "output": {
-      "price": 1
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "XiaomiMiMo/MiMo-V2.6-Flash-RL": {
@@ -3925,10 +3837,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.09
      },
      "output": {
-      "price": 0.14
+      "price": 0.18
      }
     }
    },
@@ -4175,10 +4087,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.76909
+      "price": 0.888188
      },
      "output": {
-      "price": 1.5851
+      "price": 1.5082
      }
     }
    },
@@ -4430,10 +4342,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04
+      "price": 0.02
      },
      "output": {
-      "price": 0.1
+      "price": 0.2
      }
     }
    },
@@ -4647,10 +4559,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.35
+      "price": 0.05
      },
      "output": {
-      "price": 0.45
+      "price": 0.15
      }
     }
    },
@@ -5567,10 +5479,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.02
      },
      "output": {
-      "price": 0.08
+      "price": 0.04
      }
     }
    },
@@ -5704,7 +5616,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -5723,10 +5635,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.22
+      "price": 0.1
      },
      "output": {
-      "price": 0.5
+      "price": 0.32
      }
     }
    },
@@ -7746,88 +7658,6 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "tencent/Hy4-preview": {
-   "id": "tencent/Hy4-preview",
-   "name": "Hy4 preview",
-   "description": "Tencent Hy reasoning model for coding, instruction following, and agent tasks",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy4-preview",
-   "release_date": "2026-08-28",
-   "limit": {
-    "context": 1048576,
-    "input": 983040,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.0425
-     },
-     "output": {
-      "price": 3.12625
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-28",
-   "recommended_api": "chat-completions"
-  },
   "thinkingmachines/Inkling": {
    "id": "thinkingmachines/Inkling",
    "name": "Inkling",
@@ -8010,7 +7840,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -8572,10 +8402,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0069
+      "price": 0.5625
      },
      "output": {
-      "price": 2.61
+      "price": 1.8
      }
     }
    },

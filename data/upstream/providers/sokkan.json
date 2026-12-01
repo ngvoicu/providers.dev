@@ -75,76 +75,6 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-oss-20b": {
-   "id": "openai/gpt-oss-20b",
-   "name": "GPT OSS 20B",
-   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
-   "type": "chat",
-   "family": "gpt-oss",
-   "canonical_id": "openai/gpt-oss-20b",
-   "release_date": "2025-08-05",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.015,
-      "cache": {
-       "read": 0.008
-      }
-     },
-     "output": {
-      "price": 0.075
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.sokkan.ch/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2025-08-05",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen3.5-397b-a17b": {
    "id": "qwen/qwen3.5-397b-a17b",
    "name": "Qwen3.5 397B-A17B",
@@ -308,7 +238,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 131072,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

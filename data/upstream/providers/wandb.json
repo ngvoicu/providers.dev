@@ -1,7 +1,7 @@
 {
  "id": "wandb",
  "name": "CoreWeave",
- "doc": "https://docs.wandb.ai/inference",
+ "doc": "https://docs.coreweave.com/products/inference/serverless",
  "env": [
   "WANDB_API_KEY"
  ],

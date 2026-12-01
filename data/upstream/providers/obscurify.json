@@ -427,7 +427,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 128000,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -858,7 +858,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1114,10 +1114,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0845
+      "price": 0.0975
      },
      "output": {
-      "price": 0.312
+      "price": 0.26
      }
     }
    },

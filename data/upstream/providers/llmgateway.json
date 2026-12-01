@@ -7873,14 +7873,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       }
      },
      "output": {
-      "price": 24
+      "price": 30
      }
     }
    },
@@ -15921,7 +15921,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1000000,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -16520,13 +16520,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.95,
+      "price": 1.9,
       "cache": {
-       "read": 0.15
+       "read": 0.3
       }
      },
      "output": {
-      "price": 4
+      "price": 6
      }
     }
    },

@@ -339,69 +339,6 @@
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
-  "XiaomiMiMo/MiMo-V2-Flash": {
-   "id": "XiaomiMiMo/MiMo-V2-Flash",
-   "name": "MiMo V2 Flash",
-   "description": "MiMo flash model for fast multimodal assistance and agent workflows",
-   "type": "chat",
-   "family": "mimo-flash",
-   "canonical_id": "xiaomi/mimo-v2-flash",
-   "status": "deprecated",
-   "release_date": "2025-12-16",
-   "limit": {
-    "context": 262144,
-    "output": 32000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1
-     },
-     "output": {
-      "price": 0.3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.meganova.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-12-01",
-   "last_updated": "2026-02-04",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-ai/DeepSeek-R1-0528": {
    "id": "deepseek-ai/DeepSeek-R1-0528",
    "name": "DeepSeek R1 0528",

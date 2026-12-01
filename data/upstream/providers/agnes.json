@@ -1,7 +1,7 @@
 {
  "id": "agnes",
  "name": "Agnes AI",
- "doc": "https://agnes-ai.com/doc",
+ "doc": "https://agnes-ai.com/en/docs/overview",
  "env": [
   "AGNES_API_KEY"
  ],

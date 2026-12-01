@@ -2714,6 +2714,7 @@
    "type": "chat",
    "family": "gemini-flash",
    "canonical_id": "google/gemini-3.6-flash",
+   "status": "deprecated",
    "release_date": "2026-07-21",
    "limit": {
     "context": 1048576,
@@ -5718,6 +5719,7 @@
    "description": "GPT model for general reasoning, writing, coding, and tool-assisted tasks",
    "type": "chat",
    "family": "gpt",
+   "status": "deprecated",
    "release_date": "2025-03-11",
    "limit": {
     "context": 128000,
@@ -7608,6 +7610,7 @@
    "type": "image",
    "family": "gpt-image-mini",
    "canonical_id": "openai/gpt-image-1-mini",
+   "status": "deprecated",
    "release_date": "2025-10-06",
    "limit": {
     "context": 0,
@@ -7664,6 +7667,7 @@
    "type": "image",
    "family": "gpt-image",
    "canonical_id": "openai/gpt-image-1.5",
+   "status": "deprecated",
    "release_date": "2025-11-25",
    "limit": {
     "context": 128000,
@@ -8787,6 +8791,7 @@
    "description": "Tool-capable chat model for instruction following and agentic application workflows",
    "type": "chat",
    "family": "tako",
+   "status": "deprecated",
    "release_date": "2024-08-15",
    "limit": {
     "context": 2048,
@@ -8835,6 +8840,7 @@
    "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
    "type": "chat",
    "family": "grok",
+   "status": "deprecated",
    "release_date": "2025-04-11",
    "limit": {
     "context": 131072,
@@ -8896,6 +8902,7 @@
    "description": "Fast Grok model for responsive chat, reasoning, and tool-assisted work",
    "type": "chat",
    "family": "grok",
+   "status": "deprecated",
    "release_date": "2025-04-11",
    "limit": {
     "context": 131072,
@@ -9335,6 +9342,7 @@
    "type": "chat",
    "family": "grok-code",
    "canonical_id": "xai/grok-code-fast-1",
+   "status": "deprecated",
    "release_date": "2025-08-28",
    "limit": {
     "context": 256000,

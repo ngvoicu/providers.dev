@@ -551,7 +551,7 @@
    "release_date": "2026-11-05",
    "limit": {
     "context": 524288,
-    "output": 131072
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -709,7 +709,7 @@
    "release_date": "2024-12-06",
    "limit": {
     "context": 131072,
-    "output": 4096
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,

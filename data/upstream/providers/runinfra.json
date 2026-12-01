@@ -1,7 +1,7 @@
 {
  "id": "runinfra",
  "name": "RunInfra",
- "doc": "https://runinfra.ai/docs",
+ "doc": "https://www.rightnowai.co/docs/open-models",
  "env": [
   "RUNINFRA_GATEWAY_KEY"
  ],
@@ -87,7 +87,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

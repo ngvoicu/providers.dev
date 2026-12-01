@@ -68,64 +68,6 @@
    "last_updated": "2025-09-02",
    "recommended_api": "chat-completions"
   },
-  "brick-complexity-pro": {
-   "id": "brick-complexity-pro",
-   "name": "Brick Complexity Pro",
-   "description": "Complexity classifier that powers the Brick semantic router by extracting query difficulty",
-   "type": "chat",
-   "release_date": "2026-02-06",
-   "limit": {
-    "context": 100000,
-    "output": 15000
-   },
-   "capabilities": {
-    "temperature": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.12
-     },
-     "output": {
-      "price": 0.46
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.regolo.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-02-06",
-   "recommended_api": "chat-completions"
-  },
   "brick-v1-beta": {
    "id": "brick-v1-beta",
    "name": "Brick v1 Beta",
@@ -572,69 +514,6 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
-  "llama-3.3-70b-instruct": {
-   "id": "llama-3.3-70b-instruct",
-   "name": "Llama 3.3 70B Instruct",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "canonical_id": "meta/llama-3.3-70b-instruct",
-   "status": "deprecated",
-   "release_date": "2024-12-06",
-   "limit": {
-    "context": 128000,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6
-     },
-     "output": {
-      "price": 2.7
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.regolo.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-12",
-   "last_updated": "2024-12-06",
-   "recommended_api": "chat-completions"
-  },
   "mistral-small-4-119b": {
    "id": "mistral-small-4-119b",
    "name": "Mistral Small 4 119B",
@@ -753,69 +632,6 @@
    "open_weights": false,
    "last_updated": "2026-03-01",
    "recommended_api": "images"
-  },
-  "qwen3-coder-next": {
-   "id": "qwen3-coder-next",
-   "name": "Qwen3-Coder-Next",
-   "description": "Qwen coding model for software agents, repository edits, and code reasoning",
-   "type": "chat",
-   "family": "qwen-coder",
-   "canonical_id": "alibaba/qwen3-coder-next",
-   "status": "deprecated",
-   "release_date": "2026-02-03",
-   "limit": {
-    "context": 262144,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3
-     },
-     "output": {
-      "price": 1.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.regolo.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-02-03",
-   "recommended_api": "chat-completions"
   },
   "qwen3-embedding-8b": {
    "id": "qwen3-embedding-8b",

@@ -5412,10 +5412,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.25,
-       "write": 3.125
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -5424,16 +5424,16 @@
           "gt": 272000
          }
         },
-        "price": 5,
+        "price": 10,
         "cache": {
-         "read": 0.5,
-         "write": 6.25
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 15,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -5441,7 +5441,7 @@
           "gt": 272000
          }
         },
-        "price": 22.5
+        "price": 45
        }
       ]
      }

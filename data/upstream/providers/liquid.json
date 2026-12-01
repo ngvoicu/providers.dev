@@ -1,7 +1,7 @@
 {
  "id": "liquid",
  "name": "Liquid Inference",
- "doc": "https://inference.ai.exchange/docs",
+ "doc": "https://liquidinference.ai/docs",
  "env": [
   "LIQUID_API_KEY"
  ],
@@ -551,7 +551,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {

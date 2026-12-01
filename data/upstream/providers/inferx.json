@@ -1,7 +1,7 @@
 {
  "id": "inferx",
  "name": "InferX",
- "doc": "https://model.inferx.net/endpoints",
+ "doc": "https://model.inferx.net/catalog/endpoints",
  "env": [
   "INFERX_API_KEY"
  ],

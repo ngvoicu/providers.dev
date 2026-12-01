@@ -4098,7 +4098,7 @@
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5082
      }
     }
    },
@@ -4139,7 +4139,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -4164,13 +4164,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0999,
+      "price": 0.111,
       "cache": {
-       "read": 0.0999
+       "read": 0.097
       }
      },
      "output": {
-      "price": 5
+      "price": 4.3
      }
     }
    },
@@ -4286,7 +4286,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -4765,19 +4765,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.15,
       "cache": {
-       "read": 0.03,
+       "read": 0.015,
        "write": 0.041667
       }
      },
      "output": {
-      "price": 2.5,
+      "price": 1.25,
       "reasoning": 1.25
      }
     },
     "web_search": {
-     "price": 35
+     "price": 14
     }
    },
    "modalities": {
@@ -5046,19 +5046,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.25,
+      "price": 0.625,
       "cache": {
-       "read": 0.125,
+       "read": 0.0625,
        "write": 0.1875
       }
      },
      "output": {
-      "price": 10,
+      "price": 5,
       "reasoning": 5
      }
     },
     "web_search": {
-     "price": 35
+     "price": 14
     }
    },
    "modalities": {
@@ -7637,7 +7637,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 117964
    },
    "capabilities": {
     "temperature": true,
@@ -7705,7 +7705,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 117964
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -7794,13 +7794,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04704,
+      "price": 0.041,
       "cache": {
-       "read": 0.0125
+       "read": 0.021
       }
      },
      "output": {
-      "price": 0.16954
+      "price": 0.148
      }
     }
    },
@@ -8648,6 +8648,72 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-30",
+   "recommended_api": "chat-completions"
+  },
+  "inclusionai/ling-3.2-air": {
+   "id": "inclusionai/ling-3.2-air",
+   "name": "inclusionAI: Ling 3.2 Air",
+   "description": "Ling-3.2-air is an open-weight, native multimodal model from inclusionAI designed to combine computational efficiency with strong reasoning, workflow automation, and professional document understanding. It employs a hybrid-linear Mixture-of-Experts (MoE) architecture...",
+   "type": "chat",
+   "release_date": "2026-11-25",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-25",
    "recommended_api": "chat-completions"
   },
   "inclusionai/ling-3.2-flash": {
@@ -12949,124 +13015,6 @@
    "last_updated": "2026-08-13",
    "recommended_api": "chat-completions"
   },
-  "moondream/moondream3-preview": {
-   "id": "moondream/moondream3-preview",
-   "name": "Moondream: Moondream 3 Preview",
-   "description": "Moondream 3 Preview is a vision-language model from Moondream with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and visual reasoning over images, with...",
-   "type": "chat",
-   "family": "moondream",
-   "release_date": "2026-10-15",
-   "limit": {
-    "context": 32000,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3
-     },
-     "output": {
-      "price": 2.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-15",
-   "recommended_api": "chat-completions"
-  },
-  "moondream/moondream3.1-9b-a2b": {
-   "id": "moondream/moondream3.1-9b-a2b",
-   "name": "Moondream: Moondream 3.1",
-   "description": "Moondream 3.1 is a vision-language model from Moondream, the successor to Moondream 3 Preview, with 9B total parameters and 2B active (mixture-of-experts). It handles visual question answering, captioning, OCR, and...",
-   "type": "chat",
-   "family": "moondream",
-   "release_date": "2026-10-15",
-   "limit": {
-    "context": 32000,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3
-     },
-     "output": {
-      "price": 2.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-15",
-   "recommended_api": "chat-completions"
-  },
   "moonshotai/kimi-k2": {
    "id": "moonshotai/kimi-k2",
    "name": "Kimi K2 0711",
@@ -13376,13 +13324,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.63,
       "cache": {
-       "read": 0.12
+       "read": 0.15
       }
      },
      "output": {
-      "price": 3
+      "price": 3.5
      }
     }
    },
@@ -14000,204 +13948,6 @@
    "last_updated": "2026-11-02",
    "recommended_api": "chat-completions"
   },
-  "nex-agi/nex-n2.5-mini": {
-   "id": "nex-agi/nex-n2.5-mini",
-   "name": "Nex AGI: Nex-N2.5-Mini",
-   "description": "Nex-N2.5 is an agentic model built to turn goals into working, verified outcomes. Its core strength is agentic coding within a visual feedback loop: it can explore codebases, implement multi-file...",
-   "type": "chat",
-   "family": "nex-n-mini",
-   "release_date": "2026-09-08",
-   "limit": {
-    "context": 262144,
-    "output": 235929
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.025,
-      "cache": {
-       "read": 0.0025
-      }
-     },
-     "output": {
-      "price": 0.1
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-08",
-   "recommended_api": "chat-completions"
-  },
-  "nex-agi/nex-n2.5-pro": {
-   "id": "nex-agi/nex-n2.5-pro",
-   "name": "Nex AGI: Nex-N2.5-Pro",
-   "description": "Nex-N2.5 is an agentic model built to turn goals into working, verified outcomes. Its core strength is agentic coding within a visual feedback loop: it can explore codebases, implement multi-file...",
-   "type": "chat",
-   "family": "nex-n-pro",
-   "release_date": "2026-09-08",
-   "limit": {
-    "context": 262144,
-    "output": 235929
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.075,
-      "cache": {
-       "read": 0.015
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-08",
-   "recommended_api": "chat-completions"
-  },
-  "nex-agi/nex-n2.6": {
-   "id": "nex-agi/nex-n2.6",
-   "name": "Nex AGI: Nex-N2.6",
-   "description": "Nex-N2.6 is an agentic model from Nex AGI, built on [GLM-5.3-Flash](https://huggingface.co/zai-org/GLM-5.3-Flash-BF16) with about 321B parameters. It is suited for computer use, coding, and long-horizon tasks that involve tools. Compared with...",
-   "type": "chat",
-   "family": "nex-n",
-   "release_date": "2026-11-10",
-   "limit": {
-    "context": 262144,
-    "output": 235929
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.03
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-10",
-   "recommended_api": "chat-completions"
-  },
   "nousresearch/hermes-4-405b": {
    "id": "nousresearch/hermes-4-405b",
    "name": "Nous: Hermes 4 405B",
@@ -14758,7 +14508,7 @@
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -23469,73 +23219,6 @@
    "last_updated": "2024-11-12",
    "recommended_api": "chat-completions"
   },
-  "qwen/qwen-3-14b": {
-   "id": "qwen/qwen-3-14b",
-   "name": "Qwen: Qwen3-14B",
-   "description": "Qwen3 is the latest generation of large language models in Qwen series, offering a comprehensive suite of dense and mixture-of-experts (MoE) models. Built upon extensive training, Qwen3 delivers groundbreaking advancements in reasoning, instruction-following, agent capabilities, and multilingual support",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3-14b",
-   "release_date": "2025-04-28",
-   "limit": {
-    "context": 40960,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.12
-     },
-     "output": {
-      "price": 0.24,
-      "reasoning": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
   "qwen/qwen-plus": {
    "id": "qwen/qwen-plus",
    "name": "Qwen Plus",
@@ -23703,10 +23386,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.096
+      "price": 0.12
      },
      "output": {
-      "price": 0.192
+      "price": 0.24
      }
     }
    },
@@ -24881,13 +24564,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0425,
+      "price": 0.03,
       "cache": {
-       "read": 0.03825
+       "read": 0.027
       }
      },
      "output": {
-      "price": 0.0625
+      "price": 0.044
      }
     }
    },
@@ -26532,6 +26215,7 @@
    "name": "RadixArk: DaisyRose 27B",
    "description": "DaisyRose 27B is an open-weight multimodal reasoning model from RadixArk, trained from [Qwen3.8 27B](https://openrouter.ai/qwen/qwen3.8-27b) using reinforcement learning only on long-horizon agent tasks, with no supervised fine-tuning or distillation. It is...",
    "type": "chat",
+   "family": "daisyrose",
    "release_date": "2026-11-21",
    "limit": {
     "context": 262144,
@@ -26732,7 +26416,7 @@
    "release_date": "2026-10-05",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -27428,13 +27112,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.95,
+      "price": 1.9,
       "cache": {
-       "read": 0.15
+       "read": 0.3
       }
      },
      "output": {
-      "price": 4
+      "price": 6
      }
     },
     "web_search": {
@@ -27946,6 +27630,86 @@
    "last_updated": "2026-05-29",
    "recommended_api": "chat-completions"
   },
+  "stepfun/step-5": {
+   "id": "stepfun/step-5",
+   "name": "StepFun: Step 5",
+   "description": "Step 5 is StepFun’s latest flagship model for agentic work, built on a sparse Mixture-of-Experts (MoE) architecture with 27B active and 600B total parameters. Compared with Step 5 Preview, it...",
+   "type": "chat",
+   "family": "step",
+   "canonical_id": "stepfun/step-5",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 64000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-matroska"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "chat-completions"
+  },
   "stepfun/step-5-preview": {
    "id": "stepfun/step-5-preview",
    "name": "Step 5 Preview",
@@ -27955,9 +27719,8 @@
    "canonical_id": "stepfun/step-5-preview",
    "release_date": "2026-09-16",
    "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 64000
+    "context": 262144,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -28539,13 +28302,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.05,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.281
+      "price": 0.2
      }
     }
    },
@@ -31554,13 +31317,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 0.007,
       "cache": {
-       "read": 0.14
+       "read": 0.006
       }
      },
      "output": {
-      "price": 4.4
+      "price": 5.8
      }
     }
    },
@@ -32499,7 +32262,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -32594,13 +32357,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0999,
+      "price": 0.111,
       "cache": {
-       "read": 0.0999
+       "read": 0.097
       }
      },
      "output": {
-      "price": 5
+      "price": 4.3
      }
     }
    },
@@ -32696,6 +32459,82 @@
    },
    "open_weights": false,
    "last_updated": "2026-08-01",
+   "recommended_api": "chat-completions"
+  },
+  "~google/gemini-carbon-latest": {
+   "id": "~google/gemini-carbon-latest",
+   "name": "Google: Gemini Carbon Latest",
+   "description": "This model always redirects to the latest model in the Gemini Carbon family. This alias currently points to Google: Gemini 4 Carbon (`google/gemini-4-carbon`).",
+   "type": "chat",
+   "family": "gemini",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.1,
+       "write": 0.1875
+      }
+     },
+     "output": {
+      "price": 10,
+      "reasoning": 10
+     }
+    },
+    "web_search": {
+     "price": 28
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio",
+     "application/pdf",
+     "image",
+     "text",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
    "recommended_api": "chat-completions"
   },
   "~google/gemini-flash-latest": {
@@ -32797,6 +32636,160 @@
    },
    "open_weights": false,
    "last_updated": "2026-04-27",
+   "recommended_api": "chat-completions"
+  },
+  "~google/gemini-hydrogen-latest": {
+   "id": "~google/gemini-hydrogen-latest",
+   "name": "Google: Gemini Hydrogen Latest",
+   "description": "This model always redirects to the latest model in the Gemini Hydrogen family. This alias currently points to Google: Gemini 4 Hydrogen (`google/gemini-4-hydrogen`).",
+   "type": "chat",
+   "family": "gemini",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075,
+       "write": 0.041667
+      }
+     },
+     "output": {
+      "price": 7.5,
+      "reasoning": 3.75
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio",
+     "application/pdf",
+     "image",
+     "text",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "chat-completions"
+  },
+  "~google/gemini-neon-latest": {
+   "id": "~google/gemini-neon-latest",
+   "name": "Google: Gemini Neon Latest",
+   "description": "This model always redirects to the latest model in the Gemini Neon family. This alias currently points to Google: Gemini 4 Neon (`google/gemini-4-neon`).",
+   "type": "chat",
+   "family": "gemini",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3,
+      "cache": {
+       "read": 0.15,
+       "write": 0.041667
+      }
+     },
+     "output": {
+      "price": 15,
+      "reasoning": 7.5
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio",
+     "application/pdf",
+     "image",
+     "text",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
    "recommended_api": "chat-completions"
   },
   "~google/gemini-pro-latest": {
@@ -32982,6 +32975,77 @@
    },
    "open_weights": false,
    "last_updated": "2026-04-27",
+   "recommended_api": "chat-completions"
+  },
+  "~moonshotai/kimi-pro-latest": {
+   "id": "~moonshotai/kimi-pro-latest",
+   "name": "MoonshotAI: Kimi Pro Latest",
+   "description": "This model always redirects to the latest model in the Kimi Pro family. This alias currently points to MoonshotAI: Kimi K3.1 Pro (`moonshotai/kimi-k3.1-pro`).",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": 5
+      }
+     },
+     "output": {
+      "price": 20
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
    "recommended_api": "chat-completions"
   },
   "~openai/gpt-astra-latest": {
