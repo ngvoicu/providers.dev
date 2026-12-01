@@ -70,10 +70,28 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 const dayWords = (day: string): string => `${MONTHS[Number(day.slice(5, 7)) - 1]} ${Number(day.slice(8, 10))}, ${day.slice(0, 4)}`;
 const pageEvidence = (entry: PublishedDevinEntry): { note?: string | null | undefined }[] => (entry.providers_dev.pricing?.evidence ?? []).filter((item) => item.url === DEVIN_PAGE_URL);
 
-/** The list amounts providers.dev publishes: unconditional `set` rules per million tokens, one per text charge. */
+type PublishedRule = NonNullable<NonNullable<PublishedDevinEntry["providers_dev"]["pricing"]>["rules"]>[number];
+
+/** The size a rule's condition names where it is the size of the request alone (request.context_tokens above N): N. Else null. */
+function tierSize(when: unknown): number | null {
+  if (typeof when !== "object" || when === null) return null;
+  const condition = when as { kind?: unknown; field?: unknown; op?: unknown; value?: unknown };
+  return condition.kind === "predicate" && condition.field === "request.context_tokens" && condition.op === "gt" && typeof condition.value === "number" && Number.isSafeInteger(condition.value) ? condition.value : null;
+}
+/** A `set` rule of one text charge in US dollars per million tokens: its charge. Null: another kind of rule. */
+const textRate = (rule: PublishedRule): Meter | null => {
+  const meter = METERS.find((item) => `text.${item}` === rule.meter);
+  return meter && rule.operation === "set" && rule.amount !== null && rule.currency === "USD" && rule.unit?.name === "token" && rule.unit.quantity === 1_000_000 ? meter : null;
+};
+
+/**
+ * The list amounts providers.dev publishes: unconditional `set` rules per million tokens, one per text charge. The rules
+ * on the size of the request are its long-context rates (`publishedLong`); any other condition is not compared.
+ */
 function publishedAmounts(entry: PublishedDevinEntry): Amounts | string {
   const amounts: Amounts = { input: null, cache_read: null, cache_write: null, output: null };
   for (const rule of entry.providers_dev.pricing?.rules ?? []) {
+    if (rule.when !== null && tierSize(rule.when) !== null) continue;
     const meter = METERS.find((item) => `text.${item}` === rule.meter);
     if (!meter || rule.when !== null || rule.operation !== "set" || rule.amount === null || rule.currency !== "USD" || rule.unit?.name !== "token" || rule.unit.quantity !== 1_000_000) return `the rule ${rule.id}`;
     if (amounts[meter] !== null) return `two rules on ${rule.meter}`;
@@ -83,17 +101,23 @@ function publishedAmounts(entry: PublishedDevinEntry): Amounts | string {
 }
 
 /**
- * The long-context rates providers.dev quotes (`unparsed`, path long_context): the footnote, then "<family>: above 272K,
- * input $a / cache input $b / output $c per 1M tokens (cache write: $d)." Null: it quotes none.
+ * The long-context rates providers.dev publishes: its `set` rules on the size of the request alone (request.context_tokens
+ * above one size, one rule per text charge), with the page's footnote as its evidence quotes it ("† ..."). Null: it
+ * publishes none. A string: what the check cannot read of them.
  */
 function publishedLong(entry: PublishedDevinEntry): { footnote: string; long: Long } | null | string {
-  const items = (entry.providers_dev.pricing?.unparsed ?? []).filter((item) => item.path === "long_context");
-  if (items.length === 0) return null;
-  const text = items.length === 1 && typeof items[0]!.value === "string" ? items[0]!.value : "";
-  const match = /^(†.*?\.) ([^:]{1,80}): above (\S+), input (\$[\d.]+) \/ cache input (\$[\d.]+) \/ output (\$[\d.]+) per 1M tokens(?: \(cache write: (\$[\d.]+)\))?\.$/.exec(text);
-  const threshold = match ? tokensOf(match[3]!) : null;
-  if (!match || threshold === null) return "its long-context rates";
-  return { footnote: match[1]!, long: { threshold, rates: { input: dollarsOf(match[4]!), cache_read: dollarsOf(match[5]!), cache_write: match[7] ? dollarsOf(match[7]) : null, output: dollarsOf(match[6]!) } } };
+  const rules = (entry.providers_dev.pricing?.rules ?? []).filter((rule) => rule.when !== null && tierSize(rule.when) !== null);
+  if (rules.length === 0) return null;
+  const rates: Amounts = { input: null, cache_read: null, cache_write: null, output: null };
+  const sizes = new Set(rules.map((rule) => tierSize(rule.when)));
+  for (const rule of rules) {
+    const meter = textRate(rule);
+    if (!meter || sizes.size !== 1 || rates[meter] !== null) return "its long-context rates";
+    rates[meter] = rule.amount;
+  }
+  const footnote = pageEvidence(entry).map((item) => /"(†[^"]*)"/.exec(item.note ?? "")?.[1]).find((text) => text !== undefined);
+  if (!footnote) return "long-context rates whose evidence does not quote the page's footnote";
+  return { footnote, long: { threshold: [...sizes][0]!, rates } };
 }
 
 /** The page's long-context rates of a row: null where it has none; a string where they are not plain figures. */

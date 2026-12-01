@@ -605,14 +605,77 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00)."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_write",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 15,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -676,14 +739,77 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50)."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_write",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 2.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 7.5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -747,14 +873,77 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00)."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 20,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_write",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 25,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 75,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -818,14 +1007,77 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25)."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 0.2,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.02,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_write",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 0.25,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 0.75,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -889,14 +1141,77 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Sol: above 272K, input $4.00 / cache input $0.40 / output $15.00 per 1M tokens (cache write: $5.00)."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_write",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.cache_write",
+      "operation": "set",
+      "amount": 5,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 272000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 15,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -948,14 +1263,60 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.6: above 200K, input $4.00 / cache input $0.60 / output $12.00 per 1M tokens."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 0.6,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 12,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",
@@ -1007,14 +1368,60 @@
        "name": "token",
        "quantity": 1000000
       }
-     }
-    ],
-    "unparsed": [
+     },
      {
-      "path": "long_context",
-      "value": "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens."
+      "id": "devin.long_context.input",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.input",
+      "operation": "set",
+      "amount": 4,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.cache_read",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.cache_read",
+      "operation": "set",
+      "amount": 1,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
+     },
+     {
+      "id": "devin.long_context.output",
+      "when": {
+       "kind": "predicate",
+       "field": "request.context_tokens",
+       "op": "gt",
+       "value": 200000
+      },
+      "meter": "text.output",
+      "operation": "set",
+      "amount": 12,
+      "currency": "USD",
+      "unit": {
+       "name": "token",
+       "quantity": 1000000
+      }
      }
     ],
+    "unparsed": [],
     "evidence": [
      {
       "url": "https://docs.devin.ai/desktop/models",

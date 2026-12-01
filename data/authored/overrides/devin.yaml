@@ -196,7 +196,8 @@ rules:
   # reasoning levels Devin's own model list gives the id (listed.json), on the Self-serve tab (tier TEAMS_TIER_PRO);
   # the Enterprise (ACUs) tab lists the same rates for all of them. The "Fast" rows (other ids, twice the rates) are not
   # these entries. A cache price the table shows as "—" (0) is not a price and is not written. Long-context rates are
-  # kept in `unparsed` with the page's words. Gemini 4 Argon shows its regular price, not the introductory price that
+  # rules on the size of the request (above 272,000 or 200,000 tokens: the page's "272K" and "200K"), for the whole
+  # request, as the page's footnote says. Gemini 4 Argon shows its regular price, not the introductory price that
   # ends 2026-12-01 08:00 UTC; the page gives no regular cache write price, so none is written. The lab's entry stays
   # the reference model (canonical_id); its API price is no longer shown for these.
   # Not here: muse-wonder-1-0, which the page does not price (it keeps the lab's API price as a reference); swe-2 and
@@ -388,14 +389,16 @@ rules:
       billing: per_use
       reference_ref: null
       rule_order: listed
-      unparsed:
-          - path: long_context
-            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Astra: above 272K, input $20.00 / cache input $2.00 / output $75.00 per 1M tokens (cache write: $25.00)."
+      unparsed: []
       rules:
         - { id: devin.input, when: null, meter: text.input, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 12.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.output, when: null, meter: text.output, operation: set, amount: 50, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 25, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
@@ -413,14 +416,16 @@ rules:
       billing: per_use
       reference_ref: null
       rule_order: listed
-      unparsed:
-          - path: long_context
-            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6 Luna: above 272K, input $0.20 / cache input $0.02 / output $0.75 per 1M tokens (cache write: $0.25)."
+      unparsed: []
       rules:
         - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 0.125, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 0.02, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 0.25, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 0.75, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
@@ -438,14 +443,16 @@ rules:
       billing: per_use
       reference_ref: null
       rule_order: listed
-      unparsed:
-          - path: long_context
-            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00)."
+      unparsed: []
       rules:
         - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
@@ -463,14 +470,16 @@ rules:
       billing: per_use
       reference_ref: null
       rule_order: listed
-      unparsed:
-          - path: long_context
-            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. GPT-6.1 Terra: above 272K, input $2.00 / cache input $0.10 / output $7.50 per 1M tokens (cache write: $2.50)."
+      unparsed: []
       rules:
         - { id: devin.input, when: null, meter: text.input, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 1.25, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.output, when: null, meter: text.output, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 7.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
@@ -488,13 +497,14 @@ rules:
       billing: per_use
       reference_ref: null
       rule_order: listed
-      unparsed:
-          - path: long_context
-            value: "† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes. Grok 4.7: above 200K, input $4.00 / cache input $1.00 / output $12.00 per 1M tokens."
+      unparsed: []
       rules:
         - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
         - { id: devin.output, when: null, meter: text.output, operation: set, amount: 6, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 200000 }, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 200000 }, meter: text.cache_read, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 200000 }, meter: text.output, operation: set, amount: 12, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
