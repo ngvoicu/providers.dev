@@ -1,0 +1,15 @@
+---
+// A figure with its caption under it, numbered in order. A picture by `src` (and `srcDark` for the dark theme, with
+// its size, so the page does not jump), or anything drawn between the tags. The caption is the `caption` prop, or the
+// slot `caption` where it holds a link. `wide` lets it use the room beside the text column; `scroll` keeps a wide
+// picture of small text large enough to read on a phone, where it then scrolls sideways.
+interface Props { caption?: string; id?: string; wide?: boolean; scroll?: boolean; src?: string; srcDark?: string; alt?: string; width?: number; height?: number }
+const { caption, id, wide = false, scroll = false, src, srcDark, alt = "", width, height } = Astro.props;
+---
+<figure class:list={["art-figure", { "art-wide": wide }]} id={id} data-number="figure">
+  <div class:list={["art-figure-body", { "art-scroll": scroll }]}>
+    {src ? <img class:list={{ "art-light": srcDark !== undefined }} src={src} alt={alt} width={width} height={height} loading="lazy" decoding="async" /> : <slot />}
+    {src && srcDark ? <img class="art-dark" src={srcDark} alt={alt} width={width} height={height} loading="lazy" decoding="async" /> : null}
+  </div>
+  <figcaption><b data-n></b>{" "}{caption}<slot name="caption" /></figcaption>
+</figure>

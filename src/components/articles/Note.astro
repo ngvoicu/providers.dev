@@ -1,0 +1,5 @@
+---
+// A remark beside the argument: a limit of the measurement, a definition, what is not known.
+interface Props { title?: string }
+---
+<aside class="note art-note">{Astro.props.title ? <strong>{Astro.props.title}</strong> : null}{Astro.props.title ? " " : null}<slot /></aside>

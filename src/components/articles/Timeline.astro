@@ -1,0 +1,89 @@
+---
+// A day as a ledger, for an article that follows a cost through it: one row per stretch of the day (work, a break, a
+// call), read down, and beside each stretch what every setup had spent by its end. A bar shows that running total; its
+// bright end is what the stretch added, so that a break that cost money stands out among breaks that cost none. It is
+// a table: a phone sets each row as a block, the markdown version and a feed reader get the same rows.
+//
+// `series`: the setups compared, two to four, in the order of the columns ({ id, name }).
+// `rows`: the stretches in order. `from` and `to` as HH:MM, `kind` ("work", or "idle" for a break), `label`, an
+//   optional `note`, `totals` (the running total of each series at the end of the stretch, by its id), `said` (by
+//   series id: a few words on what that setup did in this stretch) and `flags` (by series id: a few words on what it
+//   paid for and should not have; the bar's end is then drawn as a warning).
+// `unit`: what stands before an amount ("$").
+// The caption is the slot `caption`: say there what the day was and where its numbers are from (an <Ev>).
+interface Series { id: string; name: string }
+interface Row { from: string; to: string; kind: "work" | "idle"; label: string; note?: string; totals: Record<string, number>; said?: Record<string, string>; flags?: Record<string, string> }
+interface Props { id?: string; unit?: string; series: Series[]; rows: Row[] }
+
+const { id, unit = "$", series, rows } = Astro.props;
+if (series.length < 1 || series.length > 4) throw new Error("A timeline compares one to four series.");
+
+const minutesOf = (time: string): number => {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(time);
+  if (!match) throw new Error(`A timeline's time is HH:MM, not "${time}".`);
+  return Number(match[1]) * 60 + Number(match[2]);
+};
+const long = (minutes: number): string => (minutes < 60 ? `${minutes} min` : minutes % 60 === 0 ? `${minutes / 60} h` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
+const amount = (value: number): string => `${unit}${value.toFixed(2)}`;
+
+const most = Math.max(...rows.flatMap((row) => series.map((one) => row.totals[one.id] ?? 0)), 0.01);
+const share = (value: number): string => `${Math.max(0, (value / most) * 100).toFixed(2)}%`;
+const before: Record<string, number> = Object.fromEntries(series.map((one) => [one.id, 0]));
+const lines = rows.map((row) => {
+  const minutes = minutesOf(row.to) - minutesOf(row.from);
+  if (minutes <= 0) throw new Error(`The stretch "${row.label}" ends before it begins.`);
+  const cells = series.map((one, index) => {
+    const total = row.totals[one.id];
+    if (total === undefined) throw new Error(`The stretch "${row.label}" has no total for "${one.id}".`);
+    const was = before[one.id] ?? 0;
+    before[one.id] = total;
+    return { index, name: one.name, total, was, added: total - was, said: row.said?.[one.id], flag: row.flags?.[one.id] };
+  });
+  return { ...row, minutes, cells };
+});
+const last = lines.at(-1);
+const whole = last ? minutesOf(last.to) - minutesOf(lines[0]!.from) : 0;
+---
+<figure class="art-figure art-wide art-day" id={id} data-number="figure">
+  <div class="scroll">
+    <table class:list={["day", `day-of-${series.length}`]}>
+      <thead>
+        <tr>
+          <th scope="col">Time</th>
+          <th scope="col">The day</th>
+          {series.map((one, index) => <th scope="col" class:list={["day-series", `day-s${index + 1}`]}>{one.name}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {lines.map((line) => (
+          <tr class:list={["day-row", `day-${line.kind}`]} style={`--minutes:${line.minutes}`}>
+            <th scope="row" class="day-time"><time>{line.from}</time>{" "}<span class="day-to">to <time>{line.to}</time></span></th>
+            <td class="day-what">
+              <strong>{line.label}</strong>{" "}<span class="day-long">{long(line.minutes)}</span>
+              {line.note ? <p class="day-note">{line.note}</p> : null}
+            </td>
+            {line.cells.map((cell) => (
+              <td class:list={["day-cost", `day-s${cell.index + 1}`, { "day-flag": cell.flag !== undefined }]}>
+                <span class="day-name" aria-hidden="true">{cell.name}</span>
+                <span class="day-total">{amount(cell.total)}</span>{" "}<span class="day-add">+{amount(cell.added)}</span>
+                <span class="day-bar" aria-hidden="true"><i style={`width:${share(cell.was)}`}></i><i style={`width:${share(cell.added)}`}></i></span>
+                {cell.said ? <span class="day-said">{cell.said}</span> : null}
+                {cell.flag ? <span class="day-why">{cell.flag}</span> : null}
+              </td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+      {last ? (
+        <tfoot>
+          <tr class="day-end">
+            <th scope="row" class="day-time"><time>{last.to}</time></th>
+            <td class="day-what"><strong>The day</strong>{" "}<span class="day-long">{long(whole)}</span></td>
+            {last.cells.map((cell) => <td class:list={["day-cost", `day-s${cell.index + 1}`]}><span class="day-name" aria-hidden="true">{cell.name}</span><span class="day-total">{amount(cell.total)}</span></td>)}
+          </tr>
+        </tfoot>
+      ) : null}
+    </table>
+  </div>
+  <figcaption><b data-n></b>{" "}<slot name="caption" /></figcaption>
+</figure>

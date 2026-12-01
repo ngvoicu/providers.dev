@@ -331,7 +331,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     }
   });
 
-  it("serves llms.txt: every link in it answers, markdown as markdown, JSON as JSON", async () => {
+  it("serves llms.txt: every link in it answers, markdown as markdown, the articles' feed as a feed, JSON as JSON", async () => {
     const response = await ask("/llms.txt");
     expect([response.status, response.headers.get("Content-Type")]).toEqual([200, "text/plain; charset=utf-8"]);
     expect(response.headers.get("Content-Signal")).toBe("search=yes, ai-input=yes, ai-train=yes");
@@ -361,6 +361,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
       const type = answer.headers.get("Content-Type");
       expect([link, answer.status]).toEqual([link, 200]);
       if (url.pathname.endsWith(".md")) expect([link, type]).toEqual([link, MARKDOWN]);
+      else if (url.pathname === "/articles/feed.xml") expect([link, type]).toEqual([link, "application/atom+xml; charset=utf-8"]);
       else expect([link, type]).toEqual([link, "application/json; charset=utf-8"]);
     }
   });

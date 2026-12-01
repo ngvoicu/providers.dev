@@ -22,19 +22,19 @@ const NOW = "2026-11-22T12:00:00Z";
 const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 describe("what reaches the Worker", () => {
-  it("is everything but the three families of pages and /_astro/: wrangler.jsonc says so with FILES_FIRST", () => {
+  it("is everything but the three families of pages, the articles and /_astro/: wrangler.jsonc says so with FILES_FIRST", () => {
     const config = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
     const assets = (JSON.parse(config) as { assets: { run_worker_first: unknown; html_handling: string; not_found_handling: string } }).assets;
     expect(assets.run_worker_first).toEqual(["/*", ...FILES_FIRST.map((pattern) => `!${pattern}`)]);
     expect([assets.html_handling, assets.not_found_handling]).toEqual(["auto-trailing-slash", "404-page"]);
-    for (const path of ["/entries/a/b", "/entries/a/b.md", "/providers/", "/providers/a/", "/models/a/b/index.html.md", "/_astro/x.12345678.css"]) expect([path, servedWithoutWorker(path)]).toEqual([path, true]);
-    for (const path of ["/", "/providers", "/models", "/entries", "/entry", "/evidence/", "/docs/api/", "/api/v1/meta", "/data/index.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.html.md"]) expect([path, servedWithoutWorker(path)]).toEqual([path, false]);
+    for (const path of ["/entries/a/b", "/entries/a/b.md", "/providers/", "/providers/a/", "/models/a/b/index.html.md", "/articles/", "/articles/a/", "/articles/feed.xml", "/_astro/x.12345678.css"]) expect([path, servedWithoutWorker(path)]).toEqual([path, true]);
+    for (const path of ["/", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence/", "/docs/api/", "/api/v1/meta", "/data/index.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.html.md"]) expect([path, servedWithoutWorker(path)]).toEqual([path, false]);
   });
 
-  it("never has a product site's page under the three families: the file layer would answer it with providers.dev's", () => {
+  it("never has a product site's page under the three families or the articles: the file layer would answer it with providers.dev's", () => {
     for (const site of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
       for (const path of site.pages) expect([site.host, path, servedWithoutWorker(path)]).toEqual([site.host, path, false]);
-      for (const path of ["/entries/a/b", "/providers/a/", "/models/a/b/"]) expect([site.host, path, isSitePage(site, path)]).toEqual([site.host, path, false]);
+      for (const path of ["/entries/a/b", "/providers/a/", "/models/a/b/", "/articles/", "/articles/a/"]) expect([site.host, path, isSitePage(site, path)]).toEqual([site.host, path, false]);
     }
   });
 

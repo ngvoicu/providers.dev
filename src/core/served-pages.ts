@@ -1,7 +1,8 @@
 // The pages the Worker still answers after the switch (docs/design/static-at-deploy.md, section 4): those whose address
 // another hostname also has (the home page, /evidence/, the documents), each a file of the build, passed through. The
 // pages of entries, providers and models, and the lists /providers/ and /models/, are files Cloudflare serves without the
-// Worker (wrangler.jsonc, run_worker_first). Nothing here renders a page or reads the dataset.
+// Worker (wrangler.jsonc, run_worker_first), and so are the articles: /articles/, each article, their twins, the feed
+// and an article's pictures (src/core/articles.ts). Nothing here renders a page or reads the dataset.
 import { API_LINKS, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, prefersMarkdown } from "./agents.ts";
 import { entryHref } from "./format.ts";
 
@@ -17,11 +18,11 @@ export const WORKER_PAGES: ReadonlyMap<string, readonly Relation[]> = new Map<st
 ]);
 
 /**
- * The paths Cloudflare serves from files without the Worker: the three families of pages and Astro's hashed files.
- * The same patterns as `run_worker_first` in wrangler.jsonc, without their `!` (tests/served.test.ts holds the two
- * together). A product site never has a page under these.
+ * The paths Cloudflare serves from files without the Worker: the three families of pages, the articles and Astro's
+ * hashed files. The same patterns as `run_worker_first` in wrangler.jsonc, without their `!` (tests/served.test.ts
+ * holds the two together). A product site never has a page under these.
  */
-export const FILES_FIRST: readonly string[] = ["/entries/*", "/providers/*", "/models/*", "/_astro/*"];
+export const FILES_FIRST: readonly string[] = ["/entries/*", "/providers/*", "/models/*", "/articles/*", "/_astro/*"];
 
 /** Whether Cloudflare's file layer answers a path without the Worker: a `!` pattern of `run_worker_first` matches it. */
 export function servedWithoutWorker(pathname: string): boolean {
@@ -42,7 +43,7 @@ export type PageRoute =
  * which choose markdown on the Worker's own pages). The same answers the Worker gave when it rendered the pages:
  * - a page's canonical address: the page, or its markdown for `?format=markdown` or an Accept header that asks for it;
  * - its markdown address (`index.html.md`): the twin;
- * - the same address without its final slash, and `/providers`, `/models`: 301 to it, the query kept;
+ * - the same address without its final slash, and `/providers`, `/models`, `/articles`: 301 to it, the query kept;
  * - `/entry?ref={provider}/{model}`: 301 to the entry's page;
  * - anything else: the not-found page.
  */
@@ -60,6 +61,6 @@ export function pageRoute(pathname: string, search: URLSearchParams, accept: str
     if (WORKER_PAGES.has(base)) return { file: pathname, canonical: base, markdown: true, negotiated: false, links: [] };
   }
   const slashed = `${pathname.replace(/\/+$/, "")}/`;
-  if (WORKER_PAGES.has(slashed) || slashed === "/providers/" || slashed === "/models/") return { redirect: slashed, keepQuery: true, negotiated };
+  if (WORKER_PAGES.has(slashed) || slashed === "/providers/" || slashed === "/models/" || slashed === "/articles/") return { redirect: slashed, keepQuery: true, negotiated };
   return { missing: true, negotiated };
 }

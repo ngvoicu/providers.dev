@@ -20,7 +20,6 @@ const { title, description = "A reference for AI models as each provider and acc
     <meta name="description" content={description} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="website" />
     <meta property="og:site_name" content="providers.dev" />
     <Fragment set:html={MARK.head} />
     <meta property="og:image" content={new URL("/og.png", Astro.site)} />
@@ -50,7 +49,7 @@ const { title, description = "A reference for AI models as each provider and acc
           <Mark />
           <span>providers<span class="text-muted">.dev</span></span>
         </a>
-        <nav aria-label="Main" class="nav order-3 grid w-full grid-cols-3 gap-1 overflow-x-auto sm:-mx-1 sm:flex lg:order-none lg:mx-0 lg:w-auto lg:flex-1">
+        <nav aria-label="Main" class="nav order-3 grid w-full grid-cols-[repeat(4,auto)] justify-between gap-1 overflow-x-auto sm:-mx-1 sm:flex sm:justify-start lg:order-none lg:mx-0 lg:w-auto lg:flex-1">
           <Fragment set:html={MARK.nav} />
         </nav>
         <div class="ml-auto flex items-center gap-2">

@@ -2,7 +2,8 @@
 // claims nothing a page does not show: no rating, no review, no offer (a price on an entry is a provider's list price,
 // not something providers.dev sells; the products are free), no date (the data has no date at which a page changed,
 // and a publication's time is a build's clock). Every address in it answers: the API is named by its documentation
-// and its OpenAPI document, never /api/v1/ (404).
+// and its OpenAPI document, never /api/v1/ (404). One exception to "no date": an article (src/core/articles.ts) is
+// written by the owner on a day, and says both.
 //
 // One identity for the publisher on all three hosts: https://providers.dev/#organization. One person, the owner, named
 // in every footer with a link to his site and given there the role the page shows (maintainer of the catalog and the
@@ -100,6 +101,39 @@ export function catalogPage(url: string, meta: PageMeta, options: { type?: strin
 export function documentGraph(url: string, meta: PageMeta, headline: string, article: boolean, about?: JsonLd): JsonLd[] {
   if (!article) return webPage({ url, meta, website: WEBSITE_ID });
   return webPage({ type: "TechArticle", url, meta, website: WEBSITE_ID, more: { headline, author: publisher, publisher, ...(about ? { about } : {}) } });
+}
+
+/** The articles' page: a list of the site's articles. */
+export function articlesGraph(url: string, meta: PageMeta): JsonLd[] {
+  return webPage({ type: "CollectionPage", url, meta, website: WEBSITE_ID });
+}
+
+/**
+ * An article: the page with the trail it shows above its title, and the article itself, by the owner, with the day it
+ * was published and the day its text last changed. The one page of providers.dev that names a person and a date: an
+ * article is written by someone on a day, where a page of the catalog is not.
+ */
+export function articleGraph(url: string, meta: PageMeta, article: { title: string; description: string; published: string; updated: string | null; words: number }, crumbs: Crumbs): JsonLd[] {
+  const id = `${url}#article`;
+  return [
+    ...webPage({ url, meta, website: WEBSITE_ID, crumbs, more: { mainEntity: { "@id": id } } }),
+    {
+      "@type": "Article",
+      "@id": id,
+      headline: article.title,
+      description: article.description,
+      url,
+      mainEntityOfPage: { "@id": url },
+      datePublished: article.published,
+      dateModified: article.updated ?? article.published,
+      author: OWNER,
+      publisher,
+      image: `${SITE}/og.png`,
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      wordCount: article.words,
+    },
+  ];
 }
 
 /** The API, on its documentation page: named by addresses that answer (its guide and its OpenAPI document). */

@@ -2741,6 +2741,752 @@
       display: none;
     }
   }
+  /* ---- Articles (src/core/articles.ts, src/components/articles/). A long piece with numbers: a text column of a
+     comfortable measure, tables and figures that may use the room beside it, and one mark of its own, the evidence
+     link: a number underlined in the colour of what proves it. */
+  .articles {
+    max-width: 58rem;
+  }
+  .article-list {
+    list-style: none;
+    margin-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+  .article-list > li {
+    display: grid;
+    gap: 0.15rem 1.5rem;
+    padding: 1.3rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 640px) {
+    .article-list > li {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+  .article-when {
+    padding-top: 0.28rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .article-list :is(h2, h3) {
+    margin: 0;
+    font-size: 1.2rem;
+    font-weight: 620;
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+  }
+  .article-list :is(h2, h3) a {
+    color: var(--fg);
+  }
+  .article-list :is(h2, h3) a:hover {
+    color: var(--link);
+  }
+  .article-list :is(h2, h3) + p {
+    margin-top: 0.35rem;
+    max-width: 42rem;
+    color: var(--fg-soft);
+  }
+  .article-list .hint {
+    margin-top: 0.35rem;
+  }
+  .article-none {
+    margin-top: 2rem;
+    padding: 1.4rem 1.5rem 1.5rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    background: var(--bg-subtle);
+  }
+  .article-none > p:first-child {
+    color: var(--fg);
+    font-size: 1.1rem;
+    font-weight: 600;
+    letter-spacing: -0.012em;
+  }
+  .article-none .hint {
+    margin-top: 0.3rem;
+    max-width: 40rem;
+    font-size: 0.9rem;
+  }
+  .article-feed {
+    margin-top: 1.25rem;
+  }
+
+  .article {
+    --measure: 43rem;
+    --wide: 66rem;
+  }
+  .article-head h1 {
+    max-width: 46rem;
+    font-size: clamp(1.85rem, 1.2rem + 2.2vw, 2.55rem);
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .article-head .lead {
+    margin-top: 1rem;
+    max-width: var(--measure);
+    font-size: 1.16rem;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .article-meta {
+    margin-top: 1.1rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .article-meta a {
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  .article-meta a[href="#evidence"] {
+    font-weight: 400;
+    text-decoration: underline solid var(--measured) 1px;
+    text-underline-offset: 3px;
+  }
+  .article-draft {
+    display: inline-block;
+    margin-bottom: 1rem;
+    padding: 0.3rem 0.7rem;
+    border: 1px solid color-mix(in oklab, var(--warn) 35%, transparent);
+    border-radius: 8px;
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-size: 0.86rem;
+  }
+  .article-body {
+    margin-top: 2.25rem;
+    color: var(--fg-soft);
+    font-size: 1.07rem;
+    line-height: 1.7;
+  }
+  .article-body > :is(p, ul, ol, h2, h3, pre, blockquote, .note, .art-quote),
+  .art-evidence > p {
+    max-width: var(--measure);
+  }
+  .art-evidence {
+    max-width: var(--wide);
+  }
+  .article-body > * + *,
+  .art-evidence > * + * {
+    margin-top: 1.15em;
+  }
+  .article-body h2,
+  .article-changes h2,
+  .article-more > h2 {
+    margin: 3rem 0 0;
+    color: var(--fg);
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
+  }
+  .article-body h3 {
+    margin: 2.1rem 0 0;
+    color: var(--fg);
+    font-size: 1.1rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+  .article-body :is(h2, h3) + * {
+    margin-top: 0.75rem;
+  }
+  .article-body :is(ul, ol) {
+    padding-left: 1.3rem;
+  }
+  .article-body ul {
+    list-style: disc;
+  }
+  .article-body ol {
+    list-style: decimal;
+  }
+  .article-body li {
+    margin: 0.35rem 0;
+    padding-left: 0.15rem;
+  }
+  .article-body li::marker {
+    color: var(--muted);
+  }
+  .article-body strong {
+    color: var(--fg);
+  }
+  .article-body :is(p, li, figcaption, td, th, blockquote) a:not(.ev):not(.button) {
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--link) 40%, transparent);
+    text-underline-offset: 3px;
+  }
+  .article-body :is(p, li, figcaption, td, th, blockquote) a:not(.ev):not(.button):hover {
+    text-decoration-color: var(--link);
+  }
+  .article-body :not(pre) > code {
+    padding: 0.08rem 0.32rem;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--fg);
+  }
+  .article-body pre {
+    font-size: 0.86rem;
+  }
+  .article-body blockquote {
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--line-strong);
+  }
+  .article-body .note {
+    margin-block: 1.6rem;
+    padding: 0.85rem 1.05rem;
+    font-size: 0.95rem;
+    line-height: 1.6;
+  }
+
+  /* The evidence link: the number itself is the link, in the text's own colour, underlined in the colour of its
+     proof. The line's drawing differs too, so that the kinds are told apart without the colours. */
+  a.ev,
+  .ev-sample {
+    --ev: var(--brand);
+    --ev-bg: var(--brand-bg);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    text-decoration: underline solid var(--ev) 2px;
+    text-underline-offset: 0.24em;
+    text-decoration-skip-ink: none;
+  }
+  a.ev {
+    margin-inline: -0.1em;
+    padding: 0.05em 0.1em;
+    border-radius: 3px;
+    font-weight: 560;
+    white-space: nowrap;
+  }
+  a.ev-measured,
+  .ev-sample.ev-measured {
+    --ev: var(--measured);
+    --ev-bg: var(--measured-bg);
+  }
+  a.ev-documented,
+  .ev-sample.ev-documented {
+    --ev: var(--documented);
+    --ev-bg: var(--documented-bg);
+    text-decoration-style: dashed;
+  }
+  a.ev-entry,
+  .ev-sample.ev-entry {
+    text-decoration-style: double;
+    text-decoration-thickness: 1px;
+  }
+  a.ev:hover {
+    background: var(--ev-bg);
+    text-decoration-line: underline;
+  }
+  figcaption a.ev,
+  .art-evidence a.ev {
+    font-weight: 500;
+    white-space: normal;
+  }
+  .art-evidence table.facts tbody th {
+    min-width: 14rem;
+  }
+  .art-evidence table.facts tbody th a {
+    font-weight: 520;
+  }
+
+  /* The answer in a few numbers, at the top */
+  .key-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.6rem;
+    max-width: var(--wide);
+  }
+  .key-figure {
+    min-width: 0;
+    padding: 0.85rem 1rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .key-value {
+    color: var(--fg);
+    font-size: 1.7rem;
+    font-weight: 650;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .key-value a.ev {
+    font-weight: inherit;
+  }
+  .key-label {
+    margin-top: 0.3rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+  }
+
+  /* Figures and tables */
+  .art-figure {
+    max-width: var(--measure);
+    margin-block: 2.2rem;
+  }
+  .art-figure.art-wide {
+    max-width: var(--wide);
+  }
+  .art-figure figcaption {
+    max-width: var(--measure);
+    margin-top: 0.7rem;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.5;
+  }
+  .art-figure figcaption b {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .art-table figcaption {
+    margin: 0 0 0.6rem;
+  }
+  .art-figure-body {
+    padding: 1.1rem 1.2rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .art-figure-body:has(> img) {
+    padding: 0;
+    overflow: hidden;
+  }
+  /* A wide picture of small text (a terminal, a table): kept large enough to read, and scrolled sideways where the
+     screen is narrower than that. */
+  .art-figure-body.art-scroll {
+    overflow-x: auto;
+  }
+  .art-figure-body.art-scroll > img {
+    min-width: 46rem;
+  }
+  .art-figure-body img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .art-figure-body .art-dark,
+  :root[data-theme="dark"] .art-figure-body .art-light {
+    display: none;
+  }
+  :root[data-theme="dark"] .art-figure-body .art-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .art-figure-body .art-light {
+      display: none;
+    }
+    :root:not([data-theme="light"]) .art-figure-body .art-dark {
+      display: block;
+    }
+  }
+  .article-body table.facts {
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+  .article-body table.facts tbody th {
+    color: var(--fg);
+  }
+  .art-quote {
+    margin-block: 1.8rem;
+  }
+  .art-quote blockquote {
+    color: var(--fg);
+    font-size: 1.12rem;
+    line-height: 1.6;
+    border-left-color: var(--documented);
+  }
+  .art-quote figcaption {
+    margin-top: 0.55rem;
+    padding-left: calc(1.1rem + 2px);
+    color: var(--muted);
+    font-size: 0.86rem;
+  }
+
+  /* The colours of the things compared in a chart, the same in every figure of an article: the first is the plain
+     one, in grey; then the site's own three. */
+  .art-figure :is(.day-s1, .bars-s1) {
+    --series: color-mix(in oklab, var(--fg) 48%, var(--bg));
+  }
+  .art-figure :is(.day-s2, .bars-s2) {
+    --series: var(--brand);
+  }
+  .art-figure :is(.day-s3, .bars-s3) {
+    --series: var(--measured);
+  }
+  .art-figure :is(.day-s4, .bars-s4) {
+    --series: var(--documented);
+  }
+
+  /* Bars: a few amounts side by side, each a row */
+  table.bars {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  table.bars th {
+    width: 38%;
+    padding: 0.5rem 1.2rem 0.5rem 0;
+    color: var(--fg);
+    font-weight: 500;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.bars th .hint {
+    display: block;
+  }
+  table.bars td {
+    padding: 0.5rem 0;
+    vertical-align: top;
+  }
+  .bars-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+  .bars-bar {
+    flex: 1;
+    height: 0.65rem;
+    border-radius: 3px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .bars-bar i {
+    display: block;
+    height: 100%;
+    min-width: 2px;
+    border-radius: 3px;
+    background: var(--series);
+  }
+  .bars-value {
+    flex: none;
+    min-width: 4.2rem;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .bars-value a.ev {
+    font-weight: inherit;
+  }
+
+  /* A day as a ledger (Timeline.astro): time runs down; a row is as tall as its stretch is long, within reason; the
+     rail beside the names is solid through work and dotted through a break. */
+  table.day {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  table.day th,
+  table.day td {
+    padding: 0.6rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+  table.day thead th {
+    padding-block: 0.5rem;
+    background: var(--bg-subtle);
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 520;
+    white-space: nowrap;
+  }
+  .day-series::before,
+  .day-name::before {
+    content: "";
+    display: inline-block;
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-right: 0.4rem;
+    border-radius: 2px;
+    background: var(--series);
+  }
+  /* A setup's name over its total: only where the row is a block and the column's head is out of sight */
+  .day-name {
+    display: none;
+    margin-bottom: 0.15rem;
+    color: var(--muted);
+    font-size: 0.76rem;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .day-row > * {
+    height: calc(2.6rem + var(--minutes, 0) * 0.3px);
+  }
+  .day-time {
+    width: 1%;
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .day-to {
+    display: block;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  table.day .day-what {
+    position: relative;
+    min-width: 11rem;
+    padding-left: 1.6rem;
+  }
+  .day-what::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: -1px;
+    left: 0.45rem;
+    width: 3px;
+    background: var(--fg);
+  }
+  .day-idle .day-what::before {
+    background: repeating-linear-gradient(to bottom, var(--line-strong) 0 3px, transparent 3px 7px);
+  }
+  .day-what strong {
+    color: var(--fg);
+  }
+  .day-idle .day-what strong {
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  .day-long {
+    color: var(--muted);
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+  .day-note {
+    margin-top: 0.25rem;
+    max-width: 22rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.45;
+  }
+  .day-cost {
+    width: 29%;
+    min-width: 8.5rem;
+    white-space: nowrap;
+  }
+  .day-of-3 .day-cost {
+    width: 21%;
+  }
+  .day-of-4 .day-cost {
+    width: 17%;
+  }
+  .day-total {
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-add {
+    margin-left: 0.3rem;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .day-bar {
+    display: flex;
+    height: 0.45rem;
+    margin-top: 0.4rem;
+    border-radius: 3px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .day-bar i {
+    height: 100%;
+    background: color-mix(in oklab, var(--series) 32%, var(--panel));
+  }
+  .day-bar i + i {
+    background: var(--series);
+  }
+  .day-flag .day-bar i + i {
+    background: var(--warn);
+  }
+  .day-flag .day-add {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .day-why,
+  .day-said {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+    white-space: normal;
+  }
+  .day-why {
+    color: var(--warn);
+  }
+  table.day tfoot > tr > * {
+    border-top: 1px solid var(--line-strong);
+    border-bottom: 0;
+    background: var(--bg-subtle);
+  }
+  .day-end .day-what::before {
+    display: none;
+  }
+  .day-end .day-total {
+    font-size: 0.98rem;
+  }
+
+  .article-changes,
+  .article-more {
+    max-width: var(--wide);
+  }
+  .article-changes ul {
+    margin-top: 0.8rem;
+    max-width: var(--measure);
+    color: var(--fg-soft);
+  }
+  .article-changes li {
+    display: grid;
+    gap: 0.1rem 1.25rem;
+    padding: 0.5rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .article-changes time {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  @media (min-width: 640px) {
+    .article-changes li {
+      grid-template-columns: 7rem minmax(0, 1fr);
+    }
+  }
+  .article-more {
+    margin-top: 3.5rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .article-more > h2 {
+    margin-top: 1.5rem;
+  }
+  .article-more .article-list {
+    margin-top: 1rem;
+    border-top: 0;
+  }
+  .article-all {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  @media (max-width: 639.98px) {
+    .article-body {
+      font-size: 1.05rem;
+    }
+    .article-body h2,
+    .article-changes h2,
+    .article-more > h2 {
+      font-size: 1.3rem;
+    }
+    table.bars,
+    table.bars > tbody,
+    table.bars > tbody > tr,
+    table.bars th,
+    table.bars td {
+      display: block;
+      width: auto;
+    }
+    table.bars th {
+      padding: 0.6rem 0 0;
+    }
+    table.bars td {
+      padding: 0.3rem 0 0.6rem;
+    }
+    /* The day: each stretch a block, the rail down its left edge, each setup's total under its name */
+    table.day,
+    table.day > :is(thead, tbody, tfoot) {
+      display: block;
+    }
+    table.day > thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    table.day tr {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem 1rem;
+      padding: 0.85rem 0.9rem 0.95rem 1.7rem;
+      border-bottom: 1px solid var(--line);
+    }
+    table.day.day-of-1 tr,
+    table.day.day-of-3 tr {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    table.day tr > * {
+      display: block;
+      width: auto;
+      height: auto;
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+    }
+    table.day tr::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: -1px;
+      left: 0.6rem;
+      width: 3px;
+      background: var(--fg);
+    }
+    table.day tr.day-idle::before {
+      background: repeating-linear-gradient(to bottom, var(--line-strong) 0 3px, transparent 3px 7px);
+    }
+    table.day tfoot > tr {
+      border-top: 1px solid var(--line-strong);
+      border-bottom: 0;
+      background: var(--bg-subtle);
+    }
+    table.day tfoot > tr > * {
+      border: 0;
+      background: none;
+    }
+    table.day tfoot > tr::before,
+    table.day .day-what::before {
+      display: none;
+    }
+    table.day .day-time,
+    table.day .day-what {
+      grid-column: 1 / -1;
+    }
+    table.day .day-what {
+      margin-top: -0.55rem;
+      padding-left: 0;
+    }
+    .day-to {
+      display: inline;
+    }
+    .day-name {
+      display: block;
+    }
+    table.day .day-cost {
+      white-space: normal;
+    }
+  }
 }
 
 /* Pagination links remain usable without JavaScript. */

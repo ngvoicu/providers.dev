@@ -11,8 +11,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   TypeScript in `src/client/`.
 - Zod for every input. YAML for authored data.
 - Cloudflare Worker with static assets (`wrangler.jsonc`), on Workers Free. Every page is a file the build makes from
-  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models without
-  the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
+  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models, and the
+  articles, without the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
   `npm run data`) and the build's files at `/data/`, the redirects, the product sites and the few pages it passes
   through (`src/core/served-pages.ts`). It renders no page. A deploy puts the Worker, its bundle and the files live
   together (README, "Deploying to Cloudflare").
@@ -31,6 +31,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `scripts/` | sync, data build, the build of the pages, the file count, the deploy gate | |
 | `worker/` | the Cloudflare Worker; `worker/generated/` is its bundle (not in git) | `npm run data` writes `worker/generated/` |
 | `src/pages/`, `src/client/` | the site | |
+| `src/pages/reference-content/articles/`, `src/components/articles/`, `public/articles/` | the articles (`/articles/`), their components and pictures (README, "Write an article") | writers |
 
 ## Rules
 
@@ -216,6 +217,15 @@ The baseline is imported from models.dev; our additions, corrections and measure
   not from the API. One exception, the only thing a page works out: it marks providers.dev evidence stale by comparing
   a published date with today's date using the published threshold, `stale_after_days` of `/api/v1/meta` (set once in
   `scripts/lib/publish.ts`); a page has no threshold of its own in its code.
+- Articles (`/articles/`, the owner's decision of 2026-12-02: providers.dev is promoted through articles on the website
+  and nowhere else) are the one kind of page of providers.dev that is not a view of the API: authored text, like a
+  product site's page, that reads no dataset and has no path in `/api/v1` (`src/core/articles.ts`). An article states
+  measured, published facts only, in plain words. Each number that states a fact is an `<Ev>` link to where it can be
+  checked (an entry's page, a measurement, the provider's own page), and the build refuses an evidence link that does
+  not name its place and the day it was read. A draft (`draft`) is built at its address and kept out of the list, the
+  feed, the sitemap, `llms.txt` and the index of search engines; it is still public to whoever has its address, so what
+  must not be read yet stays on a branch. `article-components.astro` is a draft kept on purpose: it shows every part an
+  article can use. README, "Write an article".
 - Cache mode support comes from `providers_dev.cache.documented`; retention parameter support requires a sourced
   declaration. A requested setting or cache hit alone does not confirm parameter support.
 - A retention declaration is a `request_controls` item with id `cache.retention` in

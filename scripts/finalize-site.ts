@@ -1,4 +1,5 @@
-// Astro emits a doctype for page files. Turn the authored JSON fragments into JSON assets after compilation.
+// Astro emits a doctype for page files. Turn the authored JSON fragments (the documents, the articles) into JSON
+// assets after compilation.
 // Then the products' sites: each page's markdown version (`index.html.md` beside its `index.html`), written from the
 // page as built, and the site's llms.txt, written from its pages' titles and descriptions. They are made on every build
 // from the HTML of that build, so they cannot fall out of step with the pages. Written into dist/ (Astro has already
@@ -6,6 +7,7 @@
 // build, each gets its markdown version, and the site's sitemap.xml is written from the pages the build really has.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { ARTICLES_COMPILED, ArticleSchema } from "../src/core/articles.ts";
 import { DocumentationSchema } from "../src/core/contract.ts";
 import { productMarkdown, productLlmsTxt } from "../src/core/product-agents.ts";
 import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
@@ -21,6 +23,26 @@ for (const name of DOCUMENTS) {
   const document = DocumentationSchema.parse(JSON.parse(text));
   writeFileSync(`${directory}.json`, JSON.stringify(document));
   rmSync(directory, { recursive: true });
+}
+
+// The articles (src/pages/reference-content/articles/{slug}.astro, src/layouts/Article.astro): each compiled record,
+// checked, as JSON beside the documents. scripts/build-pages.ts sets them into the site's shell; nothing serves the
+// records themselves.
+const compiled = join(ROOT, "dist", ARTICLES_COMPILED);
+if (existsSync(compiled)) {
+  const titles = new Map<string, string>();
+  for (const entry of readdirSync(compiled, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const directory = join(compiled, entry.name);
+    const article = ArticleSchema.parse(JSON.parse(readFileSync(join(directory, "index.html"), "utf8").replace(/^<!doctype html>/i, "")));
+    if (article.slug !== entry.name) throw new Error(`The article ${entry.name} says its slug is ${article.slug}.`);
+    // No two pages of the site share a title.
+    const twin = titles.get(article.title);
+    if (twin) throw new Error(`The articles ${twin} and ${article.slug} have the same title.`);
+    titles.set(article.title, article.slug);
+    writeFileSync(`${directory}.json`, JSON.stringify(article));
+    rmSync(directory, { recursive: true });
+  }
 }
 
 /** The addresses of the pages a build holds under a folder, of the shapes the site's data gives, in order. */

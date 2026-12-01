@@ -117,6 +117,8 @@ interface LlmsInput {
    * those the Worker answers (WORKER_PAGES of src/core/served-pages.ts). Every other page is a file, HTML only (D1).
    */
   negotiated: readonly string[];
+  /** The published articles, the newest first (src/core/articles.ts). */
+  articles: readonly { slug: string; title: string; description: string }[];
 }
 
 /**
@@ -160,6 +162,12 @@ export function llmsTxt(input: LlmsInput): string {
     `- [Methodology](${at("/docs/methodology/index.html.md")}): where each value comes from`,
     `- [Contributing](${at("/docs/contributing/index.html.md")}): how to propose a correction, a model or a measurement`,
     `- [Licensing and attribution](${at("/docs/licensing/index.html.md")})`,
+    "",
+    "## Articles",
+    "",
+    `- [Articles](${at("/articles/index.html.md")}): what providers.dev measured, what it costs and how it is known, written up; every number links to where it can be checked`,
+    ...input.articles.map((article) => `- [${article.title}](${at(`/articles/${article.slug}/index.html.md`)}): ${article.description}`),
+    `- [Feed of the articles](${at("/articles/feed.xml")}): Atom, each article whole`,
     "",
     "## Browse",
     "",

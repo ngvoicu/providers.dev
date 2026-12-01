@@ -549,6 +549,69 @@ notes, changelog, model card or documentation) quoted in the evidence. A model w
 here (`set: { released: "2026-11-24" }`). Where the lab's sources disagree, or only press gives a date, no date is
 stated; the file says why in a comment.
 
+### Write an article
+
+Articles are at `/articles/` (the owner's decision of 2026-12-02: providers.dev is promoted through articles on the
+website, nowhere else). To add one, create `src/pages/reference-content/articles/<slug>.astro`: the file's name is the
+article's address, `/articles/<slug>/`, lower-case words joined by hyphens. Wrap the text in `<Article>`
+(`src/layouts/Article.astro`) with a `title`, a `description` (one or two sentences, for the list, the feed and a
+search result), a `lead` (the standfirst under the title) and `draft` while it is being written. Write the text as
+HTML between the tags, with the components of `src/components/articles/` for a number and its proof, tables, figures,
+bars and a day's timeline: `article-components.astro`, beside your file, uses each of them once, and is built at
+`/articles/article-components/`. Pictures go in `public/articles/<slug>/`. Run `npm run build` and look at the page. To
+publish, take `draft` away and set `published="YYYY-MM-DD"`: the article is then listed on `/articles/` and in the
+feed, the sitemap and `llms.txt`, and the push to `main` puts it live. After that, a change of its text sets `updated`
+and adds a line to `changes`.
+
+```astro
+---
+import Article from "../../../layouts/Article.astro";
+import Ev from "../../../components/articles/Ev.astro";
+---
+<Article draft title="How long a prompt cache really lasts" description="…" lead="…">
+  <p>
+    The day cost <Ev href="https://github.com/…/live-tests.md#a-measured-working-day" kind="measured"
+    source="pi-cache-keeper, a measured working day" date="2026-12-02">$7.39</Ev>.
+  </p>
+  <h2>What was measured</h2>
+  …
+</Article>
+```
+
+| Prop of `<Article>` | What it is |
+|---|---|
+| `title`, `description`, `lead` | required. No two articles share a title |
+| `draft` | built at its address and nowhere else: not listed, not in the feed, the sitemap or `llms.txt`, and marked `noindex`. It is still public to whoever has its address: what must not be read yet stays on a branch |
+| `published` | the day it was published, `YYYY-MM-DD`; required once it is no draft |
+| `updated` | the day its text last changed after that |
+| `changes` | what changed since publication, `[{ date, text }]`; the page lists them under the text |
+
+| Component | For |
+|---|---|
+| `<Ev href kind source date>` | a number with its proof: the number is the link. `kind` is `entry` (a page of providers.dev; the default), `measured` (a measurement, its raw result or its write-up) or `documented` (the provider's own page). The first link to an address names the place (`source`) and the day it was read (`date`); later links to it need neither. `backs` replaces the link's words in the list of evidence |
+| `<KeyFigures>`, `<KeyFigure label>` | the answer in two to four numbers, at the top; each number an `<Ev>` |
+| `<Table caption id wide stack>` | a table with its caption over it; between the tags its `<thead>` and `<tbody>`, a cell of numbers with `class="num"`. `stack` sets each row as a block on a phone (every cell then needs `data-label`) |
+| `<Figure caption id wide scroll src srcDark alt width height>` | a picture, or anything drawn between the tags, with its caption under it |
+| `<Bars head items caption>` | a few amounts side by side, each a row with a bar |
+| `<Timeline series rows>` | a day as a ledger: one row per stretch of work and per break, with what each setup had spent by its end (the comment at the top of `Timeline.astro` says what a row takes) |
+| `<Quote href source date>` | a page's own words, with the page and the day it was read |
+| `<Note title>` | a remark beside the argument |
+| `<Ref to="id" />` | a figure or a table by its `id`, written with its number ("Figure 2") |
+
+A caption that holds a link is the slot `caption` (`<Fragment slot="caption">…</Fragment>`) in place of the prop.
+
+What the layout does itself (`finishArticle`, `src/core/articles.ts`), so that a writer does not keep it in step by
+hand: every `h2` and `h3` gets an id, and the `h2`s are the contents beside the text; figures and tables are numbered
+in order; the reading time is counted; and every place the evidence links lead to is listed at the end, "The evidence",
+with its kind, the day it was read and the numbers that rest on it. The build stops, naming the article, where an
+evidence link has no kind, where no link to an address names the place or the day it was read, where two links to one
+address are of two kinds, where a `<Ref>` names nothing, and where two headings would have one id.
+
+What an article may say: measured, published facts, in plain words, with no marketing, as everywhere on the site. Each
+number that states a fact is an `<Ev>`. An article is authored text: it reads no dataset, its numbers are typed by its
+writer, and it is not in the API (below, [How the site is built](#how-the-site-is-built)). A number that an entry's
+page states is linked to that page, and stands in the article as it was on the day it was read.
+
 ## Syncing
 
 - **By hand:** `npm run sync` (add `-- --force` to download again even if nothing changed), then `npm run build`.
@@ -1253,15 +1316,18 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    of it into `worker/generated/` (`src/core/bundle.ts`): every summary as the JSON text the API sends
    (`summaries.bin`, never parsed), what a query reads of each entry (`rows.txt`), the providers, the canonical models,
    `/api/v1/meta` and the frames of the gzip exports. It stops, and publishes nothing, where the data breaks a rule.
-2. `npm run build:site`: Astro builds the shell every page is drawn into, the reference documents and the three
-   product sites into `dist/`; `scripts/finalize-site.ts` writes the product sites' markdown and `llms.txt`. Astro
-   enumerates no entry, provider or model.
+2. `npm run build:site`: Astro builds the shell every page is drawn into, the reference documents, the articles and
+   the three product sites into `dist/`; `scripts/finalize-site.ts` checks each compiled article and writes the product
+   sites' markdown and `llms.txt`. Astro enumerates no entry, provider or model.
 3. `node scripts/build-pages.ts` places the publication's files at `dist/data/` (and `/api.json.deflate`), with no
    snapshot folder and no pointer: nothing needs pinning when the Worker and its files go live at once. It then writes
    every page of the sitemaps and its markdown twin (`entries/{provider}/{model}.html` and `.md`,
    `providers/{id}/index.html` and `index.html.md`, and so on, ids unencoded), `404.html`, the sitemaps at the root,
    `/llms.txt` and `_headers`. Each page is made from the API's answers (`renderPage` in `src/core/pages.ts`, over
-   `handleApi`, in one process, over the same bundle the Worker answers from), once, as HTML and as markdown. The pages
+   `handleApi`, in one process, over the same bundle the Worker answers from), once, as HTML and as markdown. The
+   articles are the one kind of page that is not: authored text that reads no dataset and has no path in the API,
+   compiled by step 2 and set into the same shell here (`/articles/`, each `/articles/{slug}/`, their twins and the
+   feed `/articles/feed.xml`; `src/core/articles.ts`). The pages
    and sitemaps of an earlier build go first, so a provider, model or entry that left the data has no file. The step
    states how many pages, how long it took and the most memory it held. Two files that would have one address (an
    entry whose id ends in `.md` or `.html`, or two ids that differ only in case) stop the one that came second, not the
@@ -1286,13 +1352,14 @@ first scheduled run of a UTC day even when it found nothing new (see [Syncing](#
 
 `wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "404-page"`,
 `html_handling: "auto-trailing-slash"` and `run_worker_first: ["/*", "!/entries/*", "!/providers/*", "!/models/*",
-"!/_astro/*"]`:
+"!/articles/*", "!/_astro/*"]`:
 
 - **Cloudflare's file layer, without the Worker:** the pages of entries, providers and models, the lists
-  `/providers/` and `/models/`, their markdown twins, and `/_astro/`. A missing address there gets `404.html` with
+  `/providers/` and `/models/`, the articles (`/articles/`, each article, the feed and an article's pictures), their
+  markdown twins, and `/_astro/`. A missing address there gets `404.html` with
   status 404, the other form of a final slash a 307, a method other than GET and HEAD a 405. These files are served on
   every host (`www`, plain http, the product sites) and each names `https://providers.dev/…` as its canonical address.
-  A product site must therefore never have a page under `/entries/`, `/providers/` or `/models/`
+  A product site must therefore never have a page under `/entries/`, `/providers/`, `/models/` or `/articles/`
   (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
 - **The Worker** (`worker/index.ts`, `worker/app.ts`) answers everything else: `www` and plain http, the product
   sites, the addresses that moved to a product site and `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`;
@@ -1365,7 +1432,9 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   `lastmod`: the data has no date at which a page last changed (an entry's `last_updated` is models.dev's, and a
   provider's page changes when an entry comes or goes). Each address is the page's canonical one; `tests/crawl.test.ts`
   asks every address of the fixture's sitemaps for its canonical, checks that each has its page file and its twin, and
-  the counts of the build's sitemaps against its meta. The product sites keep their own static `sitemap.xml`.
+  the counts of the build's sitemaps against its meta. The published articles have a sitemap of their own once there
+  is one, `/sitemap-articles.xml`, and there each has a `lastmod`: an article does say the day its text last changed.
+  A draft is in none. The product sites keep their own static `sitemap.xml`.
 - `robots.txt` on each host (`public/robots.txt`, `public/provimux/robots.txt`, `public/pi-cache-keeper/robots.txt`):
   one group for every user agent, `Allow: /`, no `Disallow`, the content signals `search=yes, ai-input=yes,
   ai-train=yes` (search, AI input and AI training are all allowed), and the host's `Sitemap:`. Views of the catalog
@@ -1395,7 +1464,9 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   methodology, contributing and API pages are a `TechArticle` (the API's names `WebAPI`, by its guide and its OpenAPI
   document, never `/api/v1/`, which answers 404); licensing is a `WebPage`. No rating, review, offer, search action,
   date or person: a price on an entry is a provider's list price, not an offer, and the data has no date at which a
-  page changed. The product sites carry a `WebSite`, a `SoftwareApplication` (free, MIT, no offer) and its
+  page changed. One exception: an article is an `Article` by the owner (`Person`, Gabriel Voicu), with the day it was
+  published and the day its text last changed, on a `WebPage` with its trail; `/articles/` is a `CollectionPage`; a
+  draft has none. The product sites carry a `WebSite`, a `SoftwareApplication` (free, MIT, no offer) and its
   `SoftwareSourceCode`, crediting the project each is built on. Error pages have none.
 
 **What agents are given** (`src/core/agents.ts`, `src/core/markdown.ts`, `src/core/product-agents.ts`):
@@ -1430,7 +1501,8 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   (`service-desc`), the guide (`service-doc`) and the API catalogue in their `Link` header.
 - `/llms.txt` on providers.dev is written by the build from the publication (`src/core/llms.ts`): what the site is,
   the dataset's version and counts, the API's documents, an entry and a model of the publication as examples (so every
-  link answers), the docs and lists in markdown, and the products' own files. It is stored without the publication
+  link answers), the docs, the published articles with their feed, and the lists in markdown, and the products' own
+  files. It is stored without the publication
   time, which the Worker writes in as it passes the file on. `/.well-known/api-catalog` (RFC 9727,
   `application/linkset+json`) names `/api/v1/entries` as the API, with the OpenAPI document as `application/json`
   and the guide; `/api/v1/` itself answers 404 and is named nowhere. No answer of `/api/v1` changed.

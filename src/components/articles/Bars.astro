@@ -1,0 +1,39 @@
+---
+// A few amounts side by side, each a row with a bar: lifetimes per route, a day's cost per setup. A table, so that a
+// phone, the markdown version and a feed reader read the same rows.
+//
+// `head`: the names of the two columns, for readers who do not see the bars.
+// `items`: `label`, `value` (the number the bar is drawn from), `text` (the amount as written, "$7.39", "1 h"), an
+//   optional `note` under the label, `series` (1 to 4: the colour, the same as in a timeline), and, so that the amount
+//   can be checked, `href` with `kind`, `source` and `date` as on an <Ev>.
+// The caption is the `caption` prop, or the slot `caption` where it holds a link.
+import type { EvidenceKind } from "../../core/articles.ts";
+
+interface Item { label: string; value: number; text: string; note?: string; series?: 1 | 2 | 3 | 4; href?: string; kind?: EvidenceKind; source?: string; date?: string }
+interface Props { id?: string; caption?: string; head: [string, string]; items: Item[] }
+
+const { id, caption, head, items } = Astro.props;
+const most = Math.max(...items.map((item) => item.value), 0);
+const share = (value: number): string => `${most > 0 ? Math.max(0, (value / most) * 100).toFixed(2) : "0"}%`;
+---
+<figure class="art-figure art-bars" id={id} data-number="figure">
+  <div class="art-figure-body">
+    <table class="bars">
+      <thead class="sr-only"><tr><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>
+      <tbody>
+        {items.map((item) => (
+          <tr>
+            <th scope="row">{item.label}{item.note ? " " : null}{item.note ? <span class="hint">{item.note}</span> : null}</th>
+            <td class={`bars-s${item.series ?? 1}`}>
+              <span class="bars-cell">
+                <span class="bars-bar" aria-hidden="true"><i style={`width:${share(item.value)}`}></i></span>
+                <span class="bars-value">{item.href ? <a class="ev" href={item.href} data-ev={item.kind ?? "entry"} data-source={item.source} data-date={item.date}>{item.text}</a> : item.text}</span>
+              </span>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <figcaption><b data-n></b>{" "}{caption}<slot name="caption" /></figcaption>
+</figure>

@@ -40,13 +40,14 @@ function names(file: SiteFile): string[] {
 }
 
 /**
- * Every page of the publication in the order of the sitemaps (the fixed pages, the providers, the models, the entries),
- * each with its twin, and what is left out. The pages are placed first and the twins after them, so a page always
+ * Every page of the publication in the order of the sitemaps (the fixed pages, then `more`, the articles' addresses,
+ * drafts included, then the providers, the models, the entries), each with its twin, and what is left out. The pages are placed first and the twins after them, so a page always
  * keeps its own address: where two files would answer at one address, the one that came second is left out.
  */
-export function sitePages(index: Index): { pages: SitePage[]; taken: TakenFile[] } {
+export function sitePages(index: Index, more: readonly string[] = []): { pages: SitePage[]; taken: TakenFile[] } {
   const addresses = [
     ...FIXED_PAGES,
+    ...more,
     ...index.providers.map((provider) => providerHref(provider.id)),
     ...modelsFor(index).map((model) => modelHref(model.id)),
     ...index.entries.map((summary) => entryHref(summary.ref)),

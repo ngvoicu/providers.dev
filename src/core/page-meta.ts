@@ -362,6 +362,16 @@ export function documentMeta(name: string, document: { title: string; descriptio
   return { title: full(DOCUMENT_TITLES[name] ?? document.title), description: document.description };
 }
 
+/** The articles' page (src/core/articles.ts). */
+export function articlesMeta(): PageMeta {
+  return { title: full("Articles"), description: "Articles by providers.dev on prompt caches, prices and coding agents: what was measured, what it costs, and how it is known. Every number links to where it can be checked." };
+}
+
+/** An article: its own title and the description its writer gave it. */
+export function articleMeta(article: { title: string; description: string }): PageMeta {
+  return { title: full(article.title), description: article.description };
+}
+
 /** The API's page, from the OpenAPI document it renders: the first sentence of its description and its last. */
 export function apiDocsMeta(info: { description: string }): PageMeta {
   const sentences = info.description.split(/(?<=\.)\s+/);

@@ -1,12 +1,15 @@
 // Every page is a view of public API responses, made once by the build (scripts/build-pages.ts) into a file and its
-// markdown twin. This module has no catalog/index/file-data access, and no request or response of a visitor.
+// markdown twin. This module has no catalog/index/file-data access, and no request or response of a visitor. One kind
+// of page is not a view of the API: an article (src/core/articles.ts), authored text that reads no dataset, which the
+// build hands over compiled (`articles`) and this module only sets into the shell.
 import { refFromPath } from "./api.ts";
+import { ARTICLES, articleHead, articleHref, articleHtml, articlesHtml, type Article } from "./articles.ts";
 import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
-import { apiDocsMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta } from "./page-meta.ts";
-import { catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
+import { apiDocsMeta, articleMeta, articlesMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta } from "./page-meta.ts";
+import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import { entryHref, escapeHtml as e, modelHref, providerHref, type Today } from "./format.ts";
@@ -22,6 +25,8 @@ export interface PageDeps {
   /** Dispatch the same HTTP handler used by external API callers, over the publication being built. */
   api(path: string): Promise<Response>;
   shell(): Promise<Response | null>;
+  /** The compiled articles, drafts included (scripts/lib/build-pages.ts reads them from the template build). Left out: the site has none. */
+  articles?(): Promise<readonly Article[]>;
   site: string;
   now(): Date;
 }
@@ -31,6 +36,12 @@ export interface PageDeps {
  */
 interface View {
   title: string; description: string; html: string; canonical: string; ld?: JsonLd[];
+  /** What the page adds to its head beyond what every page has (an article: the feed, its dates). */
+  head?: string;
+  /** `article` on an article's page; any other page is `website` to a link preview. */
+  type?: "article";
+  /** True where the page is built and not to be indexed (a draft). */
+  unlisted?: true;
   /**
    * Null where it has no markdown version: an entry whose `.md` address is another entry's page (an id ending in .md).
    * Its twin is not built (src/core/site-files.ts), and a built page cannot answer a query.
@@ -45,7 +56,7 @@ class ApiError extends Error {
 }
 
 export function isPage(path: string): boolean {
-  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/docs)(\/|$)/.test(path);
+  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/articles|\/docs)(\/|$)/.test(path);
 }
 
 /** The folded raw JSON a page shows and the API serves whole: left out of the page's markdown, which links the API. */
@@ -75,6 +86,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
     return items;
   };
   const now = new Date(`${deps.now().toISOString().slice(0, 10)}T00:00:00Z`);
+  const articles = async (): Promise<readonly Article[]> => (deps.articles ? await deps.articles() : []);
 
   /** The page at `pathname`: its status, the meta it read, and what it shows. */
   // A list is one page, whatever the query: page one of the catalog in the site's order (the browser shows any other
@@ -147,6 +159,21 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const about = evidenceMeta(meta);
         const canonical = "/evidence/";
         view = { ...about, html: evidenceHtml(meta, corrections, added, cache, measured, today), canonical, ld: catalogPage(absolute(canonical), about) };
+      } else if (path === "/articles") {
+        const about = articlesMeta();
+        view = { ...about, html: articlesHtml(await articles()), canonical: ARTICLES, head: articleHead(deps.site, null), ld: articlesGraph(absolute(ARTICLES), about) };
+      } else if (path.startsWith("/articles/")) {
+        const all = await articles();
+        const article = all.find((one) => articleHref(one.slug) === `${path}/`);
+        if (!article) throw new ApiError(404);
+        const about = articleMeta(article);
+        const canonical = articleHref(article.slug);
+        const crumbs = [["Articles", absolute(ARTICLES)], [article.title, absolute(canonical)]] as const;
+        view = {
+          ...about, canonical, html: articleHtml(article, all), head: articleHead(deps.site, article), type: "article",
+          // A draft is built at its address and kept out of every list and index; it claims nothing as an article.
+          ...(article.draft || article.published === null ? { unlisted: true as const } : { ld: articleGraph(absolute(canonical), about, { ...article, published: article.published }, crumbs) }),
+        };
       } else if (path === "/docs/api") {
         const openapi = await read<OpenApiDocument>("/api/v1/openapi.json");
         const about = apiDocsMeta(openapi.info);
@@ -177,12 +204,12 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
 function inShell(shell: string, { status, meta, view }: Made, path: string, site: string): string {
   const absolute = (address: string): string => new URL(address, site).toString();
   // An error page has no canonical and is not indexed.
-  const robots = status !== 200 ? "noindex" : null;
+  const robots = status !== 200 || view.unlisted ? "noindex" : null;
   const canonical = status === 200 ? e(absolute(view.canonical)) : null;
   const alternate = status === 200 && view.markdown !== null ? absolute(markdownHref(view.canonical)) : null;
   const llms = absolute("/llms.txt");
-  const head = `${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
-  const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
+  const head = `<meta property="og:type" content="${view.type ?? "website"}">${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 ? view.head ?? "" : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
+  const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
   return fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,
     nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),

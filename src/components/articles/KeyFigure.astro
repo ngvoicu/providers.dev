@@ -1,0 +1,5 @@
+---
+// One number of the answer: the number between the tags (an <Ev>, so that it can be checked), and what it is.
+interface Props { label: string }
+---
+<div class="key-figure"><p class="key-value"><slot /></p><p class="key-label">{Astro.props.label}</p></div>

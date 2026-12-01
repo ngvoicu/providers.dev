@@ -1,0 +1,11 @@
+---
+// A table with its caption over it, numbered in order. Between the tags: the table's own `<thead>` and `<tbody>`.
+// A cell of numbers takes `class="num"`. `stack` sets each row as a block on a phone (give every cell a `data-label`
+// with its column's name); without it the table scrolls sideways. `wide` lets it use the room beside the text column.
+interface Props { caption?: string; id?: string; wide?: boolean; stack?: boolean }
+const { caption, id, wide = false, stack = false } = Astro.props;
+---
+<figure class:list={["art-figure", "art-table", { "art-wide": wide }]} id={id} data-number="table">
+  <figcaption><b data-n></b>{" "}{caption}<slot name="caption" /></figcaption>
+  <div class="scroll"><table class:list={["facts", { "stack-phone": stack }]}><slot /></table></div>
+</figure>

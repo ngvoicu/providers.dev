@@ -1,0 +1,12 @@
+---
+// What a page says, in its own words, with the page it is from and the day it was read. It counts as evidence: the
+// page is in the list at the article's end.
+import type { EvidenceKind } from "../../core/articles.ts";
+
+interface Props { href: string; source: string; date: string; kind?: EvidenceKind }
+const { href, source, date, kind = "documented" } = Astro.props;
+---
+<figure class="art-quote">
+  <blockquote><slot /></blockquote>
+  <figcaption><a class="ev" href={href} data-ev={kind} data-source={source} data-date={date} data-backs="A quotation">{source}</a>, read {date}</figcaption>
+</figure>

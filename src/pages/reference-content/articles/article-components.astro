@@ -1,0 +1,209 @@
+---
+// A draft, kept for whoever writes an article: every part an article can use, once. It is built at its address and
+// listed nowhere (README, "Write an article"). Its numbers are published ones, so that every link leads somewhere.
+import Article from "../../../layouts/Article.astro";
+import Bars from "../../../components/articles/Bars.astro";
+import Ev from "../../../components/articles/Ev.astro";
+import Figure from "../../../components/articles/Figure.astro";
+import KeyFigure from "../../../components/articles/KeyFigure.astro";
+import KeyFigures from "../../../components/articles/KeyFigures.astro";
+import Note from "../../../components/articles/Note.astro";
+import Quote from "../../../components/articles/Quote.astro";
+import Ref from "../../../components/articles/Ref.astro";
+import Table from "../../../components/articles/Table.astro";
+import Timeline from "../../../components/articles/Timeline.astro";
+
+/** The places this page's numbers are from. The first link to each names it and the day it was read. */
+const DAY = "https://github.com/ngvoicu/pi-cache-keeper/blob/main/docs/live-tests.md#a-measured-working-day";
+const ASTRA = "/entries/openai/gpt-6.2-astra";
+const OPUS = "/entries/anthropic/claude-opus-5-5";
+const ANTHROPIC = "https://platform.claude.com/docs/en/api/messages/create";
+const day = { href: DAY, kind: "measured", source: "pi-cache-keeper, a measured working day", date: "2026-12-02" } as const;
+---
+
+<Article
+  draft
+  title="Every part of an article, on one page"
+  description="A draft kept for whoever writes an article on providers.dev: the text, a number with its proof, tables, figures, bars and a day as a timeline, each shown once."
+  lead="This page is not an article. It is a draft that shows each part an article here can use, with numbers that are published elsewhere, so that every link on it leads somewhere."
+  changes={[{ date: "2026-12-02", text: "A change made after publication is listed here: what was corrected, and why." }]}
+>
+  <KeyFigures>
+    <KeyFigure label="a nine-hour day of work in Pi with pi-cache-keeper"><Ev {...day}>$7.39</Ev></KeyFigure>
+    <KeyFigure label="the same day in Pi alone"><Ev href={DAY} kind="measured">$12.74</Ev></KeyFigure>
+    <KeyFigure label="the short cache lifetime of GPT-6.2 Astra at OpenAI"><Ev href={ASTRA} source="GPT-6.2 Astra at OpenAI, its entry" date="2026-12-02">30 min</Ev></KeyFigure>
+    <KeyFigure label="the short cache lifetime of Claude Opus 5.5 at Anthropic"><Ev href={OPUS} source="Claude Opus 5.5 at Anthropic, its entry" date="2026-12-02">5 min</Ev></KeyFigure>
+  </KeyFigures>
+
+  <p>
+    An article on providers.dev states numbers, and each number that states a fact is a link to where a reader can check it. On the day shown at the end of this page, the same
+    scripted work cost <Ev href={DAY} kind="measured">$7.39</Ev> in one setup and <Ev href={DAY} kind="measured">$12.74</Ev> in another, <Ev href={DAY} kind="measured">42%</Ev>{" "}
+    less. All three numbers lead to the write-up of that measurement.
+  </p>
+  <p>
+    The numbers above the text are the article's answer, for a reader who stops there. An article has two to four of them, or none.
+  </p>
+
+  <h2>Text</h2>
+  <p>
+    The text column is narrow on purpose, about 75 characters to a line. Tables and figures may be wider. A paragraph makes one point, and says first what the reader came for.
+    Words are plain: <strong>a strong word</strong> marks the one thing not to miss, <em>an emphasised one</em> a term, and <code>cache_control</code> a field, a value or a
+    command as it is typed. A link to anything that is not proof of a number looks like <a href="/docs/methodology/">a link to the methodology</a>.
+  </p>
+
+  <h3>Lists and code</h3>
+  <p>A list holds items of one kind:</p>
+  <ul>
+    <li>a request that leaves the lifetime out gets the short one;</li>
+    <li>a request that names a longer one pays more to write the cache;</li>
+    <li>a request after the lifetime has passed writes everything again.</li>
+  </ul>
+  <p>A numbered list holds steps, in the order they are done:</p>
+  <ol>
+    <li>Send the prompt once, and note the tokens written to the cache.</li>
+    <li>Wait, then send it again.</li>
+    <li>Read how many tokens came from the cache.</li>
+  </ol>
+  <p>A block of code is what a reader may copy:</p>
+  <pre>{`{
+  "type": "text",
+  "text": "…",
+  "cache_control": { "type": "ephemeral", "ttl": "1h" }
+}`}</pre>
+
+  <h3>What a page says</h3>
+  <p>Where the argument rests on a provider's own words, they are quoted, with the page and the day it was read:</p>
+  <Quote href={ANTHROPIC} source="Anthropic, API reference: Create a message" date="2026-11-14">
+    <p>ttl: optional "5m" or "1h". The time-to-live for the cache control breakpoint. […] Defaults to 5m.</p>
+  </Quote>
+  <Note title="A note">holds what stands beside the argument: a limit of the measurement, a definition, what is not known.</Note>
+
+  <h2 id="proof">A number and its proof</h2>
+  <p>The number is the link. Its underline says what kind of place it leads to:</p>
+  <ul>
+    <li>
+      a page of providers.dev, most often an entry: GPT-6.2 Astra costs <Ev href={ASTRA}>$8</Ev> per million input tokens at OpenAI, and its cache lasts{" "}
+      <Ev href={ASTRA}>12 h</Ev> when a request asks for the long lifetime;
+    </li>
+    <li>a measurement, its raw result or its write-up: the day in Pi alone came to <Ev href={DAY} kind="measured">$12.74</Ev>;</li>
+    <li>
+      the provider's own page: Anthropic gives a cache breakpoint <Ev href={ANTHROPIC} kind="documented">5 minutes</Ev> unless the request names an hour.
+    </li>
+  </ul>
+  <p>
+    The first link to a place names it and the day it was read. A later link to the same address needs neither. At the end of the article, the layout lists every place once, with
+    the numbers that rest on it: see <a href="#evidence">the evidence</a> below. A number with no proof is not underlined, and should be rare.
+  </p>
+
+  <h2>Tables</h2>
+  <p>
+    A table has a caption over it and a number, which the layout gives it: this one is <Ref to="prices" />. Numbers stand in their own columns, right-aligned, in the same unit
+    down a column.
+  </p>
+  <Table id="prices">
+    <Fragment slot="caption">The list prices that day's costs were counted at, in dollars per million tokens (<Ev href={DAY} kind="measured" backs="The prices of Table 1">the write-up</Ev>).</Fragment>
+    <thead>
+      <tr><th>Model</th><th class="num">Input</th><th class="num">Cache read</th><th class="num">Cache write, 30 min</th><th class="num">Output</th></tr>
+    </thead>
+    <tbody>
+      <tr><th>GPT-6.2 Astra, the main session</th><td class="num">$8</td><td class="num">$0.40</td><td class="num">$10</td><td class="num">$40</td></tr>
+      <tr><th>GPT-6.2 Sol, the side session</th><td class="num">$2</td><td class="num">$0.10</td><td class="num">$2.50</td><td class="num">$10</td></tr>
+    </tbody>
+  </Table>
+  <p>
+    Where every cell is a claim, every cell is a link, as in <Ref to="cells" />. A table that would not fit a phone is set as blocks there: each row a block, each cell under the
+    name of its column.
+  </p>
+  <Table id="cells" caption="Two entries, four values each, every one a link to the page that states it." stack wide>
+    <thead>
+      <tr><th>Entry</th><th class="num">Cache lifetime, short</th><th class="num">Cache lifetime, long</th><th class="num">Input, per 1M tokens</th><th class="num">Output, per 1M tokens</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th data-label="Entry">GPT-6.2 Astra at OpenAI</th>
+        <td class="num" data-label="Cache lifetime, short"><Ev href={ASTRA}>30 min</Ev></td>
+        <td class="num" data-label="Cache lifetime, long"><Ev href={ASTRA}>12 h</Ev></td>
+        <td class="num" data-label="Input, per 1M tokens"><Ev href={ASTRA}>$8</Ev></td>
+        <td class="num" data-label="Output, per 1M tokens"><Ev href={ASTRA}>$40</Ev></td>
+      </tr>
+      <tr>
+        <th data-label="Entry">Claude Opus 5.5 at Anthropic</th>
+        <td class="num" data-label="Cache lifetime, short"><Ev href={OPUS}>5 min</Ev></td>
+        <td class="num" data-label="Cache lifetime, long"><Ev href={OPUS}>1 h</Ev></td>
+        <td class="num" data-label="Input, per 1M tokens"><Ev href={OPUS}>$4</Ev></td>
+        <td class="num" data-label="Output, per 1M tokens"><Ev href={OPUS}>$20</Ev></td>
+      </tr>
+    </tbody>
+  </Table>
+
+  <h2>Figures</h2>
+  <p>
+    A figure has its caption under it. A picture is one kind: a screenshot, a photograph of a screen, a drawing. Its words for a reader who does not see it are part of it.
+  </p>
+  <Figure
+    id="card"
+    wide
+    scroll
+    src="/articles/article-components/compaction-card.webp"
+    width={1600}
+    height={125}
+    alt="A terminal card of pi-cache-keeper at 13:36:28: compact when full, cached, 99% of 148k from cache, 1k out, 20.6 s. Against Pi's compaction: 46% less, $0.11 instead of about $0.21. Cache lifetime 30 min, declared by the model."
+  >
+    <Fragment slot="caption">The card pi-cache-keeper showed when it compacted at 13:36 that day (<Ev href={DAY} kind="measured" backs="The card of Figure 1">from the write-up</Ev>).</Fragment>
+  </Figure>
+  <p>
+    Bars are the other: a few amounts side by side, as in <Ref to="totals" />. The first of the things compared is drawn in grey, the plain one; the others take the site's
+    colours, and keep them through every figure of the article.
+  </p>
+  <Bars
+    id="totals"
+    head={["Setup", "The day's cost"]}
+    items={[
+      { label: "Pi alone", value: 12.74, text: "$12.74", series: 1, href: DAY, kind: "measured" },
+      { label: "Pi with pi-cached-compaction", value: 8.59, text: "$8.59", series: 3, href: DAY, kind: "measured" },
+      { label: "Pi with pi-cache-keeper", value: 7.39, text: "$7.39", series: 2, href: DAY, kind: "measured" },
+      { label: "Pi with pi-cache-keeper, through Provimux", note: "keep-warm left to Pi", value: 8.91, text: "$8.91", series: 4, href: DAY, kind: "measured" },
+    ]}
+    caption="The same scripted day in four setups, at OpenAI's list prices."
+  />
+
+  <h2 id="timeline">A day as a timeline</h2>
+  <p>
+    For an article that follows a cost through a day, the day is a ledger: time runs down, one row for each stretch of work and each break, and beside it what every setup had
+    spent by the end of the stretch. A row is taller where the stretch was longer. The bright end of a bar is what the stretch added; where a setup paid for something it should
+    not have, that end is drawn as a warning, with a few words on what it paid for. <Ref to="day" /> is the day the numbers on this page are from.
+  </p>
+  <Timeline
+    id="day"
+    series={[{ id: "a", name: "Pi alone" }, { id: "k", name: "Pi with pi-cache-keeper" }]}
+    rows={[
+      { from: "11:00", to: "12:09", kind: "work", label: "Work", totals: { a: 2.78, k: 2.94 } },
+      { from: "12:09", to: "12:30", kind: "idle", label: "Coffee, then a message", totals: { a: 2.88, k: 3.1 } },
+      { from: "12:30", to: "13:00", kind: "idle", label: "Stand-up", totals: { a: 3.23, k: 3.47 }, said: { k: "One refresh, which the others did not need" } },
+      { from: "13:00", to: "14:10", kind: "work", label: "Work", note: "At 13:36 pi-cache-keeper compacted: from here its session holds 31k to 60k tokens, Pi alone 139k to 164k.", totals: { a: 5.29, k: 5.39 } },
+      { from: "14:10", to: "14:22", kind: "idle", label: "A short break", totals: { a: 5.64, k: 5.52 } },
+      { from: "14:22", to: "14:44", kind: "work", label: "Work", totals: { a: 6.16, k: 5.8 } },
+      { from: "14:44", to: "17:00", kind: "idle", label: "Lunch", totals: { a: 7.66, k: 5.82 }, flags: { a: "Cold: wrote 148,576 tokens to the cache again" }, said: { k: "Four refreshes, then a warm cache" } },
+      { from: "17:00", to: "17:35", kind: "idle", label: "Questions, then a teammate at the desk", totals: { a: 8.36, k: 6.08 } },
+      { from: "17:35", to: "18:06", kind: "work", label: "Work", totals: { a: 9.28, k: 6.47 } },
+      { from: "18:06", to: "19:00", kind: "idle", label: "A client call", totals: { a: 11, k: 6.58 }, flags: { a: "Cold again: the first message back wrote the session to the cache" }, said: { k: "Three refreshes, then a warm cache" } },
+      { from: "19:00", to: "19:28", kind: "work", label: "Work", totals: { a: 11.96, k: 7.07 } },
+      { from: "19:28", to: "20:10", kind: "work", label: "Questions on the day, and the wrap-up", totals: { a: 12.74, k: 7.39 } },
+    ]}
+  >
+    <Fragment slot="caption">
+      One working day, 1 December 2026, in two setups: the running cost at the end of each stretch, at OpenAI's list prices. Each row gives the total at the point of the day{" "}
+      <Ev href={DAY} kind="measured" backs="Every amount of Figure 3">the write-up</Ev> lists for its end.
+    </Fragment>
+  </Timeline>
+  <p>
+    The timeline takes two to four setups. On a phone each stretch is a block, with every setup's total under its name. Its numbers are in a table, so a feed reader and the
+    page's markdown version carry them too.
+  </p>
+
+  <h2>What the layout adds</h2>
+  <p>
+    A writer does not write what follows. The contents beside the text are the article's second-level headings. Under the text, the layout lists the evidence, then the changes
+    made since publication where there are any, then other articles to read.
+  </p>
+</Article>

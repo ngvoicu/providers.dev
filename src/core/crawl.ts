@@ -3,6 +3,7 @@
 // The sitemaps are written by the build with the pages (scripts/build-pages.ts), from the same index the pages read, at
 // the root of the site; nothing here reads a request's data.
 import { modelsFor } from "./api.ts";
+import { ARTICLES, articleHref, publishedArticles, type Article } from "./articles.ts";
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
 import { DOCUMENTS } from "./resources.ts";
@@ -12,10 +13,13 @@ export const SITE = "https://providers.dev";
 
 /** The pages that are not a provider, a model or an entry, at their canonical addresses. */
 export const FIXED_PAGES: readonly string[] = [
-  "/", "/providers/", "/models/", "/evidence/", "/docs/api/",
+  "/", "/providers/", "/models/", "/evidence/", ARTICLES, "/docs/api/",
   // The support document's page is on provimux.providers.dev.
   ...DOCUMENTS.filter((name) => name !== "support").map((name) => `/docs/${name}/`),
 ];
+
+/** The sitemap of the published articles; written only when there is one. */
+export const ARTICLES_SITEMAP = "sitemap-articles.xml";
 
 /** The most addresses in one sitemap of entries (the protocol allows 50,000). */
 export const SITEMAP_ENTRIES = 5000;
@@ -32,9 +36,11 @@ function urlset(site: string, paths: readonly string[]): string {
  * The sitemaps of a publication, by file name: `sitemap.xml`, the index, names the others, each at the root of the
  * site (a sitemap lists only addresses under its own folder). Every address is the canonical address its page states:
  * the fixed pages, every provider, every canonical model and every entry. No lastmod: the data has no date at which
- * a page last changed. No priority or changefreq.
+ * a page last changed. No priority or changefreq. The published articles have a sitemap of their own once there is
+ * one, `sitemap-articles.xml`, and there each has a lastmod: an article does say the day its text last changed. A
+ * draft is in none.
  */
-export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set()): Map<string, string> {
+export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set(), articles: readonly Article[] = []): Map<string, string> {
   // A page that is not built (its address is another page's, src/core/site-files.ts) is not listed.
   const kept = (paths: string[]): string[] => paths.filter((path) => !leftOut.has(path));
   const entries = kept(index.entries.map((summary) => entryHref(summary.ref)));
@@ -45,6 +51,10 @@ export function sitemapFiles(index: Index, site: string = SITE, leftOut: Readonl
   ]);
   for (let start = 0, part = 1; start < Math.max(entries.length, 1); start += SITEMAP_ENTRIES, part += 1) {
     files.set(`sitemap-entries-${part}.xml`, urlset(site, entries.slice(start, start + SITEMAP_ENTRIES)));
+  }
+  const written = publishedArticles(articles).filter((article) => !leftOut.has(articleHref(article.slug)));
+  if (written.length > 0) {
+    files.set(ARTICLES_SITEMAP, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${written.map((article) => `<url><loc>${xml(new URL(articleHref(article.slug), site).toString())}</loc><lastmod>${article.updated ?? article.published}</lastmod></url>\n`).join("")}</urlset>\n`);
   }
   const names = [...files.keys()];
   files.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${names.map((name) => `<sitemap><loc>${xml(new URL(`/${name}`, site).toString())}</loc></sitemap>\n`).join("")}</sitemapindex>\n`);

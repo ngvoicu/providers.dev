@@ -2,10 +2,13 @@
 // scripts/finalize-site.ts: the publication's data into dist/ (dist/data/, no snapshot folder and no pointer), then
 // every page and its markdown twin made from the API's answers (renderPage over handleApi, in this process, over the
 // same bundle the Worker answers from), the not-found page, the sitemaps, /llms.txt and _headers. Cloudflare serves the
-// pages as files; the Worker passes through those it answers, and reads /data/ as placed.
+// pages as files; the Worker passes through those it answers, and reads /data/ as placed. The articles are the one
+// kind of page that is not made from the API: authored text the template build compiled (src/core/articles.ts), set
+// into the same shell here, with their feed.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
+import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, ArticleSchema, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles } from "../../src/core/crawl.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { llms, withoutPublication } from "../../src/core/llms.ts";
@@ -51,8 +54,27 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
   return { deps, api };
 }
 
-/** The headers of the files, for Cloudflare's file layer: one rule per family, the dataset version on its pages and no publication time. */
-export function headersFile(meta: Meta, site: string = SITE): string {
+/** The compiled articles of the template build, drafts included, by slug (scripts/finalize-site.ts wrote them); none where the build has no article. */
+export function compiledArticles(dist: string): Article[] {
+  const folder = join(dist, ARTICLES_COMPILED);
+  if (!existsSync(folder)) return [];
+  return readdirSync(folder).filter((name) => name.endsWith(".json")).sort().map((name) => ArticleSchema.parse(JSON.parse(readFileSync(join(folder, name), "utf8"))));
+}
+
+/** The files a former build wrote under /articles/: the pages, their twins and the feed. An article's pictures (public/articles/) stay. */
+function removeArticlePages(dist: string): void {
+  const folder = join(dist, ARTICLES);
+  if (!existsSync(folder)) return;
+  for (const entry of readdirSync(folder, { recursive: true, withFileTypes: true })) {
+    if (entry.isFile() && ["index.html", "index.html.md", "feed.xml"].includes(entry.name)) rmSync(join(entry.parentPath, entry.name));
+  }
+}
+
+/**
+ * The headers of the files, for Cloudflare's file layer: one rule per family, the dataset version on its pages and no
+ * publication time. `drafts` are the slugs of the articles that are built and not to be indexed.
+ */
+export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = []): string {
   // No publication time: a built file, and the headers of its family, change only when the data does.
   const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`];
   return [
@@ -72,6 +94,16 @@ export function headersFile(meta: Meta, site: string = SITE): string {
     `  Link: <${site}/providers/:id/>; rel="canonical"`,
     "/models/:lab/:model/index.html.md",
     `  Link: <${site}/models/:lab/:model/>; rel="canonical"`,
+    // The articles: authored text, the same whatever the dataset. The feed says what it is; a twin names its page.
+    "/articles/*",
+    "  Cache-Control: public, max-age=300, stale-while-revalidate=3600",
+    ARTICLES_FEED,
+    "  Content-Type: application/atom+xml; charset=utf-8",
+    "/articles/index.html.md",
+    `  Link: <${site}/articles/>; rel="canonical"`,
+    "/articles/:slug/index.html.md",
+    `  Link: <${site}/articles/:slug/>; rel="canonical"`,
+    ...drafts.flatMap((slug) => [`${articleHref(slug)}*`, "  X-Robots-Tag: noindex"]),
     "",
   ].join("\n");
 }
@@ -104,15 +136,17 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   // provider, model or entry that left the data must answer 404 (a build writes into the dist/ of the one before).
   for (const family of ["entries", "providers", "models"]) rmSync(join(dist, family), { recursive: true, force: true });
   for (const name of readdirSync(dist)) if (SITEMAP_PATH.test(`/${name}`)) rmSync(join(dist, name), { force: true });
+  removeArticlePages(dist);
   const { deps, api } = publishedApi(published, dist);
-  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), site: SITE, now: options.now ?? (() => new Date()) };
+  const articles = compiledArticles(dist);
+  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()) };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, text);
   };
 
-  const { pages, taken } = sitePages(deps.index);
+  const { pages, taken } = sitePages(deps.index, articles.map((article) => articleHref(article.slug)));
   let twins = 0;
   for (const page of pages) {
     const built = await renderPage(page.address, pageDeps);
@@ -127,10 +161,11 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   const missing = await renderPage("/nothing-at-this-address/", pageDeps);
   if (missing.status !== 404) throw new Error(`The not-found page answered ${missing.status}.`);
   write("404.html", missing.html);
-  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)));
+  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)), articles);
   for (const [name, text] of sitemaps) write(name, text);
   // Without the publication's time, which the Worker writes in when it passes the file through.
-  write("llms.txt", withoutPublication(await llms(api), deps.meta));
-  write("_headers", headersFile(deps.meta));
+  write("llms.txt", withoutPublication(await llms(api, articles), deps.meta));
+  write(ARTICLES_FEED.slice(1), atomFeed(articles, SITE));
+  write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug)));
   return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
 }

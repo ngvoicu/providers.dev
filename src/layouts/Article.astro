@@ -1,0 +1,12 @@
+---
+// An article of providers.dev (/articles/{slug}/): its front matter, and its text between the tags. Astro compiles it
+// once into a record (src/core/articles.ts, finishArticle), which the build sets into the site's shell. The file's
+// name is the article's address. README, "Write an article", says what each prop is.
+import { finishArticle, type ArticleSource } from "../core/articles.ts";
+
+interface Props extends Omit<ArticleSource, "slug" | "html"> {}
+
+const slug = Astro.url.pathname.replace(/\/+$/, "").split("/").at(-1) ?? "";
+const article = finishArticle({ ...Astro.props, slug, html: await Astro.slots.render("default") });
+---
+<Fragment set:html={JSON.stringify(article)} />

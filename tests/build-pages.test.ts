@@ -9,6 +9,7 @@ import { headersFile } from "../scripts/lib/build-pages.ts";
 import { withoutPublication, withPublication } from "../src/core/llms.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
@@ -113,7 +114,7 @@ describe("the built site", () => {
 
   it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
     const { pages, taken } = sitePages(index);
-    expect(pages.length).toBe(8 + meta.counts.providers + meta.counts.models + meta.counts.entries - taken.filter((item) => item.kind === "page").length);
+    expect(pages.length).toBe(FIXED_PAGES.length + meta.counts.providers + meta.counts.models + meta.counts.entries - taken.filter((item) => item.kind === "page").length);
     const served = edge(site);
     const differ: string[] = [];
     for (const page of pages) {
