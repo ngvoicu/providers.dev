@@ -41,11 +41,13 @@ const { values: args } = parseArgs({
 });
 
 /** Which columns read which groups of routes. */
+/** pi-cache-keeper reads a name on two accounts once its checkout exports its seam (shownValues). */
+const PCK_SEAM = existsSync(join(args["pi-cache-keeper"], "shown.ts"));
 const READS: Record<Column, ReadonlySet<Group>> = {
   provimux: new Set(["provimux_login", "provimux_key"]),
   provimux_c2: new Set(["provimux_login", "provimux_key"]),
   pi_provimux: new Set(["provimux_login", "provimux_key", "fallback", "no_entry"]),
-  pi_cache_keeper: new Set(["pi_key", "pi_login", "provimux_login", "provimux_key", "no_entry"]),
+  pi_cache_keeper: new Set(["pi_key", "pi_login", "provimux_login", "provimux_key", ...(PCK_SEAM ? (["fallback"] as const) : []), "no_entry"]),
 };
 
 /** The Provimux releases the checkout knows (its tags `v<x.y.z>-pmx.<n>`), for contract 1's frozen window; [] without one. */
@@ -135,7 +137,7 @@ async function main(): Promise<number> {
     differences: [],
     not_reached: [],
     notes: [
-      "pi-provimux and pi-cache-keeper are read through adapters over what they export today (loadMappedModels, parseFigures, firstAccountEntries, handOnFigures; factsOf, lookupsFor, findFacts, desiredOverride, accessVia, apiTwin, usableLifetime, parseGatewayFigures, lifetimeFor), until each exports its seam.",
+      "pi-provimux is read through its registeredValues and pi-cache-keeper through its shownValues where the checkout exports them (the seam); an older checkout through adapters over what it exported then (loadMappedModels, parseFigures, firstAccountEntries, handOnFigures; factsOf, lookupsFor, findFacts, desiredOverride, accessVia, apiTwin, usableLifetime, parseGatewayFigures, lifetimeFor).",
       "A gateway model is given to pi-provimux as the scratch gateway's own catalog lists it (its model definitions: window, output limit, levels, kinds of input), with no account, so no vendor's live list; its service tiers are those the entry's control names.",
       "pi-cache-keeper on Pi's own routes: Pi's model as Pi's catalog (pi.dev/api/models) has it, with what pi-cache-keeper would write into models.json on a first run laid over it. Through Provimux: after an answer named the route's entry, as its footer shows it.",
       "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only (what Pi takes); levels are compared as sets.",
@@ -143,7 +145,7 @@ async function main(): Promise<number> {
       `Provimux, contract 1 is frozen (D8): its differences in the lifetime (rely_on_s), the billing and the prices above a prompt size are "${FROZEN}", listed and not failing the run, while it is served and for two Provimux releases after v8.1.8-pmx.3; then they fail again.`,
       "Provimux, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). Each key offers exactly providers.dev's entries at its provider; a login offers the gateway's catalog. For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row names (its answers' entries, else the one it expects: R2) against the entry itself, and each value the row adds against the options of the entry's control (R5).",
       `Provimux, contract 2: "${NO_EXPECTED}" is an entry on an account where Provimux's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex), which states no expected entry (D2), before any answer: listed, not failing. An answer that names another entry there still differs. "${NOT_LISTED}": a login whose models come only from the vendor's own list (Copilot, Antigravity), which the scratch gateway never fetches, lists none: listed, not failing. "not held" (failing): any other account that lists no model under the entry's names.`,
-      "Login + API fallback: Provimux has no column (its figures are per entry) and pi-cache-keeper none (it shows the entry an answer named, which is the login's route).",
+      `Login + API fallback: Provimux has no column (its figures are per entry). pi-cache-keeper ${PCK_SEAM ? "is read there through its seam: before an answer names its entry, a name both accounts may answer is R8" : "has none through the adapters (it showed the entry an answer named, which is the login's route)"}.`,
     ],
   };
   const casesOf = new Map<string, number>();

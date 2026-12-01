@@ -5,9 +5,10 @@
 // read nor written; fetch answers only the two stand-ins below (the gateway's model list as the route gives it, and
 // providers.dev's /api.json as saved) and refuses everything else, so no request leaves this process.
 //
-// Until the extensions export registeredValues and shownValues (the seam of docs/design/clients-read-as-is.md,
-// section 6), the values come from what they export today, through the adapters below. A value only index.ts puts
-// together is marked not reached.
+// Where a checkout exports its seam (docs/design/clients-read-as-is.md, section 6: pi-provimux's registeredValues,
+// pi-cache-keeper's shownValues), the values are what that function gives, the one the extension itself reads them
+// through. An older checkout is read through the adapters below, over what it exported then; a value only its index.ts
+// puts together is marked not reached.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { join } from "node:path";
@@ -101,11 +102,15 @@ async function main(): Promise<void> {
   const ppmFigures = existsSync(join(job.piProvimux, "extensions/figures.ts"))
     ? await importFrom(job.piProvimux, "extensions/figures.ts", ["parseFigures", "firstAccountEntries", "handOnFigures"] as const)
     : undefined;
-  const pckData = await importFrom(job.piCacheKeeper, "model-data.ts", ["factsOf", "lookupsFor", "findFacts", "desiredOverride", "accessVia", "usableLifetime", "parseGatewayFigures"] as const);
+  // pi-cache-keeper's seam (section 6): shownValues, where its checkout exports it; else the adapters below.
+  const pckSeam = existsSync(join(job.piCacheKeeper, "shown.ts"))
+    ? ((await import(pathToFileURL(join(job.piCacheKeeper, "shown.ts")).href)) as Partial<Exports>).shownValues
+    : undefined;
+  const pckData = pckSeam ? undefined : await importFrom(job.piCacheKeeper, "model-data.ts", ["factsOf", "lookupsFor", "findFacts", "desiredOverride", "accessVia", "usableLifetime", "parseGatewayFigures"] as const);
   // apiTwin is pi-cache-keeper's before 0.11.5, which counted a subscription at its API twin's price; from 0.11.5
   // findFacts reads the entry's own reference price, and there is no twin.
-  const pckApiTwin = (pckData as Partial<Exports>).apiTwin;
-  const pckState = await importFrom(job.piCacheKeeper, "cache-state.ts", ["lifetimeFor"] as const);
+  const pckApiTwin = (pckData as Partial<Exports> | undefined)?.apiTwin;
+  const pckState = pckSeam ? undefined : await importFrom(job.piCacheKeeper, "cache-state.ts", ["lifetimeFor"] as const);
   const call = <T>(fn: (...args: never[]) => unknown, ...args: unknown[]): T => (fn as (...a: unknown[]) => T)(...args);
 
   const summaries = data.summaries as Array<Json & { ref: string; provider: string; model: string; access: string; canonical_id: string | null; request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>;
@@ -217,10 +222,28 @@ async function main(): Promise<void> {
   };
 
   // ---- pi-cache-keeper: what its footer shows and its keep-warm acts on.
+  const pckValues = (route: Route, situation: Situation): ColumnValues => {
+    // What its footer shows, its keep-warm acts on and its compaction counts with, as its own function gives it.
+    const values = call<{ access: string | null; price: Record<string, number | null>; window: number | null; max_output: number | null; lifetime_s: number | null; long_retention: { value: string } | null }>(pckSeam!, data, route, situation);
+    return {
+      values: {
+        access: values.access,
+        "price.input": values.price.input ?? null,
+        "price.output": values.price.output ?? null,
+        "price.cache_read": values.price.cache_read ?? null,
+        "price.cache_write": values.price.cache_write ?? null,
+        window: values.window,
+        max_output: values.max_output,
+        lifetime_s: values.lifetime_s,
+        long_retention: values.long_retention?.value ?? null,
+      },
+      notReached: [],
+    };
+  };
   const providersFacts: Record<string, Record<string, unknown>> = {};
   const kinds: Record<string, { access?: string; canonical?: string }> = {};
-  for (const summary of summaries) {
-    (providersFacts[summary.provider] ??= {})[summary.model] = call(pckData.factsOf, summary);
+  for (const summary of pckData ? summaries : []) {
+    (providersFacts[summary.provider] ??= {})[summary.model] = call(pckData!.factsOf, summary);
     kinds[summary.ref] = { access: summary.access, ...(summary.canonical_id?.includes("/") ? { canonical: summary.canonical_id } : {}) };
   }
   const match: Record<string, { apiKey: string[] | null; login: string[] | null }> = {};
@@ -228,7 +251,7 @@ async function main(): Promise<void> {
     match[one.pi_provider] = { apiKey: one.api_key?.providers ?? null, login: one.login?.providers ?? null };
   }
   // pi-provimux hands on no figures once it reads providers.dev itself: pi-cache-keeper then has none from it.
-  const pckFigures = ppmFigures && figuresHeld ? call<{ entries: Record<string, { access?: string }> } | undefined>(pckData.parseGatewayFigures, call(ppmFigures.handOnFigures, figuresHeld)) : undefined;
+  const pckFigures = pckData && ppmFigures && figuresHeld ? call<{ entries: Record<string, { access?: string }> } | undefined>(pckData.parseGatewayFigures, call(ppmFigures.handOnFigures, figuresHeld)) : undefined;
   const ACCESS: Record<string, string> = { sub: "subscription", api: "api", subscription: "subscription" };
   const lifetimeSeconds = (lifetime: { ms: number } | undefined) => (lifetime ? lifetime.ms / 1000 : null);
 
@@ -236,19 +259,19 @@ async function main(): Promise<void> {
     const piModel = answers.piModels[route.pi_provider]?.[route.pi_model] as (Json & { cost: Cost; contextWindow: number; maxTokens: number; promptCache?: { short?: number; long?: number } }) | undefined;
     if (!piModel) return { values: {}, notReached: ["access", "price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output", "lifetime_s"] };
     const subscription = route.kind === "pi_login";
-    const lookups = call<Array<{ provider: string; model: string }>>(pckData.lookupsFor, { provider: route.pi_provider, id: route.pi_model }, { subscription }, match);
-    const found = call<{ facts: Json; refs: string[] }>(pckData.findFacts, lookups, providersFacts);
-    const override = call<{ contextWindow?: number; maxTokens?: number; cost?: Cost; promptCache?: { short?: number; long?: number } }>(pckData.desiredOverride, { provider: route.pi_provider, id: route.pi_model, contextWindow: piModel.contextWindow, maxTokens: piModel.maxTokens, promptCache: piModel.promptCache, cost: piModel.cost }, found.facts, {});
+    const lookups = call<Array<{ provider: string; model: string }>>(pckData!.lookupsFor, { provider: route.pi_provider, id: route.pi_model }, { subscription }, match);
+    const found = call<{ facts: Json; refs: string[] }>(pckData!.findFacts, lookups, providersFacts);
+    const override = call<{ contextWindow?: number; maxTokens?: number; cost?: Cost; promptCache?: { short?: number; long?: number } }>(pckData!.desiredOverride, { provider: route.pi_provider, id: route.pi_model, contextWindow: piModel.contextWindow, maxTokens: piModel.maxTokens, promptCache: piModel.promptCache, cost: piModel.cost }, found.facts, {});
     const promptCache = { ...(piModel.promptCache ?? {}), ...(override.promptCache ?? {}) };
     const shown = { ...piModel, contextWindow: override.contextWindow ?? piModel.contextWindow, maxTokens: override.maxTokens ?? piModel.maxTokens, cost: override.cost ?? piModel.cost, ...(Object.keys(promptCache).length > 0 ? { promptCache } : {}) };
     const profile = profileOf(route, found.refs[0] ?? null, situation);
     return {
       values: {
-        access: ACCESS[call<string>(pckData.accessVia, { subscription })] ?? null,
+        access: ACCESS[call<string>(pckData!.accessVia, { subscription })] ?? null,
         ...costAt(shown.cost, situation.input_tokens),
         window: known(shown.contextWindow),
         max_output: known(shown.maxTokens),
-        lifetime_s: lifetimeSeconds(call<{ ms: number } | undefined>(pckState.lifetimeFor, shown, profile)),
+        lifetime_s: lifetimeSeconds(call<{ ms: number } | undefined>(pckState!.lifetimeFor, shown, profile)),
       },
       notReached: ["long_retention"],
     };
@@ -259,8 +282,8 @@ async function main(): Promise<void> {
     const entry = firstRef(route);
     const subscription = route.accounts[0]?.access === "login";
     const upstream = { provider: entry ? (splitRef(entry)?.provider ?? "provimux") : "provimux", subscription };
-    const lookups = call<unknown[]>(pckData.lookupsFor, { provider: "provimux", id: route.model }, { upstreams: [{ ...upstream, entry }] }, match);
-    let found = call<{ facts: { cost?: Cost; short?: number; long?: number } }>(pckData.findFacts, lookups, providersFacts, pckFigures);
+    const lookups = call<unknown[]>(pckData!.lookupsFor, { provider: "provimux", id: route.model }, { upstreams: [{ ...upstream, entry }] }, match);
+    let found = call<{ facts: { cost?: Cost; short?: number; long?: number } }>(pckData!.findFacts, lookups, providersFacts, pckFigures);
     const access = entry ? ((pckFigures && Object.hasOwn(pckFigures.entries, entry) ? pckFigures.entries[entry]?.access : undefined) ?? kinds[entry]?.access) : undefined;
     if (!found.facts.cost && entry && pckApiTwin) {
       const isSubscription = access !== undefined ? access === "subscription" : subscription;
@@ -268,10 +291,10 @@ async function main(): Promise<void> {
       if (twin) found = { ...found, facts: { ...found.facts, cost: twin.cost } };
     }
     const profile = profileOf(route, entry, situation);
-    const usable = call<number | undefined>(pckData.usableLifetime, found.facts[profile]);
+    const usable = call<number | undefined>(pckData!.usableLifetime, found.facts[profile]);
     return {
       values: {
-        access: access ? (ACCESS[access] ?? null) : (ACCESS[call<string>(pckData.accessVia, { upstreams: [upstream] })] ?? null),
+        access: access ? (ACCESS[access] ?? null) : (ACCESS[call<string>(pckData!.accessVia, { upstreams: [upstream] })] ?? null),
         ...costAt(found.facts.cost, situation.input_tokens),
         lifetime_s: usable ?? null,
       },
@@ -287,7 +310,7 @@ async function main(): Promise<void> {
       const gatewayModel = byId.get(checked.id);
       cases[label] = {
         pi_provimux: gatewayModel ? piProvimuxValues(gatewayModel, situation) : null,
-        pi_cache_keeper: route.kind !== "provimux" ? pckPi(route, situation) : route.accounts.length === 1 ? pckGateway(route, situation) : null,
+        pi_cache_keeper: pckSeam ? pckValues(route, situation) : route.kind !== "provimux" ? pckPi(route, situation) : route.accounts.length === 1 ? pckGateway(route, situation) : null,
       };
     }
     result[checked.id] = cases;
