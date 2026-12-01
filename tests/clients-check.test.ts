@@ -1,15 +1,15 @@
 // The consistency check's own parts (scripts/check-clients.ts, scripts/lib/clients-check/): the ports it refuses,
-// what counts as a difference, the routes and cases it works out from the data, the two Provimux columns (contract 1,
-// with its frozen differences, and contract 2). The check itself
+// what counts as a difference, the routes and cases it works out from the data, and the Provimux column (what it names,
+// contract 2). The check itself
 // needs the other repositories and a gateway, and is run by hand; it is not part of `npm run check` nor of Publish.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { differenceOf, FAILING, FROZEN, NO_EXPECTED, NOT_LISTED } from "../scripts/lib/clients-check/compare.ts";
-import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, type EntriesAnswer, type Figures } from "../scripts/lib/clients-check/gateway.ts";
-import { contract1Frozen, contract2Differences, contract2Rows, gatewayNamesOf, introductoryInEffect, isFrozenDifference, provimuxValues, UNNAMED_TYPES } from "../scripts/lib/clients-check/provimux-column.ts";
+import { COLUMNS, differenceOf, FAILING, KINDS, NO_EXPECTED, NOT_LISTED } from "../scripts/lib/clients-check/compare.ts";
+import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, scratchOffering, type EntriesAnswer } from "../scripts/lib/clients-check/gateway.ts";
+import { contract2Differences, contract2Rows, gatewayNamesOf, UNNAMED_TYPES } from "../scripts/lib/clients-check/provimux-names.ts";
 import { routesOf, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
-import type { Dataset, GatewayAccount } from "../src/core/reading.ts";
+import type { Dataset } from "../src/core/reading.ts";
 import { ROOT } from "./helpers.ts";
 
 const examples = JSON.parse(readFileSync(join(ROOT, "public", "reading-examples.json"), "utf8")) as { dataset: Dataset };
@@ -19,17 +19,18 @@ describe("the scratch gateway", () => {
     expect([...REFUSED_PORTS].sort()).toEqual([8317, 8787]);
     for (const port of [8317, 8787]) {
       expect(() => assertPortAllowed(port)).toThrow(/refused/);
-      expect(() => scratchConfig({ port, folder: "/tmp/x", managementKey: "m", clientKey: "c" })).toThrow(/refused/);
+      expect(() => scratchConfig({ port, folder: "/tmp/x", clientKey: "c" })).toThrow(/refused/);
     }
     const port = await freePort();
     expect(REFUSED_PORTS.has(port)).toBe(false);
   });
 
-  it("is configured with a key made for the run, the figures and answered-by on, on 127.0.0.1", () => {
-    const config = scratchConfig({ port: 41234, folder: "/tmp/check", managementKey: "made-for-the-run", clientKey: "client" });
+  it("is configured with a client key made for the run, answered-by on and no management key, on 127.0.0.1", () => {
+    const config = scratchConfig({ port: 41234, folder: "/tmp/check", clientKey: "made-for-the-run" });
     expect(config).toContain('host: "127.0.0.1"');
     expect(config).toContain("port: 41234");
-    expect(config).toContain('secret-key: "made-for-the-run"');
+    expect(config).toContain('    - "made-for-the-run"');
+    expect(config).not.toContain("secret-key");
     expect(config).toContain("published-lists: true");
     expect(config).toContain("answered-by: true");
     expect(config).toContain('auth-dir: "/tmp/check/auths"');
@@ -60,6 +61,16 @@ describe("the scratch gateway", () => {
     // Every provider the request map names has its account.
     expect(Object.keys(SCRATCH_ACCOUNTS).sort()).toEqual(["anthropic", "antigravity", "cerebras", "claude-subscription", "deepseek", "devin", "fireworks-ai", "github-copilot", "google", "google-vertex", "groq", "meta-subscription", "mistral", "moonshotai", "openai", "openai-codex", "openrouter", "togetherai", "xai"]);
   });
+
+  it("its list has settled once every account that offers a model has its rows: no login whose list is only the vendor's, no key with no model", () => {
+    expect(scratchOffering({ deepseek: ["deepseek-chat"], google: [] })).toEqual([
+      { provider: "claude", kind: "oauth" },
+      { provider: "codex", kind: "oauth" },
+      { provider: "devin", kind: "oauth" },
+      { provider: "meta", kind: "oauth" },
+      { provider: "openai-compatible-deepseek", kind: "apikey" },
+    ]);
+  });
 });
 
 describe("what counts as a difference", () => {
@@ -71,6 +82,12 @@ describe("what counts as a difference", () => {
     expect(differenceOf(null, null)).toBeUndefined();
     expect(differenceOf(["high", "low"], ["low", "high"])).toBeUndefined();
     expect(differenceOf("api", "subscription")).toBe("differs");
+  });
+
+  it("three columns, and no kind of contract 1", () => {
+    expect(COLUMNS).toEqual(["provimux", "pi_provimux", "pi_cache_keeper"]);
+    expect(KINDS).toEqual(["guessed", "differs", "missing", "not held", NO_EXPECTED, NOT_LISTED]);
+    expect([...FAILING]).toEqual(["guessed", "differs", "missing", "not held"]);
   });
 
   it("a client's 0 is unknown or 0, never a value it guessed", () => {
@@ -111,70 +128,7 @@ describe("the routes and their cases, from the data", () => {
   });
 });
 
-describe("the Provimux column, contract 1", () => {
-  const figures: Figures = {
-    contract: 1, state: "held", dataset_version: "example000000001", generated_at: null,
-    entries: {
-      "acme/acme-large": {
-        access: "api",
-        price: { billing: "per_use", reference: null, input: 2, output: 10, cache_read: 0.2, cache_write: [{ lifetime_s: 300, price: 2.5 }, { lifetime_s: 3600, price: 4 }], tiers: [{ input_tokens_above: 200000, input: 4, output: 15, cache_read: null, cache_write: null }] },
-        cache: { short: { rely_on_s: 240 }, long: { rely_on_s: 3600 } },
-        input_window: { tokens: 400000, at_least: false },
-        max_output: { tokens: 64000, at_least: false },
-      },
-    },
-  };
-  const account: GatewayAccount = { access: "key", answered: ["acme/acme-large"], expected: null, adds: {} };
-  const route = { kind: "provimux" as const, model: "acme-large", accounts: [account] };
-  const base = { input_tokens: 0, lifetime: null, service_tier: null, at: "2027-01-10T06:00:00.000Z" };
-
-  it("each key against its field, the lifetime of the profile asked", () => {
-    expect(provimuxValues(examples.dataset, figures, route, base)).toEqual({
-      values: { access: "api", billing: "per_use", price_from: null, window: 400000, max_output: 64000, lifetime_s: 240, "price.input": 2, "price.output": 10, "price.cache_read": 0.2, "price.cache_write": 2.5 },
-      notReached: [],
-    });
-    const long = provimuxValues(examples.dataset, figures, route, { ...base, lifetime: "1h", input_tokens: 250000 });
-    expect(long !== "not held" && long.values).toMatchObject({ lifetime_s: 3600, "price.input": 4, "price.cache_read": 0.2, "price.cache_write": 4 });
-  });
-
-  it("no price where a request names a service tier, and not held where the gateway has no figures", () => {
-    const tier = provimuxValues(examples.dataset, figures, route, { ...base, service_tier: "priority" });
-    expect(tier !== "not held" && Object.keys(tier.values)).not.toContain("price.input");
-    expect(provimuxValues(examples.dataset, figures, { ...route, accounts: [{ ...account, answered: ["acme/acme-small"] }] }, base)).toBe("not held");
-  });
-});
-
-describe("contract 1's frozen differences", () => {
-  it("frozen for two Provimux releases after v8.1.8-pmx.3, and while contract 1 is served", () => {
-    expect(contract1Frozen("v8.1.8-pmx.3-3-gdf85d5157", ["v8.1.8-pmx.2", "v8.1.8-pmx.3"], 1).frozen).toBe(true);
-    expect(contract1Frozen("v8.1.8-pmx.5", ["v8.1.8-pmx.3", "v8.1.8-pmx.4"], 1).frozen).toBe(true);
-    expect(contract1Frozen("v8.1.9-pmx.1", ["v8.1.8-pmx.3", "v8.1.8-pmx.4", "v8.1.8-pmx.5"], 1)).toMatchObject({ frozen: false, why: expect.stringContaining("3 releases") });
-    expect(contract1Frozen("v8.1.8-pmx.6", [], 1).frozen).toBe(false);
-    expect(contract1Frozen("v8.1.8-pmx.4", [], null)).toMatchObject({ frozen: false, why: expect.stringContaining("no more") });
-    expect(contract1Frozen("dev", [], 1).frozen).toBe(false);
-    expect(contract1Frozen(null, [], 1).frozen).toBe(false);
-  });
-
-  it("only its lifetime, its billing and its prices above a prompt size, and they do not fail the run", () => {
-    expect(isFrozenDifference("lifetime_s", "base")).toBe(true);
-    expect(isFrozenDifference("billing", "lifetime 1h")).toBe(true);
-    expect(isFrozenDifference("price.cache_write", "input > 200000")).toBe(true);
-    expect(isFrozenDifference("price.cache_write", "base")).toBe(false);
-    expect(isFrozenDifference("price.cache_write", "at 2027-01-12T00:00:00.000Z")).toBe(true);
-    expect(isFrozenDifference("window", "at 2027-01-12T00:00:00.000Z")).toBe(false);
-    expect(isFrozenDifference("window", "input > 200000")).toBe(false);
-    expect(isFrozenDifference("price.input", "base", true)).toBe(true);
-    expect(isFrozenDifference("window", "base", true)).toBe(false);
-    const intro: Dataset = { meta: null, listings: [], pi_providers: [], summaries: [{ ref: "google/gemini-x", pricing: { introductory: { list_from: "2027-01-01" } } }, { ref: "google/gemini-y", pricing: { introductory: null } }] };
-    expect(introductoryInEffect(intro, ["google/gemini-x"], "2026-12-31T23:59:59.999Z")).toBe(true);
-    expect(introductoryInEffect(intro, ["google/gemini-x"], "2027-01-01T00:00:00.000Z")).toBe(false);
-    expect(introductoryInEffect(intro, ["google/gemini-y"], "2026-12-01T00:00:00.000Z")).toBe(false);
-    expect(FAILING.has(FROZEN)).toBe(false);
-    expect(FAILING.has("not held")).toBe(true);
-  });
-});
-
-describe("the Provimux column, contract 2", () => {
+describe("the Provimux column: what it names, contract 2", () => {
   const dataset: Dataset = {
     meta: {},
     summaries: [

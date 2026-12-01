@@ -3,7 +3,8 @@
 Status: decided on 2026-12-01 ("Decisions", below). Built in this repository: the reading rules in the API
 documentation, the reference reader, the worked examples and the consistency check (sections 1, 3 addition 2, and 6;
 "What is built", at the end), and addition 1 as API 1.20.0 (1.18.0 and 1.19.0 went to other changes of the same day).
-Not built yet: the data items b to e, and the three clients' changes. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
+Not built yet: the data items b to e, and the three clients' changes. D8 was replaced on 2026-12-02 (below): contract 1
+goes in Provimux 8.1.8-pmx.4, and the consistency check no longer reads it. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
 `2fdedcfad0a038dc`), pi-cache-keeper `d813ae2`, pi-provimux `5adebf8` and Provimux `origin/main` `048bf6d`.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
@@ -53,7 +54,9 @@ The chief decided the eight questions below on 2026-12-01. The rules of section 
   price. One stated rule: R8.
 - **D6.** The map from a request Provimux sent to a providers.dev provider stays in Provimux.
 - **D7.** Fast and Ultra Fast prices are published worked out (API 1.18.0, addition 1, a task of its own).
-- **D8.** Provimux keeps its contract-1 figures frozen for two releases.
+- **D8.** Provimux keeps its contract-1 figures frozen for two releases. **Replaced on 2026-12-02** by decision A5 of `clean-architecture-2026-12.md` (the owner: no frozen old format):
+  Provimux removes contract 1 in 8.1.8-pmx.4, and every reader of it goes. The check has no contract-1 column and no
+  `frozen (contract 1)` kind (section 6).
 
 ## What the chief had to decide
 
@@ -68,7 +71,7 @@ Each had a recommendation; the decisions are above. The sections give the detail
 | D5 | **One name, several entries, and it is not known which serves** (Pi's ChatGPT login is `openai-codex` or `openai`; a gateway name answered by two entries). `/api/v1/pi-providers` already says "what they agree on, or the smaller value". R8 makes it exact: the smallest limit and lifetime, the dearest whole price. The other choice is unknown wherever they differ. | R8. |
 | D6 | **Provimux's map from a request it sent to a providers.dev provider** (`api.anthropic.com` with a login's token is `claude-subscription`). providers.dev publishes no host or credential kind. Either the map stays in Provimux as the gateway naming its own routes, or providers.dev publishes it. | Keep it in Provimux, in one place. It is no value of a model, and only the gateway knows what it sent. |
 | D7 | **Fast and Ultra Fast prices.** A service tier's price is a multiplier in `pricing.rules`. Reading it as is needs the worked-out rates (section 3, addition 1). Without them a client multiplies, or the price of a Fast request above a size tier is unknown. | Add them (API 1.18.0). |
-| D8 | **The figures' published promise.** Provimux's figures are "contract 1", and its design promises that a breaking change is served as contract 2 with contract 1 still answered for at least two releases. Contract 1 carries what this design deletes (`rely_on_s`, the billing kinds made one, prices worked out from rules). Either it is served, frozen, for those two releases, or the owner's rule ends it at once. | Keep the promise: serve it frozen for two releases and say so in the notes. No client of ours reads it from its next release. |
+| D8 | **The figures' published promise.** Provimux's figures are "contract 1", and its design promises that a breaking change is served as contract 2 with contract 1 still answered for at least two releases. Contract 1 carries what this design deletes (`rely_on_s`, the billing kinds made one, prices worked out from rules). Either it is served, frozen, for those two releases, or the owner's rule ends it at once. | Keep the promise: serve it frozen for two releases and say so in the notes. No client of ours reads it from its next release. **Replaced on 2026-12-02** by decision A5 of `clean-architecture-2026-12.md` (the owner: no frozen old format): removed in pmx.4. |
 
 ---
 
@@ -414,7 +417,8 @@ Provimux holds the summaries of the providers its map can name exactly as `/api/
 readers only: the windows, output limits, levels and kinds of input its model lists and console tell (R2, R7, R8, null
 where no entry is named), and the prices Savings counts a row at. It never passes them on. **The figures endpoints**
 (`/v1/models?include=figures`, `/v8/management/provimux/figures`) are **contract 1, frozen** (decision D8): answered
-unchanged for the release that brings contract 2 and the two after it, then removed. The two Pi extensions read no
+unchanged for the release that brings contract 2 and the two after it, then removed. (D8 replaced on 2026-12-02: they
+go in pmx.4.) The two Pi extensions read no
 value from either contract.
 
 Two sentences of Provimux's contract for tools change with this design, and its design note must say so. "Several
@@ -486,7 +490,7 @@ difference between them:
 | Column | What is read | How |
 |---|---|---|
 | providers.dev | the API's answers: the summaries, the listings, `/api/v1/pi-providers`, `/api/v1/meta` | `GET`, or a folder of saved answers |
-| Provimux c1 | contract 1, frozen (D8): the figures a scratch gateway holds | `GET /v8/management/provimux/figures?all=true` on a gateway the script starts |
+| Provimux c1 | contract 1, frozen (D8): the figures a scratch gateway holds. **Gone on 2026-12-02** with D8: the check has three client columns, what Provimux names (c2), pi-provimux and pi-cache-keeper | `GET /v8/management/provimux/figures?all=true` on a gateway the script starts |
 | Provimux c2 | contract 2: the entry the gateway expects for each model on an account, and what it adds to a request there | `GET /v1/models?include=entries` on the same gateway, with made-up accounts (below) |
 | pi-provimux | the model it would register in Pi: price, window, output limit, levels, input kinds | its own functions, called in Node; Pi is not started |
 | pi-cache-keeper | what its footer would show and its keep-warm would act on: price, access, window, output limit, lifetime, what it would send for long retention | its own functions, called in Node; Pi is not started |
@@ -584,12 +588,13 @@ So every published rate and lifetime of an entry is reached at least once.
 | `guessed` | providers.dev publishes none (null, or no entry) and the client has a value |
 | `missing` | providers.dev publishes a value and the client shows unknown |
 | `not held` | contract 1: Provimux holds no figures for an entry in scope (its provider is not among those it asks for, or contract 1 is gone); contract 2: the made-up account of the entry's provider lists no model under the entry's names |
-| `not reached` | a client's value could not be read through its functions (see the seam, below) |
-| `frozen (contract 1)` | a difference contract 1 keeps on purpose while it is frozen (below): listed, counted, and not failing the run |
+| `not reached` | a client's value could not be read through its functions (see the seam, below). **Gone on 2026-12-02** with the adapters: a checkout without its seam is refused |
+| `frozen (contract 1)` | a difference contract 1 keeps on purpose while it is frozen (below): listed, counted, and not failing the run. **Gone on 2026-12-02** with D8 |
 | `no expected (routing leaves a choice)` | contract 2, D2: on an account where Provimux's routing leaves a choice, or for an entry of a request kind whose answer names no entry (`type` speech, audio or image), no expected entry and no answer yet. Listed, counted, not failing |
 | `not listed in the scratch gateway` | contract 2: the scratch gateway's login lists no model, because that login's list is only the vendor's. An artefact of the scratch run; listed, counted, not failing |
 
-**Provimux c1, contract 1**, while it is served: its keys against the fields section 1 names for them, and
+**Provimux c1, contract 1** (gone on 2026-12-02 with D8, which A5 of `clean-architecture-2026-12.md` replaced; the
+paragraph is the record of what it was), while it is served: its keys against the fields section 1 names for them, and
 `rely_on_s` against R6. Contract 1 is frozen (D8): nothing is fixed in it, so three of its differences stay on purpose
 and are marked `frozen (contract 1)`: the lifetime (`rely_on_s`, its own rule, not R6), the billing (its two kinds),
 the prices above a prompt size (its tiers, which work out a cache price from rules), and the prices at a dated price
@@ -716,7 +721,8 @@ function returns before it compares.
 **Before the seams exist** the check calls what the extensions export today (pi-cache-keeper: `factsOf`,
 `mergeFacts`, `desiredOverride`, `footerParts`; pi-provimux: `toPiModel`, `recordsFromCatalog`) through small
 adapters of its own, and marks as `not reached` what only `index.ts` puts together. That first run is the baseline
-of section 5. Each client's cleanup then adds its seam and the adapter goes.
+of section 5. Each client's cleanup then adds its seam and the adapter goes. Both seams are on the extensions'
+`main`, and on 2026-12-02 the adapters went: a checkout without its seam is refused.
 
 ### Not covered
 
@@ -761,10 +767,11 @@ of section 5. Each client's cleanup then adds its seam and the adapter goes.
   naming the rules it shows. `tests/reading.test.ts` runs the reader over them.
 - **The consistency check:** `scripts/check-clients.ts` (`npm run check:clients`) with `scripts/lib/clients-check/`:
   `answers.ts` (providers.dev's answers, and Pi's catalog, read or saved), `gateway.ts` (the scratch Provimux and its
-  made-up accounts), `routes.ts` (routes and cases), `provimux-column.ts` (contract 1 with its frozen differences, and
-  contract 2), `client-runner.ts` (the two extensions, in a
-  process of their own), `compare.ts` and `report.ts`. Each run saves what it read beside its report, so
-  `--dataset` and `--figures` replay it offline. `--gateway` is not built yet. Until the extensions export
+  made-up accounts), `routes.ts` (routes and cases), `provimux-names.ts` (what Provimux names, contract 2),
+  `client-runner.ts` (the two extensions through their seams, in a process of their own), `compare.ts` and
+  `report.ts`. Each run saves what it read beside its report, so `--dataset` and `--gateway-answers` replay it
+  offline. `--gateway` is not built yet. Since 2026-12-02 it has no contract-1 column and no adapters (D8 replaced;
+  the seams are on both extensions' `main`); what follows is the record of the adapters. Until the extensions export
   `registeredValues` and `shownValues`, the adapters call pi-provimux's `loadMappedModels` (with the gateway's list
   and providers.dev's `/api.json` given by a stand-in `fetch`), `parseFigures`, `firstAccountEntries` and
   `handOnFigures` (pi-provimux's `registeredValues` where its checkout exports it), and pi-cache-keeper's `factsOf`,

@@ -1,9 +1,7 @@
-// The input of the two Provimux columns: what a scratch Provimux answers. The check starts the binary it is given in a
-// temporary folder, with a configuration it writes (a management key made for the run, the figures and answered-by on,
-// a port on 127.0.0.1, and made-up accounts, below), waits until the figures are held, reads them (contract 1), its
-// model list with the entries it names (contract 2) and its own model catalog (its model definitions, which give a
-// gateway model's window, output limit and levels without an account), and stops it. It never uses port 8317 (a
-// gateway's usual port) or 8787 (this site's preview). With --figures, a saved answer.
+// The input of the Provimux column: what a scratch Provimux names (contract 2). The check starts the binary it is given
+// in a temporary folder, with a configuration it writes (answered-by on, a port on 127.0.0.1, and made-up accounts,
+// below), reads its model list with the entries it names until two reads agree, and stops it. It never uses port 8317
+// (a gateway's usual port) or 8787 (this site's preview). With --gateway-answers, a saved answer.
 //
 // The made-up accounts: contract 2 states an entry and what the gateway adds per account, so the gateway is given one
 // account of each kind its map names, with a credential that is no credential ("check-clients-not-a-…") and a proxy of
@@ -21,35 +19,12 @@ import { join } from "node:path";
 /** Ports the check never starts a gateway on: a gateway's usual port, and the site's local preview. */
 export const REFUSED_PORTS: ReadonlySet<number> = new Set([8317, 8787]);
 
-/** The channels of the gateway's catalog the check reads. */
-export const CATALOG_CHANNELS = ["claude", "codex", "gemini", "antigravity", "devin", "meta", "copilot", "xai"] as const;
-
-/** What the check holds of the gateway: its figures as the management API answers them, and its catalog by channel. */
+/** What the check holds of the gateway: the entries it names, and its version. */
 export interface GatewayAnswers {
-  /** GET /v8/management/provimux/figures?all=true, as answered (contract 1); null where the gateway serves contract 1 no more (404). */
-  figures_answer: { figures: Figures } | null;
   /** GET /v1/models?include=entries, as answered (contract 2); null where the gateway does not serve it. */
-  entries_answer?: EntriesAnswer | null;
-  /** GET /v8/management/routing/model-definitions/{channel}: channel → its models. */
-  model_definitions: Record<string, Array<Record<string, unknown>>>;
+  entries_answer: EntriesAnswer | null;
   /** The binary's version line, where it was started. */
   gateway: { version: string | null; commit: string | null };
-}
-
-export interface Figures {
-  contract: number;
-  state: string;
-  dataset_version: string | null;
-  generated_at: string | null;
-  entries: Record<string, FiguresEntry>;
-}
-
-export interface FiguresEntry {
-  access: string;
-  price: { billing: string; reference: string | null; input: number | null; output: number | null; cache_read: number | null; cache_write: Array<{ lifetime_s: number | null; price: number }>; tiers: Array<{ input_tokens_above: number; input: number | null; output: number | null; cache_read: number | null; cache_write: number | null }> };
-  cache: { short: { rely_on_s: number | null }; long: { rely_on_s: number | null } };
-  input_window: { tokens: number | null; at_least: boolean };
-  max_output: { tokens: number | null; at_least: boolean };
 }
 
 /** Contract 2: the model list with, on each account's row, the entry the gateway expects and what it adds. */
@@ -127,6 +102,11 @@ export function scratchKeys(sink: string, keyModels: Record<string, string[]>): 
   return `${lines.join("\n")}\n`;
 }
 
+/** The rows of the made-up accounts that offer a model: each login whose list is not only the vendor's, and each key written. */
+export function scratchOffering(keyModels: Record<string, string[]>): ScratchAccount["row"][] {
+  return Object.entries(SCRATCH_ACCOUNTS).filter(([provider, account]) => (account.login ? !account.vendorList : (keyModels[provider] ?? []).length > 0)).map(([, account]) => account.row);
+}
+
 /** A local sink on 127.0.0.1: it accepts each connection and closes it at once. */
 async function startSink(port: number | undefined): Promise<{ url: string; closed: () => number; close: () => void }> {
   let closed = 0;
@@ -168,8 +148,11 @@ export async function freePort(): Promise<number> {
   throw new Error("no free port found");
 }
 
-/** The configuration of the scratch gateway: no account, no file outside its folder, the figures on. */
-export function scratchConfig(o: { port: number; folder: string; managementKey: string; clientKey: string }): string {
+/**
+ * The configuration of the scratch gateway: no account, no file outside its folder, answered-by on (contract 2 needs
+ * it), no management key, and providers.dev's lists for its login types on, as a user's gateway has them.
+ */
+export function scratchConfig(o: { port: number; folder: string; clientKey: string }): string {
   assertPortAllowed(o.port);
   return [
     "config-version: 8",
@@ -184,7 +167,6 @@ export function scratchConfig(o: { port: number; folder: string; managementKey: 
     "    disabled: true",
     "management:",
     "  allow-remote: false",
-    `  secret-key: "${o.managementKey}"`,
     "  disable-control-panel: true",
     "  disable-auto-update-panel: true",
     "access:",
@@ -206,12 +188,11 @@ export async function readScratchGateway(binary: string, log: (line: string) => 
   assertPortAllowed(port);
   // The sink takes the port after the gateway's where one is given (both in the range asked for), else any free one.
   const sink = await startSink(options.port !== undefined ? options.port + 1 : undefined);
-  const managementKey = randomBytes(18).toString("hex");
   const clientKey = randomBytes(18).toString("hex");
   mkdirSync(join(folder, "auths"));
   mkdirSync(join(folder, "home"));
   for (const [name, content] of Object.entries(scratchLogins(sink.url))) writeFileSync(join(folder, "auths", name), content, { mode: 0o600 });
-  writeFileSync(join(folder, "config.yaml"), `${scratchConfig({ port, folder, managementKey, clientKey })}${scratchKeys(sink.url, options.keyModels ?? {})}`, { mode: 0o600 });
+  writeFileSync(join(folder, "config.yaml"), `${scratchConfig({ port, folder, clientKey })}${scratchKeys(sink.url, options.keyModels ?? {})}`, { mode: 0o600 });
   let output = "";
   // HOME is the temporary folder too: nothing of the user's is read or written.
   const child = spawn(binary, ["-config", join(folder, "config.yaml")], { cwd: folder, env: { PATH: process.env.PATH ?? "", HOME: join(folder, "home"), TMPDIR: folder }, stdio: ["ignore", "pipe", "pipe"] });
@@ -223,53 +204,42 @@ export async function readScratchGateway(binary: string, log: (line: string) => 
     const response = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${key}` }, signal: AbortSignal.timeout(10_000) });
     return { status: response.status, body: response.ok ? await response.json() : null };
   };
-  const management = async (path: string): Promise<unknown> => {
-    const { status, body } = await get(path, managementKey);
-    if (status !== 200) throw new Error(`${path} answered ${status}`);
-    return body;
-  };
   try {
     log(`scratch Provimux on 127.0.0.1:${port}, folder ${folder}; its made-up accounts send to the sink ${sink.url}`);
     const deadline = Date.now() + timeoutMs;
-    // Contract 1: held figures, or a 404 where the gateway serves it no more.
-    let figures_answer: GatewayAnswers["figures_answer"] | undefined;
-    while (Date.now() < deadline && figures_answer === undefined) {
+    // Contract 2: read until every made-up account that offers a model has its rows, and twice alike (registration
+    // settles); null where the gateway answers no contract 2.
+    const offering = scratchOffering(options.keyModels ?? {});
+    let entries_answer: EntriesAnswer | null | undefined;
+    let last: EntriesAnswer | null = null;
+    let previous = "";
+    while (Date.now() < deadline && entries_answer === undefined) {
       if (child.exitCode !== null) throw new Error(`the gateway stopped: ${output.slice(-2000)}`);
+      let answered: { status: number; body: unknown } | undefined;
       try {
-        const { status, body } = await get("/v8/management/provimux/figures?all=true", managementKey);
-        const answer = body as { figures?: Figures } | null;
-        if (status === 404) figures_answer = null;
-        else if (answer?.figures?.state === "held" && Object.keys(answer.figures.entries).length > 0) figures_answer = answer as { figures: Figures };
+        answered = await get("/v1/models?include=entries", clientKey);
       } catch {
         // Not listening yet.
       }
-      if (figures_answer === undefined) await sleep(1000);
-    }
-    if (figures_answer === undefined) throw new Error(`the gateway held no figures after ${timeoutMs / 1000} s: ${output.slice(-2000)}`);
-    if (figures_answer === null) log("the gateway serves contract 1 no more (/v8/management/provimux/figures answers 404)");
-    // Contract 2: read until every made-up account that offers a model has its rows, and twice alike (registration settles).
-    let entries_answer: EntriesAnswer | null = null;
-    let previous = "";
-    while (Date.now() < deadline) {
-      const { status, body } = await get("/v1/models?include=entries", clientKey);
-      const answer = status === 200 ? (body as EntriesAnswer) : null;
-      if (!answer || answer.contract !== 2) break;
-      const text = JSON.stringify(answer);
-      if (text === previous) {
-        entries_answer = answer;
-        break;
+      const answer = answered?.status === 200 ? (answered.body as EntriesAnswer) : null;
+      if (answered?.status === 404 || (answer && answer.contract !== 2)) entries_answer = null;
+      else if (answer) last = answer;
+      if (entries_answer === undefined && answer && answer.contract === 2 && offering.every((row) => answer.data.some((model) => model.accounts?.some((one) => one.provider === row.provider && one.kind === row.kind)))) {
+        const text = JSON.stringify(answer);
+        if (text === previous) entries_answer = answer;
+        previous = text;
       }
-      previous = text;
-      await sleep(2000);
+      if (entries_answer === undefined) await sleep(2000);
+    }
+    if (entries_answer === undefined) {
+      // An account that never got its rows is "not held" in the report; the list as last read is compared.
+      if (!last) throw new Error(`the gateway answered no list after ${timeoutMs / 1000} s: ${output.slice(-2000)}`);
+      log(`after ${timeoutMs / 1000} s, a made-up account still lists no model: the list as last read is compared`);
+      entries_answer = last;
     }
     if (!entries_answer) log("the gateway does not answer contract 2 (/v1/models?include=entries)");
-    const model_definitions: GatewayAnswers["model_definitions"] = {};
-    for (const channel of CATALOG_CHANNELS) {
-      const answer = (await management(`/v8/management/routing/model-definitions/${channel}`)) as { models?: Array<Record<string, unknown>> };
-      model_definitions[channel] = answer.models ?? [];
-    }
     const line = output.split("\n").find((one) => one.startsWith("Provimux Version:")) ?? null;
-    return { figures_answer, entries_answer, model_definitions, gateway: { version: line?.match(/Version: (\S+)/)?.[1] ?? null, commit: line?.match(/Commit: (\S+?),/)?.[1] ?? null } };
+    return { entries_answer, gateway: { version: line?.match(/Version: (\S+)/)?.[1] ?? null, commit: line?.match(/Commit: (\S+?),/)?.[1] ?? null } };
   } finally {
     child.kill("SIGTERM");
     await Promise.race([exited, sleep(15_000)]);
@@ -280,10 +250,9 @@ export async function readScratchGateway(binary: string, log: (line: string) => 
   }
 }
 
-/** A saved answer (--figures): what this check saves, or the management API's answer alone (no catalog then). */
+/** A saved answer (--gateway-answers): what this check saves. */
 export function loadGatewayAnswers(path: string): GatewayAnswers {
-  const value = JSON.parse(readFileSync(path, "utf8")) as Partial<GatewayAnswers> & { figures?: Figures };
-  if (value.figures_answer !== undefined || value.entries_answer) return { figures_answer: value.figures_answer ?? null, entries_answer: value.entries_answer ?? null, model_definitions: value.model_definitions ?? {}, gateway: value.gateway ?? { version: null, commit: null } };
-  if (value.figures) return { figures_answer: { figures: value.figures }, entries_answer: null, model_definitions: {}, gateway: { version: null, commit: null } };
-  throw new Error(`${path} holds no figures`);
+  const value = JSON.parse(readFileSync(path, "utf8")) as Partial<GatewayAnswers>;
+  if (!value.entries_answer) throw new Error(`${path} holds no answer of /v1/models?include=entries`);
+  return { entries_answer: value.entries_answer, gateway: value.gateway ?? { version: null, commit: null } };
 }

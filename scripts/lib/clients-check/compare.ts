@@ -2,10 +2,10 @@
 // reader's, field by field.
 import type { Values } from "../../../src/core/reading.ts";
 
-/** provimux: contract 1, the figures (frozen, D8); provimux_c2: contract 2, the entries it names and what it adds. */
-export type Column = "provimux" | "provimux_c2" | "pi_provimux" | "pi_cache_keeper";
-export const COLUMNS: readonly Column[] = ["provimux", "provimux_c2", "pi_provimux", "pi_cache_keeper"];
-export const COLUMN_LABELS: Record<Column, string> = { provimux: "Provimux c1", provimux_c2: "Provimux c2", pi_provimux: "pi-provimux", pi_cache_keeper: "pi-cache-keeper" };
+/** provimux: what Provimux names (contract 2), the entries it names and what it adds; then the two Pi extensions. */
+export type Column = "provimux" | "pi_provimux" | "pi_cache_keeper";
+export const COLUMNS: readonly Column[] = ["provimux", "pi_provimux", "pi_cache_keeper"];
+export const COLUMN_LABELS: Record<Column, string> = { provimux: "Provimux names", pi_provimux: "pi-provimux", pi_cache_keeper: "pi-cache-keeper" };
 
 export type Field =
   | "access" | "billing" | "price_from"
@@ -19,14 +19,9 @@ export const FIELDS: readonly ValueField[] = ["access", "billing", "price_from",
 
 /** A client's value of a field: a number, a word, a list, or null for unknown. */
 export type Cell = number | string | string[] | null;
-/** What a column gives for one route in one situation: the fields it holds, and those it holds that could not be read. */
-export interface ColumnValues { values: Partial<Record<Field, Cell>>; notReached: Field[] }
+/** What a client column gives for one route in one situation: the fields it holds. */
+export interface ColumnValues { values: Partial<Record<Field, Cell>> }
 
-/**
- * "frozen (contract 1)": a difference of contract 1 that stays on purpose while contract 1 is frozen (D8), listed and
- * not failing the run (provimux-column.ts, contract1Frozen).
- */
-export const FROZEN = "frozen (contract 1)";
 /**
  * Contract 2's two kinds that do not fail: an account where Provimux's routing leaves a choice states no expected entry
  * (D2), and no answer has named one yet; and an entry whose model the scratch gateway's made-up login lists nowhere,
@@ -34,10 +29,10 @@ export const FROZEN = "frozen (contract 1)";
  */
 export const NO_EXPECTED = "no expected (routing leaves a choice)";
 export const NOT_LISTED = "not listed in the scratch gateway";
-export type Kind = "guessed" | "differs" | "missing" | "not held" | "not reached" | typeof FROZEN | typeof NO_EXPECTED | typeof NOT_LISTED;
-export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", "not reached", FROZEN, NO_EXPECTED, NOT_LISTED];
+export type Kind = "guessed" | "differs" | "missing" | "not held" | typeof NO_EXPECTED | typeof NOT_LISTED;
+export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", NO_EXPECTED, NOT_LISTED];
 /** The kinds that fail a run. */
-export const FAILING: ReadonlySet<Kind> = new Set(["guessed", "differs", "missing", "not held", "not reached"]);
+export const FAILING: ReadonlySet<Kind> = new Set(["guessed", "differs", "missing", "not held"]);
 
 /** A field of the reader's values, as a cell. */
 export function expectedCell(values: Values, field: ValueField): Cell {
