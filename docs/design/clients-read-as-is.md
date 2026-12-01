@@ -140,7 +140,11 @@ a client", `/docs/api/#reading`). A client implements them and no other. The rul
   unknown where one of them has none; the dearest entry's `billing` and `price_from` go with its price. Any other
   value (access, the long option, levels, kinds of input) is the one they all state, unknown where two differ. An
   account that may answer and names no entry, beside accounts that name one, is a candidate of which nothing is known:
-  every value is then unknown (review of 2026-12-01; worked example `r8-an-account-that-names-none`).]
+  every value is then unknown (review of 2026-12-01; worked example `r8-an-account-that-names-none`). An entry two
+  accounts name is a candidate on each, with what the gateway adds on that account (R5). Where one adds 1h and the
+  other adds nothing, the lifetime is the smaller, short one, and the price is the entry's price with the 1h write,
+  the dearer: after the ref, the highest cache-write price decides (worked examples `r8-one-entry-on-two-accounts`,
+  `r8-one-entry-on-two-accounts-after-an-answer`).]
 
 ### The values
 

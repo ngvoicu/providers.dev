@@ -135,3 +135,28 @@ describe("R8: an account that names no entry", () => {
     });
   }
 });
+
+describe("R8: one entry named on two accounts", () => {
+  const login = { access: "login" as const, answered: [], expected: "acme/acme-large", adds: { "cache.retention": "1h" } };
+  const key = { access: "key" as const, answered: [], expected: "acme/acme-large", adds: {} };
+  const at = { input_tokens: 0, lifetime: null, service_tier: null, at: "2027-01-10T06:00:00.000Z" };
+  const routeOf = (accounts: GatewayAccount[]): Route => ({ kind: "provimux", model: "acme-large", accounts });
+
+  it("combines over each account's adds, in either order: the smallest lifetime, the dearest write", () => {
+    for (const accounts of [[login, key], [key, login]]) {
+      const values = read(file.dataset, routeOf(accounts), at);
+      expect(values.entries).toEqual(["acme/acme-large"]);
+      expect(values.lifetime_s).toBe(240);
+      expect(values.price.cache_write).toBe(4);
+    }
+  });
+
+  it("lists the entry once", () => {
+    expect(entriesOf(file.dataset, routeOf([login, key]))).toEqual(["acme/acme-large"]);
+  });
+
+  it("two accounts that add the same read as one", () => {
+    expect(read(file.dataset, routeOf([login, { ...key, adds: login.adds }]), at)).toEqual(read(file.dataset, routeOf([login]), at));
+    expect(read(file.dataset, routeOf([key, { ...login, adds: {} }]), at)).toEqual(read(file.dataset, routeOf([key]), at));
+  });
+});
