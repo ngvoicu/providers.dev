@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { differenceOf, FAILING, FROZEN } from "../scripts/lib/clients-check/compare.ts";
+import { differenceOf, FAILING, FROZEN, NO_EXPECTED, NOT_LISTED } from "../scripts/lib/clients-check/compare.ts";
 import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, type EntriesAnswer, type Figures } from "../scripts/lib/clients-check/gateway.ts";
 import { contract1Frozen, contract2Differences, contract2Rows, gatewayNamesOf, isFrozenDifference, provimuxValues } from "../scripts/lib/clients-check/provimux-column.ts";
 import { routesOf, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
@@ -46,15 +46,17 @@ describe("the scratch gateway", () => {
       expect(login.access_token).toBe("check-clients-not-a-credential");
       expect(login.expired).toBe("2099-01-01T00:00:00Z");
     }
-    const keys = scratchKeys(sink, { deepseek: ["deepseek-chat"] });
+    const keys = scratchKeys(sink, { deepseek: ["deepseek-chat"], google: ["gemini-x"] });
     const credentials = [...keys.matchAll(/api-key: "([^"]+)"/g)].map((one) => one[1]);
     const proxies = [...keys.matchAll(/proxy-url: "([^"]+)"/g)].map((one) => one[1]);
     expect(credentials.length).toBeGreaterThan(0);
     expect(new Set(credentials)).toEqual(new Set(["check-clients-not-a-credential"]));
     expect(proxies).toEqual(credentials.map(() => sink));
-    // An OpenAI-compatible key with no model written for it is left out: its list would be the vendor's.
+    // Every key offers exactly the models written for it; one with none is left out: its list would be the vendor's.
     expect(keys).toContain('name: "deepseek"');
+    expect(keys).toContain(["gemini:", '    - name: "check-clients-gemini"', "      fixed-models: true", "      models:", '        - name: "gemini-x"'].join("\n"));
     expect(keys).not.toContain('name: "openrouter"');
+    expect(keys).not.toContain("check-clients-claude");
     // Every provider the request map names has its account.
     expect(Object.keys(SCRATCH_ACCOUNTS).sort()).toEqual(["anthropic", "antigravity", "cerebras", "claude-subscription", "deepseek", "devin", "fireworks-ai", "github-copilot", "google", "google-vertex", "groq", "meta-subscription", "mistral", "moonshotai", "openai", "openai-codex", "openrouter", "togetherai", "xai"]);
   });
@@ -158,7 +160,8 @@ describe("contract 1's frozen differences", () => {
     expect(isFrozenDifference("billing", "lifetime 1h")).toBe(true);
     expect(isFrozenDifference("price.cache_write", "input > 200000")).toBe(true);
     expect(isFrozenDifference("price.cache_write", "base")).toBe(false);
-    expect(isFrozenDifference("price.input", "at 2027-01-12T00:00:00.000Z")).toBe(false);
+    expect(isFrozenDifference("price.cache_write", "at 2027-01-12T00:00:00.000Z")).toBe(true);
+    expect(isFrozenDifference("window", "at 2027-01-12T00:00:00.000Z")).toBe(false);
     expect(isFrozenDifference("window", "input > 200000")).toBe(false);
     expect(FAILING.has(FROZEN)).toBe(false);
     expect(FAILING.has("not held")).toBe(true);
@@ -205,6 +208,21 @@ describe("the Provimux column, contract 2", () => {
     ]);
     const y = contract2Differences(dataset, "anthropic/claude-y", contract2Rows(dataset, answer, "anthropic/claude-y"));
     expect(y).toEqual([{ kind: "guessed", case: "as claude-y", field: "adds.cache.retention", expected: null, got: "1h" }]);
+  });
+
+  it("where the routing leaves a choice, no expected entry does not fail; an answer that names another still does", () => {
+    const rows = (answered: Array<{ entry: string | null }>) => [{ model: "claude-x", row: { provider: "claude", kind: "apikey", answered, expected: null, adds: {} } }];
+    expect(contract2Differences(dataset, "anthropic/claude-x", rows([]), true)).toEqual([{ kind: NO_EXPECTED, case: "as claude-x", field: "entry", expected: "anthropic/claude-x", got: null }]);
+    expect(contract2Differences(dataset, "anthropic/claude-x", rows([]), false)[0]?.kind).toBe("missing");
+    expect(contract2Differences(dataset, "anthropic/claude-x", rows([{ entry: "anthropic/claude-x" }]), true)).toEqual([]);
+    expect(contract2Differences(dataset, "anthropic/claude-x", rows([{ entry: "anthropic/claude-z" }]), true)).toEqual([{ kind: "differs", case: "as claude-x, answered", field: "entry", expected: "anthropic/claude-x", got: "anthropic/claude-z" }]);
+    expect(contract2Differences(dataset, "anthropic/claude-x", rows([{ entry: null }]), true)[0]?.kind).toBe("missing");
+    expect(FAILING.has(NO_EXPECTED)).toBe(false);
+    expect(FAILING.has(NOT_LISTED)).toBe(false);
+    for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
+      expect([provider, account.choice === true]).toEqual([provider, ["antigravity", "devin", "github-copilot", "meta-subscription", "google-vertex"].includes(provider)]);
+      expect([provider, account.vendorList === true]).toEqual([provider, ["antigravity", "github-copilot"].includes(provider)]);
+    }
   });
 });
 

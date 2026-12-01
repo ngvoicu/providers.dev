@@ -27,8 +27,15 @@ export interface ColumnValues { values: Partial<Record<Field, Cell>>; notReached
  * not failing the run (provimux-column.ts, contract1Frozen).
  */
 export const FROZEN = "frozen (contract 1)";
-export type Kind = "guessed" | "differs" | "missing" | "not held" | "not reached" | typeof FROZEN;
-export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", "not reached", FROZEN];
+/**
+ * Contract 2's two kinds that do not fail: an account where Provimux's routing leaves a choice states no expected entry
+ * (D2), and no answer has named one yet; and an entry whose model the scratch gateway's made-up login lists nowhere,
+ * because that login's list is only the vendor's.
+ */
+export const NO_EXPECTED = "no expected (routing leaves a choice)";
+export const NOT_LISTED = "not listed in the scratch gateway";
+export type Kind = "guessed" | "differs" | "missing" | "not held" | "not reached" | typeof FROZEN | typeof NO_EXPECTED | typeof NOT_LISTED;
+export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", "not reached", FROZEN, NO_EXPECTED, NOT_LISTED];
 /** The kinds that fail a run. */
 export const FAILING: ReadonlySet<Kind> = new Set(["guessed", "differs", "missing", "not held", "not reached"]);
 
@@ -58,7 +65,7 @@ function same(a: Cell, b: Cell): boolean {
  * client writes 0 where it has no value (Pi needs a number), so its 0 agrees with unknown and with 0, and is missing
  * against any other value.
  */
-export function differenceOf(expected: Cell, got: Cell, zeroIsUnknown = false): Exclude<Kind, "not held" | "not reached" | typeof FROZEN> | undefined {
+export function differenceOf(expected: Cell, got: Cell, zeroIsUnknown = false): "guessed" | "differs" | "missing" | undefined {
   if (zeroIsUnknown && got === 0) return expected === null || expected === 0 ? undefined : "missing";
   if (expected === null && got === null) return undefined;
   if (expected === null) return "guessed";

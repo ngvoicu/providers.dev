@@ -1,7 +1,7 @@
 // The report of a run: a table of routes, cases and differences per column, logins and keys on rows of their own,
 // the counts by kind, the subscription entries no route reaches, then one line per difference, grouped by kind,
 // guessed first, contract 1's frozen ones last. The same as data with --json.
-import { cellText, COLUMN_LABELS, COLUMNS, FROZEN, KINDS, type Cell, type Column, type Field, type Kind } from "./compare.ts";
+import { cellText, COLUMN_LABELS, COLUMNS, FAILING, FROZEN, KINDS, NOT_LISTED, type Cell, type Column, type Field, type Kind } from "./compare.ts";
 import { GROUP_LABELS, GROUPS, type Group } from "./routes.ts";
 
 export interface Difference { kind: Kind; column: Column; group: Group; route: string; case: string; field: Field | null; expected: Cell; got: Cell }
@@ -58,8 +58,8 @@ function grouped(differences: Difference[], casesOf: Map<string, number>): strin
     for (const { one, cases } of of) {
       const all = cases.length === casesOf.get(`${one.group} ${one.route}`);
       const where = all ? "every case" : cases.join(", ");
-      if (kind === "not held") {
-        const why = one.column === "provimux_c2" ? "the scratch gateway's account of its provider lists no model under its names" : "the gateway holds no figures for it";
+      if (kind === "not held" || kind === NOT_LISTED) {
+        const why = kind === NOT_LISTED ? "the scratch gateway's login of its provider lists no model: its list is only the vendor's, never fetched here" : one.column === "provimux_c2" ? "the scratch gateway's account of its provider lists no model under its names" : "the gateway holds no figures for it";
         lines.push(`${pad(kind, 11)} ${COLUMN_LABELS[one.column]}, ${GROUP_LABELS[one.group]} · ${one.route}: ${why}`);
         continue;
       }
@@ -84,7 +84,10 @@ export function reportText(report: Report, casesOf: Map<string, number>): string
     const row = report.table[group];
     lines.push(`${pad(GROUP_LABELS[group], 22)}${padStart(String(row.routes), 8)}${padStart(String(row.cases), 8)}${COLUMNS.map((column) => padStart(row.columns[column] === null ? "–" : String(row.columns[column]), 18)).join("")}`);
   }
-  lines.push("", `Each cell: the differences of that column that fail the run, every kind but "not reached" (below) and "${FROZEN}". A difference is one field of one route in one case. Provimux c1 is contract 1 (its figures), c2 contract 2 (the entries it names, what it adds).`);
+  const passing = KINDS.filter((kind) => !FAILING.has(kind)).map((kind) => `"${kind}"`).join(", ");
+  lines.push("", `Each cell: the differences of that column that fail the run, every kind but "not reached" (below) and those listed that do not fail (${passing}). A difference is one field of one route in one case. Provimux c1 is contract 1 (its figures), c2 contract 2 (the entries it names, what it adds).`);
+  const failing = (column: Column) => GROUPS.reduce((sum, group) => sum + KINDS.filter((kind) => FAILING.has(kind)).reduce((one, kind) => one + report.counts[column][group][kind], 0), 0);
+  lines.push("", `Failing, every kind that fails, "not reached" included: ${COLUMNS.map((column) => `${COLUMN_LABELS[column]} ${failing(column)}`).join(" · ")} · in all ${COLUMNS.reduce((sum, column) => sum + failing(column), 0)}.`);
   const width = (kind: Kind) => Math.max(13, kind.length + 2);
   for (const column of COLUMNS) {
     lines.push("", `${COLUMN_LABELS[column]}, by kind:`, `${pad("", 22)}${KINDS.map((kind) => padStart(kind, width(kind))).join("")}`);

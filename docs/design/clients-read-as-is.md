@@ -507,9 +507,10 @@ must build without them. It is run by hand, and before each client's release (se
   xAI and the eight OpenAI-compatible providers. None holds a credential (`check-clients-not-a-credential`), a
   login's expires in 2099 so nothing refreshes it, and each has a proxy of its own: a sink the script opens on
   127.0.0.1, which closes every connection. Whatever an account would send stops there; the run logs how many
-  connections the sink closed. An OpenAI-compatible key offers only the models written for it, providers.dev's
-  entries at that provider (its list would be the vendor's); the others offer the gateway's own catalog. Live lists
-  are off, so a login whose models come only from the vendor's list (Antigravity, Copilot) offers none here.
+  connections the sink closed. Each key offers only the models written for it (`fixed-models`), providers.dev's
+  entries at its provider, since its list would be the vendor's; a login offers the gateway's own catalog. Live lists
+  are off and need a credential, so a login whose models come only from the vendor's list (Antigravity, Copilot)
+  offers none here.
 - **The network, for `GET` to providers.dev**: by the script, and by the gateway, whose address for providers.dev is
   fixed in its code and which uses no proxy. The gateway also refreshes its own model catalog from GitHub when it
   starts. Nothing goes to a vendor.
@@ -565,11 +566,15 @@ So every published rate and lifetime of an entry is reached at least once.
 | `not held` | contract 1: Provimux holds no figures for an entry in scope (its provider is not among those it asks for, or contract 1 is gone); contract 2: the made-up account of the entry's provider lists no model under the entry's names |
 | `not reached` | a client's value could not be read through its functions (see the seam, below) |
 | `frozen (contract 1)` | a difference contract 1 keeps on purpose while it is frozen (below): listed, counted, and not failing the run |
+| `no expected (routing leaves a choice)` | contract 2, D2: on an account where Provimux's routing leaves a choice, no expected entry and no answer yet. Listed, counted, not failing |
+| `not listed in the scratch gateway` | contract 2: the scratch gateway's login lists no model, because that login's list is only the vendor's. An artefact of the scratch run; listed, counted, not failing |
 
 **Provimux c1, contract 1**, while it is served: its keys against the fields section 1 names for them, and
 `rely_on_s` against R6. Contract 1 is frozen (D8): nothing is fixed in it, so three of its differences stay on purpose
 and are marked `frozen (contract 1)`: the lifetime (`rely_on_s`, its own rule, not R6), the billing (its two kinds),
-and the prices above a prompt size (its tiers, which work out a cache price from rules). Any other difference of
+the prices above a prompt size (its tiers, which work out a cache price from rules), and the prices at a dated price
+change (it has no dated prices: a figure is the price when it was fetched; the chief's decision of 2026-12-01, for
+Vertex's `gemini-4-hydrogen` and `gemini-4-neon`). Any other difference of
 contract 1 fails as before. The mark expires: once the gateway is more than two Provimux releases after
 `v8.1.8-pmx.3` (the tags `v<x.y.z>-pmx.<n>` of the Provimux checkout and the gateway's own version; a build between
 two releases counts as the one before it, and a version that is no release's counts as expired), or once the gateway
@@ -579,17 +584,20 @@ fail again, and the column is due to go.
 **Provimux c2, contract 2**, which passes no value, only identity. For each entry of a Provimux route, the made-up
 account of its provider is read for every model it lists under one of the entry's names: its model id, and the
 `id`, `aliases` and `variants` of the listing row whose `entry` it is (a login's own prefix, `devin/…`, is the
-gateway's way of listing the name). On each such row, before any answer (so `answered` is empty and `expected` is
-what R2 reads):
+gateway's way of listing the name). On each such row:
 
 | Field | Compared | Kinds |
 |---|---|---|
-| `entry` | the row's `expected` against the entry itself, the one the reference reader says serves the route (R2; R7 and R8 then read it) | `missing` where it is null, `differs` where it names another |
+| `entry` | what the row names, as R2 reads it (the entries its answers named, else its `expected`), against the entry itself, the one the reference reader says serves the route (R7 and R8 then read it) | an answer that named another entry: `differs`; one that named none: `missing`. With no answer: an `expected` that is another entry: `differs`; none, on an account where the routing leaves a choice: `no expected (routing leaves a choice)`; none on any other account: `missing` |
 | `adds.<control>` | each value the row adds against the options the entry's control of that id publishes (R5): the 1-hour cache Provimux adds on a Claude login against `cache.retention`'s `5m` and `1h` | `guessed` where the entry has no such control, `differs` where no option has the value |
 
-A model the account does not list is `not held`. `expected` is null by design where the gateway's routing leaves a
-choice (Antigravity, Devin, Copilot, Meta, Vertex: `answered-by.md` 4.1 of Provimux), so those entries are `missing`
-until an answer names them: that is what a client has before its first answer there.
+A model the account does not list is `not held`, except on a login whose list is only the vendor's (Copilot,
+Antigravity), where it is `not listed in the scratch gateway`. `expected` is null by design where the gateway's
+routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex: `answered-by.md` 4.1 of Provimux; `choice` in
+`SCRATCH_ACCOUNTS`). Such an entry is `no expected (routing leaves a choice)` until an answer names it (the chief's
+decision of 2026-12-01, D2): a client has nothing there before its first answer, and that is by design, not a
+difference. A scratch gateway sends no request, so its rows have no answers; an answer that names an entry the
+reference reader disagrees with fails as `differs`, wherever the column reads a gateway with answers.
 
 Where the gateway's `dataset_version` is not the one the script read, the script reads providers.dev once more. If
 they still differ it stops and says so. It compares nothing across two datasets.
@@ -620,9 +628,11 @@ The cells count the differences that fail the run; the counts by kind, per colum
 
 Logins and keys have their own rows, so a subscription that is checked less than a key shows at once. One line per
 difference, grouped by kind, `guessed` first. `--json <file>` writes the same as data; `--only <provider or ref>`
-narrows a run. The exit code is 1 where there is any difference but `frozen (contract 1)`. There is no list of
-accepted differences: a known one is a task, and the report is its list. The one exception is contract 1's frozen
-differences, decided with D8, which are still listed and expire on their own.
+narrows a run. The report says how many differences fail, per column and in all. The exit code is 1 where any
+difference fails: every kind but `frozen (contract 1)`, `no expected (routing leaves a choice)` and `not listed in
+the scratch gateway`. There is no list of accepted differences: a known one is a task, and the report is its list.
+The exceptions are those three kinds, each a decision (D8, D2, the scratch run's limit), still listed case by case;
+the first expires on its own.
 
 ### The seam in each client
 

@@ -8,7 +8,7 @@
 // Contract 2: no values, only identity. Per entry, the entry the gateway expects on the made-up account of its
 // provider for each model it lists under one of the entry's names, and what it adds to a request there.
 import { askedLifetime, splitRef, type Dataset, type Route, type Situation } from "../../../src/core/reading.ts";
-import { differenceOf, type Cell, type ColumnValues, type Field, type FROZEN, type Kind } from "./compare.ts";
+import { differenceOf, NO_EXPECTED, type Cell, type ColumnValues, type Field, type FROZEN, type Kind, type NOT_LISTED } from "./compare.ts";
 import { SCRATCH_ACCOUNTS, type EntriesAnswer, type EntriesRow, type Figures, type FiguresEntry } from "./gateway.ts";
 
 /** The entry the column is read for: the one entry the route's single account named; none for any other route. */
@@ -108,12 +108,13 @@ export function contract1Frozen(version: string | null, releaseTags: string[], c
 }
 
 /**
- * The differences contract 1 keeps on purpose (the decision of 2026-12-01): its lifetime (rely_on_s, its own rule, not
- * R6), its billing kinds, and its prices above a prompt size (its tiers).
+ * The differences contract 1 keeps on purpose (the decisions of 2026-12-01): its lifetime (rely_on_s, its own rule, not
+ * R6), its billing kinds, its prices above a prompt size (its tiers), and its prices at a dated price change (it has no
+ * dated prices: a figure is the price when it was fetched).
  */
 export function isFrozenDifference(field: Field | null, caseLabel: string): boolean {
   if (field === "lifetime_s" || field === "billing") return true;
-  return field !== null && field.startsWith("price.") && caseLabel.startsWith("input > ");
+  return field !== null && field.startsWith("price.") && (caseLabel.startsWith("input > ") || caseLabel.startsWith("at "));
 }
 
 // ---- contract 2: the entry Provimux names or expects, and what it adds
@@ -151,20 +152,33 @@ export function contract2Rows(data: Dataset, entries: EntriesAnswer, ref: string
 }
 
 /** A difference of the contract-2 column, before the route's group and id are put on it. */
-export interface Contract2Difference { kind: Exclude<Kind, "not held" | "not reached" | typeof FROZEN>; case: string; field: Field; expected: Cell; got: Cell }
+export interface Contract2Difference { kind: Exclude<Kind, "not held" | "not reached" | typeof FROZEN | typeof NOT_LISTED>; case: string; field: Field; expected: Cell; got: Cell }
 
 /**
- * Contract 2 for one entry: on each row, the entry it expects against the entry providers.dev says serves (R2: the
- * route's own), and each value it adds against the options the entry's control publishes (R5). Provimux adds a value
- * the entry has no control for: guessed; one no option of the control has: differs.
+ * Contract 2 for one entry: on each row, the entry it names against the entry providers.dev says serves (the route's
+ * own), as R2 reads a row: the entries its answers named, else the one it expects. An answer that named another entry
+ * differs, one that named none is missing. With no answer: an expected entry that is another differs; none at all is
+ * NO_EXPECTED on an account where the routing leaves a choice (D2, not failing), else missing. Then each value the
+ * row adds against the options the entry's control publishes (R5): a value the entry has no control for is guessed,
+ * one no option of the control has differs.
  */
-export function contract2Differences(data: Dataset, ref: string, rows: Contract2Row[]): Contract2Difference[] {
+export function contract2Differences(data: Dataset, ref: string, rows: Contract2Row[], choice = false): Contract2Difference[] {
   const summary = (data.summaries as Array<{ ref: string; request_controls?: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>).find((one) => one.ref === ref);
   const out: Contract2Difference[] = [];
   for (const { model, row } of rows) {
     const label = `as ${model}`;
-    const kind = differenceOf(ref, row.expected ?? null);
-    if (kind) out.push({ kind, case: label, field: "entry", expected: ref, got: row.expected ?? null });
+    const answered = (row.answered ?? []).map((one) => one.entry);
+    if (answered.length > 0) {
+      for (const entry of answered) {
+        const kind = differenceOf(ref, entry);
+        if (kind) out.push({ kind, case: `${label}, answered`, field: "entry", expected: ref, got: entry });
+      }
+    } else if ((row.expected ?? null) === null) {
+      out.push({ kind: choice ? NO_EXPECTED : "missing", case: label, field: "entry", expected: ref, got: null });
+    } else {
+      const kind = differenceOf(ref, row.expected ?? null);
+      if (kind) out.push({ kind, case: label, field: "entry", expected: ref, got: row.expected ?? null });
+    }
     for (const [control, value] of Object.entries(row.adds ?? {})) {
       const item = summary?.request_controls?.items.find((one) => one.id === control);
       const options = (item?.options ?? []).filter((one) => one.value !== null).map((one) => String(one.value));

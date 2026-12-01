@@ -13,9 +13,9 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { read } from "../src/core/reading.ts";
+import { read, splitRef } from "../src/core/reading.ts";
 import { fetchAnswers, loadAnswers, metaOf, saveAnswers, type Answers } from "./lib/clients-check/answers.ts";
-import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, FROZEN, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field, type Kind } from "./lib/clients-check/compare.ts";
+import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, FROZEN, NO_EXPECTED, NOT_LISTED, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field, type Kind } from "./lib/clients-check/compare.ts";
 import type { Job, JobResult } from "./lib/clients-check/client-runner.ts";
 import { loadGatewayAnswers, readScratchGateway, SCRATCH_ACCOUNTS, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
 import { contract1Frozen, contract2Differences, contract2Rows, isFrozenDifference, provimuxEntryOf, provimuxValues } from "./lib/clients-check/provimux-column.ts";
@@ -77,12 +77,12 @@ async function main(): Promise<number> {
 
   let answers: Answers = args.dataset ? loadAnswers(resolve(args.dataset)) : await fetchAnswers();
   log(`providers.dev: dataset ${metaOf(answers).dataset_version} of ${metaOf(answers).generated_at}, ${answers.dataset.summaries.length} entries`);
-  // The OpenAI-compatible keys offer the models written for them: providers.dev's entries at that provider.
-  const compatModels: Record<string, string[]> = {};
+  // The keys offer the models written for them: providers.dev's entries at their provider.
+  const keyModels: Record<string, string[]> = {};
   for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
-    if (account.key?.compat) compatModels[provider] = (answers.dataset.summaries as Array<{ provider: string; model: string }>).filter((one) => one.provider === provider).map((one) => one.model).sort();
+    if (account.key) keyModels[provider] = (answers.dataset.summaries as Array<{ provider: string; model: string }>).filter((one) => one.provider === provider).map((one) => one.model).sort();
   }
-  const gateway: GatewayAnswers = args.figures ? loadGatewayAnswers(resolve(args.figures)) : await readScratchGateway(resolve(args.provimux!), log, { port: args.port ? Number(args.port) : undefined, compatModels });
+  const gateway: GatewayAnswers = args.figures ? loadGatewayAnswers(resolve(args.figures)) : await readScratchGateway(resolve(args.provimux!), log, { port: args.port ? Number(args.port) : undefined, keyModels });
   const figures = gateway.figures_answer?.figures ?? null;
   // Nothing is compared across two datasets: providers.dev is read once more where the gateway holds another.
   // Contract 2 passes no value, so only contract 1's figures have a dataset.
@@ -141,7 +141,8 @@ async function main(): Promise<number> {
       "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only (what Pi takes); levels are compared as sets.",
       "Provimux, contract 1: a request that names a service tier is not compared on its price (contract 1 has no price per tier). Its lifetime is rely_on_s of the profile the request asks for.",
       `Provimux, contract 1 is frozen (D8): its differences in the lifetime (rely_on_s), the billing and the prices above a prompt size are "${FROZEN}", listed and not failing the run, while it is served and for two Provimux releases after v8.1.8-pmx.3; then they fail again.`,
-      "Provimux, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row expects against the entry itself (R2), and each value the row adds against the options of the entry's control (R5). Before any answer, so answered is empty and expected is what counts. not held: the account lists no such model (a login whose list is the vendor's own, never fetched here, lists none).",
+      "Provimux, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). Each key offers exactly providers.dev's entries at its provider; a login offers the gateway's catalog. For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row names (its answers' entries, else the one it expects: R2) against the entry itself, and each value the row adds against the options of the entry's control (R5).",
+      `Provimux, contract 2: "${NO_EXPECTED}" is an entry on an account where Provimux's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex), which states no expected entry (D2), before any answer: listed, not failing. An answer that names another entry there still differs. "${NOT_LISTED}": a login whose models come only from the vendor's own list (Copilot, Antigravity), which the scratch gateway never fetches, lists none: listed, not failing. "not held" (failing): any other account that lists no model under the entry's names.`,
       "Login + API fallback: Provimux has no column (its figures are per entry) and pi-cache-keeper none (it shows the entry an answer named, which is the login's route).",
     ],
   };
@@ -194,8 +195,9 @@ async function main(): Promise<number> {
     // Contract 2: identity, the same in every case.
     if (ref && READS.provimux_c2.has(checked.group) && gateway.entries_answer) {
       const rows = contract2Rows(answers.dataset, gateway.entries_answer, ref);
-      if (rows.length === 0) add({ kind: "not held", column: "provimux_c2", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
-      for (const one of contract2Differences(answers.dataset, ref, rows)) add({ ...one, column: "provimux_c2", group: checked.group, route: checked.id });
+      const account = SCRATCH_ACCOUNTS[splitRef(ref)?.provider ?? ""];
+      if (rows.length === 0) add({ kind: account?.vendorList ? NOT_LISTED : "not held", column: "provimux_c2", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
+      for (const one of contract2Differences(answers.dataset, ref, rows, account?.choice === true)) add({ ...one, column: "provimux_c2", group: checked.group, route: checked.id });
     }
   }
   if (!gateway.entries_answer) report.notes.push("Provimux, contract 2: the gateway does not answer /v1/models?include=entries, so the column is empty.");

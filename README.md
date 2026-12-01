@@ -1159,8 +1159,9 @@ what providers.dev publishes (read by the reference reader), the figures a scrat
 frozen), the entries it expects and what it adds (contract 2), what pi-provimux would register in Pi, and what
 pi-cache-keeper would show. It reports every difference: `guessed` (providers.dev has no value, the client has one),
 `differs`, `missing` (the client shows unknown), `not held` (Provimux holds no figures for the entry, or its account
-lists no model under the entry's names), `not reached` (a value the client's exports do not give yet) and
-`frozen (contract 1)` (below). It is run by hand, and before each client's release; it is not part of `npm run check`
+lists no model under the entry's names), `not reached` (a value the client's exports do not give yet), and three
+kinds listed but not failing: `frozen (contract 1)`, `no expected (routing leaves a choice)` and `not listed in the
+scratch gateway` (below). It is run by hand, and before each client's release; it is not part of `npm run check`
 nor of `Publish`, since it needs the other repositories and a gateway.
 
 ```
@@ -1181,14 +1182,19 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
   contract 2) and its own model catalog, and stops it.
 - **Made-up accounts:** contract 2 states an entry per account, so the gateway gets one account of each kind its map
   names, with no credential (`check-clients-not-a-credential`) and a proxy of its own: a sink on 127.0.0.1 (the port
-  after `--port`) that closes every connection, so nothing an account would send leaves the machine.
+  after `--port`) that closes every connection, so nothing an account would send leaves the machine. Each key offers
+  exactly providers.dev's entries at its provider; a login offers the gateway's catalog.
 - **The two Provimux columns:** contract 1, each figure against the reader's value. Contract 2, for each entry, every
   model its provider's made-up account lists under the entry's names (its id, its listing row's id, aliases and
   variants): the entry the row expects against the entry itself (R2), and what it adds against the options of the
-  entry's control (R5). `expected` is null by design where the gateway's routing leaves a choice (Antigravity, Devin,
-  Copilot, Meta, Vertex), so those entries are `missing` until an answer names them.
+  entry's control (R5); where a row has answers, the entries they named stand for `expected` (R2). `expected` is null
+  by design where the gateway's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex): such an entry is
+  `no expected (routing leaves a choice)` (D2), not failing, until an answer names one; an answer naming another
+  entry fails. A login whose list is only the vendor's (Copilot, Antigravity) lists nothing in a scratch gateway:
+  `not listed in the scratch gateway`, not failing.
 - **Contract 1's frozen differences:** contract 1 is frozen (decision D8 of the design), so its lifetime
-  (`rely_on_s`), its billing and its prices above a prompt size stay as they are. Those differences are
+  (`rely_on_s`), its billing, its prices above a prompt size and its prices at a dated change (it has none) stay as
+  they are. Those differences are
   `frozen (contract 1)`: listed and counted, not failing the run. They fail again once the gateway is more than two
   Provimux releases after `v8.1.8-pmx.3` (counted from the tags of the Provimux checkout, `--provimux-repo`, and the
   gateway's version), or once it serves contract 1 no more.
@@ -1204,8 +1210,8 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
 - **The report:** `report.txt` and `report.json` in `--out` (a temporary folder if not given), with the answers it
   read (`providers.dev/`, `provimux-figures.json`) for an offline run of the same data. A table of routes, cases and
   differences per column, logins and keys on rows of their own; the counts by kind; the subscription entries no route
-  reaches; then one line per difference, `guessed` first, the frozen ones last. The exit code is 1 where there is any
-  difference but a frozen one, 2 where the run could not be made (the gateway and providers.dev answering two
+  reaches; then one line per difference, `guessed` first, the kinds that do not fail last. It says how many fail, per
+  column and in all. The exit code is 1 where any difference fails, 2 where the run could not be made (the gateway and providers.dev answering two
   datasets, a checkout missing).
 - **Until the extensions export `registeredValues` and `shownValues`** (the seam of the design, section 6), it reads
   them through adapters over what they export today (`scripts/lib/clients-check/client-runner.ts`); pi-provimux's
