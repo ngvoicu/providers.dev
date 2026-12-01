@@ -124,7 +124,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>a value providers.dev publishes as unknown on purpose, and a value a later source states;</li>
       <li>
         two prices, part by part: the input, output, cache-read and cache-write prices and the tiers by size of request, when both sources state the part and the numbers are
-        not equal; and the other rates of a price, between providers.dev and models.dev.
+        not equal; and the other rates of a price, between providers.dev and models.dev. A cache-write price is compared lifetime by lifetime; a single cache-write price
+        against prices for each lifetime is compared with the shortest lifetime's price, the write it stands for. A lifetime only one source prices is an addition, not a
+        disagreement: the page says that providers.dev adds it, and from which source.
       </li>
     </ul>
     <p>

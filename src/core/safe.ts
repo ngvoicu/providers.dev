@@ -416,33 +416,138 @@ export function safeNumber(quantity: NumberQuantity, sources: readonly SourceVal
 
 // ---- the price (2.4, 2.6)
 
+/** A cache-write price's lifetime as one key: its seconds, else the source's own word. */
+const lifetimeId = (rate: CacheWriteLifetime): string => (rate.lifetime_s !== null ? `s:${rate.lifetime_s}` : `v:${rate.lifetime_value ?? ""}`);
+
+/**
+ * The price of the default write of a list keyed by lifetime: the shortest lifetime (the first listed where none is in
+ * seconds), the write a request that asks for no lifetime makes, as `priceParts` gives a tier's `cache_write`. Null for
+ * an empty list.
+ */
+export function defaultWriteOf(rates: readonly CacheWriteLifetime[]): CacheWriteLifetime | null {
+  const timed = rates.filter((rate) => rate.lifetime_s !== null);
+  return (timed.length > 0 ? timed.reduce((a, b) => (b.lifetime_s! < a.lifetime_s! ? b : a)) : rates[0]) ?? null;
+}
+
+/**
+ * Whether two statements of the cache write contradict (2.6). A plain price is compared with a plain price; prices
+ * keyed by lifetime are compared lifetime by lifetime, where both state the lifetime. Where one side states a single
+ * plain price and the other only prices keyed by lifetime, the single price stands for the default write, the shortest
+ * lifetime (`defaultWriteOf`), and is compared with that lifetime's price. A lifetime only one side states is an
+ * addition, never a contradiction (`priceAdditions`).
+ */
+export function writesClash(a: Pick<PriceTier, "cache_write" | "cache_write_lifetimes">, b: Pick<PriceTier, "cache_write" | "cache_write_lifetimes">, plainA = a.cache_write, plainB = b.cache_write): boolean {
+  const keyedA = a.cache_write_lifetimes;
+  const keyedB = b.cache_write_lifetimes;
+  if (keyedA.length > 0 && keyedB.length > 0) {
+    const prices = new Map(keyedA.map((rate) => [lifetimeId(rate), rate.price]));
+    if (keyedB.some((rate) => prices.has(lifetimeId(rate)) && prices.get(lifetimeId(rate)) !== rate.price)) return true;
+    return plainA !== null && plainB !== null && plainA !== plainB;
+  }
+  if (plainA !== null && plainB !== null) return plainA !== plainB;
+  // One single price against prices by lifetime only: the single price is the default write.
+  const single = plainA ?? plainB;
+  const keyed = plainA === null ? keyedA : keyedB;
+  const stands = defaultWriteOf(keyed);
+  return single !== null && stands !== null && single !== stands.price;
+}
+
 /** The parts of two prices that contradict, in the order of PRICE_PARTS (2.6). */
 function priceClash(a: PriceStatement & { other: unknown[] | null }, b: PriceStatement & { other: unknown[] | null }): PricePart[] {
   if (a.withheld || b.withheld) {
     const stated = a.withheld ? b : a;
     const out: PricePart[] = [];
-    for (const part of ["input", "output", "cache_read", "cache_write"] as const) if (stated[part] !== null) out.push(part);
+    for (const part of ["input", "output", "cache_read", "cache_write"] as const) {
+      if (stated[part] !== null || (part === "cache_write" && stated.cache_write_lifetimes.length > 0)) out.push(part);
+    }
     if (stated.tiers !== null && stated.tiers.length > 0) out.push("tiers");
     if (stated.other !== null && stated.other.length > 0) out.push("other");
     return out;
   }
   const out: PricePart[] = [];
-  for (const part of ["input", "output", "cache_read", "cache_write"] as const) {
+  for (const part of ["input", "output", "cache_read"] as const) {
     if (a[part] !== null && b[part] !== null && a[part] !== b[part]) out.push(part);
   }
+  if (writesClash(a, b)) out.push("cache_write");
   if (a.tiers !== null && b.tiers !== null && !tiersAgree(a.tiers, b.tiers)) out.push("tiers");
   if (a.other !== null && b.other !== null && !sameReading(a.other, b.other)) out.push("other");
   return out;
 }
 
-/** Two lists of tiers agree: the same thresholds, and every price both state equal. */
+/**
+ * Two lists of tiers agree: the same thresholds, and every price both state equal; the cache writes as `writesClash`
+ * compares them. A tier keyed by lifetime has the default write as its `cache_write` (1.17.0), so its plain price is
+ * not compared where both tiers key their writes.
+ */
 export function tiersAgree(a: readonly PriceTier[], b: readonly PriceTier[]): boolean {
   if (a.length !== b.length) return false;
   return a.every((tier, index) => {
     const other = b[index]!;
     if (tier.input_tokens_above !== other.input_tokens_above) return false;
-    return (["input", "output", "cache_read", "cache_write"] as const).every((part) => tier[part] === null || other[part] === null || tier[part] === other[part]);
+    if (!(["input", "output", "cache_read"] as const).every((part) => tier[part] === null || other[part] === null || tier[part] === other[part])) return false;
+    const keyedA = tier.cache_write_lifetimes.length > 0;
+    const keyedB = other.cache_write_lifetimes.length > 0;
+    // A keyed tier's cache_write is derived: the plain price it compares is that of the tier that keys none.
+    return !writesClash(tier, other, keyedA ? null : tier.cache_write, keyedB ? null : other.cache_write);
   });
+}
+
+/** A value providers.dev states of the price that no other source states, while they agree on what they both state. */
+export interface PriceAddition {
+  part: "input" | "output" | "cache_read" | "cache_write";
+  /** The price, US dollars per million tokens. */
+  price: number;
+  /** A cache write keyed by lifetime: that lifetime. Null for a plain price. */
+  lifetime_s: number | null;
+  lifetime_value: string | null;
+  /** The tier's size where the price is a tier's (`input_tokens_above`); null for a base price. */
+  above: number | null;
+}
+
+type Writes = Pick<PriceTier, "cache_write" | "cache_write_lifetimes">;
+
+/**
+ * The lifetimes of `own` no item of `others` states, where a single plain write of an item that keys none stands for
+ * the default lifetime (`writesClash`). `ownPlain` is own's plain price (null where its `cache_write` is derived).
+ */
+function addedLifetimes(own: Writes, ownPlain: number | null, others: readonly Writes[], above: number | null): PriceAddition[] {
+  // Where no other item states a cache write, every lifetime of own's is new.
+  const writes = others.filter((item) => item.cache_write !== null || item.cache_write_lifetimes.length > 0);
+  const fallback = ownPlain === null ? defaultWriteOf(own.cache_write_lifetimes) : null;
+  return own.cache_write_lifetimes
+    .filter((rate) => {
+      const id = lifetimeId(rate);
+      return !writes.some((item) => item.cache_write_lifetimes.some((theirs) => lifetimeId(theirs) === id) || (item.cache_write_lifetimes.length === 0 && fallback !== null && lifetimeId(fallback) === id));
+    })
+    .map((rate) => ({ part: "cache_write" as const, price: rate.price, lifetime_s: rate.lifetime_s, lifetime_value: rate.lifetime_value, above }));
+}
+
+/**
+ * What providers.dev's statement of the price adds to the other sources: a base price (input, output, cache read,
+ * cache write) none of them states, and a cache write keyed by a lifetime none of them states, in the base price and
+ * in a tier the others state too, where a single plain cache write of another source counts as stating the default
+ * lifetime (`writesClash`). Only where providers.dev's statement comes first and at least one other source states a
+ * price. Empty elsewhere. Pure; it reads `sources` alone.
+ */
+export function priceAdditions(price: Pick<SafePrice, "sources">): PriceAddition[] {
+  const [own, ...rest] = price.sources;
+  const others = rest.filter((item) => !item.withheld);
+  if (!own || own.source !== "providers.dev" || own.withheld || others.length === 0) return [];
+  const out: PriceAddition[] = [];
+  for (const part of ["input", "output", "cache_read", "cache_write"] as const) {
+    const value = own[part];
+    if (value === null) continue;
+    const stated = others.some((item) => item[part] !== null || (part === "cache_write" && item.cache_write_lifetimes.length > 0));
+    if (!stated) out.push({ part, price: value, lifetime_s: null, lifetime_value: null, above: null });
+  }
+  out.push(...addedLifetimes(own, own.cache_write, others, null));
+  for (const tier of own.tiers ?? []) {
+    const theirs = others.flatMap((item) => (item.tiers ?? []).filter((other) => other.input_tokens_above === tier.input_tokens_above));
+    // The tier's cache_write is the default write where it keys its writes (1.17.0): no plain price of its own.
+    const plain = (item: PriceTier): PriceTier => (item.cache_write_lifetimes.length > 0 ? { ...item, cache_write: null } : item);
+    if (theirs.length > 0) out.push(...addedLifetimes(tier, tier.cache_write_lifetimes.length > 0 ? null : tier.cache_write, theirs.map(plain), tier.input_tokens_above));
+  }
+  return out;
 }
 
 function safePrice(facts: SafeFacts): SafePrice {

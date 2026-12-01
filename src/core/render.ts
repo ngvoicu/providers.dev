@@ -39,7 +39,7 @@ import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
 import type { RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
-import { blankReason, blankText, lifetimeWords, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
+import { blankReason, blankText, lifetimeWords, priceAdditionsNote, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const UNKNOWN = '<span class="unknown" title="The source does not say. Unknown is not zero and not unlimited.">Unknown</span>';
@@ -545,6 +545,9 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
         : "";
   // A subscription entry with no price: why there is no API price to count it at.
   const counted = countedLine(summary);
+  // What providers.dev adds to the price that the other sources lack, where it is the price's source.
+  const ownEvidence = summary.safe.price.sources[0]?.evidence_url ?? null;
+  const adds = priceAdditionsNote(summary.safe.price, ownEvidence ? `<a href="${e(ownEvidence)}" rel="noopener">${e(shortUrl(ownEvidence))}</a>` : "");
   // "Free" alone would hide who it is free for. The API has the terms of an offer in the note of its source and
   // nowhere else: its first sentence stands open beside the answer, the whole note stays folded with the source.
   const terms = free
@@ -560,7 +563,7 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   const then = next ? `<p class="price-then"><span class="when">Then</span>${ratesLine([...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map(inEffectItem), null, own)}</p>` : "";
   // The page the provider's own price is from, last: the answer and when it changes come before their source.
   const source = own ? priceEvidence(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" }))) : "";
-  return `<div class="price-answer"><div class="price-now">${now}${from}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${introLine}${whose}${counted}${terms}${then}${source}</div>`;
+  return `<div class="price-answer"><div class="price-now">${now}${from}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${introLine}${whose}${adds}${counted}${terms}${then}${source}</div>`;
 }
 
 /** The introductory price in the answer's words: "$0.75 input · $3.75 output". */

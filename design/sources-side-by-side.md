@@ -280,14 +280,17 @@ reference's own code from the normalized `pricing` rules (`priceParts` in `src/c
 
 | part | read from |
 |---|---|
-| `input`, `output`, `cache_read`, `cache_write` | the base rule of `text.input`, `text.output`, `text.cache_read`, `text.cache_write`: `when: null`, `set`, USD, per 1,000,000 tokens (as `price_in` is read today). `null` where there is none: a write price keyed by lifetime has no base rule and is not compared here (since API 1.10.0 each statement publishes those prices as `cache_write_lifetimes`; they are compared as part of `other`) |
+| `input`, `output`, `cache_read`, `cache_write` | the base rule of `text.input`, `text.output`, `text.cache_read`, `text.cache_write`: `when: null`, `set`, USD, per 1,000,000 tokens (as `price_in` is read today). `null` where there is none: a write price keyed by lifetime has no base rule (since API 1.10.0 each statement publishes those prices as `cache_write_lifetimes`). The cache write compares both (since 1.21.1, before as part of `other`): a plain price with a plain price, a lifetime with the same lifetime, and a single plain price against prices by lifetime only with the price of the shortest lifetime, the default write it stands for. A lifetime only one source states is an addition, not a contradiction |
 | `tiers` | the rules of those four meters whose `when` is one predicate on `request.context_tokens`, `gt N` (threshold N) or `gte N` (threshold N less 1): one tier per threshold, ascending. `null`, not compared, where such a rule is in another unit or its threshold is not a whole number of 0 or more |
 | `other` | everything else of the price. Compared only between `providers.dev` and `models.dev`, as rules deep-equal |
 
 A part contradicts where two sources both state it and the numbers are not equal; pi's 0 states nothing. Tiers
 contradict by rule 5 of `design/pi-source.md` section e: other thresholds, or a price both state in a tier that is
-not equal; a source that states a price and no tier states an empty list. `differs` of the price lists the parts
-that contradict.
+not equal (the cache writes of a tier compared as above, a keyed tier's derived `cache_write` only against a tier that
+keys none); a source that states a price and no tier states an empty list. `differs` of the price lists the parts
+that contradict. Where providers.dev's price is the safe price and states a value no other source states (a base
+price, or a cache write for a lifetime), the entry's page says so beside the price: "Sources agree; providers.dev
+adds the 1-hour cache-write price ($8), from <its evidence>" (`priceAdditions` in `src/core/safe.ts`).
 
 This reading gives exactly pi's own verdicts on today's data: over the 770 entries that are not subscriptions and
 have a price and a pi block, and their five parts (3,850 comparisons), it finds a contradiction on the same 103

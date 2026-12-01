@@ -376,10 +376,11 @@ function tierLifetime(rule: Pick<PricingRule, "operation" | "when">): { threshol
  * threshold, ascending, null where such a rule is in another unit or its threshold is not a whole number of 0 or more;
  * and everything else of the price, `other`, compared as a whole. The cache-write prices keyed by lifetime
  * (`lifetimeKey`, US dollars per million tokens) are also read out, in the order of the rules, as
- * `cache_write_lifetimes`: published beside the base prices, and still compared as part of `other`. So are those of a
- * tier: a cache-write rule whose condition is `all` of the tier's `request.context_tokens` predicate and a lifetime
- * (`lifetimeKey`) gives the tier's `cache_write_lifetimes` (1.17.0), and is still compared as part of `other`; where the tier states no plain write price, its `cache_write` is
- * the price of the shortest of those lifetimes (`defaultWrite`). Null =
+ * `cache_write_lifetimes`: published beside the base prices, and compared as the cache write (`writesClash` in
+ * safe.ts), not as part of `other`. So are those of a tier: a cache-write rule whose condition is `all` of the tier's
+ * `request.context_tokens` predicate and a lifetime (`lifetimeKey`) gives the tier's `cache_write_lifetimes` (1.17.0),
+ * compared with the tier; where the tier states no plain write price, its `cache_write` is the price of the shortest
+ * of those lifetimes (`defaultWrite`). Null =
  * the record states no price (no rule).
  */
 export function priceParts(pricing: Pricing): PriceParts | null {
@@ -408,12 +409,16 @@ export function priceParts(pricing: Pricing): PriceParts | null {
       continue;
     }
     const keyed = part === "cache_write" && perMillionTokens(rule) ? lifetimeKey(rule) : null;
-    if (keyed) parts.cache_write_lifetimes.push({ ...keyed, price: rule.amount });
+    if (keyed) {
+      parts.cache_write_lifetimes.push({ ...keyed, price: rule.amount });
+      continue;
+    }
     const tierKeyed = part === "cache_write" && perMillionTokens(rule) ? tierLifetime(rule) : null;
     if (tierKeyed) {
       const tier = tiers.get(tierKeyed.threshold) ?? emptyTier(tierKeyed.threshold);
       tier.cache_write_lifetimes.push({ ...tierKeyed.lifetime, price: rule.amount });
       tiers.set(tierKeyed.threshold, tier);
+      continue;
     }
     parts.other.push(rule);
   }

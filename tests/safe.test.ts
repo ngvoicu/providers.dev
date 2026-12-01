@@ -2,12 +2,13 @@
 // Every fixture is written out here; nothing is read from data/.
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/core/entries.ts";
+import { priceAdditionsNote } from "../src/core/safe-view.ts";
 import { windowMeasurement, type InputWindowMeasurement } from "../src/core/limits.ts";
 import { priceParts, pricingOf } from "../src/core/policies.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { PiBlockSchema, PiStatementsSchema } from "../src/core/contract.ts";
 import type { PiBlock, PiCatalog, PiModel } from "../src/core/pi.ts";
-import { countingKind, layPi, mirror, piStatements, safeNumber, SAFE_QUANTITIES, tiersAgree, withoutPi, type PiLayFacts, type PiStatements, type SafeValues, type SourceValue } from "../src/core/safe.ts";
+import { countingKind, layPi, mirror, piStatements, priceAdditions, safeNumber, SAFE_QUANTITIES, tiersAgree, withoutPi, writesClash, type PiLayFacts, type PiStatements, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { ext, MeasurementLabels, ObservedFile, type AccessRules, type AuthoredProvider, type Catalog, type Evidence, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 import { COUNTING_RULES, fixturePi, fixtureUpstream, limitOf, observedRun, resolveWithPi, safeBreaks } from "./helpers.ts";
 
@@ -411,12 +412,12 @@ describe("8. the price", () => {
     const parts = priceParts(pricing)!;
     expect([parts.input, parts.output, parts.cache_read, parts.cache_write]).toEqual([3, 15, 0.3, null]);
     expect(parts.tiers).toEqual([{ input_tokens_above: 200000, input: 6, output: 22.5, cache_read: 0.6, cache_write: null, cache_write_lifetimes: [] }]);
-    // The write prices keyed by lifetime and the priority rate are the rest of the price.
-    expect((parts.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.output"]);
+    // The priority rate is the rest of the price; the write prices keyed by lifetime are compared as the cache write.
+    expect((parts.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.output"]);
     // The write prices keyed by lifetime are also read out, in the order of the rules (since 1.10.0).
     expect(parts.cache_write_lifetimes).toEqual([{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }]);
     expect(priceParts(pricingOf({}, "api", null, []))).toBeNull();
-    // A tier's write prices keyed by lifetime are its cache_write_lifetimes (since 1.17.0), and still part of the rest;
+    // A tier's write prices keyed by lifetime are its cache_write_lifetimes (since 1.17.0), compared with the tier;
     // its cache_write is the shortest lifetime's price, whatever the order, while the base cache_write stays null.
     const reversed = priceParts(pricingOf({ cost: { text: { input: { price: 1, cache: { write: { "1h": 2 } }, overrides: [{ when: { context: { gt: 100 } }, price: 2, cache: { write: { "1h": 4, "5m": 2.5 } } }] } } } }, "api", null, []))!;
     expect([reversed.cache_write, reversed.tiers![0]!.cache_write]).toEqual([null, 2.5]);
@@ -426,21 +427,22 @@ describe("8. the price", () => {
     } } }, "api", null, []))!;
     expect(tiered.tiers).toEqual([{ input_tokens_above: 272000, input: 4, output: 15, cache_read: 0.2, cache_write: 5, cache_write_lifetimes: [{ lifetime_s: 1800, lifetime_value: null, price: 5 }, { lifetime_s: 43200, lifetime_value: null, price: 10 }] }]);
     expect(tiered.cache_write_lifetimes).toEqual([{ lifetime_s: 1800, lifetime_value: null, price: 2.5 }, { lifetime_s: 43200, lifetime_value: null, price: 5 }]);
-    expect((tiered.other as { meter: string }[]).map((rule) => rule.meter)).toEqual(["text.cache_write", "text.cache_write", "text.cache_write", "text.cache_write"]);
+    expect(tiered.other).toEqual([]);
     // A tier whose threshold is not a whole number cannot be read as tiers.
     expect(priceParts(pricingOf({ cost: { text: { input: { price: 1, overrides: [{ when: { context: { gt: 1.5 } }, price: 2 }] } } } }, "api", null, []))!.tiers).toBeNull();
   });
 });
 
 describe("8b. cache-write prices keyed by lifetime, in every statement", () => {
-  it("each source's statement gives them; a base write price, Pi and a withheld price give none; other still compares them", () => {
+  it("each source's statement gives them; a base write price, Pi and a withheld price give none", () => {
     const keyed = override(["m"], { cost: { text: { input: { cache: { write: { "5m": 3.75, "1h": 6 } } } } } });
     const { safe, catalog } = build({ overrides: [keyed] });
     const [own, imported] = safe("lab/m").price.sources;
     expect(own).toMatchObject({ source: "providers.dev", cache_write: null, cache_write_lifetimes: [{ lifetime_s: 300, lifetime_value: null, price: 3.75 }, { lifetime_s: 3600, lifetime_value: null, price: 6 }] });
     expect(imported).toMatchObject({ source: "models.dev", cache_write: null, cache_write_lifetimes: [] });
-    // Compared as part of other, as before 1.10.0: models.dev keys none.
-    expect(safe("lab/m").price).toMatchObject({ agreement: "differ", differs: ["other"] });
+    // models.dev states no cache write: both lifetimes are additions of providers.dev, not a disagreement.
+    expect(safe("lab/m").price).toMatchObject({ agreement: "agree", differs: [] });
+    expect(priceAdditions(safe("lab/m").price).map((item) => [item.part, item.lifetime_s, item.price])).toEqual([["cache_write", 300, 3.75], ["cache_write", 3600, 6]]);
     // The summary carries the same statements.
     const summary = buildIndex(catalog, "v", "2026-11-20T00:00:00Z", "2026-11-20T00:00:00Z").entries.find((entry) => entry.ref === "lab/m")!;
     expect(summary.safe.price.sources[0]!.cache_write_lifetimes.map((item) => [item.lifetime_s, item.price])).toEqual([[300, 3.75], [3600, 6]]);
@@ -450,6 +452,65 @@ describe("8b. cache-write prices keyed by lifetime, in every statement", () => {
     // Withheld: nothing.
     const withheld = build({ overrides: [override(["m"], { cost: null })] });
     expect(withheld.safe("lab/m").price.sources[0]).toMatchObject({ withheld: true, cache_write_lifetimes: [] });
+  });
+});
+
+describe("8c. one cache-write price against prices by lifetime", () => {
+  /** lab/m with models.dev's one plain cache-write price. */
+  const plainWrite = (price: number): UpstreamCatalog => {
+    const catalog = upstream();
+    catalog.lab!.models.m!.cost = { text: { input: { price: 3, cache: { read: 0.3, write: price } }, output: { price: 15 } } };
+    return catalog;
+  };
+  const keyed = (short: number, long: number) => override(["m"], { cost: { text: { input: { cache: { write: { "5m": short, "1h": long } } } } } }, [doc("2026-11-09", "https://example.com/pricing#foundry")]);
+
+  it("the single price stands for the default (shortest) lifetime; a lifetime only one source states is an addition", () => {
+    const { safe } = build({ upstream: plainWrite(3.75), overrides: [keyed(3.75, 6)] });
+    const price = safe("lab/m").price;
+    expect(price.sources.map((item) => [item.source, item.cache_write, item.cache_write_lifetimes.length])).toEqual([["providers.dev", null, 2], ["models.dev", 3.75, 0]]);
+    expect(price).toMatchObject({ source: "providers.dev", agreement: "agree", differs: [] });
+    expect(safe("lab/m").differing).toEqual([]);
+    expect(priceAdditions(price)).toEqual([{ part: "cache_write", price: 6, lifetime_s: 3600, lifetime_value: null, above: null }]);
+    expect(priceAdditionsNote(price, "<a>the source</a>")).toBe('<p class="price-whose price-adds">Sources agree; providers.dev adds the 1-hour cache-write price ($6), from <a>the source</a>.</p>');
+  });
+
+  it("a different number for the default lifetime is still a disagreement, on the cache write", () => {
+    const { safe } = build({ upstream: plainWrite(3.75), overrides: [keyed(4, 6)] });
+    expect(safe("lab/m").price).toMatchObject({ agreement: "differ", differs: ["cache_write"] });
+    // The addition is still named, beside the warning, without "Sources agree".
+    expect(priceAdditionsNote(safe("lab/m").price, "")).toBe('<p class="price-whose price-adds">providers.dev adds the 1-hour cache-write price ($6).</p>');
+  });
+
+  it("writesClash: plain against plain, lifetime against the same lifetime, single price against the default write", () => {
+    const at = (...rates: [number, number][]) => rates.map(([lifetime_s, price]) => ({ lifetime_s, lifetime_value: null, price }));
+    expect(writesClash({ cache_write: 5, cache_write_lifetimes: [] }, { cache_write: null, cache_write_lifetimes: at([3600, 8], [300, 5]) })).toBe(false);
+    expect(writesClash({ cache_write: null, cache_write_lifetimes: at([300, 5], [3600, 8]) }, { cache_write: 8, cache_write_lifetimes: [] })).toBe(true);
+    // Both keyed: only the lifetimes both state are compared.
+    expect(writesClash({ cache_write: null, cache_write_lifetimes: at([300, 5], [3600, 8]) }, { cache_write: null, cache_write_lifetimes: at([3600, 8]) })).toBe(false);
+    expect(writesClash({ cache_write: null, cache_write_lifetimes: at([300, 5], [3600, 8]) }, { cache_write: null, cache_write_lifetimes: at([3600, 9]) })).toBe(true);
+    expect(writesClash({ cache_write: 5, cache_write_lifetimes: [] }, { cache_write: 6, cache_write_lifetimes: [] })).toBe(true);
+    expect(writesClash({ cache_write: null, cache_write_lifetimes: [] }, { cache_write: 6, cache_write_lifetimes: [] })).toBe(false);
+  });
+
+  it("in a tier: a keyed tier agrees with a plain tier at its default write, and adds its longer lifetime", () => {
+    const tier = (cache_write: number | null, rates: [number, number][]) => ({ input_tokens_above: 100000, input: 0.5, output: 2.5, cache_read: 0.05, cache_write, cache_write_lifetimes: rates.map(([lifetime_s, price]) => ({ lifetime_s, lifetime_value: null, price })) });
+    expect(tiersAgree([tier(0.625, [[300, 0.625], [3600, 1]])], [tier(0.625, [])])).toBe(true);
+    expect(tiersAgree([tier(0.625, [[300, 0.625], [3600, 1]])], [tier(0.7, [])])).toBe(false);
+    // Two keyed tiers whose default writes differ only because one states fewer lifetimes: no contradiction.
+    expect(tiersAgree([tier(0.625, [[300, 0.625], [3600, 1]])], [tier(1, [[3600, 1]])])).toBe(true);
+    const statement = (source: "providers.dev" | "models.dev", tiers: ReturnType<typeof tier>[], write: number | null, rates: [number, number][]) => ({
+      source, withheld: false, input: 0.1, output: 0.5, cache_read: 0.01, cache_write: write, cache_write_lifetimes: rates.map(([lifetime_s, price]) => ({ lifetime_s, lifetime_value: null, price })), tiers, date: null, evidence_url: null,
+    });
+    const additions = priceAdditions({ sources: [statement("providers.dev", [tier(0.625, [[300, 0.625], [3600, 1]])], null, [[300, 0.125], [3600, 0.2]]), statement("models.dev", [tier(0.625, [])], 0.125, [])] });
+    expect(additions.map((item) => [item.lifetime_s, item.above, item.price])).toEqual([[3600, null, 0.2], [3600, 100000, 1]]);
+    expect(priceAdditionsNote({ source: "providers.dev", date: null, agreement: "agree", differs: [], sources: [statement("providers.dev", [tier(0.625, [[300, 0.625], [3600, 1]])], null, [[300, 0.125], [3600, 0.2]]), statement("models.dev", [tier(0.625, [])], 0.125, [])] }, ""))
+      .toBe('<p class="price-whose price-adds">Sources agree; providers.dev adds the 1-hour cache-write price ($0.20) and the 1-hour cache-write price above 100,000 tokens ($1).</p>');
+  });
+
+  it("Pi's single write is compared with the default lifetime too", () => {
+    const own = { source: "providers.dev" as const, withheld: false, input: 1, output: 5, cache_read: 0.05, cache_write: null, cache_write_lifetimes: [{ lifetime_s: 1800, lifetime_value: null, price: 1.25 }, { lifetime_s: 43200, lifetime_value: null, price: 2.5 }], tiers: [], date: null, evidence_url: null };
+    expect(writesClash(own, { cache_write: 1.25, cache_write_lifetimes: [] })).toBe(false);
+    expect(writesClash(own, { cache_write: 2.5, cache_write_lifetimes: [] })).toBe(true);
   });
 });
 

@@ -8,7 +8,7 @@
 // `src/client/warnings.ts` places it beside its sign and also opens it on hover. In the top layer, a table that scrolls
 // sideways does not clip it.
 import { compactTokens, compactTokensDown, duration, escapeHtml as e, exact, isStale, plural, shortAge, usdUnrounded, type Today } from "./format.ts";
-import type { PricePart, PriceStatement, PriceTier, SafePrice, SafeQuantity, SafeValue, SourceValue, ValueSource } from "./safe.ts";
+import { priceAdditions, type PriceAddition, type PricePart, type PriceStatement, type PriceTier, type SafePrice, type SafeQuantity, type SafeValue, type SourceValue, type ValueSource } from "./safe.ts";
 
 /** The warning's name, on the sign for a screen reader and at the head of its list. */
 export const WARNING = "Not all sources agree";
@@ -176,6 +176,36 @@ export function priceWarning(price: SafePrice, parts: readonly PricePart[], what
   const shown = parts.filter((part) => price.differs.includes(part));
   if (price.agreement !== "differ" || shown.length === 0) return "";
   return warning(id, what, priceLines(price, shown, today));
+}
+
+/** A lifetime as an adjective: "5-minute", "1-hour", "90-second"; the source's own word where it is not in seconds. */
+function lifetimeAdjective(rate: Pick<PriceAddition, "lifetime_s" | "lifetime_value">): string {
+  const s = rate.lifetime_s;
+  if (s === null) return `"${rate.lifetime_value ?? ""}"`;
+  if (s > 0 && s % 3600 === 0) return `${s / 3600}-hour`;
+  if (s > 0 && s % 60 === 0) return `${s / 60}-minute`;
+  return `${s}-second`;
+}
+
+const ADDED_PART: Readonly<Record<PriceAddition["part"], string>> = { input: "input price", output: "output price", cache_read: "cache-read price", cache_write: "cache-write price" };
+
+/** One addition in words: "the 1-hour cache-write price ($8)", "the 1-hour cache-write price above 100,000 tokens ($1)". */
+const additionWords = (item: PriceAddition): string =>
+  `the ${item.lifetime_s !== null || item.lifetime_value !== null ? `${e(lifetimeAdjective(item))} ` : ""}${ADDED_PART[item.part]}${item.above === null ? "" : ` above ${exact(item.above)} tokens`} (${usdUnrounded(item.price)})`;
+
+/**
+ * What providers.dev adds to the price that no other source states (`priceAdditions`), in a sentence: "Sources agree;
+ * providers.dev adds the 1-hour cache-write price ($8), from <source>." "Sources agree" only where `agreement` is
+ * `agree`; where they differ on another part, the warning says so and the sentence names the addition alone. Empty
+ * where providers.dev adds nothing. `source` is the link to providers.dev's evidence, as the page writes it.
+ */
+export function priceAdditionsNote(price: SafePrice, source: string): string {
+  const items = priceAdditions(price);
+  if (items.length === 0) return "";
+  const words = items.map(additionWords);
+  const list = words.length === 1 ? words[0]! : `${words.slice(0, -1).join(", ")} and ${words.at(-1)!}`;
+  const head = price.agreement === "agree" ? "Sources agree; providers.dev adds" : "providers.dev adds";
+  return `<p class="price-whose price-adds">${head} ${list}${source ? `, from ${source}` : ""}.</p>`;
 }
 
 /** The warning of the price as a whole, where `price` is in `differing`: every part of `differs`. A list's cell and the tile. */

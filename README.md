@@ -912,6 +912,14 @@ Anthropic's 5 minutes and 1 hour above 100,000 on Haiku), each `{ lifetime_s, li
 so a client reading one write price per tier gets it; the base `cache_write` of such a source stays null. They are
 compared as part of `other`. Until then a
 client reading the tiers found no cache-write price above the size on these entries. Pi's tiers key none (`[]`).
+1.21.1 corrected how `safe.price` compares cache writes, a patch step: the structure is the same. The prices keyed by
+lifetime are compared as the part `cache_write` (a tier's within `tiers`), no longer as part of `other`: a single
+plain cache-write price against prices keyed by lifetime only is compared with the price of the shortest lifetime,
+the default write it stands for, and a lifetime only one source states is an addition, not a contradiction. Five
+entries went from `differ` to `agree` (Azure's Claude Opus 5.5 and Haiku 5.5, OpenRouter's GPT-6.1 Terra, GPT-6.2
+Astra and GPT-6.2 Sol: models.dev's one write is the 5- or 30-minute write, and providers.dev adds the longer one);
+Azure's Claude Sonnet 5.5 still differs, on its cache read alone. The entry's page says what providers.dev adds:
+"Sources agree; providers.dev adds the 1-hour cache-write price ($8), from" its evidence.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
