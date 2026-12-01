@@ -1,0 +1,405 @@
+# Clients read providers.dev as is
+
+Status: design, not built. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
+`2fdedcfad0a038dc`), pi-cache-keeper `d813ae2`, pi-provimux `5adebf8` and Provimux `origin/main` `048bf6d`.
+
+The other design notes of this repository are in `design/`. This one is at the path its brief named.
+
+## Why
+
+The owner's rule (2026-12-01): Provimux, pi-provimux and pi-cache-keeper read providers.dev's data as is, for
+everything: cache, prices, windows and the rest. No tricks in any client. Where providers.dev has no value, a client
+says unknown or uses 0. It never guesses. What a request or an answer says, and what a gateway does to a request,
+are not data and are still read where they happen.
+
+Three inventories (one per client) found the opposite today. Each client holds its own rules on top of the data:
+name maps that guess a model's maker, defaults for a missing window, prices from Pi's catalog or OpenRouter, a
+lifetime rule in the gateway, and three different orders of "which source wins". This document is the contract
+that replaces them.
+
+## The design in short
+
+- **One source, three readers.** Each client reads providers.dev's API itself. Nothing in between holds a copy that
+  a client reads values from.
+- **Four reads cover everything.** The entry's summary (`/api/v1/entries`) for every value. The provider's listing
+  (`/api/v1/listings/{provider}`) for what a model accepts and for a limit the entry lacks. `/api/v1/pi-providers`
+  for which provider a Pi provider is. `/api/v1/meta` for the dataset's version and date.
+- **A client looks up and chooses, and does nothing else.** It finds the entry by a key, and chooses among published
+  values by eight rules (R1 to R8, section 1) that providers.dev states in its API documentation. It never
+  multiplies, takes a value from another entry, fills a blank, or matches a name.
+- **Provimux gives identity, not data.** It says which entry an answer was and what it added to the request. Every
+  value then comes from providers.dev.
+- **One addition to the API's structure** (1.18.0): the price in effect, whole, so that no client reads pricing
+  rules. Everything else is data filled into fields that exist, and one page of documentation.
+- **Unknown is shown as unknown.** Where Pi's model object needs a number, the client writes 0. No default stands in.
+
+## What the chief has to decide
+
+Each has a recommendation. The sections give the detail.
+
+| # | Decision | Recommended |
+|---|---|---|
+| D1 | **Through Provimux, which cache lifetime counts.** providers.dev's safe value of a login entry is the vendor's own client's where one was measured. The lifetime measured through Provimux is published beside it and often differs: `openai-codex/gpt-6.2-sol` 150 s safe, 0 s through Provimux; `gpt-6.2-astra` 1,200 s and 0 s; `gpt-6.1-terra` 1,500 s and 900 s; `gpt-6-astra` 300 s and 7,200 s. Provimux applies its own rule for this today (`rely_on_s`). Either the clients read the safe value only, or providers.dev states the rule (R6) and the client reads the item of its own client. | State R6. Reading the safe value only would run keep-warm on a 150 s clock where the cache was measured not to hold through Provimux. |
+| D2 | **A model no answer has named yet.** Provimux names an entry per answer, on purpose ("a fact of one answer, never of an account"). So a model never used on an account has no entry: price, window and lifetimes are unknown until its first answer. pi-provimux covers this today with a price matched by name. Either accept unknown until the first answer, or have Provimux also state the entry it expects for a model on an account where its routing leaves no doubt. | Provimux states the expected entry. Without it a new install shows every model at $0 with no window. |
+| D3 | **A gateway that names no entry** (plain CLIProxyAPI, a Provimux before answers were named). Nothing ties its models to providers.dev, so every value is unknown there. | Accept. pi-provimux says once that this gateway names no entry. |
+| D4 | **Codex login windows change.** pi-provimux registers 500,000 for `gpt-6.2-sol` and 272,000 for `gpt-6.2-astra` (the gateway's catalog; Pi's catalog says the same). The entries say 922,000, from models.dev, marked as differing from Pi. Four sibling entries were measured on the login at about 921,000 (`gpt-6-astra`, `gpt-6-luna`, `gpt-6.1-sol`, `gpt-6.1-terra`) where Pi says 272,000 or 500,000. | Measure `gpt-6.2-sol`, `gpt-6.2-astra` and `gpt-6-sol` on the login before pi-provimux switches. |
+| D5 | **One name, several entries, and it is not known which serves** (Pi's ChatGPT login is `openai-codex` or `openai`; a gateway name answered by two entries). `/api/v1/pi-providers` already says "what they agree on, or the smaller value". R8 makes it exact: the smallest limit and lifetime, the dearest whole price. The other choice is unknown wherever they differ. | R8. |
+| D6 | **Provimux's map from a request it sent to a providers.dev provider** (`api.anthropic.com` with a login's token is `claude-subscription`). providers.dev publishes no host or credential kind. Either the map stays in Provimux as the gateway naming its own routes, or providers.dev publishes it. | Keep it in Provimux, in one place. It is no value of a model, and only the gateway knows what it sent. |
+| D7 | **Fast and Ultra Fast prices.** A service tier's price is a multiplier in `pricing.rules`. Reading it as is needs the worked-out rates (section 3, addition 1). Without them a client multiplies, or the price of a Fast request above a size tier is unknown. | Add them (API 1.18.0). |
+
+---
+
+## 1. Each value, its field, how to choose, and what to show without it
+
+### Where a client reads
+
+| Read | What it gives |
+|---|---|
+| `GET /api/v1/entries?provider=…` | The summary of every entry of the providers named: all values below unless a row says otherwise. Paged, 200 a page. |
+| `GET /api/v1/listings/{provider}` | Every model the provider offers, each with `entry`, `aliases`, `variants`, `reasoning`, `input_modalities`, `context_window`, `max_input`, `max_output`. |
+| `GET /api/v1/pi-providers` | For each of Pi's providers, the providers.dev provider with a key and with a login. |
+| `GET /api/v1/entries/{provider}/{model}` | The entry in full, for the few capabilities a summary does not carry. |
+| `GET /api/v1/meta` | `dataset_version`, `generated_at`, `stale_after_days`. |
+
+A client keeps the answers on disk with `dataset_version` and `generated_at`, asks again once a day with
+`If-None-Match`, and shows the date of what it holds when a fetch fails. A request names providers, never a model.
+
+### The rules for choosing
+
+providers.dev states these in its API documentation (section 3, addition 2). A client implements them and no other.
+
+- **R1. The entry of a Pi model on one of Pi's own providers.** `/api/v1/pi-providers` gives the providers.dev
+  provider or providers for Pi's provider and the way Pi signed in (a key or a subscription login, which the session
+  knows). At that provider the entry is the summary whose `pi.ref` is Pi's `provider/model`. Where no summary there
+  has that `pi.ref`, it is the one whose `model` is exactly the id Pi sends. An empty `providers`, a Pi provider the
+  list lacks, or no such summary: no entry.
+- **R2. The entry of a model behind a gateway.** It is the `provider/model` the gateway names, exactly as named: on
+  the answer, else for the model on the account. A client never works out an entry from a model's name, its owner or
+  a host. A ref with no summary is no entry.
+- **R3. The price by size of request.** The tier with the largest `input_tokens_above` that the request's input
+  tokens (cached ones included) are above. Above none: the base rates.
+- **R4. A dated change.** `price_at_publication` holds from `generated_at` until `next_change.at`. A copy still held
+  at or after that instant reads `next_change.rates`.
+- **R5. The lifetime asked for.** A request's lifetime is the first of these that is known: what the answer reports
+  of its cache writes; the value the request carries when it reaches the provider (the client's, or one the gateway
+  states it adds); the `default` of the entry's `cache.retention` control. The option with that value gives
+  `retention_s` and `profile`. The lifetime to rely on is `safe.cache_short` or `safe.cache_long` by that profile.
+  The cache-write price is the rate keyed by that `retention_s`. With no lifetime known the profile is short, and
+  the write price is the rate with no lifetime key, else the rate of the shortest lifetime (the default write, as
+  1.17.0 states for a tier). A value no option names selects nothing.
+- **R6. Through a proxy** (decision D1). A reader that is one of the clients providers.dev measures with reads, for
+  the profile, the lowest `lifetime_s` of the measured items of `cache_lifetime.lifetimes` whose `client` is its own.
+  Pi with pi-provimux through Provimux is `agent+cliproxyapi`. Where there is no such item it reads the safe value.
+- **R7. A limit the entry lacks.** Where `safe.input_window.value` or `safe.max_output.value` is null, or the model
+  has no entry, the listing's row of the model gives it: `max_input`, else `context_window`, for the window;
+  `max_output` for the output. The client marks it as listed, not as a safe value. A listing gives no price and no
+  lifetime.
+- **R8. Several entries, and it is not known which serves** (decision D5). A limit or a lifetime is the smallest any
+  of them states, and unknown where one of them states none. The price is the whole price of the one entry with the
+  highest input price in effect (then the highest output price, then the first ref in character order). Parts of two
+  entries are never mixed. Once an answer names its entry, that entry alone counts for that answer.
+
+### The values
+
+Fields are of the entry's summary unless the row names another read.
+
+| # | Value | providers.dev field | How a client chooses | Shown when it is missing |
+|---|---|---|---|---|
+| | **Which entry** | | | |
+| 1 | The entry of a model on Pi's own provider | `/api/v1/pi-providers`: `api_key.providers`, `login.providers`; the summary's `pi.ref`, `model` | R1; several providers: R8 | "no data for this model"; every value below unknown |
+| 2 | The entry of a model behind Provimux | none: Provimux names it (`X-Provimux-Entry`, `answered[].entry`, section 4) | R2; several: R8 | every value unknown; the footer says no entry was named |
+| 3 | The entry of an id that is another spelling (a Devin effort variant, an alias) | listing: the model whose `id`, `aliases` or `variants` has the id sent; its `entry` | exact match | no entry |
+| 4 | Subscription or API | `access` of the entry | which side of row 1 is used is Pi's fact; behind a gateway it is the named entry's | "sub or api" |
+| 5 | The model's name | `name` | a gateway model keeps the name of the gateway's route | the id |
+| | **Price** | | | |
+| 6 | Input, output, cache read | `price_at_publication.rates[]`: `meter` `text.input`, `text.output`, `text.cache_read`, in USD per 1,000,000 tokens. The first two are `price_in`, `price_out`. | R4; by size, row 8 | "price unknown"; 0 in Pi's cost |
+| 7 | Cache write | `price_at_publication.rates[]`: `meter` `text.cache_write`, keyed by `lifetime_s` or `lifetime_value` | R5 | 0 in Pi's cost; keep-warm treats a refresh as unpriced |
+| 8 | The same by size of request | until 1.18.0 `safe.price.sources[]`, the item whose `source` is `safe.price.source`: `tiers[]` (`input_tokens_above`, the four parts, `cache_write_lifetimes`), where a null part keeps the rate of the tier below it. From 1.18.0 `price_at_publication.tiers[]`, every part filled. | R3; R5 for the tier's write | no tiers: the base rates at every size |
+| 9 | Fast, Ultra Fast and any other service tier | from 1.18.0 `price_at_publication.service_tiers[]`, the item whose `value` is the tier the request sends | exact match; R3 and R5 inside it | the tier's price is unknown: 0, and the footer says so. Never the base price, never another tier's. |
+| 10 | What the price is | `pricing.billing`, `price_from` | `per_use`: the provider's price. `reference`: "counted at the API list price of `price_from`"; the entry's own rows 6 to 9 already are that price, and no other entry is read. `not_applicable`: no per-token price. `unknown`: the rates as listed, marked "billing not established". | "no per-token price"; 0 |
+| 11 | Whose price, and whether sources agree | `safe.price.source`, `.date`, `.agreement` | none | no source named |
+| | **Limits** | | | |
+| 12 | Context window (Pi's `contextWindow`, the footer, compaction, the fit of a fallback model) | `safe.input_window.value`. Beside it `at_least`, `scope`, `window_tokens`, `unknown_reason`. | as is. `at_least` is shown as "at least"; it never raises or lowers the value. R7 where null. | "window unknown" with `unknown_reason.text`; 0 in Pi; no compaction by window |
+| 13 | Output limit (Pi's `maxTokens`) | `safe.max_output.value` (the summary's `max_output`) | as is; R7 where null | "unknown"; 0 in Pi. A model with no output limit is not registered in the Claude Messages format, which must send one. |
+| | **Cache** | | | |
+| 14 | The lifetime to rely on | `safe.cache_short.value`, `safe.cache_long.value`, with `source`, `date`, `unknown_reason` (the same numbers are `cache_lifetime.short.safe_s` and `.long.safe_s`) | R5 for the profile; R6 through a proxy | "cache lifetime unknown" with `unknown_reason.text`; no countdown, no keep-warm. 0 is a value: no cache to rely on. |
+| 15 | Whether a lifetime can be asked for, and how | `request_controls.items[]`, the item with `id` `cache.retention`: `support`, `options[]` (`value`, `attributes.retention_s`, `attributes.profile`, `settings`, `when`), `bindings`, `conditions`. `cache_retention` is its `support`. | The option whose `profile` is long. The client sends its `settings`, else its `value` at one of `bindings`. An option's `when` must hold for the request. | support unknown or unsupported, no long option, or a restriction stated only in words (`conditions`): the client asks for nothing and says "long retention: not supported" or "unknown". |
+| 16 | The lifetime of a request that asks for none | the same item's `default.value`, then that option's `retention_s` | exact | unknown |
+| 17 | The seconds of a value a request names ("5m", "1h", "12h", "24h") | the option with that `value`: `attributes.retention_s` | exact | the value is shown as sent, with no seconds |
+| 18 | Whether the model caches, and how | `cache`, `cache_modes`, `cache_mode_support` | none | unknown |
+| | **What the model accepts** | | | |
+| 19 | Reasoning, and its levels | listing: the model's `reasoning.supported`, `reasoning.levels` | as is. Mapping a level's name to Pi's own level is wiring. A level Pi has and the list lacks is not offered. | no reasoning registered; "off" only |
+| 20 | Kinds of input | listing: `input_modalities` | as is: text, image | text only |
+| 21 | Service tiers a request may name | `request_controls.items[]`, the item with `id` `service_tier`: `options[].value` | a tier is offered where this lists it and the gateway lists the model as taking tiers | no tier offered |
+| 22 | Effort and tools changed mid-conversation, tool search | the full entry: `api.<format>.capabilities.effort_updates`, `.tools.updates`, `.tools.search`, else `capabilities.effort_updates` | the format the route uses. The adapter's switch is on only where this says yes and the gateway says it passes it. | the switch stays off |
+| 23 | The effort of a request that names none | the full entry: `capabilities.reasoning.default.value` | as is | none is sent |
+| | **Freshness** | | | |
+| 24 | Which dataset, and how old | `/api/v1/meta`: `dataset_version`, `generated_at`, `stale_after_days` | refetch daily | the held copy with its date; nothing held: every value unknown |
+
+Not data, and read where it happens: the ttl a request carries, the usage an answer reports (cache reads, writes and
+their split by lifetime), which account and entry answered, whether Pi signed in with a login, and what the gateway
+added to the request.
+
+---
+
+## 2. Each client: what goes, what stays
+
+Line numbers are those of the inventories, at the commits named at the top.
+
+### pi-cache-keeper
+
+**The one structural change.** Today providers.dev's value is written into Pi's `models.json` only where Pi has
+none, and every decision then reads Pi's model object. So Pi's or pi-provimux's value wins almost everywhere. After:
+the footer, keep-warm and compaction read the entry's values, and where the entry has none they say unknown. The
+extension writes into `models.json` what providers.dev publishes and nothing else, and takes back an earlier write
+of its own once providers.dev no longer has the value.
+
+| Deleted | File | Replaced by |
+|---|---|---|
+| "Only where Pi has none" for the output limit, the lifetimes and the price; `Math.max` on a lower-bound window | `model-data.ts:598-611` (`desiredOverride`) | rows 6 to 14, written whenever published |
+| Reading Pi's model for the lifetime, the price and the window | `cache-state.ts:56-57`, `index.ts:1264`, `footer.ts:325-328`, `keep-warm.ts:289-305`, `config.ts:226-241`, `fallback-compaction.ts:110-118`, `index.ts:2517-2527`, `index.ts:2818-2819` | the entry's values |
+| `SUBSCRIPTION_PROVIDERS` table | `model-data.ts:385-390`, `402-410` | R1; before the first read, unknown |
+| "Pi's model id is the entry's model id" as the only match | `model-data.ts:425-430` | R1 (`pi.ref` first) |
+| Values left out because their source is pi.dev | `model-data.ts:225-231`, `265` | `safe` read whole |
+| The pricing-rule reader: conditional rules dropped, the shortest write taken, tiers rebuilt | `model-data.ts:162-222` (`costOf`) | rows 6 to 8, R3, R5 |
+| The API twin: `apiTwin`, `MAKERS`, `MODEL_NAMESPACE_PREFIX`, `keyOf`, the maker's provider added to the fetch | `model-data.ts:483-540`, `index.ts:1147-1158`, `1414-1421` | row 10 (the early step, 0.11.5, removes it first) |
+| "sub, counted at" from Pi's catalog price | `footer.ts:433-447` | row 10 |
+| The reader of Provimux's figures, and "figures first" for the price, the lifetime and the access | `model-data.ts:1043-1101`, `index.ts:1151-1161`, `1311-1331` | the named entry, looked up in the extension's own copy |
+| OpenAI's 30 minutes, Kimi's 5 minutes and 1 hour, and the hosts they are assumed on | `cache-state.ts:7-16`, `58-62`, `index.ts:288-292`, `756-763` | row 14 (`openai/*` and `moonshotai/kimi-k3*` publish these numbers) |
+| OpenAI's default of 30 minutes; Anthropic's default of 5 minutes | `keep-warm.ts:48`, `75-78`, `141`, `lifetime-evidence.ts:84-88` | row 16 |
+| The family tests that decide when to send a 12-hour prefix and Kimi's 1-hour ttl | `cache-state.ts:10-16`, `cached-request.ts:108-120`, `index.ts:412-415`, `2236-2239` | row 15: sent only where the entry's control has a long option for the request's format |
+| The sentence "on Anthropic's API 1 h instead of 5 min" | `index.ts:2877-2884` | the options of row 15 |
+| The smallest value over several entries, with "⚠ shorter values" and "price ?" | `model-data.ts:282-330` (`mergeFacts`), `560-561`, `index.ts:1068-1076` | R8, one implementation |
+| Access read from the words "sub" and "api" in a model's name | `fallback-compaction.ts:157-172` | row 4 |
+| A lifetime under 60 s hidden as "no lifetime" | `model-data.ts:15`, `271` | the published value is shown; that keep-warm needs 60 s is the extension's own limit, said as such |
+
+| Kept | File | Why |
+|---|---|---|
+| The ttl and retention a request carries, read from its body | `keep-warm.ts:60-82`, `130-170` | request reading |
+| The write split of an answer, and an hour served on a marker with no ttl | `lifetime-evidence.ts:43-55`, `cache-state.ts:84-89`, `cache-clock.ts:172-176` | answer reading |
+| The two buckets an answer reports as 5 minutes and 1 hour | `cache-state.ts:5`, `71-76` | the answer's own field names state the duration |
+| Whether Pi signed in with a login | `index.ts:1035-1048` | Pi's fact |
+| The route, the account and the entry that answered, from pi-provimux's events | `model-data.ts:998-1040`, `footer.ts:109-130` | answer reading and the gateway's statement |
+| Which request formats are read and re-sent, the refresh's output cap per format, the diagnostics list | `index.ts:371`, `377`, `227`, `keep-warm.ts:21-22`, `50`, `fallback-compaction.ts:54-55` | API wiring |
+| The refresh lead, the 60 s minimum period, 10 refreshes without a price, the 90% cached share, the compaction settings and their defaults | `keep-warm.ts:200-209`, `261`, `index.ts:222`, `398`, `config.ts:26-45` | the extension's own behaviour, not model data |
+| Sending the long option itself | `cached-request.ts`, `index.ts:421-437` | request shaping; what to send comes from row 15 |
+
+### pi-provimux
+
+| Deleted | File | Replaced by |
+|---|---|---|
+| The defaults 128,000 and 16,384 | `lib.ts:59-60`, `644`, `651` | rows 12 and 13; unknown is 0 |
+| The gateway's window and output limit as the model's | `lib.ts:639-645`, `910-915`, `figures.ts:6-8` | rows 12 and 13 of the entry, R7, R8 |
+| The gateway's reasoning levels and input kinds as the model's | `lib.ts:572-604`, `638` | rows 19 and 20 |
+| Pi's built-in catalog matched without a namespace and by a normalised name; its fallback models' prices | `lib.ts:781-814` | exact id only, for adapter switches (kept, below); no price is taken from it |
+| The price statement reader, with the shortest write and null as 0 in a tier | `prices.ts:85-121`, `148-162` | rows 6 to 8 |
+| The Fast rule reader, and Ultra Fast priced as Fast | `prices.ts:164-229`, `fast.ts:34` with `index.ts:354`, `834`, `1199` | row 9, by the tier sent |
+| `dearest` | `prices.ts:236-252`, `lib.ts:979-988` | R8, one implementation |
+| The twin: `reference_ref` borrowed for Fast rules, `canonical_id`, the maker by name prefix | `prices.ts:282-313` | row 10 |
+| The name lookup: `MODEL_NAMESPACE_PREFIX`, `MODEL_PROVIDER_PREFERENCES`, `MODEL_PRICE_ALIASES`, `matchModelPrice` | `prices.ts:317-439`, `lib.ts:648` | R2: no entry, no price |
+| The reader of `api.json` | `prices.ts:254` (`recordsFromCatalog`), `477-503` | the summaries of the providers its entries name, kept a day |
+| Prices and limits taken from Provimux's figures, and figures handed on to pi-cache-keeper | `lib.ts:923-937`, `figures.ts:54-96`, `upstreams.ts:294`, `792` | its own copy, by entry ref; the event carries refs and what the gateway adds, no values |
+| Routes worked out from credentials, hosts and owners; a model id taken from Pi's catalog | `upstreams.ts:104-150`, `159`, `170-186`, `225-226` | R2: the entries Provimux names |
+| Which models take a tier, from the gateway alone | `lib.ts:610-612`, `992-1000` | row 21 |
+| `supportsMidConvoEffort` from the gateway alone | `lib.ts:614-616`, `677` | row 22 |
+| "medium" as the request's effort | `codex-stream.ts:169` | row 23 |
+
+| Kept | File | Why |
+|---|---|---|
+| Which models exist, their ids and base names | `lib.ts:606`, `631-633`, `698-750` | the gateway decides what it serves |
+| The request format and the base URL | `index.ts:556`, `lib.ts:222-258`, `900-907`, `970-975` | which format the gateway accepts is the gateway's fact. Its test "the gateway reports an output limit" becomes "row 13 has a value". |
+| `sendSessionAffinityHeaders` | `lib.ts:42-44`, `index.ts:563` | how Provimux binds a conversation |
+| Pi's adapter switches for a model (the compat flags, the value Pi sends for each level), read from the installed Pi by exact id | `lib.ts:674`, `781-790` | they shape Pi's own request and belong to the Pi that is installed. Which levels and features the model has comes from rows 19 and 22. |
+| The tier names sent, and a level moved to one the model has | `fast.ts:34`, `codex-stream.ts:121`, `thinking-levels.ts:330-412` | request shaping, over rows 19 and 21 |
+| "answered: …" in the footer, and its wording maps | `upstreams.ts:394-480`, `sources.ts:56-77`, `answered-footer.ts:34-41` | answer reading; the maps are words for the gateway's credential kinds |
+| A model kept 7 days after the gateway stops listing it; the age of the price copy | `lib.ts:1016`, `1028-1105`, `prices.ts:29` | the extension's own behaviour |
+
+### Provimux
+
+| Deleted | File | Replaced by |
+|---|---|---|
+| `rely_on_s`, and which client counts for it | `internal/provimux/modellists/figures.go:229-262`, `:622` | R6 is the reader's rule, stated by providers.dev |
+| `not_applicable` and `unknown` both made `unknown`, then every price set to null | `figures.go:430-441` | `pricing.billing` as published (row 10) |
+| Cache prices worked out from `pricing.rules`; the `other_rates` flag | `figures.go:476-505`, `:527` | rows 6 and 7. The flag goes: it has no field and was wrong on dated rules. |
+| The summary re-modelled into Provimux's own record (tiers without their writes, the window without its scope) | `figures.go:394-622` (`ReadEntrySummary`) | each summary held as received (section 4) |
+| The defaults 200,000 and 64,000 in the Claude format | `internal/registry/model_registry.go:24-25`, `:2115-2130`, `internal/api/server_routes.go:1141-1149` | null where unknown |
+| The window, output limit, input kinds and thinking levels of a served model from router-for-me's catalog, then the vendor's live description, then a providers.dev listing read anew (`max_input` taken as the window, a `max_output` at or above the window refused) | `sdk/cliproxy/live_model_lists.go:509-556`, `provimux_published_lists.go:386-480`, `:555-597`, `internal/registry/provimux_catalog_overlay.go`, `internal/client/codex/models/models.go:126-150`, `:690-752`, `internal/registry/openrouter_models.go:202-235`, `sdk/cliproxy/service_models.go:1010-1013`, `:1029-1040` | rows 12, 13, 19 and 20 of the entry a route's answers named, R7 by the listing, else null |
+| The limits of `devin/swe-1-6-slow` written in code | `internal/registry/devin_models.go:40-63` | rows 12 and 13 |
+| A Devin effort variant resolved through router-for-me's catalog | `figures_map.go:161-171` | row 3 |
+| `kimi` taken to be `kimi-code-plan-global` | `internal/provimux/modellists/published.go:48-60` | no listing for that login until its host says which plan |
+| Savings: prices from OpenRouter, matched by rewriting ids; the formula's stand-in prices | `internal/registry/provimux_openrouter_prices.go:49-84`, `internal/provimux/savings/prices.go:109-112`, `:181-226`, `modelid.go:9-135`, `estimate.go:46-63` | the answering entry's rows 6 and 7. Savings records the entry with each row (`query.go:597`, `:727`). No entry or no price: the row is unpriced. |
+
+| Kept | File | Why |
+|---|---|---|
+| The map from a request it sent to a providers.dev provider | `figures_map.go:33-138` | the gateway names its own route (D6): exact or nothing, never from a model's name |
+| OpenRouter's `:nitro` and `:floor` taken off the model id | `figures_map.go:55`, `:154-160` | request reading: a routing word, not part of the id |
+| Which models a login or a key offers: the vendor's live list, else router-for-me's catalog; the extra models listed in code | `sdk/cliproxy/live_model_lists.go:61-68`, `:432-475`, `service_models.go:99-227`, `internal/registry/model_definitions.go:135-152` | availability. A listing never adds or removes a model. Their limits are no longer taken from these. |
+| The smallest limit over the routes of one name, unknown where a route states none | `internal/registry/model_registry_limits.go:65-118` | it is R8 |
+| The fixed set of providers it asks for | `figures.go:78-81` | the request is the same for every user. It grows to every provider the map can name (`deepseek`, `moonshotai`, `mistral`, `groq`, `cerebras`, `fireworks-ai`, `togetherai`). |
+| The record of answers, 90 days | `sdk/cliproxy/provimux_answered_record.go` | its own record |
+| Cloaking, the 1-hour ttl on a Claude login, OpenRouter's cache control, routing, and the catalog's thinking block where it decides what is sent | executors, `sessionroute`, `onlymynames` | gateway behaviour, out of scope |
+
+---
+
+## 3. What providers.dev must publish
+
+One addition to the structure. The rest is documentation and data in fields that exist.
+
+### Addition 1: the price in effect, whole (API 1.18.0)
+
+**Why.** Today a client can read as is the base rates in effect (`price_at_publication.rates`). The price by size is
+in another object, without the dated rules applied and with blanks in 51 entries' tiers. The price of a service
+tier exists only as a multiplier in `pricing.rules`, which a client would have to apply.
+
+**Shape.** Three properties, in the contract's own words (`src/core/contract.ts`):
+
+```ts
+// PriceAtPublicationSchema gains:
+tiers: z.array(PriceTierSchema),            // the price by size of request in effect at generated_at
+service_tiers: z.array(ServiceTierPriceSchema),
+
+// PriceChangeSchema (next_change) gains:
+tiers: z.array(PriceTierSchema),            // the same from that instant
+
+// new component
+const ServiceTierPriceSchema = z.strictObject({
+  value: z.string().min(1),                 // the tier as a request names it: priority, ultrafast, flex, fast, …
+  rates: z.array(RateInEffectSchema),       // every charge in effect for a request that names this tier
+  tiers: z.array(PriceTierSchema),          // the same by size of request
+  next_change: PriceChangeSchema.nullable() // the next dated change of this tier's price; null = none
+});
+```
+
+**Meaning.**
+- `tiers`: what `safe.price`'s tiers are today, with every rule on the date alone applied and every part filled: a
+  part the rules do not set at a size carries the rate in effect below it. `cache_write_lifetimes` as in 1.17.0.
+  Empty where the rules state no tier.
+- `service_tiers`: one item per value of `request.service_tier` the entry's rules name. Its `rates` and `tiers` are
+  the price of a request that names that tier, worked out by the rules in listed order, as `resulting_rates` is
+  today for the base rates alone. A rule that reads the tier together with the date (Ultra Fast on GPT-6.2: 3 times
+  the price before 2027-03-01, 6 times from then) is applied at `generated_at` and gives the item's `next_change`.
+  Empty where the rules name no tier.
+- Rules that read anything else (a region, the hour, the kind of media) stay out, as in `rates`.
+- The top-level `next_change` keeps its meaning: the base price's next change. A tier's own change does not move it.
+
+**Source.** Worked out when the data is built, from the entry's `pricing.rules`. Those are imported from models.dev
+or authored. Nothing new is authored, imported or measured.
+
+**Version.** 1.18.0: a minor step, properties and one component added. `npm run structure:update` in the same
+commit. The entry's page can print a tier's rates from the same fields.
+
+### Addition 2: the reading rules, in the API documentation (no version step)
+
+A section "Reading the data as a client" with R1 to R8 as written in section 1, and the rule under them: a value is
+never taken from another entry, another source or a model's name, and null stays null. It replaces the half sentence
+in `PiProviderAccess.providers` ("a reader takes what they agree on, or the smaller value") with a pointer to R8.
+Authored text. The description of a field is not structure, so the version stays.
+
+With it, a small file of worked examples (an entry, a request's facts, the values a reader must give), made by the
+build from the same code that makes the pages. Each client copies it into its tests. Three readers in two languages
+then agree by test, not by review.
+
+### Data in fields that exist (no version step)
+
+| # | What | Entries | Source |
+|---|---|---|---|
+| a | A reference for every subscription entry that has no price of its own: `canonical_id`, so `pricing.reference_ref`, `price_from`, `price_in` and `price_out` fill; or a stated reason | the 44 with `billing: not_applicable` (2 on `claude-subscription`, 9 on `volcengine-coding-plan`, 12 on the two MiniMax plans, 10 on the two Alibaba plans, 4 on the two Kimi plans, 3 on `github-copilot`, 4 others). In work now. | authored, the maker's model page as evidence |
+| b | The format a retention option holds for, as the option's `when` and `settings` in place of a sentence in `conditions` | `openai/*` (11: "12h" on the Responses API only), `moonshotai/*` and `moonshotai-cn/*` (6: another field per format) | authored, from the pages the controls already quote |
+| c | The window on the Codex login | `openai-codex/gpt-6.2-sol`, `gpt-6.2-astra`, `gpt-6-sol`: 922,000 from models.dev, not measured (D4) | measured |
+| d | The output limit on the logins | null today on `claude-subscription/claude-fable-5-2`, the three `meta-subscription` entries and `antigravity/gemini-3.8-flash-high`. The Claude listing states 128,000 (R7). `meta-subscription` has no listing, so its three stay unknown until this is filled. | measured, or authored with the vendor's page |
+| e | Effort changed mid-conversation on the Codex login | every `openai-codex` entry says `effort_updates: false` (models.dev); Pi's catalog and the gateway say true, and it works today | authored correction with evidence, if the entries are wrong |
+
+Not added, and why:
+- **The API twin and a counted price.** `pricing.reference_ref`, `price_from` and the entry's own rates already say it.
+- **The retention default and accepted values in the summary.** They are there, in `request_controls`.
+- **A lookup by Pi's ref.** A client that holds a provider's summaries finds `pi.ref` among them.
+- **A flag for "other rates exist".** The rules are published; the flag was a hint.
+- **Hosts and credential kinds per provider** (D6).
+- **A lifetime per client as a field of its own.** The measured items carry it (R6).
+
+---
+
+## 4. Where Provimux's figures fit
+
+**The choice: clients read providers.dev directly. Provimux passes on no values.**
+
+The reasons:
+- **pi-cache-keeper must read providers.dev anyway**, for every model that does not go through Provimux. A second
+  path for the same data is how it came to have "the figures first, else providers.dev, else a twin".
+- **A copy in the middle is where the derivations grew.** Provimux's copy drops fields, renames a billing kind,
+  works two prices out of rules and adds a rule of its own. pi-provimux ignores parts of it and pi-cache-keeper
+  prefers it. A copy that is exact today is still a second thing to keep exact.
+- **New fields arrive without a gateway release.** The 1.18.0 addition would otherwise wait for Provimux.
+- **It removes code in all three.** Both Pi extensions already fetch providers.dev. They lose their figures readers.
+- **The join is one string.** The entry's ref is stable. A client whose copy lacks the ref shows unknown.
+
+What a pass-through would buy is one dataset version for the name and the values, and values on a machine that
+cannot reach providers.dev. A copy on disk in each client covers the second, and the first has not mattered.
+
+**What Provimux carries, so that no client derives anything.** Identity and its own behaviour, nothing else:
+
+| Carried | Where | State |
+|---|---|---|
+| The entry an answer was | `X-Provimux-Entry` on the answer; `answered[]` (entry, day) per account in `/v1/models?include=accounts` | exists |
+| The entry it expects for a model on an account, where its routing leaves no doubt (a fixed host, no alias, no pool); null otherwise | a field beside `answered[]` | new, decision D2. Provimux's own design note on where an entry is named settles its exact name and when it is null. |
+| What it adds to a request that selects a published value: today the cache lifetime on a Claude login (`cache_control.ttl` "1h") | per account, beside the entry | new. It lets a client know the profile (R5) before the first answer. After an answer, the answer's write split says it. |
+| The order in which accounts are tried | the order of the accounts list | exists |
+
+A client takes the entries the first account's answers named, else the expected one, and reads them (R2, R8).
+
+**The figures endpoints** (`/v1/models?include=figures`, `/v8/management/provimux/figures`) stay for Provimux's own
+console and for a tool that cannot reach providers.dev. Their `entries` hold each summary exactly as
+`/api/v1/entries` gave it, by ref, with `dataset_version`, `generated_at` and `fetched_at`. No key is renamed,
+dropped or worked out. Provimux's own Savings page and model lists read those summaries by the same rules R1 to R8.
+The two Pi extensions do not read values from them.
+
+---
+
+## 5. The order of work
+
+**First providers.dev**, in this order:
+1. The references of the subscription entries (data item a, in work now) and its paragraph in the API docs.
+2. The reading rules in the API docs (addition 2), with the file of worked examples. The clients are built against it.
+3. API 1.18.0 (addition 1).
+4. Data items b to e. Items c, d and e before pi-provimux releases; item b before pi-cache-keeper stops its family
+   tests.
+
+**Then the three clients, in parallel.** Each can start after step 2 and release after step 3.
+- **pi-cache-keeper.** The early step (0.11.5, before the Show HN of 2026-12-02) reads row 10 for a subscription's
+  price and removes the twin. Then the rest of section 2.
+- **pi-provimux.** Section 2. It works without the expected entry (D2) and gains from it when Provimux has it.
+- **Provimux.** Section 2, the expected entry and what it adds (section 4).
+
+**One order between them.** Provimux changes the shape of its figures only after both Pi extensions have stopped
+reading values from them. An older extension that meets the new shape reads it as no figures and shows unknown.
+
+**Reviews, then releases**, as the spec's phase 4 says.
+
+### What a user would notice
+
+| Who | What changes | Why |
+|---|---|---|
+| pi-provimux, Codex login | The window of `gpt-6.2-sol` goes from 500,000 to 922,000 and of `gpt-6.2-astra` from 272,000 to 922,000: compaction comes later | row 12; measure first (D4) |
+| pi-provimux | The output limit of `chat-latest` and the four healthcare models goes from 16,384 to 128,000 | row 13 in place of a default |
+| pi-provimux, Meta login | The output limit of `muse-spark-1.3` goes from 65,536 (the gateway's) to unknown: the login's entry publishes none and the login has no listing | row 13; data item d first |
+| pi-provimux | A model no answer has named shows $0 and no window until its first answer, unless D2 is taken. On plain CLIProxyAPI every model does (D3). The models priced by an alias (`gemini-pro-agent` and the like) lose that price. | R2 in place of the name lookup |
+| pi-provimux | Ultra Fast on `gpt-6.1-sol` is counted at 6 times the base price, not 2; on `gpt-6.2-*` at 3 times until 2027-03-01. The cost shown rises; the bill does not. | row 9 |
+| pi-provimux | A cache write is counted at the lifetime asked for: `gpt-6.2-astra` 20 with long retention, not 10 | R5 |
+| pi-provimux | Of the 23 subscription entries priced by a guessed twin today, each keeps a price only where providers.dev gives a reference. `volcengine-coding-plan/deepseek-v4-flash` follows its published model, not the name. | row 10, data item a |
+| pi-provimux | `ultra` leaves the thinking levels of `gpt-6.2-*` (no source lists it; Pi 1.7 has no such level) | row 19 |
+| pi-cache-keeper | On a model Pi or pi-provimux prices, the price, the output limit and the lifetimes become providers.dev's. 171 of the 837 entries Pi lists differ from Pi's catalog in a limit or a price. | the changed precedence |
+| pi-cache-keeper | Keep-warm's cost of a miss on Anthropic with the 1-hour cache is counted at 8, not 5, per million | R5 |
+| pi-cache-keeper | A price that changes on a date moves on that date, cache prices with it | R4, row 6 |
+| pi-cache-keeper | Pi's ChatGPT login: the price shown is the dearer entry's, not "?" | R8 |
+| pi-cache-keeper | Through Provimux, the lifetime is unchanged if D1 is taken. If not, it becomes the safe value: 150 s for `gpt-6.2-sol` where it is 0 today. | R6 |
+| pi-cache-keeper | No change on OpenAI's API (1,800 s) or Kimi K3 on Moonshot (300 s and 3,600 s): the entries publish the numbers the code assumed | row 14 |
+| Provimux | Nothing today from the billing kinds read as published: of the 17 entries with billing `unknown` in the providers it asks for, none lists a price. In the whole catalog 119 do, and one would show its price once its provider joins the set. | row 10 |
+| Provimux | The Claude-format list gives null, not 200,000 and 64,000, where a limit is unknown | section 2 |
+| Provimux | Savings shows a row as unpriced until its entry is recorded, and prices the rest from providers.dev, not OpenRouter | section 2 |
+
+### Not proven
+
+- That every route Provimux serves can name the entry it expects without a request (D2). Its own design decides
+  where it cannot, and those stay unknown until an answer.
+- The counts above are of dataset `2fdedcfad0a038dc`. The work on data item a changes its count while this is read.
+- Line numbers are the inventories'. pi-cache-keeper's twin lines go with 0.11.5.
