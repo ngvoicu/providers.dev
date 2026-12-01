@@ -541,6 +541,18 @@
     color: var(--muted);
     letter-spacing: 0;
   }
+  /* A tile is half a phone wide: a value too long for it breaks at a space (a price at its slash, input over output;
+     a price per second before its unit), and a figure longer than the tile breaks inside before it runs past the
+     edge. Every digit stays, and the warning keeps its place beside the value. */
+  .tile .value .safe-cell {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .tile .value .safe-cell > span:first-child {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
   .tile .foot {
     margin-top: 0.35rem;
     font-size: 0.78rem;
