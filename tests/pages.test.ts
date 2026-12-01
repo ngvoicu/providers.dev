@@ -20,6 +20,7 @@ import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
+import { TEAM_OFFER } from "../src/core/owner.ts";
 
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -330,7 +331,7 @@ describe("API response boundary", () => {
     expect(methodology).toContain("providers.dev takes no payment for listing, correcting or measuring an entry. A provider may supply documentation, or access for a measurement; the result is published whatever it shows.");
     expect(methodology.match(/<a href="\/docs\/contributing\/">contributing<\/a>/g)).toHaveLength(2);
     const layout = readFileSync(join(ROOT, "src", "layouts", "Base.astro"), "utf8");
-    expect(layout).toMatch(/<li><a href="\/docs\/licensing\/">Licensing and attribution<\/a><\/li>\s*<li><a href="\/docs\/contributing\/">Contributing<\/a><\/li>\s*<li><a href="https:\/\/provimux\.providers\.dev\/">Provimux<\/a><\/li>\s*<li><a href="https:\/\/provimux\.providers\.dev\/support\/">Provimux support<\/a><\/li>\s*<li><a href="https:\/\/pi-cache-keeper\.providers\.dev\/">pi-cache-keeper<\/a><\/li>\s*<li><a href="https:\/\/ngvoicu\.dev\/" rel="author">Gabriel Voicu<\/a><\/li>\s*<li><a href="https:\/\/ngvoicu\.dev\/consulting\/#llm-cost-audit">LLM cost audit<\/a><\/li>\s*<li><a href="mailto:office@providers\.dev">Contact<\/a><\/li>/);
+    expect(layout).toMatch(/<li><a href="\/docs\/licensing\/">Licensing and attribution<\/a><\/li>\s*<li><a href="\/docs\/contributing\/">Contributing<\/a><\/li>\s*<li><a href="https:\/\/github\.com\/sponsors\/ngvoicu">Sponsor on GitHub<\/a><\/li>\s*<li><a href="https:\/\/provimux\.providers\.dev\/">Provimux<\/a><\/li>\s*<li><a href="https:\/\/provimux\.providers\.dev\/support\/">Provimux support<\/a><\/li>\s*<li><a href="https:\/\/pi-cache-keeper\.providers\.dev\/">pi-cache-keeper<\/a><\/li>\s*<li><a href="https:\/\/ngvoicu\.dev\/" rel="author">Gabriel Voicu<\/a><\/li>\s*<li><a href="https:\/\/ngvoicu\.dev\/consulting\/#llm-cost-audit">LLM cost audit<\/a><\/li>\s*<li><a href="mailto:office@providers\.dev">Contact<\/a><\/li>/);
     expect(layout).not.toContain('href="/support/"');
     expect(methodology).toContain('A provider can write to <a href="mailto:office@providers.dev">office@providers.dev</a>.');
     const evidence = await (await page("/evidence/")).text();
@@ -413,6 +414,11 @@ describe("API response boundary", () => {
     const facts = html.match(/<p class="facts-line muted">([\s\S]*?)<\/p>/)![1]!;
     const n = (value: number) => value.toLocaleString("en-US");
     expect(facts).toBe(`<span>${n(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${n(facets.evidence_entries)} corrected or evaluated</a></span><span>${n(meta.counts.providers)} providers, <a href="/?access=subscription">${n(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${n(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${n(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${meta.generated_at.slice(0, 10)}</span>`);
+    // Under the facts, on the first screen: what the owner offers teams, by the one address and label of
+    // src/core/owner.ts. GitHub Sponsors is in the footer, beside Contributing.
+    expect(TEAM_OFFER).toEqual({ href: "https://ngvoicu.dev/consulting/", label: "Setup and workshops for teams" });
+    expect(html).toContain('<p class="offer-line muted">From Gabriel Voicu, who maintains providers.dev: <a href="https://ngvoicu.dev/consulting/">Setup and workshops for teams</a>.</p></header>');
+    expect(html.indexOf('<p class="offer-line muted">')).toBeLessThan(html.indexOf('<form id="filters"'));
   });
 
   it("has a control in the catalog's form for each filter a visitor sets, and carries the site's order", async () => {

@@ -1376,10 +1376,13 @@ are served on `www` and plain http as they are, each naming `https://providers.d
 
 **Provimux's site, `https://provimux.providers.dev`.** Two static pages, `/` and `/support/`, built by Astro from
 `src/pages/provimux/` into `dist/provimux/` with their own layout (`src/layouts/Provimux.astro`) and files
-(`public/provimux/`: the console screenshots, icons, `robots.txt`, `sitemap.xml`). They read no dataset. On that host
+(`public/provimux/`: the console screenshots, icons, `robots.txt`, `sitemap.xml`, and the link preview `og.png`, a
+1280 x 640 screenshot of `scripts/provimux-og-card.html`, which says how to make it again; its words are the home page's,
+and the layout's `og:image:alt` repeats them). They read no dataset. On that host
 the Worker serves `dist/provimux/` as the root and nothing else: no API, no providers.dev page; any other address gets
 the site's own page with status 404, and plain http at the edge goes to https (`src/core/provimux-site.ts`, with the
-rules every product site shares in `src/core/product-site.ts`). On
+rules every product site shares in `src/core/product-site.ts`; a page's markdown version, `index.html.md` beside it,
+is served as a file before any address is given its missing slash). On
 providers.dev, `/support/` and `/docs/support/` get a 301 to `https://provimux.providers.dev/support/`, and anything
 under `/provimux/` a 301 to the same path on the subdomain, so the build is never a page of providers.dev. The support
 text is one component (`src/components/provimux/SupportBody.astro`), also published as `/api/v1/docs/support`. To

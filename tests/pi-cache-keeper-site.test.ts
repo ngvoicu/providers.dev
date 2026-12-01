@@ -190,6 +190,8 @@ describe("pi-cache-keeper's page", () => {
     for (const words of ["pi-provimux", "answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
     // The site's footer lists providers.dev's other product, as every product site's footer does.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
+    // GitHub Sponsors is one line in the footer.
+    expect(layout).toContain('<li><a href="https://github.com/sponsors/ngvoicu">Sponsor on GitHub</a></li>');
   });
 
   it("says what a miss does and what the card shows, breaks and budgets as they are", () => {

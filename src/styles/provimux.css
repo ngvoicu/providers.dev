@@ -154,6 +154,15 @@
   .pmx-cta-note {
     margin-top: 0.75rem;
   }
+  .pmx-offer {
+    margin-top: 0.35rem;
+  }
+  .pmx-pi-prices {
+    margin-top: 1rem;
+  }
+  .pmx-band .pmx-sponsor {
+    margin-top: 0.5rem;
+  }
 
   /* The route, drawn as Provimux's key: the endpoint is its bow, the stem runs down from it, and each API key is a
      tooth. Above the bow, the same stem comes down from the tools. */
@@ -640,6 +649,11 @@
   @media (min-width: 900px) {
     .pmx-notes {
       grid-template-columns: 1fr 1fr;
+    }
+    /* A longer note, under the two: across both columns, at a width that still reads */
+    .pmx-notes .pmx-note-wide {
+      grid-column: 1 / -1;
+      max-width: 62rem;
     }
   }
 

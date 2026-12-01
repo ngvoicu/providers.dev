@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="robots" content="noindex" />
+<title>Provimux card</title>
+<!-- The 1280 x 640 link preview of provimux.providers.dev, public/provimux/og.png, laid out like providers.dev's own
+     card (scripts/og-card.ts). Its words are the site's: API keys behind one endpoint, a client key per person, and
+     for a team what "Your API keys" and "For a team" say on the home page (credentials billed to the company; a
+     subscription login only as its provider's terms allow). The layout's og:image:alt says the same words.
+     To make it again, after `npm install` (the fonts are read from node_modules), with Chrome:
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+         --force-device-scale-factor=1 --window-size=1280,640 --virtual-time-budget=3000 \
+         --screenshot=public/provimux/og.png "file://$PWD/scripts/provimux-og-card.html" -->
+<style>
+  @font-face { font-family: "Geist"; src: url("../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2-variations"); font-weight: 100 900; }
+  html, body { margin: 0; width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    position: relative; box-sizing: border-box; padding: 64px 76px; color: #fafafa;
+    font-family: "Geist", ui-sans-serif, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+    background:
+      radial-gradient(960px 660px at 92% 8%, rgba(99, 102, 241, 0.34), transparent 62%),
+      radial-gradient(750px 530px at 0% 110%, rgba(55, 48, 163, 0.28), transparent 60%),
+      #09090b;
+  }
+  .brand { display: flex; align-items: center; gap: 18px; font-size: 36px; font-weight: 620; letter-spacing: -0.02em; }
+  .brand svg { width: 64px; height: 64px; display: block; }
+  h1 { margin: 80px 0 0; max-width: 770px; font-size: 68px; line-height: 1.04; font-weight: 650; letter-spacing: -0.04em; text-wrap: balance; }
+  p { margin: 30px 0 0; max-width: 770px; font-size: 29px; line-height: 1.38; color: #a1a1aa; letter-spacing: -0.01em; }
+  .by { position: absolute; left: 76px; bottom: 58px; display: flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 520; color: #d4d4d8; letter-spacing: -0.01em; }
+  .by .word { color: #a1a1aa; font-weight: 450; margin-right: 2px; }
+  .by svg { width: 20px; height: 30px; display: block; }
+  .by .dev { color: #8f8f9a; }
+  .mark { position: absolute; right: 112px; top: 122px; width: 264px; height: 396px; }
+</style>
+</head>
+<body>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="pmx-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366f1"/><stop offset="1" stop-color="#3730a3"/></linearGradient></defs><rect width="32" height="32" rx="7" fill="url(#pmx-f)"/><g fill="none" stroke="#ffffff" stroke-width="4"><circle cx="18" cy="12" r="6"/><path d="M12 12v16"/></g><path fill="#ffffff" d="M12 22h6v2h-6zM12 26h8v2h-8z"/><circle cx="18" cy="12" r="1.9" fill="#c7d2fe"/></svg>Provimux</div>
+  <h1>One key for every AI account</h1>
+  <p>Your API keys behind one self-hosted endpoint, a client key per person. For a team, credentials billed to the company; a&nbsp;subscription login only as its provider's terms allow.</p>
+  <div class="by">
+    <span class="word">by</span>
+    <svg viewBox="8 4 16 24" aria-hidden="true"><g fill="none" stroke="#d4d4d8" stroke-width="4"><circle cx="16" cy="16" r="6"/><path d="M10 16v12M22 16V4"/></g><circle cx="16" cy="16" r="1.9" fill="#a5b4fc"/></svg>
+    <span>providers<span class="dev">.dev</span></span>
+  </div>
+  <svg class="mark" viewBox="10 4 16 24" aria-hidden="true"><g fill="none" stroke="#fafafa" stroke-width="4"><circle cx="18" cy="12" r="6"/><path d="M12 12v16"/></g><path fill="#fafafa" d="M12 22h6v2h-6zM12 26h8v2h-8z"/><circle cx="18" cy="12" r="1.9" fill="#818cf8"/></svg>
+</body>
+</html>

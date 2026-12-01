@@ -306,6 +306,52 @@ describe("Provimux's pages", () => {
     expect(flat).toContain("nothing is chosen by price or speed.");
   });
 
+  it("states the released behaviour and the measured numbers a website review of 2026-12-01 found wrong", () => {
+    const flat = home.replace(/\s+/g, " ");
+    // pi-provimux 105.0.11: every price is providers.dev's, never models.dev's. Only the comment on the page's sources names it.
+    expect(home.split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n")).not.toContain("models.dev");
+    expect(flat).toContain('and its price from <a href="https://providers.dev">providers.dev</a>.');
+    expect(flat).toContain("Since pi-provimux 105.0.11 every price Pi counts with is providers.dev's: from the figures Provimux gives for the entry that answered, or from providers.dev's API where the server gives none. A model providers.dev has no price for counts as 0.");
+    // v8.1.8-pmx.2: an OpenAI API key carries the client's identity, not Codex's, unless its own entry opts in.
+    expect(flat).not.toContain("same client version");
+    for (const words of [
+      "except where a row above says otherwise and on OpenAI API keys, below. The version a request names is CLIProxyAPI's, never Provimux's.",
+      "<strong>An OpenAI API key is not sent as Codex.</strong> Since <span class=\"whitespace-nowrap\">8.1.8-pmx.2</span>, a request on an OpenAI API key carries your client's own <code>User-Agent</code> and <code>Originator</code>, or the gateway's own <code>User-Agent</code> (<code>CLIProxyAPI/&lt;version&gt;</code>) and no <code>Originator</code> when your client sent none.",
+      "A key whose own entry says <code>disable-codex-cloaking: false</code> is still sent as Codex, and so are Codex logins.",
+      "Known limit: <code>/v1/alpha/search</code> on such a key still sends Codex's <code>Originator</code>.",
+    ]) expect(flat, words).toContain(words);
+    // pi-cache-keeper: its one measured session, as its docs/live-tests.md states it, and no figure for every chat.
+    for (const words of ["about 99%", "sees all the tool output", "stops once refreshing has cost as much as one cache miss"]) expect(flat, words).not.toContain(words);
+    for (const words of [
+      "In our one measured session (642k tokens on Claude Opus 5.5, pi-cache-keeper 0.11.1, at Anthropic's list prices) the summary read 99.7% of its prompt from the cache and cost $0.224, against $0.796 for Pi's own compaction: 72% less.",
+      "Pi's own compaction showed its summarizer 21% of that output. One session, not a figure for every chat.",
+      "That is an estimate, not a spending cap: a refresh the provider does not serve from the cache costs a full write, and can take the total past it (the docs' example spends $2.43 against $2.07). Off until you set it.",
+    ]) expect(flat, words).toContain(words);
+    // The link preview says what "Your API keys" and "For a team" say, and its source is in the repository.
+    expect(layout).not.toContain("everyone you choose");
+    const card = source("scripts", "provimux-og-card.html");
+    const words = "Your API keys behind one self-hosted endpoint, a client key per person. For a team, credentials billed to the company; a subscription login only as its provider's terms allow.";
+    expect(card.replace(/&nbsp;/g, " ")).toContain(`<p>${words}</p>`);
+    expect(layout).toContain(`<meta property="og:image:alt" content="Provimux by providers.dev: One key for every AI account. ${words}" />`);
+  });
+
+  it("links what the owner offers teams on the first screen, and GitHub Sponsors by the support plans, one line each", () => {
+    const flat = home.replace(/\s+/g, " ");
+    const hero = flat.slice(flat.indexOf('<section class="pmx-hero">'), flat.indexOf('<section id="get"'));
+    expect(hero).toContain('<p class="hint pmx-offer">From Gabriel Voicu, who maintains Provimux: <a href={TEAM_OFFER.href}>{TEAM_OFFER.label}</a>.</p>');
+    const support = flat.slice(flat.indexOf('<section id="support"'), flat.indexOf('<section id="built-on"'));
+    expect(support).toContain('<p class="hint pmx-sponsor">To fund the open-source work without a plan, sponsor it on <a href={SPONSORS}>GitHub Sponsors</a>.</p>');
+    // One address and one label for the offer, and one address for Sponsors, in src/core/owner.ts; each once on the page.
+    expect(home).toContain('import { SPONSORS, TEAM_OFFER } from "../../core/owner.ts";');
+    expect(source("src", "core", "owner.ts")).toContain('export const TEAM_OFFER = { href: "https://ngvoicu.dev/consulting/", label: "Setup and workshops for teams" } as const;');
+    expect(source("src", "core", "owner.ts")).toContain('export const SPONSORS = "https://github.com/sponsors/ngvoicu";');
+    expect(flat.match(/\{TEAM_OFFER\.href\}/g)).toHaveLength(1);
+    expect(flat.match(/\{SPONSORS\}/g)).toHaveLength(1);
+    // The page writes no audit of its own: the footer's older link is the layout's.
+    expect(home).not.toMatch(/cost audit/i);
+    expect(layout).toContain('<li><a href="https://github.com/sponsors/ngvoicu">Sponsor on GitHub</a></li>');
+  });
+
   it("promises what the product does: estimates, a cache the provider keeps, a refresh, and a management key before the first sign-in", () => {
     const flat = home.replace(/\s+/g, " ");
     const shown = home.split("\n").filter((line) => !/^\s*(\/\/|\/?\*)/.test(line)).join("\n").replace(/\s+/g, " ");

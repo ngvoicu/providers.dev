@@ -317,3 +317,5 @@ for `origin`).
   changing the mark and commit the files.
 - `public/og.png` (the link preview) is a 1200 x 630 screenshot of the card that `npm run og-card` writes into
   `dist/`; the steps are at the top of `scripts/og-card.ts`. Redo it when the mark or the tagline changes.
+  `public/provimux/og.png` is a 1280 x 640 screenshot of `scripts/provimux-og-card.html` (the steps are in the file).
+  Its words must say what Provimux's home page says of API keys, a team's credentials and subscription logins.

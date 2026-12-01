@@ -352,6 +352,11 @@
     margin-top: 0.6rem;
     font-size: 0.84rem;
   }
+  /* Under the facts: what the owner offers teams, in the facts' own size */
+  .offer-line {
+    margin-top: 0.35rem;
+    font-size: 0.84rem;
+  }
   .lead {
     max-width: 44rem;
     color: var(--fg-soft);

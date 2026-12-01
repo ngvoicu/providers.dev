@@ -5,6 +5,7 @@ import { PARAMS, serializeQuery } from "./query.ts";
 import { rowHtml, tableHead } from "./render.ts";
 import type { CanonicalModel, Facets, Page } from "./resources.ts";
 import type { Meta } from "./schema.ts";
+import { TEAM_OFFER } from "./owner.ts";
 
 export interface Envelope<T> extends Page<T> { meta: { dataset_version: string; generated_at: string; upstream_fetched_at: string } }
 export interface One<T> { meta: Envelope<never>["meta"]; data: T }
@@ -41,7 +42,8 @@ export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Fac
   const providerNames = Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name]));
   return `<header class="home-head"><h1>AI models as each provider exposes them</h1>
     <p class="lead">Context window, maximum output, price and prompt caching for every model, at every provider and for each way in. Built on <a href="https://models.dev">models.dev</a>${meta.pi.snapshot ? ` and <a href="/docs/methodology/#pi">Pi's model catalog</a>` : ""}, with our own <a href="/?origin=modified,added">corrections and measurements</a> on top. Each quantity has one value; <a href="/docs/methodology/#safe-values">a warning</a> marks where its sources disagree.</p>
-    <p class="facts-line muted"><span>${exact(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${exact(facets.evidence_entries)} corrected or evaluated</a></span><span>${exact(meta.counts.providers)} providers, <a href="/?access=subscription">${exact(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${exact(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${exact(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${e(meta.generated_at.slice(0, 10))}</span></p></header>
+    <p class="facts-line muted"><span>${exact(meta.counts.entries)} entries</span><span><a href="/?origin=modified,added">${exact(facets.evidence_entries)} corrected or evaluated</a></span><span>${exact(meta.counts.providers)} providers, <a href="/?access=subscription">${exact(facets.subscription_providers)} by subscription</a></span><span><a href="/models/">${exact(meta.counts.models)} models</a></span><span><a href="/evidence/#cache">${exact(meta.counts.cache_evaluations)} cache evaluations</a></span><span>Updated ${e(meta.generated_at.slice(0, 10))}</span></p>
+    <p class="offer-line muted">From Gabriel Voicu, who maintains providers.dev: <a href="${TEAM_OFFER.href}">${TEAM_OFFER.label}</a>.</p></header>
     <form id="filters" class="mt-5" role="search" aria-label="Filter entries" method="get">
       <label class="search block"><span class="sr-only">Search</span><input type="search" ${named("q")} value="${value("q")}" placeholder="Search models, providers and families" autocomplete="off" spellcheck="false"><kbd class="hidden sm:block">/</kbd></label>
       <details id="more-filters" class="mt-3" open><summary class="button sm:hidden">Filters</summary><div class="panel mt-3 grid grid-cols-2 gap-3 sm:mt-0 sm:grid-cols-4 lg:grid-cols-8">

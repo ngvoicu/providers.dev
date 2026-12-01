@@ -15,7 +15,12 @@
 // cache lifetimes for your tools", "A conversation that fell back goes back by itself", "Requests to providers") and
 // that release's notes; the Routing page's card from provimux-ui v1.29.2-pmx.8's release notes. /provimux-route, the
 // figures pi-provimux hands on and pi-cache-keeper's footer from the READMEs and notes of pi-provimux 105.0.9 and
-// pi-cache-keeper 0.10.9.
+// pi-cache-keeper 0.10.9. Where Pi's prices come from, from pi-provimux 105.0.11's changelog and README ("Prices in
+// Pi, from providers.dev"): providers.dev only, never models.dev. The identity of an OpenAI API key's request from the
+// notes of v8.1.8-pmx.2 and its README ("Requests to providers", "Versions and releases"). pi-cache-keeper's figures
+// are its own measured session (its docs/live-tests.md, "Measured by us") and nothing else; what keep-warm's limit of
+// one cache miss holds to and what it does not, from its docs/keep-warm.md ("The budget", "The worst case"). The page
+// calls it the cost of one cache miss, never a budget: Provimux itself has none, and the word here would promise one.
 //
 // The page leads with API keys (the owner, 2026-11-29): the tagline stays, the line under it and "What you get"
 // (#get) say what Provimux does with API keys, each from a README section named above, and "Model lists for API keys"
@@ -33,10 +38,12 @@
 import Provimux from "../../layouts/Provimux.astro";
 import { PROVIMUX_SITE } from "../../core/provimux-site.ts";
 import { productGraph } from "../../core/structured-data.ts";
+import { SPONSORS, TEAM_OFFER } from "../../core/owner.ts";
 
 const github = "https://github.com/ngvoicu/provimux";
 const readme = `${github}#readme`;
 const cliproxyapi = "https://github.com/router-for-me/CLIProxyAPI";
+const keeper = "https://github.com/ngvoicu/pi-cache-keeper";
 const install = "brew install ngvoicu/tap/provimux";
 const title = "Provimux · One key for every AI account";
 const description =
@@ -299,6 +306,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           <a class="button" href="#get">What you get</a>
         </div>
         <p class="hint pmx-cta-note">macOS and Linux with Homebrew; Docker, release archives and source too.</p>
+        <p class="hint pmx-offer">From Gabriel Voicu, who maintains Provimux: <a href={TEAM_OFFER.href}>{TEAM_OFFER.label}</a>.</p>
       </div>
 
       <figure class="pmx-route" aria-label="Your tools reach one Provimux endpoint, and Provimux reaches your API keys">
@@ -624,11 +632,20 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
       <div class="pmx-notes">
         <p>
           <strong>Everything else is CLIProxyAPI's.</strong> The logins, the providers, the translation between formats and the routing are its work. The requests
-          Provimux sends to providers are CLIProxyAPI's, except where a row above says otherwise, and providers see the same client version as with CLIProxyAPI.
+          Provimux sends to providers are CLIProxyAPI's, except where a row above says otherwise and on OpenAI API keys, below. The version a request names is
+          CLIProxyAPI's, never Provimux's.
         </p>
         <p>
           <strong>Releases follow CLIProxyAPI's.</strong> A workflow checks for a new CLIProxyAPI release every 3 hours, moves Provimux onto it, builds and tests it,
           and publishes it on its own when the check passes; a release that fails a check waits for the maintainer. A version names its base: <code>v8.1.7-pmx.5</code> is CLIProxyAPI 8.1.7 with Provimux build 5. <a href={`${github}/releases/latest`}>Latest release</a>
+        </p>
+        <p class="pmx-note-wide">
+          <strong>An OpenAI API key is not sent as Codex.</strong> Since <span class="whitespace-nowrap">8.1.8-pmx.2</span>, a request on an OpenAI API key carries
+          your client's own <code>User-Agent</code> and <code>Originator</code>, or the gateway's own <code>User-Agent</code> (<code>CLIProxyAPI/&lt;version&gt;</code>)
+          and no <code>Originator</code> when your client sent none. CLIProxyAPI sends Codex's on such a key unless <code>disable-codex-cloaking</code> is set, and
+          OpenAI refuses that for some organizations (HTTP 400, <code>codex_byok_restricted_by_api_credit_promo</code>). A key whose own entry
+          says <code>disable-codex-cloaking: false</code> is still sent as Codex, and so are Codex logins. Known limit: <code>/v1/alpha/search</code> on such a key
+          still sends Codex's <code>Originator</code>. <a href={`${github}#requests-to-providers`}>Requests to providers, in full</a>
         </p>
       </div>
     </div>
@@ -641,7 +658,13 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <h2 id="pi-title">pi-provimux</h2>
         <p>
           Provimux's extension for Pi. It adds Provimux as a provider in Pi, <code>provimux</code>, and works the same with plain CLIProxyAPI: every model your server
-          serves appears in <code>/model</code>, with its context window, reasoning levels and, when models.dev knows it, its price.
+          serves appears in <code>/model</code>, with the context window and reasoning levels your server gives for it, and its price
+          from <a href="https://providers.dev">providers.dev</a>.
+        </p>
+        <p class="hint pmx-pi-prices">
+          Since pi-provimux 105.0.11 every price Pi counts with is providers.dev's: from the figures Provimux gives for the entry that answered, or
+          from providers.dev's API where the server gives none. A model providers.dev has no price for counts as 0.{" "}
+          <a href="https://github.com/ngvoicu/pi-provimux#prices-in-pi-from-providersdev">Prices in Pi, in full</a>
         </p>
         <ul class="pmx-list">
           <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
@@ -705,9 +728,20 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         </li>
       </ol>
       <ul class="pmx-list pmx-keeper-list">
-        <li><strong>Compacts from the warm cache:</strong> the summary reads about 99% of the conversation from the cache, and it sees all the tool output.</li>
+        <li>
+          <strong>Compacts from the warm cache.</strong> In our one measured session (642k tokens on Claude Opus 5.5, pi-cache-keeper 0.11.1, at Anthropic's list
+          prices) the summary read 99.7% of its prompt from the cache and cost $0.224, against $0.796 for Pi's own compaction: 72% less. It read the tool output
+          as the conversation held it; Pi's own compaction showed its summarizer 21% of that output. One session, not a figure for every chat.{" "}
+          <a href={`${keeper}/blob/main/docs/live-tests.md#measured-by-us`}>The measurement</a>
+        </li>
         <li><strong>Compacts when the context is full,</strong> and just before the cache expires when you step away, so your next message doesn't pay to write the whole session again.</li>
-        <li><strong>Keeps the cache warm through a break,</strong> for up to as long as you choose, and stops once refreshing has cost as much as one cache miss. Off until you set it.</li>
+        <li>
+          <strong>Can keep the cache warm through a break,</strong> for up to as long as you choose. A refresh goes out only while what the refreshes have
+          cost so far, plus its own estimated cost, stays within the cost of one cache miss. That is an estimate, not a spending cap: a refresh the provider
+          does not serve from the cache costs a full write, and can take the total past it (the docs' example spends $2.43 against $2.07). Off until you set
+          it.{" "}
+          <a href={`${keeper}/blob/main/docs/keep-warm.md`}>Keep-warm, in full</a>
+        </li>
         <li><strong>Model data from providers.dev:</strong> one safe value per quantity (input window, output limit, cache lifetimes and prices), measured values first.</li>
         <li><strong>In the footer:</strong> how long the cache stays warm, the cache lifetimes and the one in use, the price, and what went wrong, such as <code>⚠ answered by anthropic (API key)</code>.</li>
       </ul>
@@ -736,6 +770,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
             Provimux is free and stays open source (MIT). For companies that run it, providers.dev offers support plans: a private channel to the maintainer and a first
             reply within a stated number of business days. A reply, not a promised fix.
           </p>
+          <p class="hint pmx-sponsor">To fund the open-source work without a plan, sponsor it on <a href={SPONSORS}>GitHub Sponsors</a>.</p>
         </div>
         <p class="pmx-links">
           <a class="button primary" href="/support/">Support plans</a>
