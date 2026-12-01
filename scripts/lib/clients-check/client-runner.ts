@@ -101,13 +101,16 @@ async function main(): Promise<void> {
   const ppmFigures = existsSync(join(job.piProvimux, "extensions/figures.ts"))
     ? await importFrom(job.piProvimux, "extensions/figures.ts", ["parseFigures", "firstAccountEntries", "handOnFigures"] as const)
     : undefined;
-  const pckData = await importFrom(job.piCacheKeeper, "model-data.ts", ["factsOf", "lookupsFor", "findFacts", "desiredOverride", "accessVia", "apiTwin", "usableLifetime", "parseGatewayFigures"] as const);
+  const pckData = await importFrom(job.piCacheKeeper, "model-data.ts", ["factsOf", "lookupsFor", "findFacts", "desiredOverride", "accessVia", "usableLifetime", "parseGatewayFigures"] as const);
+  // apiTwin is pi-cache-keeper's before 0.11.5, which counted a subscription at its API twin's price; from 0.11.5
+  // findFacts reads the entry's own reference price, and there is no twin.
+  const pckApiTwin = (pckData as Partial<Exports>).apiTwin;
   const pckState = await importFrom(job.piCacheKeeper, "cache-state.ts", ["lifetimeFor"] as const);
   const call = <T>(fn: (...args: never[]) => unknown, ...args: unknown[]): T => (fn as (...a: unknown[]) => T)(...args);
 
   const summaries = data.summaries as Array<Json & { ref: string; provider: string; model: string; access: string; canonical_id: string | null; request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>;
   const byRef = new Map(summaries.map((one) => [one.ref, one]));
-  const figuresHeld = ppmFigures ? call<unknown>(ppmFigures.parseFigures, gateway.figures_answer.figures) : undefined;
+  const figuresHeld = ppmFigures && gateway.figures_answer ? call<unknown>(ppmFigures.parseFigures, gateway.figures_answer.figures) : undefined;
   const result: JobResult = {};
   const firstRef = (route: Route): string | null => (route.kind === "provimux" ? (route.accounts[0]?.answered[0] ?? route.accounts[0]?.expected ?? null) : null);
   const profileOf = (route: Route, ref: string | null, situation: Situation) => {
@@ -259,9 +262,9 @@ async function main(): Promise<void> {
     const lookups = call<unknown[]>(pckData.lookupsFor, { provider: "provimux", id: route.model }, { upstreams: [{ ...upstream, entry }] }, match);
     let found = call<{ facts: { cost?: Cost; short?: number; long?: number } }>(pckData.findFacts, lookups, providersFacts, pckFigures);
     const access = entry ? ((pckFigures && Object.hasOwn(pckFigures.entries, entry) ? pckFigures.entries[entry]?.access : undefined) ?? kinds[entry]?.access) : undefined;
-    if (!found.facts.cost && entry) {
+    if (!found.facts.cost && entry && pckApiTwin) {
       const isSubscription = access !== undefined ? access === "subscription" : subscription;
-      const twin = isSubscription ? call<{ ref: string; cost: Cost } | undefined>(pckData.apiTwin, entry, { figures: pckFigures, providers: providersFacts, kinds }) : undefined;
+      const twin = isSubscription ? call<{ ref: string; cost: Cost } | undefined>(pckApiTwin, entry, { figures: pckFigures, providers: providersFacts, kinds }) : undefined;
       if (twin) found = { ...found, facts: { ...found.facts, cost: twin.cost } };
     }
     const profile = profileOf(route, entry, situation);

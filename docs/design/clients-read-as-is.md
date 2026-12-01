@@ -460,20 +460,21 @@ that still reads contract 1 keeps working while contract 1 is served (D8).
 
 ## 6. The consistency check
 
-One script that anyone can re-run. For every model and route in scope it reads four things and reports every
+One script that anyone can re-run. For every model and route in scope it reads five things and reports every
 difference between them:
 
 | Column | What is read | How |
 |---|---|---|
 | providers.dev | the API's answers: the summaries, the listings, `/api/v1/pi-providers`, `/api/v1/meta` | `GET`, or a folder of saved answers |
-| Provimux | the figures a scratch gateway holds | `GET /v8/management/provimux/figures?all=true` on a gateway the script starts |
+| Provimux c1 | contract 1, frozen (D8): the figures a scratch gateway holds | `GET /v8/management/provimux/figures?all=true` on a gateway the script starts |
+| Provimux c2 | contract 2: the entry the gateway expects for each model on an account, and what it adds to a request there | `GET /v1/models?include=entries` on the same gateway, with made-up accounts (below) |
 | pi-provimux | the model it would register in Pi: price, window, output limit, levels, input kinds | its own functions, called in Node; Pi is not started |
 | pi-cache-keeper | what its footer would show and its keep-warm would act on: price, access, window, output limit, lifetime, what it would send for long retention | its own functions, called in Node; Pi is not started |
 
 The expected value of every cell is what the reference reader (`src/core/reading.ts`, section 3) gives for the route
-from the first column. The other three columns are compared with it.
+from the first column. The other four columns are compared with it.
 
-It sends no model request, reads no credential and needs no account. A subscription route is checked exactly as a
+It sends no model request, reads no credential and needs no account of the user's. A subscription route is checked exactly as a
 key's: the check reads what is published for the login's entry and what each client would do with it, which needs
 no login.
 
@@ -496,20 +497,32 @@ must build without them. It is run by hand, and before each client's release (se
 - **pi-provimux and pi-cache-keeper checked out** at the commits to check, each with `npm ci`. Their folders are
   given with `--pi-provimux` and `--pi-cache-keeper`; the default is the folders beside this one.
 - **A Provimux binary** of the commit to check (`--provimux`), or Docker to build one. The script starts it in a
-  temporary folder with a configuration it writes: no account, a management key made for the run, the figures
-  switched on, a free port. It refuses ports 8317 and 8787. It waits until the figures are held and stops the
-  gateway at the end.
+  temporary folder with a configuration it writes: a management key made for the run, the figures and
+  `models.answered-by` switched on, a free port or the one `--port` names (the sink below takes the next). It refuses
+  ports 8317 and 8787. It waits until the figures are held (or until their path answers 404: contract 1 is gone),
+  reads the list with entries until two reads agree, and stops the gateway at the end.
+- **Made-up accounts, for contract 2.** `expected` and `adds` are stated per account, so the gateway is given one
+  account of each kind its map names (`SCRATCH_ACCOUNTS` in `gateway.ts`): six logins as auth files (Claude, Codex,
+  Copilot, Antigravity, Devin, Meta) and keys for Anthropic, OpenAI (a Codex key on `api.openai.com`), Google, Vertex,
+  xAI and the eight OpenAI-compatible providers. None holds a credential (`check-clients-not-a-credential`), a
+  login's expires in 2099 so nothing refreshes it, and each has a proxy of its own: a sink the script opens on
+  127.0.0.1, which closes every connection. Whatever an account would send stops there; the run logs how many
+  connections the sink closed. An OpenAI-compatible key offers only the models written for it, providers.dev's
+  entries at that provider (its list would be the vendor's); the others offer the gateway's own catalog. Live lists
+  are off, so a login whose models come only from the vendor's list (Antigravity, Copilot) offers none here.
 - **The network, for `GET` to providers.dev**: by the script, and by the gateway, whose address for providers.dev is
-  fixed in its code. The gateway also refreshes its own model catalog from GitHub when it starts. Nothing goes to a
-  vendor.
+  fixed in its code and which uses no proxy. The gateway also refreshes its own model catalog from GitHub when it
+  starts. Nothing goes to a vendor.
+- **The Provimux checkout's tags** (`--provimux-repo`, by default the folder beside this one), to count the
+  releases since contract 1 was frozen (below). Without it, only the gateway's own version is counted.
 - **Nothing of the user's.** The Pi extensions' functions run with Pi's folder set to a temporary one, so `~/.pi` is
   neither read nor written.
 
 Two options for a run without one of these:
-- `--dataset <folder>` and `--figures <file>`: saved answers of providers.dev and of the gateway's figures. With both
-  the run is offline.
+- `--dataset <folder>` and `--figures <file>`: saved answers of providers.dev and of the gateway (its figures, its list
+  with entries, its catalog). With both the run is offline.
 - `--gateway <address>` with a client key: the user's own running gateway, read only
-  (`GET /v1/models?include=accounts,figures`, no model request). The Provimux routes are then the real ones: its
+  (`GET /v1/models?include=accounts,figures,entries`, no model request). The Provimux routes are then the real ones: its
   accounts in the order they are tried and the entries their answers named.
 
 ### The routes in scope
@@ -521,7 +534,7 @@ The scope is worked out from the data, not written by hand, so a new entry is ch
 | Pi with a key | every entry with a `pi` block at a provider that a Pi provider's `api_key` names | 830 entries, 41 providers |
 | Pi with a subscription login | every entry of a provider that a Pi provider's `login` names (`claude-subscription`, `openai-codex` with `openai`, `github-copilot`, `meta-subscription`, `kimi-code-plan-cn`) | 80 |
 | Provimux on a login | every entry of the login providers its map names: `claude-subscription`, `openai-codex`, `github-copilot`, `antigravity`, `devin`, `meta-subscription` | 76 |
-| Provimux on a key | every entry of `anthropic`, `openai`, `google`, `google-vertex`, `xai`, `openrouter`; the seven further providers once the gateway asks for them | 526, then 99 more |
+| Provimux on a key | every entry of `anthropic`, `openai`, `google`, `google-vertex`, `xai`, `openrouter`, and the seven further providers the gateway asks for since contract 2 (`deepseek`, `moonshotai`, `mistral`, `groq`, `cerebras`, `fireworks-ai`, `togetherai`) | 625 |
 | One name, a login and its API fallback | each login entry with the API entry its `price_from` names, as two accounts of one name | R8 |
 | No entry | per kind, a model whose ref no summary has | every value must be unknown: this is the test for a guess |
 
@@ -549,11 +562,34 @@ So every published rate and lifetime of an entry is reached at least once.
 | `differs` | providers.dev publishes a value and the client has another |
 | `guessed` | providers.dev publishes none (null, or no entry) and the client has a value |
 | `missing` | providers.dev publishes a value and the client shows unknown |
-| `not held` | Provimux holds no figures for an entry in scope: its provider is not among those it asks for |
+| `not held` | contract 1: Provimux holds no figures for an entry in scope (its provider is not among those it asks for, or contract 1 is gone); contract 2: the made-up account of the entry's provider lists no model under the entry's names |
 | `not reached` | a client's value could not be read through its functions (see the seam, below) |
+| `frozen (contract 1)` | a difference contract 1 keeps on purpose while it is frozen (below): listed, counted, and not failing the run |
 
-The Provimux column, for contract 2: `entries[ref]` equals the summary key for key. For contract 1, while it is
-served: its keys against the fields section 1 names for them, and `rely_on_s` against R6.
+**Provimux c1, contract 1**, while it is served: its keys against the fields section 1 names for them, and
+`rely_on_s` against R6. Contract 1 is frozen (D8): nothing is fixed in it, so three of its differences stay on purpose
+and are marked `frozen (contract 1)`: the lifetime (`rely_on_s`, its own rule, not R6), the billing (its two kinds),
+and the prices above a prompt size (its tiers, which work out a cache price from rules). Any other difference of
+contract 1 fails as before. The mark expires: once the gateway is more than two Provimux releases after
+`v8.1.8-pmx.3` (the tags `v<x.y.z>-pmx.<n>` of the Provimux checkout and the gateway's own version; a build between
+two releases counts as the one before it, and a version that is no release's counts as expired), or once the gateway
+serves contract 1 no more (its figures' path answers 404, and every route of the column is then `not held`), they
+fail again, and the column is due to go.
+
+**Provimux c2, contract 2**, which passes no value, only identity. For each entry of a Provimux route, the made-up
+account of its provider is read for every model it lists under one of the entry's names: its model id, and the
+`id`, `aliases` and `variants` of the listing row whose `entry` it is (a login's own prefix, `devin/…`, is the
+gateway's way of listing the name). On each such row, before any answer (so `answered` is empty and `expected` is
+what R2 reads):
+
+| Field | Compared | Kinds |
+|---|---|---|
+| `entry` | the row's `expected` against the entry itself, the one the reference reader says serves the route (R2; R7 and R8 then read it) | `missing` where it is null, `differs` where it names another |
+| `adds.<control>` | each value the row adds against the options the entry's control of that id publishes (R5): the 1-hour cache Provimux adds on a Claude login against `cache.retention`'s `5m` and `1h` | `guessed` where the entry has no such control, `differs` where no option has the value |
+
+A model the account does not list is `not held`. `expected` is null by design where the gateway's routing leaves a
+choice (Antigravity, Devin, Copilot, Meta, Vertex: `answered-by.md` 4.1 of Provimux), so those entries are `missing`
+until an answer names them: that is what a client has before its first answer there.
 
 Where the gateway's `dataset_version` is not the one the script read, the script reads providers.dev once more. If
 they still differ it stops and says so. It compares nothing across two datasets.
@@ -561,25 +597,32 @@ they still differ it stops and says so. It compares nothing across two datasets.
 ### The report
 
 ```
-check:clients   dataset 2fdedcfad0a038dc of 2026-12-01
-                Provimux 048bf6d (contract 1) · pi-provimux 5adebf8 · pi-cache-keeper d813ae2
+check:clients   dataset e6ea64dfe09130b9 of 2026-12-01T13:53:15.182Z
+                Provimux v8.1.8-pmx.3-3-gdf85d5157 df85d5157 (contract 1: served, frozen; contract 2: served) · pi-provimux 8939993 · pi-cache-keeper 1af78de
+                contract 1's known differences: "frozen (contract 1)", not failing (0 releases after v8.1.8-pmx.3; …)
 
-                        routes   cases   Provimux   pi-provimux   pi-cache-keeper
-Pi, key                    830    …         –           –              …
-Pi, login                   80    …         –           –              …
-Provimux, login             76    …         …           …              …
-Provimux, key              526    …         …           …              …
-login + API fallback        …     …         –           …              …
-no entry                    …     …         –           …              …
+                        routes   cases   Provimux c1   Provimux c2   pi-provimux   pi-cache-keeper
+Pi, key                    838    …          –             –             –              …
+Pi, login                   52    …          –             –             –              …
+Provimux, login             76    …          …             …             …              …
+Provimux, key              625    …          …             …             …              …
+login + API fallback        37    …          –             –             …              –
+no entry                    27    …          –             –             …              …
 
-guessed   Provimux, login · claude-subscription/claude-opus-5-5 · any size · price.input
-          providers.dev: none   pi-provimux: 4   (prices.ts)
+missing     Provimux c2, Provimux, login · devin/claude-opus-5-5 · as devin/claude-opus-5-5 · entry
+            providers.dev: devin/claude-opus-5-5   Provimux c2: none
+frozen (contract 1) Provimux c1, Provimux, login · github-copilot/mai-code-2 · every case · billing
+            providers.dev: not_applicable   Provimux c1: unknown
 ```
+
+The cells count the differences that fail the run; the counts by kind, per column and group, follow the table, with
+`frozen (contract 1)` as a kind of its own.
 
 Logins and keys have their own rows, so a subscription that is checked less than a key shows at once. One line per
 difference, grouped by kind, `guessed` first. `--json <file>` writes the same as data; `--only <provider or ref>`
-narrows a run. The exit code is 1 where there is any difference. There is no list of accepted differences: a known
-one is a task, and the report is its list.
+narrows a run. The exit code is 1 where there is any difference but `frozen (contract 1)`. There is no list of
+accepted differences: a known one is a task, and the report is its list. The one exception is contract 1's frozen
+differences, decided with D8, which are still listed and expire on their own.
 
 ### The seam in each client
 
@@ -683,13 +726,16 @@ of section 5. Each client's cleanup then adds its seam and the adapter goes.
   a fictional dataset cut to the fields the rules read, and 25 examples (a route, a situation, the values), each
   naming the rules it shows. `tests/reading.test.ts` runs the reader over them.
 - **The consistency check:** `scripts/check-clients.ts` (`npm run check:clients`) with `scripts/lib/clients-check/`:
-  `answers.ts` (providers.dev's answers, and Pi's catalog, read or saved), `gateway.ts` (the scratch Provimux),
-  `routes.ts` (routes and cases), `provimux-column.ts` (contract 1), `client-runner.ts` (the two extensions, in a
+  `answers.ts` (providers.dev's answers, and Pi's catalog, read or saved), `gateway.ts` (the scratch Provimux and its
+  made-up accounts), `routes.ts` (routes and cases), `provimux-column.ts` (contract 1 with its frozen differences, and
+  contract 2), `client-runner.ts` (the two extensions, in a
   process of their own), `compare.ts` and `report.ts`. Each run saves what it read beside its report, so
   `--dataset` and `--figures` replay it offline. `--gateway` is not built yet. Until the extensions export
   `registeredValues` and `shownValues`, the adapters call pi-provimux's `loadMappedModels` (with the gateway's list
   and providers.dev's `/api.json` given by a stand-in `fetch`), `parseFigures`, `firstAccountEntries` and
-  `handOnFigures`, and pi-cache-keeper's `factsOf`, `lookupsFor`, `findFacts`, `desiredOverride`, `accessVia`,
-  `apiTwin`, `usableLifetime`, `parseGatewayFigures` and `lifetimeFor`. Not reached through them: pi-cache-keeper's
+  `handOnFigures` (pi-provimux's `registeredValues` where its checkout exports it), and pi-cache-keeper's `factsOf`,
+  `lookupsFor`, `findFacts`, `desiredOverride`, `accessVia`, `usableLifetime`, `parseGatewayFigures` and
+  `lifetimeFor`, with `apiTwin` where a checkout before 0.11.5 exports it (from 0.11.5 `findFacts` reads the entry's
+  own reference price). Not reached through them: pi-cache-keeper's
   long option (everywhere) and its window and output limit through Provimux, which only its `index.ts` and Pi put
   together.

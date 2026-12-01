@@ -1154,16 +1154,18 @@ from the guide in `src/core/openapi.ts`); the design they come from, with the de
 
 ### The clients' consistency check
 
-`npm run check:clients` puts four columns side by side for every model and route in scope, logins as much as keys:
-what providers.dev publishes (read by the reference reader), the figures a scratch Provimux holds, what pi-provimux
-would register in Pi, and what pi-cache-keeper would show. It reports every difference: `guessed` (providers.dev has
-no value, the client has one), `differs`, `missing` (the client shows unknown), `not held` (Provimux holds no figures
-for the entry) and `not reached` (a value the client's exports do not give yet). It is run by hand, and before each
-client's release; it is not part of `npm run check` nor of `Publish`, since it needs the other repositories and a
-gateway.
+`npm run check:clients` puts five columns side by side for every model and route in scope, logins as much as keys:
+what providers.dev publishes (read by the reference reader), the figures a scratch Provimux holds (contract 1,
+frozen), the entries it expects and what it adds (contract 2), what pi-provimux would register in Pi, and what
+pi-cache-keeper would show. It reports every difference: `guessed` (providers.dev has no value, the client has one),
+`differs`, `missing` (the client shows unknown), `not held` (Provimux holds no figures for the entry, or its account
+lists no model under the entry's names), `not reached` (a value the client's exports do not give yet) and
+`frozen (contract 1)` (below). It is run by hand, and before each client's release; it is not part of `npm run check`
+nor of `Publish`, since it needs the other repositories and a gateway.
 
 ```
-npm run check:clients -- --provimux <Provimux binary> [--pi-provimux ../pi-provimux] [--pi-cache-keeper ../pi-cache-keeper] \
+npm run check:clients -- --provimux <Provimux binary> [--port <port>] [--provimux-repo ../provimux] \
+                         [--pi-provimux ../pi-provimux] [--pi-cache-keeper ../pi-cache-keeper] \
                          [--out <folder>] [--json <file>] [--only <provider or provider/model>]
 npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/provimux-figures.json   # offline
 ```
@@ -1173,9 +1175,23 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
   binary. The network, for `GET` to providers.dev and Pi's catalog (`https://pi.dev/api/models`), and for the
   gateway's own reads.
 - **The scratch gateway:** the script starts the binary in a temporary folder (also its `HOME`) with a
-  configuration it writes: no account, a management key made for the run, the figures on, a free port on
-  127.0.0.1. It never uses 8317 or 8787. It waits until the figures are held, reads them
-  (`/v8/management/provimux/figures?all=true`) and the gateway's own model catalog, and stops it.
+  configuration it writes: a management key made for the run, the figures and `models.answered-by` on, a free port
+  on 127.0.0.1 or the one `--port` names. It never uses 8317 or 8787. It waits until the figures are held, reads them
+  (`/v8/management/provimux/figures?all=true`, contract 1), its model list with entries (`/v1/models?include=entries`,
+  contract 2) and its own model catalog, and stops it.
+- **Made-up accounts:** contract 2 states an entry per account, so the gateway gets one account of each kind its map
+  names, with no credential (`check-clients-not-a-credential`) and a proxy of its own: a sink on 127.0.0.1 (the port
+  after `--port`) that closes every connection, so nothing an account would send leaves the machine.
+- **The two Provimux columns:** contract 1, each figure against the reader's value. Contract 2, for each entry, every
+  model its provider's made-up account lists under the entry's names (its id, its listing row's id, aliases and
+  variants): the entry the row expects against the entry itself (R2), and what it adds against the options of the
+  entry's control (R5). `expected` is null by design where the gateway's routing leaves a choice (Antigravity, Devin,
+  Copilot, Meta, Vertex), so those entries are `missing` until an answer names them.
+- **Contract 1's frozen differences:** contract 1 is frozen (decision D8 of the design), so its lifetime
+  (`rely_on_s`), its billing and its prices above a prompt size stay as they are. Those differences are
+  `frozen (contract 1)`: listed and counted, not failing the run. They fail again once the gateway is more than two
+  Provimux releases after `v8.1.8-pmx.3` (counted from the tags of the Provimux checkout, `--provimux-repo`, and the
+  gateway's version), or once it serves contract 1 no more.
 - **Nothing of the user's:** it sends no model request and reads no credential. The two extensions run in a process
   of their own whose `HOME` and Pi folder (`PI_CODING_AGENT_DIR`) are temporary, so `~/.pi` is neither read nor
   written, and whose `fetch` refuses every request: the gateway's model list and providers.dev's `/api.json` are
@@ -1188,11 +1204,13 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
 - **The report:** `report.txt` and `report.json` in `--out` (a temporary folder if not given), with the answers it
   read (`providers.dev/`, `provimux-figures.json`) for an offline run of the same data. A table of routes, cases and
   differences per column, logins and keys on rows of their own; the counts by kind; the subscription entries no route
-  reaches; then one line per difference, `guessed` first. The exit code is 1 where there is any difference, 2 where
-  the run could not be made (the gateway and providers.dev answering two datasets, a checkout missing).
+  reaches; then one line per difference, `guessed` first, the frozen ones last. The exit code is 1 where there is any
+  difference but a frozen one, 2 where the run could not be made (the gateway and providers.dev answering two
+  datasets, a checkout missing).
 - **Until the extensions export `registeredValues` and `shownValues`** (the seam of the design, section 6), it reads
-  them through adapters over what they export today (`scripts/lib/clients-check/client-runner.ts`). `--gateway`, to
-  read a user's own running gateway, is not built yet.
+  them through adapters over what they export today (`scripts/lib/clients-check/client-runner.ts`); pi-provimux's
+  `registeredValues` is read where its checkout exports it. `--gateway`, to read a user's own running gateway, is not
+  built yet.
 
 ## Deploying to Cloudflare
 

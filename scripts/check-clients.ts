@@ -1,11 +1,13 @@
 // npm run check:clients: the consistency check of docs/design/clients-read-as-is.md, section 6. For every model and
 // route in scope, logins as much as keys, it puts what providers.dev publishes (read by the reference reader,
-// src/core/reading.ts) beside what a scratch Provimux holds, what pi-provimux would register in Pi and what
-// pi-cache-keeper would show, and reports every difference. It sends no model request, reads no credential and never
-// touches ~/.pi. It is not part of `npm run check` nor of Publish: it needs the other repositories and a gateway.
+// src/core/reading.ts) beside what a scratch Provimux holds (its figures, contract 1) and names (the entries it expects
+// and what it adds, contract 2), what pi-provimux would register in Pi and what pi-cache-keeper would show, and
+// reports every difference. It sends no model request, reads no credential and never touches ~/.pi. It is not part of
+// `npm run check` nor of Publish: it needs the other repositories and a gateway.
 //
-//   npm run check:clients -- --provimux <binary> [--pi-provimux <dir>] [--pi-cache-keeper <dir>] [--out <dir>]
-//                            [--dataset <dir>] [--figures <file>] [--json <file>] [--only <provider or ref>]
+//   npm run check:clients -- --provimux <binary> [--port <port>] [--provimux-repo <dir>] [--pi-provimux <dir>]
+//                            [--pi-cache-keeper <dir>] [--out <dir>] [--dataset <dir>] [--figures <file>]
+//                            [--json <file>] [--only <provider or ref>]
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -13,10 +15,10 @@ import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { read } from "../src/core/reading.ts";
 import { fetchAnswers, loadAnswers, metaOf, saveAnswers, type Answers } from "./lib/clients-check/answers.ts";
-import { COLUMNS, differenceOf, expectedCell, FIELDS, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field } from "./lib/clients-check/compare.ts";
+import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, FROZEN, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field, type Kind } from "./lib/clients-check/compare.ts";
 import type { Job, JobResult } from "./lib/clients-check/client-runner.ts";
-import { loadGatewayAnswers, readScratchGateway, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
-import { provimuxEntryOf, provimuxValues } from "./lib/clients-check/provimux-column.ts";
+import { loadGatewayAnswers, readScratchGateway, SCRATCH_ACCOUNTS, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
+import { contract1Frozen, contract2Differences, contract2Rows, isFrozenDifference, provimuxEntryOf, provimuxValues } from "./lib/clients-check/provimux-column.ts";
 import { emptyCounts, reportText, type Difference, type NotReached, type Report } from "./lib/clients-check/report.ts";
 import { GROUPS, routesOf, unreachedSubscriptions, type CheckedRoute, type Group } from "./lib/clients-check/routes.ts";
 
@@ -28,6 +30,8 @@ const { values: args } = parseArgs({
     dataset: { type: "string" },
     figures: { type: "string" },
     provimux: { type: "string" },
+    port: { type: "string" },
+    "provimux-repo": { type: "string", default: resolve(ROOT, "..", "provimux") },
     "pi-provimux": { type: "string", default: resolve(ROOT, "..", "pi-provimux") },
     "pi-cache-keeper": { type: "string", default: resolve(ROOT, "..", "pi-cache-keeper") },
     out: { type: "string" },
@@ -39,9 +43,19 @@ const { values: args } = parseArgs({
 /** Which columns read which groups of routes. */
 const READS: Record<Column, ReadonlySet<Group>> = {
   provimux: new Set(["provimux_login", "provimux_key"]),
+  provimux_c2: new Set(["provimux_login", "provimux_key"]),
   pi_provimux: new Set(["provimux_login", "provimux_key", "fallback", "no_entry"]),
   pi_cache_keeper: new Set(["pi_key", "pi_login", "provimux_login", "provimux_key", "no_entry"]),
 };
+
+/** The Provimux releases the checkout knows (its tags `v<x.y.z>-pmx.<n>`), for contract 1's frozen window; [] without one. */
+function releaseTags(dir: string): string[] {
+  try {
+    return execFileSync("git", ["-C", dir, "tag", "--list", "v*-pmx.*"], { encoding: "utf8" }).split("\n").map((one) => one.trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 
 function head(dir: string): string {
   try {
@@ -63,16 +77,24 @@ async function main(): Promise<number> {
 
   let answers: Answers = args.dataset ? loadAnswers(resolve(args.dataset)) : await fetchAnswers();
   log(`providers.dev: dataset ${metaOf(answers).dataset_version} of ${metaOf(answers).generated_at}, ${answers.dataset.summaries.length} entries`);
-  const gateway: GatewayAnswers = args.figures ? loadGatewayAnswers(resolve(args.figures)) : await readScratchGateway(resolve(args.provimux!), log);
-  const figures = gateway.figures_answer.figures;
+  // The OpenAI-compatible keys offer the models written for them: providers.dev's entries at that provider.
+  const compatModels: Record<string, string[]> = {};
+  for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
+    if (account.key?.compat) compatModels[provider] = (answers.dataset.summaries as Array<{ provider: string; model: string }>).filter((one) => one.provider === provider).map((one) => one.model).sort();
+  }
+  const gateway: GatewayAnswers = args.figures ? loadGatewayAnswers(resolve(args.figures)) : await readScratchGateway(resolve(args.provimux!), log, { port: args.port ? Number(args.port) : undefined, compatModels });
+  const figures = gateway.figures_answer?.figures ?? null;
   // Nothing is compared across two datasets: providers.dev is read once more where the gateway holds another.
-  if (figures.dataset_version !== metaOf(answers).dataset_version && !args.dataset) {
+  // Contract 2 passes no value, so only contract 1's figures have a dataset.
+  if (figures && figures.dataset_version !== metaOf(answers).dataset_version && !args.dataset) {
     log(`the gateway holds dataset ${figures.dataset_version}: providers.dev is read once more`);
     answers = await fetchAnswers();
   }
-  if (figures.dataset_version !== metaOf(answers).dataset_version) {
+  if (figures && figures.dataset_version !== metaOf(answers).dataset_version) {
     throw new Error(`the gateway holds dataset ${figures.dataset_version} and providers.dev answered ${metaOf(answers).dataset_version}: nothing is compared across two datasets. Run again.`);
   }
+  const frozen = contract1Frozen(gateway.gateway.version, releaseTags(resolve(args["provimux-repo"])), figures?.contract ?? null);
+  log(`contract 1's known differences: ${frozen.frozen ? "frozen" : "not frozen"} (${frozen.why})`);
   saveAnswers(join(out, "providers.dev"), answers);
   writeFileSync(join(out, "provimux-figures.json"), `${JSON.stringify(gateway)}\n`);
 
@@ -99,7 +121,10 @@ async function main(): Promise<number> {
       dataset_version: metaOf(answers).dataset_version,
       generated_at: metaOf(answers).generated_at,
       provimux: gateway.gateway.commit ? `${gateway.gateway.version ?? ""} ${gateway.gateway.commit}`.trim() : (args.figures ? `saved figures ${args.figures}` : "unknown"),
-      contract: figures.contract ?? null,
+      contract: figures?.contract ?? null,
+      contract2: gateway.entries_answer?.contract ?? null,
+      frozen: frozen.frozen,
+      frozen_why: frozen.why,
       pi_provimux: head(args["pi-provimux"]),
       pi_cache_keeper: head(args["pi-cache-keeper"]),
       run_at: new Date().toISOString(),
@@ -115,6 +140,8 @@ async function main(): Promise<number> {
       "pi-cache-keeper on Pi's own routes: Pi's model as Pi's catalog (pi.dev/api/models) has it, with what pi-cache-keeper would write into models.json on a first run laid over it. Through Provimux: after an answer named the route's entry, as its footer shows it.",
       "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only (what Pi takes); levels are compared as sets.",
       "Provimux, contract 1: a request that names a service tier is not compared on its price (contract 1 has no price per tier). Its lifetime is rely_on_s of the profile the request asks for.",
+      `Provimux, contract 1 is frozen (D8): its differences in the lifetime (rely_on_s), the billing and the prices above a prompt size are "${FROZEN}", listed and not failing the run, while it is served and for two Provimux releases after v8.1.8-pmx.3; then they fail again.`,
+      "Provimux, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row expects against the entry itself (R2), and each value the row adds against the options of the entry's control (R5). Before any answer, so answered is empty and expected is what counts. not held: the account lists no such model (a login whose list is the vendor's own, never fetched here, lists none).",
       "Login + API fallback: Provimux has no column (its figures are per entry) and pi-cache-keeper none (it shows the entry an answer named, which is the login's route).",
     ],
   };
@@ -123,7 +150,7 @@ async function main(): Promise<number> {
   const add = (difference: Difference) => {
     report.differences.push(difference);
     report.counts[difference.column][difference.group][difference.kind] += 1;
-    if (difference.kind !== "not reached") (report.table[difference.group].columns[difference.column] as number) += 1;
+    if (FAILING.has(difference.kind) && difference.kind !== "not reached") (report.table[difference.group].columns[difference.column] as number) += 1;
   };
   const compare = (column: Column, checked: CheckedRoute, label: string, expected: ReturnType<typeof read>, got: ColumnValues) => {
     for (const field of got.notReached) {
@@ -140,7 +167,8 @@ async function main(): Promise<number> {
       // A client of Pi holds text and images only: the other kinds of input are not its to show.
       const want = client && field === "input_kinds" && Array.isArray(cell) ? cell.filter((kind) => PI_INPUT_KINDS.has(kind)) : cell;
       const have = got.values[field as Field] ?? null;
-      const kind = differenceOf(want, have, client && ZERO_IS_UNKNOWN.has(field));
+      const found: Kind | undefined = differenceOf(want, have, client && ZERO_IS_UNKNOWN.has(field));
+      const kind = found && column === "provimux" && frozen.frozen && isFrozenDifference(field, label) ? FROZEN : found;
       if (kind) add({ kind, column, group: checked.group, route: checked.id, case: label, field, expected: want, got: have });
     }
   };
@@ -150,10 +178,11 @@ async function main(): Promise<number> {
     report.table[checked.group].cases += checked.cases.length;
     casesOf.set(`${checked.group} ${checked.id}`, checked.cases.length);
     let notHeld = false;
+    const ref = READS.provimux.has(checked.group) ? provimuxEntryOf(checked.route) : null;
     for (const { label, situation } of checked.cases) {
       const expected = read(answers.dataset, checked.route, situation);
-      if (READS.provimux.has(checked.group) && provimuxEntryOf(checked.route)) {
-        const got = provimuxValues(answers.dataset, figures, checked.route, situation);
+      if (ref) {
+        const got = figures ? provimuxValues(answers.dataset, figures, checked.route, situation) : "not held";
         if (got === "not held") notHeld = true;
         else compare("provimux", checked, label, expected, got);
       }
@@ -162,7 +191,15 @@ async function main(): Promise<number> {
       if (READS.pi_cache_keeper.has(checked.group) && client?.pi_cache_keeper) compare("pi_cache_keeper", checked, label, expected, client.pi_cache_keeper);
     }
     if (notHeld) add({ kind: "not held", column: "provimux", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
+    // Contract 2: identity, the same in every case.
+    if (ref && READS.provimux_c2.has(checked.group) && gateway.entries_answer) {
+      const rows = contract2Rows(answers.dataset, gateway.entries_answer, ref);
+      if (rows.length === 0) add({ kind: "not held", column: "provimux_c2", group: checked.group, route: checked.id, case: "every case", field: null, expected: null, got: null });
+      for (const one of contract2Differences(answers.dataset, ref, rows)) add({ ...one, column: "provimux_c2", group: checked.group, route: checked.id });
+    }
   }
+  if (!gateway.entries_answer) report.notes.push("Provimux, contract 2: the gateway does not answer /v1/models?include=entries, so the column is empty.");
+  if (!figures) report.notes.push("Provimux, contract 1: the gateway serves it no more (404), so every route of the column is not held: remove the column.");
   report.not_reached = [...notReached.values()];
 
   const text = reportText(report, casesOf);
@@ -171,7 +208,7 @@ async function main(): Promise<number> {
   if (args.json) writeFileSync(resolve(args.json), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(text.split("\n").slice(0, 60).join("\n"));
   log(`\nThe report: ${join(out, "report.txt")} (and report.json); the answers it read: ${join(out, "providers.dev")} and ${join(out, "provimux-figures.json")}, for --dataset and --figures.`);
-  return report.differences.length > 0 || report.not_reached.length > 0 ? 1 : 0;
+  return report.differences.some((one) => FAILING.has(one.kind)) || report.not_reached.length > 0 ? 1 : 0;
 }
 
 main().then(

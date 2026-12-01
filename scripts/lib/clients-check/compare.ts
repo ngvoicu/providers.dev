@@ -2,26 +2,38 @@
 // reader's, field by field.
 import type { Values } from "../../../src/core/reading.ts";
 
-export type Column = "provimux" | "pi_provimux" | "pi_cache_keeper";
-export const COLUMNS: readonly Column[] = ["provimux", "pi_provimux", "pi_cache_keeper"];
-export const COLUMN_LABELS: Record<Column, string> = { provimux: "Provimux", pi_provimux: "pi-provimux", pi_cache_keeper: "pi-cache-keeper" };
+/** provimux: contract 1, the figures (frozen, D8); provimux_c2: contract 2, the entries it names and what it adds. */
+export type Column = "provimux" | "provimux_c2" | "pi_provimux" | "pi_cache_keeper";
+export const COLUMNS: readonly Column[] = ["provimux", "provimux_c2", "pi_provimux", "pi_cache_keeper"];
+export const COLUMN_LABELS: Record<Column, string> = { provimux: "Provimux c1", provimux_c2: "Provimux c2", pi_provimux: "pi-provimux", pi_cache_keeper: "pi-cache-keeper" };
 
 export type Field =
   | "access" | "billing" | "price_from"
   | "price.input" | "price.output" | "price.cache_read" | "price.cache_write"
-  | "window" | "max_output" | "lifetime_s" | "long_retention" | "reasoning_levels" | "input_kinds";
-export const FIELDS: readonly Field[] = ["access", "billing", "price_from", "price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output", "lifetime_s", "long_retention", "reasoning_levels", "input_kinds"];
+  | "window" | "max_output" | "lifetime_s" | "long_retention" | "reasoning_levels" | "input_kinds"
+  /** Contract 2: the entry the gateway names or expects, and a value it adds by control id ("adds.cache.retention"). */
+  | "entry" | `adds.${string}`;
+/** The values of section 1, which the reader gives. */
+export type ValueField = Exclude<Field, "entry" | `adds.${string}`>;
+export const FIELDS: readonly ValueField[] = ["access", "billing", "price_from", "price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output", "lifetime_s", "long_retention", "reasoning_levels", "input_kinds"];
 
 /** A client's value of a field: a number, a word, a list, or null for unknown. */
 export type Cell = number | string | string[] | null;
 /** What a column gives for one route in one situation: the fields it holds, and those it holds that could not be read. */
 export interface ColumnValues { values: Partial<Record<Field, Cell>>; notReached: Field[] }
 
-export type Kind = "guessed" | "differs" | "missing" | "not held" | "not reached";
-export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", "not reached"];
+/**
+ * "frozen (contract 1)": a difference of contract 1 that stays on purpose while contract 1 is frozen (D8), listed and
+ * not failing the run (provimux-column.ts, contract1Frozen).
+ */
+export const FROZEN = "frozen (contract 1)";
+export type Kind = "guessed" | "differs" | "missing" | "not held" | "not reached" | typeof FROZEN;
+export const KINDS: readonly Kind[] = ["guessed", "differs", "missing", "not held", "not reached", FROZEN];
+/** The kinds that fail a run. */
+export const FAILING: ReadonlySet<Kind> = new Set(["guessed", "differs", "missing", "not held", "not reached"]);
 
 /** A field of the reader's values, as a cell. */
-export function expectedCell(values: Values, field: Field): Cell {
+export function expectedCell(values: Values, field: ValueField): Cell {
   switch (field) {
     case "price.input": return values.price.input;
     case "price.output": return values.price.output;
@@ -46,7 +58,7 @@ function same(a: Cell, b: Cell): boolean {
  * client writes 0 where it has no value (Pi needs a number), so its 0 agrees with unknown and with 0, and is missing
  * against any other value.
  */
-export function differenceOf(expected: Cell, got: Cell, zeroIsUnknown = false): Exclude<Kind, "not held" | "not reached"> | undefined {
+export function differenceOf(expected: Cell, got: Cell, zeroIsUnknown = false): Exclude<Kind, "not held" | "not reached" | typeof FROZEN> | undefined {
   if (zeroIsUnknown && got === 0) return expected === null || expected === 0 ? undefined : "missing";
   if (expected === null && got === null) return undefined;
   if (expected === null) return "guessed";

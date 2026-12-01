@@ -1,9 +1,15 @@
-// The Provimux column: the figures the scratch gateway holds for the entry a route's answers named, read for one
-// situation. Contract 1 (Provimux's figures today): each key against the field section 1 names for it, and rely_on_s
-// against R6. A figure has no price per service tier, so a request that names one is not compared on its price.
-import { askedLifetime, type Dataset, type Route, type Situation } from "../../../src/core/reading.ts";
-import type { ColumnValues } from "./compare.ts";
-import type { Figures, FiguresEntry } from "./gateway.ts";
+// The two Provimux columns (docs/design/clients-read-as-is.md, section 6).
+//
+// Contract 1 (frozen, D8): the figures the scratch gateway holds for the entry a route's answers named, read for one
+// situation: each key against the field section 1 names for it, and rely_on_s against R6. A figure has no price per
+// service tier, so a request that names one is not compared on its price. Its known differences are marked frozen
+// while contract 1 is (contract1Frozen).
+//
+// Contract 2: no values, only identity. Per entry, the entry the gateway expects on the made-up account of its
+// provider for each model it lists under one of the entry's names, and what it adds to a request there.
+import { askedLifetime, splitRef, type Dataset, type Route, type Situation } from "../../../src/core/reading.ts";
+import { differenceOf, type Cell, type ColumnValues, type Field, type FROZEN, type Kind } from "./compare.ts";
+import { SCRATCH_ACCOUNTS, type EntriesAnswer, type EntriesRow, type Figures, type FiguresEntry } from "./gateway.ts";
 
 /** The entry the column is read for: the one entry the route's single account named; none for any other route. */
 export function provimuxEntryOf(route: Route): string | null {
@@ -56,4 +62,115 @@ export function provimuxValues(data: Dataset, figures: Figures, route: Route, si
     Object.assign(values, { "price.input": input, "price.output": output, "price.cache_read": cache_read, "price.cache_write": cacheWrite(entry, asked, tierWrite) });
   }
   return { values, notReached: [] };
+}
+
+// ---- contract 1's frozen differences (D8)
+
+/** The Provimux release contract 1 is counted frozen from, and for how many releases after it. */
+export const FROZEN_FROM = "v8.1.8-pmx.3";
+export const FROZEN_RELEASES = 2;
+
+/** A Provimux release's version, as its tag or `git describe` gives it ("v8.1.8-pmx.3", "v8.1.8-pmx.3-3-gdf85d5157"): its numbers, or null. */
+export function pmxVersion(version: string | null): number[] | null {
+  const match = version?.match(/^v?(\d+)\.(\d+)\.(\d+)-pmx\.(\d+)(?:-\d+-g[0-9a-f]+)?$/);
+  return match ? match.slice(1).map(Number) : null;
+}
+
+const compareVersions = (a: number[], b: number[]) => {
+  for (let i = 0; i < 4; i++) if (a[i] !== b[i]) return (a[i] as number) - (b[i] as number);
+  return 0;
+};
+
+/**
+ * Whether contract 1's known differences are counted as frozen for this gateway: while it serves contract 1, and is
+ * at most FROZEN_RELEASES Provimux releases after FROZEN_FROM. A release is a tag `v<x.y.z>-pmx.<n>`: those of the
+ * Provimux checkout (`releaseTags`) and the gateway's own, and each implies the releases before it on the same base
+ * (pmx.6 implies pmx.1 to pmx.5). A build between two releases counts as the release before it. A version that is no
+ * Provimux release's, or a gateway without contract 1: not frozen, so they fail again.
+ */
+export function contract1Frozen(version: string | null, releaseTags: string[], contract: number | null): { frozen: boolean; why: string } {
+  if (contract !== 1) return { frozen: false, why: "the gateway serves contract 1 no more" };
+  const own = pmxVersion(version);
+  const from = pmxVersion(FROZEN_FROM) as number[];
+  if (!own) return { frozen: false, why: `the gateway's version (${version ?? "unknown"}) is no Provimux release's, so the releases since ${FROZEN_FROM} cannot be counted` };
+  const releases = new Map<string, number[]>();
+  for (const tag of [...releaseTags, version as string]) {
+    const parsed = pmxVersion(tag);
+    for (let n = 1; parsed && n <= (parsed[3] as number); n++) {
+      const release = [...parsed.slice(0, 3), n];
+      if (compareVersions(release, from) > 0 && compareVersions(release, own) <= 0) releases.set(release.join("."), release);
+    }
+  }
+  const since = releases.size;
+  return since <= FROZEN_RELEASES
+    ? { frozen: true, why: `${since} release${since === 1 ? "" : "s"} after ${FROZEN_FROM}; frozen until ${FROZEN_RELEASES} releases after it, or until contract 1 is removed` }
+    : { frozen: false, why: `${since} releases after ${FROZEN_FROM}: more than the ${FROZEN_RELEASES} contract 1 is frozen for` };
+}
+
+/**
+ * The differences contract 1 keeps on purpose (the decision of 2026-12-01): its lifetime (rely_on_s, its own rule, not
+ * R6), its billing kinds, and its prices above a prompt size (its tiers).
+ */
+export function isFrozenDifference(field: Field | null, caseLabel: string): boolean {
+  if (field === "lifetime_s" || field === "billing") return true;
+  return field !== null && field.startsWith("price.") && caseLabel.startsWith("input > ");
+}
+
+// ---- contract 2: the entry Provimux names or expects, and what it adds
+
+/** The names a gateway may list an entry under: its model id, and the id, aliases and variants of its listing row. */
+export function gatewayNamesOf(data: Dataset, ref: string): Set<string> {
+  const split = splitRef(ref);
+  const names = new Set<string>(split ? [split.model] : []);
+  const listing = (data.listings as Array<{ provider: string; models: Array<{ id: string; aliases?: string[]; variants?: string[]; entry: { provider: string; model: string } | null }> | null }>).find((one) => one.provider === split?.provider);
+  for (const row of listing?.models ?? []) {
+    if (row.entry?.provider !== split?.provider || row.entry?.model !== split?.model) continue;
+    for (const name of [row.id, ...(row.aliases ?? []), ...(row.variants ?? [])]) names.add(name);
+  }
+  return names;
+}
+
+/** One gateway model the made-up account of the entry's provider serves under one of its names, and its row. */
+export interface Contract2Row { model: string; row: EntriesRow }
+
+/** The rows of the made-up account of `ref`'s provider for the models listed under its names; [] where it lists none. */
+export function contract2Rows(data: Dataset, entries: EntriesAnswer, ref: string): Contract2Row[] {
+  const provider = splitRef(ref)?.provider;
+  const account = provider ? SCRATCH_ACCOUNTS[provider] : undefined;
+  if (!account) return [];
+  const names = gatewayNamesOf(data, ref);
+  const rows: Contract2Row[] = [];
+  for (const model of entries.data) {
+    // A login's own prefix (devin/…) is the gateway's way of listing the name, not another name.
+    const bare = model.id.startsWith(`${account.row.provider}/`) ? model.id.slice(account.row.provider.length + 1) : model.id;
+    if (!names.has(model.id) && !names.has(bare)) continue;
+    const row = (model.accounts ?? []).find((one) => one.provider === account.row.provider && one.kind === account.row.kind);
+    if (row) rows.push({ model: model.id, row });
+  }
+  return rows;
+}
+
+/** A difference of the contract-2 column, before the route's group and id are put on it. */
+export interface Contract2Difference { kind: Exclude<Kind, "not held" | "not reached" | typeof FROZEN>; case: string; field: Field; expected: Cell; got: Cell }
+
+/**
+ * Contract 2 for one entry: on each row, the entry it expects against the entry providers.dev says serves (R2: the
+ * route's own), and each value it adds against the options the entry's control publishes (R5). Provimux adds a value
+ * the entry has no control for: guessed; one no option of the control has: differs.
+ */
+export function contract2Differences(data: Dataset, ref: string, rows: Contract2Row[]): Contract2Difference[] {
+  const summary = (data.summaries as Array<{ ref: string; request_controls?: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>).find((one) => one.ref === ref);
+  const out: Contract2Difference[] = [];
+  for (const { model, row } of rows) {
+    const label = `as ${model}`;
+    const kind = differenceOf(ref, row.expected ?? null);
+    if (kind) out.push({ kind, case: label, field: "entry", expected: ref, got: row.expected ?? null });
+    for (const [control, value] of Object.entries(row.adds ?? {})) {
+      const item = summary?.request_controls?.items.find((one) => one.id === control);
+      const options = (item?.options ?? []).filter((one) => one.value !== null).map((one) => String(one.value));
+      if (!item || options.length === 0) out.push({ kind: "guessed", case: label, field: `adds.${control}`, expected: null, got: value });
+      else if (!options.includes(value)) out.push({ kind: "differs", case: label, field: `adds.${control}`, expected: options, got: value });
+    }
+  }
+  return out;
 }
