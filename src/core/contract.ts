@@ -13,7 +13,7 @@ import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, Do
 import { BillingUnitSchema, ConditionSchema, PolicyEvidenceSchema, PricingRuleSchema, PricingSchema, RequestBindingSchema, RequestControlSchema, RequestControlsSchema, RequestOptionSchema, RequestSettingSchema } from "./policy-contract.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import type { InputWindow, InputWindowMeasurement } from "./limits.ts";
-import type { NextPriceChange, PriceAtPublication, RateInEffect } from "./price-at.ts";
+import type { NextPriceChange, PriceAtPublication, RateInEffect, ServiceTierPrice } from "./price-at.ts";
 import type { CanonicalModel, CanonicalModelDetail, Correction, Documentation, Facets, ModelInputWindowEnd } from "./resources.ts";
 import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } from "./pi.ts";
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
@@ -566,9 +566,18 @@ export const PriceChangeSchema = z
     at: z.iso.datetime().describe("The instant in UTC from which the rates in effect change."),
     rates: z.array(RateInEffectSchema).describe("The rate of every charge in effect from that instant, as rates of price_at_publication."),
     begins: z.array(z.string()).describe("The ids of the rules on the date alone that begin to hold at that instant."),
-    ends: z.array(z.string()).describe("The ids of the rules on the date alone that stop holding at that instant."),
+    ends: z.array(z.string()).describe("The ids of the rules on the date alone that stop holding at that instant. In an item of service_tiers, the ids of every rule that reads the date and stops holding then for a request that names its tier."),
+    tiers: z.array(PriceTierSchema).describe("The price by size of request from that instant, as tiers of price_at_publication: every part filled. Empty = the rules state no tier. Since 1.20.0."),
   })
-  .describe("The next dated change of an entry's price after generated_at.") satisfies z.ZodType<NextPriceChange>;
+  .describe("The next dated change of an entry's price after generated_at: of its rates, or since 1.20.0 of its price by size.") satisfies z.ZodType<NextPriceChange>;
+export const ServiceTierPriceSchema = z
+  .strictObject({
+    value: z.string().min(1).describe("The service tier as a request names it (request.service_tier of a rule): priority, ultrafast, flex, fast and so on."),
+    rates: z.array(RateInEffectSchema).describe("The rate of every charge in effect at generated_at for a request that names this tier, as rates of price_at_publication, with the rules that read the tier applied in listed order with the others: a multiplier of the tier scales the rates it covers (Ultra Fast 6 times), a set of the tier replaces one. A charge the tier's rules do not touch keeps its rate (a web search)."),
+    tiers: z.array(PriceTierSchema).describe("The same by size of request, every part filled, as tiers of price_at_publication. Empty = the rules state no tier."),
+    next_change: PriceChangeSchema.nullable().describe("The next dated change of this tier's price after generated_at, with its rates and tiers from then; begins and ends name every rule that reads the date and begins or stops holding then for a request that names this tier (Ultra Fast 3 times the price before a date, 6 times from it). Null = none. It does not move next_change of price_at_publication."),
+  })
+  .describe("The price of a request that names one service tier, worked out from pricing.rules when the data is built: what a client reads for a Fast or Ultra Fast request, with no multiplier to apply. Since 1.20.0.") satisfies z.ZodType<ServiceTierPrice>;
 export const PriceAtPublicationSchema = z
   .strictObject({
     rates: z.array(RateInEffectSchema).describe("The rate of every charge in effect at generated_at, in the order of the rules: input, output, reasoning output, cache read, cache write and the cache-write prices keyed by lifetime, and every other charge, each in its own unit. text.input and text.output per million tokens in US dollars are price_in and price_out. Where rule_order is null, the base rates alone. Empty = no rate is known."),
@@ -577,7 +586,9 @@ export const PriceAtPublicationSchema = z
       holds: z.boolean().describe("Whether the rule holds at generated_at."),
       sets_rate: z.boolean().describe("Whether the rule sets a rate in effect at generated_at: it holds, and for at least one charge no rule listed after it has replaced the rate it set (a multiply that holds sets the rate it scales, unless a later set replaced that rate). False on a rule that holds = a later rule has replaced every rate it set, for example a price from one date after the price from a later date began: it is no longer what a request pays. False on every rule where rule_order is null. Since 1.13.0."),
     })).describe("Every rule of pricing whose condition is the date of the request alone (request.date), in the order of the rules, whether it holds at generated_at, and whether it sets a rate in effect then. Empty = the entry has none."),
-    next_change: PriceChangeSchema.nullable().describe("The first instant after generated_at at which the rates in effect change, and the rates from then. Null = no dated rule changes them after generated_at, or rule_order is null."),
+    next_change: PriceChangeSchema.nullable().describe("The first instant after generated_at at which the rates in effect change (since 1.20.0, or the price by size), and the rates and tiers from then. Null = no dated rule changes them after generated_at, or rule_order is null. A service tier's own change does not move it: that is next_change of its item of service_tiers."),
+    tiers: z.array(PriceTierSchema).describe("The price by size of request in effect at generated_at: one tier per size at which the price changes, ascending, each the price of a request just above input_tokens_above, with every rule on the date alone that holds then applied, as in rates. Every part is filled: a part the rules do not set at a size keeps the rate in effect below it. cache_write_lifetimes as in safe.price (1.17.0); cache_write is the plain write price, else that of the shortest lifetime. Empty = the rules state no tier, or rule_order is null. Since 1.20.0."),
+    service_tiers: z.array(ServiceTierPriceSchema).describe("One item per value of request.service_tier the entry's rules name, in the order of the rules: the price of a request that names that tier. Empty = the rules name none, or rule_order is null. A request that names a tier with no item has no published price. Since 1.20.0."),
   })
   .describe("The price of an entry at the publication time, generated_at, worked out once when the data is built, as price_in and price_out are: what a page prints as the rates in effect, so that it compares no date. Two publications between the same two dated changes give the same object. Since 1.12.0.") satisfies z.ZodType<PriceAtPublication>;
 
@@ -609,7 +620,7 @@ export const EntrySummarySchema = z
     price_in: z.number().nullable().describe("The price of text input in US dollars per million tokens in effect at generated_at: the base rate, with every rule whose condition is the date of the request alone (request.date) and holds at generated_at applied (a set replaces it, a multiply scales it), and no other conditional rate. It moves when a dated change is passed, at the next publication. On a subscription entry it is the API reference price named by price_from, or, where price_from is null and pricing.billing is per_use, the price the provider documents for the entry itself. Null = unknown, or priced in another unit."),
     price_out: z.number().nullable().describe("The same for output."),
     price_from: z.string().nullable().describe("On a subscription entry: the ref of the API entry whose list price this is. The entry itself is not paid per token. Null = the price is the entry's own."),
-    price_at_publication: PriceAtPublicationSchema.describe("The price at generated_at of every charge, which rule on the date alone holds then, and the next dated change. Since 1.12.0."),
+    price_at_publication: PriceAtPublicationSchema.describe("The price at generated_at of every charge, which rule on the date alone holds then, and the next dated change. Since 1.12.0; since 1.20.0 also the price by size of request (tiers) and by service tier (service_tiers)."),
     api_twin: apiTwin.describe(`${DEPRECATED} providers_dev.api_twin of the full entry. Since 1.18.0.`),
     api_twin_unknown_reason: apiTwinUnknown.describe(`${DEPRECATED} providers_dev.api_twin_unknown_reason of the full entry. Since 1.18.0.`),
     counted_price: countedPrice.describe(`${DEPRECATED} providers_dev.counted_price of the full entry. Since 1.18.0.`),
@@ -1033,6 +1044,7 @@ export const COMPONENTS = {
   PriceAtPublication: PriceAtPublicationSchema,
   RateInEffect: RateInEffectSchema,
   PriceChange: PriceChangeSchema,
+  ServiceTierPrice: ServiceTierPriceSchema,
   RequestBinding: RequestBindingSchema,
   RequestSetting: RequestSettingSchema,
   RequestOption: RequestOptionSchema,

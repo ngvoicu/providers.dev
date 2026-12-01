@@ -2,8 +2,8 @@
 
 Status: decided on 2026-12-01 ("Decisions", below). Built in this repository: the reading rules in the API
 documentation, the reference reader, the worked examples and the consistency check (sections 1, 3 addition 2, and 6;
-"What is built", at the end). Not built yet: API 1.18.0 (addition 1, a task of its own), the data items b to e, and
-the three clients' changes. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
+"What is built", at the end), and addition 1 as API 1.20.0 (1.18.0 and 1.19.0 went to other changes of the same day).
+Not built yet: the data items b to e, and the three clients' changes. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
 `2fdedcfad0a038dc`), pi-cache-keeper `d813ae2`, pi-provimux `5adebf8` and Provimux `origin/main` `048bf6d`.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
@@ -669,6 +669,14 @@ of section 5. Each client's cleanup then adds its seam and the adapter goes.
   deprecated mirrors of the reference (removed in v2), derived from the one choice in `labEntry`. `Values.counted_at`
   is gone; the examples' `acme-plan/acme-pro` is a reference entry. Subscription entries that lacked a canonical model
   got one as authored data, so their reference price is published.
+- **API 1.20.0 is addition 1.** `price_at_publication` has `tiers` and `service_tiers`, and its `next_change` has
+  `tiers`, as section 3 shapes them (`ServiceTierPrice` is the new component), worked out in `priceAtPublication`
+  (`src/core/price-at.ts`): a request of each size and each named service tier is read with the rules in listed
+  order, as `rates` is. A tier is published at each size where the price changes; a rule that sets the price it
+  already has makes none. A service tier's `next_change` names in `begins` and `ends` every rule that reads the date
+  and begins or stops holding for a request naming that tier (Bedrock's Ultra Fast, 3 then 6 times from
+  2027-03-01); the top-level `next_change` also moves where only the price by size changes. R3 and R4 in the guide
+  name the fields; the reader already read them.
 - **The worked examples:** `public/reading-examples.json`, published at `https://providers.dev/reading-examples.json`:
   a fictional dataset cut to the fields the rules read, and 25 examples (a route, a situation, the values), each
   naming the rules it shows. `tests/reading.test.ts` runs the reader over them.

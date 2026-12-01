@@ -125,7 +125,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   effect then, cache-write prices by lifetime included), `date_rules` (whether each rule on `request.date` alone
   holds, and since 1.13.0 `sets_rate`: whether it sets a rate in effect, which a rule that holds no longer does once a
   rule listed after it has replaced every rate it set) and `next_change` (its instant, rates, and the rules that begin
-  or end). A page that shows the rates in effect
+  or end). Since API 1.20.0 also `tiers` (the price by size in effect, every part filled), `service_tiers` (the price
+  of a request that names each service tier the rules name, with its own `next_change`) and `tiers` in `next_change`,
+  all worked out from `pricing.rules` in the same function: never authored, never a multiplier left for a client. A page that shows the rates in effect
   prints these, never the base rules beside a moved headline. A page compares no date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
   gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a

@@ -17,6 +17,8 @@ import type { Condition, PricingInput, PricingRuleInput } from "../src/core/poli
 import { dateSpan, holdsAt, priceAt, priceAtPublication, type RateInEffect } from "../src/core/price-at.ts";
 import { conditionText, instantText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
+import { foldIntroductory } from "../src/core/introductory.ts";
+import type { PriceTier } from "../src/core/safe.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { builtPage, depsFrom, type Deps, extensionOf, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -110,14 +112,14 @@ describe("every charge at the publication time, which dated rule holds, and the 
     const price = priceAtPublication(swe, at("2026-11-30T22:51:00Z"));
     expect(price.rates).toEqual([rate("text.input", 0), rate("text.output", 0), rate("text.cache_read", 0)]);
     expect(price.date_rules).toEqual([...ids("reduced"), ...ids("list")].map((id) => ({ id, holds: false, sets_rate: false })));
-    expect(price.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 0.5), rate("text.output", 2.5), rate("text.cache_read", 0.05)], begins: ids("reduced"), ends: [] });
+    expect(price.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 0.5), rate("text.output", 2.5), rate("text.cache_read", 0.05)], begins: ids("reduced"), ends: [], tiers: [] });
   });
 
   it("devin/swe-2 at 2026-12-01 08:00 UTC: the reduced price, the rows with it, list pricing next", () => {
     const price = priceAtPublication(swe, at("2026-12-01T08:00:00Z"));
     expect(price.rates).toEqual([rate("text.input", 0.5), rate("text.output", 2.5), rate("text.cache_read", 0.05)]);
     expect(price.date_rules).toEqual([...ids("reduced").map((id) => ({ id, holds: true, sets_rate: true })), ...ids("list").map((id) => ({ id, holds: false, sets_rate: false }))]);
-    expect(price.next_change).toEqual({ at: "2027-01-01T08:00:00.000Z", rates: [rate("text.input", 3), rate("text.output", 15), rate("text.cache_read", 0.3)], begins: ids("list"), ends: [] });
+    expect(price.next_change).toEqual({ at: "2027-01-01T08:00:00.000Z", rates: [rate("text.input", 3), rate("text.output", 15), rate("text.cache_read", 0.3)], begins: ids("list"), ends: [], tiers: [] });
     // One reading: the headline is the rates' input and output.
     expect([priceAt(swe, "input", at("2026-12-01T08:00:00Z")), priceAt(swe, "output", at("2026-12-01T08:00:00Z"))]).toEqual([0.5, 2.5]);
   });
@@ -160,7 +162,7 @@ describe("every charge at the publication time, which dated rule holds, and the 
     const before = priceAtPublication(record, at("2026-11-30T22:51:00Z"));
     expect(before.rates).toEqual([rate("text.input", 2), rate("text.cache_read", 0.1), rate("text.cache_write", 2), rate("text.output", 10)]);
     expect(before.date_rules).toEqual(["regular.input", "regular.cache_read", "regular.output"].map((id) => ({ id, holds: false, sets_rate: false })));
-    expect(before.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 4), rate("text.cache_read", 0.2), rate("text.cache_write", 2), rate("text.output", 20)], begins: ["regular.input", "regular.cache_read", "regular.output"], ends: [] });
+    expect(before.next_change).toEqual({ at: "2026-12-01T08:00:00.000Z", rates: [rate("text.input", 4), rate("text.cache_read", 0.2), rate("text.cache_write", 2), rate("text.output", 20)], begins: ["regular.input", "regular.cache_read", "regular.output"], ends: [], tiers: [] });
     const after = priceAtPublication(record, at("2026-12-01T08:00:00Z"));
     expect(after.rates).toEqual(before.next_change!.rates);
     expect(after.date_rules.every((item) => item.holds && item.sets_rate)).toBe(true);
@@ -169,10 +171,10 @@ describe("every charge at the publication time, which dated rule holds, and the 
 
   it("leaves an entry with no dated rule as its base rates, the same at every instant", () => {
     const record = pricing([set("text.input", 1, null), set("text.output", 4, null), set("text.cache_read", 0.1, null), set("text.cache_write", 1.25, null), set("text.reasoning_output", 4, null)]);
-    const expected = { rates: [rate("text.input", 1), rate("text.output", 4), rate("text.cache_read", 0.1), rate("text.cache_write", 1.25), rate("text.reasoning_output", 4)], date_rules: [], next_change: null };
+    const expected = { rates: [rate("text.input", 1), rate("text.output", 4), rate("text.cache_read", 0.1), rate("text.cache_write", 1.25), rate("text.reasoning_output", 4)], date_rules: [], next_change: null, tiers: [], service_tiers: [] };
     for (const instant of ["2026-11-30T22:51:00Z", "2026-12-01T08:00:00Z", "2027-01-02T04:17:00Z"]) expect(priceAtPublication(record, at(instant))).toEqual(expected);
     // No pricing at all: nothing in effect.
-    expect(priceAtPublication(pricingOf({}, "api", null, []), at("2026-12-01T08:00:00Z"))).toEqual({ rates: [], date_rules: [], next_change: null });
+    expect(priceAtPublication(pricingOf({}, "api", null, []), at("2026-12-01T08:00:00Z"))).toEqual({ rates: [], date_rules: [], next_change: null, tiers: [], service_tiers: [] });
   });
 
   it("keeps rules on anything else conditional, reads the cache-write prices by lifetime, and ends a dated multiplier", () => {
@@ -188,22 +190,23 @@ describe("every charge at the publication time, which dated rule holds, and the 
     const before = priceAtPublication(record, at("2026-11-29T13:20:00Z"));
     expect(before.rates).toEqual([rate("text.input", 2), rate("text.output", 10), rate("text.cache_write", 2.5, 300), rate("text.cache_write", 4, 3600)]);
     expect(before.date_rules).toEqual([{ id: "text.*x0.5", holds: true, sets_rate: true }]);
-    expect(before.next_change).toEqual({ at: "2026-12-01T00:00:00.000Z", rates: [rate("text.input", 4), rate("text.output", 20), rate("text.cache_write", 5, 300), rate("text.cache_write", 8, 3600)], begins: [], ends: ["text.*x0.5"] });
+    expect(before.next_change).toEqual({ at: "2026-12-01T00:00:00.000Z", rates: [rate("text.input", 4), rate("text.output", 20), rate("text.cache_write", 5, 300), rate("text.cache_write", 8, 3600)], begins: [], ends: ["text.*x0.5"], tiers: [] });
     // Where the order of the rules is not established: the base rates, and no change worked out.
     const unordered = priceAtPublication(pricing([set("text.input", 1, null), set("text.input", 2, date("gte", "2026-12-01"))], null), at("2027-01-01T00:00:00Z"));
-    expect(unordered).toEqual({ rates: [rate("text.input", 1)], date_rules: [{ id: "text.input:2", holds: true, sets_rate: false }], next_change: null });
+    expect(unordered).toEqual({ rates: [rate("text.input", 1)], date_rules: [{ id: "text.input:2", holds: true, sets_rate: false }], next_change: null, tiers: [], service_tiers: [] });
   });
 
-  it("is in the OpenAPI document as three components and a key of every summary, since 1.12.0; sets_rate since 1.13.0", () => {
+  it("is in the OpenAPI document as components and a key of every summary, since 1.12.0; sets_rate since 1.13.0; tiers and service_tiers since 1.20.0", () => {
     const document = openapi() as { info: { version: string }; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } };
     const schemas = document.components.schemas;
-    expect(document.info.version).toBe("1.19.0");
-    expect(Object.keys(schemas.PriceAtPublication!.properties!)).toEqual(["rates", "date_rules", "next_change"]);
+    expect(document.info.version).toBe("1.20.0");
+    expect(Object.keys(schemas.PriceAtPublication!.properties!)).toEqual(["rates", "date_rules", "next_change", "tiers", "service_tiers"]);
     const dateRule = (schemas.PriceAtPublication!.properties!.date_rules as { items: { properties: Record<string, unknown>; required: string[] } }).items;
     expect(Object.keys(dateRule.properties)).toEqual(["id", "holds", "sets_rate"]);
     expect(dateRule.required).toEqual(["id", "holds", "sets_rate"]);
     expect(Object.keys(schemas.RateInEffect!.properties!)).toEqual(["meter", "lifetime_s", "lifetime_value", "amount", "currency", "unit"]);
-    expect(Object.keys(schemas.PriceChange!.properties!)).toEqual(["at", "rates", "begins", "ends"]);
+    expect(Object.keys(schemas.PriceChange!.properties!)).toEqual(["at", "rates", "begins", "ends", "tiers"]);
+    expect(Object.keys(schemas.ServiceTierPrice!.properties!)).toEqual(["value", "rates", "tiers", "next_change"]);
     expect(schemas.EntrySummary!.required).toContain("price_at_publication");
   });
 
@@ -212,6 +215,140 @@ describe("every charge at the publication time, which dated rule holds, and the 
     expect(priceAtPublication(swe, at("2026-12-02T04:17:00Z"))).toEqual(priceAtPublication(swe, at("2026-12-31T22:51:00Z")));
   });
 });
+// ---- the price by size and by service tier, worked out (API 1.20.0)
+
+/** An imported entry's cost as models.dev gives it in the snapshot (data/upstream), read as the build reads it. */
+const imported = (provider: string, model: string): { cost: JsonObject; pricing: ReturnType<typeof pricingOf> } => {
+  const file = JSON.parse(readFileSync(join(ROOT, "data", "upstream", "providers", `${provider}.json`), "utf8")) as { models: Record<string, JsonObject> };
+  const cost = file.models[model]!.cost as JsonObject;
+  return { cost, pricing: pricingOf({ cost }, "api", null, []) };
+};
+/** A tier as price_at_publication gives it, cache writes by lifetime in seconds. */
+const tier = (above: number, input: number | null, output: number | null, cache_read: number | null, cache_write: number | null, lifetimes: [number, number][] = []): PriceTier => ({
+  input_tokens_above: above, input, output, cache_read, cache_write, cache_write_lifetimes: lifetimes.map(([lifetime_s, price]) => ({ lifetime_s, lifetime_value: null, price })),
+});
+/** The text rates of a list in US dollars per million tokens, by meter (a lifetime after @). */
+const text = (rates: readonly RateInEffect[]): Record<string, number> =>
+  Object.fromEntries(rates.filter((item) => item.meter.startsWith("text.")).map((item) => [`${item.meter}${item.lifetime_s === null ? "" : `@${item.lifetime_s}`}`, item.amount]));
+
+describe("the price in effect by size and by service tier, worked out from the rules (1.20.0)", () => {
+  const now = at("2026-12-01T12:00:00Z");
+
+  it("openai/gpt-6.1-sol: Ultra Fast at the multiplier the data publishes, 6 times every text rate, by size too; a web search untouched", () => {
+    const { cost, pricing: record } = imported("openai", "gpt-6.1-sol");
+    // The published multiplier, read from the data: 6, not the 2 of Priority.
+    const factors = Object.fromEntries((cost.multipliers as { when: { service_tier?: { equals: string } }; factor: { text: number } }[]).filter((item) => item.when.service_tier).map((item) => [item.when.service_tier!.equals, item.factor.text]));
+    expect(factors).toEqual({ priority: 2, ultrafast: 6, flex: 0.5 });
+    const price = priceAtPublication(record, now);
+    expect(price.service_tiers.map((item) => item.value)).toEqual(["priority", "ultrafast", "flex"]);
+    const ultra = price.service_tiers.find((item) => item.value === "ultrafast")!;
+    expect(text(ultra.rates)).toEqual({ "text.input": 12, "text.cache_read": 0.6, "text.output": 60, "text.cache_write@1800": 15, "text.cache_write@43200": 30 });
+    expect(ultra.rates.find((item) => item.meter === "web_search")?.amount).toBe(10);
+    expect(ultra.tiers).toEqual([tier(272000, 24, 90, 1.2, 30, [[1800, 30], [43200, 60]])]);
+    expect(ultra.next_change).toBeNull();
+    // Every Ultra Fast rate is 6 times the base rate of the same charge, at both sizes.
+    expect(Object.entries(text(ultra.rates)).every(([meter, amount]) => amount === Number((text(price.rates)[meter]! * 6).toPrecision(12)))).toBe(true);
+    expect(text(price.service_tiers[0]!.rates)["text.input"]).toBe(4);
+    // The base price is untouched: the region multiplier stays out, as in rates, and the top-level change is none.
+    expect(text(price.rates)).toEqual({ "text.input": 2, "text.cache_read": 0.1, "text.output": 10, "text.cache_write@1800": 2.5, "text.cache_write@43200": 5 });
+    expect(price.tiers).toEqual([tier(272000, 4, 15, 0.2, 5, [[1800, 5], [43200, 10]])]);
+    expect(price.next_change).toBeNull();
+  });
+
+  it("anthropic/claude-haiku-5-5: a size tier with its cache writes per lifetime, the default write the 5-minute one", () => {
+    const price = priceAtPublication(imported("anthropic", "claude-haiku-5-5").pricing, now);
+    expect(price.tiers).toEqual([tier(100000, 0.5, 2.5, 0.05, 0.625, [[300, 0.625], [3600, 1]])]);
+    // The US-region multiplier reads the region: no item, and the rules name no service tier.
+    expect(price.service_tiers).toEqual([]);
+  });
+
+  it("fills every part of a tier from the rate below it, keeps a write keyed by a lifetime only at its own size, and leaves out a size where nothing changes", () => {
+    const size = (op: "gt" | "gte", value: number): Condition => ({ kind: "predicate", field: "request.context_tokens", op, value });
+    const lifetime = (seconds: number): Condition => ({ kind: "predicate", field: "cache.retention_s", op: "eq", value: seconds });
+    const record = pricing([
+      set("text.input", 1, null), set("text.output", 5, null), set("text.cache_read", 0.1, null),
+      set("text.cache_write", 1.25, lifetime(300)), set("text.cache_write", 2, lifetime(3600)),
+      set("text.input", 2, size("gt", 200000)),
+      set("text.cache_write", 2.5, { kind: "all", conditions: [size("gt", 200000), lifetime(300)] }),
+      set("text.output", 8, size("gte", 1000001)),
+      set("text.input", 1, size("gt", 5000000)),
+    ]);
+    expect(priceAtPublication(record, now).tiers).toEqual([
+      // Output and cache read are not set above 200,000: the rates below. The 1-hour write keeps its base price.
+      tier(200000, 2, 5, 0.1, 2.5, [[300, 2.5], [3600, 2]]),
+      // gte 1,000,001 is a tier above 1,000,000; input stays the 200,000 tier's.
+      tier(1000000, 2, 8, 0.1, 2.5, [[300, 2.5], [3600, 2]]),
+      // Above 5,000,000 input is set again, to the base price: listed after the 200,000 rule, so it holds.
+      tier(5000000, 1, 8, 0.1, 2.5, [[300, 2.5], [3600, 2]]),
+    ]);
+    // A rule that sets the price it already has at that size changes nothing: no tier.
+    const same = pricing([set("text.input", 1, null), set("text.input", 1, size("gt", 100000))]);
+    expect(priceAtPublication(same, now).tiers).toEqual([]);
+  });
+
+  it("a folded introductory price: the price that follows it, by size and by service tier, with nothing dated left", () => {
+    // Gemini 4 Argon's shape on models.dev: Priority 1.8 times, and the price doubles from 2026-12-01, which
+    // data/authored/introductory-prices.yaml folds; here with a size tier, which the fold doubles too.
+    const cost = {
+      text: { input: { price: 2, cache: { read: 0.2 }, overrides: [{ when: { context: { gt: 200000 } }, price: 4 }] }, output: { price: 10 } },
+      multipliers: [
+        { when: { service_tier: { equals: "priority" } }, factor: { text: 1.8 } },
+        { when: { date: { gte: "2026-12-01" } }, factor: { text: 2 } },
+      ],
+    } as unknown as JsonObject;
+    const folded = foldIntroductory(cost, { when: { date: { gte: "2026-12-01" } }, factor: { text: 2 } } as never);
+    if (!("cost" in folded)) throw new Error(folded.problem);
+    const record = pricingOf({ cost: folded.cost }, "api", null, []);
+    // Before the date as after it: the doubled price, which is the list price the entry shows.
+    for (const instant of ["2026-11-15T12:00:00Z", "2027-01-15T12:00:00Z"]) {
+      const price = priceAtPublication(record, at(instant));
+      expect(text(price.rates)).toEqual({ "text.input": 4, "text.cache_read": 0.4, "text.output": 20 });
+      expect(price.tiers).toEqual([tier(200000, 8, 20, 0.4, null)]);
+      expect(price.service_tiers).toEqual([{ value: "priority", rates: expect.anything(), tiers: [tier(200000, 14.4, 36, 0.72, null)], next_change: null }]);
+      expect(text(price.service_tiers[0]!.rates)).toEqual({ "text.input": 7.2, "text.cache_read": 0.72, "text.output": 36 });
+      expect([price.date_rules, price.next_change]).toEqual([[], null]);
+    }
+    // Unfolded, the same rules would show the introductory half before the date, and a change at it.
+    const unfolded = priceAtPublication(pricingOf({ cost }, "api", null, []), at("2026-11-15T12:00:00Z"));
+    expect(unfolded.tiers).toEqual([tier(200000, 4, 10, 0.2, null)]);
+    expect(unfolded.next_change?.tiers).toEqual([tier(200000, 8, 20, 0.4, null)]);
+  });
+
+  it("a dated change: the base price's next change carries its tiers, and a service tier's own change stays in its item (Bedrock's Ultra Fast, 3 then 6 times)", () => {
+    const record = imported("amazon-bedrock", "global.openai.gpt-6.2-astra").pricing;
+    const price = priceAtPublication(record, now);
+    // The base price has no dated rule: no change, whatever Ultra Fast does.
+    expect(price.next_change).toBeNull();
+    expect(price.tiers).toEqual([tier(272000, 16, 60, 0.8, 20, [[1800, 20]])]);
+    const ultra = price.service_tiers.find((item) => item.value === "ultrafast")!;
+    expect(text(ultra.rates)).toEqual({ "text.input": 24, "text.cache_read": 1.2, "text.output": 120, "text.cache_write@1800": 30 });
+    expect(ultra.tiers).toEqual([tier(272000, 48, 180, 2.4, 60, [[1800, 60]])]);
+    expect(ultra.next_change).toEqual({
+      at: "2027-03-01T00:00:00.000Z",
+      rates: expect.anything(),
+      begins: ["cost.multipliers[1].factor.text"],
+      ends: ["cost.multipliers[0].factor.text"],
+      tiers: [tier(272000, 96, 360, 4.8, 120, [[1800, 120]])],
+    });
+    expect(text(ultra.next_change!.rates)).toEqual({ "text.input": 48, "text.cache_read": 2.4, "text.output": 240, "text.cache_write@1800": 60 });
+    // From that instant the 6 times is the price, and nothing changes after it.
+    const later = priceAtPublication(record, at("2027-03-01T00:00:00Z")).service_tiers.find((item) => item.value === "ultrafast")!;
+    expect([later.rates, later.tiers, later.next_change]).toEqual([ultra.next_change!.rates, ultra.next_change!.tiers, null]);
+
+    // A scheduled rise of the whole price (Databricks' 1.25 times from 2027-02-01), with a size tier and Priority:
+    // the base change carries the tiers from then, and Priority's own item changes at the same instant.
+    const size: Condition = { kind: "predicate", field: "request.context_tokens", op: "gt", value: 200000 };
+    const priority: Condition = { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" };
+    const rise = pricing([set("text.input", 2, null), set("text.output", 8, null), set("text.input", 4, size), times("*", 1.8, priority), times("*", 1.25, date("gte", "2027-02-01"))]);
+    const before = priceAtPublication(rise, now);
+    expect(before.next_change).toEqual({ at: "2027-02-01T00:00:00.000Z", rates: [rate("text.input", 2.5), rate("text.output", 10)], begins: ["*x1.25"], ends: [], tiers: [tier(200000, 5, 10, null, null)] });
+    expect(before.service_tiers[0]!.tiers).toEqual([tier(200000, 7.2, 14.4, null, null)]);
+    expect(before.service_tiers[0]!.next_change).toEqual({ at: "2027-02-01T00:00:00.000Z", rates: [rate("text.input", 4.5), rate("text.output", 18)], begins: ["*x1.25"], ends: [], tiers: [tier(200000, 9, 18, null, null)] });
+    const after = priceAtPublication(rise, at("2027-02-01T00:00:00Z"));
+    expect([after.rates, after.tiers, after.next_change]).toEqual([before.next_change!.rates, before.next_change!.tiers, null]);
+  });
+});
+
 const REF = "added-login/lab/model-2";
 const SITE = "https://providers.dev";
 const shell = `<html><head><title>${MARK.title}</title><meta name="description" content="${MARK.description}">${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;

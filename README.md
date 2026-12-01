@@ -1063,7 +1063,13 @@ then; conditional prices are in `pricing.rules`. Original source fields are pres
 1.12.0) gives the same for every charge: `rates` (cache-write prices by lifetime included), `date_rules` (whether each
 rule on the date alone holds then, and since 1.13.0 `sets_rate`: whether it sets a rate in effect, which a rule that
 holds no longer does once a later rule has replaced every rate it set) and `next_change` (its instant, rates, and the
-rules that begin or end), worked out in `priceAtPublication` (`src/core/price-at.ts`).
+rules that begin or end), worked out in `priceAtPublication` (`src/core/price-at.ts`). Since API 1.20.0 it also
+gives the price by size and by service tier, worked out from the same rules so that a client multiplies nothing:
+`tiers` (the price of a request above each size at which the price changes, the dated rules applied and every part
+filled from the rate below it, cache-write prices by lifetime as in `safe.price`), `service_tiers` (one item per value
+of `request.service_tier` the rules name, Priority, Ultra Fast, Flex and the like, with its `rates`, `tiers` and own
+`next_change`) and `tiers` in `next_change`. A rule that reads anything else (a region, the hour) stays out, as in
+`rates`; nothing is authored or measured for them.
 
 The shared contract is in `src/core/policy-contract.ts`. It covers context thresholds, cache lifetimes, service
 tiers, region/date conditions, nested AND/OR/NOT conditions, rates and multipliers, and body/header/query bindings.

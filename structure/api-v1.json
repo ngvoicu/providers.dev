@@ -4458,6 +4458,18 @@
         "next_change": {
           "ref": "PriceChange",
           "nullable": true
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "ref": "PriceTier"
+          }
+        },
+        "service_tiers": {
+          "type": "array",
+          "items": {
+            "ref": "ServiceTierPrice"
+          }
         }
       }
     },
@@ -4514,6 +4526,37 @@
           "items": {
             "type": "string"
           }
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "ref": "PriceTier"
+          }
+        }
+      }
+    },
+    "ServiceTierPrice": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rates": {
+          "type": "array",
+          "items": {
+            "ref": "RateInEffect"
+          }
+        },
+        "tiers": {
+          "type": "array",
+          "items": {
+            "ref": "PriceTier"
+          }
+        },
+        "next_change": {
+          "ref": "PriceChange",
+          "nullable": true
         }
       }
     },
