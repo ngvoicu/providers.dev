@@ -47,7 +47,7 @@ const lead: { name: string; marker: string | null; text: string; condition: stri
     name: "Keeps the cache warm during breaks",
     marker: "optional, off by default",
     text: "Shortly before the cache expires, it sends a small refresh, timed by the cache lifetime that providers.dev supplies where Pi has none.",
-    condition: "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget: the docs' example spends $2.43 against $2.07. Without prices, it allows up to 10 refreshes per idle period.",
+    condition: "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget: the docs' example spends $2.43 against $2.07. It counts in dollars only where providers.dev publishes the model's cache-read price; otherwise it allows up to 10 refreshes per idle period.",
     see: "the footer, e.g.",
     line: "keep-warm 2h until 16:40, $0.36 spent of $2.07",
     link: { href: `${docs}/keep-warm.md`, label: "Keeping the cache warm" },
@@ -55,7 +55,7 @@ const lead: { name: string; marker: string | null; text: string; condition: stri
   {
     name: "Less to resend after a break",
     marker: null,
-    text: "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat from the warm cache shortly before it expires.",
+    text: "If Pi stays open and idle, and the model's last answer reported how long its cache lasts (Anthropic's 5-minute or 1-hour write, matching the model's declared lifetime), automatic compaction can summarize a large chat from the warm cache shortly before it expires. Elsewhere Pi's own compaction runs.",
     condition: "The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
     see: null,
     line: null,
@@ -156,15 +156,15 @@ const settings: { name: string; value: string; text: string }[] = [
 
 /** Where it works, from the package's docs/providers.md. Three questions a row answers apart: cached compaction, the countdown and its clock, compacting before expiry. */
 const providers: { name: string; cached: string; countdown: string; early: string }[] = [
-  { name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes" },
-  { name: "Claude via pi-claude-bridge", cached: "Yes, on a temporary copy of the conversation the bridge makes; the extension cannot inspect that request", countdown: "1 hour", early: "Yes" },
-  { name: "Claude on opencode-go", cached: "Yes", countdown: "1 hour", early: "Yes" },
-  { name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "30 minutes, the conversation's cache, the one the footer counts. The 12-hour shared prefix is only for eligible requests (the longer cache, on <code>openai</code>) whose first item is the system prompt.", early: "Yes" },
-  { name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>", early: "After the flag" },
-  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "5 minutes or 1 hour", early: "Yes" },
-  { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev, or one you declare", early: "With a known lifetime" },
-  { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "Yes, not tested live yet", countdown: "With the lifetime providers.dev has for the model", early: "With a known lifetime" },
-  { name: "Google and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "No cached pre-expiry summary on this API" },
+  { name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, where the answer reports the cache's lifetime (Anthropic's 5-minute or 1-hour write)" },
+  { name: "Claude via pi-claude-bridge", cached: "Yes, on a temporary copy of the conversation the bridge makes; the extension cannot inspect that request", countdown: "1 hour", early: "Yes, where the answer reports the cache's lifetime (Anthropic's 5-minute or 1-hour write)" },
+  { name: "Claude on opencode-go", cached: "Yes", countdown: "1 hour", early: "Yes, where the answer reports the cache's lifetime (Anthropic's 5-minute or 1-hour write)" },
+  { name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "30 minutes, the conversation's cache, the one the footer counts. The 12-hour shared prefix is only for eligible requests (the longer cache, on <code>openai</code>) whose first item is the system prompt.", early: "Pi's own" },
+  { name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go", cached: "Yes", countdown: "After you set a flag in <code>models.json</code>", early: "Pi's own" },
+  { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "5 minutes or 1 hour", early: "Pi's own" },
+  { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev, or one you declare", early: "Pi's own" },
+  { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "Yes, not tested live yet", countdown: "With the lifetime providers.dev has for the model", early: "Pi's own" },
+  { name: "Google and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi's own" },
 ];
 ---
 

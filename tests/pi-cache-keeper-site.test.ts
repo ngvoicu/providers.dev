@@ -209,12 +209,12 @@ describe("pi-cache-keeper's page", () => {
       "Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values. The lookup sends only the names of the providers you have credentials for, nothing about your sessions.", "A fallback model is another matter: its provider receives the text being summarized.",
       "On direct, supported APIs, the extension checks that the start of the new request matches the previous one. With pi-claude-bridge, the bridge makes a temporary copy of the conversation. The extension cannot inspect that request.",
       // A break: what can happen, and when it does not.
-      "If Pi stays open and idle with a known cache lifetime, automatic compaction can summarize a large chat from the warm cache shortly before it expires.",
+      "If Pi stays open and idle, and the model's last answer reported how long its cache lasts (Anthropic's 5-minute or 1-hour write, matching the model's declared lifetime), automatic compaction can summarize a large chat from the warm cache shortly before it expires. Elsewhere Pi's own compaction runs.",
       "The default minimum is 140,000 tokens. Your next message then carries the summary and recent messages. A smaller chat, one whose cache lifetime is unknown, or a chat whose Pi was closed while you were away can pay to send everything again.",
       "With Pi's automatic compaction on, it checks after a turn and can summarize when the chat reaches 90% of the model's input capacity (the default), or a token cap you set.",
       // Keep-warm: optional, on an estimated budget; the stop is for new idle refreshes.
       "Shortly before the cache expires, it sends a small refresh, timed by the cache lifetime that providers.dev supplies where Pi has none.",
-      "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget: the docs' example spends $2.43 against $2.07. Without prices, it allows up to 10 refreshes per idle period.",
+      "It works on the Anthropic Messages, OpenAI Chat Completions and OpenAI Responses connections where it can safely re-send your last request. Claude through pi-claude-bridge, <code>openai-codex</code>, Gemini and other APIs are left to Pi's own warmer. A refresh goes out only when its estimated cost fits the remaining budget, about the cost of one cache miss. A refresh that misses can take the total over budget: the docs' example spends $2.43 against $2.07. It counts in dollars only where providers.dev publishes the model's cache-read price; otherwise it allows up to 10 refreshes per idle period.",
       'link: { href: `${docs}/keep-warm.md`, label: "Keeping the cache warm" }',
       "stops new idle refreshes in Pi windows that share this agent directory and have loaded the extension. Each window resumes after your next message there.",
       "A request already sent can still cost, and warming during a run goes on.",
@@ -232,9 +232,10 @@ describe("pi-cache-keeper's page", () => {
       "Some input limits are the largest size tested. Missing figures stay unknown or use Pi's own values.",
       "This list is about model data. Where cached compaction works is another list: <a href=\"#providers\">the providers table</a>.",
       '<th scope="col">Provider</th><th scope="col">Cached compaction</th><th scope="col">Countdown, and its clock</th><th scope="col">Compacting before expiry</th>',
-      '{ name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "30 minutes, the conversation\'s cache, the one the footer counts. The 12-hour shared prefix is only for eligible requests (the longer cache, on <code>openai</code>) whose first item is the system prompt."',
+      '{ name: "GPT-5.6, GPT-6 and Daybreak on <code>openai</code>", cached: "Yes, not tested live yet", countdown: "30 minutes, the conversation\'s cache, the one the footer counts. The 12-hour shared prefix is only for eligible requests (the longer cache, on <code>openai</code>) whose first item is the system prompt.", early: "Pi\'s own" }',
+      '{ name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, where the answer reports the cache\'s lifetime (Anthropic\'s 5-minute or 1-hour write)" }',
       '{ name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go"',
-      '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "No cached pre-expiry summary on this API" }',
+      '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi\'s own" }',
       "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
     ]) expect(text, words).toContain(words);
     for (const words of [
