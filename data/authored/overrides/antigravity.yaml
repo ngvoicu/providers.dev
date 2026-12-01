@@ -4,9 +4,14 @@ rules:
   - models: [gemini-3.8-flash-high]
     set: { status: deprecated }
     reason: >-
-      Antigravity's models page marks Gemini 3.8 Flash to be removed on November 30, 2026. Once it is gone the entry
-      should be left out with evidence.
+      Antigravity's models page marked Gemini 3.8 Flash to be removed on November 30, 2026, on every plan. On December
+      1, 2026 it is still listed, on Enterprise only and with no mark, so the entry stays; once the page no longer lists
+      it, the entry should be left out with evidence.
     evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-01"
+        note: 'Read in a browser on this day. Gemini 3.8 Flash: ❌ Free & Google AI Plus, ❌ Google AI Pro, ❌ Google AI Ultra, ✅ Enterprise, with no mark; "Will be removed on November 30, 2026" is no longer on the page.'
       - kind: documented
         url: https://antigravity.google/docs/models
         date: "2026-11-29"
