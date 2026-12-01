@@ -402,6 +402,73 @@
    "last_updated": "2025-02-04",
    "recommended_api": "chat-completions"
   },
+  "amazon/ergo-1.0": {
+   "id": "amazon/ergo-1.0",
+   "name": "Amazon: Ergo 1.0",
+   "description": "Ergo 1.0 is an open-weight agentic reasoning model from Amazon, built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters....",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048568,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03,
+       "write": 1.25
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "amazon/nova-2-lite-v1": {
    "id": "amazon/nova-2-lite-v1",
    "name": "Amazon: Nova 2 Lite",
@@ -4092,13 +4159,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.84683,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5369
      }
     }
    },
@@ -4741,7 +4808,7 @@
    "status": "deprecated",
    "release_date": "2025-06-17",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 65535
    },
    "capabilities": {
@@ -4758,6 +4825,8 @@
      "supported": true,
      "effort": [
       "none",
+      "low",
+      "medium",
       "high"
      ]
     }
@@ -4765,51 +4834,24 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.3,
       "cache": {
-       "read": 0.015,
-       "write": 0.041667
+       "read": 0.03
       }
      },
      "output": {
-      "price": 1.25,
-      "reasoning": 1.25
+      "price": 2.5,
+      "reasoning": 0
      }
     },
     "web_search": {
-     "price": 14
+     "price": 35
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
+     "image",
      "application/pdf"
     ],
     "output": [
@@ -5024,7 +5066,7 @@
    "release_date": "2025-06-17",
    "limit": {
     "context": 1048576,
-    "output": 65536
+    "output": 65535
    },
    "capabilities": {
     "temperature": true,
@@ -5039,6 +5081,9 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "low",
+      "medium",
       "high"
      ]
     }
@@ -5046,51 +5091,24 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.625,
+      "price": 1.25,
       "cache": {
-       "read": 0.0625,
-       "write": 0.1875
+       "read": 0.125
       }
      },
      "output": {
-      "price": 5,
-      "reasoning": 5
+      "price": 10,
+      "reasoning": 0
      }
     },
     "web_search": {
-     "price": 14
+     "price": 35
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
+     "image",
      "application/pdf"
     ],
     "output": [
@@ -5148,15 +5166,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.625,
+      "price": 1.25,
       "cache": {
-       "read": 0.0625,
-       "write": 0.1875
+       "read": 0.125,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 5,
-      "reasoning": 5
+      "price": 10,
+      "reasoning": 10
      }
     },
     "web_search": {
@@ -6753,19 +6771,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
+       "read": 0.2,
        "write": 0.1875
       }
      },
      "output": {
-      "price": 10,
+      "price": 20,
       "reasoning": 10
      }
     },
     "web_search": {
-     "price": 28
+     "price": 14
     }
    },
    "modalities": {
@@ -6857,19 +6875,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
+       "read": 0.2,
        "write": 0.1875
       }
      },
      "output": {
-      "price": 10,
+      "price": 20,
       "reasoning": 10
      }
     },
     "web_search": {
-     "price": 28
+     "price": 14
     }
    },
    "modalities": {
@@ -7794,13 +7812,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.041,
+      "price": 0.04704,
       "cache": {
-       "read": 0.021
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.148
+      "price": 0.16954
      }
     }
    },
@@ -16231,80 +16249,6 @@
    "last_updated": "2025-10-14",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-5-image-mini": {
-   "id": "openai/gpt-5-image-mini",
-   "name": "GPT-5 Image Mini",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
-   "type": "image",
-   "family": "gpt-image-mini",
-   "canonical_id": "openai/gpt-5-image-mini",
-   "release_date": "2025-10-16",
-   "limit": {
-    "context": 400000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "application/pdf",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "text"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-10-16",
-   "recommended_api": "chat-completions"
-  },
   "openai/gpt-5-mini": {
    "id": "openai/gpt-5-mini",
    "name": "GPT-5 Mini",
@@ -18673,14 +18617,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       }
      },
      "output": {
-      "price": 20
+      "price": 30
      }
     },
     "web_search": {
@@ -18842,14 +18786,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       }
      },
      "output": {
-      "price": 20
+      "price": 30
      }
     },
     "web_search": {
@@ -21917,58 +21861,6 @@
    "last_updated": "2026-03-15",
    "recommended_api": "chat-completions"
   },
-  "openrouter/bodybuilder": {
-   "id": "openrouter/bodybuilder",
-   "name": "Body Builder (beta)",
-   "description": "Preview model for early access evaluation, prototyping, and compatibility testing",
-   "type": "chat",
-   "status": "beta",
-   "release_date": "2026-03-15",
-   "limit": {
-    "context": 128000,
-    "output": 32768
-   },
-   "capabilities": {
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-03-15",
-   "recommended_api": "chat-completions"
-  },
   "openrouter/free": {
    "id": "openrouter/free",
    "name": "OpenRouter Free Models Router",
@@ -24564,13 +24456,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.03,
+      "price": 0.0425,
       "cache": {
-       "read": 0.027
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.044
+      "price": 0.0625
      }
     }
    },
@@ -27211,64 +27103,6 @@
    "last_updated": "2024-08-13",
    "recommended_api": "chat-completions"
   },
-  "sao10k/l3.1-euryale-70b": {
-   "id": "sao10k/l3.1-euryale-70b",
-   "name": "Sao10K: Llama 3.1 Euryale 70B v2.2",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "euryale",
-   "canonical_id": "sao10k/l3.1-euryale-70b",
-   "release_date": "2024-08-28",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.68
-     },
-     "output": {
-      "price": 0.68
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-12-31",
-   "last_updated": "2024-08-28",
-   "recommended_api": "chat-completions"
-  },
   "scaledown/extract": {
    "id": "scaledown/extract",
    "name": "ScaleDown: Extract",
@@ -27487,6 +27321,123 @@
    "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
   },
+  "scaledown/toolcall": {
+   "id": "scaledown/toolcall",
+   "name": "ScaleDown: Toolcall",
+   "description": "ScaleDown Toolcall is a task-specific model for tool selection. Given a conversation and up to 64 function tool definitions, it returns exactly one tool call in the OpenAI tool_calls format, constrained to the supplied tools so the function name always exists and the arguments validate against that tool's JSON schema. It never returns text, and streaming is not supported.",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "scaledown/toolcall:free": {
+   "id": "scaledown/toolcall:free",
+   "name": "ScaleDown: Toolcall (free)",
+   "description": "Toolcall is a Constrained Decoding Model (CDM) from ScaleDown. ScaleDown Toolcall is constrained to the tools you supply, so it never generates text or content: it only returns the tool...",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "output": 900000
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "stealth/glyph-cluster": {
    "id": "stealth/glyph-cluster",
    "name": "Glyph Cluster",
@@ -27637,7 +27588,7 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5",
-   "release_date": "2026-11-30",
+   "release_date": "2026-12-01",
    "limit": {
     "context": 1000000,
     "input": 1000000,
@@ -27707,7 +27658,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-30",
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "stepfun/step-5-preview": {
@@ -32402,7 +32353,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32492,19 +32443,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
+       "read": 0.2,
        "write": 0.1875
       }
      },
      "output": {
-      "price": 10,
+      "price": 20,
       "reasoning": 10
      }
     },
     "web_search": {
-     "price": 28
+     "price": 14
     }
    },
    "modalities": {
@@ -32823,19 +32774,19 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
+       "read": 0.2,
        "write": 0.1875
       }
      },
      "output": {
-      "price": 10,
+      "price": 20,
       "reasoning": 10
      }
     },
     "web_search": {
-     "price": 28
+     "price": 14
     }
    },
    "modalities": {

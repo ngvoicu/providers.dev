@@ -1006,7 +1006,7 @@
     "text",
     "image"
    ],
-   "contextWindow": 1048575,
+   "contextWindow": 1048576,
    "maxTokens": 131072,
    "type": "chat",
    "lab": "Z.ai",

@@ -365,8 +365,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -430,8 +430,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -6208,6 +6208,75 @@
    "last_updated": "2026-03-29",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-opus-4.1": {
+   "id": "anthropic/claude-opus-4.1",
+   "name": "Claude 4.1 Opus",
+   "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-4-1",
+   "release_date": "2025-08-05",
+   "limit": {
+    "context": 200000,
+    "input": 200000,
+    "output": 32000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "cache": {
+       "read": 1.5,
+       "write": 18.75
+      }
+     },
+     "output": {
+      "price": 75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-03-31",
+   "last_updated": "2025-08-05",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-opus-4.5": {
    "id": "anthropic/claude-opus-4.5",
    "name": "Claude 4.5 Opus",
@@ -10328,13 +10397,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
@@ -10401,13 +10470,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
@@ -12506,193 +12575,6 @@
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
-  "gemini-2.5-pro": {
-   "id": "gemini-2.5-pro",
-   "name": "Gemini 2.5 Pro",
-   "description": "Google's proven reasoning model for coding, math, and multimodal analysis",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-2.5-pro",
-   "release_date": "2025-06-17",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125,
-       "write": 0.375
-      }
-     },
-     "output": {
-      "price": 10
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2025-06-17",
-   "recommended_api": "chat-completions"
-  },
-  "gemini-2.5-pro-preview-06-05": {
-   "id": "gemini-2.5-pro-preview-06-05",
-   "name": "Gemini 2.5 Pro Preview 0605",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-2.5-pro-preview",
-   "release_date": "2025-06-05",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 10
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01-31",
-   "last_updated": "2025-06-05",
-   "recommended_api": "chat-completions"
-  },
   "gemini-3-pro-image-preview": {
    "id": "gemini-3-pro-image-preview",
    "name": "Gemini 3 Pro Image",
@@ -13034,8 +12916,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13099,8 +12981,8 @@
    "family": "gemma",
    "release_date": "2026-10-08",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13162,8 +13044,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13227,8 +13109,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13292,8 +13174,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13357,8 +13239,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13422,8 +13304,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -13487,8 +13369,8 @@
    "family": "gemma",
    "release_date": "2026-07-29",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -15488,14 +15370,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     }
    },
@@ -15589,13 +15471,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     }
    },
@@ -16216,8 +16098,8 @@
    "family": "gemma",
    "release_date": "2026-09-19",
    "limit": {
-    "context": 131072,
-    "input": 131072,
+    "context": 262144,
+    "input": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -33153,9 +33035,10 @@
   "qwen/qwen3.5-omni-flash": {
    "id": "qwen/qwen3.5-omni-flash",
    "name": "Qwen3.5 Omni Flash",
-   "description": "Qwen3.5 Omni Flash is Qwen's fast multimodal model. We verified live support for text prompts, images, audio files, and direct video URLs on Alibaba's chat-completions-compatible API. Alibaba describes Flash as a fully evolved version of Qwen3 Omni with audio input support across 60+ languages.",
+   "description": "Faster, lower-cost Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
    "type": "chat",
    "family": "qwen-omni-flash",
+   "canonical_id": "alibaba/qwen3.5-omni-flash",
    "release_date": "2026-03-30",
    "limit": {
     "context": 49152,
@@ -33163,6 +33046,9 @@
     "output": 16384
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -33179,17 +33065,17 @@
      "image/png",
      "image/jpeg",
      "image/webp",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
      "video/mp4",
      "video/x-msvideo",
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv",
-     "audio/amr",
-     "audio/wav",
-     "audio/3gpp",
-     "audio/aac",
-     "audio/mpeg"
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -33211,9 +33097,10 @@
   "qwen/qwen3.5-omni-plus": {
    "id": "qwen/qwen3.5-omni-plus",
    "name": "Qwen3.5 Omni Plus",
-   "description": "Qwen3.5 Omni Plus is Qwen's stronger general multimodal model. We verified live support for text prompts, images, audio files, and direct video URLs on Alibaba's chat-completions-compatible API. Alibaba describes Plus as a comprehensive evolution of Qwen3 Omni with support for over 10 hours of audio input.",
+   "description": "Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
    "type": "chat",
    "family": "qwen-omni",
+   "canonical_id": "alibaba/qwen3.5-omni-plus",
    "release_date": "2026-03-30",
    "limit": {
     "context": 983616,
@@ -33221,6 +33108,9 @@
     "output": 65536
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -33237,17 +33127,17 @@
      "image/png",
      "image/jpeg",
      "image/webp",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
      "video/mp4",
      "video/x-msvideo",
      "video/x-matroska",
      "video/quicktime",
      "video/x-flv",
-     "video/x-ms-wmv",
-     "audio/amr",
-     "audio/wav",
-     "audio/3gpp",
-     "audio/aac",
-     "audio/mpeg"
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -37623,13 +37513,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.7506,
       "cache": {
-       "read": 0.042
+       "read": 0.0378
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.2509
      }
     }
    },
@@ -40186,8 +40076,8 @@
    "family": "kimi-pro",
    "release_date": "2026-11-25",
    "limit": {
-    "context": 980000,
-    "input": 980000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 262144
    },
    "capabilities": {

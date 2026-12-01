@@ -2953,24 +2953,16 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.125
+       "read": 0.25
       }
      },
      "output": {
-      "price": 12.5
+      "price": 25
      }
     },
     "multipliers": [
-     {
-      "when": {
-       "date": {
-        "gte": "2026-12-01"
-       }
-      },
-      "factor": 2
-     },
      {
       "when": {
        "not": {
@@ -2984,9 +2976,9 @@
     ],
     "audio": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.125
+       "read": 0.25
       }
      }
     }
@@ -4776,10 +4768,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -4788,16 +4780,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -4805,7 +4797,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
@@ -4818,25 +4810,6 @@
        }
       },
       "factor": 2
-     },
-     {
-      "when": {
-       "date": {
-        "gte": "2026-11-22"
-       }
-      },
-      "factor": {
-       "text": {
-        "input": {
-         "price": 1.25,
-         "cache": {
-          "read": 1.25,
-          "write": 1.25
-         }
-        },
-        "output": 1.5
-       }
-      }
      },
      {
       "when": {
@@ -7109,24 +7082,16 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.125
+       "read": 0.25
       }
      },
      "output": {
-      "price": 12.5
+      "price": 25
      }
     },
     "multipliers": [
-     {
-      "when": {
-       "date": {
-        "gte": "2026-12-01"
-       }
-      },
-      "factor": 2
-     },
      {
       "when": {
        "not": {
@@ -7140,9 +7105,9 @@
     ],
     "audio": {
      "input": {
-      "price": 2.5,
+      "price": 5,
       "cache": {
-       "read": 0.125
+       "read": 0.25
       }
      }
     }

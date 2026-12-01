@@ -473,18 +473,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     },
     "audio": {
      "input": {
-      "price": 2
+      "price": 4
      }
     }
    },
@@ -665,10 +665,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -677,16 +677,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -694,7 +694,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }

@@ -819,13 +819,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1857,
+      "price": 0.0464,
       "cache": {
-       "read": 0.0054
+       "read": 0.0014
       }
      },
      "output": {
-      "price": 0.3429
+      "price": 0.0857
      }
     }
    },
@@ -4596,71 +4596,6 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
-  "longcat-2-5:free": {
-   "id": "longcat-2-5:free",
-   "name": "LongCat-2.5",
-   "description": "Meituan's multimodal reasoning model for long-horizon coding and agent tasks, with visual understanding and a 1M-token context window",
-   "type": "chat",
-   "family": "longcat-free",
-   "canonical_id": "meituan/longcat-2.5",
-   "release_date": "2026-11-02",
-   "limit": {
-    "context": 1000000,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-11-02",
-   "recommended_api": "chat-completions"
-  },
   "lyria-3-5": {
    "id": "lyria-3-5",
    "name": "Lyria 3.5",
@@ -6365,8 +6300,7 @@
    "canonical_id": "stepfun/step-5-preview",
    "release_date": "2026-09-16",
    "limit": {
-    "context": 1000000,
-    "input": 1000000,
+    "context": 262144,
     "output": 65536
    },
    "capabilities": {

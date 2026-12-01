@@ -192,7 +192,7 @@
    "release_date": "2026-07-31",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -334,7 +334,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -463,7 +463,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -603,7 +603,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -743,7 +743,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -3129,7 +3129,8 @@
       "type": "toggle",
       "value": false
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3173,7 +3174,19 @@
        }
       ]
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -3712,7 +3725,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3725,7 +3739,19 @@
      "output": {
       "price": 6.4
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -3999,7 +4025,8 @@
       "type": "toggle",
       "value": false
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4045,7 +4072,19 @@
        }
       ]
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -4691,6 +4730,57 @@
    "knowledge": "2024-04",
    "last_updated": "2025-09-15",
    "recommended_api": "chat-completions"
+  },
+  "qwen3-rerank": {
+   "id": "qwen3-rerank",
+   "name": "Qwen3 Rerank",
+   "description": "Multilingual Qwen3-based text reranking model for retrieval and RAG, supporting more than 100 languages",
+   "type": "reranking",
+   "family": "qwen-reranker",
+   "canonical_id": "alibaba/qwen3-rerank",
+   "release_date": "2026-01-27",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-api/v1",
+     "path": "/reranks",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-27",
+   "recommended_api": "rerank"
   },
   "qwen3-vl-30b-a3b": {
    "id": "qwen3-vl-30b-a3b",
@@ -5619,6 +5709,221 @@
    },
    "open_weights": false,
    "last_updated": "2026-02-23",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.5-omni-flash": {
+   "id": "qwen3.5-omni-flash",
+   "name": "Qwen3.5 Omni Flash",
+   "description": "Faster, lower-cost Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
+   "type": "chat",
+   "family": "qwen-omni-flash",
+   "canonical_id": "alibaba/qwen3.5-omni-flash",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 262144,
+    "input": 196608,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4
+     },
+     "output": {
+      "price": 2.2
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.4
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3
+     },
+     "output": {
+      "price": 11.9
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.4
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.5-omni-plus": {
+   "id": "qwen3.5-omni-plus",
+   "name": "Qwen3.5 Omni Plus",
+   "description": "Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
+   "type": "chat",
+   "family": "qwen-omni",
+   "canonical_id": "alibaba/qwen3.5-omni-plus",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 262144,
+    "input": 196608,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4
+     },
+     "output": {
+      "price": 8.3
+     }
+    },
+    "image": {
+     "input": {
+      "price": 1.4
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 11
+     },
+     "output": {
+      "price": 44
+     }
+    },
+    "video": {
+     "input": {
+      "price": 1.4
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
    "recommended_api": "chat-completions"
   },
   "qwen3.5-plus": {
@@ -6746,7 +7051,8 @@
       "type": "toggle",
       "value": true
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6791,6 +7097,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -7449,7 +7767,8 @@
       "type": "effort",
       "value": "xhigh"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -7467,6 +7786,18 @@
       "price": 6
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -8132,6 +8463,148 @@
    },
    "open_weights": false,
    "last_updated": "2025-06-05",
+   "recommended_api": "embeddings"
+  },
+  "tongyi-embedding-vision-flash": {
+   "id": "tongyi-embedding-vision-flash",
+   "name": "Tongyi Embedding-Vision-Flash",
+   "description": "Lower-cost vision-centric multimodal embedding model for text, image and video retrieval, with 64 to 768 dimensions",
+   "type": "embedding",
+   "family": "tongyi-embedding-vision-flash",
+   "canonical_id": "alibaba/tongyi-embedding-vision-flash",
+   "release_date": "2025-10-31",
+   "limit": {
+    "context": 1024,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.09
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.03
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "video/mp4",
+     "video/mpeg",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/webm",
+     "video/x-flv",
+     "video/x-matroska"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/embeddings/multimodal-embedding/multimodal-embedding",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-10-31",
+   "recommended_api": "embeddings"
+  },
+  "tongyi-embedding-vision-plus": {
+   "id": "tongyi-embedding-vision-plus",
+   "name": "Tongyi Embedding-Vision-Plus",
+   "description": "Vision-centric multimodal embedding model for text, image and video retrieval, with 64 to 1,152 dimensions",
+   "type": "embedding",
+   "family": "tongyi-embedding-vision",
+   "canonical_id": "alibaba/tongyi-embedding-vision-plus",
+   "release_date": "2025-10-31",
+   "limit": {
+    "context": 1024,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.09
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.09
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.09
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "video/mp4",
+     "video/mpeg",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/webm",
+     "video/x-flv",
+     "video/x-matroska"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/embeddings/multimodal-embedding/multimodal-embedding",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-10-31",
    "recommended_api": "embeddings"
   },
   "wan2.6-i2v": {

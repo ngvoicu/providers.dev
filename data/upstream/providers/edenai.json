@@ -12102,10 +12102,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.65364
+      "price": 0.65442
      },
      "output": {
-      "price": 3.268202
+      "price": 3.272101
      }
     }
    },
@@ -13912,10 +13912,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32682
+      "price": 0.32721
      },
      "output": {
-      "price": 0.43576
+      "price": 0.43628
      }
     }
    },
@@ -17002,10 +17002,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.16341
+      "price": 0.163605
      },
      "output": {
-      "price": 0.87152
+      "price": 0.87256
      }
     }
    },
@@ -17384,7 +17384,7 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {

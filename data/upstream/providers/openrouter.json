@@ -918,6 +918,86 @@
    "last_updated": "2026-08-20",
    "recommended_api": "videos"
   },
+  "amazon/ergo-1.0": {
+   "id": "amazon/ergo-1.0",
+   "name": "Ergo 1.0",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048568,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "amazon/nova-2-lite-v1": {
    "id": "amazon/nova-2-lite-v1",
    "name": "Nova 2 Lite",
@@ -1872,7 +1952,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1890,6 +1971,18 @@
       "price": 50
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -2003,7 +2096,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -2021,6 +2115,18 @@
       "price": 40
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -2266,7 +2372,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -2311,6 +2418,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -3163,7 +3282,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3181,6 +3301,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -3300,7 +3432,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3318,6 +3451,18 @@
       "price": 20
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -3893,7 +4038,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3911,6 +4057,18 @@
       "price": 10
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -9387,13 +9545,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.84683,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5369
      }
     }
    },
@@ -9612,7 +9770,8 @@
       "high",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -9625,7 +9784,27 @@
      "output": {
       "price": 0.567
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.9804,
+         "cache": {
+          "read": 0.2222
+         }
+        },
+        "output": 0.26455
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -11147,174 +11326,6 @@
    "last_updated": "2025-08-29",
    "recommended_api": "transcriptions"
   },
-  "google/gemini-2.5-flash": {
-   "id": "google/gemini-2.5-flash",
-   "name": "Gemini 2.5 Flash",
-   "description": "Fast Gemini workhorse for multimodal apps where latency and price matter",
-   "type": "chat",
-   "family": "gemini-flash",
-   "canonical_id": "google/gemini-2.5-flash",
-   "status": "deprecated",
-   "release_date": "2025-06-17",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": {
-      "min_tokens": 1024
-     },
-     "explicit": {
-      "ttl": [
-       "5m"
-      ],
-      "min_tokens": 1024,
-      "max_breakpoints": 1
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.03,
-       "write": 0.083333
-      }
-     },
-     "output": {
-      "price": 2.5,
-      "reasoning": 2.5
-     }
-    },
-    "image": {
-     "input": {
-      "price": 0.3
-     }
-    },
-    "audio": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.1
-      }
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2025-06-17",
-   "recommended_api": "chat-completions"
-  },
   "google/gemini-2.5-flash-image": {
    "id": "google/gemini-2.5-flash-image",
    "name": "Nano Banana",
@@ -11635,213 +11646,6 @@
    "knowledge": "2025-01",
    "last_updated": "2025-12-10",
    "recommended_api": "speech"
-  },
-  "google/gemini-2.5-pro": {
-   "id": "google/gemini-2.5-pro",
-   "name": "Gemini 2.5 Pro",
-   "description": "Google's proven reasoning model for coding, math, and multimodal analysis",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-2.5-pro",
-   "status": "deprecated",
-   "release_date": "2025-06-17",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": {
-      "min_tokens": 4096
-     },
-     "explicit": {
-      "ttl": [
-       "5m"
-      ],
-      "min_tokens": 4096,
-      "max_breakpoints": 1
-     }
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "budget": {
-      "min": 128,
-      "max": 32768
-     }
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125,
-       "write": 0.375
-      },
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 2.5,
-        "cache": {
-         "read": 0.25
-        }
-       }
-      ]
-     },
-     "output": {
-      "price": 10,
-      "reasoning": 10,
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 15
-       }
-      ]
-     }
-    },
-    "image": {
-     "input": {
-      "price": 1.25
-     }
-    },
-    "audio": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125
-      },
-      "overrides": [
-       {
-        "when": {
-         "context": {
-          "gt": 200000
-         }
-        },
-        "price": 2.5,
-        "cache": {
-         "read": 0.25
-        }
-       }
-      ]
-     }
-    },
-    "web_search": {
-     "price": 14
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2025-06-17",
-   "recommended_api": "chat-completions"
   },
   "google/gemini-2.5-pro-preview": {
    "id": "google/gemini-2.5-pro-preview",
@@ -13997,7 +13801,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14013,6 +13818,29 @@
       "reasoning": 3.75
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 0.75
@@ -14165,7 +13993,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14181,6 +14010,29 @@
       "reasoning": 3.75
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 0.75
@@ -14333,7 +14185,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14349,6 +14202,29 @@
       "reasoning": 3.75
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 0.75
@@ -14618,32 +14494,56 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
-      "price": 2
+      "price": 4
      }
     },
     "audio": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      }
     },
@@ -14786,32 +14686,56 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
-      "price": 2
+      "price": 4
      }
     },
     "audio": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      }
     },
@@ -14955,7 +14879,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14971,6 +14896,29 @@
       "reasoning": 7.5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 1.5
@@ -15124,7 +15072,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -15140,6 +15089,29 @@
       "reasoning": 15
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5,
+          "write": 1
+         }
+        },
+        "output": 0.5
+       },
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 3
@@ -15369,14 +15341,27 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
       "price": 0.15
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -15423,7 +15408,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -15431,6 +15417,20 @@
       "price": 0.2
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5,
+       "audio": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 0.45
@@ -20714,7 +20714,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -20727,7 +20728,19 @@
      "output": {
       "price": 1.2
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -22816,7 +22829,8 @@
     "reasoning": {
      "supported": true,
      "toggle": true
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -22829,7 +22843,27 @@
      "output": {
       "price": 0.96
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.973913,
+         "cache": {
+          "read": 0.896
+         }
+        },
+        "output": 0.916667
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -23054,7 +23088,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -23067,7 +23102,19 @@
      "output": {
       "price": 0.9
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -23546,7 +23593,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -23559,7 +23607,19 @@
      "output": {
       "price": 0.15
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -23928,7 +23988,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -23941,7 +24002,19 @@
      "output": {
       "price": 1.5
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -24162,7 +24235,8 @@
       "none",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -24172,7 +24246,19 @@
      "output": {
       "price": 7.5
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -24562,7 +24648,8 @@
       "none",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -24575,7 +24662,19 @@
      "output": {
       "price": 0.6
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -26102,6 +26201,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2-0905",
+   "status": "deprecated",
    "release_date": "2025-09-05",
    "limit": {
     "context": 262144,
@@ -26826,7 +26926,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -26836,7 +26937,19 @@
      "output": {
       "price": 1.2
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -26897,7 +27010,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -26907,7 +27021,19 @@
      "output": {
       "price": 1.9
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -30547,95 +30673,6 @@
    "last_updated": "2025-10-14",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-5-image-mini": {
-   "id": "openai/gpt-5-image-mini",
-   "name": "GPT-5 Image Mini",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
-   "type": "image",
-   "family": "gpt-image-mini",
-   "canonical_id": "openai/gpt-5-image-mini",
-   "status": "deprecated",
-   "release_date": "2025-10-16",
-   "limit": {
-    "context": 400000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": {
-      "min_tokens": 1024
-     }
-    },
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    },
-    "image": {
-     "output": {
-      "price": 8
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "application/pdf",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "text"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-10-16",
-   "recommended_api": "chat-completions"
-  },
   "openai/gpt-5-mini": {
    "id": "openai/gpt-5-mini",
    "name": "GPT-5 Mini",
@@ -30807,7 +30844,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -30821,6 +30859,18 @@
       "price": 0.4
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -33425,15 +33475,16 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -33442,16 +33493,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -33459,11 +33510,23 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -33594,15 +33657,16 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -33611,16 +33675,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -33628,11 +33692,23 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -34100,7 +34176,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34139,6 +34216,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -34268,7 +34357,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34307,6 +34397,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -34437,7 +34539,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34476,6 +34579,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -34673,7 +34788,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34712,6 +34828,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -34842,7 +34970,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34881,6 +35010,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35011,7 +35152,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35050,6 +35192,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35179,7 +35333,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35218,6 +35373,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35347,7 +35514,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35386,6 +35554,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35516,7 +35696,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35555,6 +35736,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35673,7 +35866,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35712,6 +35906,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -35841,7 +36047,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -35880,6 +36087,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -36009,7 +36228,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -36048,6 +36268,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -36177,7 +36409,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -36216,6 +36449,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -36345,7 +36590,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -36384,6 +36630,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -36821,73 +37079,6 @@
    },
    "open_weights": false,
    "last_updated": "2025-04-24",
-   "recommended_api": "images"
-  },
-  "openai/gpt-image-1-mini": {
-   "id": "openai/gpt-image-1-mini",
-   "name": "GPT-Image-1 Mini",
-   "description": "Cost-efficient GPT Image 1 variant for image generation and editing",
-   "type": "image",
-   "family": "gpt-image-mini",
-   "canonical_id": "openai/gpt-image-1-mini",
-   "status": "deprecated",
-   "release_date": "2025-10-06",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2
-     }
-    },
-    "image": {
-     "input": {
-      "price": 2.5
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-10-06",
    "recommended_api": "images"
   },
   "openai/gpt-image-2": {
@@ -38266,49 +38457,6 @@
    },
    "open_weights": false,
    "last_updated": "2023-11-08",
-   "recommended_api": "chat-completions"
-  },
-  "openrouter/bodybuilder": {
-   "id": "openrouter/bodybuilder",
-   "name": "Body Builder (beta)",
-   "description": "Preview model for early access evaluation, prototyping, and compatibility testing",
-   "type": "chat",
-   "release_date": "2025-12-05",
-   "limit": {
-    "context": 128000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-12-05",
    "recommended_api": "chat-completions"
   },
   "openrouter/free": {
@@ -43115,13 +43263,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.074
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -48005,79 +48153,6 @@
    "last_updated": "2024-08-13",
    "recommended_api": "chat-completions"
   },
-  "sao10k/l3.1-euryale-70b": {
-   "id": "sao10k/l3.1-euryale-70b",
-   "name": "Llama 3.1 Euryale 70B v2.2",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "euryale",
-   "canonical_id": "sao10k/l3.1-euryale-70b",
-   "status": "deprecated",
-   "release_date": "2024-08-28",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.85
-     },
-     "output": {
-      "price": 0.85
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-12-31",
-   "last_updated": "2024-08-28",
-   "recommended_api": "chat-completions"
-  },
   "scaledown/classify-1": {
    "id": "scaledown/classify-1",
    "name": "Classify-1",
@@ -48280,6 +48355,106 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-13",
+   "recommended_api": "chat-completions"
+  },
+  "scaledown/toolcall:free": {
+   "id": "scaledown/toolcall:free",
+   "name": "Toolcall (free)",
+   "description": "Free provider route for experiments, demos, and cost-sensitive chat workloads",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "output": 900000
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "sentence-transformers/all-minilm-l12-v2": {
@@ -49027,7 +49202,7 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5",
-   "release_date": "2026-11-30",
+   "release_date": "2026-12-01",
    "limit": {
     "context": 1000000,
     "input": 1000000,
@@ -49092,12 +49267,6 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
        "updates": []
       }
      }
@@ -49110,12 +49279,6 @@
      },
      "capabilities": {
       "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
        "updates": []
       }
      }
@@ -49128,19 +49291,13 @@
      },
      "capabilities": {
       "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
        "updates": []
       }
      }
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-30",
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "stepfun/step-5-preview": {
@@ -50912,7 +51069,8 @@
       "high",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -50925,7 +51083,19 @@
      "output": {
       "price": 1.2
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -52259,7 +52429,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -52296,6 +52467,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -52550,7 +52733,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -52587,6 +52771,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -52697,7 +52893,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -52734,6 +52931,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -55114,7 +55323,8 @@
       "high",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -55127,7 +55337,27 @@
      "output": {
       "price": 0.0815
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.64607,
+         "cache": {
+          "read": 0.3
+         }
+        },
+        "output": 0.83436
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -56369,7 +56599,7 @@
       }
      },
      "output": {
-      "price": 5
+      "price": 4.4
      }
     }
    },
@@ -56450,7 +56680,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -56473,13 +56703,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0456,
+      "price": 0.04532,
       "cache": {
-       "read": 0.035
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.13596
      }
     }
    },
@@ -56582,27 +56812,27 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       }
      },
      "output": {
-      "price": 10,
-      "reasoning": 10
+      "price": 20,
+      "reasoning": 20
      }
     },
     "image": {
      "input": {
-      "price": 2
+      "price": 4
      }
     },
     "audio": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      }
     },
@@ -57140,10 +57370,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1,
-       "write": 0.1875
+       "read": 0.2,
+       "write": 0.375
       },
       "overrides": [
        {
@@ -57160,8 +57390,8 @@
       ]
      },
      "output": {
-      "price": 10,
-      "reasoning": 10,
+      "price": 20,
+      "reasoning": 20,
       "overrides": [
        {
         "when": {
@@ -57176,14 +57406,14 @@
     },
     "image": {
      "input": {
-      "price": 2
+      "price": 4
      }
     },
     "audio": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      }
     },

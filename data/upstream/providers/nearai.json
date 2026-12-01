@@ -3699,13 +3699,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4
+       "read": 0.5
       }
      },
      "output": {
-      "price": 20
+      "price": 30
      }
     }
    },

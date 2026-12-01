@@ -49,7 +49,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -76,6 +77,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -192,7 +203,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -219,6 +231,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -339,7 +361,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -376,6 +399,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -495,7 +528,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -513,6 +547,18 @@
       "price": 5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -615,7 +661,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -633,6 +680,18 @@
       "price": 5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -746,7 +805,8 @@
       "type": "effort",
       "value": "medium"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -800,6 +860,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -920,7 +990,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -938,6 +1009,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -1046,7 +1129,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1064,6 +1148,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -1172,7 +1268,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1199,6 +1296,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -1308,7 +1415,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1335,6 +1443,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -1431,9 +1549,6 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
-    "service_tier": [
-     "fast"
-    ],
     "tools": {
      "supported": true
     },
@@ -1447,7 +1562,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1468,22 +1584,22 @@
     "multipliers": [
      {
       "when": {
-       "service_tier": {
-        "equals": "fast"
-       }
-      },
-      "factor": {
-       "text": 2
-      }
-     },
-     {
-      "when": {
        "region": {
         "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -1552,19 +1668,7 @@
    "open_weights": false,
    "knowledge": "2026-01",
    "last_updated": "2026-05-28",
-   "recommended_api": "messages",
-   "experimental": {
-    "modes": {
-     "fast": {
-      "body": {
-       "speed": "fast"
-      },
-      "headers": {
-       "anthropic-beta": "fast-mode-2026-02-01"
-      }
-     }
-    }
-   }
+   "recommended_api": "messages"
   },
   "claude-opus-5": {
    "id": "claude-opus-5",
@@ -1616,7 +1720,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1653,6 +1758,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -1789,7 +1904,8 @@
       "type": "effort",
       "value": "medium"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1826,6 +1942,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -1948,7 +2074,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1975,6 +2102,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -2084,7 +2221,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -2111,6 +2249,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -2227,7 +2375,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -2254,6 +2403,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],

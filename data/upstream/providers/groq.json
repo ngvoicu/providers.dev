@@ -505,7 +505,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -513,12 +514,36 @@
       "price": 0.33,
       "cache": {
        "read": 0.17
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "cache": {
+         "read": 0.33
+        }
+       }
+      ]
      },
      "output": {
       "price": 0.71
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -601,7 +626,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -609,12 +635,36 @@
       "price": 0.17,
       "cache": {
        "read": 0.09
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "batch": {
+          "equals": true
+         }
+        },
+        "cache": {
+         "read": 0.17
+        }
+       }
+      ]
      },
      "output": {
       "price": 0.36
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -865,9 +915,22 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "audio": 0.5
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -924,9 +987,22 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "audio": 0.5
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",

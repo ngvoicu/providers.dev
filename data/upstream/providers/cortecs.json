@@ -2368,13 +2368,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.25,
+      "price": 4.6,
       "cache": {
-       "read": 0.113
+       "read": 0.229
       }
      },
      "output": {
-      "price": 11.249
+      "price": 22.999
      }
     }
    },
@@ -2461,13 +2461,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.229,
+      "price": 4.6,
       "cache": {
-       "read": 0.111
+       "read": 0.229
       }
      },
      "output": {
-      "price": 11.146
+      "price": 22.999
      }
     }
    },

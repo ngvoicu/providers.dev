@@ -41,7 +41,8 @@
       "type": "toggle",
       "value": true
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -54,7 +55,19 @@
      "output": {
       "price": 4.0337
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.6
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -174,7 +187,8 @@
     },
     "reasoning": {
      "supported": true
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -187,7 +201,19 @@
      "output": {
       "price": 4.0337
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.6
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -445,7 +471,8 @@
       "type": "effort",
       "value": "max"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -462,7 +489,19 @@
      "output": {
       "price": 14.9395
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.6
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -596,7 +635,8 @@
       "type": "effort",
       "value": "max"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -613,7 +653,19 @@
      "output": {
       "price": 10.1671
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.6
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

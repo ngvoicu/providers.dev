@@ -6,6 +6,59 @@
   "NVIDIA_API_KEY"
  ],
  "models": {
+  "black-forest-labs/flux-3-image-klein": {
+   "id": "black-forest-labs/flux-3-image-klein",
+   "name": "FLUX 3 Image Klein",
+   "description": "5.6B open-weight FLUX 3 image generation and editing model",
+   "type": "image",
+   "family": "flux-klein",
+   "canonical_id": "black-forest-labs/flux-3-image-klein",
+   "release_date": "2026-10-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://ai.api.nvidia.com/v1/genai/black-forest-labs/flux-3-image-klein",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-15",
+   "recommended_api": "images"
+  },
   "black-forest-labs/flux.1-dev": {
    "id": "black-forest-labs/flux.1-dev",
    "name": "FLUX.1-dev",
@@ -227,142 +280,6 @@
    "knowledge": "2025-06",
    "last_updated": "2026-01-15",
    "recommended_api": "images"
-  },
-  "google/gemma-3-12b-it": {
-   "id": "google/gemma-3-12b-it",
-   "name": "Gemma 3 12B IT",
-   "description": "Open multimodal Gemma instruction model for multilingual text generation and image understanding",
-   "type": "chat",
-   "family": "gemma",
-   "canonical_id": "google/gemma-3-12b-it",
-   "status": "deprecated",
-   "release_date": "2025-03-12",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08",
-   "last_updated": "2025-03-12",
-   "recommended_api": "chat-completions"
-  },
-  "google/gemma-3-4b-it": {
-   "id": "google/gemma-3-4b-it",
-   "name": "Gemma 3 4B IT",
-   "description": "Open multimodal Gemma instruction model for efficient text generation and image understanding",
-   "type": "chat",
-   "family": "gemma",
-   "canonical_id": "google/gemma-3-4b-it",
-   "status": "deprecated",
-   "release_date": "2025-03-12",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-08",
-   "last_updated": "2025-03-12",
-   "recommended_api": "chat-completions"
   },
   "google/google-paligemma": {
    "id": "google/google-paligemma",
@@ -763,26 +680,28 @@
    "last_updated": "2025-07-20",
    "recommended_api": "chat-completions"
   },
-  "nvidia/cosmos-reason2-8b": {
-   "id": "nvidia/cosmos-reason2-8b",
-   "name": "Cosmos Reason2 8B",
-   "description": "Vision language model for physical-world understanding with structured reasoning on video and images",
+  "nvidia/ising-calibration-1.5-31b": {
+   "id": "nvidia/ising-calibration-1.5-31b",
+   "name": "Ising Calibration 1.5 31B",
+   "description": "Vision-language model built on Gemma 4 31B that analyzes quantum computing calibration plots",
    "type": "chat",
-   "status": "deprecated",
-   "release_date": "2025-12-01",
+   "canonical_id": "nvidia/ising-calibration-1.5-31b",
+   "release_date": "2026-07-20",
    "limit": {
-    "context": 131072,
-    "output": 16384
+    "context": 262144,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
-     "supported": true
+     "supported": false
     }
    },
    "cost": {
@@ -798,9 +717,8 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
      "image/png",
-     "video"
+     "image/jpeg"
     ],
     "output": [
      "text"
@@ -812,16 +730,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },
    "open_weights": true,
-   "last_updated": "2025-12-01",
+   "last_updated": "2026-07-20",
    "recommended_api": "chat-completions"
   },
   "nvidia/llama-3.1-nemotron-safety-guard-8b-v3": {
@@ -1077,6 +990,72 @@
    "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
   },
+  "nvidia/nemotron-3.5-bolt-e4b": {
+   "id": "nvidia/nemotron-3.5-bolt-e4b",
+   "name": "Nemotron 3.5 Bolt E4B",
+   "description": "Compact NVIDIA text model post-trained from Gemma 4 E4B for reasoning, tool calling and agentic chat",
+   "type": "chat",
+   "family": "nemotron-bolt",
+   "canonical_id": "nvidia/nemotron-3.5-bolt-e4b",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 65536,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
   "nvidia/nemotron-3.5-content-safety": {
    "id": "nvidia/nemotron-3.5-content-safety",
    "name": "Nemotron 3.5 Content Safety",
@@ -1320,6 +1299,61 @@
    "last_updated": "2026-08-11",
    "recommended_api": "chat-completions"
   },
+  "nvidia/nemotron-3.5-rerank-8b": {
+   "id": "nvidia/nemotron-3.5-rerank-8b",
+   "name": "Nemotron 3.5 Rerank 8B",
+   "description": "Multimodal reranking model that scores text or document-image passages against a query",
+   "type": "reranking",
+   "family": "nemotron-rerank",
+   "canonical_id": "nvidia/nemotron-3.5-rerank-8b",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 10240,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://ai.api.nvidia.com/v1/retrieval/nvidia/nemotron-3.5-rerank-8b/reranking",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-20",
+   "recommended_api": "rerank"
+  },
   "nvidia/nemotron-3.5-super-vl-120b-a12b": {
    "id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
    "name": "Nemotron 3.5 Super VL 120B A12B",
@@ -1386,6 +1420,61 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-15",
+   "recommended_api": "chat-completions"
+  },
+  "nvidia/riva-translate-4b-instruct-v2": {
+   "id": "nvidia/riva-translate-4b-instruct-v2",
+   "name": "Riva Translate 4B Instruct v2",
+   "description": "Translation model for English and 36 other languages with few-shot example prompts",
+   "type": "chat",
+   "canonical_id": "nvidia/riva-translate-4b-instruct-v2",
+   "release_date": "2026-07-27",
+   "limit": {
+    "context": 8192,
+    "output": 4096
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-07-27",
    "recommended_api": "chat-completions"
   },
   "nvidia/sparsedrive": {

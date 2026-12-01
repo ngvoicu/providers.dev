@@ -334,7 +334,7 @@
    "canonical_id": "gryphe/mythomax-l2-13b",
    "release_date": "2023-08-10",
    "limit": {
-    "context": 8192,
+    "context": 4096,
     "output": 3200
    },
    "capabilities": {
@@ -1128,10 +1128,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17
+      "price": 0.12
      },
      "output": {
-      "price": 0.34
+      "price": 0.24
      }
     }
    },
@@ -2500,10 +2500,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085
+      "price": 0.083
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -4087,10 +4087,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188
+      "price": 0.85697
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5228
      }
     }
    },
@@ -4725,10 +4725,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04
+      "price": 0.05
      },
      "output": {
-      "price": 0.05
+      "price": 0.1
      }
     }
    },
@@ -7667,8 +7667,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 1048576,
-    "output": 1048576
+    "context": 524288,
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -8402,10 +8402,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5625
+      "price": 0.0069
      },
      "output": {
-      "price": 1.8
+      "price": 2.61
      }
     }
    },

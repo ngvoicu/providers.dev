@@ -3735,6 +3735,118 @@
    "last_updated": "2026-08-28",
    "recommended_api": "videos"
   },
+  "amazon/ergo-1.0": {
+   "id": "amazon/ergo-1.0",
+   "name": "Ergo 1.0",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": true
+    },
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03,
+       "write": 1.25
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "amazon/nova-2-lite": {
    "id": "amazon/nova-2-lite",
    "name": "Nova 2 Lite",
@@ -4282,7 +4394,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4297,6 +4410,18 @@
       "price": 50
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -4410,7 +4535,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4425,6 +4551,18 @@
       "price": 50
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -4533,7 +4671,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4548,6 +4687,18 @@
       "price": 40
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -4776,7 +4927,8 @@
      "budget": {
       "min": 1024
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4791,6 +4943,18 @@
       "price": 5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -4905,7 +5069,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -4944,6 +5109,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5058,7 +5235,8 @@
       "high"
      ],
      "budget": {}
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5073,6 +5251,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5186,7 +5376,8 @@
       "max"
      ],
      "budget": {}
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5201,6 +5392,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5314,7 +5517,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5329,6 +5533,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5442,7 +5658,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5457,6 +5674,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5700,7 +5929,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5715,6 +5945,18 @@
       "price": 25
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -5957,7 +6199,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5972,6 +6215,18 @@
       "price": 20
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -6368,7 +6623,8 @@
       "max"
      ],
      "budget": {}
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6407,6 +6663,18 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -6520,7 +6788,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6535,6 +6804,18 @@
       "price": 10
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -6648,7 +6929,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6663,6 +6945,18 @@
       "price": 10
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -12775,7 +13069,8 @@
      "budget": {
       "min": 512
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -12814,6 +13109,24 @@
         "output": {
          "price": 0.5
         }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 1
+         }
+        },
+        "output": 0.5
        }
       }
      }
@@ -13114,7 +13427,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -13153,6 +13467,24 @@
         "output": {
          "price": 0.5
         }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 1
+         }
+        },
+        "output": 0.5
        }
       }
      }
@@ -13495,7 +13827,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -13548,6 +13881,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -13746,7 +14089,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -13808,6 +14152,24 @@
         "output": {
          "price": 0.5
         }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 1
+         }
+        },
+        "output": 0.5
        }
       }
      }
@@ -14091,7 +14453,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14120,6 +14483,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -14369,7 +14742,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -14412,6 +14786,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -15096,13 +15480,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     },
     "multipliers": [
@@ -15236,13 +15620,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     },
     "multipliers": [
@@ -19049,6 +19433,58 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-16",
+   "recommended_api": "decisions"
+  },
+  "liquid/d1.3-ultra": {
+   "id": "liquid/d1.3-ultra",
+   "name": "Liquid d1.3 Ultra",
+   "description": "Liquid d1.3-ultra is a decision model for classification, routing, and scoring across text and images. It answers typed yes/no, multiple-choice, and scale questions in a single forward pass and returns calibrated probabilities without generating output tokens, with a 65,536-token input limit per question, images included.",
+   "type": "decision",
+   "family": "liquid",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.042
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "decisions"
   },
   "liquid/lfm2.5-24b-a2b": {
@@ -25156,110 +25592,6 @@
    "last_updated": "2025-07-07",
    "recommended_api": "chat-completions"
   },
-  "nace-ai/drex-max-finance": {
-   "id": "nace-ai/drex-max-finance",
-   "name": "Drex Max Finance",
-   "description": "Drex Max Finance is Nace AI's multimodal evaluation model for financial workflows. It answers boolean, choice, and score questions over text and images with calibrated probabilities. Its 262,144-token limit covers the whole request, including shared state, images, questions, formatting, and decision markers.",
-   "type": "decision",
-   "family": "drex",
-   "release_date": "2026-11-09",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.03
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "decisions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-09",
-   "recommended_api": "decisions"
-  },
-  "nace-ai/drex-max-v1.1": {
-   "id": "nace-ai/drex-max-v1.1",
-   "name": "Drex Max v1.1",
-   "description": "Drex Max v1.1 is Nace AI's multimodal evaluation model for boolean, choice, and score questions over text and images. It returns structured answers and probability distributions. Its 262,144-token limit applies to the whole packed request, including shared state, images, all questions, formatting, and decision markers.",
-   "type": "decision",
-   "family": "drex",
-   "release_date": "2026-11-09",
-   "limit": {
-    "context": 262144
-   },
-   "capabilities": {
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.03
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "decisions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-09",
-   "recommended_api": "decisions"
-  },
   "nace-ai/drex-max-v1.2": {
    "id": "nace-ai/drex-max-v1.2",
    "name": "Drex Max v1.2",
@@ -25283,7 +25615,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.03
+      "price": 0.04
      },
      "output": {
       "price": 0
@@ -26150,7 +26482,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -26173,6 +26506,16 @@
       },
       "factor": {
        "text": 1.75
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -26419,7 +26762,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -26442,6 +26786,16 @@
       },
       "factor": {
        "text": 1.75
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -26835,7 +27189,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -26858,6 +27213,16 @@
       },
       "factor": {
        "text": 1.7
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -27104,7 +27469,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -27127,6 +27493,16 @@
       },
       "factor": {
        "text": 1.6666666667
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -27523,7 +27899,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -27552,6 +27929,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -27972,7 +28359,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -28001,6 +28389,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -28285,7 +28683,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -28304,6 +28703,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -28433,7 +28842,8 @@
      "effort": [
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -28444,6 +28854,18 @@
       "price": 120
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 10
     }
@@ -29255,7 +29677,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -29284,6 +29707,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -30109,7 +30542,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -30175,6 +30609,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -30442,7 +30886,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -30471,6 +30916,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -30741,7 +31196,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -30760,6 +31216,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -31058,7 +31524,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -31110,6 +31577,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -31375,7 +31852,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -31411,6 +31889,16 @@
       "when": {
        "service_tier": {
         "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
        }
       },
       "factor": {
@@ -31547,7 +32035,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -31625,6 +32114,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -31931,7 +32430,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -32009,6 +32509,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -32315,7 +32825,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -32393,6 +32904,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -32699,7 +33220,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -32797,6 +33319,16 @@
          "price": 6
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -33103,7 +33635,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -33181,6 +33714,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -33576,7 +34119,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -33654,6 +34198,16 @@
          "price": 0.5
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -33962,7 +34516,8 @@
       "xhigh",
       "max"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -34060,6 +34615,16 @@
          "price": 6
         }
        }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
       }
      }
     ],
@@ -35477,144 +36042,6 @@
    "knowledge": "2026-06-01",
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
-  },
-  "openai/gpt-image-1-mini": {
-   "id": "openai/gpt-image-1-mini",
-   "name": "GPT Image 1 Mini",
-   "description": "Cost-efficient GPT Image 1 variant for image generation and editing",
-   "type": "image",
-   "family": "gpt-image-mini",
-   "canonical_id": "openai/gpt-image-1-mini",
-   "release_date": "2025-10-06",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2
-      }
-     }
-    },
-    "image": {
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-10-06",
-   "recommended_api": "images"
-  },
-  "openai/gpt-image-1.5": {
-   "id": "openai/gpt-image-1.5",
-   "name": "GPT Image 1.5",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
-   "type": "image",
-   "family": "gpt-image",
-   "canonical_id": "openai/gpt-image-1.5",
-   "release_date": "2025-11-25",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 5,
-      "cache": {
-       "read": 1.25
-      }
-     }
-    },
-    "image": {
-     "output": {
-      "price": 32
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-11-25",
-   "recommended_api": "images"
   },
   "openai/gpt-image-2": {
    "id": "openai/gpt-image-2",
@@ -40895,6 +41322,104 @@
    "last_updated": "2026-10-20",
    "recommended_api": "chat-completions"
   },
+  "scaledown/toolcall": {
+   "id": "scaledown/toolcall",
+   "name": "Toolcall",
+   "description": "Tool-capable chat model for instruction following and agentic application workflows",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "spacexai/grok-4.20-multi-agent": {
    "id": "spacexai/grok-4.20-multi-agent",
    "name": "Grok 4.20 Multi-Agent",
@@ -40925,7 +41450,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -40971,6 +41497,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -41219,7 +41755,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -41265,6 +41802,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -41514,7 +42061,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -41560,6 +42108,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -41815,7 +42373,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -41861,6 +42420,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -43194,7 +43763,7 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5",
-   "release_date": "2026-11-30",
+   "release_date": "2026-12-01",
    "limit": {
     "context": 1000000,
     "input": 1000000,
@@ -43303,7 +43872,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-30",
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "stepfun/step-5-preview": {

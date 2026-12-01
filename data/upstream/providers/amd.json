@@ -13,6 +13,7 @@
    "type": "decision",
    "family": "clef",
    "canonical_id": "cloudflare/clef",
+   "status": "deprecated",
    "release_date": "2026-10-01",
    "limit": {
     "context": 65536
@@ -75,6 +76,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "status": "deprecated",
    "release_date": "2026-07-31",
    "limit": {
     "context": 1048576,
@@ -229,6 +231,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "status": "deprecated",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
@@ -308,6 +311,7 @@
    "type": "chat",
    "family": "glm-flash",
    "canonical_id": "zhipuai/glm-5.3-flash",
+   "status": "deprecated",
    "release_date": "2026-08-26",
    "limit": {
     "context": 262144,
@@ -378,6 +382,7 @@
    "type": "chat",
    "family": "gemma",
    "canonical_id": "google/gemma-4-31b-it",
+   "status": "deprecated",
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
@@ -449,6 +454,7 @@
    "type": "chat",
    "family": "mimo-flash",
    "canonical_id": "xiaomi/mimo-v2.6-flash",
+   "status": "deprecated",
    "release_date": "2026-09-22",
    "limit": {
     "context": 1048576,
@@ -519,6 +525,7 @@
    "type": "chat",
    "family": "minicpm-v",
    "canonical_id": "openbmb/minicpm-v-4.7-1b",
+   "status": "deprecated",
    "release_date": "2026-10-06",
    "limit": {
     "context": 262144,
@@ -585,6 +592,7 @@
    "type": "chat",
    "family": "minicpm-v",
    "canonical_id": "openbmb/minicpm-v-4.7-35b-a3b",
+   "status": "deprecated",
    "release_date": "2026-10-07",
    "limit": {
     "context": 262144,
@@ -651,6 +659,7 @@
    "type": "chat",
    "family": "minicpm",
    "canonical_id": "openbmb/minicpm5-2b",
+   "status": "deprecated",
    "release_date": "2026-09-06",
    "limit": {
     "context": 131072,
@@ -715,6 +724,7 @@
    "type": "speech",
    "family": "omnivoice",
    "canonical_id": "k2-fsa/omnivoice",
+   "status": "deprecated",
    "release_date": "2026-03-30",
    "limit": {
     "context": 0,
@@ -769,6 +779,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.8-27b",
+   "status": "deprecated",
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
@@ -844,6 +855,7 @@
    "type": "chat",
    "family": "qwen-flash",
    "canonical_id": "alibaba/qwen3.8-flash-next",
+   "status": "deprecated",
    "release_date": "2026-08-27",
    "limit": {
     "context": 262144,
@@ -924,6 +936,7 @@
    "type": "decision",
    "family": "d3",
    "canonical_id": "vllm-sr/d3",
+   "status": "deprecated",
    "release_date": "2026-10-10",
    "limit": {
     "context": 32768
@@ -984,6 +997,7 @@
    "type": "decision",
    "family": "d3-flash",
    "canonical_id": "vllm-sr/d3-flash",
+   "status": "deprecated",
    "release_date": "2026-10-10",
    "limit": {
     "context": 32768

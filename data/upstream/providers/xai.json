@@ -38,7 +38,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -84,6 +85,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -178,7 +189,8 @@
     },
     "reasoning": {
      "supported": true
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -224,6 +236,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -323,7 +345,8 @@
       "high",
       "xhigh"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -369,6 +392,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -443,7 +476,8 @@
       "type": "effort",
       "value": "low"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -489,6 +523,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -594,7 +638,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -640,6 +685,16 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -745,7 +800,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -801,6 +857,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
@@ -907,7 +973,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -963,6 +1030,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.8
       }
      }
     ],
