@@ -107,11 +107,16 @@ a client", `/docs/api/#reading`). A client implements them and no other. The rul
 - **R3. The price by size of request.** The tier with the largest `input_tokens_above` that the request's input
   tokens (cached ones included) are above. Above none: the base rates.
 - **R4. A dated change.** `price_at_publication` holds from `generated_at` until `next_change.at`. A copy still held
-  at or after that instant reads `next_change.rates`.
+  at or after that instant reads `next_change.rates`. [Where `pricing.introductory` is set, `price_at_publication` is
+  the list price from its `list_from`; before that day the introductory price applies: its `price_in` and
+  `price_out` for input and output. It states no other part, so before `list_from` the cache-read and cache-write
+  prices are unknown, and so is the whole price of a request above a tier's size or naming a service tier.]
 - **R5. The lifetime asked for.** A request's lifetime is the first of these that is known: what the answer reports
   of its cache writes; the value the request carries when it reaches the provider (the client's, or one the gateway
   states it adds) [the gateway's, where it states one, else the client's: it is the last to touch the request]; the
-  `default` of the entry's `cache.retention` control. The option with that value gives
+  `default` of the entry's `cache.retention` control. [A client that cannot tell a reported split of the cache writes
+  by lifetime from a missing one (Pi turns a missing 5-minute/1-hour split into all 5 minutes) takes the next source:
+  the value the request carries (the gateway's, else the client's), then the default.] The option with that value gives
   `retention_s` and `profile`. The lifetime to rely on is `safe.cache_short` or `safe.cache_long` by that profile.
   The cache-write price is the rate keyed by that `retention_s`. With no lifetime known the profile is short, and
   the write price is the rate with no lifetime key, else the rate of the shortest lifetime (the default write, as

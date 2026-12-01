@@ -66,3 +66,49 @@ describe("the rules in the API guide", () => {
     expect(description).not.toContain("the smaller value");
   });
 });
+
+describe("R4: an introductory price before list_from", () => {
+  const guide = (openapi()["x-guide"] as Array<{ id: string; paragraphs: string[] }>);
+  const text = (id: string) => guide.find((one) => one.id === id)!.paragraphs.join("\n");
+  const flash = (file.dataset.summaries as Array<{ ref: string }>).find((one) => one.ref === "google/gemini-3.8-flash")!;
+  const route: Route = { kind: "pi_key", pi_provider: "google", pi_model: "gemini-3.8-flash" };
+  const at = (when: string, more: Partial<Situation> = {}): Situation => ({ input_tokens: 0, lifetime: null, service_tier: null, at: when, ...more });
+
+  it("Gemini 3.8 Flash has a worked example on each side of list_from", () => {
+    const days = file.examples.filter((one) => one.route.kind === "pi_key" && one.route.pi_model === "gemini-3.8-flash" && one.situation.service_tier === null).map((one) => one.situation.at.slice(0, 10));
+    expect(days).toEqual(["2026-12-01", "2027-01-01"]);
+  });
+
+  it("the guide says what applies before list_from, cache and tiers included", () => {
+    expect(text("reading")).toContain("before that day the introductory price applies: introductory.price_in and price_out for input and output, and no other part is known");
+    expect(text("pricing-rules")).toContain("introductory states the text input and output price only: before list_from, a request's cache-read and cache-write prices are unknown");
+  });
+
+  it("the last instant before list_from is introductory, list_from itself is the list price", () => {
+    expect(read(file.dataset, route, at("2026-12-31T23:59:59.999Z")).price).toEqual({ input: 0.75, output: 3.75, cache_read: null, cache_write: null });
+    expect(read(file.dataset, route, at("2027-01-01T00:00:00.000Z")).price.input).toBe(1.5);
+  });
+
+  it("above a tier's size before list_from, the whole price is unknown", () => {
+    const tiered = structuredClone(flash) as unknown as { price_at_publication: { tiers: unknown[] } };
+    tiered.price_at_publication.tiers = [{ input_tokens_above: 200000, input: 3, output: 15, cache_read: 0.3, cache_write: null, cache_write_lifetimes: [] }];
+    const data: Dataset = { ...file.dataset, summaries: [tiered] };
+    expect(read(data, route, at("2026-12-01T12:00:00.000Z", { input_tokens: 200001 })).price).toEqual({ input: null, output: null, cache_read: null, cache_write: null });
+    expect(read(data, route, at("2026-12-01T12:00:00.000Z", { input_tokens: 200000 })).price.input).toBe(0.75);
+  });
+
+  it("a copy without introductory (before 1.21.0) reads the list price", () => {
+    const old = structuredClone(flash) as unknown as { pricing: Record<string, unknown> };
+    delete old.pricing.introductory;
+    expect(read({ ...file.dataset, summaries: [old] }, route, at("2026-12-01T12:00:00.000Z")).price.input).toBe(1.5);
+  });
+});
+
+describe("R5: a split the client cannot tell from a missing one", () => {
+  it("the guide sends the client to the next source", () => {
+    const guide = (openapi()["x-guide"] as Array<{ id: string; paragraphs: string[] }>);
+    const r5 = guide.find((one) => one.id === "reading")!.paragraphs.find((one) => one.startsWith("R5."))!;
+    expect(r5).toContain("A client that cannot tell a reported split of the cache writes by lifetime from a missing one");
+    expect(r5).toContain("takes the next source");
+  });
+});
