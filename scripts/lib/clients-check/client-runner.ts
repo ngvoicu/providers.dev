@@ -8,7 +8,7 @@
 // Until the extensions export registeredValues and shownValues (the seam of docs/design/clients-read-as-is.md,
 // section 6), the values come from what they export today, through the adapters below. A value only index.ts puts
 // together is marked not reached.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -93,15 +93,21 @@ async function main(): Promise<void> {
     for (const name of names) if (typeof module[name] !== "function") throw new Error(`${join(dir, file)} exports no ${name}`);
     return module as Record<K, Exports[string]>;
   };
-  const ppmLib = await importFrom(job.piProvimux, "extensions/lib.ts", ["loadMappedModels"] as const);
-  const ppmFigures = await importFrom(job.piProvimux, "extensions/figures.ts", ["parseFigures", "firstAccountEntries", "handOnFigures"] as const);
+  // pi-provimux's seam (section 6): registeredValues, where its checkout exports it; else the adapters below.
+  const ppmSeam = existsSync(join(job.piProvimux, "extensions/registered.ts"))
+    ? ((await import(pathToFileURL(join(job.piProvimux, "extensions/registered.ts")).href)) as Partial<Exports>).registeredValues
+    : undefined;
+  const ppmLib = ppmSeam ? undefined : await importFrom(job.piProvimux, "extensions/lib.ts", ["loadMappedModels"] as const);
+  const ppmFigures = existsSync(join(job.piProvimux, "extensions/figures.ts"))
+    ? await importFrom(job.piProvimux, "extensions/figures.ts", ["parseFigures", "firstAccountEntries", "handOnFigures"] as const)
+    : undefined;
   const pckData = await importFrom(job.piCacheKeeper, "model-data.ts", ["factsOf", "lookupsFor", "findFacts", "desiredOverride", "accessVia", "apiTwin", "usableLifetime", "parseGatewayFigures"] as const);
   const pckState = await importFrom(job.piCacheKeeper, "cache-state.ts", ["lifetimeFor"] as const);
   const call = <T>(fn: (...args: never[]) => unknown, ...args: unknown[]): T => (fn as (...a: unknown[]) => T)(...args);
 
   const summaries = data.summaries as Array<Json & { ref: string; provider: string; model: string; access: string; canonical_id: string | null; request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>;
   const byRef = new Map(summaries.map((one) => [one.ref, one]));
-  const figuresHeld = call<unknown>(ppmFigures.parseFigures, gateway.figures_answer.figures);
+  const figuresHeld = ppmFigures ? call<unknown>(ppmFigures.parseFigures, gateway.figures_answer.figures) : undefined;
   const result: JobResult = {};
   const firstRef = (route: Route): string | null => (route.kind === "provimux" ? (route.accounts[0]?.answered[0] ?? route.accounts[0]?.expected ?? null) : null);
   const profileOf = (route: Route, ref: string | null, situation: Situation) => {
@@ -150,7 +156,7 @@ async function main(): Promise<void> {
     else batches.push([one]);
   }
   const registered = new Map<string, { plain?: Json; fast?: Json }>();
-  for (const batch of batches) {
+  for (const batch of ppmLib && ppmFigures ? batches : []) {
     const sources = {
       owners: new Map(batch.flatMap((one) => (one.owner ? [[one.id, one.owner] as const] : []))),
       accounts: new Map(),
@@ -160,13 +166,13 @@ async function main(): Promise<void> {
       firstEntries: new Map(batch.flatMap((one) => {
         const route = one.route.route as Extract<Route, { kind: "provimux" }>;
         const rows = route.accounts.map((account) => ({ provider: "account", kind: account.access === "login" ? "oauth" : "api-key", answered: account.answered.map((entry) => ({ entry, day: "2026-12-01" })) }));
-        const entries = call<string[]>(ppmFigures.firstAccountEntries, rows);
+        const entries = call<string[]>(ppmFigures!.firstAccountEntries, rows);
         return entries.length > 0 ? [[one.id, entries] as const] : [];
       })),
     };
     gatewayModels = batch.map((one) => one.model);
     for (const fast of [false, true]) {
-      const loaded = await call<Promise<{ models: Json[] }>>(ppmLib.loadMappedModels, GATEWAY, "check-key", fast, process.env.PI_CODING_AGENT_DIR, undefined, "auto", { readSources: async () => sources, figures: true });
+      const loaded = await call<Promise<{ models: Json[] }>>(ppmLib!.loadMappedModels, GATEWAY, "check-key", fast, process.env.PI_CODING_AGENT_DIR, undefined, "auto", { readSources: async () => sources, figures: true });
       for (const model of loaded.models) {
         const id = String(model.id);
         const held = registered.get(id) ?? {};
@@ -177,6 +183,23 @@ async function main(): Promise<void> {
     }
   }
   const piProvimuxValues = (one: GatewayModel, situation: Situation): ColumnValues => {
+    if (ppmSeam) {
+      // What it registers in Pi for the model: providers.dev's values for the route, as its own function gives them.
+      const values = call<{ price: Record<string, number | null>; window: number | null; max_output: number | null; reasoning_levels: string[] | null; input_kinds: string[] | null }>(ppmSeam, data, one.route.route, situation);
+      return {
+        values: {
+          "price.input": values.price.input ?? null,
+          "price.output": values.price.output ?? null,
+          "price.cache_read": values.price.cache_read ?? null,
+          "price.cache_write": values.price.cache_write ?? null,
+          window: values.window,
+          max_output: values.max_output,
+          reasoning_levels: values.reasoning_levels,
+          input_kinds: values.input_kinds,
+        },
+        notReached: [],
+      };
+    }
     const fastTier = situation.service_tier === "priority" || situation.service_tier === "ultrafast";
     if (situation.service_tier !== null && !fastTier) {
       return { values: {}, notReached: ["price.input", "price.output", "price.cache_read", "price.cache_write", "window", "max_output", "reasoning_levels", "input_kinds"] };
@@ -201,7 +224,8 @@ async function main(): Promise<void> {
   for (const one of data.pi_providers as Array<{ pi_provider: string; api_key: { providers: string[] } | null; login: { providers: string[] } | null }>) {
     match[one.pi_provider] = { apiKey: one.api_key?.providers ?? null, login: one.login?.providers ?? null };
   }
-  const pckFigures = call<{ entries: Record<string, { access?: string }> } | undefined>(pckData.parseGatewayFigures, call(ppmFigures.handOnFigures, figuresHeld));
+  // pi-provimux hands on no figures once it reads providers.dev itself: pi-cache-keeper then has none from it.
+  const pckFigures = ppmFigures && figuresHeld ? call<{ entries: Record<string, { access?: string }> } | undefined>(pckData.parseGatewayFigures, call(ppmFigures.handOnFigures, figuresHeld)) : undefined;
   const ACCESS: Record<string, string> = { sub: "subscription", api: "api", subscription: "subscription" };
   const lifetimeSeconds = (lifetime: { ms: number } | undefined) => (lifetime ? lifetime.ms / 1000 : null);
 
