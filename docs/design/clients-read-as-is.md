@@ -133,7 +133,9 @@ a client", `/docs/api/#reading`). A client implements them and no other. The rul
   highest input price in effect (then the highest output price, then the first ref in character order). Parts of two
   entries are never mixed. Once an answer names its entry, that entry alone counts for that answer. [D5. The price is
   unknown where one of them has none; the dearest entry's `billing` and `price_from` go with its price. Any other
-  value (access, the long option, levels, kinds of input) is the one they all state, unknown where two differ.]
+  value (access, the long option, levels, kinds of input) is the one they all state, unknown where two differ. An
+  account that may answer and names no entry, beside accounts that name one, is a candidate of which nothing is known:
+  every value is then unknown (review of 2026-12-01; worked example `r8-an-account-that-names-none`).]
 
 ### The values
 
