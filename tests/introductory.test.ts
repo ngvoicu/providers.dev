@@ -10,7 +10,12 @@ import type { JsonObject } from "../src/core/merge.ts";
 import { priceAt } from "../src/core/price-at.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { ext, IntroductoryPrices, type AccessRules, type UpstreamCatalog } from "../src/core/schema.ts";
-import { ROOT } from "./helpers.ts";
+import { openapiHtml, type OpenApiDocument } from "../src/core/docs-view.ts";
+import { openapi } from "../src/core/openapi.ts";
+import { priceWords } from "../src/core/page-meta.ts";
+import { rowHtml } from "../src/core/render.ts";
+import { existsSync } from "node:fs";
+import { ROOT, summaryOf } from "./helpers.ts";
 
 const access: AccessRules = { default: "api", default_basis: "default", patterns: [], providers: {} };
 const DAYS = ["2026-11-15T12:00:00Z", "2026-11-30T23:59:59Z", "2026-12-01T00:00:00Z", "2026-12-31T12:00:00Z", "2027-01-01T00:00:00Z", "2027-03-01T00:00:00Z"].map((day) => Date.parse(day));
@@ -130,5 +135,48 @@ describe("introductory prices of imported entries", () => {
     expect(file.folds.length).toBeGreaterThan(0);
     expect(file.folds.some((fold) => JSON.stringify(fold.factor) === "1.25")).toBe(false);
     expect(file.folds.some((fold) => fold.entry.includes("gpt-6.2"))).toBe(false);
+  });
+
+  it("publishes the day the list price begins and the introductory price until then (pricing.introductory)", () => {
+    const result = run();
+    expect(pricingOf(result, "google", "argon").introductory).toEqual({ list_from: "2026-12-01", until: "2026-11-30", price_in: 2, price_out: 10 });
+    expect(pricingOf(result, "zen", "argon").introductory).toEqual({ list_from: "2026-12-01", until: "2026-11-30", price_in: 2, price_out: 10 });
+    expect(pricingOf(result, "gate", "flash").introductory).toEqual({ list_from: "2027-01-01", until: "2026-12-31", price_in: 0.75, price_out: 3.75 });
+    // A rise the file does not name is no introductory price.
+    expect(pricingOf(result, "bricks", "grok").introductory).toBeNull();
+  });
+
+  it("names the folded price providers.dev's, not models.dev's, which states the introductory price", () => {
+    const price = ext(run().catalog.gate!.models.flash!).safe.price;
+    expect(price.source).toBe("providers.dev");
+    expect(price.sources.map((item) => [item.source, item.input, item.output])).toEqual([["providers.dev", 1.5, 7.5]]);
+  });
+
+  it("says the day beside the price and the introductory price under it: in a list and in the description", () => {
+    const pricing = pricingOf(run(), "gate", "flash");
+    const today = { today: { date: new Date("2026-12-01T00:00:00Z"), stale_after_days: 90 } };
+    const row = rowHtml(summaryOf({ price_in: 1.5, price_out: 7.5, pricing }), today);
+    expect(row).toContain("List price from 1 Jan 2027");
+    expect(row).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
+    expect(priceWords(summaryOf({ price_in: 1.5, price_out: 7.5, pricing }))).toBe("price $1.50 / $7.50 per 1M input / output tokens from 1 Jan 2027 (introductory $0.75 / $3.75 until 31 Dec 2026)");
+    expect(rowHtml(summaryOf({ price_in: 2, price_out: 6, pricing: pricingOf(run(), "bricks", "grok") }), today)).not.toContain("Introductory");
+  });
+
+  const built = join(ROOT, "dist/entries/google/gemini-3.8-flash.md");
+  it.skipIf(!existsSync(built))("the built page of google/gemini-3.8-flash says the list price is from 1 Jan 2027, after the introductory price", () => {
+    const page = readFileSync(built, "utf8");
+    expect(page).toContain("List price from 1 Jan 2027");
+    expect(page).toContain("providers.dev's list price from 1 Jan 2027, after the introductory price: $0.75 input · $3.75 output until 31 Dec 2026.");
+    expect(page).not.toMatch(/models\.dev \$1\.50/);
+  });
+});
+
+describe("the API guide's field tables", () => {
+  it("print no internal schema name: a condition is Condition, any JSON is JSON value", () => {
+    const html = openapiHtml(openapi() as unknown as OpenApiDocument);
+    const types = [...html.matchAll(/data-label="Type"><code>([^<]*)<\/code>/g)].map((match) => match[1]!);
+    expect(types.filter((type) => type.includes("__schema"))).toEqual([]);
+    expect(types).toContain("Condition | null");
+    expect(types).toContain("JSON value");
   });
 });

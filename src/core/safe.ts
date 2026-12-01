@@ -296,6 +296,12 @@ export interface SafeFacts {
   own: Record<SafeQuantity, Dated>;
   /** The date of the models.dev import. */
   imported_date: string | null;
+  /**
+   * Whether the published price is a list price providers.dev folded from an introductory price of models.dev's
+   * (`pricing.introductory`): then the price is providers.dev's statement, and models.dev, which states the
+   * introductory price, is not given as its source. Absent = false.
+   */
+  price_folded?: boolean;
   measured: {
     input_window: MeasuredWindow | null;
     max_output: SourceValue | null;
@@ -456,7 +462,12 @@ function safePrice(facts: SafeFacts): SafePrice {
     other: parts?.other ?? null,
   });
   const items: (PriceStatement & { other: unknown[] | null })[] = [];
-  if (!sameReading(imported?.rules ?? null, published?.rules ?? null)) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
+  const same = sameReading(imported?.rules ?? null, published?.rules ?? null);
+  // A list price folded from an introductory price is providers.dev's: models.dev states the introductory price,
+  // and a fold alone is no disagreement with it (the owner's word, 2026-11-30), so models.dev is not listed beside it.
+  // Where providers.dev also corrects the price otherwise, models.dev's price with the same fold stands beside it.
+  if (facts.price_folded && same) return settlePrice([of("providers.dev", published?.parts ?? null, facts.own.price)], false);
+  if (!same) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
   if (imported) items.push(of("models.dev", imported.parts, { date: facts.imported_date, evidence_url: null }));
   return settlePrice(items, false);
 }

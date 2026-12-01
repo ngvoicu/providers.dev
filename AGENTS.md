@@ -166,8 +166,10 @@ The baseline is imported from models.dev; our additions, corrections and measure
   Nothing is left out of the page or of its markdown; a note never goes back into the row.
 - The Price section of an entry reads from the answer down (`priceSection` in `src/core/render.ts`). First the answer
   (`priceAnswer`): `price_in` and `price_out` in words, as the tile has them, until when (`next_change.at` of the
-  summary's `price_at_publication`), and whose price it is (the provider's own, the API list price as a reference, a
-  listed price); then the rate of every charge from that instant (`next_change.rates`, "Then"); then, for a provider's
+  summary's `price_at_publication`), from when where the price is a list price that follows an introductory price
+  (`pricing.introductory.list_from`, with the introductory price and its last day on the line under it; the tile, the
+  description and a list's price cell say the same), and whose price it is (the provider's own, the API list price as
+  a reference, a listed price); then the rate of every charge from that instant (`next_change.rates`, "Then"); then, for a provider's
   own price, the page it is from, its note folded. Under the answer, one row per charge with its rate in effect
   (`price_at_publication.rates`), the same rows on every entry; where a rule on the date alone holds (`date_rules`), a
   column beside it gives the base rate, which the rate in effect then no longer is. Then the conditional rates,

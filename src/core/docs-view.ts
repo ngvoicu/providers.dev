@@ -36,13 +36,32 @@ export interface OpenApiDocument {
   "x-guide"?: { id: string; title: string; paragraphs: string[] }[];
 }
 
-function typeText(schema: Schema = {}): string {
-  if (typeof schema.$ref === "string") return schema.$ref.split("/").at(-1)!;
+/**
+ * The name of a schema a field refers to inside its component (`$defs`), which the JSON Schema export names
+ * `__schema0` and the like: the component it is a copy of (Condition), "JSON value" for any JSON, else what it is.
+ * An internal name is never printed.
+ */
+function defName(def: Schema | undefined, components: Record<string, Schema>): string {
+  if (!def) return "JSON value";
+  const bare = (schema: Schema): string => JSON.stringify({ ...schema, $defs: undefined, description: undefined });
+  const named = Object.entries(components).find(([, schema]) => bare(schema) === bare(def) || (typeof def.description === "string" && def.description === schema.description));
+  if (named) return named[0];
+  const kinds = Array.isArray(def.anyOf) ? (def.anyOf as Schema[]).map((item) => item.type) : [];
+  if (["string", "number", "boolean", "null", "array", "object"].every((kind) => kinds.includes(kind))) return "JSON value";
+  return "JSON value or nested schema";
+}
+
+function typeOf(schema: Schema = {}, defs: Record<string, Schema> = {}, components: Record<string, Schema> = {}): string {
+  if (typeof schema.$ref === "string") {
+    const at = schema.$ref.indexOf("/$defs/");
+    return at === -1 ? schema.$ref.split("/").at(-1)! : defName(defs[schema.$ref.slice(at + 7)], components);
+  }
+  const inner = (item: Schema): string => typeOf(item, defs, components);
   if (Array.isArray(schema.enum)) return schema.enum.map((value) => JSON.stringify(value)).join(" | ");
   if (schema.const !== undefined) return JSON.stringify(schema.const);
-  if (Array.isArray(schema.anyOf)) return (schema.anyOf as Schema[]).map(typeText).join(" | ");
+  if (Array.isArray(schema.anyOf)) return (schema.anyOf as Schema[]).map(inner).join(" | ");
   if (Array.isArray(schema.type)) return schema.type.join(" | ");
-  if (schema.type === "array") return `${typeText(schema.items as Schema)}[]`;
+  if (schema.type === "array") return `${inner(schema.items as Schema)}[]`;
   return typeof schema.type === "string" ? schema.type : "any";
 }
 
@@ -59,10 +78,12 @@ export function openapiHtml(document: OpenApiDocument): string {
   const guide = document["x-guide"] ?? [];
   const toc = [...guide.map(({ id, title }) => ({ id, label: title })), { id: "endpoints", label: "Endpoints" }, { id: "fields", label: "Response schemas" }];
   const endpoints = Object.entries(document.paths).map(([path, { get }]) => `<section class="mt-8"><h3><code>GET ${e(path)}</code></h3><p>${e(get.summary)}</p>${get.description ? `<p class="hint mt-2">${inline(get.description)}</p>` : ""}
-    ${get.parameters?.length ? `<div class="scroll mt-3"><table class="facts stack-phone"><thead><tr><th>Parameter</th><th>Location</th><th>Value</th><th>Meaning</th></tr></thead><tbody>${get.parameters.map((param) => `<tr><th class="nowrap" data-label="Parameter"><code>${e(param.name)}</code>${param.required ? " *" : ""}</th><td data-label="Location">${e(param.in)}</td><td data-label="Value"><code>${e(typeText(param.schema))}</code>${param.schema.default !== undefined ? `<div class="hint">Default: ${e(String(param.schema.default))}</div>` : ""}</td><td class="span-row" data-label="Meaning">${e(param.description ?? "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
+    ${get.parameters?.length ? `<div class="scroll mt-3"><table class="facts stack-phone"><thead><tr><th>Parameter</th><th>Location</th><th>Value</th><th>Meaning</th></tr></thead><tbody>${get.parameters.map((param) => `<tr><th class="nowrap" data-label="Parameter"><code>${e(param.name)}</code>${param.required ? " *" : ""}</th><td data-label="Location">${e(param.in)}</td><td data-label="Value"><code>${e(typeOf(param.schema))}</code>${param.schema.default !== undefined ? `<div class="hint">Default: ${e(String(param.schema.default))}</div>` : ""}</td><td class="span-row" data-label="Meaning">${e(param.description ?? "")}</td></tr>`).join("")}</tbody></table></div>` : ""}
     <details class="mt-3"><summary>Response schemas and headers</summary><pre>${e(JSON.stringify(get.responses, null, 2))}</pre></details></section>`).join("");
   const fields = Object.entries(document.components.schemas).map(([name, schema]) => {
     const variants = (Array.isArray(schema.anyOf) ? schema.anyOf : [schema]) as Schema[];
+    const defs = (schema.$defs ?? {}) as Record<string, Schema>;
+    const typeText = (field: Schema | undefined): string => typeOf(field, defs, document.components.schemas);
     const rows = variants.flatMap((variant) => {
       const required = new Set((variant.required as string[]) ?? []);
       const properties = (variant.properties ?? {}) as Record<string, Schema>;

@@ -21,8 +21,10 @@ import type { Condition, PricingRule, RequestControl } from "./policy-contract.t
 import {
   duration,
   entryHref,
+  dayText,
   escapeHtml as e,
   exact,
+  introductoryWords,
   isStale,
   modelHref,
   ORIGIN_LABEL,
@@ -308,7 +310,11 @@ const FREE = '<span class="price">Free</span>';
 function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing">, warning = ""): string {
   const { price_in: input, price_out: output } = entry;
   const conditional = entry.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") || entry.pricing.conditions.length > 0;
-  const conditionNote = conditional ? '<div class="hint">Conditional rates</div>' : "";
+  // A list price that follows an introductory price: the day it starts, and the introductory price, a short line each.
+  const intro = entry.pricing.introductory;
+  const introWords = intro ? introductoryWords(intro) : null;
+  const introNote = introWords ? `<div class="hint intro-note" title="providers.dev shows the list price that follows an introductory price.">${e(introWords.before)}</div>` : "";
+  const conditionNote = introNote + (conditional ? '<div class="hint">Conditional rates</div>' : "");
   const cell = (html: string): string => `<span class="safe-cell">${warning}${html}</span>`;
   // A subscription entry with no API entry of the same model to refer to has no price per token at all.
   if (input === null && output === null) {
@@ -325,10 +331,12 @@ function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" 
   // A listed 0 is shown as the source has it. It can mean free, or paid for another way: the page does not decide.
   const price = `<span class="price">${input === null ? DASH : usdUnrounded(input)} <span class="muted">/</span> ${output === null ? DASH : usdUnrounded(output)}</span>`;
   // Two short lines: the price, then whose price it is.
+  const from = introWords ? ` ${introWords.from}` : "";
   if (entry.price_from) {
-    return `<span class="price-inherited" title="Not what this entry costs: a subscription is not paid per token. This is the API list price of ${e(entry.price_from)}.">${cell(price)}<span class="price-from">API price</span></span>${conditionNote}`;
+    return `<span class="price-inherited" title="Not what this entry costs: a subscription is not paid per token. This is the API list price of ${e(entry.price_from)}.">${cell(price)}<span class="price-from">API price${e(from)}</span></span>${conditionNote}`;
   }
-  if (entry.access === "subscription") return `<span class="price-inherited" title="${e(LISTED_PRICE)}">${cell(price)}<span class="price-from">Listed price</span></span>${conditionNote}`;
+  if (entry.access === "subscription") return `<span class="price-inherited" title="${e(LISTED_PRICE)}">${cell(price)}<span class="price-from">Listed price${e(from)}</span></span>${conditionNote}`;
+  if (introWords) return `<span class="price-inherited" title="providers.dev's list price, which follows an introductory price.">${cell(price)}<span class="price-from">List price ${e(introWords.from)}</span></span>${conditionNote}`;
   return cell(price) + conditionNote;
 }
 
@@ -523,7 +531,11 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
     now = other ? `<span class="amount">${rateHtml(other)}</span> <span class="per">${e(meterLabel(other.meter))}</span>` : `<span class="amount none">${pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}</span>`;
   } else if (free) now = '<span class="amount">Free</span>';
   else now = `${side(input, "input")}<span class="dot">·</span>${side(output, "output")} <span class="per">per 1M tokens</span>`;
+  // A list price that follows an introductory price is the price from a day, which may be after publication.
+  const intro = pricing.introductory;
+  const from = intro ? `<span class="until"><span class="dot">·</span> from <span class="date">${e(dayText(intro.list_from))}</span></span>` : "";
   const until = next ? `<span class="until"><span class="dot">·</span> until <span class="date">${e(instantText(next.at))}</span></span>` : "";
+  const introLine = intro ? `<p class="price-whose price-intro">providers.dev's list price from ${e(dayText(intro.list_from))}, after the introductory price: ${introductoryPair(intro)} until ${e(dayText(intro.until))}.</p>` : "";
   const whose = pricing.reference_ref
     ? `<p class="price-whose">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>, as a reference. This entry is a subscription and is not paid per token.</p>`
     : own
@@ -548,7 +560,14 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   const then = next ? `<p class="price-then"><span class="when">Then</span>${ratesLine([...next.rates].sort((a, b) => meterRank(a.meter) - meterRank(b.meter)).map(inEffectItem), null, own)}</p>` : "";
   // The page the provider's own price is from, last: the answer and when it changes come before their source.
   const source = own ? priceEvidence(pricing.evidence.map((item) => ({ ...item, date: item.date ?? "" }))) : "";
-  return `<div class="price-answer"><div class="price-now">${now}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${whose}${counted}${terms}${then}${source}</div>`;
+  return `<div class="price-answer"><div class="price-now">${now}${from}${until}${wholePriceWarning(summary.safe.price, warnId("answer", "price"), today)}</div>${introLine}${whose}${counted}${terms}${then}${source}</div>`;
+}
+
+/** The introductory price in the answer's words: "$0.75 input · $3.75 output". */
+function introductoryPair(intro: NonNullable<Summary["pricing"]["introductory"]>): string {
+  if (intro.price_in === null && intro.price_out === null) return "a lower price";
+  const side = (value: number | null, word: string): string => `${value === null ? DASH : usdUnrounded(value)} ${word}`;
+  return `${side(intro.price_in, "input")} · ${side(intro.price_out, "output")}`;
 }
 
 /**
@@ -1203,7 +1222,11 @@ export function entryHtml(view: EntryView): string {
   /** The price in a tile: text input and output, or the first other charge; whose price it is under it. */
   const priceTile = (): string => {
     const warning = wholePriceWarning(safe.price, warnId("tile", "price"), today);
-    const conditional = summary.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") ? "<div>Conditional rates below</div>" : "";
+    const intro = summary.pricing.introductory;
+    const introWords = intro ? introductoryWords(intro) : null;
+    // A list price that follows an introductory price: from which day, and the introductory price until then.
+    const listed = introWords ? `<div class="intro-note"><strong>List price ${e(introWords.from)}</strong></div><div class="intro-note">${e(introWords.before)}</div>` : "";
+    const conditional = listed + (summary.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") ? "<div>Conditional rates below</div>" : "");
     const whose = summary.price_from
       ? `<div>API list price of <a href="${e(entryHref(summary.price_from))}"><code>${e(summary.price_from)}</code></a></div>`
       : ownPrice(summary)

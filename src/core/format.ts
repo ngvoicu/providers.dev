@@ -38,6 +38,23 @@ function plainDecimal(value: number): string {
   return `${value < 0 ? "-" : ""}${BigInt(integer).toLocaleString("en-US")}${decimals ? `.${decimals}` : ""}`;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** A day as people read it: "2027-01-01" -> "1 Jan 2027". */
+export function dayText(day: string): string {
+  return `${Number(day.slice(8, 10))} ${MONTHS[Number(day.slice(5, 7)) - 1]} ${day.slice(0, 4)}`;
+}
+
+/**
+ * What a price that follows an introductory price says beside it (`pricing.introductory`), in plain text: the day it
+ * starts ("from 1 Jan 2027"), and the introductory price until then ("Introductory $0.75 / $3.75 until 31 Dec 2026").
+ */
+export function introductoryWords(intro: { list_from: string; until: string; price_in: number | null; price_out: number | null }): { from: string; before: string } {
+  const side = (value: number | null): string => (value === null ? "—" : usdUnrounded(value));
+  const pair = intro.price_in === null && intro.price_out === null ? "price" : `${side(intro.price_in)} / ${side(intro.price_out)}`;
+  return { from: `from ${dayText(intro.list_from)}`, before: `Introductory ${pair} until ${dayText(intro.until)}` };
+}
+
 /** 1048576 -> "1.05M", 128000 -> "128K". Always pair it with the exact number. */
 export function compactTokens(value: number): string {
   if (value >= 1_000_000) return `${trim(value / 1_000_000)}M`;

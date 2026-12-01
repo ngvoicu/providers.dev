@@ -4,6 +4,9 @@
 // sync dropped or changed is not folded, and the build says so (resolve(): introductory-price-unmatched).
 import { clone, deepEqual, isObject, type Json, type JsonObject } from "./merge.ts";
 import type { IntroductoryFold } from "./schema.ts";
+import type { IntroductoryPrice } from "./policy-contract.ts";
+import { pricingOf } from "./policies.ts";
+import { priceAt } from "./price-at.ts";
 
 /** A price times a factor, without the float's noise (0.075 × 1.1 is 0.0825, not 0.08250000000000002). */
 const times = (price: number, factor: number): number => Number((price * factor).toPrecision(12));
@@ -110,4 +113,23 @@ export function introductoryNote(fold: Pick<IntroductoryFold, "when">): string {
   const first = new Date(`${change}T00:00:00Z`);
   const last = new Date(first.getTime() - 86_400_000);
   return `models.dev gives this entry an introductory price, ending ${spoken(last)}; it is not shown: the entry shows the price that follows it, from ${spoken(first)}.`;
+}
+
+/** The day a fold's list price begins: the day of a `gte` rule, the end of an `lt` one. */
+const listFrom = (fold: Pick<IntroductoryFold, "when">): string => ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);
+
+/**
+ * `pricing.introductory` of an entry whose cost the build folded: the first day of the list price it shows (the
+ * latest of its folds), the last day of the introductory price, and the text price of models.dev's cost as imported
+ * (`cost`, before any fold) on that last day, the price a request pays until then. Null without a cost.
+ */
+export function introductoryPrice(folds: readonly Pick<IntroductoryFold, "when">[], cost: Json | undefined): IntroductoryPrice | null {
+  if (folds.length === 0 || !isObject(cost)) return null;
+  const from = folds.map(listFrom).sort().at(-1)!;
+  const first = Date.parse(`${from}T00:00:00Z`);
+  const until = new Date(first - 86_400_000).toISOString().slice(0, 10);
+  const pricing = pricingOf({ cost }, "api", null, []);
+  // The last instant of the introductory price: every rule on the date alone read as it holds then.
+  const at = first - 1;
+  return { list_from: from, until, price_in: priceAt(pricing, "input", at), price_out: priceAt(pricing, "output", at) };
 }

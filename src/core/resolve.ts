@@ -24,7 +24,7 @@ import {
 import { documentedInput, inputWindow, windowMeasurement, type DocumentedField, type LimitSource } from "./limits.ts";
 import { clone, isObject, mergePatch, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
-import { foldIntroductory, introductoryNote } from "./introductory.ts";
+import { foldIntroductory, introductoryNote, introductoryPrice } from "./introductory.ts";
 import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
@@ -596,6 +596,8 @@ export function resolve(input: ResolveInput): ResolveResult {
   // The folds applied, by entry: the comparison with models.dev reads models.dev's price with the same folds, since
   // the two agree on the price after the introduction (the owner's word, 2026-11-30).
   const foldedOf = new Map<string, IntroductoryFold[]>();
+  // models.dev's cost before the first fold, by entry: the introductory price `pricing.introductory` states.
+  const introductoryCost = new Map<string, Json>();
   for (const fold of input.introductory?.folds ?? []) {
     const slash = fold.entry.indexOf("/");
     const model = catalog[fold.entry.slice(0, slash)]?.models[fold.entry.slice(slash + 1)];
@@ -608,6 +610,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     const date = input.upstreamDate ?? ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);
     // One correction of the whole cost, so that the entry's evidence has the sentence once.
     (modelExt(model).provenance ??= []).push({ path: "cost", op: "set", had_upstream: true, upstream: clone(model.cost as Json), value: clone(folded.cost), reason: fold.reason, evidence: [{ kind: "documented", url: "https://models.dev", date, note: introductoryNote(fold) }] });
+    if (!foldedOf.has(fold.entry)) introductoryCost.set(fold.entry, clone(model.cost as Json));
     model.cost = folded.cost;
     foldedOf.set(fold.entry, [...(foldedOf.get(fold.entry) ?? []), fold]);
   }
@@ -1075,6 +1078,12 @@ export function resolve(input: ResolveInput): ResolveResult {
           if (!pricing.evidence.some((item) => item.kind === source.kind && item.url === source.url && item.date === source.date && item.note === (source.note ?? ""))) pricing.evidence.push({ kind: source.kind, url: source.url, date: source.date, note: source.note ?? "" });
         }
       }
+      // The introductory price the rates follow, where providers.dev folded one into the priced entry's cost (step
+      // 4a): from which day the rates are the price, and the text price until then. A reference carries that of the
+      // API entry it refers to. A declared price folds nothing.
+      const pricedRef = reference ?? `${id}/${model.id}`;
+      const folds = priceDeclaration ? undefined : foldedOf.get(pricedRef);
+      if (folds && pricing.rules !== null) pricing.introductory = introductoryPrice(folds, introductoryCost.get(pricedRef));
       const requestControls = controlsOf(model, retention, sourcesOf(model, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance."), controlDeclarations.get(model));
       // A declaration made for this entry by name is evidence about the entry. One that reached it through a
       // provider-wide selection is not: its source stays with the control.
@@ -1218,6 +1227,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         published: readingOf(model, fromMeasurement, pricing),
         own: ownDates,
         imported_date: input.upstreamDate ?? null,
+        price_folded: pricing.introductory !== null,
         measured: {
           input_window: measuredWindow(entryWindow.measurements),
           max_output: measuredOutput(extension.access, measuredLimits),

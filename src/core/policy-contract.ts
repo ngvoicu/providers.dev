@@ -64,6 +64,20 @@ const pricingShape = {
   evidence: z.array(PricingEvidenceSchema),
 };
 const rulesText = "Base prices, conditional replacements and multipliers. Null = unknown. [] proves no rules only with complete coverage.";
+const day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+/**
+ * An introductory price the entry's rates follow (data/authored/introductory-prices.yaml). The entry shows the list
+ * price that follows an introductory price, not that price (the owner's rule): this says from which day, and what
+ * the introductory price is until then. Since 1.21.0.
+ */
+export const IntroductoryPriceSchema = z
+  .strictObject({
+    list_from: day.describe("The first day (UTC) of the list price: the rates of this record, and price_in, price_out, price_at_publication and safe.price, are the price from this day, even where it is after generated_at."),
+    until: day.describe("The last day (UTC) of the introductory price: the day before list_from."),
+    price_in: z.number().nullable().describe("The introductory price of text input in US dollars per million tokens, until that day. Null = not priced per token."),
+    price_out: z.number().nullable().describe("The same for output."),
+  })
+  .describe("The introductory price that the rates follow: providers.dev publishes the list price that follows it, from list_from, and states the introductory price here.");
 /** Pricing before `period` and `resulting_rates` are worked out: what the import produces and what an author declares. */
 export const PricingInputSchema = z.strictObject({ ...pricingShape, rules: z.array(PricingRuleInputSchema).nullable().describe(rulesText) });
 export const PricingSchema = z.strictObject({
@@ -74,10 +88,12 @@ export const PricingSchema = z.strictObject({
   rule_order: pricingShape.rule_order,
   unparsed: pricingShape.unparsed,
   conditions: z.array(z.string().min(1)).describe("Since 1.19.0. What the source states of the price that no rule can say, in words, each as providers.dev words it from the source in evidence: for example that a price is promotional until at least a date and no later price is stated. Nonempty means a caller must not treat the rates as unconditional. [] = none stated. On billing reference, those of the API entry the rates are taken from."),
+  introductory: IntroductoryPriceSchema.nullable().describe("Since 1.21.0. Set where the source gives an introductory price and providers.dev publishes the list price that follows it (the owner's rule): the rates are that list price, in effect from list_from, and a request before that day pays the introductory price stated here. Where list_from is after generated_at, price_at_publication and price_in/price_out are not the rates in effect at generated_at but those from list_from. Null = the rates are no such list price. On billing reference, that of the API entry the rates are taken from."),
   evidence: pricingShape.evidence,
 }).describe("Normalized pricing present on every entry and summary. Source imports are partial unless completeness is explicitly confirmed. Unknown applicability, units or rule interactions must not silently resolve to a base price.");
 export type Pricing = z.infer<typeof PricingSchema>;
 export type PricingInput = z.infer<typeof PricingInputSchema>;
+export type IntroductoryPrice = z.infer<typeof IntroductoryPriceSchema>;
 export type PricingRule = z.infer<typeof PricingRuleSchema>;
 export type PricingRuleInput = z.infer<typeof PricingRuleInputSchema>;
 export type ResultingRate = z.infer<typeof ResultingRateSchema>;

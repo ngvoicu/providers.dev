@@ -225,6 +225,14 @@ It is published as `pricing.conditions` (API 1.19.0), its evidence among the pri
 as a row of the conditional rates, for the rates above as they stand. It changes no rate. A price that has a date and
 a later price is a dated rule, or an introductory fold, not a condition in words.
 
+An introductory fold (`data/authored/introductory-prices.yaml`, its format at the top of the file) publishes the list
+price that follows the introductory price, from its day. It is published as `pricing.introductory` (API 1.21.0): the
+first day of the list price (`list_from`), the last day of the introductory price (`until`) and the introductory text
+price (`price_in`, `price_out`). The entry's price is then providers.dev's (`safe.price.source`), and the entry's
+page, its tile, its description and its row in a list say "List price from 1 Jan 2027" beside the price, with the
+introductory price and its last day on one line under it. A subscription entry with that entry as its reference
+carries the same.
+
 ### Leave out earlier versions of a family
 
 An editorial choice that holds for the whole catalog ("no Claude Opus before 5.5") is one rule in
@@ -729,6 +737,10 @@ method), **models** (canonical: a model as its lab names it) and **evaluations**
 | `GET /api/v1/evaluations/limits` | every limit evaluation, with the entry it was made on |
 | `GET /api/v1/listings` | listings: every model a provider offers, evaluated or not; `?view=full` adds the models, at most 40 listings a page (since 1.5.1), `?provider=` and `?basis=` filter (since 1.5.0) |
 | `GET /api/v1/listings/{provider}` | one listing with its models (since 1.5.0) |
+| `GET /api/v1/pi-providers` | every provider of Pi's catalog, with the providers.dev providers it is with an API key and with a login (since 1.11.0) |
+| `GET /api/v1/facets` | the catalog's filter options and their counts |
+| `GET /api/v1/corrections` | providers.dev's corrections, grouped by identical change and evidence |
+| `GET /api/v1/docs/{document}` | the methodology, licensing, contributing and support text the site shows (`methodology`, `licensing`, `contributing`, `support`) |
 | `GET /api/v1/catalog` | the complete merged catalog, `{ meta, data }` with `data` keyed by provider id |
 | `GET /api/v1/meta` | dataset version, counts, freshness, the stale threshold (`stale_after_days`), upstream commit, sync status, Pi's catalog (`pi`), the listings and the discovery file (`listings`), open issues |
 | `GET /api/v1/openapi.json` | the OpenAPI 3.1 document |

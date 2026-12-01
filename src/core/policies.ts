@@ -57,7 +57,7 @@ export const covers = (scope: string, meter: string): boolean => scope === "*" |
  */
 export function derivePricing(pricing: PricingInput): Pricing {
   const rules = pricing.rules;
-  if (rules === null) return { coverage: pricing.coverage, billing: pricing.billing, reference_ref: pricing.reference_ref, rules: null, rule_order: pricing.rule_order, unparsed: pricing.unparsed, conditions: [], evidence: pricing.evidence };
+  if (rules === null) return { coverage: pricing.coverage, billing: pricing.billing, reference_ref: pricing.reference_ref, rules: null, rule_order: pricing.rule_order, unparsed: pricing.unparsed, conditions: [], introductory: null, evidence: pricing.evidence };
   const unconditional = rules.filter((rule) => rule.when === null && rule.operation === "set");
   // One base rate per charge: the only one, or the last listed where the record says rules apply in listed order.
   const baseOf = (meter: string): PricingRuleInput | undefined => {
@@ -82,7 +82,7 @@ export function derivePricing(pricing: PricingInput): Pricing {
     }
     return { ...rule, period, resulting_rates: resulting };
   });
-  return { coverage: pricing.coverage, billing: pricing.billing, reference_ref: pricing.reference_ref, rules: derived, rule_order: pricing.rule_order, unparsed: pricing.unparsed, conditions: [], evidence: pricing.evidence };
+  return { coverage: pricing.coverage, billing: pricing.billing, reference_ref: pricing.reference_ref, rules: derived, rule_order: pricing.rule_order, unparsed: pricing.unparsed, conditions: [], introductory: null, evidence: pricing.evidence };
 }
 
 /** What models.dev prices by: text, and the other kinds of content a request can carry or return. */
@@ -116,7 +116,7 @@ export function pricingOf(model: JsonObject, access: string, reference: string |
   if (declaration) return derivePricing(structuredClone(declaration));
   const cost = isObject(model.cost) ? model.cost : null;
   const subscription = access === "subscription";
-  const none = (): Pricing => ({ coverage: subscription ? "not_applicable" : "unknown", billing: subscription ? "not_applicable" : "unknown", reference_ref: null, rules: null, rule_order: null, unparsed: [], conditions: [], evidence: [] });
+  const none = (): Pricing => ({ coverage: subscription ? "not_applicable" : "unknown", billing: subscription ? "not_applicable" : "unknown", reference_ref: null, rules: null, rule_order: null, unparsed: [], conditions: [], introductory: null, evidence: [] });
   if (!cost) return none();
   const base: PricingRuleInput[] = [];
   const overrides: PricingRuleInput[] = [];

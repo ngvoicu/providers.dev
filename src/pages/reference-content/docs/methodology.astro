@@ -38,7 +38,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><span class="origin added">providers.dev</span> <strong>Stated by providers.dev.</strong> A correction of an imported entry, or a value of an entry providers.dev adds, each resting on the provider's own page, named with the date it was read.</li>
       <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is the date of the import.</li>
       <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is the date of the import of Pi's catalog.</li>
-      <li><strong>API price.</strong> The list price of the API entry of the same model, shown on a subscription entry and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
+      <li><strong>API price.</strong> The reference price of the same model's API entry, carried by a subscription entry whose vendor publishes no per-use price of its own, and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
     </ul>
     <p>
       A page shows one value per quantity, chosen from these sources by one rule (see <a href="#safe-values">One value per quantity</a>). It does not say which source the value
@@ -221,7 +221,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         or minute, per image or megapixel, and per 1,000 web searches. The entry page lists them under the text charges, and the catalog shows one where an entry has no text price.
       </li>
       <li>
-        The catalog shows the price of text input and output in effect when the data was published, and marks an entry that has conditional rates. That is the base price, changed by
+        The catalog shows the price of text input and output in effect when the data was published, except a list price that follows an introductory price (below), and marks an
+        entry that has conditional rates. That is the base price, changed by
         every rule that depends on the date alone and has taken effect: a price that changes on a date shows the new price from the first publication after it (four a day). The
         price tile of an entry and its description say the same, and so does the first line under Price on its page, which also says until when that price holds, where a dated change
         is still to come, and whose price it is; under it stand the rates from that change on. The charges follow, each at its rate in effect when the data was published; where a dated
@@ -242,17 +243,30 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         A cache write price that differs by lifetime is shown with each lifetime. The API gives the same prices in each source's statement of the price, as{" "}
         <code>cache_write_lifetimes</code> of <code>safe.price.sources</code>.
       </li>
+      <li>
+        <strong>Introductory prices.</strong> Where a source gives an entry an introductory price, the entry shows the list price that follows it, not the introductory price, and
+        says from which day: "List price from 1 Jan 2027" beside the price in the catalog, the price tile and the description, and under Price on the entry page, with the introductory
+        price and its last day on one line under it. That list price is providers.dev's: a page names providers.dev as its source, not models.dev, which states the introductory price.
+        Each introductory price is named in <code>data/authored/introductory-prices.yaml</code>, never guessed from the shape of a rule; a price that rises on a date for another reason
+        stays a dated change. The API gives the day and the introductory price as <code>pricing.introductory</code>.
+      </li>
       <li>A price of 0 is shown as <code>$0</code>. It can mean free of charge, or paid for another way (a plan or a seat): the page does not decide.</li>
       <li>
-        A subscription is not paid per token. So that a client can still work out what its usage is worth, every subscription entry shows the API list price of the same model, marked{" "}
-        <em>API price</em>, and its page names the API entry the price is from. That is the entry a providers.dev entry was added from, or else the entry of the lab's own provider for the
-        same canonical model. It is never what the subscription costs. Where the catalog has no API entry of that model, the entry says <em>In plan</em> and has no price, also where the
-        source lists one for it: that figure stays in the entry's data as imported, and is not a price per token. Plan prices are not listed.
+        <strong>Subscriptions.</strong> A subscription is not paid per token. A subscription entry carries the reference price of the same model's API entry
+        (<code>billing: "reference"</code>, with <code>price_from</code> naming that entry), unless its vendor publishes its own per-use price for the entry, as Devin does
+        (<code>billing: "per_use"</code>, no <code>price_from</code>). The API entry is the one a providers.dev entry was added from, or else the lab's own entry for the same canonical
+        model. A reference price is marked <em>API price</em> and is never what the subscription costs; a vendor's own price is marked <em>Provider's price</em>, a rate of 0 as{" "}
+        <em>Free</em>. Where there is neither, the entry says <em>In plan</em>, has no price and says why, also where the source lists a figure for it, which stays in the entry's data as
+        imported. Plan prices are not listed.
       </li>
       <li>
-        Where the provider's own page states a price for a subscription entry itself, for example a model it offers free for a time, the entry shows that price, marked{" "}
-        <em>Provider's price</em>, and a rate of 0 as <em>Free</em>. Its page quotes the provider's page under Price, and each change the provider announces for a date is a conditional
-        rate from that date (<code>billing: per_use</code>, no <code>reference_ref</code>), at the provider's midnight written in UTC where it gives its dates in its own time zone.
+        A client reads the entry's own price fields, as on any entry: <code>price_in</code>, <code>price_out</code>, <code>price_at_publication</code> and{" "}
+        <code>safe.price</code>, with <code>price_from</code> naming whose price it is (null for the entry's own). The fields are described in the API guide, under{" "}
+        <a href="/docs/api/#pricing-rules">Pricing and request controls</a>.
+      </li>
+      <li>
+        A vendor's own price is quoted from its page under Price, and each change it announces for a date is a conditional rate from that date, at the vendor's midnight written in UTC
+        where it gives its dates in its own time zone.
       </li>
       <li>
         An entry on a subscription is there because the model was evaluated on it, or because the vendor's own model list names the model and the vendor's own page states its price.
@@ -267,9 +281,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       The same model reached with an API key and with a subscription can have different limits and cache behaviour. Each access method is a separate entry under its own provider, linked to the
       same model by <code>canonical_id</code>. An added entry takes only identity from the upstream entry it names
       ({IDENTITY_FIELDS.map((field, i) => <><code>{field}</code>{i < IDENTITY_FIELDS.length - 1 ? ", " : ""}</>)}). Limits, caching and capabilities are never copied across access
-      methods: on an added entry a value appears only when there is evidence for that access method. The one exception is the price: a subscription is not paid per token, so a
-      subscription entry shows the API list price of the same model (<code>providers_dev.pricing</code> has <code>billing: reference</code> and names the API entry in{" "}
-      <code>reference_ref</code>), so that a client can work out what the usage is worth.
+      methods: on an added entry a value appears only when there is evidence for that access method. The one exception is the price: a subscription entry whose vendor publishes no per-use price
+      of its own carries the reference price of the same model's API entry (see <a href="#prices">Prices</a>), so that a client can work out what the usage is worth.
     </p>
     <p>
       Access is a classification: API key, subscription, or unclassified. Plans are not tracked: a plan's name appears only where a vendor's own model list attaches it to a model (see{" "}

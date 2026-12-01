@@ -7,7 +7,7 @@
 // Pure: no request, no catalog; a page passes in the API answers it read (UNIQUE says which). tests/seo-meta.test.ts
 // applies every function to the whole publication in dist/ and checks that no two pages share a title or a description.
 import type { ProviderSummary, Summary } from "./entries.ts";
-import { exact, plural, usdUnrounded as dollars } from "./format.ts";
+import { exact, introductoryWords, plural, usdUnrounded as dollars } from "./format.ts";
 import type { CanonicalModel, Page } from "./resources.ts";
 import { lifetimeWords } from "./safe-view.ts";
 import type { SafeValue } from "./safe.ts";
@@ -309,7 +309,10 @@ export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "pr
     return `${summary.price_in === 0 && summary.price_out === 0 ? "price: free" : `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens`} (the provider's price)${warning}${conditional}`;
   }
   const whose = summary.price_from ? ` (API list price of ${summary.price_from})` : summary.access === "subscription" && rules !== null ? " (listed price)" : "";
-  return `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens${whose}${warning}${conditional}`;
+  // A list price that follows an introductory price: the day it starts, and the introductory price until then.
+  const intro = summary.pricing.introductory ? introductoryWords(summary.pricing.introductory) : null;
+  const dated = intro ? ` ${intro.from} (${intro.before.charAt(0).toLowerCase()}${intro.before.slice(1)})` : "";
+  return `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens${dated}${whose}${warning}${conditional}`;
 }
 
 /** An entry's description: its five safe values as its tiles show them. */

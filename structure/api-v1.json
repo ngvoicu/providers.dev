@@ -4399,6 +4399,28 @@
             "minLength": 1
           }
         },
+        "introductory": {
+          "type": "object",
+          "properties": {
+            "list_from": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "until": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "price_in": {
+              "type": "number",
+              "nullable": true
+            },
+            "price_out": {
+              "type": "number",
+              "nullable": true
+            }
+          },
+          "nullable": true
+        },
         "evidence": {
           "type": "array",
           "items": {
