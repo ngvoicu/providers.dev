@@ -444,42 +444,6 @@
    },
    "type": "chat"
   },
-  "hungerg-free": {
-   "id": "hungerg-free",
-   "name": "HungerG Free",
-   "api": "openai-completions",
-   "provider": "opencode-go",
-   "baseUrl": "https://opencode.ai/inference/go/openai/v1",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1000000,
-   "maxTokens": 65536,
-   "compat": {
-    "supportsStore": false,
-    "supportsStrictMode": true,
-    "maxTokensField": "max_tokens"
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "hy3": {
    "id": "hy3",
    "name": "Hy3",
@@ -559,9 +523,9 @@
    },
    "type": "chat"
   },
-  "hy4-flash-free": {
-   "id": "hy4-flash-free",
-   "name": "Hy4 flash Free",
+  "hy4-flash": {
+   "id": "hy4-flash",
+   "name": "Hy4 flash",
    "api": "openai-completions",
    "provider": "opencode-go",
    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
@@ -571,9 +535,9 @@
     "image"
    ],
    "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
+    "input": 0.07,
+    "output": 0.281,
+    "cacheRead": 0.003,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -660,42 +624,6 @@
     "supportsStore": false,
     "supportsStrictMode": true,
     "maxTokensField": "max_tokens"
-   },
-   "type": "chat"
-  },
-  "kimi-k2.7-code": {
-   "id": "kimi-k2.7-code",
-   "name": "Kimi K2.7 Code",
-   "api": "openai-completions",
-   "provider": "opencode-go",
-   "baseUrl": "https://opencode.ai/inference/go/openai/v1",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 0.95,
-    "output": 4,
-    "cacheRead": 0.19,
-    "cacheWrite": 0
-   },
-   "contextWindow": 262144,
-   "maxTokens": 262144,
-   "compat": {
-    "supportsStore": false,
-    "supportsStrictMode": true,
-    "maxTokensField": "max_tokens"
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
    },
    "type": "chat"
   },
@@ -1208,9 +1136,9 @@
    },
    "type": "chat"
   },
-  "step-5-preview": {
-   "id": "step-5-preview",
-   "name": "Step 5 Preview",
+  "step-5": {
+   "id": "step-5",
+   "name": "Step 5",
    "api": "openai-completions",
    "provider": "opencode-go",
    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
@@ -1231,15 +1159,6 @@
     "supportsStore": false,
     "supportsStrictMode": true,
     "maxTokensField": "max_tokens"
-   },
-   "thinkingLevelMap": {
-    "off": null,
-    "minimal": null,
-    "low": "low",
-    "medium": "medium",
-    "high": "high",
-    "xhigh": null,
-    "max": null
    },
    "inputLimits": {
     "images": {

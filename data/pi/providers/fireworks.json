@@ -340,7 +340,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 131072,
+   "maxTokens": 262144,
    "compat": {
     "allowEmptySignature": true,
     "sendSessionAffinityHeaders": true,

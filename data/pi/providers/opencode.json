@@ -2741,42 +2741,6 @@
    },
    "type": "chat"
   },
-  "kimi-k2.7-code": {
-   "id": "kimi-k2.7-code",
-   "name": "Kimi K2.7 Code",
-   "api": "openai-completions",
-   "provider": "opencode",
-   "baseUrl": "https://opencode.ai/inference/openai/v1",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "cost": {
-    "input": 0.95,
-    "output": 4,
-    "cacheRead": 0.19,
-    "cacheWrite": 0
-   },
-   "contextWindow": 262144,
-   "maxTokens": 262144,
-   "compat": {
-    "supportsStore": false,
-    "supportsStrictMode": true,
-    "maxTokensField": "max_tokens"
-   },
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
-   "type": "chat"
-  },
   "kimi-k3": {
    "id": "kimi-k3",
    "name": "Kimi K3",

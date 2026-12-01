@@ -547,47 +547,6 @@
     }
    }
   },
-  "claude-sonnet-4-5": {
-   "id": "claude-sonnet-4-5",
-   "name": "Claude Sonnet 4.5",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "contextWindow": 200000,
-   "maxTokens": 64000,
-   "type": "chat",
-   "lab": "Anthropic",
-   "cost": {
-    "input": 3,
-    "output": 15,
-    "cacheRead": 0.3,
-    "cacheWrite": 3.75
-   },
-   "enabled": true,
-   "providers": [
-    {
-     "id": "vercel-ai-gateway",
-     "name": "Vercel AI Gateway",
-     "credential": "radius",
-     "source": "radius"
-    }
-   ],
-   "api": "pi-messages",
-   "provider": "radius",
-   "baseUrl": "https://radius.pi.dev/v1",
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   }
-  },
   "claude-sonnet-5": {
    "id": "claude-sonnet-5",
    "name": "Claude Sonnet 5",
@@ -813,9 +772,9 @@
    "type": "chat",
    "lab": "Google",
    "cost": {
-    "input": 2,
-    "output": 10,
-    "cacheRead": 0.1,
+    "input": 4,
+    "output": 20,
+    "cacheRead": 0.2,
     "cacheWrite": 0
    },
    "enabled": true,
@@ -916,6 +875,56 @@
     "input": 3,
     "output": 15,
     "cacheRead": 0.15,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
+  "gemini-4-neon-fast": {
+   "id": "gemini-4-neon-fast",
+   "name": "Gemini 4 Neon Fast",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": null
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 65536,
+   "type": "chat",
+   "lab": "Google",
+   "cost": {
+    "input": 5.4,
+    "output": 27,
+    "cacheRead": 0.27,
     "cacheWrite": 0
    },
    "enabled": true,
