@@ -1194,7 +1194,8 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
   answer naming another entry fails. A login whose list is only the vendor's (Copilot, Antigravity) lists nothing in a scratch gateway:
   `not listed in the scratch gateway`, not failing.
 - **Contract 1's frozen differences:** contract 1 is frozen (decision D8 of the design), so its lifetime
-  (`rely_on_s`), its billing, its prices above a prompt size and its prices at a dated change (it has none) stay as
+  (`rely_on_s`), its billing, its prices above a prompt size, its prices at a dated change (it has none) and its
+  prices before an introductory price's `list_from` (it has no introductory price, which API 1.21.0 added) stay as
   they are. Those differences are
   `frozen (contract 1)`: listed and counted, not failing the run. They fail again once the gateway is more than two
   Provimux releases after `v8.1.8-pmx.3` (counted from the tags of the Provimux checkout, `--provimux-repo`, and the

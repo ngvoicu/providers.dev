@@ -110,11 +110,18 @@ export function contract1Frozen(version: string | null, releaseTags: string[], c
 /**
  * The differences contract 1 keeps on purpose (the decisions of 2026-12-01): its lifetime (rely_on_s, its own rule, not
  * R6), its billing kinds, its prices above a prompt size (its tiers), and its prices at a dated price change (it has no
- * dated prices: a figure is the price when it was fetched).
+ * dated prices: a figure is the price when it was fetched), and its prices before an introductory price's list_from
+ * (it has no introductory price, which API 1.21.0 added on 2026-12-01: `introductory`, from introductoryInEffect).
  */
-export function isFrozenDifference(field: Field | null, caseLabel: string): boolean {
+export function isFrozenDifference(field: Field | null, caseLabel: string, introductory = false): boolean {
   if (field === "lifetime_s" || field === "billing") return true;
-  return field !== null && field.startsWith("price.") && (caseLabel.startsWith("input > ") || caseLabel.startsWith("at "));
+  return field !== null && field.startsWith("price.") && (introductory || caseLabel.startsWith("input > ") || caseLabel.startsWith("at "));
+}
+
+/** Whether one of `refs` has an introductory price (pricing.introductory) still in effect at `at`: before its list_from (R4). */
+export function introductoryInEffect(data: Dataset, refs: readonly string[], at: string): boolean {
+  const summaries = data.summaries as Array<{ ref: string; pricing?: { introductory?: { list_from: string } | null } }>;
+  return summaries.some((one) => refs.includes(one.ref) && !!one.pricing?.introductory && Date.parse(at) < Date.parse(`${one.pricing.introductory.list_from}T00:00:00Z`));
 }
 
 // ---- contract 2: the entry Provimux names or expects, and what it adds

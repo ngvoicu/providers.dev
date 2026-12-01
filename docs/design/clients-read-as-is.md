@@ -590,7 +590,9 @@ So every published rate and lifetime of an entry is reached at least once.
 and are marked `frozen (contract 1)`: the lifetime (`rely_on_s`, its own rule, not R6), the billing (its two kinds),
 the prices above a prompt size (its tiers, which work out a cache price from rules), and the prices at a dated price
 change (it has no dated prices: a figure is the price when it was fetched; the chief's decision of 2026-12-01, for
-Vertex's `gemini-4-hydrogen` and `gemini-4-neon`). Any other difference of
+Vertex's `gemini-4-hydrogen` and `gemini-4-neon`), and the prices before an introductory price's `list_from` (it has
+no introductory price, which API 1.21.0 added; the chief's decision of 2026-12-01, for the Gemini 3.6, 3.7 and 3.8
+Flash entries). Any other difference of
 contract 1 fails as before. The mark expires: once the gateway is more than two Provimux releases after
 `v8.1.8-pmx.3` (the tags `v<x.y.z>-pmx.<n>` of the Provimux checkout and the gateway's own version; a build between
 two releases counts as the one before it, and a version that is no release's counts as expired), or once the gateway

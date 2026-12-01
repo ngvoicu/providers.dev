@@ -18,7 +18,7 @@ import { fetchAnswers, loadAnswers, metaOf, saveAnswers, type Answers } from "./
 import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, FROZEN, NO_EXPECTED, NOT_LISTED, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field, type Kind } from "./lib/clients-check/compare.ts";
 import type { Job, JobResult } from "./lib/clients-check/client-runner.ts";
 import { loadGatewayAnswers, readScratchGateway, SCRATCH_ACCOUNTS, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
-import { contract1Frozen, contract2Differences, contract2Rows, isFrozenDifference, provimuxEntryOf, provimuxValues } from "./lib/clients-check/provimux-column.ts";
+import { contract1Frozen, contract2Differences, contract2Rows, introductoryInEffect, isFrozenDifference, provimuxEntryOf, provimuxValues } from "./lib/clients-check/provimux-column.ts";
 import { emptyCounts, reportText, type Difference, type NotReached, type Report } from "./lib/clients-check/report.ts";
 import { GROUPS, routesOf, unreachedSubscriptions, type CheckedRoute, type Group } from "./lib/clients-check/routes.ts";
 
@@ -142,7 +142,7 @@ async function main(): Promise<number> {
       "pi-cache-keeper on Pi's own routes: Pi's model as Pi's catalog (pi.dev/api/models) has it, with what pi-cache-keeper would write into models.json on a first run laid over it. Through Provimux: after an answer named the route's entry, as its footer shows it.",
       "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only (what Pi takes); levels are compared as sets.",
       "Provimux, contract 1: a request that names a service tier is not compared on its price (contract 1 has no price per tier). Its lifetime is rely_on_s of the profile the request asks for.",
-      `Provimux, contract 1 is frozen (D8): its differences in the lifetime (rely_on_s), the billing and the prices above a prompt size are "${FROZEN}", listed and not failing the run, while it is served and for two Provimux releases after v8.1.8-pmx.3; then they fail again.`,
+      `Provimux, contract 1 is frozen (D8): its differences in the lifetime (rely_on_s), the billing, the prices above a prompt size and at a dated change, and the prices before an introductory price's list_from (contract 1 has no introductory price) are "${FROZEN}", listed and not failing the run, while it is served and for two Provimux releases after v8.1.8-pmx.3; then they fail again.`,
       "Provimux, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). Each key offers exactly providers.dev's entries at its provider; a login offers the gateway's catalog. For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row names (its answers' entries, else the one it expects: R2) against the entry itself, and each value the row adds against the options of the entry's control (R5).",
       `Provimux, contract 2: "${NO_EXPECTED}" is an entry on an account where Provimux's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex), which states no expected entry (D2), and an entry of a request kind whose answer names no entry (type speech, audio or image: xAI's text-to-speech sends no model), before any answer: listed, not failing. An answer that names another entry there still differs. "${NOT_LISTED}": a login whose models come only from the vendor's own list (Copilot, Antigravity), which the scratch gateway never fetches, lists none: listed, not failing. "not held" (failing): any other account that lists no model under the entry's names.`,
       `Login + API fallback: Provimux has no column (its figures are per entry). pi-cache-keeper ${PCK_SEAM ? "is read there through its seam: before an answer names its entry, a name both accounts may answer is R8" : "has none through the adapters (it showed the entry an answer named, which is the login's route)"}.`,
@@ -155,7 +155,7 @@ async function main(): Promise<number> {
     report.counts[difference.column][difference.group][difference.kind] += 1;
     if (FAILING.has(difference.kind) && difference.kind !== "not reached") (report.table[difference.group].columns[difference.column] as number) += 1;
   };
-  const compare = (column: Column, checked: CheckedRoute, label: string, expected: ReturnType<typeof read>, got: ColumnValues) => {
+  const compare = (column: Column, checked: CheckedRoute, label: string, expected: ReturnType<typeof read>, got: ColumnValues, introductory = false) => {
     for (const field of got.notReached) {
       const key = `${column} ${checked.group} ${field}`;
       const held = notReached.get(key) ?? { column, group: checked.group, field, cases: 0 };
@@ -171,7 +171,7 @@ async function main(): Promise<number> {
       const want = client && field === "input_kinds" && Array.isArray(cell) ? cell.filter((kind) => PI_INPUT_KINDS.has(kind)) : cell;
       const have = got.values[field as Field] ?? null;
       const found: Kind | undefined = differenceOf(want, have, client && ZERO_IS_UNKNOWN.has(field));
-      const kind = found && column === "provimux" && frozen.frozen && isFrozenDifference(field, label) ? FROZEN : found;
+      const kind = found && column === "provimux" && frozen.frozen && isFrozenDifference(field, label, introductory) ? FROZEN : found;
       if (kind) add({ kind, column, group: checked.group, route: checked.id, case: label, field, expected: want, got: have });
     }
   };
@@ -187,7 +187,7 @@ async function main(): Promise<number> {
       if (ref) {
         const got = figures ? provimuxValues(answers.dataset, figures, checked.route, situation) : "not held";
         if (got === "not held") notHeld = true;
-        else compare("provimux", checked, label, expected, got);
+        else compare("provimux", checked, label, expected, got, introductoryInEffect(answers.dataset, expected.entries, situation.at));
       }
       const client = clients[checked.id]?.[label];
       if (READS.pi_provimux.has(checked.group) && client?.pi_provimux) compare("pi_provimux", checked, label, expected, client.pi_provimux);
