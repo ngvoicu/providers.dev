@@ -15,6 +15,13 @@ rules:
           Cloud (Google managed), and Microsoft Foundry.' 'To use the extended cache, include ttl in the
           cache_control definition like this: "cache_control": { "type": "ephemeral", "ttl": "1h" }'. 'By default,
           the cache has a 5-minute lifetime.'
+      - kind: documented
+        url: https://platform.claude.com/docs/en/api/messages/create
+        date: "2026-12-01"
+        note: >-
+          Create a Message, cache_control on a content block: '`ttl: optional "5m" or "1h"` The time-to-live for the
+          cache control breakpoint. [...] `5m`: 5 minutes, `1h`: 1 hour. Defaults to `5m`.' The short option is "5m",
+          sent by leaving ttl out as the guide shows.
     request_controls:
       - id: cache.retention
         support: supported
@@ -22,7 +29,7 @@ rules:
         bindings:
           - { location: body, path: /cache_control/ttl, scope: content_block }
         options:
-          - value: null
+          - value: "5m"
             attributes: { retention_s: 300, profile: short }
             settings:
               - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }

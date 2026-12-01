@@ -1,0 +1,22 @@
+# The model each entry is, where models.dev's canonical model names the base model of a faster variant. Moonshot AI
+# sells K3.1 Pro Highspeed on its API as a model of its own (kimi-k3.1-pro-highspeed, at its own price), and the plan's
+# k3.1-pro-highspeed is that variant, so its reference is that API entry, not K3.1 Pro's.
+provider: kimi-code-plan-global
+rules:
+  - models: [k3.1-pro-highspeed]
+    set: { canonical_id: moonshotai/kimi-k3.1-pro-highspeed }
+    reason: >-
+      The plan's k3.1-pro-highspeed is K3.1 Pro Highspeed, the faster variant of K3.1 Pro, which Moonshot AI's API
+      serves as kimi-k3.1-pro-highspeed; models.dev names K3.1 Pro as its model.
+    evidence:
+      - kind: documented
+        url: https://www.kimi.com/code/docs/en/
+        date: "2026-12-01"
+        note: >-
+          Kimi Code overview, "Model IDs": '`k3.1-pro-highspeed` K3.1 Pro Highspeed — available to Allegretto / Pro
+          members and above; delivers approximately 2–3× the output speed of K3.1 Pro at about 2× the quota usage, with
+          up to 1M context.'
+      - kind: documented
+        url: https://platform.kimi.ai/docs/api/chat
+        date: "2026-12-01"
+        note: 'Moonshot AI''s API reference names kimi-k3.1-pro-highspeed as a model of its own: "Cache Write is supported by kimi-k3.1-pro, kimi-k3.1-pro-highspeed, and kimi-k3."'

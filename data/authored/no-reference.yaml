@@ -5,6 +5,17 @@
 # override in data/authored/overrides/<provider>.yaml and the maker's page as evidence, never here. Where the canonical
 # model names an API entry the catalog lacks, the build says so itself. This file is for the rest: an entry whose model
 # has no API (no_api_model), or whose model cannot be told (not_established). Each statement has a reason and evidence.
+#
+# References that follow an alias, with no statement here because the canonical model names them:
+# - umans-ai-coding-plan's DeepSeek Flash entries (umans-coder, umans-flash, umans-deepseek-v4.1-flash and
+#   umans-deepseek-v4.1-flash-1017) are of DeepSeek-V4.1-Flash-1017. DeepSeek's API serves it under the alias
+#   deepseek-flash only ("Use deepseek-flash as the model name", model version DeepSeek-V4.1-Flash-1017,
+#   https://api-docs.deepseek.com/quick_start/pricing, 2026-12-01), so their reference is deepseek/deepseek-flash, and
+#   follows that alias when DeepSeek points it at a later model. Umans calls Umans Coder and Umans Flash "aliases for
+#   this model, at the same rates" (https://app.umans.ai/pricing, 2026-12-01).
+# - umans-ai-coding-plan/umans-kimi-k3 stays of Kimi K3.1 Pro (models.dev's canonical model), not Kimi K3: "Kimi K3
+#   retired on November 9, 2026: umans-kimi-k3 keeps working, served by Kimi K3.1 Pro at these rates"
+#   (https://app.umans.ai/pricing, 2026-12-01).
 entries:
   # ---- Tencent's Coding Plan: one id, "Auto", which picks a model per request.
   - entry: tencent-coding-plan/tc-code-latest

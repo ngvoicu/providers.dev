@@ -13,6 +13,12 @@ rules:
           'In the Converse API, add "ttl": "1h" to your cachePoint object. In the InvokeModel API for Claude
           models, add "ttl": "1h" to your cache_control object. [...] If no ttl value is provided, the default
           5-minute caching behavior applies.'
+      - kind: documented
+        url: https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_CachePointBlock.html
+        date: "2026-12-01"
+        note: >-
+          CachePointBlock (Converse API): 'ttl: Optional TTL duration for cache entries. [...] Valid Values: 5m | 1h.
+          Required: No'. The short option is "5m", the lifetime a request gets with no ttl.
     request_controls:
       - id: cache.retention
         support: supported
@@ -21,7 +27,7 @@ rules:
           - { location: body, path: /cachePoint/ttl, scope: content_block }
           - { location: body, path: /cache_control/ttl, scope: content_block }
         options:
-          - value: null
+          - value: "5m"
             attributes: { retention_s: 300, profile: short }
             settings: null
             when: null

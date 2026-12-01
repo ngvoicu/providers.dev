@@ -1,6 +1,36 @@
 # Release dates of the Codex login's entries, where OpenAI's own sources differ from the date models.dev gives.
 provider: openai-codex
 rules:
+  # ---- Effort changed mid-conversation on the login. models.dev says false on every Codex entry. OpenAI's Codex client
+  # keeps, per model, whether the model accepts a reasoning-effort configuration_update in the conversation
+  # (supports_reasoning_effort_updates in its bundled model catalog), and sends one by default since Codex CLI 0.165.0.
+  # The catalog says true for these five; gpt-6-sol and gpt-6-luna carry no value there, which the client reads as
+  # false, so they keep models.dev's false.
+  - models: [gpt-6-astra, gpt-6.1-sol, gpt-6.1-terra, gpt-6.2-astra, gpt-6.2-sol]
+    set:
+      capabilities: { effort_updates: true }
+    reason: >-
+      OpenAI's Codex client marks these models as accepting a change of reasoning effort within a conversation
+      (supports_reasoning_effort_updates: true in its model catalog) and has sent such changes by default since Codex
+      CLI 0.165.0. models.dev says false.
+    evidence:
+      - kind: documented
+        url: https://github.com/openai/codex/blob/6c0cee502d215e5df2dd9a303cf2e252229c9e12/codex-rs/models-manager/models.json
+        date: "2026-12-01"
+        note: >-
+          Codex's bundled model catalog (last changed 2026-11-17, "Add GPT-6.2 Sol and Astra to model catalogs"):
+          "supports_reasoning_effort_updates": true on gpt-6.2-sol, gpt-6.2-astra, gpt-6-astra, gpt-6.1-sol and
+          gpt-6.1-terra; absent on gpt-6-sol and gpt-6-luna; false on the GPT-5.6 models. The field, in
+          codex-rs/protocol/src/openai_models.rs: 'Whether the model accepts reasoning-effort configuration_update
+          items. Missing metadata keeps effort changes on the ordinary request parameter.' (#[serde(default)], false).
+      - kind: documented
+        url: https://developers.openai.com/codex/changelog
+        date: "2026-12-01"
+        note: 'Codex CLI 0.165.0: "Enabled reasoning effort changes during a conversation by default for supported models. (#56163)"; the pull request: "Promote reasoning_effort_override to stable and enable it by default, allowing supported models to receive reasoning effort changes through configuration updates in conversation history."'
+      - kind: documented
+        url: https://developers.openai.com/api/docs/guides/reasoning#change-reasoning-mid-conversation
+        date: "2026-12-01"
+        note: 'OpenAI''s API guide: "Use configuration_update to increase reasoning effort for difficult work or reduce it for routine follow-ups. [...] On supported GPT-6 and later models, you can update reasoning effort and response format in standard, single-agent mode." It names no list of the supported models.'
   - models: [gpt-6-astra]
     set: { release_date: "2026-09-03" }
     reason: >-

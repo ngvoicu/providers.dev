@@ -111,7 +111,7 @@ rules:
         bindings:
           - { location: body, path: /cache_control/ttl, scope: content_block }
         options:
-          - value: null
+          - value: "5m"
             attributes: { retention_s: 300, profile: short }
             settings:
               - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }

@@ -8,8 +8,9 @@
 # default; in overage (usage credits) it drops to five minutes; subagents and other requests outside the main
 # conversation get five minutes. promptCacheTtl (or CLAUDE_CODE_PROMPT_CACHE_TTL) chooses it for the main conversation.
 #
-# No cache.retention request control is declared: the page names Claude Code's settings, not the request field that
-# carries the lifetime, and a control needs a confirmed request binding.
+# The cache.retention request control: Claude Code's gateway page says how a request on this format asks for the hour
+# (the ttl field of cache_control, as on the Claude API); with no ttl the API's default, five minutes, applies. The
+# choice between the two is the client's, so the control's default is 5m, the value a request with no ttl gets.
 provider: claude-subscription
 rules:
   - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
@@ -35,6 +36,56 @@ rules:
           the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable"; "Everything else: the subagentPromptCacheTtl
           setting, or the CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL environment variable"; both require Claude Code
           v2.1.242 or later.
+  # ---- What a request on the login sends to ask for each lifetime. Claude Code's gateway page: the one-hour TTL is
+  # "requested through the ttl field in cache_control"; the Claude API's reference names the field's two values and
+  # its default.
+  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+    reason: >-
+      Claude Code asks for the one-hour cache on the login through the ttl field of cache_control, as on the Claude
+      API, and leaves the field out for five minutes, the API's default.
+    request_controls:
+      - id: cache.retention
+        support: supported
+        when: null
+        bindings:
+          - { location: body, path: /cache_control/ttl, scope: content_block }
+        options:
+          - value: "5m"
+            attributes: { retention_s: 300, profile: short }
+            settings:
+              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
+            when: null
+          - value: "1h"
+            attributes: { retention_s: 3600, profile: long }
+            settings:
+              - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
+              - { location: body, path: /cache_control/ttl, scope: content_block, value: "1h" }
+            when: null
+        default: { value: "5m" }
+        conditions: []
+        evidence: &loginRetention
+          - kind: documented
+            url: https://code.claude.com/docs/en/prompt-caching#cache-lifetime
+            date: "2026-12-01"
+            note: >-
+              'The API offers two: a five-minute TTL, and a one-hour TTL'. 'Unless you choose a TTL yourself, Claude
+              Code requests the one-hour TTL only on a Claude subscription within your plan's included usage.' 'Each
+              control takes 5m or 1h'. 'LLM gateway you set with ANTHROPIC_BASE_URL: part of the one-hour request
+              travels in the anthropic-beta header, so configure the gateway to forward that header unchanged'.
+          - kind: documented
+            url: https://code.claude.com/docs/en/llm-gateway-protocol#requests-and-defaults-by-connection-method
+            date: "2026-12-01"
+            note: >-
+              Row "One-hour prompt cache TTL when a developer opts in": Anthropic Messages format, 'Requested through
+              the ttl field plus an extended-cache-ttl value in anthropic-beta, which you must forward'; Claude apps
+              gateway sign-in, 'Requested through the ttl field, with no beta value'.
+          - kind: documented
+            url: https://platform.claude.com/docs/en/api/messages/create
+            date: "2026-12-01"
+            note: >-
+              cache_control on a content block: 'type: "ephemeral"', '`ttl: optional "5m" or "1h"` [...] Defaults to
+              `5m`.'
+    evidence: *loginRetention
   # ---- The maximum output of Claude Fable 5.2 on the login. Not measured there (the limit evaluation of 2026-11-17
   # measured the window only). Claude Code documents its output cap by model through Anthropic's table: its
   # CLAUDE_CODE_MAX_OUTPUT_TOKENS "defaults and caps vary by model" and links the platform's max output tokens, which

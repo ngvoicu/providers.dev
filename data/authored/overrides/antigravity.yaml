@@ -16,3 +16,18 @@ rules:
         url: https://antigravity.google/docs/models
         date: "2026-11-29"
         note: 'Gemini 3.8 Flash*: "* Will be removed on November 30, 2026." "Gemini 4 Argon, Gemini 3.8 Flash, GPT-OSS-120b, and Claude 4.6 models are leaving on November 30, 2026."'
+  # ---- Why the maximum output of Gemini 3.8 Flash is blank on the login: Antigravity states none, and it has not been
+  # measured there.
+  - models: [gemini-3.8-flash-high]
+    unknown:
+      max_output: { kind: not_published, text: "Antigravity states no output limit for Gemini 3.8 Flash. Not tested on the Antigravity login yet." }
+    reason: Antigravity's models page and its post on Gemini 3.8 Flash state no token limit for the model; no limit evaluation of it on the login exists.
+    evidence:
+      - kind: documented
+        url: https://antigravity.google/docs/models
+        date: "2026-12-01"
+        note: Lists Gemini 3.8 Flash by plan (Enterprise only) and states a context window for Gemini 4 Neon only ("Up to 512K tokens"); no output limit for any model.
+      - kind: documented
+        url: https://antigravity.google/blog/gemini-3-8-flash-in-google-antigravity
+        date: "2026-12-01"
+        note: 'States the price ("$0.75/1M input tokens and $3.75/1M output tokens") and thinking levels; no context window or output limit.'

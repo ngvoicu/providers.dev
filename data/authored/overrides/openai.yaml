@@ -1,6 +1,8 @@
 # What a request can ask of the prompt cache at OpenAI's API, for the models with explicit cache breakpoints
 # (GPT-5.6 and later). models.dev documents their two lifetimes (30m, 12h); this names the request fields, from
 # OpenAI's prompt caching guide. Earlier models use another field (prompt_cache_retention) and are not covered here.
+# "12h" is documented for the Responses API only: its option holds where the request goes to /v1/responses (`when`).
+# Each option names the request-level field it sets (`settings`); a breakpoint can carry its own ttl (the second binding).
 provider: openai
 rules:
   - select: { cache_mode: explicit, cache_ttl: ["30m", "12h"] }
@@ -24,15 +26,16 @@ rules:
         options:
           - value: "30m"
             attributes: { retention_s: 1800, profile: short }
-            settings: null
+            settings:
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "30m" }
             when: null
           - value: "12h"
             attributes: { retention_s: 43200, profile: long }
-            settings: null
-            when: null
+            settings:
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "12h" }
+            when: { kind: predicate, field: request.endpoint, op: eq, value: /v1/responses }
         default: { value: "30m" }
-        conditions:
-          - '"12h" is documented for the Responses API only.'
+        conditions: []
         evidence: *source
   # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
   # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.
