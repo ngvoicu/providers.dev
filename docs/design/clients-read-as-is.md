@@ -1,6 +1,9 @@
 # Clients read providers.dev as is
 
-Status: design, not built. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
+Status: decided on 2026-12-01 ("Decisions", below). Built in this repository: the reading rules in the API
+documentation, the reference reader, the worked examples and the consistency check (sections 1, 3 addition 2, and 6;
+"What is built", at the end). Not built yet: API 1.18.0 (addition 1, a task of its own), the data items b to e, and
+the three clients' changes. Written 2026-12-01 against the site's `main` at `5352624` (API 1.17.0, dataset
 `2fdedcfad0a038dc`), pi-cache-keeper `d813ae2`, pi-provimux `5adebf8` and Provimux `origin/main` `048bf6d`.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
@@ -36,9 +39,25 @@ that replaces them.
   providers.dev publishes beside what Provimux holds, what pi-provimux registers and what pi-cache-keeper shows, and
   reports every difference.
 
-## What the chief has to decide
+## Decisions (2026-12-01)
 
-Each has a recommendation. The sections give the detail.
+The chief decided the eight questions below on 2026-12-01. The rules of section 1 are written to them.
+
+- **D1.** Through a gateway, a reader takes the lifetime measured for its own client where one is published, else the
+  safe value. It is a rule: R6.
+- **D2.** A model no answer has named yet is valued by the entry Provimux states it expects, where its routing leaves
+  no doubt. Stating it is Provimux's work, later; R2 says how a reader uses it.
+- **D3.** A gateway that names no entry: every value is unknown, said once (R2).
+- **D4.** The Codex windows are measured before pi-provimux switches. That is in the measurement plan, not here.
+- **D5.** One name served by several entries, not known which: the smallest limit and lifetime, and the dearest whole
+  price. One stated rule: R8.
+- **D6.** The map from a request Provimux sent to a providers.dev provider stays in Provimux.
+- **D7.** Fast and Ultra Fast prices are published worked out (API 1.18.0, addition 1, a task of its own).
+- **D8.** Provimux keeps its contract-1 figures frozen for two releases.
+
+## What the chief had to decide
+
+Each had a recommendation; the decisions are above. The sections give the detail.
 
 | # | Decision | Recommended |
 |---|---|---|
@@ -70,7 +89,9 @@ A client keeps the answers on disk with `dataset_version` and `generated_at`, as
 
 ### The rules for choosing
 
-providers.dev states these in its API documentation (section 3, addition 2). A client implements them and no other.
+providers.dev states these in its API documentation (section 3, addition 2; the guide's section "Reading the data as
+a client", `/docs/api/#reading`). A client implements them and no other. The rules below are as decided on
+2026-12-01; where the decisions made a rule more exact than the first draft, the text says so in brackets.
 
 - **R1. The entry of a Pi model on one of Pi's own providers.** `/api/v1/pi-providers` gives the providers.dev
   provider or providers for Pi's provider and the way Pi signed in (a key or a subscription login, which the session
@@ -79,29 +100,40 @@ providers.dev states these in its API documentation (section 3, addition 2). A c
   list lacks, or no such summary: no entry.
 - **R2. The entry of a model behind a gateway.** It is the `provider/model` the gateway names, exactly as named: on
   the answer, else for the model on the account. A client never works out an entry from a model's name, its owner or
-  a host. A ref with no summary is no entry.
+  a host. A ref with no summary is no entry. [D2: before any answer, the entry the gateway states it expects for the
+  model on an account, where its routing leaves no doubt. D3: a gateway that names no entry gives no value, and the
+  client says so once. The entries of a gateway's model are those named for each account it may try, in order;
+  several: R8.]
 - **R3. The price by size of request.** The tier with the largest `input_tokens_above` that the request's input
   tokens (cached ones included) are above. Above none: the base rates.
 - **R4. A dated change.** `price_at_publication` holds from `generated_at` until `next_change.at`. A copy still held
   at or after that instant reads `next_change.rates`.
 - **R5. The lifetime asked for.** A request's lifetime is the first of these that is known: what the answer reports
   of its cache writes; the value the request carries when it reaches the provider (the client's, or one the gateway
-  states it adds); the `default` of the entry's `cache.retention` control. The option with that value gives
+  states it adds) [the gateway's, where it states one, else the client's: it is the last to touch the request]; the
+  `default` of the entry's `cache.retention` control. The option with that value gives
   `retention_s` and `profile`. The lifetime to rely on is `safe.cache_short` or `safe.cache_long` by that profile.
   The cache-write price is the rate keyed by that `retention_s`. With no lifetime known the profile is short, and
   the write price is the rate with no lifetime key, else the rate of the shortest lifetime (the default write, as
-  1.17.0 states for a tier). A value no option names selects nothing.
+  1.17.0 states for a tier). A value no option names selects nothing. [A write rate keyed by no lifetime is the price
+  of every lifetime; where the rates are keyed by other lifetimes only, the lifetime asked has none. An option whose
+  value is null is what a request sends when it names none: no value selects it.]
 - **R6. Through a proxy** (decision D1). A reader that is one of the clients providers.dev measures with reads, for
   the profile, the lowest `lifetime_s` of the measured items of `cache_lifetime.lifetimes` whose `client` is its own.
   Pi with pi-provimux through Provimux is `agent+cliproxyapi`. Where there is no such item it reads the safe value.
+  [D1: through a gateway, the lifetime measured for the reader's own client where one is published, else the safe
+  value.]
 - **R7. A limit the entry lacks.** Where `safe.input_window.value` or `safe.max_output.value` is null, or the model
   has no entry, the listing's row of the model gives it: `max_input`, else `context_window`, for the window;
   `max_output` for the output. The client marks it as listed, not as a safe value. A listing gives no price and no
-  lifetime.
+  lifetime. [The same row gives rows 19 and 20: `reasoning.levels`, none where `reasoning.supported` is false, and
+  `input_modalities`.]
 - **R8. Several entries, and it is not known which serves** (decision D5). A limit or a lifetime is the smallest any
   of them states, and unknown where one of them states none. The price is the whole price of the one entry with the
   highest input price in effect (then the highest output price, then the first ref in character order). Parts of two
-  entries are never mixed. Once an answer names its entry, that entry alone counts for that answer.
+  entries are never mixed. Once an answer names its entry, that entry alone counts for that answer. [D5. The price is
+  unknown where one of them has none; the dearest entry's `billing` and `price_from` go with its price. Any other
+  value (access, the long option, levels, kinds of input) is the one they all state, unknown where two differ.]
 
 ### The values
 
@@ -350,7 +382,11 @@ cannot reach providers.dev. A copy on disk in each client covers the second, and
 | What it adds to a request that selects a published value: today the cache lifetime on a Claude login (`cache_control.ttl` "1h") | per account, beside the entry | new. It lets a client know the profile (R5) before the first answer. After an answer, the answer's write split says it. |
 | The order in which accounts are tried | the order of the accounts list | exists |
 
-A client takes the entries the first account's answers named, else the expected one, and reads them (R2, R8).
+A client takes the entries the first account's answers named, else the expected one, and reads them (R2, R8). [As
+built: for every account the gateway may try, in order, the entries its answers named, else the one it expects; one
+name that two accounts may answer with two entries is R8 (D5). This is the case of section 6's "login and its API
+fallback". The chief may restrict it to the first account; the reference reader and the worked example
+`r8-a-name-on-two-accounts` say which.]
 
 **The figures endpoints** (`/v1/models?include=figures`, `/v8/management/provimux/figures`) stay for Provimux's own
 console and for a tool that cannot reach providers.dev, as **contract 2** under a new include value, which is how
@@ -609,3 +645,34 @@ of section 5. Each client's cleanup then adds its seam and the adapter goes.
   cache really does are measurements, and stay with the evaluations in the results repository.
 - **Provimux's model lists and Savings**, which need accounts. With `--gateway` the lists of the user's own gateway
   can be compared with rows 12, 13, 19 and 20; that is a later step of the script.
+
+## What is built (2026-12-01)
+
+- **The rules in the API documentation:** the guide's section "Reading the data as a client" (`reading` in the guide
+  of `src/core/openapi.ts`, at `/docs/api/#reading`), R1 to R8 as decided, the rule under them, and what `billing`
+  means. `PiProviderAccess.providers` points to R8. Text only: no version step.
+- **The reference reader:** `src/core/reading.ts`, `read(data, route, situation)` with the shapes of section 6.
+  `Values` has two keys more than the sketch: `from_listing`, the values R7 took from a listing, which R7 says a
+  client marks; and `counted_at`, below. It reads `price_at_publication.tiers` and `service_tiers` where they exist
+  (addition 1) and the safe price's statement otherwise.
+- **API 1.18.0 is the API twin.** A task of the same day published `api_twin` and `counted_price` on every entry
+  (1.18.0): a subscription's API twin and its `safe.price`, copied whole, for a client to count the subscription at.
+  It does what data item a was for. Row 10 is written to it: a subscription entry is counted at `counted_price` (the
+  statement of its `source`, by R3 and R5, with no dated change and no service-tier price), its `billing` and
+  `price_from` published as they are; the one exception is a subscription entry the provider prices per use, read as
+  an API entry. `Values.counted_at` names the twin. Addition 1 (the price in effect by size and service tier) takes
+  a later version; the guide names none for it.
+- **The worked examples:** `public/reading-examples.json`, published at `https://providers.dev/reading-examples.json`:
+  a fictional dataset cut to the fields the rules read, and 25 examples (a route, a situation, the values), each
+  naming the rules it shows. `tests/reading.test.ts` runs the reader over them.
+- **The consistency check:** `scripts/check-clients.ts` (`npm run check:clients`) with `scripts/lib/clients-check/`:
+  `answers.ts` (providers.dev's answers, and Pi's catalog, read or saved), `gateway.ts` (the scratch Provimux),
+  `routes.ts` (routes and cases), `provimux-column.ts` (contract 1), `client-runner.ts` (the two extensions, in a
+  process of their own), `compare.ts` and `report.ts`. Each run saves what it read beside its report, so
+  `--dataset` and `--figures` replay it offline. `--gateway` is not built yet. Until the extensions export
+  `registeredValues` and `shownValues`, the adapters call pi-provimux's `loadMappedModels` (with the gateway's list
+  and providers.dev's `/api.json` given by a stand-in `fetch`), `parseFigures`, `firstAccountEntries` and
+  `handOnFigures`, and pi-cache-keeper's `factsOf`, `lookupsFor`, `findFacts`, `desiredOverride`, `accessVia`,
+  `apiTwin`, `usableLifetime`, `parseGatewayFigures` and `lifetimeFor`. Not reached through them: pi-cache-keeper's
+  long option (everywhere) and its window and output limit through Provimux, which only its `index.ts` and Pi put
+  together.
