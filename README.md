@@ -920,6 +920,12 @@ entries went from `differ` to `agree` (Azure's Claude Opus 5.5 and Haiku 5.5, Op
 Astra and GPT-6.2 Sol: models.dev's one write is the 5- or 30-minute write, and providers.dev adds the longer one);
 Azure's Claude Sonnet 5.5 still differs, on its cache read alone. The entry's page says what providers.dev adds:
 "Sources agree; providers.dev adds the 1-hour cache-write price ($8), from" its evidence.
+1.22.0 added `client_defaults` to every request control (`request_controls.items[]` of every summary and full
+entry): what a named client sends with the control when its user sets nothing, by its requests and the account's
+billing state, and the gateways that do the same, with the first released version that does (`from_version`, `null`
+while not released). `[]` on every control but `cache.retention` of the Claude subscription entries, where it holds
+Claude Code's main-conversation rule (1 hour on included usage, 5 minutes on usage credits; 5 minutes for other
+requests) and Provimux. Its format is under "Pricing and request controls" below.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
@@ -1115,6 +1121,20 @@ An authored model or override rule may contain `pricing` (the complete normalize
 Control declarations merge by semantic id and apply only to named entries. A `cache.retention` control is also
 projected into the older cache-retention fields; use this richer declaration for new records with endpoint
 conditions, structured bindings or companion headers. Do not maintain two competing cache declarations.
+
+A control may also say what a named client sends with it when its user sets nothing: `client_defaults` (API 1.22.0;
+left out of a declaration, it is `[]`). Each item names the client, its `rules` (one per kind of request,
+`main_conversation` or `other`, and billing state, `included_usage`, `usage_credits` or `any`: the option `value`
+and its `retention_s`), `notes` in words, the `gateways` that apply the same rule (what each `adds`, the billing
+state it `stops_on`, `per_account`, and `from_version`, the first released version that does, `null` until it is
+released), and its evidence. Every value must be one of the control's options. The control's `default` stays the
+provider's, for a request that leaves the field out. The example is `claude-subscription/claude-fable-5-2` (and
+Claude Opus, Sonnet and Haiku 5.5 on the login, in `data/authored/overrides/claude-subscription.yaml`): Claude
+Code's main conversation gets `1h` (3600 s) on included usage and `5m` (300 s) on usage credits, its other requests
+`5m`; Provimux adds the hour on ordinary turns and stops on credits, account by account, `from_version: null` until
+that release is out (set it then). The entry's page says it in one line under Retention: "Claude Code: 1 hour on
+included usage, 5 minutes on credits (main conversation). Through Provimux: the same, from a version not yet
+released."
 
 `src/core/policy-examples.ts` contains validated, fictional examples used by `/docs/api/` and OpenAPI. They are
 documentation fixtures, never provider data. The public documentation explains coverage, null/default semantics,

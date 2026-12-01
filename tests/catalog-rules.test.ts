@@ -222,7 +222,7 @@ describe("catalog rules: in the build", () => {
               redundant,
               {
                 select: { cache_mode: "explicit", models: ["anthropic/claude-opus-5", "anthropic/claude-opus-5.5"] },
-                request_controls: [{ id: "cache.retention", support: "supported", when: null, bindings: [{ location: "body", path: "/cache_control/ttl", scope: "content_block" }], options: [], default: null, conditions: [], evidence: [{ kind: "documented", url: "https://example.com/docs", date: "2026-11-01", note: "The request field." }] }],
+                request_controls: [{ id: "cache.retention", support: "supported", when: null, bindings: [{ location: "body", path: "/cache_control/ttl", scope: "content_block" }], options: [], default: null, conditions: [], client_defaults: [], evidence: [{ kind: "documented", url: "https://example.com/docs", date: "2026-11-01", note: "The request field." }] }],
                 reason: "r",
                 evidence,
               },

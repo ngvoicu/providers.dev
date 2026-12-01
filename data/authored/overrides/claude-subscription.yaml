@@ -63,6 +63,51 @@ rules:
             when: null
         default: { value: "5m" }
         conditions: []
+        # What Claude Code asks for when its user sets nothing (the main-conversation rule), and Provimux, which adds the
+        # hour on a login's ordinary turns. from_version stays null until the Provimux release that stops adding it on
+        # usage credits is out; set it then to that release's version.
+        client_defaults:
+          - client: claude-code
+            name: Claude Code
+            rules:
+              - { requests: main_conversation, billing: included_usage, value: "1h", retention_s: 3600 }
+              - { requests: main_conversation, billing: usage_credits, value: "5m", retention_s: 300 }
+              - { requests: other, billing: any, value: "5m", retention_s: 300 }
+            notes:
+              - Within the plan's included usage, the server-controlled helper requests outside the main conversation get one hour.
+              - The promptCacheTtl setting (or CLAUDE_CODE_PROMPT_CACHE_TTL) chooses 5m or 1h for the main conversation, and subagentPromptCacheTtl (or CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL) for everything else, from Claude Code v2.1.242.
+            gateways:
+              - id: provimux
+                name: Provimux
+                adds: { requests: main_conversation, value: "1h", retention_s: 3600 }
+                stops_on: usage_credits
+                per_account: true
+                from_version: null
+                text: >-
+                  Provimux adds the one-hour lifetime on the ordinary turns of a Claude login; from from_version it
+                  stops adding it while Anthropic reports that account on usage credits, account by account. Not yet
+                  released: every released version adds the hour on credits too.
+                evidence:
+                  - kind: documented
+                    url: https://github.com/ngvoicu/provimux/blob/v8.1.8-pmx.3/internal/runtime/executor/claude_executor_execute.go#L193-L195
+                    date: "2026-12-01"
+                    note: >-
+                      Provimux's source at its latest release, v8.1.8-pmx.3: on a Claude Code login it upgrades
+                      cache_control to ttl 1h on every request but subagents (unless they ask for 1h), probes and
+                      helpers. claude_executor_cloaking.go: 'Native gates the 1h selection on OAuth scopes, a
+                      non-overage account and an allowlisted internal query source ... the credential check is the
+                      reproducible half': no release yet stops on usage credits.
+            evidence:
+              - kind: documented
+                url: https://code.claude.com/docs/en/prompt-caching
+                date: "2026-11-29"
+                note: >-
+                  Table "Request bucket | Claude subscription, within plan usage | Usage credits, API key, or cloud
+                  provider": "Main conversation | One hour | Five minutes"; "Everything else | Five minutes, except
+                  the server-controlled helper requests, which get one hour | Five minutes". "Once you go over your
+                  plan's usage limit and Claude Code draws on usage credits ... Claude Code drops the main
+                  conversation to the five-minute TTL". "Subagents fall outside the main-conversation TTL bucket, so
+                  they get five minutes even on a subscription".
         evidence: &loginRetention
           - kind: documented
             url: https://code.claude.com/docs/en/prompt-caching#cache-lifetime

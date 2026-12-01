@@ -1041,6 +1041,34 @@ function requestControlTable(controls: RequestControl[]): string {
 <p class="hint">Source: ${source || UNKNOWN}</p>`;
 }
 
+/** A lifetime in seconds as words: 3600 -> "1 hour", 300 -> "5 minutes". */
+const lifetimeInWords = (seconds: number | null): string => {
+  if (seconds === null) return "unknown";
+  const [amount, unit] = seconds % 3600 === 0 ? [seconds / 3600, "hour"] : seconds % 60 === 0 ? [seconds / 60, "minute"] : [seconds, "second"];
+  return `${amount} ${unit}${amount === 1 ? "" : "s"}`;
+};
+
+/**
+ * What a named client asks for when its user sets nothing (`client_defaults`, since API 1.22.0), one plain line per
+ * client: its main conversation on included usage and on credits, and each gateway that does the same, with the
+ * version from which it does. Nothing where no client is stated.
+ */
+function clientDefaultLines(controls: RequestControl[]): string {
+  return controls.flatMap((control) => control.client_defaults).map((client) => {
+    const main = (billing: string): string | null => {
+      const rule = client.rules.find((item) => item.requests === "main_conversation" && item.billing === billing);
+      return rule ? lifetimeInWords(rule.retention_s) : null;
+    };
+    const included = main("included_usage");
+    const credits = main("usage_credits");
+    if (included === null || credits === null) return "";
+    const gateways = client.gateways.map((gateway) => ` Through ${e(gateway.name)}: the same, ${gateway.from_version === null ? "from a version not yet released" : `from version ${e(gateway.from_version)}`}.`).join("");
+    const sources = [...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence)].map((item) => `<a href="${e(item.url)}" rel="noopener" title="${e(item.note)}">${e(shortUrl(item.url))}</a>${item.date ? ` <span class="date">${e(item.date)}</span>` : ""}`).join(" · ");
+    return `<p class="client-default">${e(client.name)}: ${included} on included usage, ${credits} on credits (main conversation).${gateways}</p>
+<p class="hint">Source: ${sources}</p>`;
+  }).join("");
+}
+
 /**
  * The limit evaluations of an entry, one row each. An evaluation whose item of the input window says it does not feed
  * the value (`chosen: false` in `measurements`: another kind of client counts on this entry) says so, as the cache
@@ -1296,6 +1324,7 @@ export function entryHtml(view: EntryView): string {
   ${cacheDocumented(cache.documented, sourceOf("capabilities.cache", provenance, extension.origin))}
   <h3>Retention</h3>
   ${requestControlTable(summary.request_controls.items.filter((control) => control.id === "cache.retention"))}
+  ${clientDefaultLines(summary.request_controls.items.filter((control) => control.id === "cache.retention"))}
 </section>
 
 <section aria-labelledby="pi">

@@ -35,4 +35,18 @@ export const CONTROL_EXAMPLE: RequestControl = {
     ] },
   ],
   default: { value: "5m" }, conditions: [], evidence,
+  client_defaults: [{
+    client: "example-client", name: "Example Client",
+    rules: [
+      { requests: "main_conversation", billing: "included_usage", value: "1h", retention_s: 3600 },
+      { requests: "main_conversation", billing: "usage_credits", value: "5m", retention_s: 300 },
+      { requests: "other", billing: "any", value: "5m", retention_s: 300 },
+    ],
+    notes: [],
+    gateways: [{
+      id: "example-gateway", name: "Example Gateway", adds: { requests: "main_conversation", value: "1h", retention_s: 3600 },
+      stops_on: "usage_credits", per_account: true, from_version: null, text: "Adds the hour on ordinary turns; from a release not yet made it stops on usage credits, account by account.", evidence,
+    }],
+    evidence,
+  }],
 };

@@ -111,6 +111,38 @@ export const RequestOptionSchema = z.strictObject({
   settings: z.array(RequestSettingSchema).nullable().describe("Exact fields and any companion headers for this option. Null = transport unknown."),
   when: ConditionSchema.nullable(),
 });
+/**
+ * What a named client sends with a control when its user sets nothing, by the requests it sends and the account's
+ * billing state (since 1.22.0), and the gateways that do the same. The control's `default` stays the provider's, for a
+ * request that leaves the field out.
+ */
+export const ClientDefaultRuleSchema = z.strictObject({
+  requests: z.enum(["main_conversation", "other"]).describe("main_conversation = the requests of the client's main conversation (its ordinary turns). other = every other request it sends: subagents, helpers and the like."),
+  billing: z.enum(["included_usage", "usage_credits", "any"]).describe("The account's billing state the rule holds in. included_usage = the subscription plan's included usage. usage_credits = paid usage credits beyond the plan (overage). any = whatever the billing state."),
+  value: z.json().describe("The option the client uses, as the control's options[].value: for cache.retention, \"1h\" or \"5m\"."),
+  retention_s: z.number().int().positive().nullable().describe("For cache.retention: the lifetime that option asks for, in seconds (3600, 300). Null on another control."),
+});
+export const ClientGatewaySchema = z.strictObject({
+  id: z.string().min(1).describe("The gateway, for example provimux."),
+  name: z.string().min(1).describe("Its name as shown, for example Provimux."),
+  adds: ClientDefaultRuleSchema.pick({ requests: true, value: true, retention_s: true }).describe("What the gateway adds to the client's requests where the client sets nothing: for Provimux on a Claude login, the one-hour lifetime on the main conversation's requests (its ordinary turns)."),
+  stops_on: z.enum(["included_usage", "usage_credits"]).nullable().describe("The billing state in which, from from_version, the gateway stops adding it, so that the request gets the control's default. Null = it never stops."),
+  per_account: z.boolean().describe("True = the gateway tells the billing state account by account: one account on usage credits leaves the others as they are."),
+  from_version: z.string().min(1).nullable().describe("The first released version of the gateway that follows the client's rules (stops on stops_on). Null = not yet released: every released version adds it whatever the billing state."),
+  text: z.string().min(1).describe("The same in one sentence, for a page."),
+  evidence: z.array(PolicyEvidenceSchema),
+});
+export const ClientDefaultSchema = z.strictObject({
+  client: z.string().min(1).describe("The client, for example claude-code."),
+  name: z.string().min(1).describe("Its name as shown, for example Claude Code."),
+  rules: z.array(ClientDefaultRuleSchema).min(1).describe("One per kind of request and billing state, as the client's documentation states them."),
+  notes: z.array(z.string().min(1)).describe("What the source states beyond the rules, in words: an exception, the setting that changes the choice. [] = none."),
+  gateways: z.array(ClientGatewaySchema).describe("Gateways that apply the same rules to requests they pass on. [] = none stated."),
+  evidence: z.array(PolicyEvidenceSchema),
+});
+export type ClientDefault = z.infer<typeof ClientDefaultSchema>;
+export type ClientDefaultRule = z.infer<typeof ClientDefaultRuleSchema>;
+
 export const RequestControlSchema = z.strictObject({
   id: z.string().min(1).describe("Semantic id, e.g. cache.retention or service_tier; independent of the provider's wire field."),
   support: z.enum(["supported", "unsupported", "unknown"]),
@@ -119,6 +151,7 @@ export const RequestControlSchema = z.strictObject({
   options: z.array(RequestOptionSchema).nullable(),
   default: z.strictObject({ value: z.json() }).nullable().describe("Known default wrapped in value so an explicit JSON null differs from an unknown default."),
   conditions: z.array(z.string()).describe("Source restrictions not yet represented as condition trees. Nonempty means a caller must not treat the control as unconditional."),
+  client_defaults: z.array(ClientDefaultSchema).describe("Since 1.22.0. What a named client sends with this control when its user sets nothing, by its requests and the account's billing state, and the gateways that do the same. Example, cache.retention of claude-subscription/claude-fable-5-2: Claude Code's main conversation gets 1h (3600 s) on included usage and 5m (300 s) on usage credits, its other requests 5m; Provimux adds the hour on ordinary turns and stops on credits per account from from_version, null while not yet released. It changes neither default (the provider's, for a request that leaves the field out) nor options. [] = none stated."),
   evidence: z.array(PolicyEvidenceSchema),
 });
 export const RequestControlsSchema = z.strictObject({
@@ -136,11 +169,19 @@ export const PricingDeclarationSchema = PricingInputSchema.superRefine((value, c
   const unresolved = (condition: Condition | null): boolean => condition !== null && (condition.kind === "unknown" || (condition.kind === "not" ? unresolved(condition.condition) : (condition.kind === "all" || condition.kind === "any") && condition.conditions.some(unresolved)));
   if (value.coverage === "complete" && value.rules?.some((rule) => unresolved(rule.when))) ctx.addIssue({ code: "custom", path: ["coverage"], message: "Complete pricing cannot contain unresolved conditions." });
 });
-export const RequestControlDeclarationSchema = RequestControlSchema.superRefine((value, ctx) => {
+/** An authored control: `client_defaults` may be left out, for none. */
+export const RequestControlDeclarationSchema = RequestControlSchema.extend({ client_defaults: z.array(ClientDefaultSchema).default([]) }).superRefine((value, ctx) => {
   if (value.evidence.length === 0) ctx.addIssue({ code: "custom", path: ["evidence"], message: "Request controls need source evidence." });
   if (value.evidence.some((source) => source.date === null || source.note.trim() === "")) ctx.addIssue({ code: "custom", path: ["evidence"], message: "Authored evidence needs a date and confirmation note." });
   if (value.id === "cache.retention" && value.support === "supported" && !value.bindings?.length) ctx.addIssue({ code: "custom", path: ["bindings"], message: "Supported cache retention needs a confirmed request binding." });
   if (value.support !== "supported" && (value.bindings !== null || value.options !== null || value.default !== null)) ctx.addIssue({ code: "custom", path: ["support"], message: "Unknown or unsupported controls cannot declare accepted settings." });
+  for (const client of value.client_defaults) {
+    if (client.evidence.length === 0 || client.gateways.some((gateway) => gateway.evidence.length === 0)) ctx.addIssue({ code: "custom", path: ["client_defaults"], message: "A client's defaults and each gateway need source evidence." });
+    const values = (value.options ?? []).map((option) => JSON.stringify(option.value));
+    for (const rule of [...client.rules, ...client.gateways.map((gateway) => gateway.adds)]) {
+      if (!values.includes(JSON.stringify(rule.value))) ctx.addIssue({ code: "custom", path: ["client_defaults"], message: `A client's value ${JSON.stringify(rule.value)} is not one of the control's options.` });
+    }
+  }
   for (const binding of [...(value.bindings ?? []), ...(value.options ?? []).flatMap((option) => option.settings ?? [])]) {
     if (binding.location === "body" && !binding.path.startsWith("/")) ctx.addIssue({ code: "custom", path: ["bindings"], message: "Body fields must use a JSON Pointer beginning with /." });
   }

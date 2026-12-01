@@ -268,7 +268,7 @@ export function pricingOf(model: JsonObject, access: string, reference: string |
 }
 
 function blankControl(id: string): RequestControl {
-  return { id, support: "unknown", when: null, bindings: null, options: null, default: null, conditions: [], evidence: [] };
+  return { id, support: "unknown", when: null, bindings: null, options: null, default: null, conditions: [], client_defaults: [], evidence: [] };
 }
 
 export function controlsOf(model: JsonObject, retention: CacheRetention, evidence: PolicyEvidence[], declarations: RequestControl[] = []): RequestControls {

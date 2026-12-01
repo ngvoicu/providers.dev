@@ -4853,6 +4853,129 @@
             "type": "string"
           }
         },
+        "client_defaults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rules": {
+                "minItems": 1,
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "requests": {
+                      "type": "string",
+                      "enum": [
+                        "main_conversation",
+                        "other"
+                      ]
+                    },
+                    "billing": {
+                      "type": "string",
+                      "enum": [
+                        "any",
+                        "included_usage",
+                        "usage_credits"
+                      ]
+                    },
+                    "value": {
+                      "type": "json"
+                    },
+                    "retention_s": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "notes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "gateways": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "name": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "adds": {
+                      "type": "object",
+                      "properties": {
+                        "requests": {
+                          "type": "string",
+                          "enum": [
+                            "main_conversation",
+                            "other"
+                          ]
+                        },
+                        "value": {
+                          "type": "json"
+                        },
+                        "retention_s": {
+                          "type": "integer",
+                          "exclusiveMinimum": 0,
+                          "nullable": true
+                        }
+                      }
+                    },
+                    "stops_on": {
+                      "type": "string",
+                      "enum": [
+                        "included_usage",
+                        "usage_credits"
+                      ],
+                      "nullable": true
+                    },
+                    "per_account": {
+                      "type": "boolean"
+                    },
+                    "from_version": {
+                      "type": "string",
+                      "minLength": 1,
+                      "nullable": true
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "ref": "PolicyEvidence"
+                      }
+                    }
+                  }
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "ref": "PolicyEvidence"
+                }
+              }
+            }
+          }
+        },
         "evidence": {
           "type": "array",
           "items": {
