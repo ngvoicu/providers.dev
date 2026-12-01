@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { EntrySummarySchema, ListingModelSchema, PiProviderSchema } from "../src/core/contract.ts";
 import { openapi } from "../src/core/openapi.ts";
-import { read, type Dataset, type Route, type Situation, type Values } from "../src/core/reading.ts";
+import { entriesOf, read, UNKNOWN, type Dataset, type GatewayAccount, type Route, type Situation, type Values } from "../src/core/reading.ts";
 import { ROOT } from "./helpers.ts";
 
 interface Example { id: string; rules: string[]; says: string; route: Route; situation: Situation; values: Values }
@@ -111,4 +111,27 @@ describe("R5: a split the client cannot tell from a missing one", () => {
     expect(r5).toContain("A client that cannot tell a reported split of the cache writes by lifetime from a missing one");
     expect(r5).toContain("takes the next source");
   });
+});
+
+describe("R8: an account that names no entry", () => {
+  const none = { access: "key" as const, answered: [], expected: null, adds: {} };
+  const login = { access: "login" as const, answered: ["acme-plan/acme-large"], expected: null, adds: {} };
+  const key = { access: "key" as const, answered: [], expected: "acme/acme-large", adds: { "cache.retention": "1h" } };
+  const at = { input_tokens: 0, lifetime: null, service_tier: null, at: "2027-01-10T06:00:00.000Z" };
+  const routes: Record<string, GatewayAccount[]> = {
+    "first of the accounts": [none, login],
+    "after two that name entries": [login, key, none],
+    "with what the gateway adds": [key, { ...none, adds: { "cache.retention": "1h" } }],
+    "alone": [none],
+  };
+  for (const [name, accounts] of Object.entries(routes)) {
+    it(`makes every value unknown, limits, lifetime and price included: ${name}`, () => {
+      const route: Route = { kind: "provimux", model: "acme-large", accounts };
+      for (const situation of [at, { ...at, input_tokens: 300000, lifetime: "1h" }]) {
+        const values = read(file.dataset, route, situation);
+        expect({ ...values, entries: [] }).toEqual({ ...UNKNOWN, price: { input: null, output: null, cache_read: null, cache_write: null } });
+        expect(values.entries).toEqual(entriesOf(file.dataset, route));
+      }
+    });
+  }
 });

@@ -1188,9 +1188,10 @@ npm run check:clients -- --dataset <folder>/providers.dev --figures <folder>/pro
   model its provider's made-up account lists under the entry's names (its id, its listing row's id, aliases and
   variants): the entry the row expects against the entry itself (R2), and what it adds against the options of the
   entry's control (R5); where a row has answers, the entries they named stand for `expected` (R2). `expected` is null
-  by design where the gateway's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex): such an entry is
-  `no expected (routing leaves a choice)` (D2), not failing, until an answer names one; an answer naming another
-  entry fails. A login whose list is only the vendor's (Copilot, Antigravity) lists nothing in a scratch gateway:
+  by design where the gateway's routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex), and for an entry
+  of a request kind whose answer names no entry (its `type` speech, audio or image: xAI's text-to-speech sends no
+  model): such an entry is `no expected (routing leaves a choice)` (D2), not failing, until an answer names one; an
+  answer naming another entry fails. A login whose list is only the vendor's (Copilot, Antigravity) lists nothing in a scratch gateway:
   `not listed in the scratch gateway`, not failing.
 - **Contract 1's frozen differences:** contract 1 is frozen (decision D8 of the design), so its lifetime
   (`rely_on_s`), its billing, its prices above a prompt size and its prices at a dated change (it has none) stay as

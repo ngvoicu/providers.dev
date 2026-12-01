@@ -582,7 +582,7 @@ So every published rate and lifetime of an entry is reached at least once.
 | `not held` | contract 1: Provimux holds no figures for an entry in scope (its provider is not among those it asks for, or contract 1 is gone); contract 2: the made-up account of the entry's provider lists no model under the entry's names |
 | `not reached` | a client's value could not be read through its functions (see the seam, below) |
 | `frozen (contract 1)` | a difference contract 1 keeps on purpose while it is frozen (below): listed, counted, and not failing the run |
-| `no expected (routing leaves a choice)` | contract 2, D2: on an account where Provimux's routing leaves a choice, no expected entry and no answer yet. Listed, counted, not failing |
+| `no expected (routing leaves a choice)` | contract 2, D2: on an account where Provimux's routing leaves a choice, or for an entry of a request kind whose answer names no entry (`type` speech, audio or image), no expected entry and no answer yet. Listed, counted, not failing |
 | `not listed in the scratch gateway` | contract 2: the scratch gateway's login lists no model, because that login's list is only the vendor's. An artefact of the scratch run; listed, counted, not failing |
 
 **Provimux c1, contract 1**, while it is served: its keys against the fields section 1 names for them, and
@@ -604,14 +604,16 @@ gateway's way of listing the name). On each such row:
 
 | Field | Compared | Kinds |
 |---|---|---|
-| `entry` | what the row names, as R2 reads it (the entries its answers named, else its `expected`), against the entry itself, the one the reference reader says serves the route (R7 and R8 then read it) | an answer that named another entry: `differs`; one that named none: `missing`. With no answer: an `expected` that is another entry: `differs`; none, on an account where the routing leaves a choice: `no expected (routing leaves a choice)`; none on any other account: `missing` |
+| `entry` | what the row names, as R2 reads it (the entries its answers named, else its `expected`), against the entry itself, the one the reference reader says serves the route (R7 and R8 then read it) | an answer that named another entry: `differs`; one that named none: `missing`. With no answer: an `expected` that is another entry: `differs`; none, on an account where the routing leaves a choice or for an entry of a request kind whose answer names no entry: `no expected (routing leaves a choice)`; none on any other account: `missing` |
 | `adds.<control>` | each value the row adds against the options the entry's control of that id publishes (R5): the 1-hour cache Provimux adds on a Claude login against `cache.retention`'s `5m` and `1h` | `guessed` where the entry has no such control, `differs` where no option has the value |
 
 A model the account does not list is `not held`, except on a login whose list is only the vendor's (Copilot,
 Antigravity), where it is `not listed in the scratch gateway`. `expected` is null by design where the gateway's
 routing leaves a choice (Antigravity, Devin, Copilot, Meta, Vertex: `answered-by.md` 4.1 of Provimux; `choice` in
-`SCRATCH_ACCOUNTS`). Such an entry is `no expected (routing leaves a choice)` until an answer names it (the chief's
-decision of 2026-12-01, D2): a client has nothing there before its first answer, and that is by design, not a
+`SCRATCH_ACCOUNTS`), and for an entry whose request may leave with no model, with audio output or as an image model
+to another host (Provimux's `provimuxModelMayGoUnnamed`: xAI's text-to-speech sends no model), read from the entry's
+`type`, speech, audio or image (`UNNAMED_TYPES`). Such an entry is `no expected (routing leaves a choice)` until an
+answer names it (the chief's decision of 2026-12-01, D2): a client has nothing there before its first answer, and that is by design, not a
 difference. A scratch gateway sends no request, so its rows have no answers; an answer that names an entry the
 reference reader disagrees with fails as `differs`, wherever the column reads a gateway with answers.
 

@@ -151,6 +151,14 @@ export function contract2Rows(data: Dataset, entries: EntriesAnswer, ref: string
   return rows;
 }
 
+/**
+ * The entry types (the summary's type, as models.dev records it) whose requests Provimux may send with no model (xAI's
+ * text-to-speech), with audio output, or as an image model to another host: their answers name no entry, so contract 2
+ * states no expected entry for them on purpose (Provimux's provimuxModelMayGoUnnamed). With no answer they are
+ * NO_EXPECTED, as on an account where the routing leaves a choice; an answer naming another entry still differs.
+ */
+export const UNNAMED_TYPES: ReadonlySet<string> = new Set(["speech", "audio", "image"]);
+
 /** A difference of the contract-2 column, before the route's group and id are put on it. */
 export interface Contract2Difference { kind: Exclude<Kind, "not held" | "not reached" | typeof FROZEN | typeof NOT_LISTED>; case: string; field: Field; expected: Cell; got: Cell }
 
@@ -158,13 +166,16 @@ export interface Contract2Difference { kind: Exclude<Kind, "not held" | "not rea
  * Contract 2 for one entry: on each row, the entry it names against the entry providers.dev says serves (the route's
  * own), as R2 reads a row: the entries its answers named, else the one it expects. An answer that named another entry
  * differs, one that named none is missing. With no answer: an expected entry that is another differs; none at all is
- * NO_EXPECTED on an account where the routing leaves a choice (D2, not failing), else missing. Then each value the
+ * NO_EXPECTED on an account where the routing leaves a choice (D2, not failing), or for an entry of a request kind whose
+ * answer names no entry (UNNAMED_TYPES), else missing. Then each value the
  * row adds against the options the entry's control publishes (R5): a value the entry has no control for is guessed,
  * one no option of the control has differs.
  */
 export function contract2Differences(data: Dataset, ref: string, rows: Contract2Row[], choice = false): Contract2Difference[] {
-  const summary = (data.summaries as Array<{ ref: string; request_controls?: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>).find((one) => one.ref === ref);
+  const summary = (data.summaries as Array<{ ref: string; type?: string | null; request_controls?: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> } }>).find((one) => one.ref === ref);
   const out: Contract2Difference[] = [];
+  // Provimux states no expected entry, by design, where the request may leave with no model or for another host.
+  if (UNNAMED_TYPES.has(summary?.type ?? "")) choice = true;
   for (const { model, row } of rows) {
     const label = `as ${model}`;
     const answered = (row.answered ?? []).map((one) => one.entry);

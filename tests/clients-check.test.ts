@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { differenceOf, FAILING, FROZEN, NO_EXPECTED, NOT_LISTED } from "../scripts/lib/clients-check/compare.ts";
 import { assertPortAllowed, freePort, REFUSED_PORTS, SCRATCH_ACCOUNTS, scratchConfig, scratchKeys, scratchLogins, type EntriesAnswer, type Figures } from "../scripts/lib/clients-check/gateway.ts";
-import { contract1Frozen, contract2Differences, contract2Rows, gatewayNamesOf, isFrozenDifference, provimuxValues } from "../scripts/lib/clients-check/provimux-column.ts";
+import { contract1Frozen, contract2Differences, contract2Rows, gatewayNamesOf, isFrozenDifference, provimuxValues, UNNAMED_TYPES } from "../scripts/lib/clients-check/provimux-column.ts";
 import { routesOf, unreachedSubscriptions } from "../scripts/lib/clients-check/routes.ts";
 import type { Dataset, GatewayAccount } from "../src/core/reading.ts";
 import { ROOT } from "./helpers.ts";
@@ -223,6 +223,15 @@ describe("the Provimux column, contract 2", () => {
       expect([provider, account.choice === true]).toEqual([provider, ["antigravity", "devin", "github-copilot", "meta-subscription", "google-vertex"].includes(provider)]);
       expect([provider, account.vendorList === true]).toEqual([provider, ["antigravity", "github-copilot"].includes(provider)]);
     }
+  });
+
+  it("a request kind whose answer names no entry (xAI's text-to-speech): no expected entry does not fail", () => {
+    const speech: Dataset = { ...dataset, summaries: [{ ref: "xai/grok-tts", provider: "xai", model: "grok-tts", type: "speech" }, { ref: "xai/grok-5", provider: "xai", model: "grok-5", type: "chat" }] };
+    const rows = (model: string, answered: Array<{ entry: string | null }>) => [{ model, row: { provider: "xai", kind: "apikey", answered, expected: null, adds: {} } }];
+    expect(contract2Differences(speech, "xai/grok-tts", rows("grok-tts", []))).toEqual([{ kind: NO_EXPECTED, case: "as grok-tts", field: "entry", expected: "xai/grok-tts", got: null }]);
+    expect(contract2Differences(speech, "xai/grok-tts", rows("grok-tts", [{ entry: "xai/grok-5" }]))[0]?.kind).toBe("differs");
+    expect(contract2Differences(speech, "xai/grok-5", rows("grok-5", []))[0]?.kind).toBe("missing");
+    expect([...UNNAMED_TYPES].sort()).toEqual(["audio", "image", "speech"]);
   });
 });
 
