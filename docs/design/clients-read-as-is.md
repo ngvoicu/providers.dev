@@ -32,6 +32,9 @@ that replaces them.
 - **One addition to the API's structure** (1.18.0): the price in effect, whole, so that no client reads pricing
   rules. Everything else is data filled into fields that exist, and one page of documentation.
 - **Unknown is shown as unknown.** Where Pi's model object needs a number, the client writes 0. No default stands in.
+- **One check anyone can re-run** (section 6). For every model and route, on a login as on a key, it puts what
+  providers.dev publishes beside what Provimux holds, what pi-provimux registers and what pi-cache-keeper shows, and
+  reports every difference.
 
 ## What the chief has to decide
 
@@ -46,6 +49,7 @@ Each has a recommendation. The sections give the detail.
 | D5 | **One name, several entries, and it is not known which serves** (Pi's ChatGPT login is `openai-codex` or `openai`; a gateway name answered by two entries). `/api/v1/pi-providers` already says "what they agree on, or the smaller value". R8 makes it exact: the smallest limit and lifetime, the dearest whole price. The other choice is unknown wherever they differ. | R8. |
 | D6 | **Provimux's map from a request it sent to a providers.dev provider** (`api.anthropic.com` with a login's token is `claude-subscription`). providers.dev publishes no host or credential kind. Either the map stays in Provimux as the gateway naming its own routes, or providers.dev publishes it. | Keep it in Provimux, in one place. It is no value of a model, and only the gateway knows what it sent. |
 | D7 | **Fast and Ultra Fast prices.** A service tier's price is a multiplier in `pricing.rules`. Reading it as is needs the worked-out rates (section 3, addition 1). Without them a client multiplies, or the price of a Fast request above a size tier is unknown. | Add them (API 1.18.0). |
+| D8 | **The figures' published promise.** Provimux's figures are "contract 1", and its design promises that a breaking change is served as contract 2 with contract 1 still answered for at least two releases. Contract 1 carries what this design deletes (`rely_on_s`, the billing kinds made one, prices worked out from rules). Either it is served, frozen, for those two releases, or the owner's rule ends it at once. | Keep the promise: serve it frozen for two releases and say so in the notes. No client of ours reads it from its next release. |
 
 ---
 
@@ -295,9 +299,10 @@ never taken from another entry, another source or a model's name, and null stays
 in `PiProviderAccess.providers` ("a reader takes what they agree on, or the smaller value") with a pointer to R8.
 Authored text. The description of a field is not structure, so the version stays.
 
-With it, a small file of worked examples (an entry, a request's facts, the values a reader must give), made by the
-build from the same code that makes the pages. Each client copies it into its tests. Three readers in two languages
-then agree by test, not by review.
+With it, one reference reader in this repository (`src/core/reading.ts`): R1 to R8 as code, over the API's answers
+and nothing else. It makes a small file of worked examples (an entry, a request's facts, the values a reader must
+give), which each client copies into its tests, and it gives the expected values of the consistency check
+(section 6). Three readers in two languages then agree by test, not by review.
 
 ### Data in fields that exist (no version step)
 
@@ -348,10 +353,15 @@ cannot reach providers.dev. A copy on disk in each client covers the second, and
 A client takes the entries the first account's answers named, else the expected one, and reads them (R2, R8).
 
 **The figures endpoints** (`/v1/models?include=figures`, `/v8/management/provimux/figures`) stay for Provimux's own
-console and for a tool that cannot reach providers.dev. Their `entries` hold each summary exactly as
-`/api/v1/entries` gave it, by ref, with `dataset_version`, `generated_at` and `fetched_at`. No key is renamed,
-dropped or worked out. Provimux's own Savings page and model lists read those summaries by the same rules R1 to R8.
-The two Pi extensions do not read values from them.
+console and for a tool that cannot reach providers.dev, as **contract 2** under a new include value, which is how
+Provimux's design says a breaking change is served. Its `entries` hold each summary exactly as `/api/v1/entries`
+gave it, by ref, with `dataset_version`, `generated_at` and `fetched_at`. No key is renamed, dropped or worked out.
+Provimux's own Savings page and model lists read those summaries by the same rules R1 to R8. The two Pi extensions
+do not read values from them. Contract 1 is decision D8.
+
+Two sentences of Provimux's contract for tools change with this design, and its design note must say so. "Several
+items: a tool has no one figure" becomes R8. "Nothing in a row says what the next answer will be" stays true of
+`answered`; the expected entry of D2 is a separate statement, null wherever the gateway cannot be sure.
 
 ---
 
@@ -359,7 +369,9 @@ The two Pi extensions do not read values from them.
 
 **First providers.dev**, in this order:
 1. The references of the subscription entries (data item a, in work now) and its paragraph in the API docs.
-2. The reading rules in the API docs (addition 2), with the file of worked examples. The clients are built against it.
+2. The reading rules in the API docs (addition 2), with the reference reader, the file of worked examples and the
+   consistency check (section 6). The clients are built against them. The check's first run, before any client
+   changes, is the list of what each client has to remove.
 3. API 1.18.0 (addition 1).
 4. Data items b to e. Items c, d and e before pi-provimux releases; item b before pi-cache-keeper stops its family
    tests.
@@ -370,8 +382,10 @@ The two Pi extensions do not read values from them.
 - **pi-provimux.** Section 2. It works without the expected entry (D2) and gains from it when Provimux has it.
 - **Provimux.** Section 2, the expected entry and what it adds (section 4).
 
-**One order between them.** Provimux changes the shape of its figures only after both Pi extensions have stopped
-reading values from them. An older extension that meets the new shape reads it as no figures and shows unknown.
+**No order between them.** The new shape of the figures is contract 2 under its own include value, so an extension
+that still reads contract 1 keeps working while contract 1 is served (D8).
+
+**Each client's release needs a run of the check with no difference in its column**, on logins and on keys.
 
 **Reviews, then releases**, as the spec's phase 4 says.
 
@@ -403,3 +417,195 @@ reading values from them. An older extension that meets the new shape reads it a
   where it cannot, and those stay unknown until an answer.
 - The counts above are of dataset `2fdedcfad0a038dc`. The work on data item a changes its count while this is read.
 - Line numbers are the inventories'. pi-cache-keeper's twin lines go with 0.11.5.
+
+---
+
+## 6. The consistency check
+
+One script that anyone can re-run. For every model and route in scope it reads four things and reports every
+difference between them:
+
+| Column | What is read | How |
+|---|---|---|
+| providers.dev | the API's answers: the summaries, the listings, `/api/v1/pi-providers`, `/api/v1/meta` | `GET`, or a folder of saved answers |
+| Provimux | the figures a scratch gateway holds | `GET /v8/management/provimux/figures?all=true` on a gateway the script starts |
+| pi-provimux | the model it would register in Pi: price, window, output limit, levels, input kinds | its own functions, called in Node; Pi is not started |
+| pi-cache-keeper | what its footer would show and its keep-warm would act on: price, access, window, output limit, lifetime, what it would send for long retention | its own functions, called in Node; Pi is not started |
+
+The expected value of every cell is what the reference reader (`src/core/reading.ts`, section 3) gives for the route
+from the first column. The other three columns are compared with it.
+
+It sends no model request, reads no credential and needs no account. A subscription route is checked exactly as a
+key's: the check reads what is published for the login's entry and what each client would do with it, which needs
+no login.
+
+### Where it lives
+
+In this repository, beside the contract and the reference reader it tests against:
+
+| Path | What |
+|---|---|
+| `scripts/check-clients.ts` | the script; `npm run check:clients` |
+| `scripts/lib/clients-check/` | the routes and situations, one reader per column, the report |
+| `src/core/reading.ts` | the reference reader (R1 to R8), shared with the worked examples |
+
+It is not part of `npm run check` and not of `Publish`: it needs the other repositories and a gateway, and the site
+must build without them. It is run by hand, and before each client's release (section 5).
+
+### What it needs
+
+- **Node 24** and this repository with `npm ci`.
+- **pi-provimux and pi-cache-keeper checked out** at the commits to check, each with `npm ci`. Their folders are
+  given with `--pi-provimux` and `--pi-cache-keeper`; the default is the folders beside this one.
+- **A Provimux binary** of the commit to check (`--provimux`), or Docker to build one. The script starts it in a
+  temporary folder with a configuration it writes: no account, a management key made for the run, the figures
+  switched on, a free port. It refuses ports 8317 and 8787. It waits until the figures are held and stops the
+  gateway at the end.
+- **The network, for `GET` to providers.dev**: by the script, and by the gateway, whose address for providers.dev is
+  fixed in its code. The gateway also refreshes its own model catalog from GitHub when it starts. Nothing goes to a
+  vendor.
+- **Nothing of the user's.** The Pi extensions' functions run with Pi's folder set to a temporary one, so `~/.pi` is
+  neither read nor written.
+
+Two options for a run without one of these:
+- `--dataset <folder>` and `--figures <file>`: saved answers of providers.dev and of the gateway's figures. With both
+  the run is offline.
+- `--gateway <address>` with a client key: the user's own running gateway, read only
+  (`GET /v1/models?include=accounts,figures`, no model request). The Provimux routes are then the real ones: its
+  accounts in the order they are tried and the entries their answers named.
+
+### The routes in scope
+
+The scope is worked out from the data, not written by hand, so a new entry is checked on the day it is published.
+
+| Route | Which | Today |
+|---|---|---|
+| Pi with a key | every entry with a `pi` block at a provider that a Pi provider's `api_key` names | 830 entries, 41 providers |
+| Pi with a subscription login | every entry of a provider that a Pi provider's `login` names (`claude-subscription`, `openai-codex` with `openai`, `github-copilot`, `meta-subscription`, `kimi-code-plan-cn`) | 80 |
+| Provimux on a login | every entry of the login providers its map names: `claude-subscription`, `openai-codex`, `github-copilot`, `antigravity`, `devin`, `meta-subscription` | 76 |
+| Provimux on a key | every entry of `anthropic`, `openai`, `google`, `google-vertex`, `xai`, `openrouter`; the seven further providers once the gateway asks for them | 526, then 99 more |
+| One name, a login and its API fallback | each login entry with the API entry its `price_from` names, as two accounts of one name | R8 |
+| No entry | per kind, a model whose ref no summary has | every value must be unknown: this is the test for a guess |
+
+A Provimux route is made by the script as the gateway's list would give it: a model, its accounts, and the entries
+their answers named. With `--gateway` the real list is used instead.
+
+The report also lists every subscription entry that no route reaches (the catalog has 148 subscription entries), so
+that nothing is out of scope without being said.
+
+### The situations
+
+A value that depends on the request is checked once per case the entry's own data distinguishes:
+
+- **Size:** below the first tier, and above each `input_tokens_above`.
+- **Lifetime:** none asked, each value of the `cache.retention` control, and the value the gateway adds on that route.
+- **Service tier:** none, and each value of the `service_tier` control.
+- **Date:** `generated_at`, and `next_change.at` where there is one.
+
+So every published rate and lifetime of an entry is reached at least once.
+
+### What counts as a difference
+
+| Kind | Means |
+|---|---|
+| `differs` | providers.dev publishes a value and the client has another |
+| `guessed` | providers.dev publishes none (null, or no entry) and the client has a value |
+| `missing` | providers.dev publishes a value and the client shows unknown |
+| `not held` | Provimux holds no figures for an entry in scope: its provider is not among those it asks for |
+| `not reached` | a client's value could not be read through its functions (see the seam, below) |
+
+The Provimux column, for contract 2: `entries[ref]` equals the summary key for key. For contract 1, while it is
+served: its keys against the fields section 1 names for them, and `rely_on_s` against R6.
+
+Where the gateway's `dataset_version` is not the one the script read, the script reads providers.dev once more. If
+they still differ it stops and says so. It compares nothing across two datasets.
+
+### The report
+
+```
+check:clients   dataset 2fdedcfad0a038dc of 2026-12-01
+                Provimux 048bf6d (contract 1) · pi-provimux 5adebf8 · pi-cache-keeper d813ae2
+
+                        routes   cases   Provimux   pi-provimux   pi-cache-keeper
+Pi, key                    830    …         –           –              …
+Pi, login                   80    …         –           –              …
+Provimux, login             76    …         …           …              …
+Provimux, key              526    …         …           …              …
+login + API fallback        …     …         –           …              …
+no entry                    …     …         –           …              …
+
+guessed   Provimux, login · claude-subscription/claude-opus-5-5 · any size · price.input
+          providers.dev: none   pi-provimux: 4   (prices.ts)
+```
+
+Logins and keys have their own rows, so a subscription that is checked less than a key shows at once. One line per
+difference, grouped by kind, `guessed` first. `--json <file>` writes the same as data; `--only <provider or ref>`
+narrows a run. The exit code is 1 where there is any difference. There is no list of accepted differences: a known
+one is a task, and the report is its list.
+
+### The seam in each client
+
+The check must run the code a user runs, not a copy of it. So each Pi extension gets one function with no side
+effect, which its own `index.ts` calls too, and which the check imports:
+
+```ts
+/** A request, as far as the rules of section 1 read it. */
+interface Situation {
+  input_tokens: number;           // cached ones included (R3)
+  lifetime: string | null;        // the value the request carries when it reaches the provider; null = none (R5)
+  service_tier: string | null;    // row 9
+  at: string;                     // the instant of the request, ISO 8601 in UTC (R4)
+}
+
+/** How a model is reached. */
+type Route =
+  | { kind: "pi_key" | "pi_login"; pi_provider: string; pi_model: string }
+  | { kind: "provimux"; model: string; accounts: GatewayAccount[] };
+
+interface GatewayAccount {
+  access: "login" | "key";
+  answered: string[];             // the entries its answers named, newest first
+  expected: string | null;        // the entry the gateway expects (D2)
+  adds: Record<string, string>;   // what the gateway adds to the request, by control id: { "cache.retention": "1h" }
+}
+
+/** The answers of providers.dev a client holds. */
+interface Dataset { meta: unknown; summaries: unknown[]; listings: unknown[]; pi_providers: unknown[] }
+
+/** The values of section 1 for one route in one situation. null = unknown. A client leaves out what it never reads. */
+interface Values {
+  entries: string[];
+  access: "subscription" | "api" | null;
+  billing: "per_use" | "reference" | "not_applicable" | "unknown" | null;
+  price_from: string | null;
+  price: { input: number | null; output: number | null; cache_read: number | null; cache_write: number | null };
+  window: number | null;
+  max_output: number | null;
+  lifetime_s: number | null;
+  long_retention: { value: string } | null;
+  reasoning_levels: string[] | null;
+  input_kinds: string[] | null;
+}
+
+// this repository, src/core/reading.ts
+export function read(data: Dataset, route: Route, situation: Situation): Values;
+// pi-provimux: what it registers in Pi for the model
+export function registeredValues(data: Dataset, route: Route, situation: Situation): Partial<Values>;
+// pi-cache-keeper: what its footer shows and its keep-warm acts on
+export function shownValues(data: Dataset, route: Route, situation: Situation): Partial<Values>;
+```
+
+The two extensions do not import this repository: each states the same shapes, and the check validates what a
+function returns before it compares.
+
+**Before the seams exist** the check calls what the extensions export today (pi-cache-keeper: `factsOf`,
+`mergeFacts`, `desiredOverride`, `footerParts`; pi-provimux: `toPiModel`, `recordsFromCatalog`) through small
+adapters of its own, and marks as `not reached` what only `index.ts` puts together. That first run is the baseline
+of section 5. Each client's cleanup then adds its seam and the adapter goes.
+
+### Not covered
+
+- **What an answer does.** Which entry a live answer names, what the gateway really adds, and what a provider's
+  cache really does are measurements, and stay with the evaluations in the results repository.
+- **Provimux's model lists and Savings**, which need accounts. With `--gateway` the lists of the user's own gateway
+  can be compared with rows 12, 13, 19 and 20; that is a later step of the script.
