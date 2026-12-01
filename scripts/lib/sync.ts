@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { deepEqual } from "../../src/core/merge.ts";
 import { ListedFile, ListedSyncRecord, ObservedFile, UPSTREAM_SCHEMA, UpstreamCatalog, type PiSyncRecord, type SourceMeta, type UpstreamMeta } from "../../src/core/schema.ts";
 import { storedListed } from "../../src/core/listings.ts";
+import { WORKDAY_URL, WorkdayFile, workdayProblems } from "../../src/core/workday.ts";
 import { pretty, readJson, readJsonIfExists, sha256, swapDir, writeFileAtomic } from "./files.ts";
 import { piOfSync } from "./pi-fence.ts";
 
@@ -26,6 +27,8 @@ const MIN_SHARE = 0.6;
 const LOCK_STALE_MS = 30 * 60 * 1000;
 /** A discovery file larger than this is not read. */
 export const LISTED_MAX_BYTES = 8 * 1024 * 1024;
+/** A benchmark file larger than this is not read: groundtruth splits it by season before it gets there. */
+export const WORKDAY_MAX_BYTES = 8 * 1024 * 1024;
 
 export interface SyncOptions {
   dataDir: string;
@@ -53,6 +56,8 @@ export interface SyncReport {
   pi: PartReport;
   /** groundtruth's discovery file. Never changes `ok`: a failure keeps the last good file and is a warning of the build. */
   listed: PartReport;
+  /** groundtruth's working-day benchmark file. Never changes `ok`, as the discovery file. */
+  workday: PartReport;
   /** For the commit message: 7 hexadecimal characters of the stored pi snapshot's revision, else "snapshot". */
   piRevision7: string;
 }
@@ -73,6 +78,8 @@ export interface SyncStatus {
   pi?: PiSyncRecord;
   /** The last attempt to fetch groundtruth's discovery file. */
   listed?: ListedSyncRecord;
+  /** The last attempt to fetch groundtruth's working-day benchmark file (same shape). */
+  workday?: ListedSyncRecord;
 }
 
 export class SyncBusyError extends Error {}
@@ -366,6 +373,89 @@ export const isListedReason = (text: unknown): text is string =>
   typeof text === "string" && (Object.values(LISTED_REASONS).includes(text as never) || /^listed\.json: answered HTTP \d{1,3}$/.test(text));
 class ListedRefusal extends Error {}
 
+/**
+ * groundtruth's working-day benchmark, workday.json, beside the discovery file (src/core/workday.ts). Kept whole, as it
+ * came, in data/sources/workday.json with workday.meta.json: the API serves it as it is, split in three. A missing file
+ * (404) is "no run published yet": nothing changes, a copy held before included. A file that is not JSON, does not fit
+ * WorkdayFile, holds what no schema can say wrong (workdayProblems), or lost a run or a scenario of the last good copy
+ * (a run is never taken back: a second run is a new run, and both stay) keeps the last good copy and fails the part,
+ * which the build reports as a warning.
+ */
+async function syncWorkday(options: Required<Pick<SyncOptions, "dataDir" | "fetch" | "now">> & SyncOptions): Promise<RanPart & { absent?: true }> {
+  const dir = join(options.dataDir, "sources");
+  const file = join(dir, "workday.json");
+  const metaFile = join(dir, "workday.meta.json");
+  const readable = <T>(path: string): T | undefined => {
+    try {
+      return readJsonIfExists<T>(path);
+    } catch {
+      return undefined;
+    }
+  };
+  const storedCopy = existsSync(file) ? WorkdayFile.safeParse(readable<unknown>(file)) : undefined;
+  const good = storedCopy?.success ? storedCopy.data : undefined;
+  const previous = good ? readable<SourceMeta>(metaFile) : undefined;
+  const now = options.now().toISOString();
+  const headers: Record<string, string> = { "User-Agent": "providers.dev sync" };
+  if (previous?.etag && !options.force) headers["If-None-Match"] = previous.etag;
+  let response: Response;
+  let body: string;
+  try {
+    response = await options.fetch(WORKDAY_URL, { headers });
+    if (response.status === 404) return { status: "unchanged", absent: true, summary: ["no benchmark file yet"] };
+    if (response.status === 304 && previous) {
+      writeFileAtomic(metaFile, pretty({ ...previous, checked_at: now }));
+      return { status: "unchanged" };
+    }
+    if (!response.ok) throw new WorkdayRefusal(WORKDAY_REASONS.http(response.status));
+    body = await response.text();
+  } catch (error) {
+    throw error instanceof WorkdayRefusal ? error : new WorkdayRefusal(WORKDAY_REASONS.fetch);
+  }
+  if (body.length > WORKDAY_MAX_BYTES) throw new WorkdayRefusal(WORKDAY_REASONS.large);
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    throw new WorkdayRefusal(WORKDAY_REASONS.json);
+  }
+  const checked = WorkdayFile.safeParse(parsed);
+  if (!checked.success) throw new WorkdayRefusal(WORKDAY_REASONS.schema);
+  if (workdayProblems(checked.data).length > 0) throw new WorkdayRefusal(WORKDAY_REASONS.inconsistent);
+  if (good) {
+    const runs = new Set(checked.data.runs.map((run) => run.id));
+    const versions = new Set(checked.data.scenarios.map((scenario) => scenario.version));
+    if (good.runs.some((run) => !runs.has(run.id))) throw new WorkdayRefusal(WORKDAY_REASONS.lostRun);
+    if (good.scenarios.some((scenario) => !versions.has(scenario.version))) throw new WorkdayRefusal(WORKDAY_REASONS.lostScenario);
+  }
+  const digest = sha256(body);
+  if (previous?.sha256 === digest && !options.force) {
+    writeFileAtomic(metaFile, pretty({ ...previous, checked_at: now, ...etagOf(response) }));
+    return { status: "unchanged" };
+  }
+  mkdirSync(dir, { recursive: true });
+  writeFileAtomic(file, body.endsWith("\n") ? body : `${body}\n`);
+  writeFileAtomic(metaFile, pretty({ source: WORKDAY_URL, fetched_at: now, checked_at: now, ...etagOf(response), sha256: digest } satisfies SourceMeta));
+  return { status: "updated", summary: [`${checked.data.scenarios.length} scenarios, ${checked.data.runs.length} runs`] };
+}
+
+/** The reasons a benchmark file is refused, fixed texts: the only error the record of the part can hold. */
+export const WORKDAY_REASONS = {
+  fetch: "workday.json: could not be fetched",
+  http: (status: number): string => `workday.json: answered HTTP ${Number.isSafeInteger(status) ? status : 0}`,
+  large: `workday.json: larger than ${WORKDAY_MAX_BYTES / 1024 / 1024} MB`,
+  json: "workday.json: not JSON",
+  schema: "workday.json: refused by its schema",
+  inconsistent: "workday.json: names a run or a scenario it does not hold, or one twice",
+  lostRun: "workday.json: lost a run of the last good copy",
+  lostScenario: "workday.json: lost a scenario of the last good copy",
+  keep: "workday.json: could not be kept",
+} as const;
+/** Whether a recorded error is one of the fixed reasons. Anything else is never published. */
+export const isWorkdayReason = (text: unknown): text is string =>
+  typeof text === "string" && (Object.values(WORKDAY_REASONS).includes(text as never) || /^workday\.json: answered HTTP \d{1,3}$/.test(text));
+class WorkdayRefusal extends Error {}
+
 export async function sync(input: SyncOptions): Promise<SyncReport> {
   const options = { now: () => new Date(), ...input };
   mkdirSync(options.dataDir, { recursive: true });
@@ -383,8 +473,11 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     let upstream: PartReport = { status: "skipped" };
     let measurements: PartReport = { status: "skipped" };
     let listed: PartReport = { status: "skipped" };
+    let workday: PartReport = { status: "skipped" };
     // The record of the discovery file: this attempt's, or the one in the file where the part does not run.
     let listedRecord: ListedSyncRecord | undefined;
+    // The same for the benchmark file.
+    let workdayRecord: ListedSyncRecord | undefined;
     let ok = true;
     if (options.only === "pi") {
       // The five fields of models.dev and the measurements, and nothing else, are kept from the file as it was
@@ -395,6 +488,8 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
         five = fiveFieldsOf(kept);
         const record = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { listed?: unknown }).listed : undefined);
         if (record.success) listedRecord = record.data;
+        const keptWorkday = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { workday?: unknown }).workday : undefined);
+        if (keptWorkday.success) workdayRecord = keptWorkday.data;
       } catch (error) {
         options.log?.(`${statusPath} does not parse (${error instanceof Error ? error.message : String(error)}): it counts as absent, and its five fields are not kept.`);
       }
@@ -415,6 +510,18 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       });
       listed = ranListed;
       listedRecord = { last_attempt_at: options.now().toISOString(), status: absent ? "absent" : ranListed.status, ...(ranListed.error ? { error: ranListed.error } : {}) };
+      // The benchmark file: after the discovery file, and outside `ok` as well.
+      let workdayAbsent = false;
+      const ranWorkday = await part(async () => {
+        const result = await syncWorkday(options).catch((error: unknown) => {
+          throw error instanceof WorkdayRefusal ? error : new Error(WORKDAY_REASONS.keep);
+        });
+        workdayAbsent = result.absent === true;
+        const { absent: _absent, ...report } = result;
+        return report;
+      });
+      workday = ranWorkday;
+      workdayRecord = { last_attempt_at: options.now().toISOString(), status: workdayAbsent ? "absent" : ranWorkday.status, ...(ranWorkday.error ? { error: ranWorkday.error } : {}) };
       ok = ranUpstream.status !== "failed" && ranMeasurements.status !== "failed";
       const errors = [ranUpstream, ranMeasurements].map((item) => item.error).filter(Boolean);
       five = {
@@ -427,13 +534,13 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     }
     // Written before the pi part: models.dev's five fields never wait on pi, and a process that dies inside the pi part
     // leaves a record that says the attempt did not finish, never the previous attempt's success.
-    const withListed = listedRecord ? { listed: listedRecord } : {};
+    const withListed = { ...(listedRecord ? { listed: listedRecord } : {}), ...(workdayRecord ? { workday: workdayRecord } : {}) };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: { last_attempt_at: options.now().toISOString(), status: "failed", error: "The pi part did not finish." } }));
     const pi = await piOfSync(options);
     // And after it: a literal of three checked strings; no pi code and no schema runs between the part and the file.
     const record: PiSyncRecord = { last_attempt_at: options.now().toISOString(), status: pi.report.status, ...(pi.report.error ? { error: pi.report.error } : {}) };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: record }));
-    return { ok, upstream, measurements, pi: pi.report, listed, piRevision7: pi.revision7 };
+    return { ok, upstream, measurements, pi: pi.report, listed, workday, piRevision7: pi.revision7 };
   } finally {
     release();
   }
@@ -450,12 +557,12 @@ function fiveFieldsOf(previous: unknown): FiveFields {
 }
 
 /**
- * The step outputs of the `Import` step of the Publish workflow: `upstream=…`, `measurements=…`, `pi=…`, `listed=…`
- * and `pi_revision7=…`, one line each, appended to the file GitHub names in GITHUB_OUTPUT. A part that did not run
+ * The step outputs of the `Import` step of the Publish workflow: `upstream=…`, `measurements=…`, `pi=…`, `listed=…`,
+ * `workday=…` and `pi_revision7=…`, one line each, appended to the file GitHub names in GITHUB_OUTPUT. A part that did not run
  * (`--only=pi`) gets no line.
  */
 export function writeStepOutputs(report: SyncReport, path: string): void {
-  const parts: [string, PartReport][] = [["upstream", report.upstream], ["measurements", report.measurements], ["pi", report.pi], ["listed", report.listed]];
+  const parts: [string, PartReport][] = [["upstream", report.upstream], ["measurements", report.measurements], ["pi", report.pi], ["listed", report.listed], ["workday", report.workday]];
   const lines = parts.flatMap(([name, part]) => (part.status === "skipped" ? [] : [`${name}=${part.status}\n`]));
   // The pi part always runs: the seven characters of the stored snapshot's revision, for the commit message.
   lines.push(`pi_revision7=${report.piRevision7}\n`);

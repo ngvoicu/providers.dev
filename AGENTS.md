@@ -23,7 +23,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | Path | What | Edited by |
 |---|---|---|
 | `data/upstream/` | the last good import of models.dev, one file per provider | `npm run sync` only |
-| `data/sources/` | the measurements file (`observed.json`) and the discovery file (`listed.json`) from groundtruth | `npm run sync` only |
+| `data/sources/` | the measurements file (`observed.json`), the discovery file (`listed.json`) and the working-day benchmark (`workday.json`) from groundtruth | `npm run sync` only |
 | `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels, API twins | people |
 | `data/published/` | the resolved publication (not in git) | `npm run data` only |
 | `data/teamvssolo/` | the results file of teamvssolo.providers.dev, in the Team vs Solo benchmark's published shape; absent until the first round is complete (README, "Team vs Solo's site") | copied from the benchmark, never edited by hand |
@@ -134,7 +134,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
-  (`plans`). Still no prices, allowances or quotas.
+  (`plans`). Still no prices, allowances or quotas. The working-day benchmark (`/api/v1/benchmarks/working-day`, groundtruth's
+  `workday.json`, `src/core/workday.ts`) publishes a run's plan meter (`meter`) as `null` whatever the file holds, until
+  the owner decides that meter readings are published; its pages print the file's fields and work nothing out.
 - The website and the API must read the same publication and use the same query code (`src/core/query.ts`).
   Do not add a second filter implementation. Pages are made by the build from API responses through `PageDeps.api`
   (`renderPage`); never import a catalog or index into a renderer, and never make a page in the Worker. A page reads

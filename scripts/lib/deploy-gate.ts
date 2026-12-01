@@ -14,7 +14,7 @@ export interface GateInput {
   event: string;
   /** The outcome of the import step: success, failure or skipped. */
   syncOutcome: string;
-  /** The import step's outputs per part (upstream, measurements, pi, listed): updated, unchanged or failed. */
+  /** The import step's outputs per part (upstream, measurements, pi, listed, workday): updated, unchanged or failed. */
   parts: Record<string, string>;
   /** The run committed a snapshot. */
   committed: boolean;

@@ -74,6 +74,10 @@ jobs:
         if: steps.sync.outputs.listed == 'failed'
         run: echo "::warning title=The discovery file could not be read::groundtruth's listed.json was not taken; the listings are built from the last good copy. /api/v1/meta lists the reason under issues (listed-sync-failed)."
 
+      - name: Warn about an unreadable benchmark file
+        if: steps.sync.outputs.workday == 'failed'
+        run: echo "::warning title=The benchmark file could not be read::groundtruth's workday.json was not taken; the working-day benchmark is built from the last good copy. /api/v1/meta lists the reason under issues (workday-sync-failed)."
+
       # The build also checks providers.dev's Devin prices against Devin's models page (scripts/devin-check.ts): each
       # difference is a warning and a line of the job summary's "Devin page" section; it never fails the build.
       - name: Build the dataset and the site
@@ -98,9 +102,9 @@ jobs:
           PI_REVISION7: ${{ steps.sync.outputs.pi_revision7 }}
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
-          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/pi/providers)" ]; then
-            # The message names what changed: models.dev <commit7>, pi <revision7>, both, the measurements, or the
-            # discovery file.
+          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/pi/providers)" ]; then
+            # The message names what changed: models.dev <commit7>, pi <revision7>, both, the measurements, the
+            # discovery file, or the benchmark file.
             upstream="$(git status --porcelain data/upstream/providers)"
             pi="$(git status --porcelain data/pi/providers)"
             if [ -n "$upstream" ]; then commit7="$(node -p "require('./data/upstream/meta.json').commit?.slice(0,7) ?? 'snapshot'")"; fi
@@ -109,7 +113,8 @@ jobs:
             elif [ -n "$upstream" ]; then message="sync: models.dev $commit7"
             elif [ -n "$pi" ]; then message="sync: pi $revision7"
             elif [ -n "$(git status --porcelain data/sources/observed.json)" ]; then message="sync: measurements"
-            else message="sync: listed"
+            elif [ -n "$(git status --porcelain data/sources/listed.json)" ]; then message="sync: listed"
+            else message="sync: workday"
             fi
             git config user.name "providers.dev sync"
             git config user.email "actions@users.noreply.github.com"
@@ -143,6 +148,7 @@ jobs:
           PART_MEASUREMENTS: ${{ steps.sync.outputs.measurements }}
           PART_PI: ${{ steps.sync.outputs.pi }}
           PART_LISTED: ${{ steps.sync.outputs.listed }}
+          PART_WORKDAY: ${{ steps.sync.outputs.workday }}
           COMMITTED: ${{ steps.keep.outputs.committed }}
           BUILT: ${{ steps.keep.outputs.built }}
         run: node scripts/deploy-gate.ts

@@ -43,7 +43,8 @@ import type { ExportFrame } from "../../src/core/gzip-export.ts";
 import { readJsonIfExists, sha256, swapDir } from "./files.ts";
 import { fenced } from "./fenced.ts";
 import { piOfBuild, type PiOfBuild } from "./pi-fence.ts";
-import { isListedReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
+import { isListedReason, isWorkdayReason, LISTED_URL, loadUpstream, type SyncStatus } from "./sync.ts";
+import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type WorkdayPublication } from "../../src/core/workday.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 
@@ -286,6 +287,36 @@ export function publish(input: PublishOptions): PublishReport {
     issues.push({ level: "warning", code: "unmapped-listing-client", target: "listed", message: `The discovery file names ${unmapped.size} client${unmapped.size === 1 ? "" : "s"} that data/authored/measurement-labels.yaml does not describe. ${unmapped.size === 1 ? "It is" : "They are"} published as "other".` });
   }
 
+  // groundtruth's working-day benchmark (src/core/workday.ts), as the sync kept it. A file that does not read is left
+  // out with a warning: the benchmark is then published empty, as before its first run.
+  const workdayPath = join(dataDir, "sources", "workday.json");
+  const workdayMeta = readJsonIfExists<SourceMeta>(join(dataDir, "sources", "workday.meta.json"));
+  let workdayFile: WorkdayFile | undefined;
+  if (existsSync(workdayPath)) {
+    let checked: ReturnType<typeof WorkdayFile.safeParse> | undefined;
+    try {
+      checked = WorkdayFile.safeParse(JSON.parse(readFileSync(workdayPath, "utf8")));
+    } catch {
+      checked = undefined;
+    }
+    const why = !checked ? "not JSON" : !checked.success ? "refused by its schema" : workdayProblems(checked.data)[0];
+    if (checked?.success && why === undefined) workdayFile = checked.data;
+    // A fixed text: nothing of the file reaches /api/v1/meta.
+    else issues.push({ level: "warning", code: "workday-sync-failed", target: "data/sources/workday.json", message: `The stored benchmark file does not read (${why}). The working-day benchmark is published without runs.` });
+  }
+  const workdayRecord = ListedSyncRecord.safeParse((status as { workday?: unknown } | undefined)?.workday);
+  const workdayError = workdayRecord.success && workdayRecord.data.status === "failed" ? (isWorkdayReason(workdayRecord.data.error) ? workdayRecord.data.error : "workday.json: refused") : null;
+  if (workdayError !== null) {
+    issues.push({ level: "warning", code: "workday-sync-failed", target: "data/sources/workday.json", message: `The last attempt to fetch the benchmark file failed (${workdayError}). The last good copy is used${workdayFile ? "" : "; there is none"}.` });
+  }
+  // Only what changes with the file: the time of the last attempt to fetch it is in no served file, and a failed one is
+  // the warning above.
+  const workday = workdayPublication(workdayFile, { fetched_at: workdayMeta?.fetched_at ?? null });
+  // The site publishes no plan allowances or quota data: a meter reading waits for the owner's word (the design's O1).
+  if (workday.meterWithheld > 0) {
+    issues.push({ level: "notice", code: "workday-meter-withheld", target: "data/sources/workday.json", message: `The benchmark file holds a plan meter reading for ${workday.meterWithheld} run${workday.meterWithheld === 1 ? "" : "s"}. It is published as null until meter readings are published.` });
+  }
+
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
   const datasetVersion = sha256(compact({ catalog, exclusions, providers: draft.providers, entries: draft.entries, listings })).slice(0, 16);
   const index = withPi(buildIndex(catalog, datasetVersion, generatedAt, upstream.meta.fetched_at));
@@ -370,7 +401,7 @@ export function publish(input: PublishOptions): PublishReport {
   };
 
   try {
-    writeSnapshot(next, catalog, index, meta, listings, piTable.providers, options.rootDir);
+    writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
@@ -399,7 +430,7 @@ export function writeBuildOutputs(report: PublishReport, path: string): void {
  * does not): the Worker writes the envelope `{ meta, data }` around a stored list or listing, the head of an export,
  * /data/meta.json and /data/NOTICE.txt (src/core/api.ts). Two builds of the same data give the same files.
  */
-function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], piProviderList: PiProvider[], rootDir: string): void {
+function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, listings: Listing[], piProviderList: PiProvider[], workday: WorkdayPublication, rootDir: string): void {
   const site = join(dir, "site");
   const data = join(site, "data");
   mkdirSync(data, { recursive: true });
@@ -432,6 +463,13 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
   mkdirSync(join(data, "listings"), { recursive: true });
   for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
+  // The working-day benchmark: the benchmark, written also with no run (every list empty), each run and each scenario
+  // in a file of its own, all passed through by the Worker (/api/v1/benchmarks/working-day/...).
+  mkdirSync(join(site, "data", "benchmarks", "working-day", "runs"), { recursive: true });
+  mkdirSync(join(site, "data", "benchmarks", "working-day", "scenarios"), { recursive: true });
+  writeFileSync(join(site, WORKDAY_FILES.benchmark), compact(workday.benchmark));
+  for (const run of workday.runs) writeFileSync(join(site, WORKDAY_FILES.run(run.id)), compact(run));
+  for (const scenario of workday.scenarios) writeFileSync(join(site, WORKDAY_FILES.scenario(scenario.version)), compact(scenario));
   mkdirSync(join(data, "provider-models"), { recursive: true });
   for (const [id, provider] of Object.entries(catalog)) {
     // The provider's entries in full, alone: the Worker passes them into /api/v1/providers/{id}?view=full unparsed.

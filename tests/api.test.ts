@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { constants, crc32, gunzipSync, inflateRawSync } from "node:zlib";
 import { stringify } from "yaml";
 import { join } from "node:path";
@@ -38,6 +38,8 @@ beforeAll(async () => {
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
   writeFixtureLimits(dataDir);
+  // The working-day benchmark, one made-up run in groundtruth's shape (tests/workday.test.ts).
+  copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
   const report = publish({ dataDir, rootDir: ROOT });
   expect(report.errors).toEqual([]);
   published = join(dataDir, "published");
@@ -593,6 +595,8 @@ describe("HTTP behaviour", () => {
       "/api/v1/providers/{provider}": "/api/v1/providers/provider-02",
       "/api/v1/models/{lab}/{model}": "/api/v1/models/lab/model-1",
       "/api/v1/listings/{provider}": "/api/v1/listings/provider-02",
+      "/api/v1/benchmarks/working-day/runs/{run}": "/api/v1/benchmarks/working-day/runs/2026-12-01-fixture-key-model-one",
+      "/api/v1/benchmarks/working-day/scenarios/{version}": "/api/v1/benchmarks/working-day/scenarios/1.0",
     };
     for (const path of Object.keys(document.paths).filter((item) => item.startsWith("/api/v1/"))) {
       const response = await get(example[path] ?? path);
@@ -602,7 +606,7 @@ describe("HTTP behaviour", () => {
 
   it("describes the cache lifetime record: its components and a guide section", async () => {
     const document = await json<{ info: { version: string; contact: unknown; license: unknown }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown> }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.22.1");
+    expect(document.info.version).toBe("1.23.0");
     expect(document.info.contact).toEqual({ name: "providers.dev", email: "office@providers.dev", url: "https://providers.dev/docs/contributing/" });
     expect(document.info.license).toEqual({ name: "MIT", url: "https://providers.dev/docs/licensing/" });
     const schemas = document.components.schemas;
@@ -670,9 +674,9 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     expect(meta.sync.last_error ?? "").not.toMatch(/pi/);
   });
 
-  it("is version 1.22.1, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
+  it("is version 1.23.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
     const document = await json<{ info: { version: string; description: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.22.1");
+    expect(document.info.version).toBe("1.23.0");
     expect(document.info.description).toContain("A second catalog, Pi's (MIT), is imported beside it: what it states for an entry is under providers_dev.pi.");
     const schemas = document.components.schemas;
     for (const name of ["PiBlock", "PiCost", "PiCostTier", "PiDifference", "PiSummary", "PiValue"]) expect(schemas[name], name).toBeDefined();
@@ -730,7 +734,7 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
 describe("the input window in the OpenAPI document", () => {
   it("has the two components, the key on the entry and the summary, input_read on an evaluation, and a guide section after Unknown values", async () => {
     const document = await json<{ info: { version: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.22.1");
+    expect(document.info.version).toBe("1.23.0");
     const schemas = document.components.schemas;
     expect(Object.keys(schemas.InputWindow!.properties!)).toEqual([
       "tokens", "basis", "bound", "scope", "source", "date", "documented_tokens", "documented_field", "documented_source", "documented_date", "documented_status",

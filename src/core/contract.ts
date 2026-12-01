@@ -19,6 +19,7 @@ import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } fr
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
 import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "./safe.ts";
+import { WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema } from "./workday.ts";
 import { Access, type ApiTwin, type ApiTwinUnknown, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -949,7 +950,7 @@ export const one = <T extends z.ZodType>(data: T) => z.strictObject({ meta: Brie
 
 export const ErrorSchema = z.strictObject({
   error: z.strictObject({
-    code: z.string().describe("invalid_parameters, provider_not_found, entry_not_found, model_not_found, listing_not_found, method_not_allowed, not_found or snapshot_incomplete."),
+    code: z.string().describe("invalid_parameters, provider_not_found, entry_not_found, model_not_found, listing_not_found, run_not_found, scenario_not_found, method_not_allowed, not_found or snapshot_incomplete."),
     message: z.string(),
     details: json.optional(),
   }),
@@ -1080,4 +1081,7 @@ export const COMPONENTS = {
   ListingReasoningSources: ListingReasoningSourcesSchema,
   ListingList: ListingListSchema,
   ListingLists: ListingListsSchema,
+  WorkdayBenchmark: WorkdayBenchmarkSchema,
+  WorkdayRun: WorkdayRunSchema,
+  WorkdayScenario: WorkdayScenarioSchema,
 } as const;

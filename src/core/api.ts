@@ -38,6 +38,7 @@ import { canonicalModels, DOCUMENTS, page, type CanonicalModelDetail, type Corre
 import type { Listing } from "./listings.ts";
 import type { PiProvider } from "./pi-providers.ts";
 import type { Meta } from "./schema.ts";
+import { isRunId, isScenarioVersion, WORKDAY_FILES } from "./workday.ts";
 
 export type { BundleModel } from "./bundle.ts";
 
@@ -312,6 +313,32 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
       return JSON.stringify({ meta: brief(meta), ...page(found, ...paging(values)) });
     }).catch(rethrown);
   }
+  // ---- the working-day benchmark (src/core/workday.ts): three files of the build, each passed through. Since 1.23.0.
+  if (path === `${BASE}/benchmarks/working-day`) {
+    const values = params([]);
+    return values instanceof Response ? values : enveloped(WORKDAY_FILES.benchmark, "working-day benchmark");
+  }
+  const workdayRun = under("benchmarks/working-day/runs");
+  const workdayScenario = under("benchmarks/working-day/scenarios");
+  if (workdayRun !== null || workdayScenario !== null) {
+    let id: string;
+    try {
+      id = decodeURIComponent((workdayRun ?? workdayScenario)!);
+    } catch {
+      return fail(meta, 400, "invalid_parameters", "The path is not valid URL encoding.");
+    }
+    const values = params([]);
+    if (values instanceof Response) return values;
+    // A run or a scenario exists where the build wrote its file; an id of another shape names nothing.
+    const asset = workdayRun !== null ? (isRunId(id) ? await data.asset(WORKDAY_FILES.run(id)) : null) : isScenarioVersion(id) ? await data.asset(WORKDAY_FILES.scenario(id)) : null;
+    if (!asset?.body) {
+      return workdayRun !== null
+        ? fail(meta, 404, "run_not_found", `No run "${id}" of the working-day benchmark. GET ${BASE}/benchmarks/working-day lists the runs.`)
+        : fail(meta, 404, "scenario_not_found", `No scenario version "${id}" of the working-day benchmark. GET ${BASE}/benchmarks/working-day lists the scenarios.`);
+    }
+    return passed(asset, true);
+  }
+
   const document = under("docs");
   if (document !== null) {
     const values = params([]);

@@ -82,8 +82,17 @@ const summaryFile = (path: string): boolean => path.includes("/index-parts/") ||
 /** Go's url.Values.Encode, as Provimux writes its queries. */
 const goQuery = (values: Record<string, string>): string => Object.keys(values).sort().map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(values[key]!)}`).join("&");
 
+/** A run and a scenario of the working-day benchmark that no build has: asked where a build has none, and answered 404. */
+const NO_RUN = "/api/v1/benchmarks/working-day/runs/2026-01-01-no-run";
+const NO_SCENARIO = "/api/v1/benchmarks/working-day/scenarios/0.0";
+/** The paths a route may answer 404 on. */
+const MISSING = ["/nothing", "/api/v1/listings/nobody", NO_RUN, NO_SCENARIO];
+
 /** Every route of the Worker on a built folder, with ids from its publication, and our programs' own requests. */
 function routes(index: Index, root: string): string[] {
+  const benchmark = JSON.parse(readFileSync(join(root, "data", "benchmarks", "working-day.json"), "utf8")) as { index: { run: string }[]; scenarios: { version: string }[] };
+  const run = benchmark.index[0] ? `/api/v1/benchmarks/working-day/runs/${benchmark.index[0].run}` : NO_RUN;
+  const scenario = benchmark.scenarios[0] ? `/api/v1/benchmarks/working-day/scenarios/${benchmark.scenarios[0].version}` : NO_SCENARIO;
   const listings = JSON.parse(readFileSync(join(root, "data", "listings.json"), "utf8")) as Listing[];
   const entry = index.entries[0]!;
   const model = index.entries.find((item) => item.canonical_id)?.canonical_id ?? "lab/model";
@@ -101,6 +110,7 @@ function routes(index: Index, root: string): string[] {
     `/api/v1/listings?limit=${MAX_LIMIT}`, "/api/v1/listings?view=full", `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}`,
     `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}&offset=${last}`, `/api/v1/listings/${listed}`, "/api/v1/listings/nobody",
     `/api/v1/corrections?limit=${MAX_LIMIT}`, `/api/v1/pi-providers?limit=${MAX_LIMIT}`, ...DOCUMENTS.map((document) => `/api/v1/docs/${document}`),
+    "/api/v1/benchmarks/working-day", run, scenario,
     // Provimux, pi-cache-keeper, groundtruth and the deploy gate.
     `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`,
     `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
@@ -134,6 +144,9 @@ beforeAll(async () => {
   dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
+  // The working-day benchmark, one made-up run in groundtruth's shape (tests/workday.test.ts).
+  mkdirSync(join(dataDir, "sources"), { recursive: true });
+  writeFileSync(join(dataDir, "sources", "workday.json"), readFileSync(join(ROOT, "tests", "fixtures", "workday.json")));
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);
   root = tempDataDir();
   mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
@@ -161,7 +174,9 @@ describe("the work of every route", () => {
     const { work, broken } = await workOf(root, deps, deps.index);
     expect(broken).toEqual([]);
     // The fixture has no icons; every other route answers.
-    for (const [path, done] of work) if (!["/nothing", "/api/v1/listings/nobody", "/favicon.svg"].includes(path)) expect([path, done.status]).toEqual([path, 200]);
+    for (const [path, done] of work) if (![...MISSING, "/favicon.svg"].includes(path)) expect([path, done.status]).toEqual([path, 200]);
+    // The fixture has a run and a scenario of the working-day benchmark, so neither is missing here.
+    expect([...work.keys()].filter((path) => path === NO_RUN || path === NO_SCENARIO)).toEqual([]);
     expect(work.get("/api/v1/listings/nobody")!.status).toBe(404);
   });
 
@@ -281,7 +296,7 @@ describe.skipIf(!existsSync(join(built, "data", "listings.json")) || !existsSync
     const bundle = bundleData(published);
     const { work, broken } = await workOf(built, bundle, index);
     expect(broken).toEqual([]);
-    for (const [path, done] of work) if (path !== "/nothing" && path !== "/api/v1/listings/nobody") expect(done.status, path).toBeLessThan(400);
+    for (const [path, done] of work) if (!MISSING.includes(path)) expect(done.status, path).toBeLessThan(400);
     const listings = work.get(`/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`)!;
     expect(listings.reads.filter((path) => !path.startsWith("/data/listings/"))).toEqual(["/data/listings.json"]);
     for (const offset of ["0", "200"]) expect(work.get(`/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset })}`)!.reads).toEqual([]);

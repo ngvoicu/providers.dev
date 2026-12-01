@@ -70,7 +70,7 @@ or deploy, and the owner decides what to do (`docs/design/static-at-deploy.md`, 
 
 ```
 data/upstream/    the last good import of models.dev      written only by `npm run sync`
-data/sources/     observed.json and listed.json (groundtruth) written only by `npm run sync`
+data/sources/     observed.json, listed.json and workday.json (groundtruth) written only by `npm run sync`
 data/pi/          the last good import of Pi's catalog    written only by `npm run sync`
 data/authored/    our providers, overrides, rules, listings  written by people
         │
@@ -648,8 +648,8 @@ page states is linked to that page, and stands in the article as it was on the d
   to GitHub only; nobody has to push it to the server (doing so does no harm). The copy has followed when the two heads are equal
   (`git ls-remote` on both remotes, `refs/heads/main`).
 
-`npm run sync` imports four sources, one after the other, each on its own: models.dev into `data/upstream/`, the
-measurements file into `data/sources/`, groundtruth's discovery file into `data/sources/`, and
+`npm run sync` imports five sources, one after the other, each on its own: models.dev into `data/upstream/`, the
+measurements file into `data/sources/`, groundtruth's discovery file and its working-day benchmark file into `data/sources/`, and
 [pi's model catalog](https://pi.dev/api/models) (MIT) into `data/pi/`. models.dev is the reference; Pi's catalog is a
 second, extra source beside it. A failure of one source never touches another source's snapshot.
 
@@ -685,6 +685,24 @@ A refused file is recorded with a fixed reason (`listed.json: refused by its sch
 the file reaches `data/sync-status.json` or `/api/v1/meta`. A file with no provider or no model is refused, on a first
 sync too; one that lost more than 40 % of the providers or of the models of the last good copy is refused. A stored
 copy that does not read never blocks a valid replacement: it counts as no copy.
+
+The benchmark file (`WORKDAY_URL` in `src/core/workday.ts`) is groundtruth's `workday.json`, at the root of its
+repository beside `observed.json`: the working-day benchmark as groundtruth's `scripts/build_workday.py` builds it from
+its scenarios and runs (its `docs/benchmark/working-day.md` is the method). Its structure is `WorkdayFile` in
+`src/core/workday.ts`, a strict mirror of groundtruth's `docs/benchmark/schema/workday.schema.json` (and the run's and
+the scenario's schemas it names); `tests/workday.test.ts` holds the two together against copies of the three schema
+files in `tests/fixtures/workday-schema/`, which are copied again from groundtruth when its schemas change. It is kept
+whole, as it came, as `data/sources/workday.json` with `workday.meta.json` beside it, and an ETag is sent. A missing
+file (404) is "no run published yet": nothing changes, and `data/sync-status.json` records `workday: { status:
+"absent" }`. A file over 8 MB, not JSON, refused by the structure, naming a run or a scenario it does not hold or one
+twice, or one that lost a run or a scenario of the last good copy (a run is never taken back: a second run is a new
+run, and both stay) keeps the last good copy: the part is recorded as `failed` with a fixed reason (`workday.json:
+lost a run of the last good copy`, ...), the `Publish` run warns, and the build lists a `workday-sync-failed` warning
+in `/api/v1/meta`. It never changes `last_attempt_ok`. The build writes the benchmark into three kinds of file under
+`/data/benchmarks/working-day` (the benchmark, each run, each scenario), written also with no file, every list empty,
+and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.23.0). A run's plan meter (`meter`) is
+always published as `null`, with a `workday-meter-withheld` notice where the file holds one: the site publishes no plan
+allowances or quota data until the owner decides that meter readings are published.
 
 What the sync checks before it replaces the snapshot: the answer is JSON in the expected v2 structure; every
 provider and model id matches its key; the import is not empty and has not lost more than 40% of its providers or
@@ -810,6 +828,9 @@ method), **models** (canonical: a model as its lab names it) and **evaluations**
 | `GET /api/v1/listings` | listings: every model a provider offers, evaluated or not; `?view=full` adds the models, at most 40 listings a page (since 1.5.1), `?provider=` and `?basis=` filter (since 1.5.0) |
 | `GET /api/v1/listings/{provider}` | one listing with its models (since 1.5.0) |
 | `GET /api/v1/pi-providers` | every provider of Pi's catalog, with the providers.dev providers it is with an API key and with a login (since 1.11.0) |
+| `GET /api/v1/benchmarks/working-day` | the working-day benchmark: the margin per scenario major, the scenarios in short, one row per run, the standing differences; every list empty while no run is published (since 1.23.0) |
+| `GET /api/v1/benchmarks/working-day/runs/{run}` | one run of the benchmark, its record whole (since 1.23.0) |
+| `GET /api/v1/benchmarks/working-day/scenarios/{version}` | one scenario of the benchmark, whole: every message, break, recall question and key (since 1.23.0) |
 | `GET /api/v1/facets` | the catalog's filter options and their counts |
 | `GET /api/v1/corrections` | providers.dev's corrections, grouped by identical change and evidence |
 | `GET /api/v1/docs/{document}` | the methodology, licensing, contributing and support text the site shows (`methodology`, `licensing`, `contributing`, `support`) |
@@ -1003,6 +1024,11 @@ to a request on an account (Provimux's `adds` is `null` in its contract 2, since
 payload rule can reach the request's cache fields), the lifetime asked for is unknown. Neither the client's value nor
 the control's default stands in, so a client relies on no cache lifetime and prices no cache write there; the other
 parts of the price stand. The reference reader, `providers-dev-reading` 1.1.0, and its worked examples say the same.
+1.23.0 added the working-day benchmark, groundtruth's `workday.json` served in three paths:
+`/api/v1/benchmarks/working-day` (the margin per scenario major, the scenarios in short, one row per run, the standing
+differences), `/api/v1/benchmarks/working-day/runs/{run}` (one run's record, whole) and
+`/api/v1/benchmarks/working-day/scenarios/{version}` (one scenario, whole), with the components `WorkdayBenchmark`,
+`WorkdayRun` and `WorkdayScenario`. Every figure is the file's; a run's `meter` is `null` (Syncing).
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

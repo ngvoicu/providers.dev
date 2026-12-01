@@ -23,6 +23,7 @@ import {
   ProviderSchema,
   ProviderSummarySchema,
 } from "../src/core/contract.ts";
+import { WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema } from "../src/core/workday.ts";
 import { entryHref } from "../src/core/format.ts";
 import { addResults, cacheResult, documentedCache, emptyCacheLifetime, RETENTION_PROFILES, type CacheDocumentation, type CacheEvaluation, type CacheLifetimeRecord, type CacheResult, type EntryCache } from "../src/core/cache.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
@@ -661,6 +662,8 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
     if (url.includes("observed.json")) return new Response("not found", { status: 404 });
     // No discovery file yet, as on the day the reader was written.
     if (url.includes("listed.json")) return new Response("not found", { status: 404 });
+    // No benchmark file yet either, until a test gives one.
+    if (url.includes("workday.json")) return new Response("not found", { status: 404 });
     return new Response(body, init);
   }) as typeof fetch;
 }
@@ -775,6 +778,11 @@ export async function contractProblems(dir: string): Promise<string[]> {
   // Pi's providers (since 1.11.0).
   valid(pageOf(PiProviderSchema), await ask("/api/v1/pi-providers?limit=200"), "pi providers");
   for (const listing of listings.data) valid(one(ListingSchema), await ask(`/api/v1/listings/${encodeURIComponent(listing.provider)}`), `listing ${listing.provider}`);
+  // The working-day benchmark (since 1.23.0): the benchmark, every run and every scenario it names.
+  const benchmark = (await ask("/api/v1/benchmarks/working-day")) as { data: { index: { run: string }[]; scenarios: { version: string }[] } };
+  valid(one(WorkdayBenchmarkSchema), benchmark, "working-day benchmark");
+  for (const row of benchmark.data.index) valid(one(WorkdayRunSchema), await ask(`/api/v1/benchmarks/working-day/runs/${row.run}`), `working-day run ${row.run}`);
+  for (const scenario of benchmark.data.scenarios) valid(one(WorkdayScenarioSchema), await ask(`/api/v1/benchmarks/working-day/scenarios/${scenario.version}`), `working-day scenario ${scenario.version}`);
   const model = modelsFor(local.index)[0]!;
   valid(one(CanonicalModelDetailSchema), await ask(`/api/v1/models/${model.id}`), model.id);
   // Every entry in full, straight from the export: thousands of them, so no request each.
