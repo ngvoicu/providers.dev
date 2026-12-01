@@ -140,3 +140,45 @@ rules:
         url: https://ai.google.dev/gemini-api/docs/models/gemini-omni-flash
         date: "2026-11-30"
         note: 'Page "Latest update: November 2026", gemini-omni-1.2-flash: limits, versions and a price table of input and output only; the page has no row on context caching and no cache price.'
+  # ---- Gemini Pro Latest: Google's alias. Google's release notes switched gemini-pro-latest to gemini-3-pro-preview on
+  # January 21, 2026, and since March 9, 2026 gemini-3-pro-preview points to gemini-3.1-pro-preview; they record no
+  # later change of the alias (Google gives two weeks' notice by email before one). So the alias serves Gemini 3.1 Pro
+  # Preview, which is its canonical model here, and takes its price whole: models.dev gives the alias Gemini 3.1 Pro
+  # Preview's rates and tiers without its Priority and Flex rates, which are added here. (OpenRouter's own alias
+  # ~google/gemini-pro-latest is another one, which OpenRouter points to Gemini 4 Carbon: overrides/openrouter.yaml.)
+  # Google's models endpoint (v1beta/models/gemini-pro-latest) needs an API key and was not read.
+  - models: [gemini-pro-latest]
+    set:
+      cost:
+        multipliers:
+          - { when: { service_tier: { equals: priority } }, factor: { text: 1.8 } }
+          - { when: { service_tier: { equals: flex } }, factor: { text: { input: { price: 0.5 }, output: { price: 0.5 } } } }
+    reason: >-
+      Google's release notes point gemini-pro-latest to gemini-3-pro-preview, which points to gemini-3.1-pro-preview
+      since its shutdown on March 9, 2026, with no later change recorded: the alias is priced as Gemini 3.1 Pro
+      Preview, Priority (1.8 times) and Flex (half price on input and output) included. models.dev gives its Standard
+      rates only.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/changelog
+        date: "2026-12-01"
+        note: >-
+          January 21, 2026: "Changed the latest aliases: gemini-pro-latest switched to gemini-3-pro-preview;
+          gemini-flash-latest switched to gemini-3-flash-preview". March 9, 2026: "The Gemini 3 Pro Preview model has
+          been shut down. The gemini-3-pro-preview now points to gemini-3.1-pro-preview." No later entry, up to
+          November 19, 2026, names gemini-pro-latest.
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/models
+        date: "2026-12-01"
+        note: >-
+          Latest: "Points to the latest release for a specific model variation. This can be a stable, preview or
+          experimental release. This alias will get hot-swapped with every new release of a specific model
+          variation. A 2-week notice will be provided through email before the version behind latest is changed."
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/pricing#gemini-3.1-pro-preview
+        date: "2026-12-01"
+        note: >-
+          Gemini 3.1 Pro Preview, paid tier per 1M tokens. Standard: input $2.00 (<= 200k) / $4.00 (> 200k), output
+          $12.00 / $18.00, context caching $0.20 / $0.40 and $4.50 per 1M tokens per hour. Flex: input $1.00 / $2.00,
+          output $6.00 / $9.00, context caching "Same as Standard". Priority: input $3.60 / $7.20, output $21.60 /
+          $32.40, context caching $0.36 / $0.72 and $8.10 per 1M tokens per hour.
