@@ -8,7 +8,6 @@
 // Last, the worked examples of the reading rules, from the package providers-dev-reading, at /reading-examples.json.
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { ARTICLES_COMPILED, ArticleSchema } from "../src/core/articles.ts";
 import { DocumentationSchema } from "../src/core/contract.ts";
 import { productMarkdown, productLlmsTxt } from "../src/core/product-agents.ts";
 import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
@@ -16,6 +15,7 @@ import { isSitePage } from "../src/core/product-site.ts";
 import { PROVIMUX } from "../src/core/provimux-site.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
+import { DRAFTS_ENV, DRAFTS_KEPT, placeArticles } from "./lib/article-drafts.ts";
 import { ROOT } from "./lib/files.ts";
 import { publishReadingExamples } from "./lib/reading-examples.ts";
 
@@ -28,23 +28,14 @@ for (const name of DOCUMENTS) {
 }
 
 // The articles (src/pages/reference-content/articles/{slug}.astro, src/layouts/Article.astro): each compiled record,
-// checked, as JSON beside the documents. scripts/build-pages.ts sets them into the site's shell; nothing serves the
-// records themselves.
-const compiled = join(ROOT, "dist", ARTICLES_COMPILED);
-if (existsSync(compiled)) {
-  const titles = new Map<string, string>();
-  for (const entry of readdirSync(compiled, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-    const directory = join(compiled, entry.name);
-    const article = ArticleSchema.parse(JSON.parse(readFileSync(join(directory, "index.html"), "utf8").replace(/^<!doctype html>/i, "")));
-    if (article.slug !== entry.name) throw new Error(`The article ${entry.name} says its slug is ${article.slug}.`);
-    // No two pages of the site share a title.
-    const twin = titles.get(article.title);
-    if (twin) throw new Error(`The articles ${twin} and ${article.slug} have the same title.`);
-    titles.set(article.title, article.slug);
-    writeFileSync(`${directory}.json`, JSON.stringify(article));
-    rmSync(directory, { recursive: true });
-  }
+// checked, as JSON beside the documents; scripts/build-pages.ts sets them into the site's shell, and nothing serves the
+// records themselves. A draft is left out of the build, unless it was asked for (scripts/lib/article-drafts.ts).
+const withDrafts = process.env[DRAFTS_ENV] === "1";
+const articles = placeArticles({ dist: join(ROOT, "dist"), kept: join(ROOT, DRAFTS_KEPT), drafts: withDrafts });
+if (articles.drafts.length > 0) {
+  console.log(withDrafts
+    ? `Articles: this build holds ${articles.drafts.length === 1 ? "a draft" : `${articles.drafts.length} drafts`} (${articles.drafts.join(", ")}). It is for this computer only: \`npm run deploy\` refuses it.`
+    : `Articles: ${articles.drafts.length === 1 ? "a draft is" : `${articles.drafts.length} drafts are`} not built (${articles.drafts.join(", ")}). \`npm run build:drafts\` builds them, for this computer only.`);
 }
 
 /** The addresses of the pages a build holds under a folder, of the shapes the site's data gives, in order. */

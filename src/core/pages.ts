@@ -25,7 +25,7 @@ export interface PageDeps {
   /** Dispatch the same HTTP handler used by external API callers, over the publication being built. */
   api(path: string): Promise<Response>;
   shell(): Promise<Response | null>;
-  /** The compiled articles, drafts included (scripts/lib/build-pages.ts reads them from the template build). Left out: the site has none. */
+  /** The compiled articles (scripts/lib/build-pages.ts reads them from the template build; a draft only in a build made with drafts). Left out: the site has none. */
   articles?(): Promise<readonly Article[]>;
   site: string;
   now(): Date;
@@ -171,7 +171,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const crumbs = [["Articles", absolute(ARTICLES)], [article.title, absolute(canonical)]] as const;
         view = {
           ...about, canonical, html: articleHtml(article, all), head: articleHead(deps.site, article), type: "article",
-          // A draft is built at its address and kept out of every list and index; it claims nothing as an article.
+          // A draft, where a local build has one, is kept out of every list and index; it claims nothing as an article.
           ...(article.draft || article.published === null ? { unlisted: true as const } : { ld: articleGraph(absolute(canonical), about, { ...article, published: article.published }, crumbs) }),
         };
       } else if (path === "/docs/api") {

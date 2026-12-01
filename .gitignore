@@ -1,6 +1,8 @@
 node_modules/
 dist/
 .astro/
+# the drafts of the articles, as every build keeps them outside dist/ (scripts/lib/article-drafts.ts)
+.drafts/
 .wrangler/
 # generated from data/ by `npm run data`
 data/published/

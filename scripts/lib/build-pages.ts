@@ -8,7 +8,7 @@
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
-import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, ArticleSchema, atomFeed, type Article } from "../../src/core/articles.ts";
+import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles } from "../../src/core/crawl.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { llms, withoutPublication } from "../../src/core/llms.ts";
@@ -16,6 +16,7 @@ import { PAGE_SHELL } from "../../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
+import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
 /** The files of a publication that are never placed: raw copies of what is served from gzip, and the meta (in the bundle). */
@@ -54,11 +55,13 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
   return { deps, api };
 }
 
-/** The compiled articles of the template build, drafts included, by slug (scripts/finalize-site.ts wrote them); none where the build has no article. */
+/**
+ * The compiled articles of the template build, by slug (scripts/finalize-site.ts placed them); none where the build
+ * has no article. A draft is among them only in a build made with drafts, which is never deployed
+ * (scripts/lib/article-drafts.ts).
+ */
 export function compiledArticles(dist: string): Article[] {
-  const folder = join(dist, ARTICLES_COMPILED);
-  if (!existsSync(folder)) return [];
-  return readdirSync(folder).filter((name) => name.endsWith(".json")).sort().map((name) => ArticleSchema.parse(JSON.parse(readFileSync(join(folder, name), "utf8"))));
+  return articleRecords(join(dist, ARTICLES_COMPILED));
 }
 
 /** The files a former build wrote under /articles/: the pages, their twins and the feed. An article's pictures (public/articles/) stay. */
@@ -72,7 +75,8 @@ function removeArticlePages(dist: string): void {
 
 /**
  * The headers of the files, for Cloudflare's file layer: one rule per family, the dataset version on its pages and no
- * publication time. `drafts` are the slugs of the articles that are built and not to be indexed.
+ * publication time. `drafts` are the slugs of the drafts a build made with drafts holds: not to be indexed, should
+ * such a build ever be served.
  */
 export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = []): string {
   // No publication time: a built file, and the headers of its family, change only when the data does.

@@ -48,7 +48,7 @@ npm run build     # resolve the dataset and build the site into dist/
 npm run preview   # http://localhost:8787 : the site and the API, as on Cloudflare
 ```
 
-`npm run dev` builds, then starts Wrangler locally; `npm run preview` starts it over the build already in `dist/`.
+`npm run dev` builds (with the drafts of the articles, so never for a deploy), then starts Wrangler locally; `npm run preview` starts it over the build already in `dist/`.
 Wrangler serves the built files and the Worker as Cloudflare does (see
 [How the site is served](#how-the-site-is-served)). Both start Wrangler with
 `CHOKIDAR_USEPOLLING=1`: with every page built, `dist/` holds some 16,000 files, and Wrangler's watch of the folder,
@@ -557,11 +557,20 @@ article's address, `/articles/<slug>/`, lower-case words joined by hyphens. Wrap
 (`src/layouts/Article.astro`) with a `title`, a `description` (one or two sentences, for the list, the feed and a
 search result), a `lead` (the standfirst under the title) and `draft` while it is being written. Write the text as
 HTML between the tags, with the components of `src/components/articles/` for a number and its proof, tables, figures,
-bars and a day's timeline: `article-components.astro`, beside your file, uses each of them once, and is built at
-`/articles/article-components/`. Pictures go in `public/articles/<slug>/`. Run `npm run build` and look at the page. To
-publish, take `draft` away and set `published="YYYY-MM-DD"`: the article is then listed on `/articles/` and in the
-feed, the sitemap and `llms.txt`, and the push to `main` puts it live. After that, a change of its text sets `updated`
-and adds a line to `changes`.
+bars and a day's timeline: `article-components.astro`, beside your file, is a draft that uses each of them once.
+Pictures go in `public/articles/<slug>/`. A draft is never deployed: to see one, run `npm run build:drafts` (or
+`npm run dev`, which runs it and starts Wrangler) and open `/articles/<slug>/` on your own computer; the page of the
+components is then at `/articles/article-components/`. To publish, take `draft` away and set
+`published="YYYY-MM-DD"`: the article is then listed on `/articles/` and in the feed, the sitemap and `llms.txt`, and
+the push to `main` puts it live. After that, a change of its text sets `updated` and adds a line to `changes`.
+
+**A draft is never deployed** (the decision of 2026-12-02). `npm run build`, which `Publish` and `Check` run, puts
+nothing of a draft into `dist/`: no page, no markdown, no record, and no file of `public/articles/<slug>/`, so its
+address and its pictures answer 404 on the live site until it is published. Every build keeps the drafts' compiled
+records in `.drafts/articles/` (not in git, not in `dist/`), where the tests read them. `npm run build:drafts` is the
+same build with `ARTICLE_DRAFTS=1`: it puts the drafts in, each at its address, marked "Draft", and in no list, feed or
+sitemap. Such a build is for the computer it was made on: `npm run deploy` stops where `dist/` holds a draft
+(`scripts/no-drafts.ts`), and the next `npm run build` takes them out again (`scripts/lib/article-drafts.ts`).
 
 ```astro
 ---
@@ -581,7 +590,7 @@ import Ev from "../../../components/articles/Ev.astro";
 | Prop of `<Article>` | What it is |
 |---|---|
 | `title`, `description`, `lead` | required. No two articles share a title |
-| `draft` | built at its address and nowhere else: not listed, not in the feed, the sitemap or `llms.txt`, and marked `noindex`. It is still public to whoever has its address: what must not be read yet stays on a branch |
+| `draft` | not deployed: built only by `npm run build:drafts` and `npm run dev`, on your own computer, at its address and nowhere else (not listed, not in the feed, the sitemap or `llms.txt`) |
 | `published` | the day it was published, `YYYY-MM-DD`; required once it is no draft |
 | `updated` | the day its text last changed after that |
 | `changes` | what changed since publication, `[{ date, text }]`; the page lists them under the text |
@@ -1441,7 +1450,7 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   asks every address of the fixture's sitemaps for its canonical, checks that each has its page file and its twin, and
   the counts of the build's sitemaps against its meta. The published articles have a sitemap of their own once there
   is one, `/sitemap-articles.xml`, and there each has a `lastmod`: an article does say the day its text last changed.
-  A draft is in none. The product sites keep their own static `sitemap.xml`.
+  A draft is in none, and in no deployed build at all. The product sites keep their own static `sitemap.xml`.
 - `robots.txt` on each host (`public/robots.txt`, `public/provimux/robots.txt`, `public/pi-cache-keeper/robots.txt`):
   one group for every user agent, `Allow: /`, no `Disallow`, the content signals `search=yes, ai-input=yes,
   ai-train=yes` (search, AI input and AI training are all allowed), and the host's `Sitemap:`. Views of the catalog

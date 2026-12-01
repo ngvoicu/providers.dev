@@ -39,7 +39,10 @@ export const ArticleSchema = z.strictObject({
   published: Day.nullable(),
   /** The day its text last changed after that, or null. */
   updated: Day.nullable(),
-  /** A draft is built at its address and nowhere else: not listed, not in the feed, the sitemap or llms.txt, and not indexed. */
+  /**
+   * A draft is never in the build that is deployed (scripts/lib/article-drafts.ts). A build made with drafts, for a
+   * writer's own screen, has it at its address and nowhere else: not listed, not in the feed, the sitemap or llms.txt.
+   */
   draft: z.boolean(),
   /** What changed after publication, newest first. */
   changes: z.array(z.strictObject({ date: Day, text: z.string().min(1) })),
@@ -219,7 +222,7 @@ export function articleHtml(article: Article, articles: readonly Article[]): str
   const dates = article.published
     ? `${day(article.published)}${article.updated && article.updated !== article.published ? ` · updated ${day(article.updated)}` : ""}`
     : "Not published";
-  const draft = article.draft ? `<p class="article-draft"><strong>Draft.</strong> Not listed, not in the feed, not for search engines.</p>` : "";
+  const draft = article.draft ? `<p class="article-draft"><strong>Draft.</strong> In a local build only: not deployed, not listed, not in the feed.</p>` : "";
   const changes = article.changes.length > 0
     ? `<section class="article-changes"><h2 id="changes">Changes since publication</h2><ul>${article.changes.map((change) => `<li>${day(change.date)} ${e(change.text)}</li>`).join("")}</ul></section>`
     : "";

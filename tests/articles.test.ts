@@ -1,16 +1,19 @@
 // The articles (src/core/articles.ts): an article's text finished and checked; the section's page and an article's,
-// in the site's shell; what a draft is kept out of; the feed, the sitemap, llms.txt and the headers; how the files are
-// served; and, on the build in dist/, every article page against its markdown.
+// in the site's shell; a draft, never in the build that is deployed, and what a build made with drafts keeps it out of;
+// the feed, the sitemap, llms.txt and the headers; how the files are served; and, on the build in dist/, every article
+// page against its markdown.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { compiledArticles, headersFile } from "../scripts/lib/build-pages.ts";
+import { articleRecords, DRAFTS_ENV, DRAFTS_KEPT, draftsIn, placeArticles } from "../scripts/lib/article-drafts.ts";
+import { compiledArticles, headersFile, publishedApi } from "../scripts/lib/build-pages.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, finishArticle, publishedArticles, type Article, type ArticleSource } from "../src/core/articles.ts";
 import { ARTICLES_SITEMAP, FIXED_PAGES, sitemapFiles } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
+import { renderPage } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { FILES_FIRST, pageRoute, servedWithoutWorker } from "../src/core/served-pages.ts";
 import { pageFiles } from "../src/core/site-files.ts";
@@ -170,7 +173,8 @@ describe("the section with no article", () => {
   });
 });
 
-describe("the section with two articles and a draft", () => {
+// A build made with drafts (`npm run build:drafts`): for a writer's own screen, never deployed.
+describe("the section with two articles and, in a build made with drafts, a draft", () => {
   let site: string;
   beforeAll(async () => { site = await siteWith([FIRST, DRAFT, SECOND]); }, 120_000);
 
@@ -209,10 +213,10 @@ describe("the section with two articles and a draft", () => {
     expect(read(site, articleHref(FIRST.slug))).not.toContain("Changes since publication");
   });
 
-  it("builds a draft at its address and nowhere else: not indexed, no structured data, in no list", () => {
+  it("has the draft at its address and nowhere else: not indexed, no structured data, in no list", () => {
     const html = read(site, articleHref(DRAFT.slug));
     expect(html).toContain('<meta name="robots" content="noindex">');
-    expect(html).toContain('<p class="article-draft"><strong>Draft.</strong> Not listed, not in the feed, not for search engines.</p>');
+    expect(html).toContain('<p class="article-draft"><strong>Draft.</strong> In a local build only: not deployed, not listed, not in the feed.</p>');
     expect(html).toContain("Not published");
     expect(ld(html)).toEqual([]);
     expect(html).not.toContain("article:published_time");
@@ -297,14 +301,88 @@ describe("the section with two articles and a draft", () => {
   }, 120_000);
 });
 
-// The build `npm run build` made: the articles as Astro compiled them, components and all.
+// What Astro compiled of an article, as scripts/finalize-site.ts finds it: a folder with the record as its page.
+describe("a draft and the build", () => {
+  /** A template build's folder with these articles compiled, and a picture of each in its folder of the site. */
+  function compiled(articles: readonly Article[]): { dist: string; kept: string } {
+    const dist = tempDataDir();
+    for (const article of articles) {
+      mkdirSync(join(dist, ARTICLES_COMPILED, article.slug), { recursive: true });
+      writeFileSync(join(dist, ARTICLES_COMPILED, article.slug, "index.html"), `<!DOCTYPE html>${JSON.stringify(article)}`);
+      mkdirSync(join(dist, "articles", article.slug), { recursive: true });
+      writeFileSync(join(dist, "articles", article.slug, "day.webp"), "a picture");
+    }
+    return { dist, kept: join(tempDataDir(), "kept") };
+  }
+
+  it("is never in the build that is deployed: no record, no page, no picture; its record is kept outside the build", async () => {
+    const { dist, kept } = compiled([FIRST, DRAFT, SECOND]);
+    expect(placeArticles({ dist, kept, drafts: false })).toEqual({ published: ["a-working-day", "how-long-a-cache-lasts"], drafts: ["not-yet"] });
+    expect(compiledArticles(dist).map((article) => article.slug)).toEqual(["a-working-day", "how-long-a-cache-lasts"]);
+    expect(draftsIn(dist)).toEqual([]);
+    expect(articleRecords(kept)).toEqual([DRAFT]);
+    expect([existsSync(join(dist, "articles", "not-yet")), existsSync(join(dist, "articles", "a-working-day", "day.webp"))]).toEqual([false, true]);
+    // Built, the site has nothing of the draft: its address answers the not-found page, its picture and its markdown too.
+    await buildSite(published, dist, { now: () => new Date(NOW) });
+    const served = edge(dist);
+    for (const path of ["/articles/not-yet/", "/articles/not-yet", "/articles/not-yet/index.html.md", "/articles/not-yet/day.webp"]) {
+      expect([path, (await served.fetch(new Request(`https://providers.dev${path}`))).status]).toEqual([path, 404]);
+    }
+    expect((await served.fetch(new Request("https://providers.dev/articles/a-working-day/"))).status).toBe(200);
+    const everything = ["sitemap.xml", "sitemap-pages.xml", ARTICLES_SITEMAP, "llms.txt", "_headers", "articles/feed.xml", "articles/index.html"].map((file) => readFileSync(join(dist, file), "utf8")).join("");
+    expect(everything).not.toMatch(/not-yet|Not yet|nobody should find/);
+  }, 120_000);
+
+  it("is in a build made with drafts, which says so and is refused a deploy", () => {
+    const { dist, kept } = compiled([FIRST, DRAFT]);
+    expect(placeArticles({ dist, kept, drafts: true })).toEqual({ published: ["how-long-a-cache-lasts"], drafts: ["not-yet"] });
+    expect(compiledArticles(dist).map((article) => article.slug)).toEqual(["how-long-a-cache-lasts", "not-yet"]);
+    expect(draftsIn(dist)).toEqual(["not-yet"]);
+    expect(articleRecords(kept)).toEqual([DRAFT]);
+    expect(existsSync(join(dist, "articles", "not-yet", "day.webp"))).toBe(true);
+    // `npm run build` puts no draft in; `npm run build:drafts` and `npm run dev` ask for them; `npm run deploy` checks first.
+    const scripts = (JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> }).scripts;
+    expect(scripts.build).not.toContain(DRAFTS_ENV);
+    expect(scripts["build:drafts"]).toBe(`${DRAFTS_ENV}=1 npm run build`);
+    expect(scripts.dev!.startsWith("npm run build:drafts && ")).toBe(true);
+    expect(scripts.deploy).toBe("node scripts/no-drafts.ts && wrangler deploy");
+    // Publish and Check build with `npm run build`, and never set the variable.
+    for (const workflow of ["publish.yml", "check.yml"]) {
+      const text = readFileSync(join(ROOT, ".github", "workflows", workflow), "utf8");
+      expect([workflow, text.includes("run: npm run build\n"), text.includes(DRAFTS_ENV), text.includes("build:drafts")]).toEqual([workflow, true, false, false]);
+    }
+  });
+
+  it("forgets a draft that is gone, and refuses a record under another name and two articles of one title", () => {
+    const { dist, kept } = compiled([DRAFT]);
+    placeArticles({ dist, kept, drafts: false });
+    expect(articleRecords(kept).length).toBe(1);
+    const next = compiled([FIRST]);
+    expect(placeArticles({ dist: next.dist, kept, drafts: false })).toEqual({ published: ["how-long-a-cache-lasts"], drafts: [] });
+    expect(articleRecords(kept)).toEqual([]);
+    const renamed = compiled([FIRST]);
+    writeFileSync(join(renamed.dist, ARTICLES_COMPILED, FIRST.slug, "index.html"), JSON.stringify({ ...FIRST, slug: "another" }));
+    expect(() => placeArticles({ ...renamed, drafts: false })).toThrow("The article how-long-a-cache-lasts says its slug is another.");
+    const twins = compiled([FIRST, { ...DRAFT, title: FIRST.title }]);
+    expect(() => placeArticles({ ...twins, drafts: false })).toThrow("have the same title");
+  });
+});
+
+// The build `npm run build` made: the articles as Astro compiled them, components and all. Publish and Check make it
+// without drafts; a writer's own may hold them.
 describe("the articles of the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "articles", "index.html")) && existsSync(join(built, ARTICLES_COMPILED));
+  const ready = existsSync(join(built, "articles", "index.html")) && existsSync(join(built, "site-shell", "index.html")) && existsSync(join(ROOT, "data", "published", "bundle"));
   const articles = ready ? compiledArticles(built) : [];
+  /** The drafts as the build kept them, outside dist/. */
+  const drafts = ready ? articleRecords(join(ROOT, DRAFTS_KEPT)) : [];
+  const says = (address: string, html: string, markdown: string): [string, boolean, boolean] => {
+    const page = htmlText(html);
+    const twin = markdownText(markdown);
+    return [address, page.text === twin.text, JSON.stringify(page.tables) === JSON.stringify(twin.tables)];
+  };
 
-  it.skipIf(!ready)("has the page of every compiled article, its markdown saying what it says, and lists exactly the published ones", () => {
-    expect(articles.length).toBeGreaterThan(0);
+  it.skipIf(!ready)("has the page of every article built into it, its markdown saying what it says, and lists exactly the published ones", () => {
     const listed = publishedArticles(articles).map((article) => articleHref(article.slug));
     const index = readFileSync(join(built, "articles", "index.html"), "utf8");
     expect([...index.matchAll(/<h2><a href="([^"]*)">/g)].map((match) => match[1])).toEqual(listed);
@@ -315,19 +393,34 @@ describe("the articles of the build in dist/", () => {
     for (const article of articles) {
       const address = articleHref(article.slug);
       const html = readFileSync(join(built, pageFiles(address).page.file), "utf8");
-      const page = htmlText(html);
-      const markdown = markdownText(readFileSync(join(built, pageFiles(address).twin.file), "utf8"));
-      expect([address, page.text === markdown.text, JSON.stringify(page.tables) === JSON.stringify(markdown.tables)]).toEqual([address, true, true]);
+      expect(says(address, html, readFileSync(join(built, pageFiles(address).twin.file), "utf8"))).toEqual([address, true, true]);
       expect([address, html.includes('<meta name="robots" content="noindex">')]).toEqual([address, article.draft]);
-      // No words run together where a component ends: a number, then the next word.
-      expect([address, /<\/a>[A-Za-z]/.test(article.body_html)]).toEqual([address, false]);
     }
   });
 
-  it.skipIf(!ready)("keeps the draft that shows every part of an article, with every part in it", () => {
-    const draft = articles.find((article) => article.slug === "article-components");
+  it.skipIf(!ready)("holds nothing of a draft unless it was made with drafts: no folder at its address, no record", () => {
+    const within = new Set(draftsIn(built));
+    for (const draft of drafts) {
+      if (within.has(draft.slug)) continue;
+      expect([draft.slug, existsSync(join(built, "articles", draft.slug)), existsSync(join(built, ARTICLES_COMPILED, `${draft.slug}.json`))]).toEqual([draft.slug, false, false]);
+    }
+    // Every draft the build holds is one it kept: none comes from anywhere else.
+    expect([...within].filter((slug) => !drafts.some((draft) => draft.slug === slug))).toEqual([]);
+  });
+
+  it.skipIf(!ready)("keeps the draft that shows every part of an article: every part is in it, and its page, made here, says what its markdown says", async () => {
+    const draft = drafts.find((article) => article.slug === "article-components");
     expect(draft?.draft).toBe(true);
     const html = draft!.body_html;
     for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-figure art-table"', 'class="art-figure art-bars"', 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
+    // No words run together where a component ends: a number, then the next word.
+    expect(/<\/a>[A-Za-z]/.test(html)).toBe(false);
+    // Its page as a build made with drafts writes it, whatever this build holds.
+    const { api } = publishedApi(join(ROOT, "data", "published"), built);
+    const shell = readFileSync(join(built, "site-shell", "index.html"), "utf8");
+    const page = await renderPage(articleHref(draft!.slug), { api, shell: async () => new Response(shell), articles: async () => [...articles.filter((article) => article.slug !== draft!.slug), draft!], site: "https://providers.dev", now: () => new Date() });
+    expect(page.status).toBe(200);
+    expect(page.html).toContain('<meta name="robots" content="noindex">');
+    expect(says(page.address, page.html, page.markdown)).toEqual([page.address, true, true]);
   });
 });

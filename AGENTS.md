@@ -223,10 +223,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   product site's page, that reads no dataset and has no path in `/api/v1` (`src/core/articles.ts`). An article states
   measured, published facts only, in plain words. Each number that states a fact is an `<Ev>` link to where it can be
   checked (an entry's page, a measurement, the provider's own page), and the build refuses an evidence link that does
-  not name its place and the day it was read. A draft (`draft`) is built at its address and kept out of the list, the
-  feed, the sitemap, `llms.txt` and the index of search engines; it is still public to whoever has its address, so what
-  must not be read yet stays on a branch. `article-components.astro` is a draft kept on purpose: it shows every part an
-  article can use. README, "Write an article".
+  not name its place and the day it was read. A draft (`draft`) is never deployed (the decision of 2026-12-02):
+  `npm run build`, which `Publish` runs, puts nothing of it into `dist/`, no page, no record and no picture, so no
+  draft is readable at any address before it is published. Only `npm run build:drafts` and `npm run dev` build drafts,
+  for the computer they run on, and `npm run deploy` refuses such a build (`scripts/lib/article-drafts.ts`). Never set
+  `ARTICLE_DRAFTS` in a workflow. `article-components.astro` is a draft kept on purpose: the writers' local reference,
+  showing every part an article can use. README, "Write an article".
 - Cache mode support comes from `providers_dev.cache.documented`; retention parameter support requires a sourced
   declaration. A requested setting or cache hit alone does not confirm parameter support.
 - A retention declaration is a `request_controls` item with id `cache.retention` in
@@ -299,7 +301,8 @@ npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
 npm run build       # data + the check of Devin's models page (warns only) + Worker bundle, template build, every page and twin -> dist/, then the file count (fails at 19,500 files)
 npm run build:site  # templates and product sites only; the pages are not made again
-npm run dev         # build + wrangler dev
+npm run build:drafts # the same build with the drafts of the articles in it: for this computer only, never deployed
+npm run dev         # build:drafts + wrangler dev
 npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare
 npm run check       # eslint + tsc + astro check + vitest + the reading package's tests
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
