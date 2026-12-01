@@ -309,10 +309,10 @@ describe("pi-cache-keeper's page", () => {
       "<strong>$0.224</strong>{\" \"}<span>to compact a 642k-token session 19 s before the cache expired, against $0.796 for Pi's own compaction</span>",
       "<dt>Pi's own compaction</dt>", "<dt>pi-cache-keeper</dt>", '<span style="width: 28.2%"></span>',
       "One real 642k-token session on Claude Opus 5.5, at Anthropic's list prices. pi-cache-keeper read 99.7% of it from the cache and cost 72% less than Pi's own compaction of the same session.",
-      "<strong>84% less</strong> for the next message after an idle hour: $0.53 with the compaction, against $3.21 with plain Pi (its default 5-minute cache), or $5.14 if you ask for the 1-hour cache (90% less).",
+      "<strong>84% less</strong> for the next message after an idle hour: $0.53 with the compaction, against $3.21 with plain Pi (its default 5-minute cache; computed from the measured tokens), or $5.14 if you ask for the 1-hour cache (90% less).",
       "<strong>21%</strong> of the tool output reached Pi's summarizer. It wrote \"about 50 failures\"; ours recorded \"438 of 488 pass and 50 fail\".",
       "One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/live-tests.md#measured-by-us`}>Our live test</a>",
-      "Our run of pi-cache-keeper 0.11.1, one 642k-token Opus 5.5 session at Anthropic's list prices: $0.224 to compact, 99.7% from the cache, against $0.796 for Pi's own compaction (72% less); $0.53 to compact and send the next message after an idle hour, against $3.21 with plain Pi's default 5-minute cache (84% less), or $5.14 if you ask for the 1-hour cache (90% less). The table is Nico Bailon's:",
+      "Our run of pi-cache-keeper 0.11.1, one 642k-token Opus 5.5 session at Anthropic's list prices: $0.224 to compact, 99.7% from the cache, against $0.796 for Pi's own compaction (72% less); $0.53 to compact and send the next message after an idle hour, against $3.21 with plain Pi's default 5-minute cache (computed from the measured tokens; 84% less), or $5.14 if you ask for the 1-hour cache (90% less). The table is Nico Bailon's:",
       "In our 642k session, Pi's summarizer saw 21% of the tool output. In Nico's 11 chats",
       "Our run, with its raw usage: <a href={`${docs}/live-tests.md#measured-by-us`}>Measured by us</a>.",
       // His figures, said to be his.

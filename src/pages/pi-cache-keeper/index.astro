@@ -211,7 +211,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
             Pi's own compaction of the same session.
           </p>
           <ul class="pck-proof-facts">
-            <li><strong>84% less</strong> for the next message after an idle hour: $0.53 with the compaction, against $3.21 with plain Pi (its default 5-minute cache), or $5.14 if you ask for the 1-hour cache (90% less).</li>
+            <li><strong>84% less</strong> for the next message after an idle hour: $0.53 with the compaction, against $3.21 with plain Pi (its default 5-minute cache; computed from the measured tokens), or $5.14 if you ask for the 1-hour cache (90% less).</li>
             <li><strong>21%</strong> of the tool output reached Pi's summarizer. It wrote "about 50 failures"; ours recorded "438 of 488 pass and 50 fail".</li>
           </ul>
           <figcaption>
@@ -287,7 +287,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         <h2 id="numbers-title">The numbers</h2>
         <p>
           Our run of pi-cache-keeper 0.11.1, one 642k-token Opus 5.5 session at Anthropic's list prices: $0.224 to compact, 99.7% from the cache, against $0.796 for Pi's
-          own compaction (72% less); $0.53 to compact and send the next message after an idle hour, against $3.21 with plain Pi's default 5-minute cache (84% less), or $5.14 if you ask for the 1-hour cache (90% less). The table is Nico Bailon's: he ran these
+          own compaction (72% less); $0.53 to compact and send the next message after an idle hour, against $3.21 with plain Pi's default 5-minute cache (computed from the measured tokens; 84% less), or $5.14 if you ask for the 1-hour cache (90% less). The table is Nico Bailon's: he ran these
           for pi-cached-compaction on 2026-10-21, with Pi 1.3.0, and pi-cache-keeper compacts from the cache the way his extension does. The two sessions where Pi's
           compaction cost less are in the table.
         </p>
