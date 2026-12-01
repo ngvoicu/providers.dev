@@ -16,8 +16,8 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
 
 <div class="prose">
   <p>
-    <a href={home}>Provimux</a> is a self-hosted AI gateway for you or your whole team: one OpenAI-compatible endpoint for your AI API keys, open to everyone you
-    choose, with fallbacks, prompt caching, and cost estimates by model and client key. It is an open-source (MIT) distribution
+    <a href={home}>Provimux</a> is a self-hosted AI gateway for you or your whole team: one OpenAI-compatible endpoint for your AI API keys, a client key per
+    person, with fallbacks, prompt caching, and cost estimates by model and client key. It is an open-source (MIT) distribution
     of <a href={cliproxyapi}>CLIProxyAPI</a> by router-for-me, and runs on your own machine or on a server your team shares.
   </p>
 
@@ -30,7 +30,7 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
     <h3 id="plan-community">Community</h3>
     <p class="plan-price">Free</p>
     <ul>
-      <li>GitHub issues and discussions, in public</li>
+      <li>GitHub issues, in public</li>
       <li>Best effort: no reply time</li>
     </ul>
     <p class="plan-action"><a class="button" href={`${provimux}/issues`}>Open an issue</a></p>

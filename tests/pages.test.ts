@@ -252,7 +252,7 @@ describe("API response boundary", () => {
     const source = readFileSync(join(ROOT, "src", "components", "provimux", "SupportBody.astro"), "utf8").replace(/\s+/g, " ");
     for (const words of [
       "Prices are approximate, per month, in US dollars. Prices in euros on request. Prices are before VAT; VAT is added where it applies.",
-      "GitHub issues and discussions, in public", "Best effort: no reply time",
+      "GitHub issues, in public", "Best effort: no reply time",
       "about $149 <span>/ month</span>", "First reply within 3 business days", "1 hour of help a month",
       "about $499 <span>/ month</span>", "First reply within 2 business days", "3 hours of help a month", "An onboarding call", "A vendor pack on request: company details, VAT number, tax forms",
       "about $1,499 <span>/ month, billed yearly</span>", "First reply the next business day", "8 hours of help a month", "At most three customers at a time",
@@ -268,6 +268,8 @@ describe("API response boundary", () => {
       "We never ask for your API keys, logins or prompts",
     ]) expect(source, words).toContain(words);
     expect(source.match(/github\.com\/sponsors\b/gi)).toHaveLength(1);
+    // The repository has no GitHub Discussions: the free plan is its issues.
+    expect(source).not.toMatch(/discussions/i);
     // The business name and VAT number go in the vendor pack, never on the page; no referral or affiliate link.
     for (const words of ["SRL", "S.R.L", "RO1", "RO2", "RO3", "RO4", "RO5", "RO6", "RO7", "RO8", "RO9", "referral", "affiliate", "cheapest", "compliant"]) expect(source, words).not.toContain(words);
     // The API's copy and the page are built from the one component, with the same title, lead and contents.

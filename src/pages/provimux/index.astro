@@ -34,7 +34,8 @@
 // a bill per answer or per provider key; a cached prompt is reused while the provider keeps it, which is not free; a
 // model list is refreshed (at startup and every 3 hours), and Vertex and Interactions keys are not asked; an answer can
 // come without its model entry; after a fallback pi-cache-keeper shows figures and counts nothing down by them. A fresh
-// Homebrew install has an empty management.secret-key (config.example.yaml), so setting it is a step of the install.
+// Homebrew install has an empty management.secret-key and no client key (config.example.yaml), so setting both is a step of the
+// install, which ends with the /v1/models request that proves the gateway accepts the client key (the README's quick start).
 import Provimux from "../../layouts/Provimux.astro";
 import { PROVIMUX_SITE } from "../../core/provimux-site.ts";
 import { productGraph } from "../../core/structured-data.ts";
@@ -45,6 +46,13 @@ const readme = `${github}#readme`;
 const cliproxyapi = "https://github.com/router-for-me/CLIProxyAPI";
 const keeper = "https://github.com/ngvoicu/pi-cache-keeper";
 const install = "brew install ngvoicu/tap/provimux";
+// The install's two settings, and the request that proves the gateway accepts a client key (the README's quick start).
+const installKeys = `management:
+  secret-key: "a-secret-you-choose"
+access:
+  api-keys: ["a-long-random-key-of-your-own"]`;
+const installCheck = `brew services start provimux
+curl -fsS http://127.0.0.1:8317/v1/models -H "Authorization: Bearer a-long-random-key-of-your-own"`;
 const title = "Provimux · One key for every AI account";
 const description =
   "One self-hosted, OpenAI-compatible endpoint for your AI API keys, with fallbacks, prompt caching, and cost estimates by model and client key.";
@@ -104,7 +112,7 @@ const gains: { label: string; title: string; text: string; href: string; more: s
   {
     label: "Team",
     title: "One client key per person.",
-    text: "Each person's tools reach your endpoint with their own client key. Removing it shuts out only that person, and Savings shows usage by client key.",
+    text: "Each person's tools reach your endpoint with their own client key. Removing it shuts out only that person, removing the last shuts out everyone, and Savings shows usage by client key.",
     href: "#for-a-team",
     more: "For a team",
   },
@@ -191,7 +199,7 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "The console",
         cpa: "The CLI Proxy API Management Center.",
-        pmx: "provimux-ui: the same console in the providers.dev look, with Provimux's own pages Accounts, Models, Savings and Restarts. Provimux downloads it and installs it only when it matches the release's checksums.",
+        pmx: "provimux-ui: the same console in the providers.dev look, with Provimux's own pages Accounts, Models, Savings and Restarts. Provimux downloads it and installs it only when it matches the SHA-256 GitHub lists for the release's file.",
       },
     ],
   },
@@ -373,21 +381,39 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
               </div>
             </li>
             <li>
-              <h3>Set a management key</h3>
+              <h3>Set a management key and a client key</h3>
               <p>
                 Open <code>$(brew --prefix)/etc/provimux.conf</code> and set <code>management.secret-key</code> to a secret you choose. It starts empty, and
-                while it is empty the console and the management API are off. The file is created on the first install and never overwritten.
+                while it is empty the management API is off and the console cannot sign in. The file is created on the first install, readable by you alone,
+                and never overwritten.
+              </p>
+              <p>
+                In the same file, add at least one client key of your own under <code>access.api-keys</code>: the key your tools send
+                (<code>openssl rand -hex 24</code> makes one). The file ships with none, and while the list is empty every request is refused. A config from
+                an earlier install may still hold the placeholders <code>your-api-key-1</code> to <code>your-api-key-3</code>: replace all three.
+              </p>
+              <div class="pmx-code">
+                <pre><code>{installKeys}</code></pre>
+                <button type="button" class="copy" data-copy={installKeys} aria-label="Copy the two settings">Copy</button>
+              </div>
+            </li>
+            <li>
+              <h3>Start it and check it</h3>
+              <div class="pmx-code">
+                <pre><code>{installCheck}</code></pre>
+                <button type="button" class="copy" data-copy={installCheck} aria-label="Copy the commands that start the service and check it">Copy</button>
+              </div>
+              <p>
+                <code>{"{\"data\":[],\"object\":\"list\"}"}</code> means the gateway accepts your client key; the list fills once you add a provider key. An
+                error 401 means the key is not in <code>access.api-keys</code>, 403 that a placeholder key is still there.
               </p>
             </li>
             <li>
-              <h3>Start it and sign in</h3>
-              <div class="pmx-code">
-                <pre><code>brew services start provimux</code></pre>
-                <button type="button" class="copy" data-copy="brew services start provimux" aria-label="Copy the command that starts the service">Copy</button>
-              </div>
+              <h3>Sign in to the console</h3>
               <p>
-                Start the service, open the console on the same machine, and sign in with that secret. The console is
-                at <code>http://127.0.0.1:8317/management.html</code>; from another machine, use the server's address.
+                Open <code>http://127.0.0.1:8317/management.html</code> on the same machine and sign in with your management key. The console is local by
+                default: from another machine the page opens, but the sign-in is refused until you set <code>management.allow-remote: true</code> in the
+                config. Then sign in from there with the same management key, over HTTPS outside a network you trust.
               </p>
             </li>
           </ol>
@@ -395,8 +421,8 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <section class="pmx-card" aria-labelledby="other-ways">
           <h3 id="other-ways">Other ways</h3>
           <ul>
-            <li><strong>Docker:</strong> <code>ghcr.io/ngvoicu/provimux</code>, linux/amd64 and linux/arm64. Give it 40 seconds to stop (<code>stop_grace_period: 40s</code> in Compose, or <code>docker stop -t 40</code>), so a restart lets answers finish.</li>
-            <li><strong>Release archives</strong> for macOS, Windows, Linux and FreeBSD, each release with its <code>checksums.txt</code>.</li>
+            <li><strong>Docker:</strong> <code>ghcr.io/ngvoicu/provimux</code>, linux/amd64 and linux/arm64. Make <code>config.yaml</code> from the image's template and set the two keys before the first start; the repository's Compose file runs the same image. Give it 40 seconds to stop (<code>stop_grace_period: 40s</code> in Compose, or <code>docker stop -t 40</code>), so a restart lets answers finish.</li>
+            <li><strong>Release archives</strong> for macOS, Windows, Linux and FreeBSD, each release with its <code>checksums.txt</code>. Copy <code>config.example.yaml</code> to <code>config.yaml</code>, set the two keys, and start <code>./provimux --config config.yaml</code>.</li>
             <li><strong>From source,</strong> with Go.</li>
           </ul>
           <p class="pmx-card-more"><a href={`${github}#install`}>Every way, step by step</a></p>
@@ -415,7 +441,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           <h3 id="for-a-team">For a team</h3>
           <p>
             Run it on a server the team can reach and point everyone's tools at <code>http://&lt;your-server&gt;:8317</code>. Each person gets their own client key
-            under <code>access.api-keys</code>; removing it shuts out only that person, and <a href="#savings">Savings</a> shows usage by client key. Outside a
+            under <code>access.api-keys</code>; removing it shuts out only that person, and removing the last shuts out everyone. <a href="#savings">Savings</a> shows usage by client key. Outside a
             network you trust, serve HTTPS.
           </p>
           <p class="pmx-card-more"><a href={`${github}#for-a-team`}>Setting it up for a team</a></p>
@@ -425,7 +451,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <div class="pmx-frame">
           <Fragment set:html={["light", "dark"].map((scheme) => `<img class="shot-${scheme}" src="/media/console-${accounts.page}-${scheme}.webp" srcset="/media/console-${accounts.page}-${scheme}.webp 1440w, /media/console-${accounts.page}-${scheme}-2x.webp 2880w" sizes="(min-width: 1260px) 1180px, 100vw" width="1440" height="1100" alt="${accounts.alt}" decoding="async" loading="lazy">`).join("")} />
         </div>
-        <figcaption>After the install, the console's <strong>Accounts</strong> page: each API key and login on one page, whether it works now, and which one Provimux tries first. Example data.</figcaption>
+        <figcaption>After the install, the console's <strong>Accounts</strong> page: each API key and login on one page, its state, and which one Provimux tries first. Example data.</figcaption>
       </figure>
     </div>
   </section>
@@ -498,7 +524,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <p class="pmx-kicker">Savings</p>
         <h2 id="savings-title">Cost estimates by model and client key, and what prompt caching was worth.</h2>
         <p>
-          Provimux adds up every request into daily totals, kept across restarts, and values them at public list prices. The console's Savings page shows the
+          Once a management key is set, Provimux adds up every request into daily totals, kept across restarts (a retried request once per attempt), and values them at public list prices. The console's Savings page shows the
           estimated cost of what your API keys served, by day, model, provider and client key, so by person; what prompt caching was worth; and the charge a
           provider reported, where one reports it. It is not a bill: two keys at one provider share a total, and a model without a price is counted and left out
           of the amounts.
@@ -515,8 +541,8 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
       </figure>
       <ul class="pmx-list pmx-savings-list">
         <li>
-          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices of the day each request was recorded: OpenRouter's public list, and
-          Provimux's own table for models it lacks; long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
+          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices of the day each request was recorded: OpenRouter's public list. Provimux also reads a
+          table of its own for models OpenRouter lacks, but the one it ships is empty, so such a model has no price. Long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
           be negative.
         </li>
         <li>
@@ -579,11 +605,11 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <h2 id="console-title">The console</h2>
         <p>
           <a href="https://github.com/ngvoicu/provimux-ui">provimux-ui</a> is CLIProxyAPI's Management Center in the providers.dev look, with Provimux's own pages.
-          Nothing to install: Provimux downloads the latest release at startup and every 3 hours, and installs it only when it matches the release's <code>checksums.txt</code>.
+          Nothing to install: Provimux downloads the latest release at startup and every 3 hours, and installs it only when its size and SHA-256 match what GitHub lists for the release's file (the release's <code>checksums.txt</code> when GitHub's API cannot be reached and no console is installed yet).
         </p>
       </header>
       <ul class="pmx-list pmx-console-list">
-        <li><strong>Accounts.</strong> Every API key on one page, one card per service, each with its state in one word (Working, Cooling down, Off), its priority, and the fix where one is needed. A key is added, changed and turned off there.</li>
+        <li><strong>Accounts.</strong> Every API key on one page, one card per service, each with its state in one word (Working, Cooling down, Off; Working means on, with no cooldown or refusal recorded, not that a call to it succeeded), its priority, and the fix where one is needed. A key is added, changed and turned off there.</li>
         <li><strong>Models.</strong> Every model name your tools can send, and the keys that serve it, in the order Provimux tries: the key, the model sent, its priority, a recorded cooldown, and a mark on a model a key learned from its service.</li>
         <li><strong>Your names.</strong> Short names, and <a href="#pools">pools</a>: one name served by several keys. Saved in one action.</li>
         <li><strong>Savings.</strong> Daily usage totals kept across restarts and estimated at public list prices: cost estimates by model and by client key, and what prompt caching was worth. <a href="#savings">More above</a>.</li>

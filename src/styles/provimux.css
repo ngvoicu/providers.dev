@@ -892,9 +892,11 @@
     margin: 0.9rem 0 0;
     color: var(--fg-soft);
   }
-  /* The install is three steps in order, the management key between the two commands: numbered, on one rail */
+  /* The install is four steps in order (the command, the two keys, the start and its check, the sign-in): numbered, on one
+     rail. One column no wider than the page's: a long command scrolls inside its block. */
   .pmx-steps {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.1rem;
     counter-reset: pmx-step;
   }
@@ -938,11 +940,14 @@
     margin: 0;
     color: var(--fg-soft);
   }
-  .pmx-steps .pmx-code + p {
+  .pmx-steps .pmx-code + p,
+  .pmx-steps p + p,
+  .pmx-steps p + .pmx-code {
     margin-top: 0.6rem;
   }
   .pmx-steps .pmx-code pre {
     margin: 0;
+    overflow-x: auto;
   }
   .pmx-code {
     position: relative;

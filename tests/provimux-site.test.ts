@@ -280,7 +280,8 @@ describe("Provimux's pages", () => {
     expect(home).toContain("<h1>One key for every AI account.</h1>");
     expect(home).toContain(`  "${pitch}";`);
     expect(flat).toContain(`<p class="pmx-lead"> ${pitch} </p>`);
-    expect(body.replace(/\s+/g, " ")).toContain("one OpenAI-compatible endpoint for your AI API keys, open to everyone you choose, with fallbacks, prompt caching, and cost estimates by model and client key.");
+    expect(body.replace(/\s+/g, " ")).toContain("one OpenAI-compatible endpoint for your AI API keys, a client key per person, with fallbacks, prompt caching, and cost estimates by model and client key.");
+    expect([home, body].join(" ")).not.toContain("open to everyone");
     // What you get, in the order the page then tells it: the endpoint, fallbacks, the cache, the cost, the models, a key per person.
     expect(flat).toContain('<h2 id="get-title">What you get with your API keys</h2>');
     expect([...home.matchAll(/^ {4}label: "([^"]+)",$/gm)].map((match) => match[1])).toEqual(["One endpoint", "Fallbacks", "Prompt cache", "Cost", "Models", "Team"]);
@@ -376,10 +377,27 @@ describe("Provimux's pages", () => {
       "<span>After a fallback, pi-cache-keeper can show the answering service's published cache lifetimes and price in its footer.</span>",
     ]) expect(flat, words).toContain(words);
     expect(flat.split("can discover new models on refresh.")).toHaveLength(3);
-    // The install, in order: the command, the management key (empty in the config a fresh install gets), the start and the sign-in.
+    // The install, in order, as the README's quick start: the command, the management key and at least one client key (a fresh
+    // install's config has neither), the start with the /v1/models request that proves the client key works, and the sign-in,
+    // local by default.
     const steps = flat.slice(flat.indexOf('<ol class="pmx-steps">'), flat.indexOf("</ol>", flat.indexOf('<ol class="pmx-steps">')));
-    const at = ["<pre><code>brew install ngvoicu/tap/provimux</code></pre>", "Open <code>$(brew --prefix)/etc/provimux.conf</code> and set <code>management.secret-key</code> to a secret you choose.", "<pre><code>brew services start provimux</code></pre>", "Start the service, open the console on the same machine, and sign in with that secret."].map((words) => steps.indexOf(words));
-    expect(at.every((index) => index >= 0)).toBe(true);
+    const at = [
+      "<pre><code>brew install ngvoicu/tap/provimux</code></pre>",
+      "Open <code>$(brew --prefix)/etc/provimux.conf</code> and set <code>management.secret-key</code> to a secret you choose.",
+      "add at least one client key of your own under <code>access.api-keys</code>",
+      "<pre><code>{installKeys}</code></pre>",
+      "<pre><code>{installCheck}</code></pre>",
+      "means the gateway accepts your client key",
+      "sign in with your management key. The console is local by default: from another machine the page opens, but the sign-in is refused until you set <code>management.allow-remote: true</code>",
+    ].map((words) => steps.indexOf(words));
+    expect(at.every((index) => index >= 0), String(at)).toBe(true);
     expect(at).toEqual([...at].sort((a, b) => a - b));
+    expect(home).toContain('const installCheck = `brew services start provimux\ncurl -fsS http://127.0.0.1:8317/v1/models -H "Authorization: Bearer a-long-random-key-of-your-own"`;');
+    expect(home).toContain('  api-keys: ["a-long-random-key-of-your-own"]`;');
+    // Claims kept to the code: "Working" is no recorded cooldown, the updater checks GitHub's SHA-256, the shipped price table
+    // is empty, and support is GitHub issues (the repository has no Discussions).
+    for (const words of ["whether it works now", "matches the release's <code>checksums.txt</code>.", "Provimux's own table for models it lacks;", "discussions", "from another machine, use the server's address"]) {
+      expect([shown, body].join(" "), words).not.toContain(words);
+    }
   });
 });
