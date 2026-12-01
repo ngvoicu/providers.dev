@@ -259,7 +259,7 @@ of its own once providers.dev no longer has the value.
 | `rely_on_s`, and which client counts for it | `internal/provimux/modellists/figures.go:229-262`, `:622` | R6 is the reader's rule, stated by providers.dev |
 | `not_applicable` and `unknown` both made `unknown`, then every price set to null | `figures.go:430-441` | `pricing.billing` as published (row 10) |
 | Cache prices worked out from `pricing.rules`; the `other_rates` flag | `figures.go:476-505`, `:527` | rows 6 and 7. The flag goes: it has no field and was wrong on dated rules. |
-| The summary re-modelled into Provimux's own record (tiers without their writes, the window without its scope) | `figures.go:394-622` (`ReadEntrySummary`) | each summary held as received (section 4) |
+| The summary re-modelled into Provimux's own record (tiers without their writes, the window without its scope) | `figures.go:394-622` (`ReadEntrySummary`) | each summary held as received, for Provimux's own readers; contract 2 passes none of it (section 4). The record stays for contract 1, frozen (D8) |
 | The defaults 200,000 and 64,000 in the Claude format | `internal/registry/model_registry.go:24-25`, `:2115-2130`, `internal/api/server_routes.go:1141-1149` | null where unknown |
 | The window, output limit, input kinds and thinking levels of a served model from router-for-me's catalog, then the vendor's live description, then a providers.dev listing read anew (`max_input` taken as the window, a `max_output` at or above the window refused) | `sdk/cliproxy/live_model_lists.go:509-556`, `provimux_published_lists.go:386-480`, `:555-597`, `internal/registry/provimux_catalog_overlay.go`, `internal/client/codex/models/models.go:126-150`, `:690-752`, `internal/registry/openrouter_models.go:202-235`, `sdk/cliproxy/service_models.go:1010-1013`, `:1029-1040` | rows 12, 13, 19 and 20 of the entry a route's answers named, R7 by the listing, else null |
 | The limits of `devin/swe-1-6-slow` written in code | `internal/registry/devin_models.go:40-63` | rows 12 and 13 |
@@ -276,6 +276,7 @@ of its own once providers.dev no longer has the value.
 | The fixed set of providers it asks for | `figures.go:78-81` | the request is the same for every user. It grows to every provider the map can name (`deepseek`, `moonshotai`, `mistral`, `groq`, `cerebras`, `fireworks-ai`, `togetherai`). |
 | The record of answers, 90 days | `sdk/cliproxy/provimux_answered_record.go` | its own record |
 | Cloaking, the 1-hour ttl on a Claude login, OpenRouter's cache control, routing, and the catalog's thinking block where it decides what is sent | executors, `sessionroute`, `onlymynames` | gateway behaviour, out of scope |
+| What the gateway sends: the catalog's, the vendor's list's and the login types' listings' values in what it registers (a learned model's default output limit, the thinking pipeline's levels), as on v8.1.8-pmx.3 | `provimux_catalog_overlay.go`, `provimux_published_lists.go` | the chief's exception (2026-12-01): request shaping stays; none of these is told to a client or the console as a model's value (rows 12, 13, 19, 20 come from the entries named) |
 
 ---
 
@@ -390,12 +391,22 @@ name that two accounts may answer with two entries is R8 (D5). This is the case 
 fallback". The chief may restrict it to the first account; the reference reader and the worked example
 `r8-a-name-on-two-accounts` say which.]
 
-**The figures endpoints** (`/v1/models?include=figures`, `/v8/management/provimux/figures`) stay for Provimux's own
-console and for a tool that cannot reach providers.dev, as **contract 2** under a new include value, which is how
-Provimux's design says a breaking change is served. Its `entries` hold each summary exactly as `/api/v1/entries`
-gave it, by ref, with `dataset_version`, `generated_at` and `fetched_at`. No key is renamed, dropped or worked out.
-Provimux's own Savings page and model lists read those summaries by the same rules R1 to R8. The two Pi extensions
-do not read values from them. Contract 1 is decision D8.
+**Contract 2 is identity only (as built, the chief's decision of 2026-12-01).** It is served as
+`GET /v1/models?include=entries`, its own include value, which is how Provimux's design says a breaking change is
+served. Each model's `accounts` are those of `include=accounts`, in the order they are tried; each row that carries an
+account marker gains `expected` (the entry the gateway expects for the model on that account, or null) and `adds`
+(what the gateway adds to an ordinary conversation turn there, by control id, `{}` where nothing); the answer gains
+`"contract": 2`. It passes **no value**: no price, lifetime, window, limit or summary. A tool reads the entries
+contract 2 names from providers.dev itself, by R1 to R8. `/v8/management/provimux/model-routes` carries the same
+`expected` and `adds` on each route for Provimux's console. The contract is Provimux's
+`.github/provimux/design/prices-and-cache.md` section 5.2, with its `openapi.yaml`.
+
+Provimux holds the summaries of the providers its map can name exactly as `/api/v1/entries` gave them, for its own
+readers only: the windows, output limits, levels and kinds of input its model lists and console tell (R2, R7, R8, null
+where no entry is named), and the prices Savings counts a row at. It never passes them on. **The figures endpoints**
+(`/v1/models?include=figures`, `/v8/management/provimux/figures`) are **contract 1, frozen** (decision D8): answered
+unchanged for the release that brings contract 2 and the two after it, then removed. The two Pi extensions read no
+value from either contract.
 
 Two sentences of Provimux's contract for tools change with this design, and its design note must say so. "Several
 items: a tool has no one figure" becomes R8. "Nothing in a row says what the next answer will be" stays true of
