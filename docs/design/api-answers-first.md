@@ -258,8 +258,9 @@ under "How a reading is made", as the definition of what the build does.
 The rule under them does not change: a client reads what is published. It never multiplies, fills a blank or takes a
 value from another reading. `null` stays `null`.
 
-In code this is an estimated 120 lines of TypeScript, 40 of them R8. The reads go from four to two: `/api/v1/pi-providers`
-(Pi's own providers only) and `/api/v1/readings/{provider}`. `/api/v1/meta` is needed only for `stale_after_days`.
+In code this is an estimated 120 lines of TypeScript, 40 of them R8. The reads go from four to two:
+`/api/v1/pi-providers` (Pi's own providers only) and `/api/v1/readings/{provider}`. `/api/v1/meta` is needed only for
+`stale_after_days`.
 
 ---
 
@@ -276,9 +277,9 @@ In code this is an estimated 120 lines of TypeScript, 40 of them R8. The reads g
 **The cost, said plainly** (F6). The five lines exist in each client: whole in the two Pi extensions, in part in Go
 (readings, price, R8 for limits) and in Python (price and lifetime). The gateway rules among them have changed four
 times in two days. Each such change is then an edit in up to four repositories, held together by the examples. What
-makes that acceptable: such a change reaches into a client outside the reader anyway (T-1186 did), and every one of
-them is a worked example before it is code. If the same line is edited in both extensions a third time within a month, reopen
-this decision for those two alone.
+makes that acceptable: such a change reaches into a client outside the reader anyway (T-1186 did), and every one
+of them is a worked example before it is code. If the same line is edited in both extensions a third time within a
+month, reopen this decision for those two alone.
 
 **The examples file.** `https://providers.dev/reading-examples.json`, `version: 2`, kept in the site's `public/`.
 
