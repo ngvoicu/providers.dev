@@ -1,0 +1,9 @@
+provider: unbiased
+set:
+  doc: $delete
+set_reason: The documentation address models.dev records, https://unbiased.ai/developers/, returns 404, and Unbiased's site links no documentation, so the provider has no documentation link.
+set_evidence:
+  - kind: documented
+    url: https://unbiased.ai/
+    date: "2026-12-01"
+    note: The page reads "Unbiased AI · Under construction" and links only a support address; https://unbiased.ai/developers/ and https://docs.unbiased.ai/ answer 404.

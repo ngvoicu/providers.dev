@@ -1,0 +1,9 @@
+provider: openreason
+set:
+  doc: https://docs.openreason.app/
+set_reason: The documentation address models.dev records, https://openreason.app/docs, returns 404. OpenReason's own site links its documentation at docs.openreason.app.
+set_evidence:
+  - kind: documented
+    url: https://openreason.app/
+    date: "2026-12-01"
+    note: The page links "Docs" to https://docs.openreason.app, which answers 200 ("OpenReason Docs"); https://openreason.app/docs answers 404.

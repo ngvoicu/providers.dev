@@ -28,6 +28,9 @@ export function isSitePage(site: ProductSite, path: string): boolean {
   return site.pages.includes(path) || (site.families?.some((family) => family.test(path)) ?? false);
 }
 
+/** The name of a page's markdown version, beside the page: /results/ has /results/index.html.md. */
+const MARKDOWN_FILE = "index.html.md";
+
 /**
  * On the subdomain: what to answer for a path. `asset` is the static file to serve (with `status`), `redirect` a path
  * on the subdomain to send the request to. The stylesheets and fonts Astro emits (/_astro/) are shared with
@@ -37,6 +40,9 @@ export type SiteRoute = { asset: string; status: 200 | 404 } | { redirect: strin
 
 export function siteRoute(site: ProductSite, path: string): SiteRoute {
   if (isSitePage(site, path)) return { asset: `${site.assets}${path}`, status: 200 };
+  // A page's markdown version is the file beside it. It comes before the redirect: /results/index.html.md has the shape
+  // of a test's results without its slash (/results/tally), and would be sent to an address with no page.
+  if (path.endsWith(`/${MARKDOWN_FILE}`) && isSitePage(site, path.slice(0, -MARKDOWN_FILE.length))) return { asset: `${site.assets}${path}`, status: 200 };
   if (isSitePage(site, `${path}/`)) return { redirect: `${path}/` };
   if (path.startsWith("/_astro/")) return { asset: path, status: 200 };
   // A file of the site: an image, an icon, robots.txt, the sitemap. Never a folder, never a page of the build itself.

@@ -108,6 +108,10 @@ describe("teamvssolo.providers.dev on the Worker", () => {
     expect(TEAMVSSOLO).toEqual({ site: HOST, host: "teamvssolo.providers.dev", assets: "/teamvssolo", notFound: "/teamvssolo/not-found/", pages: TEAMVSSOLO_PAGES, families: TEAMVSSOLO_PAGE_FAMILIES });
     expect(siteRoute(TEAMVSSOLO, "/results/beta/")).toEqual({ asset: "/teamvssolo/results/beta/", status: 200 });
     expect(siteRoute(TEAMVSSOLO, "/runs/beta/full/solo-a/solo/3/")).toEqual({ asset: "/teamvssolo/runs/beta/full/solo-a/solo/3/", status: 200 });
+    // A page's markdown version is a file, also where its name has the shape of a test's results without its slash
+    // (/results/index.html.md was sent to /results/index.html.md/, which no build has). A test's results still get their slash.
+    for (const page of ["/", "/results/", "/tests/", "/method/", "/results/beta/", "/runs/beta/full/solo-a/solo/3/"]) expect(siteRoute(TEAMVSSOLO, `${page}index.html.md`), page).toEqual({ asset: `/teamvssolo${page}index.html.md`, status: 200 });
+    expect(siteRoute(TEAMVSSOLO, "/results/beta")).toEqual({ redirect: "/results/beta/" });
     for (const path of ["/runs/", "/runs/beta/full/solo-a/solo/0/", "/runs/beta/full/solo-a/duo/1/", "/runs/Beta/full/x/solo/1/", "/runs/beta/full/a+b/active/1/", "/results/a/b/", "//evil.example/results/"]) {
       expect(siteRoute(TEAMVSSOLO, path), path).toEqual({ asset: "/teamvssolo/not-found/", status: 404 });
     }
