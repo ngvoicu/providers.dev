@@ -1,6 +1,8 @@
 ---
 // The support text: plans, prices, promises and how to buy. One source for the page at
 // provimux.providers.dev/support/ and the document /api/v1/docs/support of the providers.dev API.
+import { TEAM_OFFER } from "../../core/owner.ts";
+
 interface Props {
   /** Where "Provimux" in the first sentence links to. */
   home: string;
@@ -72,7 +74,7 @@ const ask = (plan?: string) => `mailto:${email}?subject=${encodeURIComponent(pla
     <strong>Extra work</strong>, beyond a plan's hours or without a plan: $150 to $200 an hour, quoted before it starts.
   </p>
   <p>
-    Want a smaller LLM bill, with or without Provimux? Gabriel Voicu does a one-off <a href="https://ngvoicu.dev/consulting/#llm-cost-audit">LLM cost audit</a>.
+    Setup and workshops for teams, with or without Provimux: <a href={TEAM_OFFER.href}>ngvoicu.dev/consulting</a>.
   </p>
 
   <h2 id="promises">What a plan promises</h2>

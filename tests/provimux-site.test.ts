@@ -347,8 +347,12 @@ describe("Provimux's pages", () => {
     expect(source("src", "core", "owner.ts")).toContain('export const SPONSORS = "https://github.com/sponsors/ngvoicu";');
     expect(flat.match(/\{TEAM_OFFER\.href\}/g)).toHaveLength(1);
     expect(flat.match(/\{SPONSORS\}/g)).toHaveLength(1);
-    // The page writes no audit of its own: the footer's older link is the layout's.
+    // The page writes no offer of its own beside TEAM_OFFER: the footer's link is the layout's.
+    expect(home).not.toContain("ngvoicu.dev/consulting");
     expect(home).not.toMatch(/cost audit/i);
+    // The support text names the same offer, in one line, at the same address.
+    expect(body.replace(/\s+/g, " ")).toContain("Setup and workshops for teams, with or without Provimux: <a href={TEAM_OFFER.href}>ngvoicu.dev/consulting</a>.");
+    expect(body).not.toMatch(/cost audit|llm-cost-audit/i);
     expect(layout).toContain('<li><a href="https://github.com/sponsors/ngvoicu">Sponsor on GitHub</a></li>');
   });
 
