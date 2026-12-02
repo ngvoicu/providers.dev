@@ -38,7 +38,7 @@ beforeAll(async () => {
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
   writeFixtureLimits(dataDir);
-  // The working-day benchmark, one made-up run in groundtruth's shape (tests/workday.test.ts).
+  // The working-day benchmark: run 1 as groundtruth published it (tests/workday.test.ts).
   copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
   const report = publish({ dataDir, rootDir: ROOT });
   expect(report.errors).toEqual([]);
@@ -595,7 +595,7 @@ describe("HTTP behaviour", () => {
       "/api/v1/providers/{provider}": "/api/v1/providers/provider-02",
       "/api/v1/models/{lab}/{model}": "/api/v1/models/lab/model-1",
       "/api/v1/listings/{provider}": "/api/v1/listings/provider-02",
-      "/api/v1/benchmarks/working-day/runs/{run}": "/api/v1/benchmarks/working-day/runs/2026-12-01-fixture-key-model-one",
+      "/api/v1/benchmarks/working-day/runs/{run}": "/api/v1/benchmarks/working-day/runs/2026-12-01-openai-api-gpt-6.2-astra",
       "/api/v1/benchmarks/working-day/scenarios/{version}": "/api/v1/benchmarks/working-day/scenarios/1.0",
     };
     for (const path of Object.keys(document.paths).filter((item) => item.startsWith("/api/v1/"))) {

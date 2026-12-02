@@ -144,7 +144,7 @@ beforeAll(async () => {
   dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  // The working-day benchmark, one made-up run in groundtruth's shape (tests/workday.test.ts).
+  // The working-day benchmark: run 1 as groundtruth published it (tests/workday.test.ts).
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   writeFileSync(join(dataDir, "sources", "workday.json"), readFileSync(join(ROOT, "tests", "fixtures", "workday.json")));
   expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);

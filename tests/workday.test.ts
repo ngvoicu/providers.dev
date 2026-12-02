@@ -1,7 +1,8 @@
 // The working-day benchmark (src/core/workday.ts, API 1.23.0): the schema that mirrors groundtruth's, the sync of its
-// workday.json, the build's three kinds of file, and the three paths of the API. The run in tests/fixtures/workday.json
-// is made up, in the shape of groundtruth's schemas (tests/fixtures/workday-schema/, copied from groundtruth's
-// docs/benchmark/schema/); its scenario is groundtruth's scenario 1.0 as written.
+// workday.json, the build's three kinds of file, and the three paths of the API. tests/fixtures/workday.json is
+// groundtruth's published file as its commit 6479bdd built it, run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key) and
+// scenario 1.0; tests/fixtures/workday-schema/ holds that commit's schemas of the file, a run and a scenario. Both are
+// copied again from groundtruth when its format changes.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -188,6 +189,13 @@ describe("/api/v1/benchmarks/working-day", () => {
     expect(body.data.noise).toEqual(file.noise);
     expect(body.data.standing).toEqual(file.standing);
     expect(body.data.scenarios).toEqual([{ id: "working-day", version: "1.0", title: file.scenarios[0]!.title, first_run: "2026-12-01", arms: file.scenarios[0]!.arms.map(({ id, label, baseline, variant_of }) => ({ id, label, baseline, variant_of })) }]);
+  });
+
+  it("gives run 1's totals as groundtruth published them, to the cent, and C as not run", async () => {
+    const body = (await (await ask(full, "/api/v1/benchmarks/working-day")).json()) as { data: WorkdayBenchmark };
+    const row = body.data.index[0]!;
+    expect([row.run, row.latest, row.through_provimux_holds]).toEqual(["2026-12-01-openai-api-gpt-6.2-astra", true, false]);
+    expect(row.arms.map((arm) => [arm.id, arm.usd === null ? null : Math.round(arm.usd * 100) / 100, arm.status])).toEqual([["A", 12.74, "ran"], ["N", 8.59, "ran"], ["K", 7.39, "ran"], ["KP", 8.91, "ran"], ["C", null, "not_run"]]);
   });
 
   it("serves a run whole and a scenario whole by their ids; anything else is 404 with its own code", async () => {
