@@ -521,9 +521,6 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
-    "service_tier": [
-     "fast"
-    ],
     "tools": {
      "supported": true
     },
@@ -550,17 +547,7 @@
      "output": {
       "price": 25
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "fast"
-       }
-      },
-      "factor": 2
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -605,19 +592,7 @@
    "open_weights": false,
    "knowledge": "2026-01",
    "last_updated": "2026-05-28",
-   "recommended_api": "messages",
-   "experimental": {
-    "modes": {
-     "fast": {
-      "body": {
-       "speed": "fast"
-      },
-      "headers": {
-       "anthropic-beta": "fast-mode-2026-02-01"
-      }
-     }
-    }
-   }
+   "recommended_api": "messages"
   },
   "claude-opus-5.5": {
    "id": "claude-opus-5.5",
