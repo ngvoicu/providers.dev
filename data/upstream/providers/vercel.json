@@ -12558,6 +12558,7 @@
    "name": "S1",
    "description": "Speech generation model for controllable voice, narration, and audio delivery",
    "type": "speech",
+   "status": "deprecated",
    "release_date": "2025-10-20",
    "limit": {
     "context": 0,
@@ -12714,6 +12715,7 @@
    "name": "Transcribe-1",
    "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
    "type": "transcription",
+   "status": "deprecated",
    "release_date": "2026-03-01",
    "limit": {
     "context": 0,
@@ -17288,7 +17290,7 @@
     "video": {
      "output": {
       "unit": "second",
-      "price": 0.01,
+      "price": 0.02,
       "overrides": [
        {
         "when": {
@@ -17299,7 +17301,7 @@
           "equals": "text_to_video"
          }
         },
-        "price": 0.018
+        "price": 0.035
        },
        {
         "when": {
@@ -17310,7 +17312,7 @@
           "equals": "text_to_video"
          }
         },
-        "price": 0.05
+        "price": 0.075
        },
        {
         "when": {
@@ -17321,7 +17323,7 @@
           "equals": "text_to_video"
          }
         },
-        "price": 0.05
+        "price": 0.075
        },
        {
         "when": {
@@ -17330,39 +17332,6 @@
          },
          "mode": {
           "equals": "image_to_video"
-         }
-        },
-        "price": 0.018
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "1080p"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.05
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "2k"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.05
-       },
-       {
-        "when": {
-         "resolution": {
-          "equals": "480p"
-         },
-         "mode": {
-          "equals": "reference_to_video"
          }
         },
         "price": 0.035
@@ -17370,6 +17339,39 @@
        {
         "when": {
          "resolution": {
+          "equals": "1080p"
+         },
+         "mode": {
+          "equals": "image_to_video"
+         }
+        },
+        "price": 0.075
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2k"
+         },
+         "mode": {
+          "equals": "image_to_video"
+         }
+        },
+        "price": 0.075
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         },
+         "mode": {
+          "equals": "reference_to_video"
+         }
+        },
+        "price": 0.025
+       },
+       {
+        "when": {
+         "resolution": {
           "equals": "768p"
          },
          "mode": {
@@ -17387,7 +17389,7 @@
           "equals": "reference_to_video"
          }
         },
-        "price": 0.09
+        "price": 0.08
        },
        {
         "when": {
@@ -17398,119 +17400,7 @@
           "equals": "reference_to_video"
          }
         },
-        "price": 0.09
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "480p"
-         },
-         "mode": {
-          "equals": "text_to_video"
-         }
-        },
-        "price": 0.045
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "768p"
-         },
-         "mode": {
-          "equals": "text_to_video"
-         }
-        },
-        "price": 0.075
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "1080p"
-         },
-         "mode": {
-          "equals": "text_to_video"
-         }
-        },
-        "price": 0.105
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "2k"
-         },
-         "mode": {
-          "equals": "text_to_video"
-         }
-        },
-        "price": 0.105
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "480p"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.045
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "768p"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.075
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "1080p"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.105
-       },
-       {
-        "when": {
-         "duration": {
-          "gt": 15
-         },
-         "resolution": {
-          "equals": "2k"
-         },
-         "mode": {
-          "equals": "image_to_video"
-         }
-        },
-        "price": 0.105
+        "price": 0.095
        }
       ]
      }
@@ -48509,6 +48399,123 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-02",
+   "recommended_api": "chat-completions"
+  },
+  "zai/glm-5.4": {
+   "id": "zai/glm-5.4",
+   "name": "GLM 5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.14
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
   "zai/glm-5v-turbo": {

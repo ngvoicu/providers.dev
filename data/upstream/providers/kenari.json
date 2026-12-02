@@ -6,75 +6,6 @@
   "KENARI_API_KEY"
  ],
  "models": {
-  "beam-1-0:free": {
-   "id": "beam-1-0:free",
-   "name": "Beam 1.0 (Free)",
-   "description": "Sparse mixture-of-experts reasoning model with 23B active parameters for coding and agentic workflows",
-   "type": "chat",
-   "family": "beam-free",
-   "canonical_id": "reflection/beam-1.0-501b-a23b",
-   "release_date": "2026-10-05",
-   "limit": {
-    "context": 262144,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-06-30",
-   "last_updated": "2026-10-16",
-   "recommended_api": "chat-completions"
-  },
   "claude-fable-5": {
    "id": "claude-fable-5",
    "name": "Claude Fable 5",
@@ -965,13 +896,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5714,
+      "price": 0.7143,
       "cache": {
-       "read": 0.0057
+       "read": 0.0214
       }
      },
      "output": {
-      "price": 1.14
+      "price": 2.14
      }
     }
    },
@@ -2330,13 +2261,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4286,
+      "price": 0.2857,
       "cache": {
        "read": 0.0429
       }
      },
      "output": {
-      "price": 4.29
+      "price": 3.43
      }
     }
    },
@@ -5921,77 +5852,6 @@
    "open_weights": true,
    "knowledge": "2025-09",
    "last_updated": "2026-06-04",
-   "recommended_api": "chat-completions"
-  },
-  "particle-1:free": {
-   "id": "particle-1:free",
-   "name": "Particle-1 (Free)",
-   "description": "Token-efficient agentic coding model post-trained on DeepSeek V4.1 Flash to finish software engineering tasks with fewer reasoning and tool-call tokens",
-   "type": "chat",
-   "family": "particle-free",
-   "canonical_id": "particle-ai/particle-1",
-   "release_date": "2026-10-28",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
   "qwen3-7-plus": {

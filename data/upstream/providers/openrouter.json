@@ -9587,13 +9587,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75386,
+      "price": 0.888188,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5099
+      "price": 1.5082
      }
     }
    },
@@ -16305,13 +16305,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.09,
       "cache": {
-       "read": 0.0425
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.255
+      "price": 0.3
      }
     }
    },
@@ -18350,116 +18350,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-25",
-   "recommended_api": "chat-completions"
-  },
-  "inclusionai/ling-3.2-flash": {
-   "id": "inclusionai/ling-3.2-flash",
-   "name": "Ling 3.2 Flash",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.2-flash",
-   "release_date": "2026-11-05",
-   "limit": {
-    "context": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 0.9
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "system_updates": true,
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
   "inclusionai/lingsante-3.1-air-vl": {
@@ -21852,6 +21742,61 @@
    "last_updated": "2026-10-12",
    "recommended_api": "chat-completions"
   },
+  "microsoft/azure-llm-speech": {
+   "id": "microsoft/azure-llm-speech",
+   "name": "Azure LLM Speech",
+   "description": "Speech-to-text model",
+   "type": "transcription",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/webm",
+     "audio/aac"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "transcriptions"
+  },
   "microsoft/mai-image-2.6": {
    "id": "microsoft/mai-image-2.6",
    "name": "MAI-Image-2.6",
@@ -23020,13 +22965,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.11,
       "cache": {
-       "read": 0.0075
+       "read": 0.011
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.44
      }
     }
    },
@@ -51537,7 +51482,7 @@
   },
   "upstage/solar-mini-4-5": {
    "id": "upstage/solar-mini-4-5",
-   "name": "Solar Mini 4.5 (Preview)",
+   "name": "Solar Mini 4.5",
    "description": "Efficient model for low-latency assistance, extraction, and routine automation",
    "type": "chat",
    "family": "solar-mini",
@@ -55704,6 +55649,121 @@
    "last_updated": "2026-09-23",
    "recommended_api": "chat-completions"
   },
+  "z-ai/glm-5.4": {
+   "id": "z-ai/glm-5.4",
+   "name": "GLM-5.4",
+   "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
   "z-ai/glm-5v-turbo": {
    "id": "z-ai/glm-5v-turbo",
    "name": "GLM-5V-Turbo",
@@ -59020,19 +59080,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0698,
+      "price": 0.4,
       "cache": {
-       "read": 0.0703
+       "read": 0.0744
       }
      },
      "output": {
-      "price": 1.32
+      "price": 2.464
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"

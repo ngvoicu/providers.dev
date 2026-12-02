@@ -15553,7 +15553,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -15583,6 +15583,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -18672,7 +18677,7 @@
       }
      },
      "output": {
-      "price": 0.4
+      "price": 0.3
      }
     }
    },

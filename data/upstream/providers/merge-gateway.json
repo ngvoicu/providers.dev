@@ -15752,7 +15752,7 @@
   },
   "zai/glm-5.2": {
    "id": "zai/glm-5.2",
-   "name": "GLM 5.2",
+   "name": "GLM-5.2",
    "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
    "type": "chat",
    "family": "glm",
@@ -15933,13 +15933,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.075,
       "cache": {
-       "read": 0.03
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.5
+      "price": 0.25
      }
     }
    },
@@ -16047,6 +16047,80 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-18",
+   "recommended_api": "chat-completions"
+  },
+  "zai/glm-5.4": {
+   "id": "zai/glm-5.4",
+   "name": "GLM-5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   }
  }
