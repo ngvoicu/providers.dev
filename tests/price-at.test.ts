@@ -199,7 +199,7 @@ describe("every charge at the publication time, which dated rule holds, and the 
   it("is in the OpenAPI document as components and a key of every summary, since 1.12.0; sets_rate since 1.13.0; tiers and service_tiers since 1.20.0", () => {
     const document = openapi() as { info: { version: string }; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } };
     const schemas = document.components.schemas;
-    expect(document.info.version).toBe("1.28.0");
+    expect(document.info.version).toBe("1.29.0");
     expect(Object.keys(schemas.PriceAtPublication!.properties!)).toEqual(["rates", "date_rules", "next_change", "tiers", "service_tiers"]);
     const dateRule = (schemas.PriceAtPublication!.properties!.date_rules as { items: { properties: Record<string, unknown>; required: string[] } }).items;
     expect(Object.keys(dateRule.properties)).toEqual(["id", "holds", "sets_rate"]);

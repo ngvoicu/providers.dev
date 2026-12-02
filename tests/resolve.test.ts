@@ -619,6 +619,41 @@ describe("resolve: measurements", () => {
     expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations[0]!.tools).toEqual({ probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null });
   });
 
+  it("carries each run's prompt size, and publishes the proof of each value on the lifetime record, its clients by their public ids and labels (1.29.0)", () => {
+    const labels = { clients: { ...directLabel.clients, "pi+cliproxyapi": { id: "agent+cliproxyapi", label: "Pi with pi-provimux, through Provimux", kind: "proxy" as const }, pi: { id: "pi", label: "Pi, straight to the provider", kind: "direct" as const } }, omit_note_parts_mentioning: [] };
+    const run = (id: string, client: string, date: string, proof: object, more: object = {}) => observedRun({ ...RUN_1, id, client, date, source: `results/${id}.json`, prompt_tokens: 24000, proof, ...more });
+    const missing = { met: false, clients_present: ["pi"], clients_missing: ["pi+cliproxyapi"], reasons: ["size_not_recorded: the run records no prompt size", "client_missing: no run through pi+cliproxyapi meets the bar"] };
+    const met = { met: true, clients_present: ["pi", "pi+cliproxyapi"], clients_missing: [], reasons: [] };
+    // The default lifetime: no run through Pi via Provimux meets the bar. One hour: Pi's run meets it, the probe's does not.
+    const file: ObservedFile = {
+      ...observed,
+      cache: [
+        run("pi-short", "pi", "2026-11-30", missing, { prompt_tokens: null }),
+        run("pi-long", "pi", "2026-11-30", met, { options: { ttl: "1h" } }),
+        run("probe-long", "direct", "2026-11-29", { met: false, clients_present: ["pi", "pi+cliproxyapi"], clients_missing: [], reasons: ["not_a_client_people_use: direct is not a client people use on lab-api"], not_applicable: { "pi+cliproxyapi": "a reason" } }, { options: { ttl: "1h" } }),
+        observed.cache[2]!,
+      ],
+    };
+    const { catalog } = resolve(input([], { observed: file, routes, labels, additions: [login] }));
+    const cache = ext(catalog.lab!.models["model-a"]!).cache;
+    expect(Object.fromEntries(cache.evaluations.map((item) => [item.id, item.prompt_tokens]))).toEqual({ "pi-short": null, "pi-long": 24000, "probe-long": 24000 });
+    const pi = { client: "pi", client_label: "Pi, straight to the provider" };
+    const gateway = { client: "agent+cliproxyapi", client_label: "Pi with pi-provimux, through Provimux" };
+    expect(cache.lifetime.proofs).toEqual([
+      { retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [], clients_present: [pi], clients_missing: [gateway], not_applicable: [], reasons: missing.reasons, evaluation_ids: ["pi-short"] },
+      { retention_profile: "long", route: "lab-api", route_label: "Lab API key", parameter: "cache_control.ttl", value: "1h", met: true, met_by: ["pi-long"], clients_present: [pi, gateway], clients_missing: [], not_applicable: [], reasons: [], evaluation_ids: ["pi-long", "probe-long"] },
+    ]);
+    expect(CacheLifetimeRecordSchema.safeParse(cache.lifetime).success).toBe(true);
+    // An entry whose runs carry no proof (a file written before groundtruth added it) has none.
+    expect(ext(catalog["lab-login"]!.models.a!).cache.lifetime.proofs).toEqual([]);
+    // A proof that contradicts itself is refused.
+    const base = { schema: 1, repository: "https://github.com/example/probe", routes: {}, clients: {}, counting_rules: COUNTING_RULES };
+    expect(ObservedFileSchema.safeParse({ ...base, cache: [file.cache[0]] }).success).toBe(true);
+    expect(ObservedFileSchema.safeParse({ ...base, cache: [{ ...file.cache[0], proof: { ...missing, met: true } }] }).success).toBe(false);
+    expect(ObservedFileSchema.safeParse({ ...base, cache: [{ ...file.cache[0], proof: { ...missing, reasons: [] } }] }).success).toBe(false);
+    expect(ObservedFileSchema.safeParse({ ...base, cache: [{ ...file.cache[0], proof: { ...met, clients_missing: ["pi"] } }] }).success).toBe(false);
+  });
+
   it("files a run by the lifetime that reached the provider, and says where the proxy asked for it (added_by_proxy)", () => {
     const one = observed.cache[0]!;
     const asked = (id: string, more: Partial<ObservedFile["cache"][number]>) => observedRun({ ...RUN_1, id, source: `results/${id}.json`, options: { format: "messages", ttl: "1h" }, ...more });

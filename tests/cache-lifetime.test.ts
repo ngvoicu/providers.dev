@@ -11,12 +11,14 @@ import {
   emptyCacheLifetime,
   evaluationLifetime,
   lifetimeAsked,
+  lifetimeProofs,
   lifetimeSeconds,
   settingsText,
   type CacheEvaluation,
   type CacheLifetimeItem,
   type CacheLifetimeRecord,
   type CacheMode,
+  type CacheProof,
   type CacheResult,
   type LifetimeSource,
   type RetentionProfile,
@@ -202,6 +204,34 @@ describe("evaluationLifetime (3.2): what the counting rules give, as the evaluat
   });
 });
 
+describe("lifetimeProofs (1.29.0): the proof of each value, as its evaluations carry it", () => {
+  const pi = { client: "pi", client_label: "Pi" };
+  const gateway = { client: "agent+cliproxyapi", client_label: "Pi via Provimux" };
+  const proof = (met: boolean, reasons: string[], missing = [gateway]): CacheProof => ({ met, clients_present: [pi], clients_missing: met ? [] : missing, not_applicable: [], reasons });
+
+  it("gives one item per access method and lifetime asked, the default first; met where one evaluation meets the bar", () => {
+    const short = evaluation("S1", "direct", "2026-11-30", "c 1/1 · 300: 2/2", {});
+    const long = evaluation("L1", "direct", "2026-11-29", "c 1/1 · 3600: 2/2", { retention_profile: "long", parameter: "cache_control.ttl", value: "1h" });
+    const long2 = evaluation("L2", "direct", "2026-11-30", "c 1/1 · 3600: 2/2", { retention_profile: "long", parameter: "cache_control.ttl", value: "1h" });
+    const proofs = new Map<CacheEvaluation, CacheProof>([[short, proof(false, ["client_missing: no run through pi+cliproxyapi meets the bar", "size_not_recorded: the run records no prompt size"])], [long, proof(true, [])], [long2, proof(false, ["size_not_recorded: x"])]]);
+    const items = lifetimeProofs([long, short, long2], (run) => proofs.get(run) ?? null);
+    expect(items.map((item) => [item.retention_profile, item.value, item.met, item.met_by, item.evaluation_ids, item.reasons])).toEqual([
+      ["short", null, false, [], ["S1"], ["size_not_recorded: the run records no prompt size", "client_missing: no run through pi+cliproxyapi meets the bar"]],
+      ["long", "1h", true, ["L1"], ["L2", "L1"], []],
+    ]);
+    expect(items[1]!.clients_missing).toEqual([]);
+  });
+
+  it("reads the reasons of the evaluations that stand, all of them where none stands, and gives no item where none carries a proof", () => {
+    const standing = evaluation("A", "direct", "2026-11-30", "c 1/1 · 300: 2/2", {});
+    const replaced = evaluation("B", "direct", "2026-11-20", "c 1/1 · 300: 2/2", { stands: false });
+    const both = new Map<CacheEvaluation, CacheProof>([[standing, proof(false, ["old_gateway: x"])], [replaced, proof(false, ["not_standing: y"])]]);
+    expect(lifetimeProofs([standing, replaced], (run) => both.get(run) ?? null)[0]!.reasons).toEqual(["old_gateway: x"]);
+    expect(lifetimeProofs([replaced], (run) => both.get(run) ?? null)[0]!.reasons).toEqual(["not_standing: y"]);
+    expect(lifetimeProofs([standing, replaced], () => null)).toEqual([]);
+  });
+});
+
 describe("documentedItems (5)", () => {
   it("makes an item of each documented lifetime, short for the shortest and long for every other", () => {
     expect(documentedItems(docs({ explicit: { ttl: ["5m", "1h"] } }), fromImport)).toEqual([documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h")]);
@@ -288,7 +318,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 300, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 300, clients: 1, evaluations: 1, checks: 31, hits: 19, tested_from_s: 300, first_miss_s: 900 }),
       long: NOTHING,
-      lifetimes: [
+      proofs: [], lifetimes: [
         measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 1800, evaluation_ids: [H2.id], checks: 31, hits: 21, tested_from_s: 300, first_miss_s: 3600, results: H2.results, chosen: false }),
         measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 300, evaluation_ids: [X1.id], checks: 34, hits: 23, tested_from_s: 300, first_miss_s: 900, results: X1.results, chosen: false }),
         measuredOf({ client: "codex-cli", date: "2026-11-07", lifetime_s: 300, evaluation_ids: [H1.id], checks: 31, hits: 19, tested_from_s: 300, first_miss_s: 900, results: H1.results }),
@@ -301,7 +331,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 0, clients: 1, evaluations: 1, checks: 22, hits: 0, tested_from_s: 150, first_miss_s: 0 }),
       long: profileOf({ safe_s: 14400, basis: "measured", source: "providers.dev", date: "2026-11-10", measured_s: 14400, clients: 1, evaluations: 1, checks: 10, hits: 4, tested_from_s: 14400, first_miss_s: 43200 }),
-      lifetimes: [
+      proofs: [], lifetimes: [
         measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 7200, evaluation_ids: [H6.id], checks: 22, hits: 22, tested_from_s: 150, first_miss_s: null, results: H6.results, chosen: false }),
         measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 600, evaluation_ids: [L4.id], checks: 22, hits: 15, tested_from_s: 150, first_miss_s: 900, results: L4.results, chosen: false }),
         measuredOf({ client: "muse-code", date: "2026-11-07", lifetime_s: 0, evaluation_ids: [H5.id], checks: 22, hits: 0, tested_from_s: 150, first_miss_s: 0, results: H5.results }),
@@ -315,7 +345,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 1800, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 1800 }),
       long: profileOf({ safe_s: 43200, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 43200 }),
-      lifetimes: [
+      proofs: [], lifetimes: [
         documentedOf("short", 1800, "explicit", "30m"),
         {
           retention_profile: "short", basis: "measured", source: "providers.dev", date: "2026-11-11", lifetime_s: 1800, mode: null, documented_as: null,
@@ -361,7 +391,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(check(documented, [K1beta, K1nobeta])).toEqual({
       short: profileOf({ safe_s: 300, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 300 }),
       long: profileOf({ safe_s: 3600, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 3600 }),
-      lifetimes: [documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h"), { ...item, chosen: false }],
+      proofs: [], lifetimes: [documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h"), { ...item, chosen: false }],
     });
     const login = check(documented, [K1beta, K1nobeta], LOGIN);
     expect(login.long).toEqual({ safe_s: 600, basis: "measured", source: "providers.dev", date: "2026-11-04", documented_s: 3600, measured_s: 600, documented_status: "contradicted", clients: 1, evaluations: 2, checks: 20, hits: 13, checks_inside: 14, hits_inside: 13, tested_from_s: 600, first_miss_s: 1800 });
@@ -373,13 +403,13 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 300, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 300 }),
       long: profileOf({ safe_s: 3600, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 3600 }),
-      lifetimes: [documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h")],
+      proofs: [], lifetimes: [documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h")],
     });
   });
 
   it("7. neither: nothing documented, or caching without a lifetime, and no evaluation", () => {
     for (const documented of [documentedCaching({}), docs({ implicit: { min_tokens: 4096 } }), docs({ implicit: true })]) {
-      expect(check(documented, [])).toEqual({ short: NOTHING, long: NOTHING, lifetimes: [] });
+      expect(check(documented, [])).toEqual({ short: NOTHING, long: NOTHING, proofs: [], lifetimes: [] });
       expect(cacheLifetime(documented, [], fromImport)).toEqual(emptyCacheLifetime());
     }
   });
@@ -389,7 +419,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: { safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-04", documented_s: 300, measured_s: 0, documented_status: "contradicted", clients: 1, evaluations: 1, checks: 7, hits: 1, checks_inside: 7, hits_inside: 1, tested_from_s: 150, first_miss_s: 150 },
       long: NOTHING,
-      lifetimes: [
+      proofs: [], lifetimes: [
         documentedOf("short", 300, "explicit", "5m"),
         measuredOf({ client: "direct", date: "2026-11-04", lifetime_s: 0, evaluation_ids: [R5.id], checks: 7, hits: 1, tested_from_s: 150, first_miss_s: 150, results: R5.results }),
       ],
@@ -401,7 +431,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: { safe_s: 300, basis: "measured", source: "providers.dev", date: "2026-11-04", documented_s: 300, measured_s: 300, documented_status: "not_contradicted", clients: 1, evaluations: 1, checks: 13, hits: 7, checks_inside: 7, hits_inside: 7, tested_from_s: 150, first_miss_s: 450 },
       long: NOTHING,
-      lifetimes: [
+      proofs: [], lifetimes: [
         documentedOf("short", 300, "explicit", "5m"),
         measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 150, evaluation_ids: [L1b.id], checks: 9, hits: 4, tested_from_s: 150, first_miss_s: 300, results: L1b.results, chosen: false }),
         measuredOf({ client: "direct", date: "2026-11-04", lifetime_s: 300, evaluation_ids: [R4.id], checks: 13, hits: 7, tested_from_s: 150, first_miss_s: 450, results: R4.results }),
@@ -419,7 +449,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-09", measured_s: 0, clients: 1, evaluations: 2, checks: 14, hits: 11, tested_from_s: 120, first_miss_s: 0 }),
       long: NOTHING,
-      lifetimes: [
+      proofs: [], lifetimes: [
         measuredOf({ client: "agent+cliproxyapi", date: "2026-11-09", lifetime_s: 0, evaluation_ids: [N1p.id, D11p.id].sort(), checks: 14, hits: 3, tested_from_s: 120, first_miss_s: 0, results: results("c 1/2 · 120: 2/2 · 300: 0/2 · 900: 0/2 · 1800: 0/2 · 3600: 0/2 · 7200: 0/2"), chosen: false }),
         measuredOf({ client: "devin-cli", date: "2026-11-09", lifetime_s: 0, evaluation_ids: [N1c.id, D11c.id].sort(), checks: 14, hits: 11, tested_from_s: 120, first_miss_s: 0, results: results("c 1/2 · 120: 0/2 · 300: 2/2 · 900: 2/2 · 1800: 2/2 · 3600: 2/2 · 7200: 2/2") }),
       ],
@@ -431,7 +461,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record).toEqual({
       short: profileOf({ safe_s: 0, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 0 }),
       long: profileOf({ safe_s: 0, basis: "documented", source: "models.dev", date: "2026-11-15", documented_s: 0 }),
-      lifetimes: [documentedOf("short", 0, null, null), documentedOf("long", 0, null, null)],
+      proofs: [], lifetimes: [documentedOf("short", 0, null, null), documentedOf("long", 0, null, null)],
     });
   });
 });

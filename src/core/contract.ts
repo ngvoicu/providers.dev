@@ -7,7 +7,7 @@
 // known is null and a list with nothing in it is empty; no key is left out. So none of these schemas has an optional
 // field. Only the models.dev part of an entry or a provider keeps models.dev's shape, where a field can be absent.
 import { z } from "zod";
-import type { CacheEvaluation, CacheFinding, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, SafeLifetime } from "./cache.ts";
+import type { CacheEvaluation, CacheFinding, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, LifetimeProof, SafeLifetime } from "./cache.ts";
 import { CacheDocumentationSchema, CacheModeDocumentationSchema, CacheRetentionSchema, RetentionProfileSchema, SupportSchema } from "./cache-contract.ts";
 import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, DocumentedCacheSchema, ModelMetadataShape, PriceConditionSchema, TextPriceSchema } from "./metadata-contract.ts";
 import { BillingUnitSchema, ConditionSchema, PolicyEvidenceSchema, PricingRuleSchema, PricingSchema, RequestBindingSchema, RequestControlSchema, RequestControlsSchema, RequestOptionSchema, RequestSettingSchema } from "./policy-contract.ts";
@@ -67,6 +67,29 @@ const retentionSetting = {
   asked_by: askedBy.describe("Since 1.8.0. Who put that lifetime into the requests that reached the provider: client = the client sent it; proxy = the proxy the requests went through added it, and the client sent none (on a Claude login, Provimux adds a 1-hour ttl to the cache markers that carry none, on a conversation's ordinary turns while it presents the request as Claude Code's, and from 8.1.8-pmx.4 not while the account draws on usage credits). An evaluation is filed by the lifetime that reached the provider, whoever asked. Null together with parameter."),
 };
 
+const proofClient = {
+  client: z.string().describe("The public id of the client, as on the evaluations."),
+  client_label: z.string(),
+};
+
+
+export const LifetimeProofSchema = z
+  .strictObject({
+    retention_profile: RetentionProfileSchema,
+    route: z.string().describe("The access method of the value's evaluations."),
+    route_label: z.string(),
+    parameter: z.string().nullable().describe("The request field that asked for the lifetime, as on the evaluations. Null = no lifetime was asked for: the value is the default."),
+    value: z.string().nullable().describe("The value sent in it. Null together with parameter."),
+    met: z.boolean().describe("The value is proven: an evaluation of it meets the owner's bar (met_by), as the results repository decides it (its docs/proof.md). The bar: measured; through each client people use on the route (on a login the vendor's own client, Pi straight to the provider where Pi has a provider for the login, and Pi with pi-provimux through Provimux; on an API key Pi straight to the provider and Pi through Provimux), each by itself; on or after 24 November 2026, through Provimux 8.1.8 or later where it went through a gateway, with the versions of what sent it recorded; at the realistic prompt size, 24,000 tokens (32,000 on the Claude subscription) within 3 %, with the size recorded; and by the counting rules, with each documented lifetime checked, and the age after it. False where no evaluation meets it."),
+    met_by: z.array(z.string()).describe("The ids of the evaluations of the value that meet the bar. Empty = none."),
+    clients_present: z.array(z.strictObject(proofClient)).describe("The clients people use on the route that have a run of the value meeting the bar by itself."),
+    clients_missing: z.array(z.strictObject(proofClient)).describe("Those with none. Empty where met."),
+    not_applicable: z.array(z.strictObject({ ...proofClient, why: z.string().describe("Why, in the measurements file's words.") })).describe("Clients the bar cannot ask for on this value (the Devin CLI on Devin's GPT models reports no cached tokens), and why. Empty = none."),
+    reasons: z.array(z.string()).describe("Empty where met. Else why not: the reasons of the value's evaluations that stand (of all of them where none stands), each once, in the order they give them, the missing clients last. Each is code: words in the measurements file's words, for example before_2026-11-24: measured on 2026-11-17, size_below_realistic: 20,842 tokens, the bar is 24,000 within 3%, client_missing: no run through pi+cliproxyapi meets the bar (a client by the measurements file's id). The codes are not_measured, not_a_client_people_use, client_missing, before_2026-11-24, old_gateway, versions_not_recorded, size_not_recorded, size_not_established, size_below_realistic, size_above_realistic, counting_rules, not_standing, stale (a newer run replaces it, named in its words), thin_ages, ages_jump, documented_age_unchecked, documented_ages_missing and stopped_at_cold_control; a client reads the code and may show the words."),
+    evaluation_ids: z.array(z.string()).describe("The entry's evaluations of the value, newest first, then by id."),
+  })
+  .describe("Since 1.29.0. The proof of one measured value of an entry: its access method and the lifetime its requests asked for, over the entry's evaluations of it.") satisfies z.ZodType<LifetimeProof>;
+
 export const CacheEvaluationSchema = z
   .strictObject({
     id: z.string().describe("The id of the evaluation in the results repository."),
@@ -106,6 +129,7 @@ export const CacheEvaluationSchema = z
     setting_id: z.string().describe("Since 1.15.0. Its request setting (request_settings, and what a proxy added to it, whole) as 12 hexadecimal digits. Evaluations of one client with the same setting_id are one lifetime of the entry."),
     stands: z.boolean().describe("Since 1.15.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
     added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none), as the run's records show: for example cache_control.ttl=1h, which Provimux added on a Claude login to requests whose cache markers carried no ttl. request_settings and added_by_proxy are the whole setting that setting_id names."),
+    prompt_tokens: z.int().min(0).nullable().describe("Since 1.29.0. The size of the prompt the evaluation cached, in tokens, as the results repository establishes it from the raw result. Null = not established: not recorded, or recorded for the control and the checks but not for the primings of the samples."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 
@@ -167,6 +191,7 @@ export const CacheLifetimeRecordSchema = z
     short: SafeLifetimeSchema.describe("The short profile: no lifetime asked for, or the shortest documented one."),
     long: SafeLifetimeSchema.describe("The long profile: a longer lifetime asked for."),
     lifetimes: z.array(CacheLifetimeItemSchema).describe("Every lifetime known for the entry: short, then long; in each, the documented items by seconds, implicit before explicit, then by text; then the measured ones, the setting that asked for no lifetime first, then by seconds and value, then by client, then by parameter, then by setting_id. Text is compared in plain character order. Empty = none is known."),
+    proofs: z.array(LifetimeProofSchema).describe("Since 1.29.0. Whether each value measured on the entry is proven: one item per access method and lifetime asked among its evaluations, short then long, the default (no lifetime asked) first, then by seconds and value. Empty = nothing measured, or the measurements file states no proof of it."),
   })
   .describe("Every cache lifetime of an entry in one list, and the safe value of each retention profile. Worked out once when the data is built. What the documentation says and what evaluations found on their dates, not a guarantee.") satisfies z.ZodType<CacheLifetimeRecord>;
 
@@ -1158,6 +1183,7 @@ export const COMPONENTS = {
   CacheEvaluation: CacheEvaluationSchema,
   CacheFinding: CacheFindingSchema,
   CacheFindingRun: CacheFindingRunSchema,
+  LifetimeProof: LifetimeProofSchema,
   Capabilities: CapabilitiesSchema,
   DocumentedCache: DocumentedCacheSchema,
   Cost: CostSchema,

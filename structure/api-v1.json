@@ -2975,6 +2975,12 @@
           "items": {
             "ref": "CacheLifetimeItem"
           }
+        },
+        "proofs": {
+          "type": "array",
+          "items": {
+            "ref": "LifetimeProof"
+          }
         }
       }
     },
@@ -3409,6 +3415,11 @@
           "additional": {
             "type": "json"
           }
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
         }
       }
     },
@@ -3473,6 +3484,98 @@
         "source": {
           "type": "string",
           "format": "uri"
+        }
+      }
+    },
+    "LifetimeProof": {
+      "type": "object",
+      "properties": {
+        "retention_profile": {
+          "type": "string",
+          "enum": [
+            "long",
+            "short"
+          ]
+        },
+        "route": {
+          "type": "string"
+        },
+        "route_label": {
+          "type": "string"
+        },
+        "parameter": {
+          "type": "string",
+          "nullable": true
+        },
+        "value": {
+          "type": "string",
+          "nullable": true
+        },
+        "met": {
+          "type": "boolean"
+        },
+        "met_by": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "clients_present": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client": {
+                "type": "string"
+              },
+              "client_label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "clients_missing": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client": {
+                "type": "string"
+              },
+              "client_label": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "not_applicable": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client": {
+                "type": "string"
+              },
+              "client_label": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "reasons": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evaluation_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         }
       }
     },
@@ -6531,6 +6634,11 @@
           "additional": {
             "type": "json"
           }
+        },
+        "prompt_tokens": {
+          "type": "integer",
+          "minimum": 0,
+          "nullable": true
         }
       }
     },

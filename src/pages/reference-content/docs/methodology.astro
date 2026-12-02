@@ -560,6 +560,35 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       cache hits on the same account), and the one lifetime a provider serves a model with (Devin serves the 5-minute cache on its Claude models). Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
       are in the hover text and in the API.
     </p>
+    <h3 id="proven">Proven lifetimes</h3>
+    <p>
+      Under what a retention's value rests on, each band says on one line, for each lifetime its evaluations asked for (or none asked), whether it is <em>Proven</em>. A measured
+      lifetime is proven when all of these hold:
+    </p>
+    <ul>
+      <li>It was measured, not worked out from how the requests are built.</li>
+      <li>
+        It was measured through each client people use on that access method, each on its own: on a subscription login the vendor's own tool (Claude Code, the Codex CLI, the
+        Devin CLI, Muse Code), Pi straight to the provider where Pi can use the login, and Pi via Provimux; on an API key, Pi straight to the provider and Pi via Provimux.
+        groundtruth's own probe is measured too, but it is no client people use.
+      </li>
+      <li>
+        It is recent and current: measured on or after 24 November 2026, through Provimux 8.1.8 or later where it went through a proxy, with the versions of what sent the
+        requests recorded.
+      </li>
+      <li>It was measured at a realistic prompt size, 24,000 tokens (32,000 on the Claude subscription) within 3 % either way, and the size its samples were primed at is established.</li>
+      <li>
+        It holds by the counting rules above: the evaluation counts and is the one that stands, no newer current evaluation replaces it, no age it rests on has too few
+        checks, nothing jumps, and each lifetime the provider documents was checked, with the age after it.
+      </li>
+    </ul>
+    <p>
+      Where a lifetime is not proven, the line says what is missing: the clients it has not yet been measured through by this bar ("not yet measured by the bar through Pi
+      via Provimux"), then what the evaluations shown lack (measured before 24 November 2026, prompt size not established, and so on). Where the bar cannot ask for a client (the
+      Devin CLI reports no cached tokens on Devin's GPT models), the line says so. The results repository decides this for every value, and the site shows it as given; the API
+      publishes it as <code>proofs</code> in the lifetime record of every entry. Each evaluation's row gives the size of the
+      prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown through every client this way.
+    </p>
     <p>
       A lifetime has limits. A measurement is a sample: a few requests from one account, on some days. An age between two tested ages is not known: a cache that hit at 30
       minutes and missed at 1 h 5 min may have ended at any point between. And a provider can change its cache behaviour without notice. The value is a published number made by

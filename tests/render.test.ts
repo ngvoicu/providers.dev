@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText, type CacheEvaluation, type CacheFinding, type EntryCache, type RetentionProfile } from "../src/core/cache.ts";
+import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText, type CacheEvaluation, type CacheFinding, type EntryCache, type LifetimeProof, type RetentionProfile } from "../src/core/cache.ts";
 import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
@@ -448,9 +448,9 @@ describe("prompt caching on an entry page", () => {
     expect(text(item.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("Tested from 10 min · Also checked: 1 h 5 min 0% (0/6)");
     const runs = item.split('<tr class="run">').slice(1);
     expect(runs).toHaveLength(2);
-    expect(text(runs[0]!)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 1 h 5 min 0% (0/3) Raw result");
+    expect(text(runs[0]!)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 1 h 5 min 0% (0/3) Raw result");
     expect(runs[0]).toContain('<a href="https://example.com/results/cpa-8.0.53/K1-beta.json" rel="noopener">Raw result</a>');
-    expect(text(runs[1]!)).toContain("cpa-8.0.53/K1-nobeta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11");
+    expect(text(runs[1]!)).toContain("cpa-8.0.53/K1-nobeta 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11");
     // A lifetime whose requests asked for none says so there.
     const wonder = section(page(CASES.wonder)).split('<tbody class="item measured counted">')[1]!;
     expect(text(wonder.split('<tr class="run-more">')[1]!.split("</tr>")[0]!)).toBe("No lifetime asked for · Tested from 2.5 min");
@@ -489,6 +489,57 @@ describe("prompt caching on an entry page", () => {
     expect(bodies(section(page(cacheOf(undefined))))[0]).toBe("profile: Short retention No evaluation");
   });
 
+  it("says on one line per lifetime asked whether it is proven, and what is missing where it is not; each evaluation's row gives its prompt size (1.29.0)", () => {
+    const pi = run("parity/pi", "pi", "short", [[0, 1, 1], [1500, 4, 4], [1800, 4, 4], [2100, 0, 4]], { prompt_tokens: 24012 });
+    const opus = run("parity/own", "claude-code", "long", [[0, 1, 1], [3300, 4, 4], [3600, 4, 4], [3900, 0, 4]], { parameter: "cache_control.ttl", value: "1h", request_settings: { ttl: "1h" } });
+    const cache = cacheOf(undefined, [pi, opus], "subscription");
+    const client = (id: string, label: string) => ({ client: id, client_label: label });
+    const proofs: LifetimeProof[] = [
+      {
+        retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [],
+        clients_present: [client("pi", "Pi, straight to the provider")], clients_missing: [client("agent+cliproxyapi", "Pi with pi-provimux, through Provimux"), client("codex-cli", "OpenAI's Codex CLI")],
+        not_applicable: [{ ...client("devin-cli", "The Devin CLI"), why: "the Devin CLI reports no cached tokens on GPT models" }],
+        reasons: ["size_below_realistic: 7,062 tokens, the bar is 24,000", "before_2026-11-24: measured on 2026-11-17", "size_below_realistic: 3,425 tokens, the bar is 24,000", "ages_jump: nothing checked from 5m to 30m", "not_standing: another run of its setting gives the value", "client_missing: no run through pi+cliproxyapi meets the bar"],
+        evaluation_ids: ["parity/pi"],
+      },
+      {
+        retention_profile: "long", route: "lab-api", route_label: "Lab API key", parameter: "cache_control.ttl", value: "1h", met: true, met_by: ["parity/own"],
+        clients_present: [client("claude-code", "Anthropic's Claude Code"), client("pi", "Pi, straight to the provider"), client("agent+cliproxyapi", "Pi with pi-provimux, through Provimux")], clients_missing: [], not_applicable: [], reasons: [], evaluation_ids: ["parity/own"],
+      },
+    ];
+    const html = page({ ...cache, lifetime: { ...cache.lifetime, proofs } });
+    const rows = bodies(section(html));
+    expect(rows[0]).toContain("Not proven · No lifetime asked: not yet measured by the bar through Pi via Provimux and the Codex CLI; the runs here: measured before 24 November 2026, a prompt below 24,000 tokens, nothing checked from 5 min to 30 min (not asked of the Devin CLI: the Devin CLI reports no cached tokens on GPT models).");
+    const long = rows.find((row) => row.startsWith("profile: Long retention"))!;
+    expect(long).toContain("Proven · 1 h asked: measured by the bar through Claude Code, Pi and Pi via Provimux.");
+    expect(count(section(html), 'class="proof-line"')).toBe(2);
+    // Without proofs (a measurements file that states none), no line.
+    expect(count(section(page(cache)), 'class="proof-line"')).toBe(0);
+    // The prompt size is in each evaluation's row, beside its versions; not recorded, it says so.
+    expect(text(section(html))).toContain("parity/pi 2026-11-04 Lab API key · Versions not recorded · 24,012-token prompt");
+    expect(text(section(html))).toContain("parity/own 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · ttl=1h");
+  });
+
+  it("says the reasons of groundtruth's landed proofs in plain words: a size not established or above the bar, a cold control, the newer run that replaces one", () => {
+    const gw = run("gpt6/G2", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 4, 4], [600, 0, 4]]);
+    const cache = cacheOf(undefined, [gw], "subscription");
+    const proofs: LifetimeProof[] = [{
+      retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [],
+      clients_present: [], clients_missing: [{ client: "agent+cliproxyapi", client_label: "Pi with pi-provimux, through Provimux" }], not_applicable: [],
+      reasons: [
+        "stale: measured on 2026-11-11, before 2026-11-24; parity-2026-12-02-codex/luna-gw replaces it",
+        "size_above_realistic: 35,000 tokens, the bar is 24,000 within 3%",
+        "stopped_at_cold_control: its control did not meet the warm threshold, so it ended there and primed no sample",
+        "size_not_established: the run records its control's priming at 4,328 tokens; not its samples' primings",
+        "before_2026-11-24: measured on 2026-11-11",
+        "client_missing: no run through pi+cliproxyapi meets the bar",
+      ],
+      evaluation_ids: ["gpt6/G2"],
+    }];
+    const rows = bodies(section(page({ ...cache, lifetime: { ...cache.lifetime, proofs } })));
+    expect(rows[0]).toContain("Not proven · No lifetime asked: not yet measured by the bar through Pi via Provimux; the runs here: measured before 24 November 2026, prompt size not established, a prompt above 24,000 tokens, a control that was not warm (no sample primed), replaced by the newer run parity-2026-12-02-codex/luna-gw.");
+  });
+
   it("says where the proxy, not the client, asked for the lifetime: its own lifetime, apart from the one the client asked for", () => {
     // claude-subscription/claude-fable-5-2 as filed on 2026-11-29: LF1 sent no ttl and Provimux asked for the hour; LF2 sent it.
     const settings = { format: "messages", ttl: "1h" };
@@ -500,7 +551,7 @@ describe("prompt caching on an entry page", () => {
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted", "item measured counted"]);
     expect(rows[2]).toMatch(/^item measured counted: 1 h .* Counts too Sent cache_control\.ttl=1h · First miss 1 h 5 min/);
     expect(rows[3]).toMatch(/^item measured counted: 1 h .* Sets the value Provimux asked for 1 h: cache_control\.ttl=1h · First miss 1 h 5 min/);
-    expect(rows[3]).toContain("logins-2026-11-17/LF1 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h · Provimux asked for 1 h");
+    expect(rows[3]).toContain("logins-2026-11-17/LF1 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · format=messages, ttl=1h · Provimux asked for 1 h");
     expect(html).toContain('<span title="The client sent no lifetime; Provimux, which the requests went through, asked the provider for this one.');
     expect(rows[2]).not.toContain("Provimux asked");
     expect(proxyAskedText({ parameter: "prompt_cache_retention", value: "24h", asked_by: "proxy" })).toBe("Provimux asked for 24 h");
@@ -595,7 +646,7 @@ describe("prompt caching on an entry page", () => {
     expect(rows.map((body) => body.split(":")[0])).toEqual(["profile", "profile", "item measured counted"]);
     expect(rows[2]).toMatch(/^item measured counted: 12 h .* Requests sent through direct Sets the value Sent prompt_cache_options\.ttl=12h · First miss 24 h · 7 of 10 checks hit 1 evaluation · raw result .* Tested from 30 min /);
     const item = section(html).split('<tbody class="item measured counted">')[1]!;
-    expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · Versions not recorded · prompt_cache_options.ttl=12h");
+    expect(text(item.split('<tr class="run">')[1]!)).toContain("openai-12h/S1 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · prompt_cache_options.ttl=12h");
     const strip = evaluationStrip(sol, CACHE_AGES_S);
     expect(strip).toContain('title="Long retention: the requests sent prompt_cache_options.ttl=12h. Evaluated on 2026-11-04."');
     expect(text(strip)).toMatch(/^Long 12h /);
@@ -722,7 +773,7 @@ describe("the age columns of results by age", () => {
     // 30 minutes has no column here: the lifetime (5 of 6) and each evaluation (2 of 3, 3 of 3) say it in words, under the lifetime's row.
     expect(heads(html)).not.toContain("30 min");
     expect(text(html)).toContain("First miss 30 min · 13 of 20 checks hit 2 evaluations · raw results 100 2/2 100 6/6 0 0/6 Tested from 10 min · Also checked: 30 min 83% (5/6) cpa-8.0.53/K1-beta");
-    expect(text(html)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 30 min 67% (2/3) Raw result");
+    expect(text(html)).toContain("cpa-8.0.53/K1-beta 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · format=messages, ttl=1h, beta=extended-cache-ttl-2025-04-11 · Also checked: 30 min 67% (2/3) Raw result");
     expect(text(html)).toContain("Also checked: 30 min 100% (3/3) Raw result");
     // 1 h 5 has a column, so it is no longer in words.
     expect(text(html)).not.toContain("Also checked: 1 h 5");

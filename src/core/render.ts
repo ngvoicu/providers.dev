@@ -12,6 +12,8 @@ import {
   type CacheLifetimeItem,
   type CacheResult,
   type EntryCache,
+  type LifetimeProof,
+  type ProofClient,
   type RetentionProfile,
 } from "./cache.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -831,13 +833,13 @@ const heldBackOf = (evaluations: readonly CacheEvaluation[], profile: RetentionP
  * gives it (the measured statement of `safe`: what the checks did, the client and the date), and how many clients and
  * settings were evaluated. With no evaluation, or none that counts, it says so.
  */
-function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], evaluations: readonly CacheEvaluation[], safe: SafeValue, access: Summary["access"], columns: readonly Column[], today: Today, findings: readonly CacheFinding[] = []): string {
+function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem[], evaluations: readonly CacheEvaluation[], safe: SafeValue, access: Summary["access"], columns: readonly Column[], today: Today, findings: readonly CacheFinding[] = [], proofs: readonly LifetimeProof[] = []): string {
   const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
   const count = `<div class="profile-count">${items.length === 1 ? "1 client and setting" : `${exact(items.length)} clients and settings`}</div>`;
   // An evaluation held back whose client and setting have no lifetime: no evaluation of that setting counts.
   const orphans = evaluations.filter((run) => run.why_not === "thin" && run.retention_profile === profile && !items.some((item) => item.client === run.client && item.setting_id === run.setting_id));
   const held = orphans.map((run) => `<div class="rests-on no-count held-back">${heldBackBand(run)}</div>`).join("");
-  const said = findings.map((finding) => findingLine(finding, today)).join("");
+  const said = findings.map((finding) => findingLine(finding, today)).join("") + proofs.map(proofLine).join("");
   let facts: string;
   if (items.length === 0) facts = held || said ? `<div class="profile-line"><div class="rests">${held || '<div class="rests-on no-count">No evaluation</div>'}${said}</div></div>` : '<span class="muted">No evaluation</span>';
   else if (measured) {
@@ -858,6 +860,125 @@ function profileRow(profile: RetentionProfile, items: readonly CacheLifetimeItem
     facts = `<div class="profile-line">${none || held || said ? `<div class="rests">${none}${held}${said}</div>` : ""}${count}</div>`;
   }
   return `<tbody class="profile"><tr><th scope="rowgroup" title="${PROFILE_TITLE[profile]}">${PROFILE_WORD[profile]} retention</th><td class="profile-facts" colspan="${1 + columns.length}">${facts}</td></tr></tbody>`;
+}
+
+/** The short names of the clients in a proof's line; any other client is named by its label. */
+const PROOF_CLIENT: Record<string, string> = {
+  "claude-code": "Claude Code",
+  "codex-cli": "the Codex CLI",
+  "devin-cli": "the Devin CLI",
+  "muse-code": "Muse Code",
+  "antigravity-cli": "the Antigravity CLI",
+  pi: "Pi",
+  "agent+cliproxyapi": "Pi via Provimux",
+  direct: "groundtruth's probe",
+  cliproxyapi: "groundtruth's probe via Provimux",
+};
+/** The size of the prompt an evaluation cached, in words: "24,000-token prompt", or that it is not established. Since 1.29.0. */
+export const promptText = (tokens: number | null): string => (tokens === null ? "Prompt size not established" : `${exact(tokens)}-token prompt`);
+const proofClient = (client: ProofClient): string => PROOF_CLIENT[client.client] ?? client.client_label;
+/** "a, b or c". */
+const orList = (items: readonly string[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items.at(-1)}`);
+
+/** groundtruth's ages in a reason ("32.5m", "1h") as the page writes them ("32.5 min", "1 h"). */
+const reasonAges = (words: string): string => words.replace(/\b(\d+(?:\.\d+)?)m\b/g, "$1 min").replace(/\b(\d+(?:\.\d+)?)h\b/g, "$1 h");
+
+/**
+ * The reasons of a proof in plain words, each once, in a fixed order: when and through what it was measured, what was
+ * recorded, the prompt size, then the counting rules, then the newer run that replaces one (`stale`, its
+ * `replaced_by`). A prompt below or above the realistic size is said once, with the size the bar asks for. The reasons
+ * the line says otherwise (a missing client) or that say nothing of the value (a run another of its setting outranks,
+ * groundtruth's probe) are left out; a code the site does not know is given as it is.
+ */
+function proofReasons(reasons: readonly string[]): string[] {
+  const said = new Map<number, Set<string>>();
+  const say = (rank: number, text: string): void => void (said.get(rank) ?? said.set(rank, new Set()).get(rank)!).add(text);
+  for (const reason of reasons) {
+    const at = reason.indexOf(":");
+    const code = at < 0 ? reason : reason.slice(0, at);
+    const words = at < 0 ? "" : reason.slice(at + 1).trim();
+    switch (code) {
+      case "client_missing":
+      case "not_a_client_people_use":
+      case "not_standing":
+        break;
+      case "stale": {
+        const by = /;\s*(\S+) replaces it\s*$/.exec(words)?.[1];
+        say(11, by ? `replaced by the newer run ${by}` : "replaced by a newer run");
+        break;
+      }
+      case "not_measured":
+        say(0, "not measured");
+        break;
+      case "before_2026-11-24":
+        say(1, "measured before 24 November 2026");
+        break;
+      case "old_gateway":
+        say(2, "through a gateway older than Provimux 8.1.8");
+        break;
+      case "versions_not_recorded":
+        say(3, "versions not recorded");
+        break;
+      case "size_not_recorded":
+        say(4, "prompt size not recorded");
+        break;
+      case "size_not_established":
+        say(4, "prompt size not established");
+        break;
+      case "size_below_realistic": {
+        const bar = /the bar is ([\d,]+)/.exec(words)?.[1];
+        say(5, bar ? `a prompt below ${bar} tokens` : "a prompt below the realistic size");
+        break;
+      }
+      case "size_above_realistic": {
+        const bar = /the bar is ([\d,]+)/.exec(words)?.[1];
+        say(5, bar ? `a prompt above ${bar} tokens` : "a prompt above the realistic size");
+        break;
+      }
+      case "stopped_at_cold_control":
+        say(6, "a control that was not warm (no sample primed)");
+        break;
+      case "counting_rules":
+        say(6, "held back by the counting rules");
+        break;
+      case "thin_ages":
+        say(7, "too few checks at some ages");
+        break;
+      case "ages_jump":
+        say(8, words ? reasonAges(words) : "a jump between the ages checked");
+        break;
+      case "documented_age_unchecked":
+        say(9, words ? `${reasonAges(words)} not checked` : "a documented lifetime not checked");
+        break;
+      case "documented_ages_missing":
+        say(9, words ? reasonAges(words.replace(/\s*\(.*\)\s*$/, "")) : "a documented lifetime not checked with the age after it");
+        break;
+      default:
+        say(12, reason);
+    }
+  }
+  return [...said.entries()].sort(([a], [b]) => a - b).flatMap(([, texts]) => [...texts]);
+}
+
+/**
+ * Whether one measured value of a retention is proven, on one plain line (`proofs` of the entry's lifetime record,
+ * since 1.29.0): the lifetime asked, then proven with the clients that show it, or not proven with what is missing, the
+ * clients first, then what the runs here lack. The bar is said once, in the methodology. Nothing is decided here.
+ */
+function proofLine(proof: LifetimeProof): string {
+  const seconds = proof.value === null ? undefined : lifetimeSeconds(proof.value);
+  const asked = proof.value === null ? "No lifetime asked" : `${seconds === undefined ? proof.value : span(seconds)} asked`;
+  const head = `<span class="proof-mark ${proof.met ? "proven" : "unproven"}">${proof.met ? "Proven" : "Not proven"}</span> · ${e(asked)}`;
+  let text: string;
+  if (proof.met) text = `measured by the bar through ${e(andList(proof.clients_present.map(proofClient)))}`;
+  else {
+    const missing = proof.clients_missing.length > 0 ? `not yet measured by the bar through ${andList(proof.clients_missing.map(proofClient))}` : "";
+    const lacks = proofReasons(proof.reasons);
+    const runs = lacks.length > 0 ? `the runs here: ${lacks.join(", ")}` : "";
+    text = e([missing, runs].filter(Boolean).join("; ") || "the bar is not met");
+  }
+  const none = proof.not_applicable.length > 0 ? ` (not asked of ${e(orList(proof.not_applicable.map((item) => `${proofClient(item)}: ${item.why}`)))})` : "";
+  return `<div class="proof-line" title="The bar a value must meet to be proven is in the methodology.">${head}: ${text}${none}.</div>`;
 }
 
 /**
@@ -919,7 +1040,7 @@ function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]):
   const proxy = proxyAskedText(run);
   // An evaluation held back says why, in its own line: it is "Held back", never "Not counted".
   const held = run.why_not === "thin" ? `<div class="held-back" title="${HELD_BACK_TITLE}">${e(heldBackText(run))}</div>` : "";
-  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}${held}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
+  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}${held}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))} · ${e(promptText(run.prompt_tokens))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
 /**
@@ -1004,7 +1125,8 @@ function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, Safe
     const named = safe[profile].source === "measured" ? (safe[profile].sources.find((item) => item.source === "measured")?.evaluation_id ?? null) : null;
     const value: ProfileValue = { named, from: valueFrom(safe[profile], "The value", today) };
     const findings = cache.findings.filter((finding) => finding.retention_profile === profile);
-    return profileRow(profile, ordered, cache.evaluations, safe[profile], access, columns, today, findings) + ordered.map((item) => itemRows(item, measured, cache.evaluations, value, today, columns)).join("");
+    const proofs = record.proofs.filter((proof) => proof.retention_profile === profile);
+    return profileRow(profile, ordered, cache.evaluations, safe[profile], access, columns, today, findings, proofs) + ordered.map((item) => itemRows(item, measured, cache.evaluations, value, today, columns)).join("");
   }).join("");
   // An evaluation that is in no lifetime (no timed result, and a control that hit) is still on the page.
   const named = new Set(record.lifetimes.flatMap((item) => item.evaluation_ids));

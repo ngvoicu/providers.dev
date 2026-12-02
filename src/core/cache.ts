@@ -111,6 +111,58 @@ export interface CacheEvaluation {
   stands: boolean;
   /** The fields of `request_settings` the proxy added, which the client did not send (groundtruth's `added_by_proxy`); {} = none. With `request_settings`, the whole setting. */
   added_by_proxy: JsonObject;
+  /** The size of the prompt it cached, in tokens, as the results repository establishes it. Null = not established. Since 1.29.0. */
+  prompt_tokens: number | null;
+}
+
+/** A client a proof names: its public id and label, as on the evaluations. */
+export interface ProofClient {
+  client: string;
+  client_label: string;
+}
+
+/**
+ * Build only, never published: the proof of one run as the measurements file gives it (groundtruth's docs/proof.md),
+ * its clients named. Whether the run's value meets the owner's bar: measured, through each client people use on the
+ * route, recent and through a current gateway with the versions recorded, at the realistic prompt size, by the counting
+ * rules. The site decides none of it again; the lifetime record publishes it per value (`LifetimeProof`).
+ */
+export interface CacheProof {
+  /** The value meets the bar. True exactly when `reasons` is empty. */
+  met: boolean;
+  /** The clients people use on the route that have a run of the value meeting the bar by itself. */
+  clients_present: ProofClient[];
+  /** Those that have none. */
+  clients_missing: ProofClient[];
+  /** Clients the bar cannot ask for on this value, and why, in the measurements file's words. Empty = none. */
+  not_applicable: (ProofClient & { why: string })[];
+  /** Why not, each `code: words` as the measurements file words it; empty exactly when `met`. */
+  reasons: string[];
+}
+
+/**
+ * The proof of one measured value of an entry: its access method, model and the lifetime its requests asked for (none
+ * asked is the default), over the entry's evaluations of it. Since 1.29.0.
+ */
+export interface LifetimeProof {
+  retention_profile: RetentionProfile;
+  route: string;
+  route_label: string;
+  /** The request field that asked for the lifetime. Null = none was asked for. */
+  parameter: string | null;
+  /** The value sent in it. Null together with `parameter`. */
+  value: string | null;
+  /** True where an evaluation of the value meets the bar (`met_by`). False where none does. */
+  met: boolean;
+  /** The evaluations of the value that meet the bar. Empty = none. */
+  met_by: string[];
+  clients_present: ProofClient[];
+  clients_missing: ProofClient[];
+  not_applicable: (ProofClient & { why: string })[];
+  /** Empty where `met`. Else the reasons of the evaluations of the value that stand (of all of them where none stands), each once, a missing client last. */
+  reasons: string[];
+  /** The entry's evaluations of the value, newest first, then by id. */
+  evaluation_ids: string[];
 }
 
 export type EvaluationWhyNot = "thin" | "no_timed_check";
@@ -277,6 +329,8 @@ export interface CacheLifetimeRecord {
   short: SafeLifetime;
   long: SafeLifetime;
   lifetimes: CacheLifetimeItem[];
+  /** The proof of each value measured on the entry whose evaluations carry one, short first, then by the lifetime asked. Since 1.29.0. */
+  proofs: LifetimeProof[];
 }
 
 const UNIT_SECONDS: Record<string, number> = { ms: 0.001, s: 1, m: 60, h: 3600, d: 86400 };
@@ -553,7 +607,7 @@ const emptySafeLifetime = (): SafeLifetime => ({
 
 /** The lifetime record of an entry nothing is known about: both profiles null, an empty list. */
 export function emptyCacheLifetime(): CacheLifetimeRecord {
-  return { short: emptySafeLifetime(), long: emptySafeLifetime(), lifetimes: [] };
+  return { short: emptySafeLifetime(), long: emptySafeLifetime(), lifetimes: [], proofs: [] };
 }
 
 /**
@@ -604,6 +658,7 @@ export function cacheLifetime(
   evaluations: readonly CacheEvaluation[],
   sourceOf: (mode: CacheMode | null) => { source: LifetimeSource; date: string | null },
   access: EntryAccess = "api",
+  proofOf: (evaluation: CacheEvaluation) => CacheProof | null = () => null,
 ): CacheLifetimeRecord {
   // A row's members are the evaluations that stand; one held back, or one a newer evaluation of its setting replaced,
   // is in no row. The lifetime, the parameter, the value and who asked are functions of the setting.
@@ -668,7 +723,59 @@ export function cacheLifetime(
     }
     return record;
   };
-  return { short: safe("short"), long: safe("long"), lifetimes };
+  return { short: safe("short"), long: safe("long"), lifetimes, proofs: lifetimeProofs(evaluations, proofOf) };
+}
+
+const MISSING_CLIENT = /^client_missing:/;
+
+/**
+ * The proof of each value measured on an entry, from its evaluations' proofs (groundtruth's: one value is a route, a
+ * model and the lifetime asked, and every run of it carries the same clients present and missing). A value meets the
+ * bar where one of its evaluations does; nothing else is decided here.
+ */
+export function lifetimeProofs(evaluations: readonly CacheEvaluation[], proofOf: (evaluation: CacheEvaluation) => CacheProof | null): LifetimeProof[] {
+  const groups = new Map<string, CacheEvaluation[]>();
+  for (const run of evaluations) {
+    const key = JSON.stringify([run.retention_profile, run.route, run.parameter, run.value]);
+    groups.set(key, [...(groups.get(key) ?? []), run]);
+  }
+  // A value none of whose evaluations carries a proof (a measurements file written before groundtruth added it) has none.
+  const proofs = [...groups.values()].flatMap((runs): LifetimeProof[] => {
+    const ordered = [...runs].sort((a, b) => byCharacters(b.date, a.date) || byCharacters(a.id, b.id));
+    const first = ordered[0]!;
+    const proved = ordered.flatMap((run) => {
+      const proof = proofOf(run);
+      return proof ? [{ run, proof }] : [];
+    });
+    const met = proved.filter((item) => item.proof.met);
+    const standing = proved.filter((item) => item.run.stands);
+    const read = (met[0] ?? standing[0] ?? proved[0])?.proof;
+    if (!read) return [];
+    const reasons = met.length > 0 ? [] : [...new Set((standing.length > 0 ? standing : proved).flatMap((item) => item.proof.reasons))];
+    return [{
+      retention_profile: first.retention_profile,
+      route: first.route,
+      route_label: first.route_label,
+      parameter: first.parameter,
+      value: first.value,
+      met: met.length > 0,
+      met_by: met.map((item) => item.run.id),
+      clients_present: structuredClone(read.clients_present),
+      clients_missing: structuredClone(read.clients_missing),
+      not_applicable: structuredClone(read.not_applicable),
+      reasons: [...reasons.filter((reason) => !MISSING_CLIENT.test(reason)), ...reasons.filter((reason) => MISSING_CLIENT.test(reason))],
+      evaluation_ids: ordered.map((run) => run.id),
+    }];
+  });
+  return proofs.sort(
+    (a, b) =>
+      profileRank(a.retention_profile) - profileRank(b.retention_profile) ||
+      (a.value === null ? 0 : 1) - (b.value === null ? 0 : 1) ||
+      (a.value === null ? 0 : lifetimeSeconds(a.value) ?? 0) - (b.value === null ? 0 : lifetimeSeconds(b.value) ?? 0) ||
+      byCharacters(a.value, b.value) ||
+      byCharacters(a.parameter, b.parameter) ||
+      byCharacters(a.route, b.route),
+  );
 }
 
 /**

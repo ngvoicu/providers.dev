@@ -1208,6 +1208,15 @@ keep models.dev's defaults, now stated by Anthropic's effort page in `data/autho
 other value changed. Step 5 reads the two values as any other: the one all the readings state, unknown where two
 differ or one states none. The worked examples are version 4. The number: `show-proof`, a branch not yet on `main`,
 had planned 1.28.0 too; this release took the next number free on GitHub's `main`, so that branch takes the next.
+1.29.0 added `proofs` to the lifetime record of every entry and summary, and `prompt_tokens` to every cache
+evaluation: whether each measured lifetime (one per access method and lifetime asked) meets the owner's bar
+(groundtruth's `docs/proof.md`), as groundtruth's measurements file gives it on each cache run, with the clients
+present and missing and the reasons where it does not, and the size of the prompt each evaluation cached (null where
+groundtruth does not establish it). The runs' own `proof` is not repeated on each evaluation: `/data/evaluations.json`
+would pass the 512 KB a route may parse. An entry's page says on one line per lifetime asked whether it is proven, and
+what is missing where it is not; each evaluation's row gives its prompt size beside its versions. Measured limits carry
+no proof in groundtruth's file, and none is published or shown for them. The worked examples stay version 4, with
+`api` 1.29.0. No value changed.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

@@ -1726,6 +1726,22 @@
   .rests-finding .rests-by code {
     font-size: 0.76rem;
   }
+  /* Whether each measured value of a retention is proven, one plain line each */
+  .proof-line {
+    margin-top: 0.35rem;
+    color: var(--fg-soft);
+    font-size: 0.84rem;
+    line-height: 1.4;
+  }
+  .proof-mark {
+    font-weight: 600;
+  }
+  .proof-mark.proven {
+    color: var(--measured);
+  }
+  .proof-mark.unproven {
+    color: var(--warn);
+  }
   .profile-count {
     color: var(--muted);
     font-size: 0.8rem;

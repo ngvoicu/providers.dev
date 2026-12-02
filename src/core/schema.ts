@@ -653,6 +653,24 @@ export const CountingRules = z.looseObject({
   doc: z.string(),
 });
 export type CountingRules = z.infer<typeof CountingRules>;
+/**
+ * The proof of a value of the measurements file (groundtruth's docs/proof.md): `met` exactly when `reasons` is empty;
+ * the clients by the file's ids; `not_applicable` only where it applies, a client and why. A proof that contradicts
+ * itself is refused rather than read one way or another.
+ */
+export const ObservedProof = z
+  .looseObject({
+    met: z.boolean(),
+    clients_present: z.array(z.string()),
+    clients_missing: z.array(z.string()),
+    reasons: z.array(z.string().min(1)),
+    not_applicable: z.record(z.string(), z.string()).optional(),
+  })
+  .superRefine((proof, ctx) => {
+    if (proof.met !== (proof.reasons.length === 0)) ctx.addIssue({ code: "custom", path: ["met"], message: `A proof is met exactly when it gives no reason; this one is ${proof.met ? "met with reasons" : "not met and gives no reason"}.` });
+    if (proof.met && proof.clients_missing.length > 0) ctx.addIssue({ code: "custom", path: ["clients_missing"], message: "A proof that is met misses no client." });
+  });
+export type ObservedProof = z.infer<typeof ObservedProof>;
 const check = z.looseObject({ age: z.string().optional(), age_s: z.number(), warm: z.number(), total: z.number() });
 export const ObservedRun = z.looseObject({
   id: z.string(),
@@ -699,6 +717,12 @@ export const ObservedRun = z.looseObject({
   tools: z.record(z.string(), z.string().nullable()).optional(),
   /** The fields of options a proxy added to the requests, which the client did not send (groundtruth, from 2026-11-29). */
   added_by_proxy: z.record(z.string(), z.json()).optional(),
+  /** The size of the prompt the run cached, in tokens. Absent or null = not established. */
+  prompt_tokens: z.int().min(0).nullable().optional(),
+  /** Whether the run's value meets the owner's bar (groundtruth, from 2026-12-03, its docs/proof.md). Absent in older files. Cache runs only: a limits row carries none. */
+  proof: ObservedProof.optional(),
+  /** The id of the newer current run that replaces this stale one (groundtruth's `replaced_by`, with `stale`). */
+  replaced_by: z.string().optional(),
 })
   // A run has one check result per age: groundtruth keys a run's checks by age, also where one run continues another.
   // A file that holds an age twice is wrong, and is refused rather than read in an order-dependent way.

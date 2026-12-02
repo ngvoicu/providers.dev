@@ -15,7 +15,9 @@ import {
   type CacheFinding,
   type CacheFindingRun,
   type CacheMode,
+  type CacheProof,
   type EvaluationTools,
+  type ProofClient,
   type CacheRetention,
   type EntryCache,
   type LifetimeSource,
@@ -51,6 +53,7 @@ import {
   type MeasurementLabels,
   type ModelExtension,
   type ObservedFile,
+  type ObservedProof,
   type OverrideFile,
   type ProviderExtension,
   type Provenance,
@@ -734,6 +737,8 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   // 5. Measurements land on the entry they were taken on. They never replace a documented value.
   const evaluations = new Map<PublishedModel, CacheEvaluation[]>();
+  // The proof of each published run (build only): the lifetime record publishes it per value.
+  const runProofs = new Map<CacheEvaluation, CacheProof>();
   const findings = new Map<PublishedModel, CacheFinding[]>();
   if (observed) {
     const routeLabel = (route: string): string => observed.routes[route] ?? route;
@@ -813,6 +818,19 @@ export function resolve(input: ResolveInput): ResolveResult {
       return { probe: one("probe"), client: one("client"), pi: one("pi"), pi_extension: one("pi_extension"), pi_provimux: one("pi_provimux"), provimux: one("provimux"), cliproxyapi: one("cliproxyapi"), transport: one("transport"), cache_warming: one("cache_warming") };
     };
 
+    // A run's proof as the measurements file gives it, its clients named by their public ids and labels. Build only:
+    // the lifetime record publishes it per value (`proofs`), not on each evaluation.
+    const proofOf = (proof: ObservedProof): CacheProof => {
+      const named = (client: string): ProofClient => clientOf(client);
+      return {
+        met: proof.met,
+        clients_present: proof.clients_present.map(named),
+        clients_missing: proof.clients_missing.map(named),
+        not_applicable: Object.entries(proof.not_applicable ?? {}).map(([client, why]) => ({ ...named(client), why })),
+        reasons: [...proof.reasons],
+      };
+    };
+
     for (const run of observed.cache) {
       // A run taken with a client that lacked what the route needs says nothing about the provider. The runs published
       // are the newest of each setting and the one that gives the setting's value (`stands`), where they differ.
@@ -862,7 +880,9 @@ export function resolve(input: ResolveInput): ResolveResult {
         setting_id: run.setting_id,
         stands: run.stands,
         added_by_proxy: (run.added_by_proxy ?? {}) as JsonObject,
+        prompt_tokens: typeof run.prompt_tokens === "number" ? run.prompt_tokens : null,
       };
+      if (run.proof) runProofs.set(evaluation, proofOf(run.proof));
       (evaluations.get(model) ?? evaluations.set(model, []).get(model)!).push(evaluation);
     }
 
@@ -1196,7 +1216,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       const cache: EntryCache = {
         documented,
         retention,
-        lifetime: cacheLifetime(caching, own, lifetimeSource, extension.access),
+        lifetime: cacheLifetime(caching, own, lifetimeSource, extension.access, (evaluation) => runProofs.get(evaluation) ?? null),
         evaluations: own,
         findings: findings.get(model) ?? [],
       };
