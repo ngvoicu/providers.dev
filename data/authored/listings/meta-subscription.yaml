@@ -12,12 +12,12 @@
 # none". Meta's Muse Code overview says "Muse Code and the Model API are two ways to use the same model."
 # No level here is taken from the paid `meta` provider's listing.
 #
+# muse-spark-1.3-contributor: Meta's reasoning page says "max" is "not available with muse-spark-1.3-contributor";
+# Muse Code's configuration page says "Muse Code offers max in both Standard and Contributor mode", and its changelog
+# says Spark 1.3 contributor sessions "default to max reasoning effort". Every page agrees on "minimal" to "xhigh", so
+# those are its levels; "max" is undecided until measured, so it is not offered (the owner's decision of 2026-12-02).
+#
 # Not stated here, on purpose:
-#   the levels of muse-spark-1.3-contributor: Meta's reasoning page says "max" is "not available with
-#     muse-spark-1.3-contributor"; Muse Code's configuration page says "Muse Code offers max in both Standard and
-#     Contributor mode", and its changelog says Spark 1.3 contributor sessions "default to max reasoning effort". The
-#     pages disagree on one level, so the list of levels stays unknown; that it reasons and cannot be turned off is
-#     stated.
 #   Muse Wonder Full: Meta names it ("available only in Muse Code", on the Power Usage and Maximum Usage plans, and
 #     "also supports max") but gives no model ID and no list of levels.
 #   Contributor-mode Muse Wonder: Meta says Muse Wonder (and Wonder Full) are available in Contributor mode in Muse Code
@@ -128,11 +128,12 @@ rules:
     reason: Meta states that Muse Spark 1.3 supports all reasoning effort levels, "minimal" to "max".
     evidence: [*spark, *reasoning, *museCode]
   - models: [muse-spark-1.3-contributor]
-    set: { name: Muse Spark 1.3 Contributor }
+    set: { name: Muse Spark 1.3 Contributor, reasoning: { levels: [minimal, low, medium, high, xhigh] } }
     reason: >-
-      Meta's Muse Spark page names this Contributor-mode variant. Its levels are not stated here: Meta's reasoning page
-      says "max" is not available with it, while Muse Code's pages say Muse Code offers max in Contributor mode and that
-      Spark 1.3 contributor sessions default to max.
+      Meta's Muse Spark page names this Contributor-mode variant. Its levels are those all of Meta's pages agree on,
+      "minimal" to "xhigh". "max" is left out: Meta's reasoning page says "max" is not available with it, while Muse
+      Code's configuration page says Muse Code offers max in Contributor mode and its changelog says Spark 1.3
+      contributor sessions default to max. Undecided until measured, so not offered.
     evidence:
       - *spark
       - *reasoning
