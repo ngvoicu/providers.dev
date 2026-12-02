@@ -310,12 +310,15 @@ describe("6. withheld", () => {
 });
 
 describe("7. what providers.dev states", () => {
-  it("a correction that changes the reading states; one of another field or a redundant one states nothing", () => {
+  it("an override of the fields read states, also one the import already agrees with; one of another field states nothing", () => {
     const other = build({ overrides: [override(["m"], { limit: { output: 32000 } })] });
     expect(brief(other.safe("lab/m").input_window.sources)).toEqual([["models.dev", 900000]]);
     expect(brief(other.safe("lab/m").max_output.sources)).toEqual([["providers.dev", 32000], ["models.dev", 64000]]);
+    // Decided from the override's presence, never from a difference (the review of provider-docs, 2026-12-02): an
+    // override that says what the import says is still providers.dev's statement, and comes before the documentation.
     const redundant = build({ overrides: [override(["m"], { limit: { input: 900000 } })] });
-    expect(brief(redundant.safe("lab/m").input_window.sources)).toEqual([["models.dev", 900000]]);
+    expect(brief(redundant.safe("lab/m").input_window.sources)).toEqual([["providers.dev", 900000], ["models.dev", 900000]]);
+    expect(redundant.safe("lab/m").input_window.agreement).toBe("agree");
     expect(redundant.issues).toContainEqual(expect.objectContaining({ code: "redundant-override" }));
     const ownCache = build({ overrides: [override(["m"], { capabilities: { cache: { explicit: { min_tokens: 1024 } } } })] });
     expect(brief(ownCache.safe("lab/m").cache_short.sources)).toEqual([["models.dev", 300]]);
@@ -328,7 +331,8 @@ describe("7. what providers.dev states", () => {
     ] });
     expect(safe("lab/m").input_window.sources[0]).toMatchObject({ source: "providers.dev", value: 800000, date: "2026-11-09", evidence_url: "https://example.com/b" });
     expect(safe("lab/m").cache_short.sources[0]).toMatchObject({ source: "providers.dev", value: 600, date: "2026-11-11", evidence_url: "https://example.com/c" });
-    expect(brief(safe("lab/m").cache_long.sources)).toEqual([["models.dev", 3600]]);
+    // The ttl list it writes states the long lifetime too, the same as the import's.
+    expect(brief(safe("lab/m").cache_long.sources)).toEqual([["providers.dev", 3600], ["models.dev", 3600]]);
   });
 
   it("an entry providers.dev adds states its own values, dated by its evidence; models.dev states nothing of it", () => {

@@ -349,7 +349,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>If models.dev changes a corrected field, the correction stays. The entry's provenance shows the new upstream value next to it.</li>
       <li>If a correction is removed, the current upstream value is published again at the next build.</li>
-      <li>If models.dev comes to agree with a correction, the build reports it as redundant so it can be removed.</li>
+      <li>If models.dev comes to agree with a correction, the build reports it as redundant so it can be removed. Until it is, it stays providers.dev's statement, which comes before the provider's documentation.</li>
       <li>If the entry a correction targets disappears upstream, the correction is not applied and no entry is recreated from it. It is listed under <a href="/evidence/#issues">open issues</a> and in <code>/api/v1/meta</code>.</li>
       <li>Every correction carries a reason and at least one source with a URL and a date. A build without them fails.</li>
     </ul>

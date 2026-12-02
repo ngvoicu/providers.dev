@@ -482,3 +482,18 @@ Each line is one worker. Sunday 6 December is the proof report.
 - **A docs date is marked stale** in a warning's list after `stale_after_days`, like providers.dev's (D6).
 - The pages saved on 2026-12-02 are test fixtures (`tests/fixtures/provider-docs/anthropic/`), and
   `tests/provider-docs.test.ts` checks every value and quote of the file against them.
+- **A hand correction comes first by its presence (review, 2026-12-02).** Whether providers.dev states a quantity is
+  decided from what it authored (`stated` in `SafeFacts`): an override that touches the quantity's fields, including
+  one the import already agrees with (kept as `restated`, never published) and one that sets `null` where the import
+  has nothing; a price declaration or fold; an entry providers.dev adds, where it gives a value. Never from a
+  difference between the import and the published entry, which let the docs win in both cases. A cache change counts
+  for a lifetime where it writes a `ttl` list (for the profiles it gives a value), a part of the record holding one, or
+  says the entry does not cache or its cache is unknown; a mode's flag alone does not. On the dataset of 2026-12-02
+  this adds one item and changes no value: OpenRouter's GPT-6.1 Terra, GPT-6.2 Astra and GPT-6.2 Sol now name
+  providers.dev for the short lifetime too, since their override writes the `ttl` list `["30m", "12h"]`.
+- **The cache overlay keeps a hand correction.** Where an override sets the minimum or the breakpoints, the
+  correction is the value and the documentation's is a `provider-docs-differs` warning.
+- **`docsCost` is stricter.** A band's upper size must be above its lower one, so bands rise; one fast price for a model
+  priced in several bands is refused (it would make a fast row the page does not state); a fast or batch factor is
+  accepted only where it gives every authored price of every band it applies to exactly, compared as decimals with no
+  rounding first.

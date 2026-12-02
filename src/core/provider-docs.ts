@@ -105,15 +105,59 @@ export type ProviderDocsFile = z.infer<typeof ProviderDocsFile>;
 
 // ---- the record's price as models.dev's `cost` (D4)
 
-const factorOf = (part: number, base: number): number | null => (base > 0 ? Number((part / base).toPrecision(12)) : null);
+/** A number as the decimal it is written as (`String(n)`, the shortest that reads back the same): digits and scale. */
+function decimal(value: number): { digits: bigint; scale: number } {
+  const [mantissa, exponent = "0"] = String(value).toLowerCase().split("e");
+  const [whole = "0", fraction = ""] = mantissa!.split(".");
+  const scale = fraction.length - Number(exponent);
+  const digits = BigInt(`${whole}${fraction}`);
+  return scale >= 0 ? { digits, scale } : { digits: digits * 10n ** BigInt(-scale), scale: 0 };
+}
+/** a times 10^k as an integer at scale `scale` (a's own scale at most). */
+const at = (a: { digits: bigint; scale: number }, scale: number): bigint => a.digits * 10n ** BigInt(scale - a.scale);
+
+/**
+ * The one factor that turns every base price into the page's price for it, exactly, in decimals: no rounding before
+ * the comparison. Null where there is none: the first pair gives no terminating decimal factor, or the factor does not
+ * give every other price exactly.
+ */
+function exactFactor(pairs: readonly { base: number; price: number }[]): number | null {
+  const first = pairs[0];
+  if (!first || first.base <= 0) return null;
+  const p = decimal(first.price);
+  const b = decimal(first.base);
+  // factor = p / b = (p.digits * 10^b.scale) / (b.digits * 10^p.scale), as a decimal with at most 20 places.
+  const numerator = p.digits * 10n ** BigInt(b.scale);
+  const denominator = b.digits * 10n ** BigInt(p.scale);
+  let factor: { digits: bigint; scale: number } | null = null;
+  for (let places = 0; places <= 20 && factor === null; places += 1) {
+    const scaled = numerator * 10n ** BigInt(places);
+    if (scaled % denominator === 0n) factor = { digits: scaled / denominator, scale: places };
+  }
+  if (factor === null) return null;
+  for (const pair of pairs) {
+    const base = decimal(pair.base);
+    const price = decimal(pair.price);
+    // factor * base, at scale factor.scale + base.scale, against the price at the same scale.
+    const scale = factor.scale + base.scale;
+    if (scale < price.scale || factor.digits * base.digits !== at(price, scale)) return null;
+  }
+  const text = factor.digits.toString().padStart(factor.scale + 1, "0");
+  return Number(factor.scale === 0 ? text : `${text.slice(0, -factor.scale)}.${text.slice(-factor.scale)}`);
+}
 
 /**
  * A record's price in models.dev's `cost` shape, so that `pricingOf`, `priceParts` and the comparison of prices read
- * one form of a price. It refuses rather than guesses: a row that does not join the one before it (a row over N
- * follows a row up to N; the last row has no upper size), a fast or batch price that is not one factor of the base
- * price for every part and row, or batch rows that are not the price's rows. The multipliers are written in the order
- * models.dev uses: fast, region, batch. The pages give the fast and batch prices of input and output only, and say in
- * words that the cache multipliers apply on top: a factor on every text price says exactly that.
+ * one form of a price. It refuses rather than guesses:
+ * - bands by prompt size that do not rise: a row over N follows a row up to N, a row's upper size is above its lower
+ *   one, the first row has no lower size and the last no upper size;
+ * - a fast price for a model priced in several bands: the page's one fast row would make a second one the page does
+ *   not state;
+ * - a fast or batch price that is not one factor of the base price, exactly as decimals, for every part and every band
+ *   it applies to (`exactFactor`), or batch rows that are not the price's rows.
+ * The multipliers are written in the order models.dev uses: fast, region, batch. The pages give the fast and batch
+ * prices of input and output only, and say in words that the cache multipliers apply on top: a factor on every text
+ * price says exactly that.
  */
 export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonObject } | { error: string } {
   const rows = price.rows;
@@ -122,6 +166,7 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     const before = rows[index - 1];
     if (index === 0 && row.prompt_over !== undefined) return { error: "the first price row is a row over a size" };
     if (before && (before.prompt_up_to === undefined || row.prompt_over !== before.prompt_up_to)) return { error: `price row ${index + 1} does not follow the row before it (over ${row.prompt_over ?? "no size"}, after up to ${before.prompt_up_to ?? "no size"})` };
+    if (row.prompt_over !== undefined && row.prompt_up_to !== undefined && row.prompt_up_to <= row.prompt_over) return { error: `price row ${index + 1} is for prompts over ${row.prompt_over} and up to ${row.prompt_up_to}: its upper size must be above its lower one` };
     if (index === rows.length - 1 && row.prompt_up_to !== undefined) return { error: "the last price row has an upper size" };
   }
   const base = rows[0]!;
@@ -135,8 +180,9 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
   }
   const multipliers: Json[] = [];
   if (price.fast) {
-    const factor = factorOf(price.fast.input, base.input);
-    if (factor === null || factor !== factorOf(price.fast.output, base.output)) return { error: `the fast price (${price.fast.input} / ${price.fast.output}) is not one factor of the base price (${base.input} / ${base.output})` };
+    if (rows.length > 1) return { error: `one fast price (${price.fast.input} / ${price.fast.output}) for a price in ${rows.length} bands: the page states no fast price for the other bands` };
+    const factor = exactFactor([{ base: base.input, price: price.fast.input }, { base: base.output, price: price.fast.output }]);
+    if (factor === null) return { error: `the fast price (${price.fast.input} / ${price.fast.output}) is not one factor of the base price (${base.input} / ${base.output})` };
     multipliers.push({ when: { service_tier: { equals: "fast" } }, factor: { text: factor } });
   }
   if (price.us_only !== undefined) multipliers.push({ when: { region: { equals: "us" } }, factor: { text: price.us_only } });
@@ -144,9 +190,8 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (price.batch.length !== rows.length || price.batch.some((row, index) => row.prompt_up_to !== rows[index]!.prompt_up_to || row.prompt_over !== rows[index]!.prompt_over)) {
       return { error: "the batch rows are not the price's rows, size for size" };
     }
-    const factors = price.batch.flatMap((row, index) => [factorOf(row.input, rows[index]!.input), factorOf(row.output, rows[index]!.output)]);
-    const factor = factors[0];
-    if (factor === null || factor === undefined || factors.some((item) => item !== factor)) return { error: `the batch prices are not one factor of the base prices (${factors.join(", ")})` };
+    const factor = exactFactor(price.batch.flatMap((row, index) => [{ base: rows[index]!.input, price: row.input }, { base: rows[index]!.output, price: row.output }]));
+    if (factor === null) return { error: `the batch prices (${price.batch.map((row) => `${row.input} / ${row.output}`).join(", ")}) are not one factor of the base prices` };
     multipliers.push({ when: { batch: { equals: true } }, factor: { text: factor } });
   }
   const cost: JsonObject = { text: { input, output } };

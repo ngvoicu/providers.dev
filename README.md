@@ -269,10 +269,16 @@ quotes:
 - One record per entry of the set's providers. A row of the pages' tables with no entry goes under `not_taken` with
   its reason. A record with no entry, or an entry with no record, is a warning.
 - `docsCost` turns a record's price into models.dev's `cost` shape: the rows as the base price and overrides by size,
-  then the multipliers fast, region and batch. It fails the build where the fast or the batch price is not one factor
-  of the base price for every part and row, or where the rows do not join.
+  then the multipliers fast, region and batch. It fails the build where a row's sizes do not follow the row before it
+  or do not rise (over 100,000 then up to 50,000), where a model priced in several bands has one fast price, or where
+  the fast or the batch factor does not give every authored price of every band exactly, compared as decimals (an
+  output of 40.00000000002 for a factor of 2 is refused).
 - The record's lifetimes and default are checked against the entry's `cache.retention` control; the build fails where
-  they part. Its minimum and breakpoints are laid over `cache.documented`.
+  they part. Its minimum and breakpoints are laid over `cache.documented`, except where an override sets them: the
+  correction stays, and the build warns of the documentation's value.
+- A hand correction (an override) always comes before the documentation, also one that sets the same value as the
+  import, or `null` where the import has nothing: providers.dev's statement is decided from the override's presence,
+  never from a difference between the import and the published entry.
 - A subscription entry takes the documented price of the API entry its price refers to (`price_from`), and no limit.
 
 The file is what is published; nothing is read from a live page at build. Save the page's markdown (its address with
