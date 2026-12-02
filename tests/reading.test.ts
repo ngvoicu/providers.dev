@@ -36,9 +36,14 @@ const LISTS = [
   "The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none.",
   "Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty.",
   "The order of the items never makes a list unknown: the same items in another order are those items, in the first one's order.",
-  "The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.",
+  "The first is the first in step 1's order: Pi's providers in the order /api/v1/pi-providers lists them; a gateway's accounts in the order it tries them, and within an account the entries its answers named, newest first, each once.",
+  "The order of the kinds of input carries no meaning, and a client must not depend on it.",
+  "The service tiers are not part of this item-by-item reading: a request's tier is priced from the whole row above, as before.",
 ];
-const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order"];
+const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order", "r8-empty-beside-not-stated", "r8-only-none-in-common", "r8-same-ref-twice-in-one-account", "r8-order-of-pi-providers"];
+/** The one value of the archived version 1 that the rule of version 3 changes. */
+const CHANGED_FROM_V1 = { id: "r8-a-name-on-two-accounts", field: "input_kinds", was: null, now: ["text"] } as const;
+const summaries = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "reading-examples-summaries.json"), "utf8")) as { version: number; examples: Array<{ id: string; values: Values }> };
 const NEXT_REQUEST = "An answer's own report of its cache writes by lifetime prices that answer's writes, but says nothing about the next request.";
 const BEFORE_FIRST = "A reading keeps no past periods: an instant before the first period is unknown, not the first period's price.";
 
@@ -64,11 +69,29 @@ describe("the worked examples, version 3", () => {
     expect(new Set(file.examples.map((one) => one.id)).size).toBe(file.examples.length);
   });
 
-  it("has the examples of version 1 with the same values, the instant before the first period and the four of the lists", () => {
+  it("has the examples of version 1 with the same values but one, the instant before the first period and the nine of the lists", () => {
     expect(v1.version).toBe(1);
     const byId = new Map(file.examples.map((one) => [one.id, one]));
-    for (const old of v1.examples) expect(byId.get(old.id)?.values, old.id).toEqual(old.values);
-    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual(["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order", "step3-before-the-first-period"]);
+    for (const old of v1.examples) {
+      const now = byId.get(old.id)?.values;
+      if (old.id !== CHANGED_FROM_V1.id) expect(now, old.id).toEqual(old.values);
+      else {
+        // The one exception, asserted: version 1 read the kinds whole (unknown), version 3 item by item (text).
+        expect(old.values[CHANGED_FROM_V1.field]).toEqual(CHANGED_FROM_V1.was);
+        expect(now?.[CHANGED_FROM_V1.field]).toEqual(CHANGED_FROM_V1.now);
+        expect({ ...now, [CHANGED_FROM_V1.field]: null }).toEqual({ ...old.values, [CHANGED_FROM_V1.field]: null });
+      }
+    }
+    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual([...LIST_EXAMPLES, "step3-before-the-first-period"]);
+  });
+
+  it("the summaries reader's examples of version 3 give the same values under every id they share with this file", () => {
+    expect(summaries.version).toBe(3);
+    const byId = new Map(file.examples.map((one) => [one.id, one]));
+    const shared = summaries.examples.filter((one) => byId.has(one.id));
+    for (const one of shared) expect(one.values, one.id).toEqual(byId.get(one.id)!.values);
+    expect(summaries.examples.map((one) => one.id)).toEqual([...v1.examples.map((one) => one.id), ...LIST_EXAMPLES]);
+    expect(shared.length).toBe(summaries.examples.length);
   });
 
   it("step 5 reads the two lists item by item: each case has its example, and one example of version 2 changed", () => {
@@ -83,6 +106,13 @@ describe("the worked examples, version 3", () => {
     expect([values("r8-no-item-in-common").input_kinds, values("r8-no-item-in-common").reasoning_levels]).toEqual([null, []]);
     // The same items in another order: those items, in the first one's order (version 2 gave unknown).
     expect([values("r8-same-items-other-order").input_kinds, values("r8-same-items-other-order").reasoning_levels]).toEqual([["text", "image"], ["low", "medium", "high"]]);
+    // An empty list beside a list not stated; only none in common; one ref twice in one account; Pi's providers' order.
+    expect([values("r8-empty-beside-not-stated").input_kinds, values("r8-empty-beside-not-stated").reasoning_levels]).toEqual([null, null]);
+    expect([values("r8-only-none-in-common").input_kinds, values("r8-only-none-in-common").reasoning_levels]).toEqual([["text"], ["none"]]);
+    expect(values("r8-same-ref-twice-in-one-account").entries).toEqual(["acme/acme-sight"]);
+    expect([values("r8-same-ref-twice-in-one-account").input_kinds, values("r8-same-ref-twice-in-one-account").reasoning_levels]).toEqual([["image", "text"], ["high", "low", "medium"]]);
+    expect(values("r8-order-of-pi-providers").entries).toEqual(["acme-plan/acme-sight", "acme/acme-sight"]);
+    expect([values("r8-order-of-pi-providers").input_kinds, values("r8-order-of-pi-providers").reasoning_levels]).toEqual([["text", "image"], ["low", "medium", "high"]]);
     // Version 2 gave unknown kinds here: text, image against text.
     expect(values("r8-a-name-on-two-accounts").input_kinds).toEqual(["text"]);
     expect(values("r8-a-name-on-two-accounts").reasoning_levels).toBeNull();

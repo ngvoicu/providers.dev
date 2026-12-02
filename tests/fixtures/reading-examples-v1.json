@@ -3107,7 +3107,7 @@
         "R7",
         "R8"
       ],
-      "says": "One name, a login and a key, either may answer: the smallest limits (one of them listed), the dearest whole price (acme-plan's, input 2 against 0.5), access and the long option unknown where they differ. Since API 1.27.2 the kinds are read item by item: text, which both list; the levels have no item in common, so unknown.",
+      "says": "One name, a login and a key, either may answer: the smallest limits (one of them listed), the dearest whole price (acme-plan's, input 2 against 0.5), the rest unknown where they differ.",
       "route": {
         "kind": "provimux",
         "model": "acme-large",
@@ -3155,9 +3155,7 @@
         "lifetime_s": 300,
         "long_retention": null,
         "reasoning_levels": null,
-        "input_kinds": [
-          "text"
-        ],
+        "input_kinds": null,
         "from_listing": [
           "window"
         ]

@@ -1150,10 +1150,15 @@ An item is stated where every one of them lists it, in the order the first lists
 (`none`) only where every one lists it; where one states no list (`null`) or they have no item in common, the list is
 unknown, and where every one states `[]` it is `[]`. Until then two lists that differed made the list unknown: a
 Claude login (`text`, `image`) beside Anthropic's API (`text`, `image`, `pdf`) gave no kinds at all, and the ChatGPT
-login beside OpenAI's API gave no levels for GPT-6.1 Terra. The service tiers keep their reading (a tier is a price),
-and so do access and the long option. The worked examples are version 3: `r8-a-name-on-two-accounts` gives the
-kinds `text` (unknown in version 2), and five examples are added, one of them the same items in another
-order, which version 2 read as unknown too (a Muse login beside Meta's API). No reading and no published value changed.
+login beside OpenAI's API gave no levels for GPT-6.1 Terra. The items come out in the order of the first in step 1's
+order (Pi's providers as `/api/v1/pi-providers` lists them, a gateway's accounts in the order it tries them, within one
+the entries its answers named, newest first); the same items in another order are those items, and the order of the
+kinds carries no meaning. The service tiers are not part of it: a request's tier is priced from the whole row, as
+before; access and the long option are still the one they all state. The worked examples are version 3:
+`r8-a-name-on-two-accounts` gives the kinds `text` (unknown in version 2), and nine examples are added, among them the
+same items in another order, which version 2 read as unknown too (a Muse login beside Meta's API). The reference
+reader's examples under the new rule are `tests/fixtures/reading-examples-summaries.json` (version 3, over the
+summaries); the archived version 1 stays as it was served. No reading and no published value changed.
 1.27.1 said more of `pricing.conditions`, a patch step with no change of structure: on `billing: reference` it holds
 those of the API entry, then what the subscription's own provider states of those rates for the entry. The Claude
 subscription entries carry Anthropic's: on usage credits, each token is billed at the standard API rates, which are
@@ -1425,10 +1430,14 @@ ones that need nothing of a request when it makes the readings (`src/core/readin
   client copies the file into its tests and runs it as its conformance test. `tests/reading.test.ts` runs every
   example through `src/core/reading.ts`, holds the guide to the sentences of R5 and R8 that the clients carry word for
   word, holds the guide, the site's code and the reference reader to the same sentences of step 5's two lists, and
-  checks that each example of version 1 has the same values in version 3. A change of a step changes the guide, the
+  checks that each example of version 1 has the same values in version 3 but one, asserted (the kinds of
+  `r8-a-name-on-two-accounts`). A change of a step changes the guide, the
   examples and their `version` in one commit (version 3, API 1.27.2: the two lists of step 5 item by item).
-- **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples of version 1
-  (`tests/fixtures/reading-examples-v1.json`, tested by `tests/reference-reader.test.ts`): R1 to R8 over the
+- **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples
+  (`tests/fixtures/reading-examples-summaries.json`, version 3, tested by `tests/reference-reader.test.ts`: the
+  examples of version 1, kept as they were served in `tests/fixtures/reading-examples-v1.json`, with the one value
+  step 5's lists change, and the nine examples of the lists, each with the values of `/reading-examples.json` under
+  the same id). A client whose reader reads the summaries copies that file. R1 to R8 over the
   summaries and the listings, kept for the site's own checks until every client reads the readings. The readings are
   held to it (`tests/readings.test.ts`, `npm run compare:readings`); the consistency check no longer reads it. It is
   not published; the npm package `providers-dev-reading` that once held it was never published,

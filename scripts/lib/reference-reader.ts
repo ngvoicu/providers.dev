@@ -3,8 +3,8 @@
 // five steps (src/core/reading.ts), and the readings are made by the build from the same answers. This file is kept for
 // the site's own checks only and is not published: the comparison of the readings with it
 // (scripts/lib/readings-compare.ts, tests/readings.test.ts, npm run compare:readings) and the consistency check
-// (npm run check:clients) read it, and its worked examples of version 1 (tests/fixtures/reading-examples-v1.json) are
-// its tests. It goes once every client reads the readings.
+// (npm run check:clients) read it, and its worked examples (tests/fixtures/reading-examples-summaries.json, version 3:
+// those of version 1, archived as served in tests/fixtures/reading-examples-v1.json, under step 5's lists) are its tests. It goes once every client reads the readings.
 //
 // It looks up and chooses, and does nothing else: it never multiplies a rate, takes a value from another entry or
 // another source, fills a blank or matches a name. Unknown is null. It reads no file and fetches nothing.
@@ -446,7 +446,7 @@ function agreed<T>(values: T[]): T | null {
 }
 
 /**
- * The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none. Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty. The order of the items never makes a list unknown: the same items in another order are those items, in the first one's order. The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.
+ * The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none. Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty. The order of the items never makes a list unknown: the same items in another order are those items, in the first one's order. The first is the first in step 1's order: Pi's providers in the order /api/v1/pi-providers lists them; a gateway's accounts in the order it tries them, and within an account the entries its answers named, newest first, each once. The order of the kinds of input carries no meaning, and a client must not depend on it. The service tiers are not part of this item-by-item reading: a request's tier is priced from the whole row above, as before.
  */
 function everyOneLists(lists: Array<string[] | null>): string[] | null {
   const [first, ...rest] = lists;

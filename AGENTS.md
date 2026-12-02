@@ -334,8 +334,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   R5 (`adds` null) and R8 (an unknown write price ranks as the dearest) stay word for word in the guide and in
   `src/core/reading.ts`, because the clients carry them; `tests/reading.test.ts` holds that, and runs every example.
   A change of a step changes the guide, the examples and their `version` in one commit. The reference reader
-  (`scripts/lib/reference-reader.ts`, R1 to R8 over the summaries and the listings, with its examples of version 1 in
-  `tests/fixtures/reading-examples-v1.json`) is kept for the site's own checks only until every client reads the
+  (`scripts/lib/reference-reader.ts`, R1 to R8 over the summaries and the listings, with its examples in
+  `tests/fixtures/reading-examples-summaries.json`, version 3: those of version 1, archived as served in
+  `tests/fixtures/reading-examples-v1.json`, under step 5's lists) is kept for the site's own checks only until every client reads the
   readings, then removed; it is never published. `npm run check:clients` (by hand, never in `npm run check` or
   Publish) compares the clients with the readings, read by `src/core/reading.ts`; it never uses port 8317 or 8787, sends no model request, reads no credential
   and runs the extensions with a temporary `HOME` and Pi folder.

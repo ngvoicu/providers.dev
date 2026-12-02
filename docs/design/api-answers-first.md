@@ -251,8 +251,9 @@ under "How a reading is made", as the definition of what the build does.
    none. The price is the whole row of the dearest: the highest input price, then output, then the first `ref` in
    character order, then the highest write price; unknown where one has none. Any other value is what they all
    state. Once an answer names its entry, that reading alone counts. (Since API 1.27.2, examples version 3: the
-   kinds of input and the reasoning levels are read item by item, an item stated where every reading lists it;
-   unknown where one states no list or none is common. The service tiers stay as any other value.)
+   kinds of input and the reasoning levels are read item by item, an item stated where every reading lists it, in
+   the order of the first in step 1's order; unknown where one states no list or none is common; `[]` where every
+   one states `[]`. The service tiers are not part of it: a request's tier is priced from the whole row, as before.)
 5. **Keeping a copy.** A client keeps each answer with its `dataset_version` and `generated_at`, asks again once a day
    with `If-None-Match`, and shows the date of what it holds when a fetch fails. A request names providers, never a
    model.
