@@ -9,7 +9,7 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { dirname, join, relative } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
-import { SITE, SITEMAP_PATH, sitemapFiles } from "../../src/core/crawl.ts";
+import { SITE, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../../src/core/crawl.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { llms, withoutPublication } from "../../src/core/llms.ts";
 import { PAGE_SHELL } from "../../src/core/page-shell.ts";
@@ -137,6 +137,8 @@ export interface BuildPagesOptions {
   /** dist/, after `astro build` and scripts/finalize-site.ts: it holds the shell and the documents. */
   dist: string;
   now?: () => Date;
+  /** Whether the working-day benchmark's pages are in the sitemaps and llms.txt: WORKDAY_LISTED, unless a test says. */
+  workdayListed?: boolean;
 }
 export interface BuildPagesReport {
   pages: number;
@@ -171,7 +173,8 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
     writeFileSync(path, text);
   };
 
-  // The runs of the working-day benchmark, as the API lists them: one page each.
+  // The runs of the working-day benchmark, as the API lists them: one page each, built whether or not the benchmark
+  // is listed (WORKDAY_LISTED: the sitemaps and llms.txt).
   const runs = await workdayRunPages(api);
   const { pages, taken } = sitePages(deps.index, [...articles.map((article) => articleHref(article.slug)), ...runs]);
   let twins = 0;
@@ -188,10 +191,10 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   const missing = await renderPage("/nothing-at-this-address/", pageDeps);
   if (missing.status !== 404) throw new Error(`The not-found page answered ${missing.status}.`);
   write("404.html", missing.html);
-  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)), articles, runs);
+  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)), articles, runs, options.workdayListed ?? WORKDAY_LISTED);
   for (const [name, text] of sitemaps) write(name, text);
   // Without the publication's time, which the Worker writes in when it passes the file through.
-  write("llms.txt", withoutPublication(await llms(api, articles), deps.meta));
+  write("llms.txt", withoutPublication(await llms(api, articles, options.workdayListed ?? WORKDAY_LISTED), deps.meta));
   write(ARTICLES_FEED.slice(1), atomFeed(articles, SITE));
   write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug)));
   return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };

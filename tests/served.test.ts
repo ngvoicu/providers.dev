@@ -7,7 +7,8 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { SITE } from "../src/core/crawl.ts";
+import { SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
+import { WORKDAY } from "../src/core/workday-view.ts";
 import type { Index } from "../src/core/entries.ts";
 import { PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { isSitePage } from "../src/core/product-site.ts";
@@ -97,7 +98,8 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
     if (response.status !== 200 || response.headers.get("Content-Type") !== "application/xml; charset=utf-8" || text !== readFileSync(join(root, file), "utf8")) problems.push(`${file}: ${response.status}, not its file`);
     listed.push(...[...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!));
   }
-  const addresses = pages.map((page) => `${SITE}${page.address}`);
+  // Every page, but the working-day benchmark's while it is not listed (WORKDAY_LISTED): built, and in no sitemap.
+  const addresses = pages.filter((page) => WORKDAY_LISTED || !page.address.startsWith(WORKDAY)).map((page) => `${SITE}${page.address}`);
   if (JSON.stringify(listed) !== JSON.stringify(addresses)) problems.push(`the sitemaps list ${listed.length} addresses, the pages are ${addresses.length}, or not in order`);
 
   // robots.txt: every crawler welcome, and the sitemap named.

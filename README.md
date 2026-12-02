@@ -716,11 +716,13 @@ Provimux", what did not run, the caveats, the setups, the prices and the raw dat
 (`src/pages/reference-content/docs/working-day.astro`, in the API at `/api/v1/docs/working-day`) with the margin in
 force and each scenario set into its two slots (`<div data-workday="margin">`, `"scenarios"`) from the API. With no
 benchmark file the index and the methodology are still built and say that no run is published; a run's page exists
-once its row is in the API's index. The pages are in the sitemaps and in `llms.txt`, and in no menu and not on the
-home page until the owner says so. A setup (an arm) keeps one colour in every run: its place among its scenario's own
+once its row is in the API's index. Nothing of the site names the pages until the benchmark's reliability proof is
+green (the owner: nothing is promoted before the proof): they are built and answer at their addresses, and are in no
+menu, not on the home page, in no sitemap and not in `llms.txt`. One switch holds the last two, `WORKDAY_LISTED` in
+`src/core/crawl.ts` (now `false`): the build and `llms.txt` read it, and the task that links the pages turns it on. A setup (an arm) keeps one colour in every run: its place among its scenario's own
 arms (`--wd-2` to `--wd-5` in `src/styles/global.css`, the first a grey); a dashed line is a setup through Provimux
 or a settings variant, and amber is kept for a cold cache and a failed check, always beside the word.
-`tests/workday-pages.test.ts` builds them on run 1 and on a publication with no file.
+`tests/workday-pages.test.ts` builds them on run 1 and on a publication with no file, listed and not listed.
 
 What the sync checks before it replaces the snapshot: the answer is JSON in the expected v2 structure; every
 provider and model id matches its key; the import is not empty and has not lost more than 40% of its providers or
@@ -1525,9 +1527,10 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   asks every address of the fixture's sitemaps for its canonical, checks that each has its page file and its twin, and
   the counts of the build's sitemaps against its meta. The published articles have a sitemap of their own once there
   is one, `/sitemap-articles.xml`, and there each has a `lastmod`: an article does say the day its text last changed.
-  A draft is in none, and in no deployed build at all. The runs of the working-day benchmark have
-  `/sitemap-benchmarks.xml` once there is a run; its index and its methodology are among the fixed pages. The product
-  sites keep their own static `sitemap.xml`.
+  A draft is in none, and in no deployed build at all. Once the working-day benchmark is listed (`WORKDAY_LISTED`,
+  `src/core/crawl.ts`), its runs have `/sitemap-benchmarks.xml` and its index and its methodology are in
+  `/sitemap-pages.xml`; until then none of its pages is in a sitemap. The product sites keep their own static
+  `sitemap.xml`.
 - `robots.txt` on each host (`public/robots.txt`, `public/provimux/robots.txt`, `public/pi-cache-keeper/robots.txt`):
   one group for every user agent, `Allow: /`, no `Disallow`, the content signals `search=yes, ai-input=yes,
   ai-train=yes` (search, AI input and AI training are all allowed), and the host's `Sitemap:`. Views of the catalog

@@ -2,7 +2,7 @@
 // beside the pages (scripts/build-pages.ts); the Worker passes the built file through.
 import { llmsTxt } from "./agents.ts";
 import { publishedArticles, type Article } from "./articles.ts";
-import { SITE } from "./crawl.ts";
+import { SITE, WORKDAY_LISTED } from "./crawl.ts";
 import type { Summary } from "./entries.ts";
 import { PI_CACHE_KEEPER } from "./pi-cache-keeper-site.ts";
 import { PROVIMUX } from "./provimux-site.ts";
@@ -22,9 +22,10 @@ export const LLMS_PRODUCTS = [
 /**
  * providers.dev's /llms.txt, from the publication that serves it: its meta, and as examples an entry with the newest
  * providers.dev evidence and that entry's model, so that every link of it answers (src/core/agents.ts). The articles
- * are the build's (`articles`, drafts among them, which are not named).
+ * are the build's (`articles`, drafts among them, which are not named). The working-day benchmark's pages are named
+ * only where it is listed (`workdayListed`, WORKDAY_LISTED of src/core/crawl.ts).
  */
-export async function llms(api: (path: string) => Promise<Response>, articles: readonly Article[] = []): Promise<string> {
+export async function llms(api: (path: string) => Promise<Response>, articles: readonly Article[] = [], workdayListed: boolean = WORKDAY_LISTED): Promise<string> {
   const data = async <T>(path: string): Promise<T> => ((await (await api(path)).json()) as { data: T }).data;
   const meta = await data<Meta>("/api/v1/meta");
   // An entry reached by API key with the newest providers.dev evidence, whose model has a page of its own.
@@ -36,9 +37,9 @@ export async function llms(api: (path: string) => Promise<Response>, articles: r
     if (!await twinTaken(item)) { entry = item; break; }
   }
   const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
-  // The working-day benchmark's runs, as its API lists them (the newest first).
-  const workday = await data<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
-  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()], articles: publishedArticles(articles), workdayRuns: workday.index });
+  // The working-day benchmark's runs, as its API lists them (the newest first); none of its pages while it is not listed.
+  const workday = workdayListed ? await data<WorkdayBenchmark>("/api/v1/benchmarks/working-day") : null;
+  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()], articles: publishedArticles(articles), workdayRuns: workday?.index ?? null });
 }
 
 /**

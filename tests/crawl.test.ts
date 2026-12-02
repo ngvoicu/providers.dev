@@ -9,7 +9,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type AssetBinding } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import { BENCHMARKS_SITEMAP, FIXED_PAGES, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
+import { BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import type { PageDeps } from "../src/core/pages.ts";
@@ -102,15 +102,19 @@ function checkSitemaps(files: Map<string, string>, meta: Meta, models: number, r
   for (const name of names) expect(SITEMAP_PATH.test(`/${name}`)).toBe(true);
   const all = names.flatMap((name) => locs(files.get(name)!));
   const count = (name: string) => locs(files.get(name)!).length;
-  expect(count("sitemap-pages.xml")).toBe(FIXED_PAGES.length);
+  // The working-day benchmark's pages are in a sitemap only once it is listed (WORKDAY_LISTED).
+  const fixed = listedFixedPages().length;
+  expect(FIXED_PAGES.length - fixed).toBe(WORKDAY_LISTED ? 0 : 2);
+  expect(count("sitemap-pages.xml")).toBe(fixed);
   expect(count("sitemap-providers.xml")).toBe(meta.counts.providers);
   expect(count("sitemap-models.xml")).toBe(models);
   const entryFiles = names.filter((name) => name.startsWith("sitemap-entries-"));
   expect(entryFiles.map((name) => count(name)).every((n) => n <= SITEMAP_ENTRIES)).toBe(true);
   expect(entryFiles.reduce((sum, name) => sum + count(name), 0)).toBe(meta.counts.entries);
   // The runs of the working-day benchmark have a sitemap of their own, and only where there is a run.
-  expect(files.has(BENCHMARKS_SITEMAP) ? count(BENCHMARKS_SITEMAP) : 0).toBe(runs);
-  expect(all.length).toBe(FIXED_PAGES.length + runs + meta.counts.providers + models + meta.counts.entries);
+  const listedRuns = WORKDAY_LISTED ? runs : 0;
+  expect(files.has(BENCHMARKS_SITEMAP) ? count(BENCHMARKS_SITEMAP) : 0).toBe(listedRuns);
+  expect(all.length).toBe(fixed + listedRuns + meta.counts.providers + models + meta.counts.entries);
   expect(new Set(all).size).toBe(all.length);
   expect(all.every((loc) => loc.startsWith("https://providers.dev/"))).toBe(true);
   expect(all.some((loc) => loc.includes("?"))).toBe(false);

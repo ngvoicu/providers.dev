@@ -2,14 +2,15 @@
 // methodology, built as `npm run build` builds them and served as Cloudflare serves them (tests/edge.ts). On run 1 as
 // groundtruth published it (tests/fixtures/workday.json), and on a publication without a benchmark file, which is
 // what the site has until groundtruth's main holds one. A page prints the API's fields: each figure looked for here is
-// read from the API's answer, never worked out by the test.
+// read from the API's answer, never worked out by the test. The pages are built always; the sitemaps and llms.txt name
+// them only once the benchmark is listed (WORKDAY_LISTED of src/core/crawl.ts), and both states are built here.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { markdownHref } from "../src/core/agents.ts";
-import { BENCHMARKS_SITEMAP, FIXED_PAGES } from "../src/core/crawl.ts";
+import { BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { escapeHtml } from "../src/core/format.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../src/core/workday-view.ts";
@@ -22,8 +23,11 @@ const SITE = "https://providers.dev";
 const RUN = "2026-12-01-openai-api-gpt-6.2-astra";
 type Ask = (path: string) => Promise<Response>;
 
-/** A site of the fixture catalog, with run 1 as data/sources/workday.json or without a benchmark file, built at `now`. */
-async function site(withRun: boolean, now = "2026-12-02T12:00:00Z"): Promise<{ root: string; ask: Ask }> {
+/**
+ * A site of the fixture catalog, with run 1 as data/sources/workday.json or without a benchmark file, built at `now`.
+ * `listed` says whether the benchmark is listed in the sitemaps and llms.txt; left out, the site's own switch decides.
+ */
+async function site(withRun: boolean, now = "2026-12-02T12:00:00Z", listed?: boolean): Promise<{ root: string; ask: Ask }> {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
@@ -37,7 +41,7 @@ async function site(withRun: boolean, now = "2026-12-02T12:00:00Z"): Promise<{ r
     title: "The working-day benchmark: methodology", description: "How the working-day benchmark is run and scored.", lead: "How a day is run.", toc: [{ id: "margin", label: "Noise and the margin" }],
     body_html: '<div class="prose"><h2 id="margin">Noise and the margin</h2><p>Text.</p></div><div data-workday="margin"></div><div class="prose"><h2 id="scenarios">The scenarios</h2></div><div data-workday="scenarios"></div>',
   }));
-  await buildSite(join(dataDir, "published"), root, { now: () => new Date(now) });
+  await buildSite(join(dataDir, "published"), root, { now: () => new Date(now), ...(listed === undefined ? {} : { workdayListed: listed }) });
   const served = edge(root);
   return { root, ask: (path) => served.fetch(new Request(path.startsWith("http") ? path : `${SITE}${path}`)) };
 }
@@ -78,6 +82,7 @@ describe("the working-day benchmark's pages, on run 1", () => {
   let scenario: WorkdayScenario;
   const PAGES = [WORKDAY, workdayRunHref(RUN), WORKDAY_METHOD];
   beforeAll(async () => {
+    // As the site builds it: the switch as it stands.
     ({ ask, root } = await site(true));
     benchmark = await data<WorkdayBenchmark>(ask, "/api/v1/benchmarks/working-day");
     run = await data<WorkdayRun>(ask, `/api/v1/benchmarks/working-day/runs/${RUN}`);
@@ -178,19 +183,58 @@ describe("the working-day benchmark's pages, on run 1", () => {
     for (const arm of scenario.arms) expect(html, arm.id).toContain(escapeHtml(arm.intent));
   });
 
-  it("lists the pages in the sitemaps and in llms.txt, and gives their files the pages' headers", async () => {
-    const pages = readFileSync(join(root, "sitemap-pages.xml"), "utf8");
-    for (const path of [WORKDAY, WORKDAY_METHOD]) expect(pages).toContain(`<loc>${SITE}${path}</loc>`);
-    expect(readFileSync(join(root, BENCHMARKS_SITEMAP), "utf8")).toContain(`<loc>${SITE}${workdayRunHref(RUN)}</loc>`);
-    expect(readFileSync(join(root, "sitemap.xml"), "utf8")).toContain(`<loc>${SITE}/${BENCHMARKS_SITEMAP}</loc>`);
-    const llms = await (await ask("/llms.txt")).text();
-    const section = llms.slice(llms.indexOf("## Benchmarks"), llms.indexOf("## Optional"));
-    const links = [...section.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
-    expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/api/v1/benchmarks/working-day`]);
-    for (const link of links) expect([link, (await ask(link)).status]).toEqual([link, 200]);
+  it("gives the pages' files the pages' headers", () => {
     const headers = readFileSync(join(root, "_headers"), "utf8");
     expect(headers).toContain("/benchmarks/*\n  Cache-Control: ");
     expect(headers).toContain(`${WORKDAY}runs/:run/index.html.md\n  Link: <${SITE}${WORKDAY}runs/:run/>; rel="canonical"`);
+  });
+
+  it("once the benchmark is listed, names the pages in the sitemaps and in llms.txt", async () => {
+    const listed = await site(true, undefined, true);
+    const pages = readFileSync(join(listed.root, "sitemap-pages.xml"), "utf8");
+    for (const path of [WORKDAY, WORKDAY_METHOD]) expect(pages).toContain(`<loc>${SITE}${path}</loc>`);
+    expect(readFileSync(join(listed.root, BENCHMARKS_SITEMAP), "utf8")).toContain(`<loc>${SITE}${workdayRunHref(RUN)}</loc>`);
+    expect(readFileSync(join(listed.root, "sitemap.xml"), "utf8")).toContain(`<loc>${SITE}/${BENCHMARKS_SITEMAP}</loc>`);
+    const llms = await (await listed.ask("/llms.txt")).text();
+    const section = llms.slice(llms.indexOf("## Benchmarks"), llms.indexOf("## Optional"));
+    const links = [...section.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
+    expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/api/v1/benchmarks/working-day`]);
+    for (const link of links) expect([link, (await listed.ask(link)).status]).toEqual([link, 200]);
+  });
+
+  it("while the benchmark is not listed, builds the same pages and names them in no sitemap and not in llms.txt", async () => {
+    const unlisted = await site(true, undefined, false);
+    // Nothing of the site names a page of the benchmark: no sitemap, llms.txt, the home page or a menu.
+    const sitemaps = [...(readFileSync(join(unlisted.root, "sitemap.xml"), "utf8")).matchAll(/<loc>[^<]*\/(sitemap[^<]*)<\/loc>/g)].map((match) => match[1]!);
+    expect(sitemaps.length).toBeGreaterThan(2);
+    expect(sitemaps).not.toContain(BENCHMARKS_SITEMAP);
+    expect(existsSync(join(unlisted.root, BENCHMARKS_SITEMAP))).toBe(false);
+    for (const name of sitemaps) expect(readFileSync(join(unlisted.root, name), "utf8"), name).not.toContain("/benchmarks/");
+    const llms = await (await unlisted.ask("/llms.txt")).text();
+    expect(llms).not.toContain("benchmarks");
+    expect(llms).not.toContain("## Benchmarks");
+    expect(llms).toContain("## Browse");
+    // The pages themselves are the same files, at the same addresses, each with its twin.
+    for (const path of PAGES) for (const file of ["index.html", "index.html.md"]) {
+      expect(readFileSync(join(unlisted.root, path.slice(1), file), "utf8"), `${path}${file}`).toBe(readFileSync(join(root, path.slice(1), file), "utf8"));
+    }
+    for (const path of PAGES) expect([path, (await unlisted.ask(path)).status, (await unlisted.ask(`${path}index.html.md`)).status]).toEqual([path, 200, 200]);
+  });
+
+  it("has one switch for both, which the build follows where no test says otherwise", () => {
+    expect(listedFixedPages(true)).toEqual([...FIXED_PAGES]);
+    expect(listedFixedPages(false)).toEqual(FIXED_PAGES.filter((path) => path !== WORKDAY && path !== WORKDAY_METHOD));
+    expect(listedFixedPages()).toEqual(listedFixedPages(WORKDAY_LISTED));
+    // The site's own build (no state given) is in the state of the switch.
+    expect(existsSync(join(root, BENCHMARKS_SITEMAP))).toBe(WORKDAY_LISTED);
+    expect(readFileSync(join(root, "sitemap-pages.xml"), "utf8").includes(`<loc>${SITE}${WORKDAY}</loc>`)).toBe(WORKDAY_LISTED);
+    expect(readFileSync(join(root, "llms.txt"), "utf8").includes("## Benchmarks")).toBe(WORKDAY_LISTED);
+    // The sitemaps' writer alone: the runs' sitemap and the two fixed pages come and go together.
+    const index = { entries: [], providers: [] } as unknown as Parameters<typeof sitemapFiles>[0];
+    const on = sitemapFiles(index, SITE, new Set(), [], [workdayRunHref(RUN)], true);
+    const off = sitemapFiles(index, SITE, new Set(), [], [workdayRunHref(RUN)], false);
+    expect([on.has(BENCHMARKS_SITEMAP), on.get("sitemap-pages.xml")!.includes(WORKDAY)]).toEqual([true, true]);
+    expect([off.has(BENCHMARKS_SITEMAP), [...off.values()].some((text) => text.includes("/benchmarks/"))]).toEqual([false, false]);
   });
 
   it("builds the same files from the same data at another instant", async () => {
@@ -224,12 +268,21 @@ describe("the working-day benchmark's pages, while no run is published", () => {
     expect(existsSync(join(root, "benchmarks", "working-day", "runs"))).toBe(false);
   });
 
-  it("keeps the two pages in the sitemap and llms.txt, and writes no sitemap of runs", async () => {
-    expect(existsSync(join(root, BENCHMARKS_SITEMAP))).toBe(false);
-    expect(readFileSync(join(root, "sitemap.xml"), "utf8")).not.toContain(BENCHMARKS_SITEMAP);
-    expect(readFileSync(join(root, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${WORKDAY}</loc>`);
-    const llms = await (await ask("/llms.txt")).text();
+  it("once the benchmark is listed, keeps the two pages in the sitemap and llms.txt, and writes no sitemap of runs", async () => {
+    const listed = await site(false, undefined, true);
+    expect(existsSync(join(listed.root, BENCHMARKS_SITEMAP))).toBe(false);
+    expect(readFileSync(join(listed.root, "sitemap.xml"), "utf8")).not.toContain(BENCHMARKS_SITEMAP);
+    expect(readFileSync(join(listed.root, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${WORKDAY}</loc>`);
+    const llms = await (await listed.ask("/llms.txt")).text();
     expect(llms).toContain(`(${SITE}${WORKDAY}index.html.md)`);
     expect(llms).not.toContain(`${WORKDAY}runs/`);
+  });
+
+  it("while the benchmark is not listed, names the two pages nowhere", async () => {
+    const unlisted = await site(false, undefined, false);
+    expect(readFileSync(join(unlisted.root, "sitemap-pages.xml"), "utf8")).not.toContain("/benchmarks/");
+    expect(await (await unlisted.ask("/llms.txt")).text()).not.toContain("benchmarks");
+    for (const path of [WORKDAY, WORKDAY_METHOD]) expect([path, (await unlisted.ask(path)).status]).toEqual([path, 200]);
+    expect(existsSync(join(root, "benchmarks", "working-day", "index.html"))).toBe(true);
   });
 });
