@@ -853,8 +853,12 @@ describe("6. a part that fits and has no block is published whole, with the fenc
     // No entry has a block, so the dataset's version is the without build's.
     expect(meta.dataset_version).toBe(metaOf(without).dataset_version);
     expect(noticeText(meta)).toBe(noticeText(healthyMeta).replaceAll(healthyMeta.dataset_version, meta.dataset_version));
-    // and /api/v1/pi-providers, which carries Pi's providers as Pi's catalog lists them (since 1.11.0).
-    expect(differing(files, without)).toEqual(["pi-report.json", "site/data/meta.json", "site/data/pi-providers.json"]);
+    // and /api/v1/pi-providers, which carries Pi's providers as Pi's catalog lists them (since 1.11.0), and the
+    // readings, whose pi names what Pi calls a model through those providers and nothing else (since 1.25.0).
+    const readings = differing(files, without).filter((path) => path.startsWith("site/data/readings/"));
+    expect(differing(files, without).filter((path) => !readings.includes(path))).toEqual(["pi-report.json", "site/data/meta.json", "site/data/pi-providers.json"]);
+    const withoutPi = (file: Buffer): unknown => (JSON.parse(file.toString("utf8")) as { readings: { pi: unknown }[] }).readings.map((one) => ({ ...one, pi: [] }));
+    for (const path of readings) expect(withoutPi(files.get(path)!), path).toEqual(withoutPi(without.get(path)!));
     // meta.json is the without build's but for meta.pi and the issues.
     const withoutMeta = metaOf(without);
     expect({ ...meta, pi: null, issues: null }).toEqual({ ...withoutMeta, pi: null, issues: null });

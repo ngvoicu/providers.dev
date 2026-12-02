@@ -1,9 +1,11 @@
 name: Publish
 
-# Four times a day, at 04:17, 10:43, 16:29 and 22:51 UTC: import the sources once per run, rebuild, deploy. Also on
-# every push to main and by hand. GitHub can delay a scheduled run by many hours or drop it (none ran on some days in
-# November 2026, and those that ran started 8 to 12 hours late), so four slots at uneven minutes make a lost slot cost
-# hours, not a day.
+# Five times a day, at 00:07, 04:17, 10:43, 16:29 and 22:51 UTC: import the sources once per run, rebuild, deploy. Also
+# on every push to main and by hand. GitHub can delay a scheduled run by many hours or drop it (none ran on some days in
+# November 2026, and those that ran started 8 to 12 hours late), so slots at uneven minutes make a lost slot cost
+# hours, not a day. 00:07 is for the dated prices: every dated change in the data is at 00:00 UTC, so the day's first
+# run, which redeploys anyway for the stale marks, puts the new price in the headline and price_at_publication minutes
+# after it takes effect (a client's copy of the readings already holds it as a period, and waits for no rebuild).
 # A run that finds nothing new is harmless: it commits nothing (a snapshot is committed only when the data changed,
 # not for a new "checked at" time), and a scheduled one does not deploy either when the live site was built from the
 # same commit and the same dataset on the same UTC day and reports no failed import (scripts/lib/deploy-gate.ts); a
@@ -19,6 +21,7 @@ name: Publish
 # GitHub it is https://github.com. The NAS reads .forgejo/workflows/ instead and runs only follow-github.yml there.
 on:
   schedule:
+    - cron: "7 0 * * *"
     - cron: "17 4 * * *"
     - cron: "43 10 * * *"
     - cron: "29 16 * * *"

@@ -20,6 +20,7 @@ import {
   one,
   pageOf,
   ProviderDetailSchema,
+  ProviderReadingsSchema,
   ProviderSchema,
   ProviderSummarySchema,
 } from "../src/core/contract.ts";
@@ -778,6 +779,8 @@ export async function contractProblems(dir: string): Promise<string[]> {
   // Pi's providers (since 1.11.0).
   valid(pageOf(PiProviderSchema), await ask("/api/v1/pi-providers?limit=200"), "pi providers");
   for (const listing of listings.data) valid(one(ListingSchema), await ask(`/api/v1/listings/${encodeURIComponent(listing.provider)}`), `listing ${listing.provider}`);
+  // The readings of every provider (since 1.25.0).
+  for (const provider of local.index.providers) valid(one(ProviderReadingsSchema), await ask(`/api/v1/readings/${encodeURIComponent(provider.id)}`), `readings ${provider.id}`);
   // The working-day benchmark (since 1.23.0): the benchmark, every run and every scenario it names.
   const benchmark = (await ask("/api/v1/benchmarks/working-day")) as { data: { index: { run: string }[]; scenarios: { version: string }[] } };
   valid(one(WorkdayBenchmarkSchema), benchmark, "working-day benchmark");

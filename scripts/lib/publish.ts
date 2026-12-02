@@ -47,6 +47,7 @@ import { isListedReason, isWorkdayReason, LISTED_URL, loadUpstream, type SyncSta
 import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type WorkdayPublication } from "../../src/core/workday.ts";
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
+import { readingsOf } from "../../src/core/readings.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -459,6 +460,10 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
   mkdirSync(join(data, "listings"), { recursive: true });
   for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
+  // The readings: every model of a provider as a client reads it, one file per provider, every provider included (a
+  // provider with no entry and no listing has none: []). What /api/v1/readings/{provider} passes through.
+  mkdirSync(join(data, "readings"), { recursive: true });
+  for (const one of readingsOf(index, listings, piProviderList)) writeFileSync(join(data, "readings", `${one.provider}.json`), compact(one));
   // The working-day benchmark: the benchmark, written also with no run (every list empty), each run and each scenario
   // in a file of its own, all passed through by the Worker (/api/v1/benchmarks/working-day/...).
   mkdirSync(join(site, "data", "benchmarks", "working-day", "runs"), { recursive: true });

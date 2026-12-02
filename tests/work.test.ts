@@ -86,7 +86,7 @@ const goQuery = (values: Record<string, string>): string => Object.keys(values).
 const NO_RUN = "/api/v1/benchmarks/working-day/runs/2026-01-01-no-run";
 const NO_SCENARIO = "/api/v1/benchmarks/working-day/scenarios/0.0";
 /** The paths a route may answer 404 on. */
-const MISSING = ["/nothing", "/api/v1/listings/nobody", NO_RUN, NO_SCENARIO];
+const MISSING = ["/nothing", "/api/v1/listings/nobody", "/api/v1/readings/nobody", NO_RUN, NO_SCENARIO];
 
 /** Every route of the Worker on a built folder, with ids from its publication, and our programs' own requests. */
 function routes(index: Index, root: string): string[] {
@@ -110,13 +110,13 @@ function routes(index: Index, root: string): string[] {
     `/api/v1/listings?limit=${MAX_LIMIT}`, "/api/v1/listings?view=full", `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}`,
     `/api/v1/listings?view=full&limit=${FULL_LISTING_LIMIT}&offset=${last}`, `/api/v1/listings/${listed}`, "/api/v1/listings/nobody",
     `/api/v1/corrections?limit=${MAX_LIMIT}`, `/api/v1/pi-providers?limit=${MAX_LIMIT}`, ...DOCUMENTS.map((document) => `/api/v1/docs/${document}`),
-    "/api/v1/benchmarks/working-day", run, scenario,
+    "/api/v1/benchmarks/working-day", run, scenario, `/api/v1/readings/${provider}`, "/api/v1/readings/nobody",
     // Provimux, pi-cache-keeper, groundtruth and the deploy gate.
     `/api/v1/listings?${goQuery({ view: "full", limit: "40", provider: PROVIMUX_LISTINGS.join(",") })}`,
     `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
     `/api/v1/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "200" })}`,
     `/api/v1/entries?provider=${provider}&limit=200&offset=0`,
-    `/data/entries/${provider}/${shard}`, `/data/listings/${listed}.json`, "/data/listings.json", "/data/evaluations.json", "/data/corrections.json", "/data/meta.json", "/data/NOTICE.txt", "/data/LICENSE-pi.txt",
+    `/data/entries/${provider}/${shard}`, `/data/listings/${listed}.json`, `/data/readings/${provider}.json`, "/data/listings.json", "/data/evaluations.json", "/data/corrections.json", "/data/meta.json", "/data/NOTICE.txt", "/data/LICENSE-pi.txt",
     // The pages and root files the Worker answers.
     "/", "/evidence/", "/docs/api/", "/docs/methodology/", "/index.html.md", "/sitemap.xml", "/sitemap-entries-1.xml", "/llms.txt", "/.well-known/api-catalog", "/favicon.svg", "/nothing",
   ].filter((path) => !servedWithoutWorker(path.split("?")[0]!));

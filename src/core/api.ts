@@ -37,6 +37,7 @@ import {
 import { canonicalModels, DOCUMENTS, page, type CanonicalModelDetail, type Correction, type EvaluationRecord } from "./resources.ts";
 import type { Listing } from "./listings.ts";
 import type { PiProvider } from "./pi-providers.ts";
+import { readingsFile } from "./readings.ts";
 import type { Meta } from "./schema.ts";
 import { isRunId, isScenarioVersion, WORKDAY_FILES } from "./workday.ts";
 
@@ -208,7 +209,7 @@ async function exportGzip(data: ApiData, path: string): Promise<ReadableStream<U
 }
 
 /** The bare files of the build that are answered in their `{ meta, data }` (the Worker writes the envelope). */
-const ENVELOPED = /^\/data\/(listings|evaluations|corrections)\.json$|^\/data\/listings\/[^/]+\.json$/;
+const ENVELOPED = /^\/data\/(listings|evaluations|corrections)\.json$|^\/data\/(listings|readings)\/[^/]+\.json$/;
 
 export async function handleApi(request: Request, data: ApiData): Promise<Response> {
   const { meta } = data;
@@ -437,6 +438,23 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
       return fail(meta, 404, "listing_not_found", provider ? `The provider "${id}" has no listing: no source has a model list for it.` : `No provider "${id}". GET ${BASE}/listings lists the listings.`);
     }
     return passed(asset, true);
+  }
+
+  // ---- readings: every model of a provider as a client reads it, every value chosen when the data is built. Since 1.25.0.
+  const readingsId = under("readings");
+  if (readingsId !== null) {
+    let id: string;
+    try {
+      id = decodeURIComponent(readingsId);
+    } catch {
+      return fail(meta, 400, "invalid_parameters", "The provider id is not valid URL encoding.");
+    }
+    const values = params([]);
+    if (values instanceof Response) return values;
+    // Every provider has its file, with no reading where it has no entry and no listing.
+    if (!data.providers.some((item) => item.id === id)) return fail(meta, 404, "provider_not_found", `No provider "${id}". GET ${BASE}/providers lists them.`);
+    const asset = await data.asset(readingsFile(id));
+    return asset?.body ? passed(asset, true) : missing(`the readings of ${id}`);
   }
 
   // ---- entries: a model at a provider

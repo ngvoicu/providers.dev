@@ -625,10 +625,12 @@ page states is linked to that page, and stands in the article as it was on the d
 
 - **By hand:** `npm run sync` (add `-- --force` to download again even if nothing changed), then `npm run build`.
   `npm run sync -- --only=pi` imports Pi's catalog alone and leaves models.dev and the measurements as they are.
-- **Scheduled:** `.github/workflows/publish.yml` ("Publish", on) runs four times a day, at 04:17, 10:43, 16:29 and
-  22:51 UTC, on every push to `main`, and from the Actions tab, on GitHub only. GitHub can delay a scheduled run by
+- **Scheduled:** `.github/workflows/publish.yml` ("Publish", on) runs five times a day, at 00:07, 04:17, 10:43, 16:29
+  and 22:51 UTC, on every push to `main`, and from the Actions tab, on GitHub only. GitHub can delay a scheduled run by
   many hours or drop it (some days in November 2026 had none, and those that ran started 8 to 12 hours late), so four
-  slots at uneven minutes make a lost slot cost hours, not a day. It imports, builds, tests, commits the snapshot if
+  slots at uneven minutes make a lost slot cost hours, not a day. The fifth, 00:07, is for the dated prices: every
+  dated change in the data is at 00:00 UTC, and the day's first run, which deploys anyway, puts the new price in the
+  headline minutes after (a client reading `/api/v1/readings/{provider}` already holds it as a period). It imports, builds, tests, commits the snapshot if
   the data changed, and deploys to `https://providers.dev`. A push to `main` builds, tests and deploys what is in the
   repository, without an import. A run whose import finds nothing new commits nothing, and a scheduled one does not
   deploy either when the live Worker version was built from the same commit (each deploy names it in its message,
@@ -827,6 +829,7 @@ method), **models** (canonical: a model as its lab names it) and **evaluations**
 | `GET /api/v1/evaluations/limits` | every limit evaluation, with the entry it was made on |
 | `GET /api/v1/listings` | listings: every model a provider offers, evaluated or not; `?view=full` adds the models, at most 40 listings a page (since 1.5.1), `?provider=` and `?basis=` filter (since 1.5.0) |
 | `GET /api/v1/listings/{provider}` | one listing with its models (since 1.5.0) |
+| `GET /api/v1/readings/{provider}` | every model of a provider as a client reads it, each entry and each listed model with no entry, every value chosen at build: what Pi calls it, the limits and where they are from, the cache lifetimes, the price period by period and row by row (since 1.25.0) |
 | `GET /api/v1/pi-providers` | every provider of Pi's catalog, with the providers.dev providers it is with an API key and with a login (since 1.11.0) |
 | `GET /api/v1/benchmarks/working-day` | the working-day benchmark: the margin per scenario major, the scenarios in short, one row per run, the standing differences; every list empty while no run is published (since 1.23.0) |
 | `GET /api/v1/benchmarks/working-day/runs/{run}` | one run of the benchmark, its record whole (since 1.23.0) |
@@ -1033,6 +1036,12 @@ differences), `/api/v1/benchmarks/working-day/runs/{run}` (one run's record, who
 `service_tiers` and `retention`, as groundtruth's run schema has them; and corrected `WorkdayRun` in place, by the
 owner's decision of 2026-12-02 that a plan's quota is never published: `meter` is gone, not even `null`, and
 `prices.generated_at` may be `null`. The one exception to the growth rule, made before any run was served.
+1.25.0 added `/api/v1/readings/{provider}` (docs/design/api-answers-first.md): one reading per model of a provider,
+entries and listed models alike, every value a client uses chosen when the data is built (`src/core/readings.ts`), one
+file per provider at `/data/readings/<provider>.json`, with the components `ProviderReadings`, `Reading`,
+`ReadingLimit`, `ReadingLifetime`, `PricePeriod` and `PriceRow`. A reading read by the guide's lines gives the values
+the reference reader gives over the summaries and the listings: `tests/readings.test.ts` holds the two to each other
+over the build's whole dataset, and `npm run compare:readings` over the live one.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

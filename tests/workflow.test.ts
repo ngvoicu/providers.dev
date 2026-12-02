@@ -185,14 +185,17 @@ describe("a run that finds nothing new", () => {
 
 describe("the schedule", () => {
   const on = parse(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")).on as { schedule: { cron: string }[] };
-  it("has four slots a day at uneven minutes, about six hours apart", () => {
-    const slots = on.schedule.map(({ cron }) => {
+  it("has four slots a day at uneven minutes, about six hours apart, and one at 00:07 UTC for the dated prices", () => {
+    const all = on.schedule.map(({ cron }) => {
       const [minute, hour, ...rest] = cron.split(" ");
       expect(rest).toEqual(["*", "*", "*"]);
       return Number(hour) * 60 + Number(minute);
     }).sort((a, b) => a - b);
-    expect(slots).toHaveLength(4);
-    for (const slot of slots) expect([0, 15, 30, 45]).not.toContain(slot % 60);
+    expect(all).toHaveLength(5);
+    // Every dated change in the data is at 00:00 UTC: the day's first run puts it in the headline minutes after.
+    expect(all[0]).toBe(7);
+    const slots = all.slice(1);
+    for (const slot of all) expect([0, 15, 30, 45]).not.toContain(slot % 60);
     const gaps = slots.map((slot, at) => ((slots[(at + 1) % 4]! - slot + 1440) % 1440));
     for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(5 * 60);
   });

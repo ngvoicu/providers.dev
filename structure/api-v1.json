@@ -1188,6 +1188,73 @@
         }
       }
     },
+    "/api/v1/readings/{provider}": {
+      "get": {
+        "parameters": {
+          "path:provider": {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "ETag": {
+                "type": "string"
+              },
+              "X-Dataset-Version": {
+                "type": "string"
+              },
+              "X-Dataset-Generated-At": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "X-Upstream-Fetched-At": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "content": {
+              "application/json": {
+                "type": "object",
+                "properties": {
+                  "meta": {
+                    "ref": "BriefMeta"
+                  },
+                  "data": {
+                    "ref": "ProviderReadings"
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "headers": {},
+            "content": {}
+          },
+          "400": {
+            "headers": {},
+            "content": {
+              "application/json": {
+                "ref": "Error"
+              }
+            }
+          },
+          "404": {
+            "headers": {},
+            "content": {
+              "application/json": {
+                "ref": "Error"
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/pi-providers": {
       "get": {
         "parameters": {
@@ -9295,6 +9362,290 @@
               },
               "tests": {
                 "type": "string",
+                "nullable": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "ProviderReadings": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "type": "string"
+        },
+        "readings": {
+          "type": "array",
+          "items": {
+            "ref": "Reading"
+          }
+        }
+      }
+    },
+    "Reading": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "type": "string"
+        },
+        "provider": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "entry": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "pi": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "provider": {
+                "type": "string"
+              },
+              "sign_in": {
+                "type": "string",
+                "enum": [
+                  "api_key",
+                  "login"
+                ]
+              },
+              "model": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "access": {
+          "type": "string",
+          "enum": [
+            "api",
+            "subscription"
+          ],
+          "nullable": true
+        },
+        "billing": {
+          "type": "string",
+          "enum": [
+            "not_applicable",
+            "per_use",
+            "reference",
+            "unknown"
+          ],
+          "nullable": true
+        },
+        "price_from": {
+          "type": "string",
+          "nullable": true
+        },
+        "price_conditions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "window": {
+          "ref": "ReadingLimit"
+        },
+        "max_output": {
+          "ref": "ReadingLimit"
+        },
+        "reasoning_levels": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "input_kinds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "service_tiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "nullable": true
+        },
+        "lifetimes": {
+          "type": "array",
+          "items": {
+            "ref": "ReadingLifetime"
+          }
+        },
+        "prices": {
+          "type": "array",
+          "items": {
+            "ref": "PricePeriod"
+          }
+        }
+      }
+    },
+    "ReadingLimit": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "nullable": true
+        },
+        "from": {
+          "type": "string",
+          "enum": [
+            "listing",
+            "safe"
+          ],
+          "nullable": true
+        },
+        "at_least": {
+          "type": "boolean"
+        },
+        "unknown_reason": {
+          "type": "string",
+          "nullable": true
+        }
+      }
+    },
+    "ReadingLifetime": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string",
+          "nullable": true
+        },
+        "retention_s": {
+          "type": "number",
+          "nullable": true
+        },
+        "profile": {
+          "type": "string",
+          "enum": [
+            "long",
+            "short"
+          ],
+          "nullable": true
+        },
+        "rely_on_s": {
+          "type": "number",
+          "minimum": 0,
+          "nullable": true
+        },
+        "through": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "client": {
+                "type": "string"
+              },
+              "rely_on_s": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "ask": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "endpoints": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "nullable": true
+              },
+              "settings": {
+                "type": "array",
+                "items": {
+                  "ref": "RequestSetting"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "PricePeriod": {
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "until": {
+          "type": "string",
+          "format": "date-time",
+          "nullable": true
+        },
+        "introductory": {
+          "type": "boolean"
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "ref": "PriceRow"
+          }
+        }
+      }
+    },
+    "PriceRow": {
+      "type": "object",
+      "properties": {
+        "service_tier": {
+          "type": "string",
+          "nullable": true
+        },
+        "input_tokens_up_to": {
+          "type": "number",
+          "nullable": true
+        },
+        "input": {
+          "type": "number",
+          "minimum": 0,
+          "nullable": true
+        },
+        "output": {
+          "type": "number",
+          "minimum": 0,
+          "nullable": true
+        },
+        "cache_read": {
+          "type": "number",
+          "minimum": 0,
+          "nullable": true
+        },
+        "cache_write": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "lifetime": {
+                "type": "string",
+                "nullable": true
+              },
+              "price": {
+                "type": "number",
+                "minimum": 0,
                 "nullable": true
               }
             }

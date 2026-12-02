@@ -132,6 +132,12 @@ The baseline is imported from models.dev; our additions, corrections and measure
   all worked out from `pricing.rules` in the same function: never authored, never a multiplier left for a client. A page that shows the rates in effect
   prints these, never the base rules beside a moved headline. A page compares no date. The same commit and data give another `dataset_version` on the day a dated rule takes effect, and the deploy
   gate deploys a scheduled run whose dataset differs from the live one (`scripts/lib/deploy-gate.ts`).
+- The readings (`/api/v1/readings/{provider}`, API 1.25.0, docs/design/api-answers-first.md) are made in one function,
+  `readingsOf` (`src/core/readings.ts`), from the summaries, the listings and Pi's providers, when the data is built:
+  one file per provider at `/data/readings/<provider>.json`, every provider included. They choose among published
+  values by the guide's rules and never author one. A change of what a reading holds, or of the rules, keeps
+  `tests/readings.test.ts` at zero differences against the reference reader over the build's whole dataset;
+  `npm run compare:readings` runs the same comparison over the live site.
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
   (`plans`). Still no prices, allowances or quotas. The working-day benchmark (`/api/v1/benchmarks/working-day`, groundtruth's
@@ -320,7 +326,7 @@ Before finishing a change: `npm run build && npm run check`, and look at the aff
 
 The site is live at `https://providers.dev`. The repository has two remotes: `upstream` (GitHub
 `ngvoicu/providers.dev`) and `origin` (the owner's Forgejo server). GitHub is where work and the daily snapshot land:
-the `Publish` workflow runs on GitHub only and commits the snapshot there (04:17, 10:43, 16:29 and 22:51 UTC; a scheduled run that finds nothing new commits nothing, and does not deploy where the live site was built from the same commit and dataset on the same UTC day: `scripts/lib/deploy-gate.ts`). The Forgejo server follows
+the `Publish` workflow runs on GitHub only and commits the snapshot there (00:07, 04:17, 10:43, 16:29 and 22:51 UTC; a scheduled run that finds nothing new commits nothing, and does not deploy where the live site was built from the same commit and dataset on the same UTC day: `scripts/lib/deploy-gate.ts`). The Forgejo server follows
 GitHub by itself: its workflow `Follow GitHub` (`.forgejo/workflows/follow-github.yml`) brings its `main` to
 GitHub's every hour: a fast-forward when it can be one; otherwise it first keeps the server's `main` as
 `refs/nas-backup/main-<UTC time>`, then sets it to GitHub's, in one atomic push. It never merges and only reads
