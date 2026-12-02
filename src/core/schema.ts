@@ -1034,7 +1034,8 @@ export interface Issue {
     | "provider-docs-control"
     | "provider-docs-differs"
     | "provider-docs-unrecorded"
-    | "provider-docs-orphan";
+    | "provider-docs-orphan"
+    | "provider-docs-not-applied";
   target: string;
   message: string;
 }

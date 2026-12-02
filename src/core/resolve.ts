@@ -27,7 +27,7 @@ import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./polic
 import { foldIntroductory, introductoryNote, introductoryPrice } from "./introductory.ts";
 import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
-import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
+import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, SAFE_QUANTITIES, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import { docsDates, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
 import {
   NS,
@@ -136,12 +136,6 @@ const RESERVED = new Set(["id", "models", NS]);
  */
 type DraftModel = Pick<ModelExtension, "origin" | "access"> & {
   provenance?: DraftProvenance[];
-  /**
-   * The changes an override asks for that the import already has (redundant): no correction is published, but the
-   * override is there, and it is providers.dev's statement of the field all the same (the source order of the safe
-   * values decides from an override's presence, never from a difference). Never published.
-   */
-  restated?: DraftProvenance[];
   inherited?: { from: string; fields: string[] };
   limits?: { measured?: MeasuredLimit[]; from_measurement?: ("context" | "output")[] };
   evidence?: Evidence[];
@@ -1035,8 +1029,15 @@ export function resolve(input: ResolveInput): ResolveResult {
   // What the providers' own documentation states (docs/design/provider-docs-source.md): each record of a set compiled
   // once into an entry of the models.dev v2 shape, read by `readingOf` like the imported and the published entry. A
   // record whose price `docsCost` refuses fails the build, naming the model. A set speaks for its own providers only.
+  // The one rule beside a hand correction: the documentation speaks only for an entry no one corrected by hand. Where
+  // the overrides hold anything at all for an entry (a rule that names it, whatever the rule says), the documentation
+  // states nothing of it: no value, no source, no cache field, no price for the entries that refer to its price. It is
+  // decided from the override files as written (`input.overrides`), never from what a merge made of them; a `select`
+  // rule names no entry and declares a request control only. The build prints one notice for such an entry instead.
   interface Documented { file: ProviderDocsFile; record: DocsRecord; entry: JsonObject }
   const documentedBy = new Map<string, Documented>();
+  const handCorrected = new Set(input.overrides.flatMap((file) => file.rules.flatMap((rule) => (rule.models ?? []).map((modelId) => `${file.provider}/${modelId}`))));
+  const notApplied = new Map<string, Documented>();
   for (const file of input.providerDocs ?? []) {
     for (const [modelId, record] of Object.entries(file.models)) {
       const compiled = docsEntry(record);
@@ -1047,7 +1048,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       for (const provider of file.providers) {
         const ref = `${provider}/${modelId}`;
         if (!catalog[provider]?.models[modelId]) issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
-        else documentedBy.set(ref, { file, record, entry: compiled.entry });
+        else (handCorrected.has(ref) ? notApplied : documentedBy).set(ref, { file, record, entry: compiled.entry });
       }
     }
     for (const provider of file.providers) {
@@ -1056,8 +1057,6 @@ export function resolve(input: ResolveInput): ResolveResult {
       }
     }
   }
-  /** Every change an override of `owner` asks for: the corrections, and those the import already has (restated). */
-  const authored = (owner: DraftModel | undefined): DraftProvenance[] => [...(owner?.provenance ?? []), ...(owner?.restated ?? [])];
   /** The note of the price where the documentation gives it. */
   const docsNote = (documented: Documented, reference: string | null): string =>
     reference
@@ -1079,8 +1078,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       const documented = caching.documented;
       const ref = `${id}/${model.id}`;
       // The minimum and the breakpoints of the explicit cache are the provider's documentation's where it states them
-      // (D5), unless providers.dev corrects them by hand: a correction comes before the documentation, as in the safe
-      // values. They are no safe quantity, so the record has one value each, and a difference is a warning.
+      // (D5): they are no safe quantity, so the record has one value each, and a difference with the entry is a warning.
       const docsOwn = documentedBy.get(ref);
       const docsCache = docsOwn?.record.cache;
       if (docsCache) {
@@ -1088,12 +1086,6 @@ export function resolve(input: ResolveInput): ResolveResult {
         for (const key of ["min_tokens", "max_breakpoints"] as const) {
           const stated = docsCache[key];
           if (stated === undefined) continue;
-          const field = `capabilities.cache.explicit.${key}`;
-          const corrected = authored(extension).some((change) => change.path === field || (field.startsWith(`${change.path}.`) && (change.op !== "set" || JSON.stringify(change.value ?? null).includes(`"${key}"`))));
-          if (corrected) {
-            if (explicit[key] !== stated) issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#cache.${key}`, message: `${docsOwn.file.name} states ${key} ${stated} for ${ref}; providers.dev's correction states ${explicit[key] ?? "unknown"}, which is published.` });
-            continue;
-          }
           if (explicit[key] !== null && explicit[key] !== stated) {
             issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#cache.${key}`, message: `${docsOwn.file.name} states ${key} ${stated} for ${ref}; the entry has ${explicit[key]}. The documentation's value is published.` });
           }
@@ -1258,7 +1250,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       // models.dev, each read from the entry; what models.dev states is read from the entry as imported, before any override.
       const draftOwn = drafts.get(model)!;
       const correctionsOf = (owner: DraftModel, touches: (path: string) => boolean): Dated =>
-        newestSource(authored(owner).filter((change) => touches(change.path)).flatMap((change) => change.evidence));
+        newestSource((owner.provenance ?? []).filter((change) => touches(change.path)).flatMap((change) => change.evidence));
       const addedOwn = (owner: DraftModel, listed: boolean): Dated =>
         newestSource([...(owner.evidence ?? []), ...declared].filter((source) => listed || source.kind !== "listed"));
       // A correction of the field comes first, on an added entry too (as `lifetimeSource` and `limitSource` read it):
@@ -1275,7 +1267,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         const declaration = pricingDeclarations.get(priced)?.evidence ?? [];
         if (!priceDraft) return { date: null, evidence_url: null };
         if (priceDraft.origin === "added") return newestSource([...(priceDraft.evidence ?? []), ...declaration].filter((source) => source.kind !== "listed"));
-        return newestSource([...authored(priceDraft).filter((change) => change.path === "cost" || change.path.startsWith("cost.")).flatMap((change) => change.evidence), ...declaration]);
+        return newestSource([...(priceDraft.provenance ?? []).filter((change) => change.path === "cost" || change.path.startsWith("cost.")).flatMap((change) => change.evidence), ...declaration]);
       })();
       const ownDates: Record<SafeQuantity, Dated> = {
         input_window: ownOf((path) => ["limit", "limit.input", "limit.context"].includes(path), true),
@@ -1332,43 +1324,45 @@ export function resolve(input: ResolveInput): ResolveResult {
       for (const quantity of docsDiffer({ documented: documentedReading, imported: importedReading })) {
         issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#safe.${quantity}`, message: `${(docsOwn ?? docsPriced)!.file.name} and models.dev state another ${quantity} for ${ref} (${documentedAt[quantity].evidence_url ?? "no page"}). The documentation's value is published.` });
       }
-      // What providers.dev states, decided from what it authored, never from a difference between the import and the
-      // published entry: an override that touches the quantity's fields (also one the import already agrees with, and
-      // one that publishes the field as unknown), a price declaration or fold, or an entry providers.dev adds, where it
-      // gives a value. Its statement is then the published value, or withheld where that is unknown.
-      const publishedReading = readingOf(model, fromMeasurement, pricing);
-      const touched = (owner: DraftModel | undefined, touches: (path: string, change: DraftProvenance) => boolean): boolean => authored(owner).some((change) => touches(change.path, change));
-      const limitPaths = (field: string) => (path: string): boolean => path === "limit" || path === field;
-      // A change states the lifetimes where it writes a ttl list, or a part of the cache record that holds one (as it
-      // was, or as it is set), or says that the entry does not cache, or that its cache is unknown. A mode's flag alone
-      // (implicit: true) states no lifetime. A change that sets a value states the profiles it gives a value (a list of
-      // one lifetime says nothing of the other profile); one that makes the field unknown or deletes it states both.
-      const holdsTtl = (value: unknown): boolean => isObject(value) && ("ttl" in value || Object.values(value).some(holdsTtl));
-      const lifetimePaths = (path: string, change: DraftProvenance): boolean => {
-        if (/^capabilities\.cache\.(implicit|explicit)\.ttl(\.|$)/.test(path)) return true;
-        if (!["capabilities", "capabilities.cache", "capabilities.cache.implicit", "capabilities.cache.explicit"].includes(path)) return false;
-        if (holdsTtl(change.value) || holdsTtl(change.upstream)) return true;
-        return (path === "capabilities" || path === "capabilities.cache") && (change.op !== "set" || change.value === false || (path === "capabilities" && isObject(change.value) && change.value.cache === false));
-      };
-      const added = (quantity: Exclude<SafeQuantity, "price">): boolean => extension.origin === "added" && publishedReading[quantity] !== null;
-      const stated: Record<SafeQuantity, boolean> = {
-        // The window is read from limit.input where the entry has one, else from limit.context: a correction of the
-        // field that is not read states nothing of it.
-        input_window: touched(draftOwn, (path) => limitPaths("limit.input")(path) || (path === "limit.context" && publishedReading.input_window?.field !== "limit.input")) || added("input_window"),
-        max_output: touched(draftOwn, limitPaths("limit.output")) || added("max_output"),
-        cache_short: touched(draftOwn, (path, change) => lifetimePaths(path, change) && (change.op !== "set" || publishedReading.cache_short !== null)) || added("cache_short"),
-        cache_long: touched(draftOwn, (path, change) => lifetimePaths(path, change) && (change.op !== "set" || publishedReading.cache_long !== null)) || added("cache_long"),
-        price:
-          touched(priceDraft, (path) => path === "cost" || path.startsWith("cost.")) ||
-          pricingDeclarations.has(model) ||
-          pricingDeclarations.has(priced) ||
-          (priceDraft?.origin === "added" && publishedReading.price !== null),
-      };
+      // The documentation of an entry corrected by hand: not applied, and said once, with each value where it and the
+      // published entry differ. Its value is never published.
+      const silenced = notApplied.get(ref);
+      if (silenced) {
+        const docsReading = readingOf(silenced.entry, [], null);
+        const docsPrice = silenced.entry.cost !== undefined ? readingOf(undefined, [], pricingOf(silenced.entry, extension.access, null, [])).price : null;
+        const publishedReading = readingOf(model, fromMeasurement, pricing);
+        const shown: Record<SafeQuantity, (reading: EntryReading) => string> = {
+          input_window: (reading) => (reading.input_window ? String(reading.input_window.value) : "unknown"),
+          max_output: (reading) => String(reading.max_output ?? "unknown"),
+          cache_short: (reading) => (reading.cache_short === null ? "unknown" : `${reading.cache_short} s`),
+          cache_long: (reading) => (reading.cache_long === null ? "unknown" : `${reading.cache_long} s`),
+          price: (reading) => {
+            const parts = reading.price?.parts;
+            if (!parts) return "unknown";
+            const each = (["input", "output", "cache_read", "cache_write"] as const).filter((part) => parts[part] !== null).map((part) => `${part} ${parts[part]}`);
+            return `${each.join(", ")}${parts.tiers?.length || parts.other.length ? ", with its other rules" : ""}`;
+          },
+        };
+        const documentedOf: EntryReading = { ...docsReading, price: docsPrice };
+        const differs = new Set(docsDiffer({ documented: documentedOf, imported: publishedReading }));
+        for (const quantity of SAFE_QUANTITIES) if (documentedOf[quantity] !== null && publishedReading[quantity] === null) differs.add(quantity);
+        const values = SAFE_QUANTITIES.filter((quantity) => differs.has(quantity)).map((quantity) => `${quantity}: the documentation ${shown[quantity](documentedOf)}, the entry ${shown[quantity](publishedReading)}`);
+        for (const key of ["min_tokens", "max_breakpoints"] as const) {
+          const stated = silenced.record.cache?.[key];
+          const entryHas = documented.modes.explicit[key];
+          if (stated !== undefined && stated !== entryHas) values.push(`${key}: the documentation ${stated}, the entry ${entryHas ?? "unknown"}`);
+        }
+        issues.push({
+          level: "notice",
+          code: "provider-docs-not-applied",
+          target: ref,
+          message: `provider-docs not applied to ${ref}: it has a hand override. ${values.length > 0 ? `Where ${silenced.file.name} and the published entry differ: ${values.join("; ")}.` : `${silenced.file.name} and the published entry state the same values.`}`,
+        });
+      }
       const safe = safeValues({
         access: extension.access,
         imported: importedReading,
-        published: publishedReading,
-        stated,
+        published: readingOf(model, fromMeasurement, pricing),
         documented: documentedReading,
         documented_at: documentedAt,
         own: ownDates,
@@ -1463,7 +1457,7 @@ function applyPatch(
   reason: string,
   evidence: Evidence[],
   ref: string,
-  extension: { provenance?: DraftProvenance[]; restated?: DraftProvenance[] },
+  extension: { provenance?: DraftProvenance[] },
   issues: Issue[],
 ): void {
   const changes: Change[] = [];
@@ -1478,9 +1472,8 @@ function applyPatch(
         level: "notice",
         code: "redundant-override",
         target: `${ref}#${change.path}`,
-        message: `Upstream now agrees with our override of ${change.path} on ${ref}. The override can be removed, unless it is to stand before the provider's own documentation: while it is there, it is providers.dev's statement of the field.`,
+        message: `Upstream now agrees with our override of ${change.path} on ${ref}. The override can be removed.`,
       });
-      (extension.restated ??= []).push({ ...change, reason, evidence });
       continue;
     }
     (extension.provenance ??= []).push({ ...change, reason, evidence });

@@ -482,18 +482,27 @@ Each line is one worker. Sunday 6 December is the proof report.
 - **A docs date is marked stale** in a warning's list after `stale_after_days`, like providers.dev's (D6).
 - The pages saved on 2026-12-02 are test fixtures (`tests/fixtures/provider-docs/anthropic/`), and
   `tests/provider-docs.test.ts` checks every value and quote of the file against them.
-- **A hand correction comes first by its presence (review, 2026-12-02).** Whether providers.dev states a quantity is
-  decided from what it authored (`stated` in `SafeFacts`): an override that touches the quantity's fields, including
-  one the import already agrees with (kept as `restated`, never published) and one that sets `null` where the import
-  has nothing; a price declaration or fold; an entry providers.dev adds, where it gives a value. Never from a
-  difference between the import and the published entry, which let the docs win in both cases. A cache change counts
-  for a lifetime where it writes a `ttl` list (for the profiles it gives a value), a part of the record holding one, or
-  says the entry does not cache or its cache is unknown; a mode's flag alone does not. On the dataset of 2026-12-02
-  this adds one item and changes no value: OpenRouter's GPT-6.1 Terra, GPT-6.2 Astra and GPT-6.2 Sol now name
-  providers.dev for the short lifetime too, since their override writes the `ttl` list `["30m", "12h"]`.
-- **The cache overlay keeps a hand correction.** Where an override sets the minimum or the breakpoints, the
-  correction is the value and the documentation's is a `provider-docs-differs` warning.
-- **`docsCost` is stricter.** A band's upper size must be above its lower one, so bands rise; one fast price for a model
-  priced in several bands is refused (it would make a fast row the page does not state); a fast or batch factor is
-  accepted only where it gives every authored price of every band it applies to exactly, compared as decimals with no
-  rounding first.
+- **One rule beside a hand correction (after two reviews, 2026-12-02).** The documentation speaks only for an entry no
+  one corrected by hand. Where `data/authored/overrides/` holds anything at all for an entry (a rule whose `models`
+  names it, whatever the rule says: `set`, also one that sets `null` or says what the import says, `pricing`,
+  `unknown`, `request_controls`, `price_conditions`), the documentation states nothing of that entry: no value, no
+  source, no cache minimum or breakpoints, and no price for the entries whose price refers to it. It is decided from
+  the override files as written, never from what a merge made of them. A `select` rule names no entry (it declares a
+  request control for whatever the catalog documents), so it does not count. The build prints one notice per such
+  entry, `provider-docs-not-applied`: "provider-docs not applied to <entry>: it has a hand override", with each value
+  where the documentation and the published entry differ; it never says the documentation's value is published. An
+  entry with no override gets the documentation as A1 built it.
+- **Which source states a value is A1's code.** A first review's fix (`f49d016`) decided providers.dev's statement
+  field by field from the override, for every provider, and brought new faults (a restated lifetime list moved the
+  short lifetime from 300 to 120 seconds, `[5m]` brought the hour back from models.dev, a correction of
+  `limit.output` beside `limit: null` made the window unknown, three OpenRouter entries gained a source). It is taken
+  out: `safe.ts` and `resolve.ts` decide as in A1 (a correction that changes the reading states it), and the cache
+  overlay has no check of its own for a hand correction, which the one rule makes unreachable. No Anthropic entry has
+  an override, so nothing published changes against A1.
+- **A price of the file is exact, or the build stops.** `parseDocsYaml` keeps every price under a record's `price` as
+  the text it is written as, so the YAML parser never makes a float of it; the schema reads it as a plain decimal of
+  US dollars with at most six places, the precision the site publishes, and anything else (more places, `1e1`, `.5`)
+  stops the build at its row. `docsCost` does its arithmetic in whole millionths of a dollar: a fast or batch factor is
+  accepted only where it gives every authored price of every band exactly, and where the amount the site publishes for
+  each (`product`) is the authored amount, digit for digit. Bands must rise (each bound above the one before), and one
+  fast price for a model priced in several bands is refused.

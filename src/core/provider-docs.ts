@@ -4,12 +4,22 @@
 // models.dev in the one order of the safe values. Here: the file's schema, and the one function that turns a record's
 // price into models.dev's `cost` shape (`docsCost`), so that a price is read in one form only. Pure: no file, no
 // network, no clock.
+import { isMap, isScalar, isSeq, parseDocument } from "yaml";
 import { z } from "zod";
 import type { Json, JsonObject } from "./merge.ts";
+import { product } from "./policies.ts";
 import type { Dated, SafeQuantity } from "./safe.ts";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-02");
-const price = z.number().min(0);
+/**
+ * A price as written in the file: a plain decimal of US dollars with at most six places, the precision the site
+ * publishes. It is read from its text (`parseDocsYaml`), never from the float a YAML parser makes of it, so a price with
+ * more places, or one that is not a plain decimal (1e1, .5, 1_000), stops the build at its row.
+ */
+const DECIMAL = /^(0|[1-9][0-9]*)(\.[0-9]{1,6})?$/;
+const price = z.string({ error: "a price is read from its text in the file (parseDocsYaml): a plain decimal such as 0.20" }).superRefine((text, ctx) => {
+  if (!DECIMAL.test(text)) ctx.addIssue({ code: "custom", message: `the price ${JSON.stringify(text)} is not a plain decimal of US dollars with at most six places` });
+});
 const pageId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "A page id is lower case, digits and hyphens");
 /** A prompt size the page names a row by: "for prompts up to 100,000 tokens", "for prompts over 100,000 tokens". */
 const size = z.int().positive();
@@ -42,7 +52,7 @@ const DocsRecord = z.strictObject({
       rows: z.array(PriceRow).min(1),
       fast: z.strictObject({ input: price, output: price }).optional(),
       batch: z.array(BatchRow).min(1).optional(),
-      us_only: z.number().positive().optional(),
+      us_only: price.refine((text) => Number(text) > 0, "the US-only factor is above 0").optional(),
       web_search_per_1000: price.optional(),
     })
     .optional(),
@@ -103,47 +113,62 @@ export const ProviderDocsFile = z
   });
 export type ProviderDocsFile = z.infer<typeof ProviderDocsFile>;
 
-// ---- the record's price as models.dev's `cost` (D4)
-
-/** A number as the decimal it is written as (`String(n)`, the shortest that reads back the same): digits and scale. */
-function decimal(value: number): { digits: bigint; scale: number } {
-  const [mantissa, exponent = "0"] = String(value).toLowerCase().split("e");
-  const [whole = "0", fraction = ""] = mantissa!.split(".");
-  const scale = fraction.length - Number(exponent);
-  const digits = BigInt(`${whole}${fraction}`);
-  return scale >= 0 ? { digits, scale } : { digits: digits * 10n ** BigInt(-scale), scale: 0 };
-}
-/** a times 10^k as an integer at scale `scale` (a's own scale at most). */
-const at = (a: { digits: bigint; scale: number }, scale: number): bigint => a.digits * 10n ** BigInt(scale - a.scale);
+/** The keys under a record's `price` that hold no price: the page, and the prompt sizes of a band. */
+const NOT_PRICES = new Set(["page", "prompt_up_to", "prompt_over"]);
 
 /**
- * The one factor that turns every base price into the page's price for it, exactly, in decimals: no rounding before
- * the comparison. Null where there is none: the first pair gives no terminating decimal factor, or the factor does not
- * give every other price exactly.
+ * A provider-docs file's YAML, with every price under a record's `price` kept as the text it is written as (the
+ * scalar's source), so that `ProviderDocsFile` reads the decimal as written, never the float the parser makes of it.
+ * Every other value is parsed as YAML parses it. Throws on a YAML error, as `parse` does.
  */
-function exactFactor(pairs: readonly { base: number; price: number }[]): number | null {
+export function parseDocsYaml(text: string): unknown {
+  const document = parseDocument(text);
+  if (document.errors.length > 0) throw document.errors[0]!;
+  const asText = (node: unknown): void => {
+    if (isScalar(node)) {
+      if (typeof node.value === "number") node.value = node.source ?? String(node.value);
+    } else if (isMap(node)) {
+      for (const pair of node.items) if (!(isScalar(pair.key) && NOT_PRICES.has(String(pair.key.value)))) asText(pair.value);
+    } else if (isSeq(node)) {
+      for (const item of node.items) asText(item);
+    }
+  };
+  const models = document.get("models", true);
+  if (isMap(models)) for (const pair of models.items) if (isMap(pair.value)) asText(pair.value.get("price", true));
+  return document.toJS();
+}
+
+// ---- the record's price as models.dev's `cost` (D4)
+
+/** A price as its text in the file, in whole millionths of a dollar: exact. */
+const millionths = (text: string): bigint => {
+  const [whole, fraction = ""] = text.split(".");
+  return BigInt(whole!) * 1_000_000n + BigInt(fraction.padEnd(6, "0"));
+};
+
+/**
+ * The one factor that turns every base price into the page's price for it, exactly. The arithmetic is in whole
+ * millionths of a dollar, as the prices are written: the factor is the first price over its base, as a decimal of at
+ * most twelve places (null where there is none), and it is accepted only where it gives every other price exactly,
+ * and where the amount published for each, `product(base, factor)`, is the authored price, digit for digit.
+ */
+function exactFactor(pairs: readonly { base: string; price: string }[]): number | null {
   const first = pairs[0];
-  if (!first || first.base <= 0) return null;
-  const p = decimal(first.price);
-  const b = decimal(first.base);
-  // factor = p / b = (p.digits * 10^b.scale) / (b.digits * 10^p.scale), as a decimal with at most 20 places.
-  const numerator = p.digits * 10n ** BigInt(b.scale);
-  const denominator = b.digits * 10n ** BigInt(p.scale);
+  if (!first) return null;
+  const base = millionths(first.base);
+  const price = millionths(first.price);
+  if (base === 0n) return null;
   let factor: { digits: bigint; scale: number } | null = null;
-  for (let places = 0; places <= 20 && factor === null; places += 1) {
-    const scaled = numerator * 10n ** BigInt(places);
-    if (scaled % denominator === 0n) factor = { digits: scaled / denominator, scale: places };
+  for (let places = 0; places <= 12 && factor === null; places += 1) {
+    const scaled = price * 10n ** BigInt(places);
+    if (scaled % base === 0n) factor = { digits: scaled / base, scale: places };
   }
   if (factor === null) return null;
-  for (const pair of pairs) {
-    const base = decimal(pair.base);
-    const price = decimal(pair.price);
-    // factor * base, at scale factor.scale + base.scale, against the price at the same scale.
-    const scale = factor.scale + base.scale;
-    if (scale < price.scale || factor.digits * base.digits !== at(price, scale)) return null;
-  }
-  const text = factor.digits.toString().padStart(factor.scale + 1, "0");
-  return Number(factor.scale === 0 ? text : `${text.slice(0, -factor.scale)}.${text.slice(-factor.scale)}`);
+  const { digits, scale } = factor;
+  if (pairs.some((pair) => digits * millionths(pair.base) !== millionths(pair.price) * 10n ** BigInt(scale))) return null;
+  const text = digits.toString().padStart(scale + 1, "0");
+  const number = Number(scale === 0 ? text : `${text.slice(0, -scale)}.${text.slice(-scale)}`);
+  return pairs.every((pair) => product(Number(pair.base), number) === Number(pair.price)) ? number : null;
 }
 
 /**
@@ -153,14 +178,16 @@ function exactFactor(pairs: readonly { base: number; price: number }[]): number 
  *   one, the first row has no lower size and the last no upper size;
  * - a fast price for a model priced in several bands: the page's one fast row would make a second one the page does
  *   not state;
- * - a fast or batch price that is not one factor of the base price, exactly as decimals, for every part and every band
- *   it applies to (`exactFactor`), or batch rows that are not the price's rows.
+ * - a fast or batch price that is not one factor of the base price, exactly in millionths of a dollar, for every part
+ *   and every band it applies to (`exactFactor`), or batch rows that are not the price's rows.
+ * Every price is the text of the file (`DocsPrice`); the cost holds it as the number it writes.
  * The multipliers are written in the order models.dev uses: fast, region, batch. The pages give the fast and batch
  * prices of input and output only, and say in words that the cache multipliers apply on top: a factor on every text
  * price says exactly that.
  */
 export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonObject } | { error: string } {
   const rows = price.rows;
+  const n = Number;
   for (let index = 0; index < rows.length; index += 1) {
     const row = rows[index]!;
     const before = rows[index - 1];
@@ -170,13 +197,13 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (index === rows.length - 1 && row.prompt_up_to !== undefined) return { error: "the last price row has an upper size" };
   }
   const base = rows[0]!;
-  const write = (row: (typeof rows)[number]): JsonObject => ({ "5m": row.cache_write_5m, "1h": row.cache_write_1h });
+  const write = (row: (typeof rows)[number]): JsonObject => ({ "5m": n(row.cache_write_5m), "1h": n(row.cache_write_1h) });
   const larger = rows.slice(1);
-  const input: JsonObject = { price: base.input, cache: { read: base.cache_read, write: write(base) } };
-  const output: JsonObject = { price: base.output };
+  const input: JsonObject = { price: n(base.input), cache: { read: n(base.cache_read), write: write(base) } };
+  const output: JsonObject = { price: n(base.output) };
   if (larger.length > 0) {
-    input.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: row.input, cache: { read: row.cache_read, write: write(row) } }));
-    output.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: row.output }));
+    input.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: n(row.input), cache: { read: n(row.cache_read), write: write(row) } }));
+    output.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: n(row.output) }));
   }
   const multipliers: Json[] = [];
   if (price.fast) {
@@ -185,7 +212,7 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (factor === null) return { error: `the fast price (${price.fast.input} / ${price.fast.output}) is not one factor of the base price (${base.input} / ${base.output})` };
     multipliers.push({ when: { service_tier: { equals: "fast" } }, factor: { text: factor } });
   }
-  if (price.us_only !== undefined) multipliers.push({ when: { region: { equals: "us" } }, factor: { text: price.us_only } });
+  if (price.us_only !== undefined) multipliers.push({ when: { region: { equals: "us" } }, factor: { text: n(price.us_only) } });
   if (price.batch) {
     if (price.batch.length !== rows.length || price.batch.some((row, index) => row.prompt_up_to !== rows[index]!.prompt_up_to || row.prompt_over !== rows[index]!.prompt_over)) {
       return { error: "the batch rows are not the price's rows, size for size" };
@@ -196,7 +223,7 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
   }
   const cost: JsonObject = { text: { input, output } };
   if (multipliers.length > 0) cost.multipliers = multipliers;
-  if (price.web_search_per_1000 !== undefined) cost.web_search = { price: price.web_search_per_1000 };
+  if (price.web_search_per_1000 !== undefined) cost.web_search = { price: n(price.web_search_per_1000) };
   return { cost };
 }
 

@@ -297,13 +297,6 @@ export interface SafeFacts {
   /** The entry as published, read after every override. */
   published: EntryReading;
   /**
-   * Whether providers.dev states each quantity: an override touches its fields (one the import already agrees with,
-   * and one that publishes the field as unknown, included), a price declaration or fold, or an entry it adds that
-   * gives a value. Decided from what providers.dev authored, never from a difference between `imported` and
-   * `published`. Its statement is `published`'s value, withheld where that is null.
-   */
-  stated: Record<SafeQuantity, boolean>;
-  /**
    * The entry as its provider's documentation states it (data/authored/provider-docs/). Null = no set has a record for
    * it. A quantity the record does not state states nothing (null), as on any reading. A subscription entry has the
    * documented price of the API entry it refers to, and no documented limit. Absent = null.
@@ -348,7 +341,7 @@ function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceVa
   const imported = read(facts.imported);
   const published = read(facts.published);
   const out: SourceValue[] = [];
-  if (facts.stated[quantity]) {
+  if (!sameReading(imported, published)) {
     const own = facts.own[quantity];
     out.push(
       published
@@ -623,8 +616,7 @@ function safePrice(facts: SafeFacts): SafePrice {
   // and a fold alone is no disagreement with it (the owner's word, 2026-11-30), so models.dev is not listed beside it.
   // Where providers.dev also corrects the price otherwise, models.dev's price with the same fold stands beside it.
   if (facts.price_folded && same) return settlePrice([of("providers.dev", published?.parts ?? null, facts.own.price)], false);
-  // Whether providers.dev states the price is what it authored (`stated`), never a difference between the readings.
-  if (facts.stated.price) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
+  if (!same) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
   const documented = facts.documented?.price;
   if (documented) items.push(of("provider-docs", documented.parts, facts.documented_at?.price ?? { date: null, evidence_url: null }));
   if (imported) items.push(of("models.dev", imported.parts, { date: facts.imported_date, evidence_url: null }));

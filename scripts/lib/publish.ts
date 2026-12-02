@@ -48,7 +48,7 @@ import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type W
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
-import { docsMeta, ProviderDocsFile } from "../../src/core/provider-docs.ts";
+import { docsMeta, parseDocsYaml, ProviderDocsFile } from "../../src/core/provider-docs.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -87,10 +87,10 @@ function loadYamlDir<T>(dir: string, schema: ZodType<T>, errors: string[], idOf:
   return out;
 }
 
-function loadYaml<T>(path: string, schema: ZodType<T>, errors: string[]): T | undefined {
+function loadYaml<T>(path: string, schema: ZodType<T>, errors: string[], parse: (text: string) => unknown = parseYaml): T | undefined {
   let raw: unknown;
   try {
-    raw = parseYaml(readFileSync(path, "utf8"));
+    raw = parse(readFileSync(path, "utf8"));
   } catch (error) {
     errors.push(`${path}: not valid YAML (${error instanceof Error ? error.message : String(error)})`);
     return undefined;
@@ -146,7 +146,8 @@ export function publish(input: PublishOptions): PublishReport {
   const providerDocs: ProviderDocsFile[] = [];
   for (const file of existsSync(docsDir) ? readdirSync(docsDir).sort() : []) {
     if (!file.endsWith(".yaml")) continue;
-    const loaded = loadYaml(join(docsDir, file), ProviderDocsFile, errors);
+    // Its prices are read from their text, never from the float a YAML parser makes of them.
+    const loaded = loadYaml(join(docsDir, file), ProviderDocsFile, errors, parseDocsYaml);
     if (!loaded) continue;
     if (loaded.id !== `${file.replace(/\.yaml$/, "")}-docs`) errors.push(`${join(docsDir, file)}: the id must be the file's name followed by -docs (${file.replace(/\.yaml$/, "")}-docs).`);
     else providerDocs.push(loaded);

@@ -4,16 +4,15 @@
 // source's place among the others in resolve().
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
-import { docsCost, ProviderDocsFile, pageText, type DocsRecord } from "../src/core/provider-docs.ts";
+import { docsCost, parseDocsYaml, ProviderDocsFile, pageText, type DocsRecord } from "../src/core/provider-docs.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { ext, type AccessRules, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { sourceName } from "../src/core/safe-view.ts";
 import { ROOT } from "./helpers.ts";
 
 const FIXTURES = join(ROOT, "tests/fixtures/provider-docs/anthropic");
-const file = ProviderDocsFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8")));
+const file = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8")));
 /** A saved page, by the file's page id: the model pages are saved under their model's slug. */
 const page = (id: string): string => readFileSync(join(FIXTURES, `${id}.md`), "utf8");
 const words = (text: string): string => pageText(text).replace(/\s+/g, " ");
@@ -81,7 +80,7 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [, record] of models) {
       for (const row of record.price!.rows) {
         const cells = rowOf(rows, record, row);
-        expect(cells.slice(1).map(dollars)).toEqual([row.input, row.cache_write_5m, row.cache_write_1h, row.cache_read, row.output]);
+        expect(cells.slice(1).map(dollars)).toEqual([row.input, row.cache_write_5m, row.cache_write_1h, row.cache_read, row.output].map(Number));
       }
     }
   });
@@ -94,9 +93,9 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [, record] of models) {
       const price = record.price!;
       const fastRows = fast.filter((row) => row[0] === record.row);
-      if (price.fast) expect(fastRows.map((row) => row.slice(1).map(dollars))).toEqual([[price.fast.input, price.fast.output]]);
+      if (price.fast) expect(fastRows.map((row) => row.slice(1).map(dollars))).toEqual([[Number(price.fast.input), Number(price.fast.output)]]);
       else expect(fastRows).toEqual([]);
-      for (const row of price.batch!) expect(rowOf(batch, record, row).slice(1).map(dollars)).toEqual([row.input, row.output]);
+      for (const row of price.batch!) expect(rowOf(batch, record, row).slice(1).map(dollars)).toEqual([Number(row.input), Number(row.output)]);
     }
   });
 
@@ -150,13 +149,13 @@ describe("docsCost: a record's price as models.dev's cost", () => {
     for (const [id, record] of Object.entries(file.models)) expect(JSON.stringify(docsCost(record.price!)), id).toBe(JSON.stringify({ cost: expected[id] }));
   });
 
-  const base = { page: "pricing", rows: [{ input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.2 }] };
+  const base = { page: "pricing", rows: [{ input: "4", output: "20", cache_write_5m: "5", cache_write_1h: "8", cache_read: "0.2" }] };
   it("refuses a fast price that is not one factor of the base price", () => {
-    expect(docsCost({ ...base, fast: { input: 8, output: 50 } })).toEqual({ error: "the fast price (8 / 50) is not one factor of the base price (4 / 20)" });
+    expect(docsCost({ ...base, fast: { input: "8", output: "50" } })).toEqual({ error: "the fast price (8 / 50) is not one factor of the base price (4 / 20)" });
   });
   it("refuses batch prices that are not one factor, or not the price's rows", () => {
-    expect(docsCost({ ...base, batch: [{ input: 2, output: 12 }] })).toMatchObject({ error: expect.stringContaining("not one factor") });
-    expect(docsCost({ ...base, batch: [{ prompt_up_to: 100, input: 2, output: 10 }] })).toMatchObject({ error: expect.stringContaining("not the price's rows") });
+    expect(docsCost({ ...base, batch: [{ input: "2", output: "12" }] })).toMatchObject({ error: expect.stringContaining("not one factor") });
+    expect(docsCost({ ...base, batch: [{ prompt_up_to: 100, input: "2", output: "10" }] })).toMatchObject({ error: expect.stringContaining("not the price's rows") });
   });
   it("refuses rows by size that do not join", () => {
     const row = base.rows[0]!;
@@ -170,12 +169,12 @@ describe("the schema of a set", () => {
   it("refuses a value without its page, a page without its date, and a sentence's value without its quote", () => {
     expect(ProviderDocsFile.safeParse({ ...minimal, models: { m: { row: "M", limits: { page: "q", context_window: 1 } } } }).success).toBe(false);
     expect(ProviderDocsFile.safeParse({ ...minimal, pages: { p: { url: "https://lab.example/pricing" } } }).success).toBe(false);
-    const record = { row: "M", price: { page: "p", rows: base().rows, us_only: 1.1 } };
+    const record = { row: "M", price: { page: "p", rows: base().rows, us_only: "1.1" } };
     expect(ProviderDocsFile.safeParse({ ...minimal, models: { m: record } }).success).toBe(false);
     expect(ProviderDocsFile.safeParse({ ...minimal, models: { m: record }, quotes: [{ page: "p", states: "us_only", text: "1.1x" }] }).success).toBe(true);
   });
   function base() {
-    return { rows: [{ input: 1, output: 2, cache_write_5m: 1.25, cache_write_1h: 2, cache_read: 0.1 }] };
+    return { rows: [{ input: "1", output: "2", cache_write_5m: "1.25", cache_write_1h: "2", cache_read: "0.1" }] };
   }
 });
 
@@ -193,7 +192,7 @@ describe("the source provider-docs in the safe values", () => {
     providers: ["lab"],
     pages: { pricing: { url: "https://lab.example/pricing", read: "2026-12-02" }, m: { url: "https://lab.example/m", read: "2026-12-01" } },
     // The page states a larger window and another input price than models.dev: the documentation's values are the safe values.
-    models: { m: { row: "M", limits: { page: "m", context_window: 400000, max_output: 64000 }, price: { page: "pricing", rows: [{ input: 5, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.4 }] } } },
+    models: { m: { row: "M", limits: { page: "m", context_window: 400000, max_output: 64000 }, price: { page: "pricing", rows: [{ input: "5", output: "20", cache_write_5m: "5", cache_write_1h: "8", cache_read: "0.4" }] } } },
   });
   const input = (more: Partial<ResolveInput> = {}): ResolveInput => ({ upstream: upstream(), additions: [], overrides: [], access, routes: {}, upstreamDate: "2026-12-01", providerDocs: [docs], ...more });
   const entry = (catalog: Catalog, ref: string) => {
@@ -239,7 +238,7 @@ describe("the source provider-docs in the safe values", () => {
   });
 
   it("changes nothing where it states what models.dev states, but whose statement it is", () => {
-    const same = ProviderDocsFile.parse({ ...docs, models: { m: { row: "M", limits: { page: "m", context_window: 200000, max_output: 64000 }, price: { page: "pricing", rows: [{ input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.4 }] } } } });
+    const same = ProviderDocsFile.parse({ ...docs, models: { m: { row: "M", limits: { page: "m", context_window: 200000, max_output: 64000 }, price: { page: "pricing", rows: [{ input: "4", output: "20", cache_write_5m: "5", cache_write_1h: "8", cache_read: "0.4" }] } } } });
     const without = resolve(input({ providerDocs: [] })).catalog;
     const withDocs = resolve(input({ providerDocs: [same] })).catalog;
     const a = entry(without, "lab/m");
@@ -250,12 +249,12 @@ describe("the source provider-docs in the safe values", () => {
   });
 
   it("fails the build on a price docsCost refuses, naming the model", () => {
-    const bad = ProviderDocsFile.parse({ ...docs, models: { m: { row: "M", price: { page: "pricing", rows: base.rows, fast: { input: 8, output: 30 } } } } });
+    const bad = ProviderDocsFile.parse({ ...docs, models: { m: { row: "M", price: { page: "pricing", rows: base.rows, fast: { input: "8", output: "30" } } } } });
     const refused = resolve(input({ providerDocs: [bad] })).issues.filter((issue) => issue.level === "error");
     expect(refused.map((issue) => issue.code)).toEqual(["provider-docs-refused"]);
     expect(refused[0]!.target).toContain("#m");
   });
-  const base = { rows: [{ input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.4 }] };
+  const base = { rows: [{ input: "4", output: "20", cache_write_5m: "5", cache_write_1h: "8", cache_read: "0.4" }] };
 
   it("is named on a page by its set's name, and generically where the page does not know the set", () => {
     const sets = [{ name: "Lab's documentation", pages: [{ url: "https://lab.example/pricing" }] }];

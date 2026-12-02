@@ -225,14 +225,17 @@ The baseline is imported from models.dev; our additions, corrections and measure
   read from a live page at build. A set speaks for its `providers` only, never for a reseller; a subscription entry
   gets the documented price of the API entry its price refers to, and no limit. It is a statement beside the entry, like
   a measurement: `limit`, `cost` and `capabilities` stay models.dev's and `provenance` stays `[]`. Where it is the
-  price's source, `pricing` is the documented price with the pricing page as its one evidence item. A hand correction
-  always comes before it, decided from the override's presence (`stated` of `SafeFacts`, an override that touches the
-  quantity's fields, also one that restates the import or sets `null`), never from a difference between the import
-  and the published entry. Its minimum cacheable prompt and breakpoints are laid over `cache.documented`, except where
-  an override sets them (then a warning); its lifetimes and default are checked against the `cache.retention` control,
-  and the build fails where they part, or where `docsCost` refuses a price: bands by prompt size that do not rise, one
-  fast price for several bands, or a fast or batch factor that does not give every authored price of every band
-  exactly, compared as decimals. A difference with models.dev is the warning
+  price's source, `pricing` is the documented price with the pricing page as its one evidence item. One rule beside a
+  hand correction: the documentation speaks only for an entry no one corrected by hand. Where the overrides hold
+  anything at all for an entry (a rule whose `models` names it; a `select` rule names none), it states nothing of that
+  entry, nor of the price of the entries that refer to it, and the build prints one notice,
+  `provider-docs-not-applied`, with each value where it and the published entry differ. Nothing decides it field by
+  field. Its minimum cacheable prompt and breakpoints are laid over `cache.documented`; its lifetimes and default are
+  checked against the `cache.retention` control, and the build fails where they part, or where `docsCost` refuses a
+  price. Its prices are read from their text (`parseDocsYaml`), a plain decimal with at most six places, never from
+  the float the YAML parser makes; a fast or batch factor must give every authored price of every band exactly, in
+  whole millionths of a dollar; bands must rise, and a model priced in several bands has no single fast price. A
+  difference with models.dev is the warning
   `provider-docs-differs`; the documentation's value is still the safe value. A value a page does not state is left
   out, never `null`. Every value and quote is checked against the saved copies of the pages in
   `tests/fixtures/provider-docs/` (`tests/provider-docs.test.ts`): read a changed page again, change the value and its
