@@ -65,7 +65,7 @@ const lead: { name: string; marker: string | null; text: string; condition: stri
     name: "Paid requests only on known values",
     marker: null,
     text: "pi-cache-keeper sends a refresh or a summary only when every price and limit it needs is published by providers.dev, and checks them again at the moment the request leaves. Otherwise compaction and warming are Pi's own.",
-    condition: "Codex and Claude through pi-claude-bridge are left to Pi. Through Provimux, paid requests need pi-provimux 106 or later; until then its routes are left to Pi.",
+    condition: "Codex and Claude through pi-claude-bridge are left to Pi. Through Provimux, paid requests need pi-provimux 105.0.13 or later; until then its routes are left to Pi.",
     see: null,
     line: null,
     link: null,
@@ -162,7 +162,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
   { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "5 minutes or 1 hour", early: "Pi's own" },
   { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev", early: "Pi's own" },
   { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "No, Pi's own: its adapter tries a WebSocket first, where the extension can't check a request at the moment it is sent", countdown: "With the lifetime providers.dev has for the model", early: "Pi's own" },
-  { name: "Through Provimux", cached: "With pi-provimux 106 or later; until then Pi's own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 106 or later, on an Anthropic-format route" },
+  { name: "Through Provimux", cached: "With pi-provimux 105.0.13 or later; until then Pi's own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.0.13 or later, on an Anthropic-format route" },
   { name: "Google and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi's own" },
 ];
 ---
