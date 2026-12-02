@@ -1,5 +1,5 @@
 {
-  "about": "Worked examples of providers.dev's \"Reading the data as a client\" (https://providers.dev/docs/api/#reading): the five steps a client takes over the readings. Each example is a route, a request's facts (situation) and the values a client must give for them, over the dataset below, as the reads give it: meta (the envelope of an answer), readings (the data of /api/v1/readings/{provider}, one item per provider) and pi_providers (/api/v1/pi-providers, cut to the keys step 1 reads). The dataset is fictional except for google/gemini-3.8-flash, cut from providers.dev's answers of 1 December 2026, and openai-codex/gpt-6.2-astra and claude-subscription/claude-opus-5-5, cut from its answers of 2 December 2026; the readings carry every key. Every client, in every language, copies this file into its tests and gives exactly these values: it fails on an example of a step it implements and cannot run. version is the version of the five steps; api is the API version whose readings it holds. Version 1, over the summaries and the listings by the rules R1 to R8, had the same examples with the same values, less step3-before-the-first-period. Version 3 (API 1.27.2) reads the kinds of input and the reasoning levels item by item in step 5, where several readings count: r8-a-name-on-two-accounts gives the kinds text where version 2 gave unknown, and r8-kinds-item-by-item, r8-levels-item-by-item, r8-a-list-not-stated and r8-no-item-in-common are added; every other example has the values of version 2.",
+  "about": "Worked examples of providers.dev's \"Reading the data as a client\" (https://providers.dev/docs/api/#reading): the five steps a client takes over the readings. Each example is a route, a request's facts (situation) and the values a client must give for them, over the dataset below, as the reads give it: meta (the envelope of an answer), readings (the data of /api/v1/readings/{provider}, one item per provider) and pi_providers (/api/v1/pi-providers, cut to the keys step 1 reads). The dataset is fictional except for google/gemini-3.8-flash, cut from providers.dev's answers of 1 December 2026, and openai-codex/gpt-6.2-astra and claude-subscription/claude-opus-5-5, cut from its answers of 2 December 2026; the readings carry every key. Every client, in every language, copies this file into its tests and gives exactly these values: it fails on an example of a step it implements and cannot run. version is the version of the five steps; api is the API version whose readings it holds. Version 1, over the summaries and the listings by the rules R1 to R8, had the same examples with the same values, less step3-before-the-first-period. Version 3 (API 1.27.2) reads the kinds of input and the reasoning levels item by item in step 5, where several readings count: r8-a-name-on-two-accounts gives the kinds text where version 2 gave unknown, and r8-kinds-item-by-item, r8-levels-item-by-item, r8-a-list-not-stated, r8-no-item-in-common and r8-same-items-other-order are added; the items of a list come out in the order the first reading lists them; every other example has the values of version 2.",
   "version": 3,
   "api": "1.27.2",
   "shapes": {
@@ -753,6 +753,203 @@
                       {
                         "lifetime": null,
                         "price": 0.6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "acme/acme-sight",
+            "provider": "acme",
+            "model": "acme-sight",
+            "entry": true,
+            "name": "Acme Sight",
+            "names": [
+              "acme-sight"
+            ],
+            "pi": [],
+            "access": "api",
+            "billing": "per_use",
+            "price_from": null,
+            "price_conditions": [],
+            "window": {
+              "value": 400000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "max_output": {
+              "value": 64000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "reasoning_levels": [
+              "high",
+              "low",
+              "medium"
+            ],
+            "input_kinds": [
+              "image",
+              "text"
+            ],
+            "service_tiers": null,
+            "lifetimes": [
+              {
+                "value": null,
+                "retention_s": 300,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [
+                  {
+                    "client": "agent+cliproxyapi",
+                    "rely_on_s": 240
+                  }
+                ],
+                "ask": []
+              },
+              {
+                "value": "5m",
+                "retention_s": 300,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [
+                  {
+                    "client": "agent+cliproxyapi",
+                    "rely_on_s": 240
+                  }
+                ],
+                "ask": [
+                  {
+                    "endpoints": null,
+                    "settings": [
+                      {
+                        "location": "body",
+                        "path": "/cache/ttl",
+                        "scope": "request",
+                        "value": "5m"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "value": "1h",
+                "retention_s": 3600,
+                "profile": "long",
+                "rely_on_s": 3600,
+                "through": [],
+                "ask": [
+                  {
+                    "endpoints": null,
+                    "settings": [
+                      {
+                        "location": "body",
+                        "path": "/cache/ttl",
+                        "scope": "request",
+                        "value": "1h"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "prices": [
+              {
+                "from": null,
+                "until": "2027-02-01T00:00:00.000Z",
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": 200000,
+                    "input": 2,
+                    "output": 10,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 2.5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 2.5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 4
+                      }
+                    ]
+                  },
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 4,
+                    "output": 15,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "from": "2027-02-01T00:00:00.000Z",
+                "until": null,
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": 200000,
+                    "input": 3,
+                    "output": 12,
+                    "cache_read": 0.3,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 3.75
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 3.75
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 6
+                      }
+                    ]
+                  },
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 4,
+                    "output": 15,
+                    "cache_read": 0.3,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 8
                       }
                     ]
                   }
@@ -3523,6 +3720,71 @@
         "from_listing": [
           "window"
         ]
+      }
+    },
+    {
+      "id": "r8-same-items-other-order",
+      "steps": [
+        1,
+        5
+      ],
+      "says": "One name, a login that answered with acme-plan/acme-large (kinds text, image; levels low, medium, high) and a key that answered with acme/acme-sight, which lists the same items in another order (image, text; high, low, medium), as a Muse login and Meta's API do with their kinds: the same items are stated, in the order the first lists them, never unknown for the order alone.",
+      "route": {
+        "kind": "provimux",
+        "model": "acme-large",
+        "accounts": [
+          {
+            "access": "login",
+            "answered": [
+              "acme-plan/acme-large"
+            ],
+            "expected": null,
+            "adds": {}
+          },
+          {
+            "access": "key",
+            "answered": [
+              "acme/acme-sight"
+            ],
+            "expected": null,
+            "adds": {}
+          }
+        ]
+      },
+      "situation": {
+        "input_tokens": 0,
+        "lifetime": null,
+        "service_tier": null,
+        "at": "2027-01-10T06:00:00.000Z"
+      },
+      "values": {
+        "entries": [
+          "acme-plan/acme-large",
+          "acme/acme-sight"
+        ],
+        "access": null,
+        "billing": "reference",
+        "price_from": "acme/acme-large",
+        "price": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.2,
+          "cache_write": 2.5
+        },
+        "window": 200000,
+        "max_output": 64000,
+        "lifetime_s": 240,
+        "long_retention": null,
+        "reasoning_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "input_kinds": [
+          "text",
+          "image"
+        ],
+        "from_listing": []
       }
     },
     {

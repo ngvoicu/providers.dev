@@ -150,7 +150,7 @@ a client", `/docs/api/#reading`). A client implements them and no other. The rul
   the owner on 2026-12-02) the two lists, the levels and the kinds of input, are read item by item: an item is stated
   where every entry lists it, in the order the first lists them, so thinking can be turned off (`none`) only where
   every entry lists it; where one states no list or they have no item in common, the list is unknown; where every
-  one states `[]`, it is `[]`. Until then a Claude login (text, image) beside Anthropic's API (text, image, pdf) gave
+  one states `[]`, it is `[]`; the same items in another order are those items, in the first one's order. Until then a Claude login (text, image) beside Anthropic's API (text, image, pdf) gave
   no kinds at all. The service tiers keep the reading of any other value: a tier is a price. An
   account that may answer and names no entry, beside accounts that name one, is a candidate of which nothing is known:
   every value is then unknown (review of 2026-12-01; worked example `r8-an-account-that-names-none`). An entry two

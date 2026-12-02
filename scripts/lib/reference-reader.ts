@@ -446,7 +446,7 @@ function agreed<T>(values: T[]): T | null {
 }
 
 /**
- * The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none. Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty. The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.
+ * The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none. Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty. The order of the items never makes a list unknown: the same items in another order are those items, in the first one's order. The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.
  */
 function everyOneLists(lists: Array<string[] | null>): string[] | null {
   const [first, ...rest] = lists;

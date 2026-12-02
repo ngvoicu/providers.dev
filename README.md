@@ -1152,7 +1152,8 @@ unknown, and where every one states `[]` it is `[]`. Until then two lists that d
 Claude login (`text`, `image`) beside Anthropic's API (`text`, `image`, `pdf`) gave no kinds at all, and the ChatGPT
 login beside OpenAI's API gave no levels for GPT-6.1 Terra. The service tiers keep their reading (a tier is a price),
 and so do access and the long option. The worked examples are version 3: `r8-a-name-on-two-accounts` gives the
-kinds `text` (unknown in version 2), and four examples are added. No reading and no published value changed.
+kinds `text` (unknown in version 2), and five examples are added, one of them the same items in another
+order, which version 2 read as unknown too (a Muse login beside Meta's API). No reading and no published value changed.
 1.27.1 said more of `pricing.conditions`, a patch step with no change of structure: on `billing: reference` it holds
 those of the API entry, then what the subscription's own provider states of those rates for the entry. The Claude
 subscription entries carry Anthropic's: on usage credits, each token is billed at the standard API rates, which are

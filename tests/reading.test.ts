@@ -35,9 +35,10 @@ const R8 = "When two accounts name the same entry, an unknown write price ranks 
 const LISTS = [
   "The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none.",
   "Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty.",
+  "The order of the items never makes a list unknown: the same items in another order are those items, in the first one's order.",
   "The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.",
 ];
-const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common"];
+const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order"];
 const NEXT_REQUEST = "An answer's own report of its cache writes by lifetime prices that answer's writes, but says nothing about the next request.";
 const BEFORE_FIRST = "A reading keeps no past periods: an instant before the first period is unknown, not the first period's price.";
 
@@ -67,7 +68,7 @@ describe("the worked examples, version 3", () => {
     expect(v1.version).toBe(1);
     const byId = new Map(file.examples.map((one) => [one.id, one]));
     for (const old of v1.examples) expect(byId.get(old.id)?.values, old.id).toEqual(old.values);
-    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual(["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "step3-before-the-first-period"]);
+    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual(["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order", "step3-before-the-first-period"]);
   });
 
   it("step 5 reads the two lists item by item: each case has its example, and one example of version 2 changed", () => {
@@ -80,6 +81,8 @@ describe("the worked examples, version 3", () => {
     // One states no list; no item in common; every one states none.
     expect([values("r8-a-list-not-stated").input_kinds, values("r8-a-list-not-stated").reasoning_levels]).toEqual([null, null]);
     expect([values("r8-no-item-in-common").input_kinds, values("r8-no-item-in-common").reasoning_levels]).toEqual([null, []]);
+    // The same items in another order: those items, in the first one's order (version 2 gave unknown).
+    expect([values("r8-same-items-other-order").input_kinds, values("r8-same-items-other-order").reasoning_levels]).toEqual([["text", "image"], ["low", "medium", "high"]]);
     // Version 2 gave unknown kinds here: text, image against text.
     expect(values("r8-a-name-on-two-accounts").input_kinds).toEqual(["text"]);
     expect(values("r8-a-name-on-two-accounts").reasoning_levels).toBeNull();
