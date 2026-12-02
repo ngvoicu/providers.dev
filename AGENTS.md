@@ -307,7 +307,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
   (`scripts/lib/reference-reader.ts`, R1 to R8 over the summaries and the listings, with its examples of version 1 in
   `tests/fixtures/reading-examples-v1.json`) is kept for the site's own checks only until every client reads the
   readings, then removed; it is never published. `npm run check:clients` (by hand, never in `npm run check` or
-  Publish) compares the clients with it; it never uses port 8317 or 8787, sends no model request, reads no credential
+  Publish) compares the clients with the readings, read by `src/core/reading.ts`; it never uses port 8317 or 8787, sends no model request, reads no credential
   and runs the extensions with a temporary `HOME` and Pi folder.
 - Commit messages carry no links to agent sessions (no `Claude-Session:` line). `scripts/commit-msg` removes one;
   install it once per clone with `ln -sf ../../scripts/commit-msg .git/hooks/commit-msg`.
@@ -324,7 +324,7 @@ npm run dev         # build:drafts + wrangler dev
 npm run preview     # wrangler dev over dist/: the files and the Worker as on Cloudflare
 npm run check       # eslint + tsc + astro check + vitest
 npm run structure:update # write structure/api-v1.json after a change of the API's structure made on purpose
-npm run check:clients -- --provimux <binary>   # the clients against the reference reader (README, "The clients' consistency check")
+npm run check:clients -- --provimux <binary>   # the clients against the readings (README, "The clients' consistency check")
 ```
 
 `npm run build` is the one build: the pages are made of the templates and the data, so a change of either needs it.

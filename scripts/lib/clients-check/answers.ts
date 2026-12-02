@@ -1,8 +1,14 @@
 // The first column's input: providers.dev's answers, read with GET or from a folder of saved answers (--dataset).
-// Beside the four reads of the reading rules it keeps Pi's own model catalog (https://pi.dev/api/models, the models Pi
-// has before any extension), from which the routes of a Pi model no entry is for are taken (routes.ts).
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// The expected values are read from the readings (/api/v1/readings/{provider}) by the guide's five steps; the
+// summaries, the listings and Pi's providers stay, for the routes and cases (routes.ts) and what Provimux names
+// (provimux-names.ts). Beside them it keeps Pi's own model catalog (https://pi.dev/api/models, the models Pi has before
+// any extension), from which the routes of a Pi model no entry is for are taken.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { Summary } from "../../../src/core/entries.ts";
+import type { Listing } from "../../../src/core/listings.ts";
+import type { PiProvider } from "../../../src/core/pi-providers.ts";
+import { readingsOf, type ProviderReadings } from "../../../src/core/readings.ts";
 import type { Dataset } from "../reference-reader.ts";
 
 export const PROVIDERS_DEV = "https://providers.dev";
@@ -21,6 +27,7 @@ export const FILES = {
   listings: "listings.json",
   piProviders: "pi-providers.json",
   piModels: "pi-models.json",
+  readings: "readings.json",
 } as const;
 
 export interface Meta { dataset_version: string; generated_at: string }
@@ -79,4 +86,37 @@ export function loadAnswers(dir: string): Answers {
     dataset: { meta: read(FILES.meta), summaries: read(FILES.summaries) as unknown[], listings: read(FILES.listings) as unknown[], pi_providers: read(FILES.piProviders) as unknown[] },
     piModels: read(FILES.piModels) as Answers["piModels"],
   };
+}
+
+/** Every provider's readings, as the site serves them, all of the dataset the other answers are of. */
+export async function fetchReadings(meta: Meta, get: Get = getJson): Promise<{ readings: ProviderReadings[]; bytes: number }> {
+  const ids = (await allPages(get, "/api/v1/providers", 200)).items.map((one) => (one as { id: string }).id).sort();
+  const readings: ProviderReadings[] = [];
+  let bytes = 0;
+  for (let at = 0; at < ids.length; at += 8) {
+    readings.push(...(await Promise.all(ids.slice(at, at + 8).map(async (id) => {
+      const body = (await get(`${PROVIDERS_DEV}/api/v1/readings/${encodeURIComponent(id)}`)) as { meta: Meta; data: ProviderReadings };
+      if (body.meta.dataset_version !== meta.dataset_version) throw new Error(`/api/v1/readings/${id} is of dataset ${body.meta.dataset_version}, the other answers of ${meta.dataset_version}: read again`);
+      bytes += JSON.stringify(body.data).length;
+      return body.data;
+    }))));
+  }
+  return { readings, bytes };
+}
+
+/** The readings made here, with the build's own function, from saved answers: for a dataset whose site served none. */
+export function readingsMadeFrom(answers: Answers): ProviderReadings[] {
+  const ids = [...new Set([...(answers.dataset.summaries as Summary[]).map((one) => one.provider), ...(answers.dataset.listings as Listing[]).map((one) => one.provider)])].sort();
+  return readingsOf({ generated_at: metaOf(answers).generated_at, providers: ids.map((id) => ({ id })), entries: answers.dataset.summaries as Summary[] }, answers.dataset.listings as Listing[], answers.dataset.pi_providers as PiProvider[]);
+}
+
+export function saveReadings(dir: string, readings: readonly ProviderReadings[]): void {
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, FILES.readings), `${JSON.stringify(readings)}\n`);
+}
+
+/** The saved readings of a folder of answers; where it has none (saved before 1.25.1), made from its answers. */
+export function loadReadings(dir: string, answers: Answers): { readings: ProviderReadings[]; made: boolean } {
+  const file = join(dir, FILES.readings);
+  return existsSync(file) ? { readings: JSON.parse(readFileSync(file, "utf8")) as ProviderReadings[], made: false } : { readings: readingsMadeFrom(answers), made: true };
 }

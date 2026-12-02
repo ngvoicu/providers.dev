@@ -1330,14 +1330,16 @@ ones that need nothing of a request when it makes the readings (`src/core/readin
 - **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples of version 1
   (`tests/fixtures/reading-examples-v1.json`, tested by `tests/reference-reader.test.ts`): R1 to R8 over the
   summaries and the listings, kept for the site's own checks until every client reads the readings. The readings are
-  held to it (`tests/readings.test.ts`, `npm run compare:readings`) and the consistency check takes its expected
-  values from it. It is not published; the npm package `providers-dev-reading` that once held it was never published,
+  held to it (`tests/readings.test.ts`, `npm run compare:readings`); the consistency check no longer reads it. It is
+  not published; the npm package `providers-dev-reading` that once held it was never published,
   and its publish workflow is gone.
 
 ### The clients' consistency check
 
 `npm run check:clients` puts four columns side by side for every model and route in scope, logins as much as keys:
-what providers.dev publishes (read by the reference reader), what a scratch Provimux names (the entries it expects and
+what providers.dev publishes (its readings, `/api/v1/readings/{provider}`, read by the guide's five steps in
+`src/core/reading.ts`; saved beside the answers it read, and made from them with the build's function where a saved
+folder of answers holds none), what a scratch Provimux names (the entries it expects and
 what it adds, contract 2), what pi-provimux would register in Pi, and what pi-cache-keeper would show. It reports
 every difference: `guessed` (providers.dev has no value, the client has one), `differs`, `missing` (the client shows
 unknown), `not held` (Provimux's account lists no model under the entry's names), and two kinds listed but not

@@ -1,6 +1,6 @@
 // npm run check:clients: the consistency check of docs/design/clients-read-as-is.md, section 6. For every model and
-// route in scope, logins as much as keys, it puts what providers.dev publishes (read by the reference reader,
-// scripts/lib/reference-reader.ts) beside what a scratch Provimux names (the entries it expects and
+// route in scope, logins as much as keys, it puts what providers.dev publishes (its readings, read by the API guide's
+// five steps, src/core/reading.ts) beside what a scratch Provimux names (the entries it expects and
 // what it adds, contract 2), what pi-provimux would register in Pi and what pi-cache-keeper would show, and reports
 // every difference. It sends no model request, reads no credential and never touches ~/.pi. It is not part of
 // `npm run check` nor of Publish: it needs the other repositories and a gateway.
@@ -13,8 +13,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { read, splitRef } from "./lib/reference-reader.ts";
-import { fetchAnswers, loadAnswers, metaOf, saveAnswers, type Answers } from "./lib/clients-check/answers.ts";
+import { heldOf, readFromReadings, splitRef, type Values } from "../src/core/reading.ts";
+import { fetchAnswers, fetchReadings, loadAnswers, loadReadings, metaOf, saveAnswers, saveReadings, type Answers } from "./lib/clients-check/answers.ts";
 import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, NO_EXPECTED, NOT_LISTED, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field } from "./lib/clients-check/compare.ts";
 import { SEAMS, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";
 import { loadGatewayAnswers, readScratchGateway, SCRATCH_ACCOUNTS, type GatewayAnswers } from "./lib/clients-check/gateway.ts";
@@ -67,6 +67,10 @@ async function main(): Promise<number> {
 
   const answers: Answers = args.dataset ? loadAnswers(resolve(args.dataset)) : await fetchAnswers();
   log(`providers.dev: dataset ${metaOf(answers).dataset_version} of ${metaOf(answers).generated_at}, ${answers.dataset.summaries.length} entries`);
+  // The expected values: the readings, as served, or as saved beside the answers (made from them where none were saved).
+  const { readings, made } = args.dataset ? loadReadings(resolve(args.dataset), answers) : { ...(await fetchReadings(metaOf(answers))), made: false };
+  log(`readings: ${readings.length} providers, ${made ? "made here from the saved answers, which hold none" : args.dataset ? "as saved" : "as served"}`);
+  const held = heldOf(metaOf(answers).generated_at, readings, answers.dataset.pi_providers);
   // The keys offer the models written for them: providers.dev's entries at their provider.
   const keyModels: Record<string, string[]> = {};
   for (const [provider, account] of Object.entries(SCRATCH_ACCOUNTS)) {
@@ -74,6 +78,7 @@ async function main(): Promise<number> {
   }
   const gateway: GatewayAnswers = args["gateway-answers"] ? loadGatewayAnswers(resolve(args["gateway-answers"])) : await readScratchGateway(resolve(args.provimux!), log, { port: args.port ? Number(args.port) : undefined, keyModels });
   saveAnswers(join(out, "providers.dev"), answers);
+  saveReadings(join(out, "providers.dev"), readings);
   writeFileSync(join(out, "provimux-entries.json"), `${JSON.stringify(gateway)}\n`);
 
   const routes = routesOf(answers.dataset, answers.piModels, args.only);
@@ -109,6 +114,7 @@ async function main(): Promise<number> {
     unreached_subscription_entries: unreachedSubscriptions(answers.dataset, routesOf(answers.dataset, answers.piModels)),
     differences: [],
     notes: [
+      "providers.dev's values are its readings (/api/v1/readings/{provider}), read by the API guide's five steps (src/core/reading.ts).",
       "pi-provimux is read through its registeredValues and pi-cache-keeper through its shownValues (the seam), the functions each extension reads its values through. A checkout without its seam is not checked.",
       "A client's 0 agrees with unknown and with 0: Pi needs a number and writes 0 where it has none. Kinds of input are compared as sets, on text and image only (what Pi takes); levels are compared as sets.",
       "Provimux names, contract 2: the gateway has one made-up account per provider its map names (no credential; every request it would send goes to a local sink that closes it). Each key offers exactly providers.dev's entries at its provider; a login offers the gateway's catalog. For each entry, each model the account lists under one of the entry's names (its model id, its listing row's id, aliases and variants) is compared: the entry the row names (its answers' entries, else the one it expects: R2) against the entry itself, and each value the row adds against the options of the entry's control (R5).",
@@ -123,7 +129,7 @@ async function main(): Promise<number> {
     if (FAILING.has(difference.kind)) (report.table[difference.group].columns[difference.column] as number) += 1;
   };
   /** A client of Pi against the reader, field by field. */
-  const compare = (column: Exclude<Column, "provimux">, checked: CheckedRoute, label: string, expected: ReturnType<typeof read>, got: ColumnValues) => {
+  const compare = (column: Exclude<Column, "provimux">, checked: CheckedRoute, label: string, expected: Values, got: ColumnValues) => {
     for (const field of FIELDS) {
       if (!Object.hasOwn(got.values, field)) continue;
       const cell = expectedCell(expected, field);
@@ -140,7 +146,7 @@ async function main(): Promise<number> {
     report.table[checked.group].cases += checked.cases.length;
     casesOf.set(`${checked.group} ${checked.id}`, checked.cases.length);
     for (const { label, situation } of checked.cases) {
-      const expected = read(answers.dataset, checked.route, situation);
+      const expected = readFromReadings(held, checked.route, situation);
       const client = clients[checked.id]?.[label];
       if (READS.pi_provimux.has(checked.group) && client?.pi_provimux) compare("pi_provimux", checked, label, expected, client.pi_provimux);
       if (READS.pi_cache_keeper.has(checked.group) && client?.pi_cache_keeper) compare("pi_cache_keeper", checked, label, expected, client.pi_cache_keeper);

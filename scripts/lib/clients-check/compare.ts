@@ -1,6 +1,6 @@
-// What counts as a difference (docs/design/clients-read-as-is.md, section 6): a client's value against the reference
-// reader's, field by field.
-import type { Values } from "../reference-reader.ts";
+// What counts as a difference (docs/design/clients-read-as-is.md, section 6): a client's value against providers.dev's,
+// read from its readings by the API guide's five steps, field by field.
+import type { Values } from "../../../src/core/reading.ts";
 
 /** provimux: what Provimux names (contract 2), the entries it names and what it adds; then the two Pi extensions. */
 export type Column = "provimux" | "pi_provimux" | "pi_cache_keeper";
