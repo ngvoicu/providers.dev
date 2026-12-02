@@ -41,7 +41,9 @@ export interface DocumentedCaching {
 /**
  * Who asked the provider for the lifetime of an evaluation (its `parameter` and `value`): `client`, the client sent it;
  * `proxy`, the proxy the requests went through added it and the client sent none (groundtruth's `added_by_proxy`:
- * Provimux asks Anthropic for the 1-hour cache on every Claude login). Null where no lifetime was asked for.
+ * on a Claude login, Provimux adds a 1-hour ttl to the cache markers that carry none, on a conversation's ordinary turns
+ * while it presents the request as Claude Code's, and from 8.1.8-pmx.4 not on usage credits). Null where no lifetime was
+ * asked for.
  */
 export type LifetimeAskedBy = "client" | "proxy" | null;
 

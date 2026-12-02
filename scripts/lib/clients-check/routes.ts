@@ -6,7 +6,11 @@ import { entriesOf, splitRef, type Dataset, type GatewayAccount, type Route, typ
 export const PROVIMUX_LOGIN_PROVIDERS = ["claude-subscription", "openai-codex", "github-copilot", "antigravity", "devin", "meta-subscription"] as const;
 /** The API-key providers it names: those it asks providers.dev for, then the seven it names and does not ask for yet. */
 export const PROVIMUX_KEY_PROVIDERS = ["anthropic", "openai", "google", "google-vertex", "xai", "openrouter", "deepseek", "moonshotai", "mistral", "groq", "cerebras", "fireworks-ai", "togetherai"] as const;
-/** What Provimux adds to a request on a login, by control id: the 1-hour cache on every Claude login. */
+/**
+ * What Provimux adds to a request on a login, by control id: on a Claude login, a 1-hour ttl on the cache markers that
+ * carry none, on a conversation's ordinary turns while it presents the request as Claude Code's, and from 8.1.8-pmx.4
+ * not while the account draws on usage credits.
+ */
 export const PROVIMUX_ADDS: Record<string, Record<string, string>> = { "claude-subscription": { "cache.retention": "1h" } };
 
 export type Group = "pi_key" | "pi_login" | "provimux_login" | "provimux_key" | "fallback" | "no_entry";

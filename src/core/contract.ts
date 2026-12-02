@@ -63,7 +63,7 @@ const retentionSetting = {
   retention_profile: RetentionProfileSchema,
   parameter: z.string().nullable().describe("The request field that asked for the lifetime, for example cache_control.ttl, prompt_cache_retention or prompt_cache_options.ttl. Null = no lifetime was asked for."),
   value: z.string().nullable().describe("The value sent in it, for example 1h. Null together with parameter."),
-  asked_by: askedBy.describe("Since 1.8.0. Who put that lifetime into the requests that reached the provider: client = the client sent it; proxy = the proxy the requests went through added it, and the client sent none (Provimux asks Anthropic for the 1-hour cache on every Claude login). An evaluation is filed by the lifetime that reached the provider, whoever asked. Null together with parameter."),
+  asked_by: askedBy.describe("Since 1.8.0. Who put that lifetime into the requests that reached the provider: client = the client sent it; proxy = the proxy the requests went through added it, and the client sent none (on a Claude login, Provimux adds a 1-hour ttl to the cache markers that carry none, on a conversation's ordinary turns while it presents the request as Claude Code's, and from 8.1.8-pmx.4 not while the account draws on usage credits). An evaluation is filed by the lifetime that reached the provider, whoever asked. Null together with parameter."),
 };
 
 export const CacheEvaluationSchema = z
@@ -104,7 +104,7 @@ export const CacheEvaluationSchema = z
     unchecked_between_s: z.array(z.int().min(0)).length(2).nullable().describe("Since 1.15.0. Two ages, [lifetime, next age checked] where the next age it checked after its lifetime is more than sparse_ratio times the lifetime: nothing was checked between the two, and the lifetime may be short for that. Null = no such gap."),
     setting_id: z.string().describe("Since 1.15.0. Its request setting (request_settings, and what a proxy added to it, whole) as 12 hexadecimal digits. Evaluations of one client with the same setting_id are one lifetime of the entry."),
     stands: z.boolean().describe("Since 1.15.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
-    added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none): Provimux adds cache_control.ttl=1h on a Claude login. request_settings and added_by_proxy are the whole setting that setting_id names."),
+    added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none), as the run's records show: for example cache_control.ttl=1h, which Provimux added on a Claude login to requests whose cache markers carried no ttl. request_settings and added_by_proxy are the whole setting that setting_id names."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 

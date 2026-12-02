@@ -629,7 +629,7 @@ gateway's way of listing the name). On each such row:
 | Field | Compared | Kinds |
 |---|---|---|
 | `entry` | what the row names, as R2 reads it (the entries its answers named, else its `expected`), against the entry itself, the one the reference reader says serves the route (R7 and R8 then read it) | an answer that named another entry: `differs`; one that named none: `missing`. With no answer: an `expected` that is another entry: `differs`; none, on an account where the routing leaves a choice or for an entry of a request kind whose answer names no entry: `no expected (routing leaves a choice)`; none on any other account: `missing` |
-| `adds.<control>` | each value the row adds against the options the entry's control of that id publishes (R5): the 1-hour cache Provimux adds on a Claude login against `cache.retention`'s `5m` and `1h` | `guessed` where the entry has no such control, `differs` where no option has the value |
+| `adds.<control>` | each value the row adds against the options the entry's control of that id publishes (R5): the 1-hour cache Provimux states it adds on a Claude login (to the ordinary turns' cache markers that carry no ttl) against `cache.retention`'s `5m` and `1h` | `guessed` where the entry has no such control, `differs` where no option has the value |
 
 A model the account does not list is `not held`, except on a login whose list is only the vendor's (Copilot,
 Antigravity), where it is `not listed in the scratch gateway`. `expected` is null by design where the gateway's

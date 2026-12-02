@@ -477,9 +477,15 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
     </ul>
     <p>
-      An evaluation is filed by the lifetime its requests asked the provider for when they reached it, not by the one the client asked for. Provimux asks Anthropic for the 1-hour
-      cache on every request of a Claude login, so an evaluation through it on a Claude login is a long one even where the client asked for no lifetime, and that lifetime says{" "}
-      <em>Provimux asked for 1 h</em> instead of <em>Sent</em>. On such a route the short lifetime has no evaluation through Provimux.
+      An evaluation is filed by the lifetime its requests asked the provider for when they reached it, not by the one the client asked for, as the run's own records show it:
+      the ttl the requests carried upstream, or Anthropic's answers counting each cache write as a 5-minute or a 1-hour one. Provimux does not ask Anthropic for the hour on
+      every request of a Claude login. It adds a 1-hour ttl only to the cache markers that carry none, only on a conversation's ordinary turns, and only while it presents the
+      request as Claude Code's (its cloaking, on by default); from version 8.1.8-pmx.4 it adds none while Anthropic reports that the account draws on usage credits, as Claude
+      Code does. A ttl the client wrote itself is not always sent as written: with the default cloaking, a client's own 5-minute ttl on its first tool left Provimux's model
+      lists saying 1 hour and the request reaching Anthropic with no hour at all. So an evaluation through Provimux on a Claude login is a long one only where its records show
+      the hour; where the client asked for no lifetime and Provimux added it, that lifetime says <em>Provimux asked for 1 h</em> instead of <em>Sent</em>. Every evaluation
+      through Provimux on a Claude login so far shows the hour, in Anthropic's count of the cache writes or, where a run kept no such count, in checks warm through 1 hour and
+      cold at 65 minutes, so on such a route the short lifetime has no evaluation through Provimux.
     </p>
     <p>
       Both profiles are there on every entry. A profile with no lifetime measured says <em>No evaluation</em>; that is not 0 %, and it says nothing about whether the provider accepts a

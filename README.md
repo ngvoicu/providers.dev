@@ -1048,9 +1048,9 @@ and every other field stay as they were.
 1.8.0 added `asked_by` to every cache evaluation and every cache lifetime item (`client`, `proxy` or `null`): who put
 the lifetime asked for (`parameter`, `value`) into the requests that reached the provider. groundtruth files each run
 by that lifetime since 2026-11-29: where a proxy added it, the run's `options` hold it and its `added_by_proxy` names
-it (Provimux asks Anthropic for the 1-hour cache on every Claude login), so the evaluation is a long one with
-`asked_by: "proxy"`, and an item holds evaluations of one `asked_by` only. The page says "Provimux asked for 1 h" on
-such a lifetime and its evaluations, where one the client asked for says "Sent".
+it (on a Claude login, Provimux adds a 1-hour ttl to the cache markers that carry none; see 1.27.3), so the
+evaluation is a long one with `asked_by: "proxy"`, and an item holds evaluations of one `asked_by` only. The page
+says "Provimux asked for 1 h" on such a lifetime and its evaluations, where one the client asked for says "Sent".
 1.9.0 added `client`, `pi_extension` and `cliproxyapi` to the `tools` of a cache evaluation: the version of the
 vendor's own client (the number alone, Codex CLI 0.171.0 and Devin CLI 3000.14.30821 on the nights of 23 and 24
 November 2026), the name of Pi's extension (`pi-provimux`; `pi-cliproxyapi-provider` on the Pi runs of 7 to 11
@@ -1159,6 +1159,15 @@ before; access and the long option are still the one they all state. The worked 
 same items in another order, which version 2 read as unknown too (a Muse login beside Meta's API). The reference
 reader's examples under the new rule are `tests/fixtures/reading-examples-summaries.json` (version 3, over the
 summaries); the archived version 1 stays as it was served. No reading and no published value changed.
+1.27.3 corrected the document, a patch step with no change of structure: Provimux does not ask Anthropic for the
+1-hour cache on every request of a Claude login, as `asked_by`, `added_by_proxy`, the guide and the methodology said.
+It adds a 1-hour ttl only to the cache markers that carry none, on a conversation's ordinary turns while it presents
+the request as Claude Code's (its cloaking, on by default), and from 8.1.8-pmx.4 not while the account draws on usage
+credits; a ttl the client wrote itself is not always sent as written (with the default cloaking, a client's own `5m`
+on its first tool left Provimux's lists saying `1h` and the request with no hour at all). An evaluation is filed by
+the ttl its records show reaching Anthropic. No evaluation and no value changed: every published evaluation through
+Provimux on a Claude login shows the hour, in Anthropic's count of its cache writes or, where a run kept none, in
+checks warm through 1 hour and cold at 65 minutes.
 1.27.1 said more of `pricing.conditions`, a patch step with no change of structure: on `billing: reference` it holds
 those of the API entry, then what the subscription's own provider states of those rates for the entry. The Claude
 subscription entries carry Anthropic's: on usage credits, each token is billed at the standard API rates, which are
