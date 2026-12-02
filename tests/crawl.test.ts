@@ -59,7 +59,9 @@ describe("the address of a page", () => {
     expect(await head("/providers/%70rovider-02/")).toEqual({ status: 200, canonical: "https://providers.dev/providers/provider-02/", robots: null });
     expect(await head("/models/lab%2Fmodel-3/")).toEqual({ status: 200, canonical: "https://providers.dev/models/lab/model-3/", robots: null });
     expect(await head("/entries/provider-02/lab%2Fmodel-4")).toEqual({ status: 200, canonical: "https://providers.dev/entries/provider-02/lab/model-4", robots: null });
-    for (const path of FIXED_PAGES) expect([path, await head(path)]).toEqual([path, { status: 200, canonical: `https://providers.dev${path}`, robots: null }]);
+    // The working-day benchmark's pages say noindex while it is not listed (WORKDAY_LISTED); every other page never does.
+    const listed = listedFixedPages();
+    for (const path of FIXED_PAGES) expect([path, await head(path)]).toEqual([path, { status: 200, canonical: `https://providers.dev${path}`, robots: listed.includes(path) ? null : "noindex" }]);
   });
 });
 

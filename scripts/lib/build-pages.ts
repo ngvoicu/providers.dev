@@ -80,7 +80,7 @@ function removeArticlePages(dist: string): void {
  * publication time. `drafts` are the slugs of the drafts a build made with drafts holds: not to be indexed, should
  * such a build ever be served.
  */
-export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = []): string {
+export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = [], workdayListed: boolean = WORKDAY_LISTED): string {
   // No publication time: a built file, and the headers of its family, change only when the data does.
   const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`];
   return [
@@ -110,9 +110,11 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     "/articles/:slug/index.html.md",
     `  Link: <${site}/articles/:slug/>; rel="canonical"`,
     ...drafts.flatMap((slug) => [`${articleHref(slug)}*`, "  X-Robots-Tag: noindex"]),
-    // The working-day benchmark: pages of the data, like the three families. A twin names its page.
+    // The working-day benchmark: pages of the data, like the three families. A twin names its page. While the
+    // benchmark is not listed (WORKDAY_LISTED), no file under it is to be indexed: the pages and their twins.
     "/benchmarks/*",
     ...page,
+    ...(workdayListed ? [] : ["  X-Robots-Tag: noindex"]),
     `${WORKDAY}index.html.md`,
     `  Link: <${site}${WORKDAY}>; rel="canonical"`,
     `${WORKDAY_METHOD}index.html.md`,
@@ -137,7 +139,7 @@ export interface BuildPagesOptions {
   /** dist/, after `astro build` and scripts/finalize-site.ts: it holds the shell and the documents. */
   dist: string;
   now?: () => Date;
-  /** Whether the working-day benchmark's pages are in the sitemaps and llms.txt: WORKDAY_LISTED, unless a test says. */
+  /** Whether the working-day benchmark's pages are in the sitemaps and llms.txt, and may be indexed: WORKDAY_LISTED, unless a test says. */
   workdayListed?: boolean;
 }
 export interface BuildPagesReport {
@@ -166,7 +168,7 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
   const { deps, api } = publishedApi(published, dist);
   const articles = compiledArticles(dist);
-  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()) };
+  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });
@@ -196,6 +198,6 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   // Without the publication's time, which the Worker writes in when it passes the file through.
   write("llms.txt", withoutPublication(await llms(api, articles, options.workdayListed ?? WORKDAY_LISTED), deps.meta));
   write(ARTICLES_FEED.slice(1), atomFeed(articles, SITE));
-  write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug)));
+  write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug), options.workdayListed ?? WORKDAY_LISTED));
   return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
 }

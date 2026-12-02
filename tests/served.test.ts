@@ -74,7 +74,10 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
     if (canonical !== `${SITE}${page.address}`) problems.push(`${page.address}: canonical ${canonical}`);
-    if (robots !== undefined) problems.push(`${page.address}: robots ${robots}`);
+    // No page says noindex, but the working-day benchmark's while it is not listed (WORKDAY_LISTED): the meta and the header.
+    const hidden = !WORKDAY_LISTED && page.address.startsWith(WORKDAY);
+    if (robots !== (hidden ? "noindex" : undefined)) problems.push(`${page.address}: robots ${robots}`);
+    if (response.headers.get("X-Robots-Tag") !== (hidden ? "noindex" : null)) problems.push(`${page.address}: X-Robots-Tag ${response.headers.get("X-Robots-Tag")}`);
     if (!title || !description) problems.push(`${page.address}: no title or description`);
     else if (titles.has(title)) problems.push(`${page.address}: the title of ${titles.get(title)}`);
     else titles.set(title, page.address);

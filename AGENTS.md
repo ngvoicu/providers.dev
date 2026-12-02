@@ -244,8 +244,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   set into its slots from the API. Runs are shown side by side only inside one scenario major. An arm keeps its colour
   in every run; amber says cold or a failed check, always beside the word. Nothing is promoted before the
   benchmark's reliability proof (the owner): the pages are in no menu, not on the home page, in no sitemap and not in
-  `llms.txt`. `WORKDAY_LISTED` in `src/core/crawl.ts` is the one switch for the sitemaps and `llms.txt`; only the task
-  that links the pages turns it on. A plan's quota is never shown.
+  `llms.txt`, and each page and twin says `noindex` (the robots meta, and `X-Robots-Tag` on `/benchmarks/*`).
+  `WORKDAY_LISTED` in `src/core/crawl.ts` is the one switch for the sitemaps, `llms.txt` and the `noindex`; only the
+  task that links the pages turns it on. A plan's quota is never shown.
 - Cache mode support comes from `providers_dev.cache.documented`; retention parameter support requires a sourced
   declaration. A requested setting or cache hit alone does not confirm parameter support.
 - A retention declaration is a `request_controls` item with id `cache.retention` in

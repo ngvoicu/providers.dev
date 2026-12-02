@@ -23,10 +23,12 @@ export const FIXED_PAGES: readonly string[] = [
 ];
 
 /**
- * Whether the working-day benchmark's pages are listed: in the sitemaps and in /llms.txt. Off until the benchmark's
- * reliability proof is green (the owner: nothing is promoted before the proof): the pages are built and answer at
- * their addresses, and nothing of the site names them. The task that links them from the menu and the home page
- * turns this on; it is the one switch (the build and src/core/llms.ts read it, a test builds both states).
+ * Whether the working-day benchmark's pages are listed: in the sitemaps and in /llms.txt, and open to a search
+ * engine. Off until the benchmark's reliability proof is green (the owner: nothing is promoted before the proof): the
+ * pages are built and answer at their addresses, nothing of the site names them, and each page and each markdown twin
+ * says noindex (the robots meta of the page, and X-Robots-Tag on every file under /benchmarks/). The task that links
+ * them from the menu and the home page turns this on; it is the one switch (the build, src/core/pages.ts and
+ * src/core/llms.ts read it, a test builds both states).
  */
 export const WORKDAY_LISTED: boolean = false;
 

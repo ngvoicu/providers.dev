@@ -3,7 +3,8 @@
 // groundtruth published it (tests/fixtures/workday.json), and on a publication without a benchmark file, which is
 // what the site has until groundtruth's main holds one. A page prints the API's fields: each figure looked for here is
 // read from the API's answer, never worked out by the test. The pages are built always; the sitemaps and llms.txt name
-// them only once the benchmark is listed (WORKDAY_LISTED of src/core/crawl.ts), and both states are built here.
+// them only once the benchmark is listed (WORKDAY_LISTED of src/core/crawl.ts); until then each page and each twin
+// says noindex. Both states are built here.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
@@ -200,6 +201,15 @@ describe("the working-day benchmark's pages, on run 1", () => {
     const links = [...section.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
     expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/api/v1/benchmarks/working-day`]);
     for (const link of links) expect([link, (await listed.ask(link)).status]).toEqual([link, 200]);
+    // And a search engine may index them: no robots meta, no X-Robots-Tag, on a page or on its twin.
+    expect(readFileSync(join(listed.root, "_headers"), "utf8")).not.toContain("X-Robots-Tag");
+    for (const path of PAGES) {
+      const [page, twin] = [await listed.ask(path), await listed.ask(`${path}index.html.md`)];
+      const html = await page.text();
+      expect([path, page.status, twin.status, page.headers.get("X-Robots-Tag"), twin.headers.get("X-Robots-Tag")]).toEqual([path, 200, 200, null, null]);
+      expect(html, path).not.toContain('name="robots"');
+      expect(html, path).toContain(`<link rel="canonical" href="${SITE}${path}">`);
+    }
   });
 
   it("while the benchmark is not listed, builds the same pages and names them in no sitemap and not in llms.txt", async () => {
@@ -214,11 +224,28 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(llms).not.toContain("benchmarks");
     expect(llms).not.toContain("## Benchmarks");
     expect(llms).toContain("## Browse");
-    // The pages themselves are the same files, at the same addresses, each with its twin.
-    for (const path of PAGES) for (const file of ["index.html", "index.html.md"]) {
-      expect(readFileSync(join(unlisted.root, path.slice(1), file), "utf8"), `${path}${file}`).toBe(readFileSync(join(root, path.slice(1), file), "utf8"));
+    // The pages themselves say the same, at the same addresses, each with its twin, whatever the switch.
+    const listed = await site(true, undefined, true);
+    for (const path of PAGES) {
+      expect(main(readFileSync(join(unlisted.root, path.slice(1), "index.html"), "utf8")), path).toBe(main(readFileSync(join(listed.root, path.slice(1), "index.html"), "utf8")));
+      expect(readFileSync(join(unlisted.root, path.slice(1), "index.html.md"), "utf8"), path).toBe(readFileSync(join(listed.root, path.slice(1), "index.html.md"), "utf8"));
     }
-    for (const path of PAGES) expect([path, (await unlisted.ask(path)).status, (await unlisted.ask(`${path}index.html.md`)).status]).toEqual([path, 200, 200]);
+    // And no search engine is to index them: the page's robots meta, and X-Robots-Tag on the page and on its twin.
+    expect(readFileSync(join(unlisted.root, "_headers"), "utf8")).toContain("/benchmarks/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n");
+    expect(readFileSync(join(unlisted.root, "_headers"), "utf8").match(/X-Robots-Tag: noindex/g)?.length).toBe(1);
+    for (const path of PAGES) {
+      const [page, twin] = [await unlisted.ask(path), await unlisted.ask(`${path}index.html.md`)];
+      const html = await page.text();
+      expect([path, page.status, twin.status, page.headers.get("X-Robots-Tag"), twin.headers.get("X-Robots-Tag")]).toEqual([path, 200, 200, "noindex", "noindex"]);
+      expect(html.match(/<meta name="robots" content="noindex">/g)?.length, path).toBe(1);
+      // Its canonical address stays its own: the page is the same page once it is listed.
+      expect(html, path).toContain(`<link rel="canonical" href="${SITE}${path}">`);
+    }
+    // No other page of the site is touched.
+    for (const path of ["/", "/providers/", "/docs/methodology/", "/entries/provider-01/lab/model-2"]) {
+      const response = await unlisted.ask(path);
+      expect([path, response.status, response.headers.get("X-Robots-Tag"), (await response.text()).includes('name="robots"')]).toEqual([path, 200, null, false]);
+    }
   });
 
   it("has one switch for both, which the build follows where no test says otherwise", () => {
@@ -229,6 +256,8 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(existsSync(join(root, BENCHMARKS_SITEMAP))).toBe(WORKDAY_LISTED);
     expect(readFileSync(join(root, "sitemap-pages.xml"), "utf8").includes(`<loc>${SITE}${WORKDAY}</loc>`)).toBe(WORKDAY_LISTED);
     expect(readFileSync(join(root, "llms.txt"), "utf8").includes("## Benchmarks")).toBe(WORKDAY_LISTED);
+    expect(readFileSync(join(root, "_headers"), "utf8").includes("X-Robots-Tag: noindex")).toBe(!WORKDAY_LISTED);
+    expect(readFileSync(join(root, "benchmarks", "working-day", "index.html"), "utf8").includes('<meta name="robots" content="noindex">')).toBe(!WORKDAY_LISTED);
     // The sitemaps' writer alone: the runs' sitemap and the two fixed pages come and go together.
     const index = { entries: [], providers: [] } as unknown as Parameters<typeof sitemapFiles>[0];
     const on = sitemapFiles(index, SITE, new Set(), [], [workdayRunHref(RUN)], true);
@@ -282,7 +311,10 @@ describe("the working-day benchmark's pages, while no run is published", () => {
     const unlisted = await site(false, undefined, false);
     expect(readFileSync(join(unlisted.root, "sitemap-pages.xml"), "utf8")).not.toContain("/benchmarks/");
     expect(await (await unlisted.ask("/llms.txt")).text()).not.toContain("benchmarks");
-    for (const path of [WORKDAY, WORKDAY_METHOD]) expect([path, (await unlisted.ask(path)).status]).toEqual([path, 200]);
+    for (const path of [WORKDAY, WORKDAY_METHOD]) {
+      const response = await unlisted.ask(path);
+      expect([path, response.status, response.headers.get("X-Robots-Tag"), (await response.text()).includes('<meta name="robots" content="noindex">')]).toEqual([path, 200, "noindex", true]);
+    }
     expect(existsSync(join(root, "benchmarks", "working-day", "index.html"))).toBe(true);
   });
 });
