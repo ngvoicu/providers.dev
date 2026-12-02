@@ -5858,7 +5858,7 @@
    "canonical_id": "zhipuai/glm-5.4",
    "release_date": "2026-11-23",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -5874,8 +5874,12 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "minimal",
       "low",
+      "medium",
       "high",
+      "xhigh",
       "max"
      ]
     }

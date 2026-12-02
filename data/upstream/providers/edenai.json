@@ -6427,7 +6427,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "video"
     ],
     "output": [
      "text"
@@ -12249,10 +12250,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.65442
+      "price": 0.65136
      },
      "output": {
-      "price": 3.272101
+      "price": 3.256799
      }
     }
    },
@@ -14059,10 +14060,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32721
+      "price": 0.32568
      },
      "output": {
-      "price": 0.43628
+      "price": 0.43424
      }
     }
    },
@@ -17151,10 +17152,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.163605
+      "price": 0.16284
      },
      "output": {
-      "price": 0.87256
+      "price": 0.86848
      }
     }
    },

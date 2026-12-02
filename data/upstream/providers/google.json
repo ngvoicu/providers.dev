@@ -2424,7 +2424,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -2487,6 +2488,21 @@
         "output": {
          "price": 0.5
         }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5
+        },
+        "output": 0.5
        }
       }
      }

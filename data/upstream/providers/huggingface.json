@@ -1213,10 +1213,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.17
      },
      "output": {
-      "price": 0.24
+      "price": 0.34
      }
     }
    },
@@ -2054,7 +2054,7 @@
    "canonical_id": "alibaba/qwen3-vl-235b-a22b-instruct",
    "release_date": "2025-09-23",
    "limit": {
-    "context": 131072,
+    "context": 262144,
     "output": 32768
    },
    "capabilities": {
@@ -2074,10 +2074,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21
+      "price": 0.2
      },
      "output": {
-      "price": 1.9
+      "price": 0.88
      }
     }
    },
@@ -2578,10 +2578,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085
+      "price": 0.083
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -3310,7 +3310,9 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "text"
@@ -3394,7 +3396,9 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "text"
@@ -4165,10 +4169,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188
+      "price": 0.80458
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5581
      }
     }
    },
@@ -4333,10 +4337,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14
+      "price": 0.051
      },
      "output": {
-      "price": 0.42
+      "price": 0.48
      }
     }
    },
@@ -4886,10 +4890,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.06164
      },
      "output": {
-      "price": 0.24
+      "price": 0.2668
      }
     }
    },
@@ -8644,10 +8648,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042
+      "price": 0.0356
      },
      "output": {
-      "price": 0.184
+      "price": 0.0815
      }
     }
    },

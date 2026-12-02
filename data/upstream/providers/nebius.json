@@ -407,8 +407,8 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1000000,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -499,8 +499,8 @@
    "canonical_id": "deepseek/deepseek-v4-pro-0813",
    "release_date": "2026-08-13",
    "limit": {
-    "context": 979000,
-    "output": 979000
+    "context": 1048576,
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -586,7 +586,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 384000
    },
    "capabilities": {
     "cache": {
@@ -677,7 +677,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -1798,7 +1798,7 @@
    "release_date": "2026-06-13",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -1870,8 +1870,8 @@
    "canonical_id": "zhipuai/glm-5.3",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1024000,
-    "output": 1024000
+    "context": 1048576,
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -1956,7 +1956,7 @@
    "release_date": "2026-08-26",
    "limit": {
     "context": 1024000,
-    "output": 1024000
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -2031,6 +2031,91 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "zai-org/GLM-5.4": {
+   "id": "zai-org/GLM-5.4",
+   "name": "GLM-5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.tokenfactory.nebius.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   }
  }

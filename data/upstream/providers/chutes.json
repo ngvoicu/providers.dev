@@ -6,6 +6,72 @@
   "CHUTES_API_KEY"
  ],
  "models": {
+  "Amazon-FMR/Ergo-TEE": {
+   "id": "Amazon-FMR/Ergo-TEE",
+   "name": "Ergo TEE",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.95,
+      "cache": {
+       "read": 0.095
+      }
+     },
+     "output": {
+      "price": 2.95
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "OpenUncensored/Inkling-2-Mini-Uncensored-TEE": {
    "id": "OpenUncensored/Inkling-2-Mini-Uncensored-TEE",
    "name": "Inkling 2 Mini Uncensored TEE",
@@ -309,13 +375,16 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen",
-   "release_date": "2026-10-26",
+   "canonical_id": "alibaba/qwen3.8-2.4t-a95b",
+   "release_date": "2026-08-12",
    "limit": {
     "context": 1000000,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -362,7 +431,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-26",
+   "last_updated": "2026-08-12",
    "recommended_api": "chat-completions"
   },
   "Qwen/Qwen3.8-27B-TEE": {
@@ -1312,13 +1381,16 @@
    "description": "Kimi coding model for software agents, refactors, and repository reasoning",
    "type": "chat",
    "family": "kimi-code",
-   "release_date": "2026-10-26",
+   "canonical_id": "moonshotai/kimi-k2.7-code",
+   "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
     "output": 16384
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -1345,8 +1417,22 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
     ],
     "output": [
      "text"
@@ -1367,7 +1453,8 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-26",
+   "knowledge": "2025-01",
+   "last_updated": "2026-06-12",
    "recommended_api": "chat-completions"
   },
   "moonshotai/Kimi-K3-TEE": {
@@ -1735,13 +1822,16 @@
    "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
    "type": "chat",
    "family": "glm",
-   "release_date": "2026-10-26",
+   "canonical_id": "zhipuai/glm-5.3",
+   "release_date": "2026-08-14",
    "limit": {
     "context": 1048576,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -1788,7 +1878,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-26",
+   "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   }
  }

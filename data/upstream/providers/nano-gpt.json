@@ -10397,13 +10397,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
@@ -10470,13 +10470,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04532,
       "cache": {
-       "read": 0.013
+       "read": 0.001442
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13596
      }
     }
    },
