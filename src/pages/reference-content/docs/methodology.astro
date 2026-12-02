@@ -262,10 +262,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
       <li>A price of 0 is shown as <code>$0</code>. It can mean free of charge, or paid for another way (a plan or a seat): the page does not decide.</li>
       <li>
-        <strong>Subscriptions.</strong> A subscription is not paid per token. A subscription entry carries the reference price of the same model's API entry
+        <strong>Subscriptions.</strong> A subscription is not billed per token within its plan's included usage. A subscription entry carries the reference price of the same model's API entry
         (<code>billing: "reference"</code>, with <code>price_from</code> naming that entry), unless its vendor publishes its own per-use price for the entry, as Devin does
         (<code>billing: "per_use"</code>, no <code>price_from</code>). The API entry is the one a providers.dev entry was added from, or else the lab's own entry for the same canonical
-        model. A reference price is marked <em>API price</em> and is never what the subscription costs; a vendor's own price is marked <em>Provider's price</em>, a rate of 0 as{" "}
+        model. A reference price is marked <em>API price</em> and is never what the plan itself costs; where the plan's own pages say when its tokens are billed at that price (the Claude subscription: on usage credits, at Anthropic's standard API rates), the entry says it beside the price, from <code>pricing.conditions</code>; a vendor's own price is marked <em>Provider's price</em>, a rate of 0 as{" "}
         <em>Free</em>. Where there is neither, the entry says <em>In plan</em>, has no price and says why, also where the source lists a figure for it, which stays in the entry's data as
         imported. Plan prices are not listed.
       </li>

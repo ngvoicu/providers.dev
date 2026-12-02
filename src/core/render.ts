@@ -266,7 +266,7 @@ ${column("name", "Model", "The model's name and its id at this provider.")}
 ${options.hideProvider ? "" : column("provider", COLUMN.provider, "Who serves it, and how it is reached.")}
 ${column("input_window", COLUMN.input_window, `The most input one request can carry on this entry, in tokens (safe.input_window). ≥ marks a lower bound, rounded down.${WARNED}`, "num window-col")}
 ${column("max_output", COLUMN.max_output, `The most tokens one response can hold (safe.max_output). A maximum, not a default.${WARNED}`, "num")}
-${column("price_in", COLUMN.price, `Price in US dollars per million tokens, input then output, in effect when the data was published: the base price, with any change on a date that has taken effect (pricing). Conditional rates marks an entry whose price changes with context size, service tier, region, date or the time of day: open the entry for those. A subscription is not paid per token: it shows the API list price of the same model, marked API price, or In plan where the catalog has no API entry of that model.${WARNED}`, "num mid-only")}
+${column("price_in", COLUMN.price, `Price in US dollars per million tokens, input then output, in effect when the data was published: the base price, with any change on a date that has taken effect (pricing). Conditional rates marks an entry whose price changes with context size, service tier, region, date or the time of day: open the entry for those. A subscription is not billed per token within its plan's included usage: it shows the API list price of the same model, marked API price, or In plan where the catalog has no API entry of that model.${WARNED}`, "num mid-only")}
 ${column("release_date", COLUMN.released, "When the model was released, as models.dev records it. It is the model's date: the same at every provider.", "wide-only")}
 ${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. No safe lifetime: no time at all.${WARNED}`, "life-col")}
 ${column("verified", COLUMN.source, "Where the entry comes from, with a date per source: the import from models.dev, the newest providers.dev evidence, and the import of Pi's catalog, where Pi lists the entry.")}
@@ -333,7 +333,7 @@ function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" 
   // Two short lines: the price, then whose price it is.
   const from = introWords ? ` ${introWords.from}` : "";
   if (entry.price_from) {
-    return `<span class="price-inherited" title="Not what this entry costs: a subscription is not paid per token. This is the API list price of ${e(entry.price_from)}.">${cell(price)}<span class="price-from">API price${e(from)}</span></span>${conditionNote}`;
+    return `<span class="price-inherited" title="A reference: the API list price of ${e(entry.price_from)}. Within the plan's included usage a subscription is not billed per token; the entry says when it is.">${cell(price)}<span class="price-from">API price${e(from)}</span></span>${conditionNote}`;
   }
   if (entry.access === "subscription") return `<span class="price-inherited" title="${e(LISTED_PRICE)}">${cell(price)}<span class="price-from">Listed price${e(from)}</span></span>${conditionNote}`;
   if (introWords) return `<span class="price-inherited" title="providers.dev's list price, which follows an introductory price.">${cell(price)}<span class="price-from">List price ${e(introWords.from)}</span></span>${conditionNote}`;
@@ -536,8 +536,10 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   const from = intro ? `<span class="until"><span class="dot">·</span> from <span class="date">${e(dayText(intro.list_from))}</span></span>` : "";
   const until = next ? `<span class="until"><span class="dot">·</span> until <span class="date">${e(instantText(next.at))}</span></span>` : "";
   const introLine = intro ? `<p class="price-whose price-intro">providers.dev's list price from ${e(dayText(intro.list_from))}, after the introductory price: ${introductoryPair(intro)} until ${e(dayText(intro.until))}.</p>` : "";
+  // A reference price: whose it is, that the plan's included usage bills nothing per token, then what the source
+  // states of the price beyond its rules (`pricing.conditions`: for a subscription, when its tokens are billed).
   const whose = pricing.reference_ref
-    ? `<p class="price-whose">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>, as a reference. This entry is a subscription and is not paid per token.</p>`
+    ? `<p class="price-whose">API list prices of <a href="${e(entryHref(pricing.reference_ref))}"><code>${e(pricing.reference_ref)}</code></a>, as a reference: within the plan's included usage, this subscription is not billed per token.${pricing.conditions.map((text) => ` ${linkedText(text)}`).join("")}</p>`
     : own
       ? `<p class="price-whose">${e(providerName)}'s own price for this entry</p>`
       : summary.access === "subscription" && pricing.rules !== null
@@ -656,7 +658,7 @@ function priceSection(summary: Summary, providerName: string, today: Today): str
     .join("");
   // What the source states of the price that no rule can say: a row each, for the rates above as they stand.
   const stated = pricing.conditions
-    .map((text) => `<tbody><tr class="group"><th scope="rowgroup">${e(text)}</th><td class="rates-cell span-row">The rates above</td><td class="applies" data-label="Applies to">${APPLIES_TO.all_usage}</td></tr></tbody>`)
+    .map((text) => `<tbody><tr class="group"><th scope="rowgroup">${linkedText(text)}</th><td class="rates-cell span-row">The rates above</td><td class="applies" data-label="Applies to">${APPLIES_TO.all_usage}</td></tr></tbody>`)
     .join("");
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";
   const ratesWarning = priceWarning(price, ["tiers", "other"], "Conditional rates", warnId("price", "rates"), today);
@@ -673,6 +675,11 @@ function evidenceList(items: PublishedEvidence[]): string {
         `<li><span class="badge ${item.kind}">${item.kind}</span> <a href="${e(item.url)}" rel="noopener">${e(shortUrl(item.url))}</a> <span class="muted date">${e(item.date)}</span>${item.note ? `<div class="hint">${e(item.note)}</div>` : ""}</li>`,
     )
     .join("")}</ul>`;
+}
+
+/** Text in words, escaped, with each https address it names written as a link, whole (a page a condition cites). */
+function linkedText(text: string): string {
+  return e(text).replace(/https:\/\/[^\s)<]*[^\s)<.,;]/g, (url) => `<a href="${url}" rel="noopener">${url.slice("https://".length)}</a>`);
 }
 
 function shortUrl(url: string): string {
@@ -1064,7 +1071,16 @@ function clientDefaultLines(controls: RequestControl[]): string {
     const included = main("included_usage");
     const credits = main("usage_credits");
     if (included === null || credits === null) return "";
-    const gateways = client.gateways.map((gateway) => ` Through ${e(gateway.name)}: the same, ${gateway.from_version === null ? "from a version not yet released" : `from version ${e(gateway.from_version)}`}.`).join("");
+    // A gateway's version: from_version is the first release that follows the client's rule; every earlier one adds
+    // what it adds whatever the billing state (the schema's meaning of from_version).
+    const gateways = client.gateways.map((gateway) => {
+      const adds = lifetimeInWords(gateway.adds.retention_s);
+      const state = gateway.stops_on === "usage_credits" ? " on credits too" : gateway.stops_on === "included_usage" ? " on included usage too" : "";
+      const perAccount = gateway.per_account ? ", account by account" : "";
+      return gateway.from_version === null
+        ? ` Through ${e(gateway.name)}: the same, from a version not yet released; every released version adds ${adds}${state}.`
+        : ` Through ${e(gateway.name)}: the same from version ${e(gateway.from_version)}${perAccount}; earlier versions add ${adds}${state}.`;
+    }).join("");
     const sources = [...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence)].map((item) => `<a href="${e(item.url)}" rel="noopener" title="${e(item.note)}">${e(shortUrl(item.url))}</a>${item.date ? ` <span class="date">${e(item.date)}</span>` : ""}`).join(" · ");
     return `<p class="client-default">${e(client.name)}: ${included} on included usage, ${credits} on credits (main conversation).${gateways}</p>
 <p class="hint">Source: ${sources}</p>`;

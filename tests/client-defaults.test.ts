@@ -28,7 +28,7 @@ function expectLoginRule(control: RequestControl | undefined): void {
   expect([client.client, client.name, client.rules]).toEqual(["claude-code", "Claude Code", CLAUDE_CODE_RULES]);
   expect(client.evidence.map((item) => [item.url, item.date])).toEqual([["https://code.claude.com/docs/en/prompt-caching", "2026-11-29"]]);
   expect(client.gateways.map(({ id, adds, stops_on, per_account, from_version }) => ({ id, adds, stops_on, per_account, from_version }))).toEqual([
-    { id: "provimux", adds: { requests: "main_conversation", value: "1h", retention_s: 3600 }, stops_on: "usage_credits", per_account: true, from_version: null },
+    { id: "provimux", adds: { requests: "main_conversation", value: "1h", retention_s: 3600 }, stops_on: "usage_credits", per_account: true, from_version: "8.1.8-pmx.4" },
   ]);
 }
 
@@ -79,6 +79,10 @@ describe.skipIf(!existsSync(INDEX) || !existsSync(API))("client_defaults as publ
   it("says it in one line on Fable 5.2's page", () => {
     const summary = summaryOf("claude-subscription/claude-fable-5-2");
     const html = entryHtml({ summary, provider: index.providers.find((item) => item.id === summary.provider)!, model: catalog[summary.provider]!.models[summary.model]!, today: { date: new Date("2026-12-01T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-12-01" });
-    expect(html).toContain('<p class="client-default">Claude Code: 1 hour on included usage, 5 minutes on credits (main conversation). Through Provimux: the same, from a version not yet released.</p>');
+    expect(html).toContain('<p class="client-default">Claude Code: 1 hour on included usage, 5 minutes on credits (main conversation). Through Provimux: the same from version 8.1.8-pmx.4, account by account; earlier versions add 1 hour on credits too.</p>');
+    // The price: a reference, nothing billed per token within the plan, and every token billed at it on usage credits.
+    expect(html).toContain("as a reference: within the plan's included usage, this subscription is not billed per token. On usage credits, once the plan&#39;s included usage is used up, Anthropic bills each token at its standard API rates, which are these rates (Anthropic&#39;s help page on usage credits, <a href=\"https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans\" rel=\"noopener\">support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans</a>).");
+    expect(summary.pricing.conditions).toHaveLength(2);
+    expect(summary.pricing.evidence.map((item) => item.url)).toContain("https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans");
   });
 });

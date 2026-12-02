@@ -225,6 +225,13 @@ It is published as `pricing.conditions` (API 1.19.0), its evidence among the pri
 as a row of the conditional rates, for the rates above as they stand. It changes no rate. A price that has a date and
 a later price is a dated rule, or an introductory fold, not a condition in words.
 
+A subscription entry priced at an API list price (`billing: reference`) carries the conditions of the API entry, then
+those its own provider's file states for it (API 1.27.1): what the plan's own pages say of when its tokens are billed
+at that price. The Claude subscription entries say that on usage credits, once the plan's included usage is used up,
+Anthropic bills each token at its standard API rates, which are these rates (Anthropic's help page on usage credits);
+their page prints it beside the price, after "within the plan's included usage, this subscription is not billed per
+token". No plan's quota is ever stated.
+
 An introductory fold (`data/authored/introductory-prices.yaml`, its format at the top of the file) publishes the list
 price that follows the introductory price, from its day. It is published as `pricing.introductory` (API 1.21.0): the
 first day of the list price (`list_from`), the last day of the introductory price (`until`) and the introductory text
@@ -1137,6 +1144,11 @@ of the rules is offered.
 `billing`, `auth`, `provider_error`, `timeout`) with the HTTP status when known and an error code a person wrote, or
 one of the benchmark runner's own sentences. Never the provider's or the client's words, which can carry a plan's
 quota ("5-hour limit: 73% used"): groundtruth keeps them in a run's private folder. No run had been served before.
+1.27.1 said more of `pricing.conditions`, a patch step with no change of structure: on `billing: reference` it holds
+those of the API entry, then what the subscription's own provider states of those rates for the entry. The Claude
+subscription entries carry Anthropic's: on usage credits, each token is billed at the standard API rates, which are
+these rates; their readings' `price_conditions` have it too (only `claude-subscription.json` changed). Provimux's
+`from_version` on their `cache.retention` is `8.1.8-pmx.4`, its release of 2026-12-02.
 1.27.0 added `provider-docs` to the sources of the safe values (docs/design/provider-docs-source.md), between
 providers.dev and models.dev, and `provider_docs` to `/api/v1/meta`: the sets of the providers' own pages, each page
 with the day it was read and its status (`unchecked` until a check of the live pages runs). The first set is
@@ -1348,10 +1360,11 @@ released), and its evidence. Every value must be one of the control's options. T
 provider's, for a request that leaves the field out. The example is `claude-subscription/claude-fable-5-2` (and
 Claude Opus, Sonnet and Haiku 5.5 on the login, in `data/authored/overrides/claude-subscription.yaml`): Claude
 Code's main conversation gets `1h` (3600 s) on included usage and `5m` (300 s) on usage credits, its other requests
-`5m`; Provimux adds the hour on ordinary turns and stops on credits, account by account, `from_version: null` until
-that release is out (set it then). The entry's page says it in one line under Retention: "Claude Code: 1 hour on
-included usage, 5 minutes on credits (main conversation). Through Provimux: the same, from a version not yet
-released."
+`5m`; Provimux adds the hour on ordinary turns and stops on credits, account by account, from `from_version:
+"8.1.8-pmx.4"`, its release of 2026-12-02 (every earlier version adds the hour on credits too, which the gateway's
+`text` says). The entry's page says it in one line under Retention: "Claude Code: 1 hour on included usage, 5 minutes
+on credits (main conversation). Through Provimux: the same from version 8.1.8-pmx.4, account by account; earlier
+versions add 1 hour on credits too."
 
 `src/core/policy-examples.ts` contains validated, fictional examples used by `/docs/api/` and OpenAPI. They are
 documentation fixtures, never provider data. The public documentation explains coverage, null/default semantics,

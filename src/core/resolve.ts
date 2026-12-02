@@ -1126,8 +1126,13 @@ export function resolve(input: ResolveInput): ResolveResult {
         : "The cost models.dev records for this entry. Rules are in the order models.dev applies them: base prices, overrides in their order, then multipliers.";
       const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, "cost", priceNote), priceDeclaration, ownPrice);
       // What the source states of the price beyond its rules: the priced entry's, so a reference carries those of the
-      // API entry it refers to. Its evidence is the price's evidence too.
-      const conditions = priceConditions.get(priced);
+      // API entry it refers to, then what its own provider states of that price for the entry (a subscription's
+      // terms: when its tokens are billed at those rates). Its evidence is the price's evidence too.
+      const ownConditions = priced === model ? undefined : priceConditions.get(model);
+      const pricedConditions = priceConditions.get(priced);
+      const conditions = ownConditions && pricedConditions
+        ? { texts: [...pricedConditions.texts, ...ownConditions.texts], evidence: [...pricedConditions.evidence, ...ownConditions.evidence] }
+        : ownConditions ?? pricedConditions;
       /** A price with what providers.dev states of it beyond its rules (`price_conditions`), and their evidence. */
       const withConditions = (stated: Pricing, from: Pricing | null = null): Pricing => {
         if (from) stated.introductory = from.introductory;

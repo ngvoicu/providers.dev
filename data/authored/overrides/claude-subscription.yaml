@@ -64,8 +64,9 @@ rules:
         default: { value: "5m" }
         conditions: []
         # What Claude Code asks for when its user sets nothing (the main-conversation rule), and Provimux, which adds the
-        # hour on a login's ordinary turns. from_version stays null until the Provimux release that stops adding it on
-        # usage credits is out; set it then to that release's version.
+        # hour on a login's ordinary turns. from_version is the first Provimux release that stops adding it on usage
+        # credits, 8.1.8-pmx.4 (released 2026-12-02); every earlier release adds the hour on credits too, which the
+        # schema says of a from_version and the gateway's text says in words.
         client_defaults:
           - client: claude-code
             name: Claude Code
@@ -82,21 +83,40 @@ rules:
                 adds: { requests: main_conversation, value: "1h", retention_s: 3600 }
                 stops_on: usage_credits
                 per_account: true
-                from_version: null
+                from_version: "8.1.8-pmx.4"
                 text: >-
-                  Provimux adds the one-hour lifetime on the ordinary turns of a Claude login; from from_version it
-                  stops adding it while Anthropic reports that account on usage credits, account by account. Not yet
-                  released: every released version adds the hour on credits too.
+                  Provimux adds the one-hour lifetime on the ordinary turns of a Claude login. From 8.1.8-pmx.4 it
+                  stops adding it while Anthropic's answers say that account draws on paid usage credits, account by
+                  account, and adds it again once an answer says the account is within its plan. Every earlier
+                  version adds the hour on usage credits too.
                 evidence:
+                  - kind: documented
+                    url: https://github.com/ngvoicu/provimux/blob/v8.1.8-pmx.4/internal/runtime/executor/claude_credits_cache.go#L145-L147
+                    date: "2026-12-02"
+                    note: >-
+                      Provimux's source at v8.1.8-pmx.4, released 2026-12-02: claudeAdds1hCacheTTL is 'cloaked &&
+                      fp.ProfileClaudeCodeCLI && !claudeAccountOnCredits(auth)'; the file's comment: 'Native Claude
+                      Code selects the 1-hour cache only for a subscription login whose account is not drawing on usage
+                      credits (overage) ... This keeps that state per account'. claude_executor_execute.go and
+                      claude_executor_stream.go: 'No 1h of CPA's without cloaking, or on an account drawing on usage
+                      credits'.
+                  - kind: documented
+                    url: https://github.com/ngvoicu/provimux/blob/v8.1.8-pmx.4/.github/provimux/CHANGELOG.md#v818-pmx4-2026-12-02
+                    date: "2026-12-02"
+                    note: >-
+                      'On Claude usage credits Provimux adds no 1-hour cache, as Claude Code does; the hour comes back
+                      once the account is within its plan again.' 'When Anthropic's answer says the account draws on
+                      usage credits (Anthropic-Ratelimit-Unified-Status: rejected with an overage status allowed or
+                      allowed_warning), its next turns go out with no ttl of Provimux's (Anthropic's 5-minute
+                      default)'. 'A route whose configuration sets its own credential header ... takes no part and
+                      keeps the hour, as before.'
                   - kind: documented
                     url: https://github.com/ngvoicu/provimux/blob/v8.1.8-pmx.3/internal/runtime/executor/claude_executor_execute.go#L193-L195
                     date: "2026-12-01"
                     note: >-
-                      Provimux's source at its latest release, v8.1.8-pmx.3: on a Claude Code login it upgrades
-                      cache_control to ttl 1h on every request but subagents (unless they ask for 1h), probes and
-                      helpers. claude_executor_cloaking.go: 'Native gates the 1h selection on OAuth scopes, a
-                      non-overage account and an allowlisted internal query source ... the credential check is the
-                      reproducible half': no release yet stops on usage credits.
+                      The release before, v8.1.8-pmx.3: on a Claude Code login it upgrades cache_control to ttl 1h on
+                      every request but subagents (unless they ask for 1h), probes and helpers, whatever the account's
+                      billing state.
             evidence:
               - kind: documented
                 url: https://code.claude.com/docs/en/prompt-caching
@@ -131,6 +151,43 @@ rules:
               cache_control on a content block: 'type: "ephemeral"', '`ttl: optional "5m" or "1h"` [...] Defaults to
               `5m`.'
     evidence: *loginRetention
+  # ---- When the login spends money. The entries are priced at the API list price of the same model (billing
+  # reference). Anthropic's help page on usage credits says what that price is to a login: within the plan's included
+  # usage nothing is billed per token; on usage credits, past it, tokens are billed at the standard API rates, the
+  # rates of the referenced entry (claude.com/pricing#api gives Claude Fable 5.2 $8 input and $40 output per MTok, as
+  # anthropic/claude-fable-5-2 has them). Anthropic's plans page says Claude Fable on Pro is paid with usage credits.
+  # No plan's quota is stated here.
+  - models: [claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+    price_conditions:
+      - "On usage credits, once the plan's included usage is used up, Anthropic bills each token at its standard API rates, which are these rates (Anthropic's help page on usage credits, https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)."
+    reason: &creditsReason >-
+      Anthropic's help page on usage credits says that a paid Claude plan switches to pay-as-you-go pricing at standard
+      API rates once its included usage is used up, and that usage credits are billed at standard API rates: the
+      reference price of these entries is what each token costs on credits, and nothing within the plan.
+    evidence: &creditsEvidence
+      - kind: documented
+        url: https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans
+        date: "2026-12-02"
+        note: >-
+          Updated 2026-11-10. 'Instead of being blocked when you reach one of your plan's limits, you can switch to
+          consumption-based pricing at standard API rates and continue your work without interruption.' 'Usage
+          credit pricing: Usage credits are billed at standard API rates; see our pricing page for details.' 'Usage
+          credits apply to both Claude conversations and Claude Code terminal usage.' 'With usage credits enabled,
+          once one of your included limits is fully used ... your requests switch to pay-as-you-go pricing on usage
+          credits and keep working.'
+      - kind: documented
+        url: https://claude.com/pricing#api
+        date: "2026-12-02"
+        note: >-
+          'Fable 5.2 ... Prompt caching Read $0.20 / MTok Write $10 / MTok Input $8 / MTok Output $40 / MTok'; 'Opus
+          5.5 ... Input $4 / MTok Output $20 / MTok'; 'Sonnet 5.5 ... Input $2 / MTok Output $10 / MTok'. Plans: Pro
+          'Fable, paid with usage credits'; under Models and usage, 'Fable | No | Usage credits' for Free and Pro.
+  - models: [claude-fable-5-2]
+    price_conditions:
+      - "On usage credits, once the plan's included usage is used up, Anthropic bills each token at its standard API rates, which are these rates (Anthropic's help page on usage credits, https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)."
+      - "On a Pro plan, Claude Fable is paid with usage credits: every token is billed at these rates (Anthropic's plans page, https://claude.com/pricing)."
+    reason: *creditsReason
+    evidence: *creditsEvidence
   # ---- The maximum output of Claude Fable 5.2 on the login. Not measured there (the limit evaluation of 2026-11-17
   # measured the window only). Claude Code documents its output cap by model through Anthropic's table: its
   # CLAUDE_CODE_MAX_OUTPUT_TOKENS "defaults and caps vary by model" and links the platform's max output tokens, which

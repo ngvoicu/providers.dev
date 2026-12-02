@@ -99,7 +99,7 @@ describe("the entry's page", () => {
   };
 
   it("names the reference of a subscription entry's price, and gives no second line for it", () => {
-    expect(page("lab-login/model-b")).toContain('API list prices of <a href="/entries/lab/model-b"><code>lab/model-b</code></a>, as a reference.');
+    expect(page("lab-login/model-b")).toContain('API list prices of <a href="/entries/lab/model-b"><code>lab/model-b</code></a>, as a reference: within the plan\'s included usage, this subscription is not billed per token.');
     expect(page("lab-login/model-b")).not.toContain("No API price to count it at");
   });
 
