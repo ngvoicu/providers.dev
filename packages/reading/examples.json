@@ -3774,7 +3774,7 @@
         "R2",
         "R5"
       ],
-      "says": "The same Codex login, but Provimux states adds null: a payload rule it is configured with can reach the request's prompt_cache_options or prompt_cache_retention, so it cannot say what reaches the provider. The lifetime asked is unknown: no lifetime to rely on and no cache-write price (the 30-minute write at 10 could be a 12-hour write at 20). Input, output and cache read stand.",
+      "says": "The same Codex login, but Provimux states adds null: a payload rule it is configured with can reach the request's prompt_cache_options or prompt_cache_retention. Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent. The 30-minute write at 10 could be a 12-hour write at 20. Input, output and cache read stand.",
       "route": {
         "kind": "provimux",
         "model": "gpt-6.2-astra",
@@ -3823,7 +3823,7 @@
         "R2",
         "R5"
       ],
-      "says": "A Claude login named claude-subscription/claude-opus-5-5 with adds null: a payload rule can reach the request's cache_control. The client's request carries 5m, but what reaches the provider is not known, so neither the client's 5m nor the control's default stands in: the lifetime asked is unknown, with no lifetime to rely on and no cache-write price (5m at 5 or 1h at 8). Input, output and cache read stand.",
+      "says": "A Claude login named claude-subscription/claude-opus-5-5 with adds null: a payload rule can reach the request's cache_control. Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent. The client sent 5m, and neither it nor the control's default stands in (5m at 5 or 1h at 8). Input, output and cache read stand.",
       "route": {
         "kind": "provimux",
         "model": "claude-opus-5-5",
@@ -3875,7 +3875,7 @@
         "R5",
         "R8"
       ],
-      "says": "Before any answer, two Claude logins are expected to serve claude-subscription/claude-opus-5-5. Provimux adds 1h on the first and states adds null on the second. The entry is a candidate on each: the first asks the long profile, 3600 s with the write at 8; on the second the lifetime is unknown. The smallest lifetime is unknown, since one states none. Input, output and ref are the same, so the cache write decides, and an unknown write comes first since it may be any: the whole price has no cache-write price.",
+      "says": "Before any answer, two Claude logins are expected to serve claude-subscription/claude-opus-5-5. Provimux adds 1h on the first and states adds null on the second. The entry is a candidate on each: the first asks the long profile, 3600 s with the write at 8; on the second the lifetime and the write price are unknown (R5). The smallest lifetime is unknown, since one states none. Input, output and ref are the same, so the cache write decides. When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one). So the whole price has no cache-write price, not the first account's 8.",
       "route": {
         "kind": "provimux",
         "model": "claude-opus-5-5",

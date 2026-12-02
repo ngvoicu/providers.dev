@@ -28,8 +28,8 @@ export interface GatewayAccount {
   expected: string | null;
   /**
    * What the gateway adds to a request on this account, by control id: { "cache.retention": "1h" }; {} = nothing.
-   * null = unknown: the gateway cannot say what reaches the provider (Provimux, where a configured payload rule can
-   * reach the request's cache fields), so the lifetime asked for is unknown (R5).
+   * null = unknown (Provimux, where a configured payload rule can reach the request's cache fields). R5:
+   * Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent.
    */
   adds: Record<string, string> | null;
 }
@@ -241,8 +241,10 @@ function retentionControl(summary: Summary | undefined): Control | undefined {
  * R5. The value a request carries when it reaches the provider: the one the gateway states it adds, else the client's;
  * else the default of the entry's control. The option with that value gives retention_s and profile. No value: the
  * short profile, with no lifetime in seconds. `summary` is an entry's summary as the API gives it; with none, no
- * control names a value. `adds` null: the gateway cannot say what reaches the provider, so the lifetime asked is
- * unknown, whatever the client sends and whatever the default: it selects nothing, so no lifetime and no write price.
+ * control names a value.
+ *
+ * Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent.
+ * Nothing is selected, so the client's value and the default do not stand in.
  */
 export function askedLifetime(summary: unknown, situation: Pick<Situation, "lifetime">, adds: Record<string, string> | null = {}): Asked {
   if (adds === null) return { value: null, selected: false, retention_s: null, profile: null };
@@ -427,7 +429,7 @@ function smallest(values: Array<number | null>): number | null {
   return values.some((value) => value === null) ? null : Math.min(...(values as number[]));
 }
 
-/** The higher cache-write price first; an unknown one before any, since it may be any (R5: a gateway's adds is null). */
+/** The higher cache-write price first. When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one). */
 function dearerWrite(a: number | null, b: number | null): number {
   if (a === b) return 0;
   if (a === null) return -1;
@@ -445,8 +447,10 @@ function agreed<T>(values: T[]): T | null {
  * R8: several entries, and it is not known which serves. A limit or a lifetime is the smallest any states, unknown
  * where one states none. The price is the whole price of the one entry with the highest input price in effect (then
  * the highest output price, then the first ref in character order, then, for one entry two accounts name, the highest
- * cache-write price: what one account adds may ask a dearer lifetime, and an unknown one comes first, since it may be
- * any), unknown where one has none; its billing and price_from go with it. Anything else is what they all state, unknown where two differ.
+ * cache-write price: what one account adds may ask a dearer lifetime), unknown where one has none; its billing and
+ * price_from go with it. Anything else is what they all state, unknown where two differ.
+ *
+ * When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one).
  */
 function combine(all: Values[]): Values {
   const priced = all.every((one) => one.price.input !== null);

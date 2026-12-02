@@ -76,6 +76,18 @@ describe("the rules in the API guide", () => {
     expect(text).toContain("the npm package providers-dev-reading");
   });
 
+  it("R5 and R8 say what an unknown adds does in the words the reader and the clients use", () => {
+    const reader = readFileSync(join(ROOT, "packages", "reading", "src", "read.ts"), "utf8");
+    const words = [
+      "Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent.",
+      "When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one).",
+    ];
+    for (const sentence of words) {
+      expect(text("reading")).toContain(sentence);
+      expect(reader).toContain(sentence);
+    }
+  });
+
   it("Pi's providers point to R8 for a way in with several providers", () => {
     const schemas = (openapi().components as { schemas: Record<string, { properties: Record<string, { description?: string }> }> }).schemas;
     const description = String(schemas.PiProviderAccess?.properties.providers?.description);
