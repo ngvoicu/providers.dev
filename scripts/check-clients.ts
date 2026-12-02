@@ -1,6 +1,6 @@
 // npm run check:clients: the consistency check of docs/design/clients-read-as-is.md, section 6. For every model and
-// route in scope, logins as much as keys, it puts what providers.dev publishes (read by the reference reader, the
-// package providers-dev-reading in packages/reading/) beside what a scratch Provimux names (the entries it expects and
+// route in scope, logins as much as keys, it puts what providers.dev publishes (read by the reference reader,
+// scripts/lib/reference-reader.ts) beside what a scratch Provimux names (the entries it expects and
 // what it adds, contract 2), what pi-provimux would register in Pi and what pi-cache-keeper would show, and reports
 // every difference. It sends no model request, reads no credential and never touches ~/.pi. It is not part of
 // `npm run check` nor of Publish: it needs the other repositories and a gateway.
@@ -13,7 +13,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { read, splitRef } from "../packages/reading/src/index.ts";
+import { read, splitRef } from "./lib/reference-reader.ts";
 import { fetchAnswers, loadAnswers, metaOf, saveAnswers, type Answers } from "./lib/clients-check/answers.ts";
 import { COLUMNS, differenceOf, expectedCell, FAILING, FIELDS, NO_EXPECTED, NOT_LISTED, PI_INPUT_KINDS, ZERO_IS_UNKNOWN, type Column, type ColumnValues, type Field } from "./lib/clients-check/compare.ts";
 import { SEAMS, type Job, type JobResult } from "./lib/clients-check/client-runner.ts";

@@ -1058,6 +1058,13 @@ file per provider at `/data/readings/<provider>.json`, with the components `Prov
 `ReadingLimit`, `ReadingLifetime`, `PricePeriod` and `PriceRow`. A reading read by the guide's lines gives the values
 the reference reader gives over the summaries and the listings: `tests/readings.test.ts` holds the two to each other
 over the build's whole dataset, and `npm run compare:readings` over the live one.
+1.25.1 changed the guide, a patch step: the structure is the same. "Reading the data as a client" is five steps over
+the readings in place of R1 to R8 over the summaries and the listings. An instant before a reading's first period,
+which begins at `generated_at`, is unknown, not the first period's price: a reading keeps no past periods (decided
+on 2026-12-02: Provimux prices each request at its answer and the benchmark from the snapshot stored at a run's
+start, so no client prices a past instant from a newer copy). The worked examples at
+`/reading-examples.json` are version 2, over the readings, with the same values and one example more, and no package
+of the rules is offered.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
@@ -1297,27 +1304,33 @@ and model has an extra `providers_dev` key, and entries we add can lack fields t
 
 ### Reading the data as a client
 
-A client that takes its values from the API (Provimux, pi-provimux, pi-cache-keeper, or any other) reads the data as
-it is published: it finds the entry by a key and chooses among published values by eight rules, R1 to R8, and does
-nothing else. It never takes a value from another entry, another source or a model's name, never multiplies a rate,
-and never fills a blank. The rules are the API guide's section "Reading the data as a client" (`/docs/api/#reading`,
-from the guide in `src/core/openapi.ts`); the design they come from, with the decisions of 2026-12-01, is
-`docs/design/clients-read-as-is.md`.
+A client that takes its values from the API (Provimux, pi-provimux, pi-cache-keeper, the working-day benchmark's
+pricer, or any other) reads the readings, `/api/v1/readings/{provider}`, by five steps, and does nothing else: which
+reading (a gateway names it, or Pi's names match the reading's `pi`), which price row (one comparison by input
+tokens, in the rows of the service tier the request names), which period holds the instant (the first begins at
+`generated_at`; a reading keeps no past periods, so an instant before it is unknown), which lifetime value the request
+has (the answer's report, then the gateway's `adds`, `null` being unknown, then the request) and several readings
+(R8). It never takes a value from another reading or a model's name, never multiplies a rate, and never fills a blank.
+The steps are the API guide's section "Reading the data as a client" (`/docs/api/#reading`, from the guide in
+`src/core/openapi.ts`); the design is `docs/design/api-answers-first.md`. Until API 1.25.1 the same section held the
+rules R1 to R8 over the summaries and the listings (`docs/design/clients-read-as-is.md`); the build now applies the
+ones that need nothing of a request when it makes the readings (`src/core/readings.ts`).
 
-- **The reference reader**, the npm package `providers-dev-reading` (`packages/reading/`, with its own README,
-  version and changelog): `read(dataset, route, situation)` gives the values of a route (Pi with a key or a login,
-  or a gateway's model and its accounts) for a request's facts (its size, the lifetime it asks for, its service tier,
-  its instant). It reads the API's answers and nothing else. The site and the consistency check import its source;
-  pi-provimux and pi-cache-keeper install it from npm at an exact version.
-- **The worked examples**, `packages/reading/examples.json`, published at `https://providers.dev/reading-examples.json`
-  (the build copies it there): a small fictional dataset, cut to the fields the rules read, with routes, situations
-  and the values a reader must give. It is the package's test suite (`npm run test:reading`, part of `npm run
-  check`), and each client runs it through its own path to the values. A change of a rule changes the reader, the
-  guide and the examples in one commit, with a minor version of the package.
-- **Publishing the package**: `.github/workflows/publish-reading.yml`, started by pushing a tag `reading-v<version>`
-  to GitHub. It checks that the tag's version is the package's, builds, tests the packed archive and publishes that
-  archive through npm's trusted publisher (OIDC, no token) with provenance. `packages/reading/PUBLISHING.md` has the
-  details and the owner's one-time steps on npmjs.com.
+- **The steps as code**, `src/core/reading.ts`: the site's own, imported by nothing outside it and not published.
+  There is no package: each client writes the five steps in its own language (TypeScript, Go, Python).
+- **The worked examples**, `public/reading-examples.json`, served at `https://providers.dev/reading-examples.json`,
+  version 2: a small fictional dataset as the two reads give it (the readings by provider, Pi's providers, the answer's
+  `meta`), with routes, situations and the values a client must give, each example naming the steps it shows. Every
+  client copies the file into its tests and runs it as its conformance test. `tests/reading.test.ts` runs every
+  example through `src/core/reading.ts`, holds the guide to the sentences of R5 and R8 that the clients carry word for
+  word, and checks that each example of version 1 has the same values in version 2. A change of a step changes the
+  guide, the examples and their `version` in one commit.
+- **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples of version 1
+  (`tests/fixtures/reading-examples-v1.json`, tested by `tests/reference-reader.test.ts`): R1 to R8 over the
+  summaries and the listings, kept for the site's own checks until every client reads the readings. The readings are
+  held to it (`tests/readings.test.ts`, `npm run compare:readings`) and the consistency check takes its expected
+  values from it. It is not published; the npm package `providers-dev-reading` that once held it was never published,
+  and its publish workflow is gone.
 
 ### The clients' consistency check
 

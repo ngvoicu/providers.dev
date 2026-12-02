@@ -1,6 +1,6 @@
 // The routes in scope and the situations of each, worked out from the data (docs/design/clients-read-as-is.md,
 // section 6), so that an entry is checked on the day it is published.
-import { entriesOf, splitRef, type Dataset, type GatewayAccount, type Route, type Situation } from "../../../packages/reading/src/index.ts";
+import { entriesOf, splitRef, type Dataset, type GatewayAccount, type Route, type Situation } from "../reference-reader.ts";
 
 /** The login providers Provimux's map names (its figures_map.go): a request it sent with a login's token. */
 export const PROVIMUX_LOGIN_PROVIDERS = ["claude-subscription", "openai-codex", "github-copilot", "antigravity", "devin", "meta-subscription"] as const;

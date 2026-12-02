@@ -11,7 +11,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import type { Dataset, Route, Situation, Values } from "../../../packages/reading/src/index.ts";
+import type { Dataset, Route, Situation, Values } from "../reference-reader.ts";
 import type { ColumnValues } from "./compare.ts";
 import type { CheckedRoute } from "./routes.ts";
 import { loadAnswers } from "./answers.ts";

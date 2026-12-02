@@ -23,8 +23,7 @@
     "typecheck": "tsc --noEmit && astro check",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:reading": "node --experimental-strip-types --test packages/reading/test/*.test.ts",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run test:reading"
+    "check": "npm run lint && npm run typecheck && npm run test"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

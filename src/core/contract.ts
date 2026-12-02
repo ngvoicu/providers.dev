@@ -976,7 +976,7 @@ export const FacetsSchema = z.strictObject({
 }).describe("Catalog filter options and counts, calculated by the API.") satisfies z.ZodType<Facets>;
 export const PiProviderAccessSchema = z
   .strictObject({
-    providers: z.array(z.string()).describe("The providers.dev providers this way in is, by id, as in /api/v1/providers/{provider}. One: it is that provider. Several: it is one of them, and which one is not known from Pi's side (the same key or sign-in reaches either): a reader chooses among their entries by R8 of the API guide's Reading the data as a client. Empty: it is not on providers.dev, and reason says why."),
+    providers: z.array(z.string()).describe("The providers.dev providers this way in is, by id, as in /api/v1/providers/{provider}. One: it is that provider. Several: it is one of them, and which one is not known from Pi's side (the same key or sign-in reaches either): a reader chooses among their readings by step 5 (R8) of the API guide's Reading the data as a client. Empty: it is not on providers.dev, and reason says why."),
     match: z.enum(["same_id", "alias", "authored", "none"]).describe("How it is known. same_id: providers.dev has a provider with Pi's id, and the Pi import pairs them. alias: the Pi import pairs the two by hand, on an address both catalogs or the provider state (data/authored/pi-aliases.yaml). authored: providers.dev states it, with a reason and evidence, where the import has no pair, a wrong one, or none for a login. none: nothing pairs it, and providers is empty. Other values may be added."),
     reason: z.string().nullable().describe("Why, in words. Null where nothing is said."),
     evidence: z.array(EvidenceSchema).describe("The sources: Pi's catalog (listed), Pi's code or the provider's documentation (documented). Empty for same_id, and where nothing pairs it."),
@@ -1026,7 +1026,7 @@ export const PriceRowSchema = z
   .describe("One whole price: every part filled as a request of that service tier and size pays it, the dated rules, the tier's rules and the price by size already applied. Since 1.25.0.") satisfies z.ZodType<PriceRow>;
 export const PricePeriodSchema = z
   .strictObject({
-    from: z.iso.datetime().nullable().describe("The instant in UTC the period begins. Null on the first period: in effect at generated_at."),
+    from: z.iso.datetime().nullable().describe("The instant in UTC the period begins. Null on the first period: in effect from generated_at. A reading keeps no past periods: an instant before generated_at is in no period, and its price is unknown."),
     until: z.iso.datetime().nullable().describe("The instant it ends, not included: the next dated change of the base price or of any service tier. Null = no later change is known."),
     introductory: z.boolean().describe("An introductory price (pricing.introductory, before its list_from): only the row of no service tier below the first size has a price, its text input and output; every other part and row is null."),
     rows: z.array(PriceRowSchema).describe("The rows of a request that names no service tier, by size, then those of each service tier the rules name, each by size. A request that names a tier with no row has no price."),

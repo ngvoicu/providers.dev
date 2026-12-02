@@ -1,8 +1,10 @@
-// The reference reader: the rules R1 to R8 of "Reading the data as a client" (the API guide, section `reading`;
-// docs/design/clients-read-as-is.md, section 1), as code, over the API's answers and nothing else. A client of
-// providers.dev (Provimux, pi-provimux, pi-cache-keeper) gives the same values for the same answers: the worked
-// examples in examples.json (this package's; published at https://providers.dev/reading-examples.json) are its tests
-// and theirs, and the consistency check (scripts/check-clients.ts of the site) takes its expected values from here.
+// The reference reader: the rules R1 to R8 that "Reading the data as a client" (the API guide) gave until API 1.25.1,
+// as code, over the summaries, the listings and Pi's providers. Since 1.25.1 a client reads the readings by the guide's
+// five steps (src/core/reading.ts), and the readings are made by the build from the same answers. This file is kept for
+// the site's own checks only and is not published: the comparison of the readings with it
+// (scripts/lib/readings-compare.ts, tests/readings.test.ts, npm run compare:readings) and the consistency check
+// (npm run check:clients) read it, and its worked examples of version 1 (tests/fixtures/reading-examples-v1.json) are
+// its tests. It goes once every client reads the readings.
 //
 // It looks up and chooses, and does nothing else: it never multiplies a rate, takes a value from another entry or
 // another source, fills a blank or matches a name. Unknown is null. It reads no file and fetches nothing.

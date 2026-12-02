@@ -1,7 +1,7 @@
 // The Provimux column: what Provimux names (contract 2, docs/design/clients-read-as-is.md section 6). No values, only
 // identity. Per entry, the entry the gateway expects on the made-up account of its provider for each model it lists
 // under one of the entry's names, and what it adds to a request there.
-import { splitRef, type Dataset, type Route } from "../../../packages/reading/src/index.ts";
+import { splitRef, type Dataset, type Route } from "../reference-reader.ts";
 import { differenceOf, NO_EXPECTED, type Cell, type Field, type Kind, type NOT_LISTED } from "./compare.ts";
 import { SCRATCH_ACCOUNTS, type EntriesAnswer, type EntriesRow } from "./gateway.ts";
 

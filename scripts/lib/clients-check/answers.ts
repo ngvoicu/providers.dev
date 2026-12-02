@@ -3,7 +3,7 @@
 // has before any extension), from which the routes of a Pi model no entry is for are taken (routes.ts).
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import type { Dataset } from "../../../packages/reading/src/index.ts";
+import type { Dataset } from "../reference-reader.ts";
 
 export const PROVIDERS_DEV = "https://providers.dev";
 export const PI_MODELS_URL = "https://pi.dev/api/models";

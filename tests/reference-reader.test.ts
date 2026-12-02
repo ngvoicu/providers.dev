@@ -1,11 +1,40 @@
-// Cases of a rule beside the worked examples, over the examples' dataset: the edges of R4's introductory price, of
-// R5's unknown adds and of R8's accounts.
+// The reference reader (scripts/lib/reference-reader.ts), kept for the site's own checks until every client reads the
+// readings: its worked examples of version 1 (tests/fixtures/reading-examples-v1.json, the file /reading-examples.json
+// served until API 1.25.1), and the edges of R4's introductory price, of R5's unknown adds and of R8's accounts.
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
-import type { Dataset, GatewayAccount, Route, Situation } from "../src/index.ts";
-import { file, reading, testing } from "./under-test.ts";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, it } from "vitest";
+import * as reading from "../scripts/lib/reference-reader.ts";
+import type { Dataset, GatewayAccount, Route, Situation, Values } from "../scripts/lib/reference-reader.ts";
+import { ROOT } from "./helpers.ts";
 
+interface ExampleV1 { id: string; rules: string[]; says: string; route: Route; situation: Situation; values: Values }
+const file = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "reading-examples-v1.json"), "utf8")) as { version: number; dataset: Dataset; examples: ExampleV1[] };
+const testing = "the reference reader";
 const { entriesOf, read, UNKNOWN } = reading;
+const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
+
+describe("the worked examples of version 1", () => {
+  for (const example of file.examples) {
+    it(`${example.id}: ${example.says}`, () => {
+      assert.deepEqual(read(file.dataset, example.route, example.situation), example.values);
+    });
+  }
+
+  it("every rule has an example, and every example names the rules it shows", () => {
+    assert.equal(file.version, 1);
+    for (const rule of RULES) assert.ok(file.examples.some((example) => example.rules.includes(rule)), rule);
+    for (const example of file.examples) assert.ok(example.rules.every((rule) => RULES.includes(rule)), example.id);
+    assert.equal(new Set(file.examples.map((example) => example.id)).size, file.examples.length);
+  });
+
+  it("the reader never changes the answers it reads", () => {
+    const before = JSON.stringify(file.dataset);
+    for (const example of file.examples) read(file.dataset, example.route, example.situation);
+    assert.equal(JSON.stringify(file.dataset), before);
+  });
+});
 
 describe(`R4: an introductory price before list_from, on ${testing}`, () => {
   const flash = (file.dataset.summaries as Array<{ ref: string }>).find((one) => one.ref === "google/gemini-3.8-flash")!;
