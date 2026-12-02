@@ -41,8 +41,25 @@ const clock = z.string().regex(CLOCK);
 const count = z.int().min(0);
 const usd = z.number().min(0);
 const verdict = z.enum(["less", "more", "not_told_apart"]);
-/** What a client's settings file holds beside its defaults, whole: any JSON object. */
-const settings = z.record(z.string(), z.json());
+/**
+ * A key that names a plan's quota, by any of the names the vendors give it: a quota or allowance, a rate limit
+ * (rate_limit_info, rateLimitType, x-ratelimit-*, anthropic-ratelimit-unified-*), a utilization or a used share, a
+ * weekly or 5-hour window's figure (seven_day, five_hour, weekly, 7d, 5h). groundtruth's validator holds the same rule
+ * (harness/workday_schema.py, QUOTA_KEY): keep the two alike.
+ */
+export const QUOTA_KEY = /quota|allowance|rate[_-]?limit|utili[sz]ation|usage[_-]?percent|used[_-]?percent|weekly|five[_-]?hour|seven[_-]?day|(?<![a-z0-9])(5h|7d)(?![a-z0-9])/i;
+
+/** Where a value holds a key that names a plan's quota (QUOTA_KEY), at any depth, as paths; [] when nowhere. */
+export function quotaKeys(value: unknown, path: (string | number)[] = []): (string | number)[][] {
+  if (Array.isArray(value)) return value.flatMap((item, i) => quotaKeys(item, [...path, i]));
+  if (value === null || typeof value !== "object") return [];
+  return Object.entries(value).flatMap(([key, item]) => [...(QUOTA_KEY.test(key) ? [[...path, key]] : []), ...quotaKeys(item, [...path, key])]);
+}
+
+/** What a client's settings file holds beside its defaults, whole: any JSON object, with no plan quota in it by any name. */
+const settings = z.record(z.string(), z.json()).superRefine((value, ctx) => {
+  for (const path of quotaKeys(value)) ctx.addIssue({ code: "custom", path, message: "a plan's quota is never published, by any name" });
+});
 
 // ---- the scenario (workday-scenario.schema.json)
 export const WorkdayScenarioSchema = z
@@ -434,6 +451,7 @@ export function workdayProblems(file: WorkdayFile): string[] {
   if (file.index.some((row) => !runs.has(row.run))) problems.push("an index row names a run the file does not hold");
   if (file.standing.some((item) => item.runs.some((id) => !runs.has(id)))) problems.push("a standing difference names a run the file does not hold");
   if (file.runs.some((run) => !versions.has(run.scenario.version))) problems.push("a run names a scenario the file does not hold");
+  if (quotaKeys(file).length > 0) problems.push("a key names a plan's quota");
   return problems;
 }
 

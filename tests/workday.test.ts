@@ -12,7 +12,7 @@ import { sync, WORKDAY_REASONS } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { one } from "../src/core/contract.ts";
 import { openapi } from "../src/core/openapi.ts";
-import { WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
+import { quotaKeys, WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const FIXTURES = join(ROOT, "tests", "fixtures");
@@ -235,6 +235,24 @@ describe("/api/v1/benchmarks/working-day", () => {
     const run = (await (await ask(full, `/api/v1/benchmarks/working-day/runs/${fixture().runs[0]!.id}`)).json()) as { data: Record<string, unknown> };
     expect(Object.keys(run.data)).not.toContain("meter");
     expect(Object.keys((openapi() as { components: { schemas: { WorkdayRun: { properties: Record<string, unknown> } } } }).components.schemas.WorkdayRun.properties)).not.toContain("meter");
+  });
+
+  it("has no plan quota by any name, settings included: a weekly rate_limit_info with a numeric utilization in an arm's settings is refused whole", async () => {
+    const review = { rate_limit_info: { rateLimitType: "seven_day", utilization: 0.42, resetsAt: 1797000000 } };
+    const file = fixture();
+    file.runs[0]!.arms[0]!.settings = { ...file.runs[0]!.arms[0]!.settings, "pi-cache-keeper": review };
+    const checked = WorkdayFile.safeParse(file);
+    expect(checked.success).toBe(false);
+    expect(checked.error!.issues.map((issue) => issue.path.join("."))).toContain("runs.0.arms.0.settings.pi-cache-keeper.rate_limit_info");
+    const dataDir = tempDataDir();
+    expect((await sync({ dataDir, fetch: withWorkday(() => new Response(JSON.stringify(file))) })).workday).toEqual({ status: "failed", error: WORKDAY_REASONS.schema });
+    for (const key of ["rate_limit", "rateLimitType", "x-ratelimit-remaining-tokens", "anthropic-ratelimit-unified-status", "utilization", "quotaLeft", "weekly_usage", "seven_day", "five_hour", "usage_5h", "7d", "used_percent"]) {
+      const scenario = fixture();
+      scenario.scenarios[0]!.arms[0]!.settings = { nested: [{ [key]: 1 }] };
+      expect(WorkdayFile.safeParse(scenario).success, key).toBe(false);
+    }
+    expect(quotaKeys(fixture())).toEqual([]);
+    expect(workdayProblems(fixture())).toEqual([]);
   });
 
   it("publishes a stored file that does not read as an empty benchmark with a warning, and a failed fetch with its fixed reason", async () => {

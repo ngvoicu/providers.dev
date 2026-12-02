@@ -704,7 +704,9 @@ in `/api/v1/meta`. It never changes `last_attempt_ok`. The build writes the benc
 `/data/benchmarks/working-day` (the benchmark, each run, each scenario), written also with no file, every list empty,
 and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.23.0). A plan's quota is never published
 (the owner, 2026-12-02): the file and the API have no field for a plan's meter, not even `null`, and a file that
-carried one would be refused by the structure.
+carried one would be refused by the structure. Nor by any other name, in a client's settings either, which are open
+objects: a key that names a quota, an allowance, a rate limit, a utilization or a used share, or a weekly or 5-hour
+window's figure refuses the file (`QUOTA_KEY`, the rule of groundtruth's validator).
 
 The benchmark's pages (`src/core/workday-view.ts`) are views of those three paths and work nothing out: a total, a
 percentage, a verdict's word, `latest`, `holds` are each a field of the answer. `/benchmarks/working-day/` lists the
