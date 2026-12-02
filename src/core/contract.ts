@@ -110,7 +110,7 @@ export const CacheEvaluationSchema = z
 
 const lifetimeSource = z.enum(["providers.dev", "models.dev"]);
 /** Who a safe value is from, as the records name it: a measured value is providers.dev's. */
-const safeSource = z.enum(["providers.dev", "models.dev", "pi.dev"]);
+const safeSource = z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]);
 
 export const CacheLifetimeItemSchema = z
   .strictObject({
@@ -143,10 +143,10 @@ export const CacheLifetimeItemSchema = z
 
 export const SafeLifetimeSchema = z
   .strictObject({
-    safe_s: z.int().min(0).nullable().describe("Seconds a cached prompt can be relied on: the safe value of the profile, the same as safe.cache_short.value or safe.cache_long.value of the entry. It is the value of the first source that states one, in the order measured (the most direct measurement that exists), providers.dev, models.dev, pi.dev. A measured value is the safe value also where it is above or below what a source documents. 0 = no cache to rely on. Null = not known. Since 1.4.0 the rule of safe (see the guide, Safe values); before, the documented lifetime unless an evaluation contradicted it."),
-    basis: z.enum(["measured", "documented", "none"]).describe("measured: safe_s is measured (safe's source is measured). documented: a source states it (providers.dev, models.dev or, since 1.4.0, pi.dev; source says which). none: exactly when safe_s is null."),
-    source: safeSource.nullable().describe("Who the value is from: providers.dev where it is measured or providers.dev's own; models.dev; pi.dev (since 1.4.0) where no other source states one. Null with none."),
-    date: date.nullable().describe("The date of safe's statement: of the evaluation that gives a measured value, of the evidence for providers.dev, of the import for models.dev and pi.dev. Null with none, and where the source has no date."),
+    safe_s: z.int().min(0).nullable().describe("Seconds a cached prompt can be relied on: the safe value of the profile, the same as safe.cache_short.value or safe.cache_long.value of the entry. It is the value of the first source that states one, in the order measured (the most direct measurement that exists), providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev. A measured value is the safe value also where it is above or below what a source documents. 0 = no cache to rely on. Null = not known. Since 1.4.0 the rule of safe (see the guide, Safe values); before, the documented lifetime unless an evaluation contradicted it."),
+    basis: z.enum(["measured", "documented", "none"]).describe("measured: safe_s is measured (safe's source is measured). documented: a source states it (providers.dev, provider-docs since 1.27.0, models.dev or, since 1.4.0, pi.dev; source says which). none: exactly when safe_s is null."),
+    source: safeSource.nullable().describe("Who the value is from: providers.dev where it is measured or providers.dev's own; provider-docs (since 1.27.0) where the entry's own provider's documentation states it; models.dev; pi.dev (since 1.4.0) where no other source states one. Null with none."),
+    date: date.nullable().describe("The date of safe's statement: of the evaluation that gives a measured value, of the evidence for providers.dev, the day the page was read for provider-docs (since 1.27.0), of the import for models.dev and pi.dev. Null with none, and where the source has no date."),
     documented_s: z.int().min(0).nullable().describe("The documented lifetime of the profile: the lowest lifetime_s of its documented items. 0 = the provider documents that it does not cache. Null = none is documented."),
     measured_s: z.int().min(0).nullable().describe("The measured lifetime of the profile: the lowest lifetime_s of its chosen measured items, those of the kind of client that counts on the entry (on an API-key entry direct; on a login own_client, else direct, else proxy). 0 = no age through which every check hit. Null = no client of a kind that counts measured it. Since 1.4.0 over the chosen items only; before, over every client."),
     documented_status: z.enum(["contradicted", "not_contradicted"]).nullable().describe("Whether the measurement that counts contradicts the documented lifetime, where a lifetime above 0 is documented and one is measured by a kind that counts. contradicted: every check of the chosen evaluations still hit after documented_s (documented_s below measured_s), or a check missed at an age documented_s covers (documented_s at or above first_miss_s). not_contradicted: neither; that is not the same as confirmed. It no longer says which of the two is the safe value. Null: nothing documented, nothing measured by a kind that counts, or documented_s 0."),
@@ -249,12 +249,12 @@ const limitSource = z.enum(["providers.dev", "models.dev"]);
 
 export const InputWindowSchema = z
   .strictObject({
-    tokens: tokens.nullable().describe("The most input a request can carry on this entry, in tokens as the provider counts them, the client's own system prompt and tools included: the safe value, the same as safe.input_window.value. It is the value of the first source that states one, in the order measured (the most direct measurement that exists, a lower bound included), providers.dev, models.dev, pi.dev; where that is a window and a later source states a cap on the input not above it, the cap. Null = not known. Never 0. Since 1.4.0 the rule of safe (see the guide, Safe values); before, the documented value unless an evaluation clearly contradicted it."),
-    basis: z.enum(["documented", "measured", "none"]).describe("measured: the value is measured (safe's source is measured). documented: a source states it (providers.dev, models.dev or, since 1.4.0, pi.dev; source says which). none: exactly when tokens is null."),
+    tokens: tokens.nullable().describe("The most input a request can carry on this entry, in tokens as the provider counts them, the client's own system prompt and tools included: the safe value, the same as safe.input_window.value. It is the value of the first source that states one, in the order measured (the most direct measurement that exists, a lower bound included), providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev; where that is a window and a later source states a cap on the input not above it, the cap. Null = not known. Never 0. Since 1.4.0 the rule of safe (see the guide, Safe values); before, the documented value unless an evaluation clearly contradicted it."),
+    basis: z.enum(["documented", "measured", "none"]).describe("measured: the value is measured (safe's source is measured). documented: a source states it (providers.dev, provider-docs since 1.27.0, models.dev or, since 1.4.0, pi.dev; source says which). none: exactly when tokens is null."),
     bound: windowBound.nullable().describe("limit: the value is the limit, as documented or as the route names it. at_least: the value is the largest input seen accepted, and the real limit is this or more; measured_refused, where set, is an input seen refused. A stated value is always limit. Null with none."),
     scope: z.enum(["input", "window"]).nullable().describe("input: a figure for the input alone (limit.input, or an input size seen accepted). window: a context window that input and output share (limit.context, or a window the route names): the response is counted against the same figure. Null with none."),
-    source: safeSource.nullable().describe("Who the value is from: providers.dev where it is measured or providers.dev's own; models.dev; pi.dev (since 1.4.0) where no other source states one. Null with none."),
-    date: date.nullable().describe("The date of safe's statement: of the evaluation that gives a measured value, of the evidence for providers.dev, of the import for models.dev and pi.dev. Null with none, and where the source has no date."),
+    source: safeSource.nullable().describe("Who the value is from: providers.dev where it is measured or providers.dev's own; provider-docs (since 1.27.0) where the entry's own provider's documentation states it; models.dev; pi.dev (since 1.4.0) where no other source states one. Null with none."),
+    date: date.nullable().describe("The date of safe's statement: of the evaluation that gives a measured value, of the evidence for providers.dev, the day the page was read for provider-docs (since 1.27.0), of the import for models.dev and pi.dev. Null with none, and where the source has no date."),
     documented_tokens: tokens.nullable().describe("The documented input of the entry: limit.input where it is above 0, else limit.context where it is above 0 and not a measured value named in limits.from_measurement. 0 means none stated. Nothing is read from another entry. Null = none is documented."),
     documented_field: z.enum(["limit.input", "limit.context"]).nullable().describe("The field of the entry documented_tokens is read from. Null with documented_tokens."),
     documented_source: limitSource.nullable().describe("models.dev for an imported value; providers.dev for a correction of the field and for a value in an entry providers.dev added. Null with documented_tokens."),
@@ -272,7 +272,7 @@ export const InputWindowSchema = z
   .describe("How much input a request can carry on this entry, and what that rests on: the safe value, copied from safe.input_window, the documented value and the measured one beside it. Worked out once when the data is built. What the documentation says and what evaluations found on their dates, not a guarantee.") satisfies z.ZodType<InputWindow>;
 
 // ---- the safe values: one per quantity, and what every source states (since 1.4.0)
-const valueSource = z.enum(["measured", "providers.dev", "models.dev", "pi.dev"]);
+const valueSource = z.enum(["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"]);
 const statedScope = z.enum(["input", "window"]).nullable();
 const agreement = z
   .enum(["agree", "differ", "single", "none"])
@@ -280,14 +280,14 @@ const agreement = z
 
 export const SourceValueSchema = z
   .strictObject({
-    source: valueSource.describe("measured = providers.dev's own evaluations of the entry, the most direct that exist. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. models.dev = the entry as imported. pi.dev = Pi's catalog."),
+    source: valueSource.describe("measured = providers.dev's own evaluations of the entry, the most direct that exist. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. provider-docs (since 1.27.0) = the documentation of the entry's own provider, read by providers.dev into a dated file, with the page in evidence_url; never a reseller's, and on a subscription entry only the price of the API entry it refers to; /api/v1/meta lists the sets of pages (provider_docs). models.dev = the entry as imported. pi.dev = Pi's catalog."),
     value: z.number().min(0).nullable().describe("The number the source states: tokens or seconds. 0 is a value for a lifetime (no cache to rely on). Null exactly where withheld."),
     withheld: z.boolean().describe("True on providers.dev where it publishes the value as unknown on purpose, against a value models.dev states. False on every other item."),
     at_least: z.boolean().describe("A measured lower bound: the real value is this or more. False on every other item."),
     below: z.number().min(0).nullable().describe("Measured: the smallest value seen to fail, an input refused or the youngest age with a cache miss. Null = none seen, and on every other source."),
     scope: statedScope.describe("Input window only: input = a cap on the input alone; window = a window input and output share. Null on every other quantity."),
-    date: date.nullable().describe("measured: the day of the evaluation it names. providers.dev: the newest evidence of the corrections that touch the fields read, or of the entry it adds. models.dev: the import date. pi.dev: the day of Pi's snapshot. Null = no date."),
-    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. measured: the raw result of the evaluation it names. Null on the two catalogs."),
+    date: date.nullable().describe("measured: the day of the evaluation it names. providers.dev: the newest evidence of the corrections that touch the fields read, or of the entry it adds. provider-docs: the day the page was read (since 1.27.0). models.dev: the import date. pi.dev: the day of Pi's snapshot. Null = no date."),
+    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the value (since 1.27.0). measured: the raw result of the evaluation it names. Null on the two catalogs."),
     client: z.string().nullable().describe("Measured: the public id of the client the evaluation went through. Null on every other source."),
     client_label: z.string().nullable().describe("Measured: its public label. Null on every other source."),
     client_kind: clientKind.describe("Measured: its kind. Null on every other source."),
@@ -306,7 +306,7 @@ export const UnknownReasonSchema = z
 
 export const SafeValueSchema = z
   .strictObject({
-    value: z.number().min(0).nullable().describe("The safe value: the statement of the first source in sources (measured, providers.dev, models.dev, pi.dev) that makes one. Input window only: where that is a window and a later source states a cap on the input not above it, the cap. Null = no source states one, or providers.dev withholds it."),
+    value: z.number().min(0).nullable().describe("The safe value: the statement of the first source in sources (measured, providers.dev, provider-docs since 1.27.0, models.dev, pi.dev) that makes one. Input window only: where that is a window and a later source states a cap on the input not above it, the cap. Null = no source states one, or providers.dev withholds it."),
     unit: z.enum(["tokens", "seconds"]),
     at_least: z.boolean().describe("The value is a measured lower bound: the real value is this or more."),
     scope: statedScope.describe("Input window only: whether the value is a cap on the input or a window input and output share. Null on every other quantity, and with no value."),
@@ -314,8 +314,8 @@ export const SafeValueSchema = z
     source: valueSource.nullable().describe("The source whose statement the value is, an item of sources. Null exactly where sources is empty."),
     date: date.nullable().describe("The date of that statement."),
     agreement,
-    sources: z.array(SourceValueSchema).describe("One item per source that states something, in the order measured, providers.dev, models.dev, pi.dev. Empty = none does."),
-    unknown_reason: UnknownReasonSchema.nullable().describe("Since 1.16.0. Why the value is unknown, where providers.dev states it with evidence: the provider publishes none, it is not measured yet, or a request for it was refused. Null where providers.dev states nothing, and where measured, providers.dev or models.dev gives a value. A value from pi.dev leaves it as it is: the website prints it only where value is null."),
+    sources: z.array(SourceValueSchema).describe("One item per source that states something, in the order measured, providers.dev, provider-docs, models.dev, pi.dev. Empty = none does."),
+    unknown_reason: UnknownReasonSchema.nullable().describe("Since 1.16.0. Why the value is unknown, where providers.dev states it with evidence: the provider publishes none, it is not measured yet, or a request for it was refused. Null where providers.dev states nothing, and where measured, providers.dev, provider-docs or models.dev gives a value. A value from pi.dev leaves it as it is: the website prints it only where value is null."),
   })
   .describe("The safe value of one quantity and every statement it was chosen from. Since 1.4.0.") satisfies z.ZodType<SafeValue>;
 
@@ -340,7 +340,7 @@ export const PriceTierSchema = z
 
 export const PriceStatementSchema = z
   .strictObject({
-    source: z.enum(["providers.dev", "models.dev", "pi.dev"]),
+    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]).describe("provider-docs since 1.27.0."),
     withheld: z.boolean().describe("True on providers.dev where it publishes the price as unknown on purpose. Every part is null then."),
     input: z.number().min(0).nullable().describe("The base price of text input, US dollars per million tokens. Null = the source states none."),
     output: z.number().min(0).nullable(),
@@ -349,17 +349,17 @@ export const PriceStatementSchema = z
     cache_write_lifetimes: z.array(CacheWriteLifetimeSchema).describe("The cache-write prices the source keys by lifetime (a rule whose one condition is cache.retention_s or cache.retention_value equal to a value, in US dollars per million tokens), in the order of its rules. Empty = it keys none, or withheld; Pi's catalog states one cache-write price and keys none. Compared as the part cache_write (since 1.21.1; before, as part of other): lifetime by lifetime with another source's prices by lifetime, and, where the other source states one plain cache_write, its shortest lifetime's price (the default write) with that price; a lifetime only one source states is an addition, not a contradiction. Since 1.10.0."),
     tiers: z.array(PriceTierSchema).nullable().describe("Tiers by size of request, ascending. Empty = the source states a price and no tier. Null = its tiers cannot be read as tiers, or withheld."),
     date: date.nullable(),
-    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. Null on the catalogs."),
+    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the price (since 1.27.0). Null on the catalogs."),
   })
   .describe("What one source states of the price, in the parts sources are compared on. Since 1.4.0.") satisfies z.ZodType<PriceStatement>;
 
 export const SafePriceSchema = z
   .strictObject({
-    source: z.enum(["providers.dev", "models.dev", "pi.dev"]).nullable().describe("Whose price pricing is, whole: the first of providers.dev, models.dev, pi.dev that states one. A part one source lacks is never filled from another. Null = none states a price."),
+    source: z.enum(["providers.dev", "provider-docs", "models.dev", "pi.dev"]).nullable().describe("Whose price pricing is, whole: the first of providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev that states one. A part one source lacks is never filled from another. Null = none states a price."),
     date: date.nullable(),
     agreement,
-    differs: z.array(z.enum(["input", "output", "cache_read", "cache_write", "tiers", "other"])).describe("The parts on which two sources contradict: a price both state that is not equal; tiers with other thresholds or a price both state in a tier that is not equal; other (every rule that is no base price and no tier), compared between providers.dev and models.dev only. Empty unless agreement is differ."),
-    sources: z.array(PriceStatementSchema).describe("One item per source that states a price, in the order providers.dev, models.dev, pi.dev."),
+    differs: z.array(z.enum(["input", "output", "cache_read", "cache_write", "tiers", "other"])).describe("The parts on which two sources contradict: a price both state that is not equal; tiers with other thresholds or a price both state in a tier that is not equal; other (every rule that is no base price and no tier), compared between providers.dev, provider-docs and models.dev only. Empty unless agreement is differ."),
+    sources: z.array(PriceStatementSchema).describe("One item per source that states a price, in the order providers.dev, provider-docs, models.dev, pi.dev."),
   })
   .describe("Whose price pricing is, and every source's price beside it. The price itself is pricing. Since 1.4.0.") satisfies z.ZodType<SafePrice>;
 
@@ -372,7 +372,7 @@ export const SafeValuesSchema = z
     price: SafePriceSchema,
     differing: z.array(z.enum(["input_window", "max_output", "cache_short", "cache_long", "price"])).describe("The quantities whose agreement is differ, in this order. Empty = no warning on the entry."),
   })
-  .describe("The safe value of each quantity, its source, whether the sources agree, and what each source states. One rule for all: the first source in the order measured, providers.dev, models.dev, pi.dev that states a value gives it. Worked out once when the data is built; the records beside it copy it. Since 1.4.0.") satisfies z.ZodType<SafeValues>;
+  .describe("The safe value of each quantity, its source, whether the sources agree, and what each source states. One rule for all: the first source in the order measured, providers.dev, provider-docs (since 1.27.0), models.dev, pi.dev that states a value gives it. Worked out once when the data is built; the records beside it copy it. Since 1.4.0.") satisfies z.ZodType<SafeValues>;
 
 /** What pi states of one entry (`piStatements`), as plain data that crosses the fence (scripts/lib/pi-fence.ts). Never published: not a component. */
 export const PiStatementsSchema = z.strictObject({
@@ -929,6 +929,25 @@ export const MetaSchema = z
           .describe("The last attempt to fetch the discovery file. All null = none is recorded. A failed attempt keeps the last good file."),
       })
       .describe("The listings (/api/v1/listings) and the discovery file they read. Since 1.5.0."),
+    provider_docs: z
+      .array(
+        z.strictObject({
+          id: z.string().describe("The set's id, for example anthropic-docs."),
+          name: z.string().describe("The set's name, as the website names the source provider-docs: for example Anthropic's documentation."),
+          providers: z.array(z.string()).describe("The providers whose entries the set speaks for. Never a reseller."),
+          pages: z
+            .array(
+              z.strictObject({
+                url: z.url().describe("The page, as evidence_url names it."),
+                read: date.describe("The day a person read the page into the set."),
+                confirmed: date.nullable().describe("The last day a check of the live page found it stating the set's values. Null = never checked."),
+                status: z.enum(["confirmed", "differs", "unreadable", "unchecked"]).describe("What the last check of the live page found: confirmed (it states the set's values), differs (it states another value, which is then not published), unreadable (it could not be read without doubt), unchecked (no check has run)."),
+              }),
+            )
+            .describe("The pages the set reads, each with its dates."),
+        }),
+      )
+      .describe("Since 1.27.0. The sets of the providers' own documentation the source provider-docs reads (safe.<quantity>.sources): one item per set, every key always present. Empty = none."),
   })
   .describe("The dataset: its version, what it holds and where it comes from.");
 

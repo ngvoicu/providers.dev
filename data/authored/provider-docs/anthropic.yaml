@@ -1,0 +1,146 @@
+# What Anthropic's own documentation states for the Anthropic entries (docs/design/provider-docs-source.md).
+# A person reads each page into this file, in the pages' own rows, and gives the day it was read (`read`). The file is
+# what is published, as the source `provider-docs`: it ranks below a measurement and a providers.dev correction, and
+# above models.dev. It speaks for the providers in `providers` only, never for a reseller.
+#
+# Rules: one record per published entry of those providers; every value names its page; a value the page says in a
+# sentence has its `quotes` item, word for word (a link as its text, without bold marks); a value the page does not
+# state is left out, never null. When a page changes: read it again, change the values and its `read`, and replace its
+# copy in tests/fixtures/provider-docs/anthropic/, which tests/provider-docs.test.ts checks the file against.
+id: anthropic-docs
+name: Anthropic's documentation
+providers: [anthropic]
+pages:
+  pricing:
+    url: https://platform.claude.com/docs/en/about-claude/pricing
+    read: "2026-12-02"
+  prompt-caching:
+    url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+    read: "2026-12-02"
+  fable-5-2:
+    url: https://platform.claude.com/docs/en/models/fable-5-2/overview
+    read: "2026-12-02"
+  opus-5-5:
+    url: https://platform.claude.com/docs/en/models/opus-5-5/overview
+    read: "2026-12-02"
+  sonnet-5-5:
+    url: https://platform.claude.com/docs/en/models/sonnet-5-5/overview
+    read: "2026-12-02"
+  haiku-5-5:
+    url: https://platform.claude.com/docs/en/models/haiku-5-5/overview
+    read: "2026-12-02"
+models:
+  claude-fable-5-2:                 # "Claude API | `claude-fable-5-2`"
+    row: Claude Fable 5.2
+    limits:
+      page: fable-5-2
+      context_window: 1000000       # "Context window | 1M tokens"
+      max_output: 128000            # "Max output | 128K tokens"
+    price:
+      page: pricing
+      rows:                         # "Model pricing"
+        - { input: 8, output: 40, cache_write_5m: 10, cache_write_1h: 16, cache_read: 0.20 }
+      fast: { input: 16, output: 80 }               # "Fast mode pricing"
+      batch: [{ input: 4, output: 20 }]             # "Batch processing"
+      us_only: 1.1                                  # "Data residency pricing", a quote
+      web_search_per_1000: 10                       # "Web search tool", a quote
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+  claude-opus-5-5:                  # "Claude API | `claude-opus-5-5`"
+    row: Claude Opus 5.5
+    limits:
+      page: opus-5-5
+      context_window: 1000000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.20 }
+      fast: { input: 8, output: 40 }
+      batch: [{ input: 2, output: 10 }]
+      us_only: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+  claude-sonnet-5-5:                # "Claude API | `claude-sonnet-5-5`"
+    row: Claude Sonnet 5.5
+    limits:
+      page: sonnet-5-5
+      context_window: 1000000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { input: 2, output: 10, cache_write_5m: 2.50, cache_write_1h: 4, cache_read: 0.10 }
+      batch: [{ input: 1, output: 5 }]
+      us_only: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+  claude-haiku-5-5:                 # "Claude API | `claude-haiku-5-5`"
+    row: Claude Haiku 5.5
+    limits:
+      page: haiku-5-5
+      context_window: 1000000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:                         # "(for prompts up to 100,000 tokens)", "(for prompts over 100,000 tokens)"
+        - { prompt_up_to: 100000, input: 0.10, output: 0.50, cache_write_5m: 0.125, cache_write_1h: 0.20, cache_read: 0.01 }
+        - { prompt_over: 100000, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1, cache_read: 0.05 }
+      batch:
+        - { prompt_up_to: 100000, input: 0.05, output: 0.25 }
+        - { prompt_over: 100000, input: 0.25, output: 1.25 }
+      us_only: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 512
+      max_breakpoints: 4
+      lifetimes: [5m, 1h]
+      default: 5m
+quotes:
+  - page: pricing
+    states: us_only
+    text: >-
+      For Claude 4.6 and later models, specifying US-only inference through the `inference_geo` parameter incurs a 1.1x
+      multiplier on all token pricing categories, including input tokens, output tokens, cache writes, and cache reads.
+  - page: pricing
+    states: web_search_per_1000
+    text: >-
+      On the Claude API, web search costs $10 USD per 1,000 searches, plus standard token costs for search-generated
+      content.
+  - page: prompt-caching
+    states: min_tokens
+    text: >-
+      512 tokens for Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5.5, Claude
+      Opus 5, Claude Sonnet 5.5, Claude Fable 5, Claude Mythos 5, and Claude Haiku 5.5
+  - page: prompt-caching
+    states: max_breakpoints
+    text: You can define up to 4 cache breakpoints
+  - page: prompt-caching
+    states: default
+    text: By default, the cache has a 5-minute lifetime.
+  - page: prompt-caching
+    states: lifetimes
+    text: >-
+      If you find that 5 minutes is too short, Anthropic also offers a 1-hour cache duration at additional cost
+not_taken:
+  - rows: [Claude Fable 5.1, Claude Fable 5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 4.5]
+    reason: Earlier versions of their family, left out of the catalog by data/authored/catalog-rules.yaml; no entry.
+  - rows: [Claude Opus 4.1, Claude Opus 4, Claude Sonnet 4.5, Claude Sonnet 4]
+    reason: Retired on the Claude API, as the pricing page marks them; models.dev has no Anthropic entry of them, and none was added.
+  - rows: [Claude Mythos 5.2, Claude Mythos 5.1, Claude Mythos 5]
+    reason: Limited availability; models.dev has no entry and none was added.

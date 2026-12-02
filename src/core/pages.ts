@@ -122,7 +122,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
       meta = await one<Meta>("/api/v1/meta");
       const imported = meta.upstream.fetched_at.slice(0, 10);
       // Staleness is the published threshold applied to today: the one thing a page works out.
-      const today: Today = { date: now, stale_after_days: meta.stale_after_days };
+      const today: Today = { date: now, stale_after_days: meta.stale_after_days, docs: meta.provider_docs };
       let view: View;
       if (path === "/") {
         const parsed = parseQuery(new URLSearchParams(SITE_DEFAULT), true);

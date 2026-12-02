@@ -352,9 +352,13 @@ export function inputWindowRuleBreaks(
   const none = r.basis === "none";
   // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
   const fromPi = r.source === "pi.dev";
-  fail("1 none", [r.tokens === null, r.bound === null && r.scope === null && r.source === null].every((value) => value === none) && (fromPi || none === (r.documented_tokens === null && r.measured_tokens === null)));
+  // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
+  // does, and documented_* stay what the entry's own limit states (docs/design/provider-docs-source.md, D3).
+  const fromDocs = r.source === "provider-docs";
+  fail("1 none", [r.tokens === null, r.bound === null && r.scope === null && r.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (r.documented_tokens === null && r.measured_tokens === null)));
   if (fromPi) fail("2 pi", r.basis === "documented" && r.tokens !== null && r.bound === "limit" && r.scope === "window" && r.documented_tokens === null && r.measured_tokens === null);
-  if (r.basis === "documented" && !fromPi) {
+  if (fromDocs) fail("2 provider-docs", r.basis === "documented" && r.tokens !== null && r.bound === "limit" && r.scope !== null && r.measured_tokens === null && r.date !== null);
+  if (r.basis === "documented" && !fromPi && !fromDocs) {
     fail("2 documented", r.tokens === r.documented_tokens && r.bound === "limit" && r.source === r.documented_source && r.date === r.documented_date && r.scope === (r.documented_field === "limit.input" ? "input" : "window"));
   }
   if (r.basis === "measured") {

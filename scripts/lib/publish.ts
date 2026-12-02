@@ -48,6 +48,7 @@ import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type W
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
+import { docsMeta, ProviderDocsFile } from "../../src/core/provider-docs.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -140,6 +141,16 @@ export function publish(input: PublishOptions): PublishReport {
   // Why a subscription entry has no reference price, where the catalog cannot say it (src/core/reference.ts). May be absent.
   const noReferencePath = join(authored, "no-reference.yaml");
   const noReference = existsSync(noReferencePath) ? loadYaml(noReferencePath, NoReference, errors) : undefined;
+  // What the providers' own documentation states, one file per set of pages (src/core/provider-docs.ts). May be absent.
+  const docsDir = join(authored, "provider-docs");
+  const providerDocs: ProviderDocsFile[] = [];
+  for (const file of existsSync(docsDir) ? readdirSync(docsDir).sort() : []) {
+    if (!file.endsWith(".yaml")) continue;
+    const loaded = loadYaml(join(docsDir, file), ProviderDocsFile, errors);
+    if (!loaded) continue;
+    if (loaded.id !== `${file.replace(/\.yaml$/, "")}-docs`) errors.push(`${join(docsDir, file)}: the id must be the file's name followed by -docs (${file.replace(/\.yaml$/, "")}-docs).`);
+    else providerDocs.push(loaded);
+  }
 
   const observedPath = join(dataDir, "sources", "observed.json");
   let observed: ObservedFile | undefined;
@@ -182,6 +193,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(catalogRules ? { catalogRules } : {}),
     ...(introductory ? { introductory } : {}),
     ...(noReference ? { noReference } : {}),
+    providerDocs,
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });
@@ -378,6 +390,7 @@ export function publish(input: PublishOptions): PublishReport {
       pi_notice: "The Pi block of an entry (providers_dev.pi) is imported from https://pi.dev/api/models. providers.dev is not affiliated with or endorsed by Pi.",
     },
     pi: pi.meta,
+    provider_docs: providerDocs.map(docsMeta),
     listings: {
       count: listings.length,
       models: listings.reduce((sum, listing) => sum + listing.model_count, 0),

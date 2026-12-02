@@ -9,7 +9,7 @@ import type { MeasuredLimit } from "./schema.ts";
 /** Who documents a value: models.dev as imported, or providers.dev (a correction, an entry it adds). */
 export type LimitSource = "providers.dev" | "models.dev";
 /** Who the safe value is from, as the record names it: a measured value is providers.dev's. Since 1.4.0 also pi.dev. */
-export type WindowSource = LimitSource | "pi.dev";
+export type WindowSource = LimitSource | "provider-docs" | "pi.dev";
 export type DocumentedField = "limit.input" | "limit.context";
 export type WindowKind = "window" | "bracket" | "accepted";
 export type WindowBound = "limit" | "at_least";

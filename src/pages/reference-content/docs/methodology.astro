@@ -10,8 +10,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
 
 <Doc
   title="Methodology"
-  description="Where each value on providers.dev comes from: one value per quantity from four sources in a fixed order, a warning where they disagree, how the models.dev baseline is merged with corrections and evaluations, and what unknown means."
-  lead="The catalog is the latest verified import of models.dev, plus added providers, documented corrections and independent evaluations, with Pi's model catalog as the last source. Each quantity is shown as one value, chosen by one rule; where the sources disagree, a warning shows what each one states. This page explains how."
+  description="Where each value on providers.dev comes from: one value per quantity from five sources in a fixed order, a warning where they disagree, how the models.dev baseline is merged with corrections and evaluations, and what unknown means."
+  lead="The catalog is the latest verified import of models.dev, plus added providers, documented corrections, what a provider's own documentation states, and independent evaluations, with Pi's model catalog as the last source. Each quantity is shown as one value, chosen by one rule; where the sources disagree, a warning shows what each one states. This page explains how."
   toc={[
     { id: "kinds", label: "Sources" },
     { id: "safe-values", label: "One value per quantity" },
@@ -32,10 +32,16 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
 >
   <div class="prose">
     <h2 id="kinds">Sources</h2>
-    <p>Every value comes from one of four sources. Pages and the API name them so:</p>
+    <p>Every value comes from one of five sources. Pages and the API name them so:</p>
     <ul>
       <li><strong>Measured.</strong> Observed by providers.dev by sending requests. A measurement names the access method, the client the requests went through, the date and the raw result.</li>
       <li><span class="origin added">providers.dev</span> <strong>Stated by providers.dev.</strong> A correction of an imported entry, or a value of an entry providers.dev adds, each resting on the provider's own page, named with the date it was read.</li>
+      <li>
+        <strong>The provider's documentation.</strong> What the entry's own provider states on its pages, such as Anthropic's pricing page and the page of each model, read by
+        providers.dev into a dated file, each value with its page and the day it was read. A page names it by the provider ("Anthropic's documentation"); the API
+        calls it <code>provider-docs</code>. It speaks for the provider's own entries, never for another provider that serves the same model, and gives a subscription
+        entry only the price of the API entry its price refers to. <a href="/api/v1/meta"><code>/api/v1/meta</code></a> lists the pages under <code>provider_docs</code>.
+      </li>
       <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is the date of the import.</li>
       <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is the date of the import of Pi's catalog.</li>
       <li><strong>API price.</strong> The reference price of the same model's API entry, carried by a subscription entry whose vendor publishes no per-use price of its own, and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
@@ -61,12 +67,13 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ol>
       <li><strong>Measured</strong>: the most direct measurement of the entry (below).</li>
       <li><strong>providers.dev</strong>: a correction with its evidence, or the value of an entry providers.dev adds.</li>
+      <li><strong>The provider's documentation</strong>: what the entry's own provider states on its pages, with the page and the day it was read.</li>
       <li><strong>models.dev</strong>: the entry as imported.</li>
       <li><strong>pi.dev</strong>: Pi's catalog, where it lists the entry.</li>
     </ol>
     <p>
       Where no source states one, the value is <em>Unknown</em>. A price is taken whole from one source, never mixed: a part one source lacks, a cache-read price say, is not
-      filled in from another. providers.dev does not measure prices, so a price is providers.dev's, models.dev's or Pi's.
+      filled in from another. providers.dev does not measure prices, so a price is providers.dev's, the provider's documentation's, models.dev's or Pi's.
     </p>
     <h3>Which measurement counts</h3>
     <ul>
@@ -100,7 +107,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method. That is its statement: the value is{" "}
         <em>Unknown</em>, no later source fills it, and the warning shows what the others state.
       </li>
-      <li>A subscription entry's price is the API list price of the same model: the statements of providers.dev and models.dev are those of that API entry.</li>
+      <li>A subscription entry's price is the API list price of the same model: the statements of providers.dev, the provider's documentation and models.dev are those of that API entry.</li>
     </ul>
     <h3>One refinement</h3>
     <p>
@@ -124,7 +131,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>a value providers.dev publishes as unknown on purpose, and a value a later source states;</li>
       <li>
         two prices, part by part: the input, output, cache-read and cache-write prices and the tiers by size of request, when both sources state the part and the numbers are
-        not equal; and the other rates of a price, between providers.dev and models.dev. A cache-write price is compared lifetime by lifetime; a single cache-write price
+        not equal; and the other rates of a price, between providers.dev, the provider's documentation and models.dev. A cache-write price is compared lifetime by lifetime; a single cache-write price
         against prices for each lifetime is compared with the shortest lifetime's price, the write it stands for. A lifetime only one source prices is an addition, not a
         disagreement: the page says that providers.dev adds it, and from which source.
       </li>
@@ -215,7 +222,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h2 id="prices">Prices</h2>
     <ul>
       <li>
-        Prices are list prices in US dollars. The price of an entry is one source's, whole: providers.dev's where it corrects one, else models.dev's (<code>cost</code>), else
+        Prices are list prices in US dollars. The price of an entry is one source's, whole: providers.dev's where it corrects one, else the provider's own documentation's, else models.dev's (<code>cost</code>), else
         Pi's (see <a href="#safe-values">One value per quantity</a>). Every price is printed with every digit the source states.
       </li>
       <li>
@@ -507,7 +514,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h2 id="lifetimes">Cache lifetimes</h2>
     <p>
       Every entry has a cache lifetime for each retention profile, short and long: how long a cached prompt can be relied on. It is a safe value like the others (see{" "}
-      <a href="#safe-values">One value per quantity</a>), from what was measured, what providers.dev and models.dev document, and what Pi states, in that order.
+      <a href="#safe-values">One value per quantity</a>), from what was measured, what providers.dev, the provider's documentation and models.dev document, and what Pi states, in that order.
     </p>
     <ul>
       <li>
@@ -560,6 +567,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       The number is <code>stale_after_days</code> of <a href="/api/v1/meta"><code>/api/v1/meta</code></a>, set once when the data is built. The API publishes the dates and this
       number; a page compares a published date with today's date using it, and that is the only thing a page works out. A reader of the API applies it to its own date.
+    </p>
+    <p>
+      A value of the provider's documentation has the day its page was read, and is marked stale by the same rule: a page nobody has read again for that long may have
+      changed.
     </p>
     <p>
       Imported values, models.dev's and Pi's, are never marked stale: their date is the date of the import, given next to the source. A value without a warning shows no

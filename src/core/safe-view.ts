@@ -12,8 +12,20 @@ import { priceAdditions, type PriceAddition, type PricePart, type PriceStatement
 
 /** The warning's name, on the sign for a screen reader and at the head of its list. */
 export const WARNING = "Not all sources agree";
-/** The four sources, as a page names them. */
-export const SOURCE_NAME: Readonly<Record<ValueSource, string>> = { measured: "Measured", "providers.dev": "providers.dev", "models.dev": "models.dev", "pi.dev": "pi.dev" };
+/**
+ * The five sources, as a page names them. provider-docs is named by its set's name where the page knows it
+ * (`sourceName`); this is the name where it does not.
+ */
+export const SOURCE_NAME: Readonly<Record<ValueSource, string>> = { measured: "Measured", "providers.dev": "providers.dev", "provider-docs": "The provider's documentation", "models.dev": "models.dev", "pi.dev": "pi.dev" };
+
+/**
+ * A source as a page names it: provider-docs by the name of the set of pages its statement's page belongs to
+ * ("Anthropic's documentation", `provider_docs` of /api/v1/meta), every other source by its own name.
+ */
+export function sourceName(source: ValueSource, evidenceUrl: string | null, today: Pick<Today, "docs"> | undefined): string {
+  if (source !== "provider-docs" || evidenceUrl === null) return SOURCE_NAME[source];
+  return today?.docs?.find((set) => set.pages.some((page) => page.url === evidenceUrl))?.name ?? SOURCE_NAME[source];
+}
 /** Each safe quantity as a page labels it. The input window is the page's "Context window". */
 export const QUANTITY_LABEL: Readonly<Record<SafeQuantity, string>> = {
   input_window: "Context window",
@@ -92,19 +104,22 @@ function warning(id: string, what: string, lines: string): string {
   return `<button type="button" class="warn-sign" popovertarget="${e(id)}" aria-label="${WARNING}: ${e(what)}">${SIGN}</button><div class="warn-tip" id="${e(id)}" popover><p class="warn-head"><span class="warn-title">${WARNING}</span><span class="warn-what">${e(what)}</span></p><ul class="warn-lines">${lines}</ul><p class="warn-foot"><a href="${METHOD}">How a value is chosen</a></p></div>`;
 }
 
-/** A source's date: a providers.dev date (its evidence, or a measurement) is marked stale after the published threshold. */
+/**
+ * A source's date: a providers.dev date (its evidence, or a measurement) and the day a page of the provider's
+ * documentation was read are marked stale after the published threshold.
+ */
 function dateOf(source: ValueSource, date: string | null, today: Today): string {
   if (date === null) return '<span class="warn-date muted">Date unknown</span>';
-  const ours = source === "measured" || source === "providers.dev";
+  const ours = source === "measured" || source === "providers.dev" || source === "provider-docs";
   return ours && isStale(date, today)
     ? `<span class="warn-date stale" title="More than ${plural(today.stale_after_days, "day")} ago.">${e(date)} · stale</span>`
     : `<span class="warn-date">${e(date)}</span>`;
 }
 
 /** One line of the list: the source, its value, its date; under it, what a measurement went through and where its result is. */
-function line(source: ValueSource, value: string, date: string | null, today: Today, shown: boolean, sub: string[] = []): string {
+function line(source: ValueSource, value: string, date: string | null, today: Today, shown: boolean, sub: string[] = [], evidenceUrl: string | null = null): string {
   const rest = sub.filter(Boolean);
-  return `<li${shown ? ' class="shown"' : ""}><span class="warn-src">${SOURCE_NAME[source]}</span><span class="warn-val">${value}${shown ? '<span class="sr-only"> (the value on this page)</span>' : ""}</span>${dateOf(source, date, today)}${rest.length ? `<span class="warn-sub">${rest.join(" · ")}</span>` : ""}</li>`;
+  return `<li${shown ? ' class="shown"' : ""}><span class="warn-src">${e(sourceName(source, evidenceUrl, today))}</span><span class="warn-val">${value}${shown ? '<span class="sr-only"> (the value on this page)</span>' : ""}</span>${dateOf(source, date, today)}${rest.length ? `<span class="warn-sub">${rest.join(" · ")}</span>` : ""}</li>`;
 }
 
 const link = (url: string | null, words: string): string => (url ? `<a href="${e(url)}" rel="noopener">${words}</a>` : "");
@@ -116,7 +131,7 @@ function sourceLine(item: SourceValue, unit: SafeValue["unit"], shown: boolean, 
     const below = item.below === null ? "" : unit === "tokens" ? `${exact(item.below)} refused` : `first miss at ${span(item.below)}`;
     return line(item.source, value, item.date, today, shown, [item.client_label ? e(item.client_label) : "", below, link(item.evidence_url, "Raw result")]);
   }
-  return line(item.source, value, item.date, today, shown, [link(item.evidence_url, "Evidence")]);
+  return line(item.source, value, item.date, today, shown, [link(item.evidence_url, "Evidence")], item.evidence_url);
 }
 
 /** The warning of a number quantity where its sources disagree, and nothing where they do not. */
@@ -149,15 +164,16 @@ const lifetimePrices = (item: PriceStatement): string =>
 /** One source's statement of one part of the price, as its line says it. */
 function partLine(item: PriceStatement, part: PricePart, shown: boolean, today: Today): string {
   const evidence = [link(item.evidence_url, "Evidence")];
-  if (item.withheld) return line(item.source, "Unknown", item.date, today, shown, evidence);
-  if (part === "tiers") return line(item.source, tiersText(item.tiers), item.date, today, shown, evidence);
-  if (part === "other") return line(item.source, item.source === "providers.dev" ? "As corrected" : "As imported", item.date, today, shown, evidence);
+  const url = item.evidence_url;
+  if (item.withheld) return line(item.source, "Unknown", item.date, today, shown, evidence, url);
+  if (part === "tiers") return line(item.source, tiersText(item.tiers), item.date, today, shown, evidence, url);
+  if (part === "other") return line(item.source, item.source === "providers.dev" ? "As corrected" : item.source === "provider-docs" ? "As documented" : "As imported", item.date, today, shown, evidence, url);
   // A cache write the source keys by lifetime: each price with its lifetime, as the price table writes it.
-  if (part === "cache_write" && item.cache_write === null && item.cache_write_lifetimes.length > 0) return line(item.source, lifetimePrices(item), item.date, today, shown, evidence);
-  return line(item.source, dollars(item[part]), item.date, today, shown, evidence);
+  if (part === "cache_write" && item.cache_write === null && item.cache_write_lifetimes.length > 0) return line(item.source, lifetimePrices(item), item.date, today, shown, evidence, url);
+  return line(item.source, dollars(item[part]), item.date, today, shown, evidence, url);
 }
 
-/** The lines of some parts of the price: under a heading per part where there are several. `other` is compared between providers.dev and models.dev only. */
+/** The lines of some parts of the price: under a heading per part where there are several. `other` is compared between providers.dev, provider-docs and models.dev only. */
 function priceLines(price: SafePrice, parts: readonly PricePart[], today: Today): string {
   return parts
     .map((part) => {

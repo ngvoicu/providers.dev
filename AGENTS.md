@@ -24,7 +24,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 |---|---|---|
 | `data/upstream/` | the last good import of models.dev, one file per provider | `npm run sync` only |
 | `data/sources/` | the measurements file (`observed.json`), the discovery file (`listed.json`) and the working-day benchmark (`workday.json`) from groundtruth | `npm run sync` only |
-| `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels, API twins | people |
+| `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels, API twins, what providers' own documentation states (`provider-docs/`) | people |
 | `data/published/` | the resolved publication (not in git) | `npm run data` only |
 | `data/teamvssolo/` | the results file of teamvssolo.providers.dev, in the Team vs Solo benchmark's published shape; absent until the first round is complete (README, "Team vs Solo's site") | copied from the benchmark, never edited by hand |
 | `src/core/` | pure logic shared by scripts, Worker, pages and browser: merge, resolve, entries, query, api, render | |
@@ -159,7 +159,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   cell. A row with nothing in it says so in words (Unknown, Not evaluated, Not applicable, No corrections, No safe lifetime) and is never left out; no cell's text is a bare `None`, `null` or `undefined` (`tests/pages.test.ts`). It carries no sentence
   that would repeat on every page: how a value is made is said once, in the methodology. The source's own
   `description` of a model is in the API and not on the page.
-- Wording: the four sources are named `Measured`, `providers.dev`, `models.dev` and `pi.dev` (never "ours"). A page
+- Wording: the five sources are named `Measured`, `providers.dev`, the name of the set of the provider's documentation
+  ("Anthropic's documentation", `provider_docs` of `/api/v1/meta`; the API's value is `provider-docs`), `models.dev` and
+  `pi.dev` (never "ours"). A page
   labels the safe input window "Context window"; the API's name for it stays `input_window`. A cache run is an
   "evaluation". Pages use the full width of the home page (`.page`).
 - Results by age use the API's exact ages and counts, short and long apart, per client. A cell shows the hit
@@ -196,7 +198,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   the page or of its markdown.
 - The safe value of every quantity (the input window, the maximum output, the short and the long cache lifetime, the
   price) is worked out once, in `safeValues` (`src/core/safe.ts`), by one order of sources: the most direct
-  measurement, providers.dev, models.dev, pi.dev; the first that states a value gives it. It is published as
+  measurement, providers.dev, the provider's own documentation (`provider-docs`, below), models.dev, pi.dev; the first
+  that states a value gives it. It is published as
   `providers_dev.safe` (`safe` of a summary) and copied by `mirror` into the records that carried it before:
   `providers_dev.limits.input_window` (`inputWindow`, `src/core/limits.ts`) and `providers_dev.cache.lifetime`
   (`cacheLifetime`, `src/core/cache.ts`), which make their records and choose nothing. A page prints `safe` and
@@ -214,6 +217,23 @@ The baseline is imported from models.dev; our additions, corrections and measure
   provider's own statement ranks above models.dev and below our measurement): Devin's entries take the context window
   and maximum output Devin's own model list states, as corrections in `data/authored/overrides/devin.yaml` with the
   list as `listed` evidence; a measurement still comes first.
+- The provider's own documentation is a source of its own, `provider-docs` (API 1.27.0,
+  docs/design/provider-docs-source.md): a hand-kept, dated file per set of pages,
+  `data/authored/provider-docs/<set>.yaml` (`id: <set>-docs`, schema and `docsCost` in `src/core/provider-docs.ts`),
+  holds what a person read off the provider's pages, in the pages' own rows, each value with its page and the day it
+  was read; a value a page says in a sentence has its quote, word for word. That file is what is published: nothing is
+  read from a live page at build. A set speaks for its `providers` only, never for a reseller; a subscription entry
+  gets the documented price of the API entry its price refers to, and no limit. It is a statement beside the entry, like
+  a measurement: `limit`, `cost` and `capabilities` stay models.dev's and `provenance` stays `[]`. Where it is the
+  price's source, `pricing` is the documented price with the pricing page as its one evidence item. Its minimum
+  cacheable prompt and breakpoints are laid over `cache.documented`; its lifetimes and default are checked against the
+  `cache.retention` control, and the build fails where they part, or where `docsCost` refuses a price (a fast or batch
+  price that is not one factor of the base price, rows that do not join). A difference with models.dev is the warning
+  `provider-docs-differs`; the documentation's value is still the safe value. A value a page does not state is left
+  out, never `null`. Every value and quote is checked against the saved copies of the pages in
+  `tests/fixtures/provider-docs/` (`tests/provider-docs.test.ts`): read a changed page again, change the value and its
+  `read`, and replace the copy, in one commit. The check of the live pages (which withdraws a value the live page
+  contradicts and never publishes one) is not built yet.
 - Pi's values stand last. They are never written into a field of the entry (`limit`, `cost` or any other), and a safe
   value is Pi's only where no other source states one: laid on by `layPi` after the fence, from the statements the
   fence reads with `piStatements`. No value a measurement, providers.dev or models.dev states differs with or without

@@ -27,7 +27,8 @@ import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./polic
 import { foldIntroductory, introductoryNote, introductoryPrice } from "./introductory.ts";
 import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
-import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
+import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
+import { docsDates, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
 import {
   NS,
   type AccessRules,
@@ -81,6 +82,8 @@ export interface ResolveInput {
   listed?: Record<string, readonly string[]>;
   /** Why a subscription entry has no reference price, where the catalog cannot say it (data/authored/no-reference.yaml). */
   noReference?: NoReference;
+  /** What the providers' own documentation states (data/authored/provider-docs/, src/core/provider-docs.ts). */
+  providerDocs?: readonly ProviderDocsFile[];
 }
 
 /** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
@@ -1023,6 +1026,36 @@ export function resolve(input: ResolveInput): ResolveResult {
   const importedOf = (providerId: string, model: PublishedModel): JsonObject | undefined =>
     drafts.get(model)?.origin === "upstream" ? (input.upstream[providerId]?.models[model.id] as JsonObject | undefined) : undefined;
 
+  // What the providers' own documentation states (docs/design/provider-docs-source.md): each record of a set compiled
+  // once into an entry of the models.dev v2 shape, read by `readingOf` like the imported and the published entry. A
+  // record whose price `docsCost` refuses fails the build, naming the model. A set speaks for its own providers only.
+  interface Documented { file: ProviderDocsFile; record: DocsRecord; entry: JsonObject }
+  const documentedBy = new Map<string, Documented>();
+  for (const file of input.providerDocs ?? []) {
+    for (const [modelId, record] of Object.entries(file.models)) {
+      const compiled = docsEntry(record);
+      if (compiled.error !== null) {
+        issues.push({ level: "error", code: "provider-docs-refused", target: `data/authored/provider-docs (${file.id})#${modelId}`, message: `The price of ${modelId} in ${file.id} cannot be read as a price: ${compiled.error}.` });
+        continue;
+      }
+      for (const provider of file.providers) {
+        const ref = `${provider}/${modelId}`;
+        if (!catalog[provider]?.models[modelId]) issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
+        else documentedBy.set(ref, { file, record, entry: compiled.entry });
+      }
+    }
+    for (const provider of file.providers) {
+      for (const modelId of Object.keys(catalog[provider]?.models ?? {}).sort()) {
+        if (!(modelId in file.models)) issues.push({ level: "warning", code: "provider-docs-unrecorded", target: `${provider}/${modelId}`, message: `${provider}/${modelId} is an entry of a provider ${file.id} speaks for, and the file has no record of it. Read its pages into the file.` });
+      }
+    }
+  }
+  /** The note of the price where the documentation gives it. */
+  const docsNote = (documented: Documented, reference: string | null): string =>
+    reference
+      ? `The price ${documented.file.name} states for ${reference}: the API list price this subscription entry refers to. Rules are in the order models.dev applies them.`
+      : `The price ${documented.file.name} states for this entry. Rules are in the order models.dev applies them: base prices, overrides in their order, then multipliers.`;
+
   // 6. Deterministic order, and every record published with all of its keys.
   const sorted: Catalog = {};
   for (const id of Object.keys(catalog).sort()) {
@@ -1036,6 +1069,22 @@ export function resolve(input: ResolveInput): ResolveResult {
       const declaration = retentionDeclarations.get(model);
       const caching = documentedCaching(model);
       const documented = caching.documented;
+      const ref = `${id}/${model.id}`;
+      // The minimum and the breakpoints of the explicit cache are the provider's documentation's where it states them
+      // (D5): they are no safe quantity, so the record has one value each, and a difference with the entry is a warning.
+      const docsOwn = documentedBy.get(ref);
+      const docsCache = docsOwn?.record.cache;
+      if (docsCache) {
+        const explicit = documented.modes.explicit;
+        for (const key of ["min_tokens", "max_breakpoints"] as const) {
+          const stated = docsCache[key];
+          if (stated === undefined) continue;
+          if (explicit[key] !== null && explicit[key] !== stated) {
+            issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#cache.${key}`, message: `${docsOwn.file.name} states ${key} ${stated} for ${ref}; the entry has ${explicit[key]}. The documentation's value is published.` });
+          }
+          explicit[key] = stated;
+        }
+      }
       const cacheSources = [
         ...(extension.origin === "added" ? extension.evidence ?? [] : []),
         ...(extension.provenance ?? []).filter((change) => change.path === "capabilities" || change.path === "capabilities.cache" || change.path.startsWith("capabilities.cache.")).flatMap((change) => change.evidence),
@@ -1071,13 +1120,18 @@ export function resolve(input: ResolveInput): ResolveResult {
       const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, "cost", priceNote), priceDeclaration, ownPrice);
       // What the source states of the price beyond its rules: the priced entry's, so a reference carries those of the
       // API entry it refers to. Its evidence is the price's evidence too.
-      const conditions = pricing.rules === null ? undefined : priceConditions.get(priced);
-      if (conditions) {
-        pricing.conditions = [...conditions.texts];
+      const conditions = priceConditions.get(priced);
+      /** A price with what providers.dev states of it beyond its rules (`price_conditions`), and their evidence. */
+      const withConditions = (stated: Pricing, from: Pricing | null = null): Pricing => {
+        if (from) stated.introductory = from.introductory;
+        if (!conditions || stated.rules === null) return stated;
+        stated.conditions = [...conditions.texts];
         for (const source of conditions.evidence) {
-          if (!pricing.evidence.some((item) => item.kind === source.kind && item.url === source.url && item.date === source.date && item.note === (source.note ?? ""))) pricing.evidence.push({ kind: source.kind, url: source.url, date: source.date, note: source.note ?? "" });
+          if (!stated.evidence.some((item) => item.kind === source.kind && item.url === source.url && item.date === source.date && item.note === (source.note ?? ""))) stated.evidence.push({ kind: source.kind, url: source.url, date: source.date, note: source.note ?? "" });
         }
-      }
+        return stated;
+      };
+      withConditions(pricing);
       // The introductory price the rates follow, where providers.dev folded one into the priced entry's cost (step
       // 4a): from which day the rates are the price, and the text price until then. A reference carries that of the
       // API entry it refers to. A declared price folds nothing.
@@ -1111,7 +1165,6 @@ export function resolve(input: ResolveInput): ResolveResult {
         if (extension.origin === "added") return { source: "providers.dev", date: newestDate(evidence.filter((source) => source.kind !== "listed").map((source) => source.date)) ?? null };
         return { source: "models.dev", date: input.upstreamDate ?? null };
       };
-      const ref = `${id}/${model.id}`;
       for (const mode of ["implicit", "explicit"] as const) {
         for (const text of caching.ttl[mode] ?? []) {
           if (lifetimeSeconds(text) !== undefined) continue;
@@ -1144,6 +1197,17 @@ export function resolve(input: ResolveInput): ResolveResult {
             target: `${ref}#request_controls.cache.retention`,
             message: `The ${profile} option ${JSON.stringify(option.value)} of the cache.retention control of ${ref} has retention_s ${asked}; the documented ${profile} lifetime is ${documentedS ?? "not documented"}. Correct one of the two with an override.`,
           });
+        }
+      }
+      // The documentation's lifetimes and default are checked against the entry's retention control, which stays the
+      // override it is (D5): where the two part, the build fails, naming both.
+      if (docsCache && (docsCache.lifetimes || docsCache.default)) {
+        for (const control of requestControls.items.filter((item) => item.id === "cache.retention")) {
+          const options = (control.options ?? []).map((option) => option.value);
+          const parts: string[] = [];
+          if (docsCache.lifetimes && JSON.stringify([...docsCache.lifetimes].sort()) !== JSON.stringify([...options].map(String).sort())) parts.push(`lifetimes ${docsCache.lifetimes.join(", ")} against the options ${options.map(String).join(", ")}`);
+          if (docsCache.default && control.default?.value !== docsCache.default) parts.push(`default ${docsCache.default} against ${String(control.default?.value ?? "none")}`);
+          if (parts.length > 0) issues.push({ level: "error", code: "provider-docs-control", target: `${ref}#request_controls.cache.retention`, message: `${docsOwn!.file.id} and the cache.retention control of ${ref} part: ${parts.join("; ")}. Correct one of the two.` });
         }
       }
       // The input window: the documented input unless a counted limit evaluation clearly contradicts it, else the
@@ -1221,10 +1285,44 @@ export function resolve(input: ResolveInput): ResolveResult {
       const importedPrice = importedPriced ? pricingOf(importedPriced, extension.access, reference, [], undefined, ownPrice) : null;
       const contextOf = isObject(model.limit) && typeof model.limit.context === "number" && model.limit.context > 0 && !fromMeasurement.includes("context") ? model.limit.context : null;
       const kindOf = (profile: "short" | "long"): ClientKind | null => cache.lifetime.lifetimes.find((item) => item.retention_profile === profile && item.chosen)?.client_kind ?? null;
+      // The entry as its provider's documentation states it (D3): its own record for the limits and the lifetimes; for
+      // the price, the record of the entry whose price it is, so a subscription entry has the documented price of the
+      // API entry it refers to and no documented limit. An entry with its own price declared gets none.
+      const docsPriced = ownerParts && !ownPrice ? documentedBy.get(`${ownerParts.provider}/${ownerParts.model}`) : undefined;
+      const docsPriceAt = docsPriced ? docsDates(docsPriced.file, docsPriced.record).price : null;
+      const docsPricing = docsPriced && docsPriceAt?.evidence_url && docsPriced.entry.cost !== undefined
+        ? pricingOf(docsPriced.entry, extension.access, reference, [{ kind: "documented", url: docsPriceAt.evidence_url, date: docsPriceAt.date, note: docsNote(docsPriced, reference) }])
+        : null;
+      const ownReading = docsOwn && extension.access !== "subscription" ? readingOf(docsOwn.entry, [], null) : null;
+      const documentedReading: EntryReading | null =
+        ownReading || docsPricing
+          ? {
+              input_window: ownReading?.input_window ?? null,
+              max_output: ownReading?.max_output ?? null,
+              cache_short: ownReading?.cache_short ?? null,
+              cache_long: ownReading?.cache_long ?? null,
+              price: docsPricing ? readingOf(undefined, [], docsPricing).price : null,
+            }
+          : null;
+      const noDate: Dated = { date: null, evidence_url: null };
+      const ownAt = docsOwn ? docsDates(docsOwn.file, docsOwn.record) : null;
+      const documentedAt: Record<SafeQuantity, Dated> = {
+        input_window: ownAt?.input_window ?? noDate,
+        max_output: ownAt?.max_output ?? noDate,
+        cache_short: ownAt?.cache_short ?? noDate,
+        cache_long: ownAt?.cache_long ?? noDate,
+        price: docsPriceAt ?? noDate,
+      };
+      const importedReading: EntryReading = { ...readingOf(imported, [], null), price: readingOf(undefined, [], importedPrice).price };
+      for (const quantity of docsDiffer({ documented: documentedReading, imported: importedReading })) {
+        issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#safe.${quantity}`, message: `${(docsOwn ?? docsPriced)!.file.name} and models.dev state another ${quantity} for ${ref} (${documentedAt[quantity].evidence_url ?? "no page"}). The documentation's value is published.` });
+      }
       const safe = safeValues({
         access: extension.access,
-        imported: { ...readingOf(imported, [], null), price: readingOf(undefined, [], importedPrice).price },
+        imported: importedReading,
         published: readingOf(model, fromMeasurement, pricing),
+        documented: documentedReading,
+        documented_at: documentedAt,
         own: ownDates,
         imported_date: input.upstreamDate ?? null,
         price_folded: pricing.introductory !== null,
@@ -1253,7 +1351,9 @@ export function resolve(input: ResolveInput): ResolveResult {
         provenance: publishProvenance(extension.provenance),
         inherited: extension.inherited ?? null,
         cache,
-        pricing,
+        // The price itself is the price of its source, whole (D5): where that is the provider's documentation, the
+        // documented price, with the conditions providers.dev states beside it and their evidence.
+        pricing: safe.price.source === "provider-docs" && docsPricing ? withConditions(docsPricing, pricing) : pricing,
         // The deprecated mirrors of the reference price, laid once the whole catalog is published (src/core/reference.ts).
         api_twin: null,
         api_twin_unknown_reason: null,

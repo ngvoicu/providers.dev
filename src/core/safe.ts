@@ -9,7 +9,11 @@ import { pricingOfPi } from "./policies.ts";
 import type { PiBlock } from "./pi.ts";
 import type { MeasuredLimit, ModelExtension } from "./schema.ts";
 
-export const VALUE_SOURCES = ["measured", "providers.dev", "models.dev", "pi.dev"] as const;
+/**
+ * The sources of a safe value, in their one order. provider-docs (since 1.27.0) is the documentation of the entry's own
+ * provider, read by a person into a dated file (data/authored/provider-docs/, docs/design/provider-docs-source.md).
+ */
+export const VALUE_SOURCES = ["measured", "providers.dev", "provider-docs", "models.dev", "pi.dev"] as const;
 export type ValueSource = (typeof VALUE_SOURCES)[number];
 export const SAFE_QUANTITIES = ["input_window", "max_output", "cache_short", "cache_long", "price"] as const;
 export type SafeQuantity = (typeof SAFE_QUANTITIES)[number];
@@ -34,7 +38,7 @@ export interface SourceValue {
   /** Input window only: a cap on the input, or a window input and output share. Null on every other quantity. */
   scope: "input" | "window" | null;
   date: string | null;
-  /** providers.dev: the evidence it rests on. Measured: the raw result of the evaluation it names. Null on the two catalogs. */
+  /** providers.dev: the evidence it rests on. provider-docs: the page that states it. Measured: the raw result of the evaluation it names. Null on the two catalogs. */
   evidence_url: string | null;
   /** Measured: the public id of the client the evaluation went through. Null on every other source. */
   client: string | null;
@@ -292,6 +296,14 @@ export interface SafeFacts {
   imported: EntryReading;
   /** The entry as published, read after every override. */
   published: EntryReading;
+  /**
+   * The entry as its provider's documentation states it (data/authored/provider-docs/). Null = no set has a record for
+   * it. A quantity the record does not state states nothing (null), as on any reading. A subscription entry has the
+   * documented price of the API entry it refers to, and no documented limit. Absent = null.
+   */
+  documented?: EntryReading | null;
+  /** The page and the date of each quantity the documentation states. Absent with `documented`. */
+  documented_at?: Record<SafeQuantity, Dated>;
   /** providers.dev's date and evidence for each quantity it states (2.3). */
   own: Record<SafeQuantity, Dated>;
   /** The date of the models.dev import. */
@@ -316,7 +328,7 @@ type NumberQuantity = Exclude<SafeQuantity, "price">;
 
 const sameReading = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
-/** The statements of providers.dev and models.dev of one number quantity, from the two readings (2.3). */
+/** The statements of providers.dev, the provider's documentation and models.dev of one number quantity, from the readings (2.3). */
 function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceValue[] {
   const read = (reading: EntryReading): { value: number; scope: "input" | "window" | null } | null => {
     if (quantity === "input_window") {
@@ -337,7 +349,39 @@ function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceVa
         : statement("providers.dev", { withheld: true, date: own.date, evidence_url: own.evidence_url }),
     );
   }
+  const documented = facts.documented ? read(facts.documented) : null;
+  if (documented) {
+    const at = facts.documented_at?.[quantity] ?? { date: null, evidence_url: null };
+    out.push(statement("provider-docs", { value: documented.value, scope: documented.scope, date: at.date, evidence_url: at.evidence_url }));
+  }
   if (imported) out.push(statement("models.dev", { value: imported.value, scope: imported.scope, date: facts.imported_date }));
+  return out;
+}
+
+/**
+ * The quantities on which the provider's documentation and models.dev both state a value and the two differ: the
+ * numbers where they are not equal, the price where any part contradicts (as two prices are compared). The build warns
+ * of each (`provider-docs-differs`); the safe value is the documentation's all the same. Empty where either states nothing.
+ */
+export function docsDiffer(facts: Pick<SafeFacts, "documented" | "imported">): SafeQuantity[] {
+  const documented = facts.documented;
+  if (!documented) return [];
+  const out: SafeQuantity[] = [];
+  const window = (reading: EntryReading): string | null => (reading.input_window ? JSON.stringify([reading.input_window.value, reading.input_window.field]) : null);
+  const a = window(documented);
+  const b = window(facts.imported);
+  if (a !== null && b !== null && a !== b) out.push("input_window");
+  for (const quantity of ["max_output", "cache_short", "cache_long"] as const) {
+    const x = documented[quantity];
+    const y = facts.imported[quantity];
+    if (x !== null && y !== null && x !== y) out.push(quantity);
+  }
+  const p = documented.price?.parts;
+  const q = facts.imported.price?.parts;
+  if (p && q) {
+    const item = (source: PriceStatement["source"], parts: PriceParts) => ({ source, withheld: false, ...parts, date: null, evidence_url: null });
+    if (priceClash(item("provider-docs", p), item("models.dev", q)).length > 0) out.push("price");
+  }
   return out;
 }
 
@@ -573,6 +617,8 @@ function safePrice(facts: SafeFacts): SafePrice {
   // Where providers.dev also corrects the price otherwise, models.dev's price with the same fold stands beside it.
   if (facts.price_folded && same) return settlePrice([of("providers.dev", published?.parts ?? null, facts.own.price)], false);
   if (!same) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
+  const documented = facts.documented?.price;
+  if (documented) items.push(of("provider-docs", documented.parts, facts.documented_at?.price ?? { date: null, evidence_url: null }));
   if (imported) items.push(of("models.dev", imported.parts, { date: facts.imported_date, evidence_url: null }));
   return settlePrice(items, false);
 }
@@ -730,7 +776,7 @@ export function withoutPi(safe: SafeValues, facts: PiLayFacts): SafeValues {
 // ---- the copies (5.2)
 
 const basisOf = (safe: SafeValue): "measured" | "documented" | "none" => (safe.value === null ? "none" : safe.source === "measured" ? "measured" : "documented");
-const recordSource = (safe: SafeValue): "providers.dev" | "models.dev" | "pi.dev" | null =>
+const recordSource = (safe: SafeValue): Exclude<ValueSource, "measured"> | null =>
   safe.value === null || safe.source === null ? null : safe.source === "measured" ? "providers.dev" : safe.source;
 
 /**

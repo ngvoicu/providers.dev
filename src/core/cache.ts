@@ -200,7 +200,7 @@ export interface CacheFindingRun {
 /** Who a lifetime is from: models.dev's documentation as imported, or providers.dev (a correction, an added entry, a measurement). */
 export type LifetimeSource = "providers.dev" | "models.dev";
 /** Who a safe lifetime is from, as the record names it: a measured one is providers.dev's. Since 1.4.0 also pi.dev. */
-export type SafeLifetimeSource = LifetimeSource | "pi.dev";
+export type SafeLifetimeSource = LifetimeSource | "provider-docs" | "pi.dev";
 
 /**
  * One lifetime of an entry: documented by a source, or measured for one client with one retention setting. One shape

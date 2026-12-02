@@ -39,7 +39,7 @@ import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
 import type { RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
-import { blankReason, blankText, lifetimeWords, priceAdditionsNote, priceWarning, QUANTITY_LABEL, safeCompact, SOURCE_NAME, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
+import { blankReason, blankText, lifetimeWords, priceAdditionsNote, priceWarning, QUANTITY_LABEL, safeCompact, sourceName, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
 
 const UNKNOWN = '<span class="unknown" title="The source does not say. Unknown is not zero and not unlimited.">Unknown</span>';
@@ -929,10 +929,12 @@ function noneSetsValue(access: Summary["access"]): string {
  * What sets a value instead of an evaluation shown for comparison, in one line: the client of the measured statement
  * of the safe value ("The value above comes from OpenAI's Codex CLI"), else the source the value comes from.
  */
-function valueFrom(safe: SafeValue, what: string): string {
+function valueFrom(safe: SafeValue, what: string, today: Today): string {
   const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
   if (measured) return `${what} above comes from ${e(measured.client_label ?? measured.client ?? "a client whose name is not recorded")}`;
-  return safe.source === null ? `${what} above is Unknown: no source states one` : `${what} above comes from ${SOURCE_NAME[safe.source]}`;
+  if (safe.source === null) return `${what} above is Unknown: no source states one`;
+  const stated = safe.sources.find((item) => item.source === safe.source);
+  return `${what} above comes from ${e(sourceName(safe.source, stated?.evidence_url ?? null, today))}`;
 }
 
 const SETS_VALUE = '<span class="chip counted" title="The evaluation that gives the value above: of the kind of client that counts on this entry, the lowest lifetime. The methodology says which kind counts.">Sets the value</span>';
@@ -993,7 +995,7 @@ function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, Safe
     const measured = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "measured");
     const ordered = [...measured.filter((item) => item.chosen), ...measured.filter((item) => !item.chosen)];
     const named = safe[profile].source === "measured" ? (safe[profile].sources.find((item) => item.source === "measured")?.evaluation_id ?? null) : null;
-    const value: ProfileValue = { named, from: valueFrom(safe[profile], "The value") };
+    const value: ProfileValue = { named, from: valueFrom(safe[profile], "The value", today) };
     const findings = cache.findings.filter((finding) => finding.retention_profile === profile);
     return profileRow(profile, ordered, cache.evaluations, safe[profile], access, columns, today, findings) + ordered.map((item) => itemRows(item, measured, cache.evaluations, value, today, columns)).join("");
   }).join("");
@@ -1074,8 +1076,8 @@ function clientDefaultLines(controls: RequestControl[]): string {
  * the value (`chosen: false` in `measurements`: another kind of client counts on this entry) says so, as the cache
  * table does. The item is the one of the same route, client, date and raw result; the page applies no rule.
  */
-function measuredLimitRows(limits: MeasuredLimit[], measurements: readonly InputWindowMeasurement[], window: SafeValue): string {
-  const from = `<div class="hint value-from">${valueFrom(window, "The context window")}</div>`;
+function measuredLimitRows(limits: MeasuredLimit[], measurements: readonly InputWindowMeasurement[], window: SafeValue, today: Today): string {
+  const from = `<div class="hint value-from">${valueFrom(window, "The context window", today)}</div>`;
   const cell = (value: number | null, label: string): string => `<td class="num" data-label="${label}">${value === null ? UNKNOWN : exact(value)}</td>`;
   const notCounted = (limit: MeasuredLimit): boolean =>
     measurements.some((item) => !item.chosen && item.route === limit.route && item.client === limit.client && item.date === limit.date && item.source === limit.source);
@@ -1304,7 +1306,7 @@ export function entryHtml(view: EntryView): string {
   ${valueTable("Limit", row("input_window", note) + row("max_output"))}
   <h3>Limit evaluations <span class="hint">tokens</span></h3>
   <div class="scroll"><table class="facts stack-tablet"><thead><tr><th scope="col">Date</th><th scope="col">Route and client</th><th scope="col" class="num">Context</th><th scope="col" class="num">Input accepted</th><th scope="col" class="num">Input refused</th><th scope="col" class="num">Output limit</th><th scope="col" class="num">Requested output accepted</th><th scope="col">Evidence</th></tr></thead><tbody>${
-    measuredLimits.length > 0 ? measuredLimitRows(measuredLimits, extension.limits.input_window.measurements, safe.input_window) : '<tr class="empty-row"><td colspan="8" class="muted">No limit evaluation on this entry.</td></tr>'
+    measuredLimits.length > 0 ? measuredLimitRows(measuredLimits, extension.limits.input_window.measurements, safe.input_window, today) : '<tr class="empty-row"><td colspan="8" class="muted">No limit evaluation on this entry.</td></tr>'
   }</tbody></table></div>
 </section>
 

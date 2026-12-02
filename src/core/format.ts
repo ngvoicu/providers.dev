@@ -106,6 +106,11 @@ export function importDate(index: { upstream_fetched_at?: string }): string | un
 export interface Today {
   date: Date;
   stale_after_days: number;
+  /**
+   * The sets of the providers' own documentation, as `provider_docs` of /api/v1/meta lists them: a page names the
+   * source provider-docs by the name of the set whose page a statement names. Absent = the generic name.
+   */
+  docs?: readonly { name: string; pages: readonly { url: string }[] }[];
 }
 
 /** A published date more than the published number of days before today. The only thing a page works out. */

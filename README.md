@@ -233,6 +233,55 @@ page, its tile, its description and its row in a list say "List price from 1 Jan
 introductory price and its last day on one line under it. A subscription entry with that entry as its reference
 carries the same.
 
+### Read a provider's own documentation into its file
+
+What a provider states on its own pages is the source `provider-docs` (API 1.27.0, the design in
+`docs/design/provider-docs-source.md`). It ranks below a measurement and a providers.dev correction, and above
+models.dev: measured, providers.dev, provider-docs, models.dev, pi.dev. One file per set of pages,
+`data/authored/provider-docs/<set>.yaml`, checked by `ProviderDocsFile` (`src/core/provider-docs.ts`); the set's `id`
+is the file's name followed by `-docs`. The first is `anthropic.yaml`:
+
+```yaml
+id: anthropic-docs
+name: Anthropic's documentation      # how a page names the source
+providers: [anthropic]               # whose entries it speaks for; never a reseller
+pages:
+  pricing: { url: https://platform.claude.com/docs/en/about-claude/pricing, read: "2026-12-02" }
+  opus-5-5: { url: https://platform.claude.com/docs/en/models/opus-5-5/overview, read: "2026-12-02" }
+models:
+  claude-opus-5-5:                   # the entry's model id, as the model's page states it
+    row: Claude Opus 5.5             # its name in the pages' tables
+    limits: { page: opus-5-5, context_window: 1000000, max_output: 128000 }
+    price:
+      page: pricing
+      rows: [{ input: 4, output: 20, cache_write_5m: 5, cache_write_1h: 8, cache_read: 0.20 }]
+      fast: { input: 8, output: 40 }
+      batch: [{ input: 2, output: 10 }]
+      us_only: 1.1                   # said in a sentence: needs its quote
+quotes:
+  - { page: pricing, states: us_only, text: "For Claude 4.6 and later models, ..." }
+```
+
+- Write what the page prints, row by row; a row by prompt length is `prompt_up_to` / `prompt_over`. A value the page
+  does not state is left out, never `null`. Every value names its page, every page has the day it was read.
+- A value the page says in a sentence (`us_only`, `web_search_per_1000`, `min_tokens`, `max_breakpoints`, `default`,
+  `lifetimes`) needs a `quotes` item on that page, in the page's words: a link as its text, no bold marks.
+- One record per entry of the set's providers. A row of the pages' tables with no entry goes under `not_taken` with
+  its reason. A record with no entry, or an entry with no record, is a warning.
+- `docsCost` turns a record's price into models.dev's `cost` shape: the rows as the base price and overrides by size,
+  then the multipliers fast, region and batch. It fails the build where the fast or the batch price is not one factor
+  of the base price for every part and row, or where the rows do not join.
+- The record's lifetimes and default are checked against the entry's `cache.retention` control; the build fails where
+  they part. Its minimum and breakpoints are laid over `cache.documented`.
+- A subscription entry takes the documented price of the API entry its price refers to (`price_from`), and no limit.
+
+The file is what is published; nothing is read from a live page at build. Save the page's markdown (its address with
+`.md` added) under `tests/fixtures/provider-docs/<set>/` in the same commit: `tests/provider-docs.test.ts` checks every
+value and quote of the file against those copies, and that `docsCost` gives the cost models.dev records for each
+record. Where a page changes, read it again, change the values and its `read`, and replace its copy. Where the
+documentation and models.dev differ, the build warns (`provider-docs-differs`), the documentation's value is the safe
+value, and the entry's page shows the warning.
+
 ### Leave out earlier versions of a family
 
 An editorial choice that holds for the whole catalog ("no Claude Opus before 5.5") is one rule in
@@ -1080,6 +1129,12 @@ of the rules is offered.
 `billing`, `auth`, `provider_error`, `timeout`) with the HTTP status when known and an error code a person wrote, or
 one of the benchmark runner's own sentences. Never the provider's or the client's words, which can carry a plan's
 quota ("5-hour limit: 73% used"): groundtruth keeps them in a run's private folder. No run had been served before.
+1.27.0 added `provider-docs` to the sources of the safe values (docs/design/provider-docs-source.md), between
+providers.dev and models.dev, and `provider_docs` to `/api/v1/meta`: the sets of the providers' own pages, each page
+with the day it was read and its status (`unchecked` until a check of the live pages runs). The first set is
+Anthropic's documentation (`data/authored/provider-docs/anthropic.yaml`); every value it states equals what was
+published, so no number and no reading changed: the Anthropic entries and the subscription entries priced at
+Anthropic's API now name the page and the day it was read as the source of their values.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

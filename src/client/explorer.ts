@@ -20,7 +20,9 @@ const apiLink = document.getElementById("api-link") as HTMLAnchorElement;
 const apiCopy = document.getElementById("api-copy") as HTMLButtonElement;
 // Today and the published stale threshold (`stale_after_days` of /api/v1/meta), as the server wrote them from the meta it
 // read for this page. A new publication reloads the page, so the threshold is always the one of the rows' publication.
-const today: Today = { date: new Date(table.dataset.now ?? Date.now()), stale_after_days: Number(table.dataset.staleAfterDays) };
+// The sets of the providers' own documentation (`provider_docs` of /api/v1/meta), by which a row's warning names the
+// source provider-docs, written by the server in the same way.
+const today: Today = { date: new Date(table.dataset.now ?? Date.now()), stale_after_days: Number(table.dataset.staleAfterDays), docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [] };
 // pi's catalog (`pi` of /api/v1/meta), written by the server in the same way: the date beside the pi.dev mark of a row.
 const pi = table.dataset.pi ? (JSON.parse(table.dataset.pi) as MetaPi) : undefined;
 

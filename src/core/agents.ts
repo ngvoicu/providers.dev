@@ -140,7 +140,7 @@ export function llmsTxt(input: LlmsInput): string {
     "",
     "> AI models as each provider and access method exposes them: context window, maximum output, price and prompt caching, with one value per quantity and the sources behind it. A read-only JSON API, no key.",
     "",
-    "Each quantity has one value, from the first source that states it: what providers.dev measured, providers.dev's corrections, models.dev, then Pi's model catalog. A warning marks a value whose sources do not all agree. Unknown is not zero.",
+    "Each quantity has one value, from the first source that states it: what providers.dev measured, providers.dev's corrections, the provider's own documentation, models.dev, then Pi's model catalog. A warning marks a value whose sources do not all agree. Unknown is not zero.",
     "",
     `Dataset ${meta.dataset_version}, published ${meta.generated_at}: ${count(meta.counts.entries)} entries (a model at a provider, by one access method), ${count(meta.counts.providers)} providers, ${count(meta.counts.models)} models.`,
     "",

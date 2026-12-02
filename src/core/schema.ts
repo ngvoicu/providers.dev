@@ -8,6 +8,7 @@ import { ModelMetadataShape } from "./metadata-contract.ts";
 import { PricingDeclarationSchema, RequestControlDeclarationsSchema, type Pricing, type RequestControls } from "./policy-contract.ts";
 import type { Change, Json, JsonObject } from "./merge.ts";
 import type { PiBlock } from "./pi.ts";
+import type { ProviderDocsMeta } from "./provider-docs.ts";
 import type { ClientKind, SafePrice, SafeValues } from "./safe.ts";
 
 export const UPSTREAM_SCHEMA = "models.dev v2 (experimental)";
@@ -1028,7 +1029,12 @@ export interface Issue {
     | "page-address-taken"
     | "reference-unmapped"
     | "no-reference-orphan"
-    | "no-reference-redundant";
+    | "no-reference-redundant"
+    | "provider-docs-refused"
+    | "provider-docs-control"
+    | "provider-docs-differs"
+    | "provider-docs-unrecorded"
+    | "provider-docs-orphan";
   target: string;
   message: string;
 }
@@ -1088,6 +1094,8 @@ export interface Meta {
   pi: MetaPi;
   /** The listings (/api/v1/listings) and the discovery file they read. Since 1.5.0. */
   listings: MetaListings;
+  /** The sets of the providers' own documentation the source provider-docs reads, with their pages. Since 1.27.0. */
+  provider_docs: ProviderDocsMeta[];
 }
 
 /** `counting_rules` of /api/v1/meta: the rules groundtruth counted the cache evaluations by. */

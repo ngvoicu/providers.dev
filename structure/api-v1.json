@@ -2993,6 +2993,7 @@
           "enum": [
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ],
           "nullable": true
@@ -5388,6 +5389,7 @@
             "measured",
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ],
           "nullable": true
@@ -5451,6 +5453,7 @@
             "measured",
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ]
         },
@@ -5519,6 +5522,7 @@
           "enum": [
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ],
           "nullable": true
@@ -5619,6 +5623,7 @@
           "enum": [
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ]
         },
@@ -5760,6 +5765,7 @@
           "enum": [
             "models.dev",
             "pi.dev",
+            "provider-docs",
             "providers.dev"
           ],
           "nullable": true
@@ -6930,6 +6936,56 @@
                 "last_error": {
                   "type": "string",
                   "nullable": true
+                }
+              }
+            }
+          }
+        },
+        "provider_docs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "providers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "pages": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "read": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                    },
+                    "confirmed": {
+                      "type": "string",
+                      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                      "nullable": true
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "confirmed",
+                        "differs",
+                        "unchecked",
+                        "unreadable"
+                      ]
+                    }
+                  }
                 }
               }
             }
