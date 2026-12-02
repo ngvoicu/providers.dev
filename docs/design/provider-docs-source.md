@@ -491,7 +491,9 @@ Each line is one worker. Sunday 6 December is the proof report.
   request control for whatever the catalog documents), so it does not count. The build prints one notice per such
   entry, `provider-docs-not-applied`: "provider-docs not applied to <entry>: it has a hand override", with each value
   where the documentation and the published entry differ; it never says the documentation's value is published. An
-  entry with no override gets the documentation as A1 built it.
+  entry with no override gets the documentation as A1 built it. The invariant, tested through `publish()`: an entry
+  with any hand override is published exactly as in the build whose documentation file has no record of it, value for
+  value and source for source, with the notice the one difference.
 - **Which source states a value is A1's code.** A first review's fix (`f49d016`) decided providers.dev's statement
   field by field from the override, for every provider, and brought new faults (a restated lifetime list moved the
   short lifetime from 300 to 120 seconds, `[5m]` brought the hour back from models.dev, a correction of

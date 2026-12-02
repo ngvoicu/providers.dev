@@ -167,6 +167,59 @@ describe("1. the documentation speaks only for an entry no one corrected by hand
   });
 });
 
+describe("1b. an entry with a hand override is published exactly as without its documentation record", () => {
+  // The invariant of the one rule: value for value and source for source, the entry, its summary and its reading equal
+  // the build whose documentation file has no record of the entry; the one difference is the build's notice.
+  const cases: Record<string, Case> = {
+    "price and output null by hand, absent from the import": {
+      imported: (opus) => {
+        delete opus.cost;
+        delete (opus.limit as Json).output;
+      },
+      rules: [{ set: { cost: null, limit: { output: null } } }],
+    },
+    "$3 and 64,000 in the import and the override": {
+      imported: (opus) => {
+        ((((opus.cost as Json).text as Json).input as Json).price as number) = 3;
+        (opus.limit as Json).output = 64000;
+      },
+      rules: [{ set: { cost: { text: { input: { price: 3 } } }, limit: { output: 64000 } } }],
+    },
+    "cache minimum and breakpoints 1,024 and 2": { rules: [{ set: { capabilities: { cache: { explicit: { min_tokens: 1024, max_breakpoints: 2 } } } } }] },
+    "cache minimum and breakpoints null": { rules: [{ set: { capabilities: { cache: { explicit: { min_tokens: null, max_breakpoints: null } } } } }] },
+    "[5m, 1h] restated beside a 2-minute implicit lifetime": {
+      imported: (opus) => {
+        ((opus.capabilities as Json).cache as Json).implicit = { ttl: ["2m"] };
+      },
+      rules: [{ set: { capabilities: { cache: { explicit: { ttl: ["5m", "1h"] } } } } }],
+    },
+    "limit.output corrected beside an imported limit: null": {
+      imported: (opus) => {
+        opus.limit = null;
+      },
+      rules: [{ set: { limit: { output: 64000 } } }],
+    },
+  };
+  for (const [name, change] of Object.entries(cases)) {
+    it(name, () => {
+      const withDocs = built(change);
+      const withoutRecord = built({
+        ...change,
+        docs: (file) => {
+          delete (file.models as Record<string, Json>)[OPUS];
+        },
+      });
+      expect(withDocs.report.errors).toEqual([]);
+      expect(withoutRecord.report.errors).toEqual([]);
+      expect(withDocs.entry).toEqual(withoutRecord.entry);
+      expect(withDocs.summary).toEqual(withoutRecord.summary);
+      expect(withDocs.reading).toEqual(withoutRecord.reading);
+      expect(notApplied(withDocs.meta).map((issue) => issue.target)).toEqual([REF]);
+      expect(notApplied(withoutRecord.meta)).toEqual([]);
+    });
+  }
+});
+
 describe("2. the second review's inputs give what 0b2bf2a gave", () => {
   // Each on an entry the documentation does not speak for (no file), so that what is checked is the code that decides
   // whether providers.dev states a value. The expected values are 0b2bf2a's on the same inputs; f49d016 gave
