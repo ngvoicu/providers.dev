@@ -1,0 +1,171 @@
+---
+// The methodology of the working-day benchmark, in the API at /api/v1/docs/working-day; its page is
+// /benchmarks/working-day/methodology/ (src/core/workday-view.ts). Written from groundtruth's design
+// (docs/benchmark/working-day.md, sections 1.1 to 1.9). It states rules, never a result: the margin in force and each
+// scenario are the API's (/api/v1/benchmarks/working-day), which the page prints into the two slots below.
+import Doc from "../../../layouts/Doc.astro";
+---
+
+<Doc
+  title="The working-day benchmark: methodology"
+  description="How the working-day benchmark is run and scored: the scripted day and its versions, the setups compared, list prices per request, what a cache miss is, the noise margin, recall, what happens when a setup fails, and what one run cannot tell."
+  lead="One developer's working day with a coding agent is written down as a script and run in several setups side by side. This page says what is held equal, what is measured, when two results are called different, and what a single run cannot tell."
+  toc={[
+    { id: "day", label: "The day is a script" },
+    { id: "setups", label: "The setups" },
+    { id: "prices", label: "Prices" },
+    { id: "miss", label: "A cache miss" },
+    { id: "margin", label: "Noise and the margin" },
+    { id: "recall", label: "Recall" },
+    { id: "provimux", label: "Through Provimux" },
+    { id: "failures", label: "When something does not run" },
+    { id: "candidates", label: "A candidate setting" },
+    { id: "limits", label: "What a run cannot tell" },
+    { id: "scenarios", label: "The scenarios" },
+    { id: "data", label: "The data" },
+  ]}
+>
+  <div class="prose">
+    <h2 id="day">The day is a script</h2>
+    <p>A scenario is one file. It holds the work (a public repository at one commit, and the task), every message the user sends, whole, with its session and its time from the first message, the breaks, the recall questions with their answers, and the setups that are compared. A run records the scenario's version and the hash of the file it ran.</p>
+    <p>A message is sent at its time, or as soon as the setup's previous message has been answered in full if that is later: a person waits for the answer. The idle time a setup really had at a break is measured from its own requests.</p>
+    <h3>Versions</h3>
+    <p>A scenario's version is <code>major.minor</code>.</p>
+    <ul>
+      <li><strong>A new major</strong> is anything that changes what a setup is sent or how it is scored: a message's text, order or time, the repository's commit, a break, a recall question or its answer, the thinking level, the size at which a setup compacts, an existing setup's settings, or the definition of a miss or of the margin.</li>
+      <li><strong>A new minor</strong> is a new setup. The setups that existed keep their numbers.</li>
+    </ul>
+    <p><strong>Runs are compared only inside one major version.</strong> Totals of two majors are never put in one table.</p>
+    <p>What may change from run to run without a new version, and is recorded with each run: the model and the route, the start time, the released versions of the tools, the prices, and which of the scenario's setups run.</p>
+    <p>The size at which a setup compacts is a number of tokens, not a share of a window: two tools can take two different windows for the same model, and a share of each is a different size.</p>
+
+    <h2 id="setups">The setups</h2>
+    <p>A setup is called an arm. Each scenario lists its arms; these are the kinds:</p>
+    <ul>
+      <li><strong>A.</strong> Pi alone, nothing changed. The baseline every other arm is compared with.</li>
+      <li><strong>N.</strong> Pi with pi-cached-compaction, nothing changed.</li>
+      <li><strong>K.</strong> Pi with pi-cache-keeper, set to keep the cache warm through idle time and to compact at the scenario's size.</li>
+      <li><strong>KP.</strong> Arm K with pi-provimux, through a Provimux as released that holds the same credential.</li>
+      <li><strong>C.</strong> The vendor's own client alone: Claude Code on Anthropic's routes, the Codex CLI on OpenAI's.</li>
+      <li><strong>D.</strong> Pi with pi-cache-keeper as installed, nothing changed. The parent of settings that are tested as candidates.</li>
+    </ul>
+    <p>On a key, the arms A, N, K and KP run, and C where the vendor's client accepts the key. On a subscription, C, K and KP run. An arm that cannot run on a route is listed as not run, with the reason, every time.</p>
+    <h3>What is held equal</h3>
+    <ul>
+      <li><strong>One clock, one credential.</strong> Every arm of a run starts on the same schedule, with the same key or the same login, on the same machine. An arm is never run later and added.</li>
+      <li><strong>Apart in everything else.</strong> Each arm has its own home folder, client state, sessions and clone of the repository, so no arm reads another's cache. The first request of every session must read nothing from the cache; a run where one does carries that as a caveat.</li>
+      <li><strong>One level, one settings file.</strong> An arm's settings are written before its first request and are not touched until its last, and every request of a session asks the cache for the same thing. An arm whose settings changed, or one of whose sessions asked for more than one level, is partial from that moment and is in no comparison.</li>
+      <li><strong>Released software only.</strong> Every package by its exact released version, Provimux as a released binary, the vendors' clients by the version they report. The versions are published with the run.</li>
+      <li><strong>Recording stays inside the client.</strong> No proxy stands between a client and the provider to record it: a proxy changed what an arm did.</li>
+    </ul>
+    <p>Keeping warm is not a variable of the benchmark: no two arms differ only by how long or how often the cache is refreshed.</p>
+
+    <h2 id="prices">Prices</h2>
+    <p>A day's cost is in US dollars at <strong>list prices</strong>, read from providers.dev's API when the run starts and stored with the run. A run's dollars are never worked out again from later prices; its tokens are published, so anyone can.</p>
+    <p>Each request is priced by itself, by the <a href="/docs/api/#reading">reading rules</a> of providers.dev's data:</p>
+    <ul>
+      <li>the price by size of that request: its input tokens, cached ones included, choose the tier;</li>
+      <li>a dated price change, by the request's own time;</li>
+      <li>the cache-write rate of the lifetime the answer reported writing, else the one the request carried, else the entry's default.</li>
+    </ul>
+    <p>A subscription is counted at its entry's reference price, which is the API list price of the same model. It is a reference, never what the plan costs. A plan's own meter is never published.</p>
+    <p>A total holds everything the arm sent between the day's first message and its last: the messages, the requests that keep the cache warm, the compactions, and the recall questions an arm is asked again after a compaction, which are also shown apart.</p>
+
+    <h2 id="miss">A cache miss</h2>
+    <p>Every request is judged against the previous request of its session. Its prompt is everything the provider counted as input: uncached, read from the cache and written to it.</p>
+    <table class="facts">
+      <thead><tr><th>Outcome</th><th>When</th></tr></thead>
+      <tbody>
+        <tr><th>First</th><td>The session's first request. Not judged.</td></tr>
+        <tr><th>New context</th><td>The prompt is under half of the previous one: the conversation was replaced, by a compaction or a new conversation. Not judged; what it wrote is the price of the new context.</td></tr>
+        <tr><th>Warm (a hit)</th><td>It read at least half of the previous request's prompt from the cache, and at least 500 tokens.</td></tr>
+        <tr><th>Cold (a miss)</th><td>Anything else. A partial read is a miss, with what it read.</td></tr>
+        <tr><th>Not reported</th><td>The route's answers report no cached tokens. Unknown, never counted either way.</td></tr>
+      </tbody>
+    </table>
+    <ul>
+      <li><strong>What a miss cost</strong> is the tokens it could have read and did not, at the write rate less the read rate.</li>
+      <li><strong>A break's outcome</strong> is the outcome of the session's first request after it. What the arm sent during the break is the break's own cost. A refresh that missed is a miss too.</li>
+      <li><strong>Explained or not.</strong> The lifetime in effect is providers.dev's safe cache lifetime on the run date, for what the request asked. A miss after an idle time longer than that is explained. A miss inside it is unexplained, and is listed on the run's page with its time and tokens.</li>
+      <li><strong>At the edge.</strong> A break whose idle time is within 10% of the lifetime is marked as at the edge: either outcome is the provider's, and says nothing about the arm.</li>
+    </ul>
+    <p>Misses are compared one by one, not by a margin: a break is warm or cold.</p>
+
+    <h2 id="margin">Noise and the margin</h2>
+    <p>A total is not exact. The model answers each arm differently, so the conversations drift apart, and a best-effort cache misses at random.</p>
+    <p><strong>The calibration run</strong> measures that noise: four identical arms, plain Pi four times, on one clock and one key, for the whole day. Its spread is the standard deviation of the four totals as a share of their mean. It is run once per scenario major.</p>
+    <p><strong>The margin.</strong> Two arms of one run are called different when their totals differ by more than <code>t × √2 × spread</code>, where <code>t</code> is Student's 97.5% point for the calibration's degrees of freedom. The margin is never under 5%, and is 10% until the first calibration run exists. Inside the margin the page says "Not told apart", with both numbers.</p>
+  </div>
+  <div data-workday="margin"></div>
+  <div class="prose">
+    <p>What the margin assumes: that an arm with an extension is as noisy as plain Pi, and that one model's spread holds for another. The first is not known.</p>
+    <ul>
+      <li><strong>One run stands on its own</strong>, labelled as one run.</li>
+      <li><strong>A standing difference</strong> between two arms on a model and route is stated only when two runs on different days, of the same major, show it beyond the margin in the same direction.</li>
+      <li><strong>Between runs</strong>, totals are shown side by side and never called different by the margin: the day, the versions and often the prices differ.</li>
+    </ul>
+
+    <h2 id="recall">Recall</h2>
+    <p>A scenario asks a fixed set of questions from memory, without tools, some after lunch and some at the day's end. Each fact lies deep in a tool result the script made the arm read, or is a decision of the morning; one is a control that a compaction can still see. An arm that compacted is asked some of them once more at its next message.</p>
+    <p>Each answer is right, wrong or declined.</p>
+    <ul>
+      <li><strong>By rule</strong>, where the answer is the same in every arm: right when it matches the key, declined when it matches nothing and declines, wrong otherwise. An answer that matches and also holds a second, different value of the same kind is scored by hand.</li>
+      <li><strong>By hand</strong>, where the answer is read from the arm's own records: its own test run's totals, its own plan. Two arms can see different numbers, and each is scored against its own.</li>
+      <li>A hedged answer that states the right value and no other is right.</li>
+    </ul>
+    <p>Every answer is published with its score, how it was scored and what it was scored against. Two arms differ on recall only by two questions or more in one run.</p>
+
+    <h2 id="provimux">Through Provimux</h2>
+    <p>A run with the arms K and KP states whether a day through the gateway is no worse than the same day direct. Three checks, each published, and one word for the three:</p>
+    <ol>
+      <li><strong>The total.</strong> KP's is not above K's by more than the margin.</li>
+      <li><strong>The breaks.</strong> There is no break after which KP came back cold and K warm.</li>
+      <li><strong>The misses.</strong> KP has no unexplained miss.</li>
+    </ol>
+    <p>A small difference in the totals cannot be shown by one run while the spread is of the same size. The second and third checks are exact, and they are what a single run can prove.</p>
+
+    <h2 id="failures">When something does not run</h2>
+    <ul>
+      <li><strong>An arm that never starts</strong> (the provider refuses the credential, the client is missing) is listed as not run, with the reason and the provider's own words. The other arms run and stand.</li>
+      <li><strong>A message that fails</strong> is recorded as failed, and the arm goes on. An arm with more than two failed messages, or any message never sent, is partial.</li>
+      <li><strong>An arm that stops</strong> (a crash, an exhausted plan, an outage) is partial: its messages up to then are published with the total so far, and it is in no comparison.</li>
+      <li><strong>Where the baseline did not run whole</strong>, the run is published, has no comparison, and does not count.</li>
+      <li><strong>A run is never mended.</strong> No arm is run later and added, and no message is sent again. A second run is a new run, and both stay listed.</li>
+    </ul>
+    <p>Every arm of the route is always in the table, whatever it shows. What a reader must know before comparing a run with another is listed on the run's page as its caveats.</p>
+
+    <h2 id="candidates">A candidate setting</h2>
+    <p>The benchmark can decide whether a behaviour a tool does not have by default should become its default.</p>
+    <ul>
+      <li>The candidate is released first, switched off. A pre-release, a branch or a local build is never measured.</li>
+      <li>A candidate arm is a settings variant: the same packages at the same versions as its parent, and one setting more. One candidate per arm, so a difference has one cause.</li>
+      <li>It is compared with its parent in the same run: the totals by the margin, the breaks one by one, and recall.</li>
+      <li>It becomes the default only when two runs on different days agree. Anything else, "Not told apart" included, leaves it off.</li>
+    </ul>
+
+    <h2 id="limits">What a run cannot tell</h2>
+    <ul>
+      <li><strong>One account.</strong> A cache is the provider's, best effort, and another account or region may be served differently.</li>
+      <li><strong>One day.</strong> A run is one sample. Only a standing difference, seen on two days, is more than that.</li>
+      <li><strong>One task.</strong> One feature in one repository, with long files read early. A day of many small conversations stresses a cache differently.</li>
+      <li><strong>One person's pace.</strong> The breaks are the script's. Someone who never leaves for more than a few minutes, or who leaves for an afternoon, pays differently.</li>
+      <li><strong>List prices.</strong> The dollars are what the tokens cost at the provider's list price on the day, not an invoice and not a plan's price.</li>
+      <li><strong>Not quality.</strong> The benchmark does not score the code a setup wrote. Recall is the one check on what a cheaper day may have lost.</li>
+    </ul>
+
+    <h2 id="scenarios">The scenarios</h2>
+    <p>Each scenario as it is published: its work, its breaks, its arms, its recall questions and every message.</p>
+  </div>
+  <div data-workday="scenarios"></div>
+  <div class="prose">
+    <h2 id="data">The data</h2>
+    <p>The benchmark is run by groundtruth, the repository that holds providers.dev's measurements. A run's folder there has its raw files: every request's cache fields and the provider's usage, every message and answer, the settings, and the notes written by hand. No prompt, credential or account is in them.</p>
+    <p>providers.dev serves the results in its API, and these pages print what it answers and work nothing out:</p>
+    <ul>
+      <li><a href="/api/v1/benchmarks/working-day"><code>/api/v1/benchmarks/working-day</code></a>: the margin, the scenarios in short, one row per run and the standing differences;</li>
+      <li><code>/api/v1/benchmarks/working-day/runs/{"{run}"}</code>: one run's record, whole;</li>
+      <li><code>/api/v1/benchmarks/working-day/scenarios/{"{version}"}</code>: one scenario, whole.</li>
+    </ul>
+    <p>The <a href="/docs/api/#working-day">API guide</a> says what each field is.</p>
+  </div>
+</Doc>

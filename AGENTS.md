@@ -11,8 +11,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   TypeScript in `src/client/`.
 - Zod for every input. YAML for authored data.
 - Cloudflare Worker with static assets (`wrangler.jsonc`), on Workers Free. Every page is a file the build makes from
-  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models, and the
-  articles, without the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
+  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models, the
+  articles and the working-day benchmark's pages, without the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
   `npm run data`) and the build's files at `/data/`, the redirects, the product sites and the few pages it passes
   through (`src/core/served-pages.ts`). It renders no page. A deploy puts the Worker, its bundle and the files live
   together (README, "Deploying to Cloudflare").
@@ -237,6 +237,13 @@ The baseline is imported from models.dev; our additions, corrections and measure
   for the computer they run on, and `npm run deploy` refuses such a build (`scripts/lib/article-drafts.ts`). Never set
   `ARTICLE_DRAFTS` in a workflow. `article-components.astro` is a draft kept on purpose: the writers' local reference,
   showing every part an article can use. README, "Write an article".
+- The working-day benchmark's pages (`/benchmarks/working-day/`, a run, the methodology; `src/core/workday-view.ts`)
+  are views of `/api/v1/benchmarks/working-day` and work nothing out: every total, percentage and verdict's word is a
+  field of the answer, and what the code makes is drawing only (where a mark sits, how long a bar is, an arm's
+  colour). The methodology's text is the reference document `working-day`; its figures (the margin, each scenario) are
+  set into its slots from the API. Runs are shown side by side only inside one scenario major. An arm keeps its colour
+  in every run; amber says cold or a failed check, always beside the word. The pages are in the sitemaps and
+  `llms.txt` and in no menu and not on the home page, until the owner says so. A plan's quota is never shown.
 - Cache mode support comes from `providers_dev.cache.documented`; retention parameter support requires a sourced
   declaration. A requested setting or cache hit alone does not confirm parameter support.
 - A retention declaration is a `request_controls` item with id `cache.retention` in

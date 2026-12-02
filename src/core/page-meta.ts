@@ -7,7 +7,7 @@
 // Pure: no request, no catalog; a page passes in the API answers it read (UNIQUE says which). tests/seo-meta.test.ts
 // applies every function to the whole publication in dist/ and checks that no two pages share a title or a description.
 import type { ProviderSummary, Summary } from "./entries.ts";
-import { exact, introductoryWords, plural, usdUnrounded as dollars } from "./format.ts";
+import { dayText, exact, introductoryWords, plural, usdUnrounded as dollars } from "./format.ts";
 import type { CanonicalModel, Page } from "./resources.ts";
 import { lifetimeWords } from "./safe-view.ts";
 import type { SafeValue } from "./safe.ts";
@@ -370,6 +370,32 @@ export function articlesMeta(): PageMeta {
 /** An article: its own title and the description its writer gave it. */
 export function articleMeta(article: { title: string; description: string }): PageMeta {
   return { title: full(article.title), description: article.description };
+}
+
+/** The working-day benchmark's index (src/core/workday-view.ts): what it is, and how many runs it lists. */
+export function workdayMeta(benchmark: { index: readonly { model: string }[] }): PageMeta {
+  const runs = benchmark.index.length;
+  return {
+    title: full("The working-day benchmark: a coding agent's day, setup by setup"),
+    description: `A scripted developer's working day, run in several coding-agent setups side by side: what the day costs at list prices, which breaks the prompt cache survived, and what was remembered. ${runs === 0 ? "No run is published yet." : `${plural(runs, "run")} published.`}`,
+  };
+}
+
+/** The benchmark's methodology: its page's title, and the document's own description. */
+export function workdayMethodMeta(document: { title: string; description: string }): PageMeta {
+  return { title: full("The working-day benchmark: methodology"), description: document.description };
+}
+
+/** A run of the working-day benchmark: its model, its route and its day, and each setup's total as the page's tiles have them. */
+export function workdayRunMeta(run: { id: string; date: string; route: { provider: string; kind: "key" | "subscription" }; models: { main: string }; arms: readonly { id: string; totals: { usd: number } | null }[] }, names: { models: ReadonlyMap<string, string>; providers: ReadonlyMap<string, string> }): PageMeta {
+  const model = names.models.get(`${run.route.provider}/${run.models.main}`) ?? run.models.main;
+  const provider = names.providers.get(run.route.provider) ?? run.route.provider;
+  const route = `${provider} ${run.route.kind === "key" ? "API key" : "subscription"}`;
+  const totals = run.arms.flatMap((arm) => (arm.totals ? [`${arm.id} $${arm.totals.usd.toFixed(2)}`] : []));
+  return {
+    title: full(`Working day on ${model}, ${dayText(run.date)} (${route})`),
+    description: `One scripted working day with a coding agent on ${model} (${route}), ${dayText(run.date)}: each setup's cost along the day, its breaks, cache misses and recall.${totals.length ? ` The day at list prices: ${totals.join(", ")}.` : ""} Run ${run.id}.`,
+  };
 }
 
 /** The API's page, from the OpenAPI document it renders: the first sentence of its description and its last. */

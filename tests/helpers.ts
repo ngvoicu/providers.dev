@@ -40,6 +40,7 @@ import { buildPages, type BuildPagesReport } from "../scripts/lib/build-pages.ts
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../src/core/pages.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
+import { workdayRunHref } from "../src/core/workday-view.ts";
 import { piProviderFile } from "../scripts/lib/pi-sync.ts";
 
 // ---- groundtruth's counting rules, redone for the runs the tests make
@@ -675,7 +676,7 @@ export type Deps = ApiData & { index: Index };
 /** The files of a published folder as the Worker reads them, the reference documents as stand-ins. */
 export function publishedAsset(publishedDir: string): ApiData["asset"] {
   return async (path) => {
-    if (/^\/reference-content\/docs\/(methodology|licensing|contributing|support)\.json$/.test(path)) {
+    if ((DOCUMENTS as readonly string[]).some((name) => path === `/reference-content/docs/${name}.json`)) {
       return new Response(JSON.stringify(FIXTURE_DOCUMENT));
     }
     const file = join(publishedDir, "site", path);
@@ -816,6 +817,13 @@ export const builtFrom = new Map<string, string>();
 
 /** The published folder a built folder was made from: buildSite's, or data/published for the build in dist/. */
 export const publishedOf = (dist: string): string => builtFrom.get(dist) ?? join(ROOT, "data", "published");
+
+/** The pages of the working-day benchmark's runs in the publication a built folder was made from, as the build lists them. */
+export function runPagesOfBuild(dist: string): string[] {
+  const file = join(publishedOf(dist), "site", "data", "benchmarks", "working-day.json");
+  if (!existsSync(file)) return [];
+  return (JSON.parse(readFileSync(file, "utf8")) as { index: { run: string }[] }).index.map((row) => workdayRunHref(row.run));
+}
 
 /** The index in full of the publication a built folder was made from. */
 export function indexOfBuild(dist: string): Index {

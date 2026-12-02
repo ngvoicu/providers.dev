@@ -223,10 +223,12 @@ describe("API response boundary", () => {
     expect(source).not.toContain("limit-value");
   });
 
-  it("serves the four reference documents, and only those, in the API, the OpenAPI document and on the site", async () => {
-    expect([...DOCUMENTS]).toEqual(["methodology", "licensing", "contributing", "support"]);
+  it("serves the five reference documents, and only those, in the API, the OpenAPI document and on the site", async () => {
+    expect([...DOCUMENTS]).toEqual(["methodology", "licensing", "contributing", "support", "working-day"]);
     for (const name of DOCUMENTS) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(200);
-    for (const name of DOCUMENTS.filter((name) => name !== "support")) {
+    // Two have their page elsewhere: support on provimux.providers.dev, working-day with the benchmark's pages.
+    expect((await page("/docs/working-day/")).status).toBe(404);
+    for (const name of DOCUMENTS.filter((name) => name !== "support" && name !== "working-day")) {
       expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(200);
       const response = await page(`/docs/${name}/`);
       expect(response.status, name).toBe(200);
@@ -238,8 +240,8 @@ describe("API response boundary", () => {
     for (const name of ["api", "contributors", "CONTRIBUTING"]) expect((await api(`/api/v1/docs/${name}`)).status, name).toBe(404);
     expect((await page("/docs/contributors/")).status).toBe(404);
     const operation = (openapi() as unknown as { paths: Record<string, { get: { description: string; parameters: { name: string; description: string }[] } }> }).paths["/api/v1/docs/{document}"]!.get;
-    expect(operation.parameters.find((param) => param.name === "document")!.description).toBe("methodology, licensing, contributing or support.");
-    expect(operation.description).toContain("The methodology, licensing, contributing and support text");
+    expect(operation.parameters.find((param) => param.name === "document")!.description).toBe("methodology, licensing, contributing, support or working-day.");
+    expect(operation.description).toContain("The methodology, licensing, contributing and support text shown by the website, and working-day, the methodology of the working-day benchmark.");
   });
 
   it("keeps the support document in the API and renders no support page on providers.dev: its page is on provimux.providers.dev", async () => {
@@ -299,7 +301,7 @@ describe("API response boundary", () => {
     ]) expect(source, words).toContain(words);
     // Astro drops a line break before a tag: a word at the end of a line and a tag at the start of the next would run together.
     // The same holds on the methodology ("an<em>Input window", "an<em>at least", ":<code>contradicted") and the licensing page ("as<a").
-    for (const name of ["contributing", "methodology", "licensing", "support"]) {
+    for (const name of ["contributing", "methodology", "licensing", "support", "working-day"]) {
       const raw = readFileSync(join(ROOT, "src", "pages", "reference-content", "docs", `${name}.astro`), "utf8");
       expect(raw, name).not.toMatch(/[\w,.;:)]\n\s*<(a|code|em|strong|span)\b/);
     }

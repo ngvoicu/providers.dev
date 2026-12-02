@@ -2,7 +2,8 @@
 // another hostname also has (the home page, /evidence/, the documents), each a file of the build, passed through. The
 // pages of entries, providers and models, and the lists /providers/ and /models/, are files Cloudflare serves without the
 // Worker (wrangler.jsonc, run_worker_first), and so are the articles: /articles/, each article, their twins, the feed
-// and an article's pictures (src/core/articles.ts). Nothing here renders a page or reads the dataset.
+// and an article's pictures (src/core/articles.ts), and the pages of the working-day benchmark under /benchmarks/
+// (src/core/workday-view.ts). Nothing here renders a page or reads the dataset.
 import { API_LINKS, MARKDOWN_QUERY, MARKDOWN_QUERY_VALUE, prefersMarkdown } from "./agents.ts";
 import { entryHref } from "./format.ts";
 
@@ -18,11 +19,11 @@ export const WORKER_PAGES: ReadonlyMap<string, readonly Relation[]> = new Map<st
 ]);
 
 /**
- * The paths Cloudflare serves from files without the Worker: the three families of pages, the articles and Astro's
- * hashed files. The same patterns as `run_worker_first` in wrangler.jsonc, without their `!` (tests/served.test.ts
+ * The paths Cloudflare serves from files without the Worker: the three families of pages, the articles, the pages of
+ * the working-day benchmark (/benchmarks/working-day/, its runs and its methodology) and Astro's hashed files. The same patterns as `run_worker_first` in wrangler.jsonc, without their `!` (tests/served.test.ts
  * holds the two together). A product site never has a page under these.
  */
-export const FILES_FIRST: readonly string[] = ["/entries/*", "/providers/*", "/models/*", "/articles/*", "/_astro/*"];
+export const FILES_FIRST: readonly string[] = ["/entries/*", "/providers/*", "/models/*", "/articles/*", "/benchmarks/*", "/_astro/*"];
 
 /** Whether Cloudflare's file layer answers a path without the Worker: a `!` pattern of `run_worker_first` matches it. */
 export function servedWithoutWorker(pathname: string): boolean {

@@ -9,14 +9,14 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi, type AssetBinding } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import { FIXED_PAGES, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
+import { BENCHMARKS_SITEMAP, FIXED_PAGES, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
@@ -96,7 +96,7 @@ function sitemapNames(text: string): string[] {
 const xmllint = (() => { try { execFileSync("xmllint", ["--version"], { stdio: "ignore" }); return true; } catch { return false; } })();
 
 /** Checks a publication's sitemaps against its own meta: every page once, nothing else. */
-function checkSitemaps(files: Map<string, string>, meta: Meta, models: number): string[] {
+function checkSitemaps(files: Map<string, string>, meta: Meta, models: number, runs = 0): string[] {
   const names = sitemapNames(files.get("sitemap.xml")!);
   expect(new Set(names)).toEqual(new Set([...files.keys()].filter((name) => name !== "sitemap.xml")));
   for (const name of names) expect(SITEMAP_PATH.test(`/${name}`)).toBe(true);
@@ -108,7 +108,9 @@ function checkSitemaps(files: Map<string, string>, meta: Meta, models: number): 
   const entryFiles = names.filter((name) => name.startsWith("sitemap-entries-"));
   expect(entryFiles.map((name) => count(name)).every((n) => n <= SITEMAP_ENTRIES)).toBe(true);
   expect(entryFiles.reduce((sum, name) => sum + count(name), 0)).toBe(meta.counts.entries);
-  expect(all.length).toBe(FIXED_PAGES.length + meta.counts.providers + models + meta.counts.entries);
+  // The runs of the working-day benchmark have a sitemap of their own, and only where there is a run.
+  expect(files.has(BENCHMARKS_SITEMAP) ? count(BENCHMARKS_SITEMAP) : 0).toBe(runs);
+  expect(all.length).toBe(FIXED_PAGES.length + runs + meta.counts.providers + models + meta.counts.entries);
   expect(new Set(all).size).toBe(all.length);
   expect(all.every((loc) => loc.startsWith("https://providers.dev/"))).toBe(true);
   expect(all.some((loc) => loc.includes("?"))).toBe(false);
@@ -184,7 +186,7 @@ describe("sitemaps", () => {
     const meta = JSON.parse(readFileSync(join(ROOT, "data", "published", "site", "data", "meta.json"), "utf8")) as Meta;
     expect(meta.counts.models).toBeGreaterThan(0);
     const files = read(built);
-    const all = checkSitemaps(files, meta, meta.counts.models);
+    const all = checkSitemaps(files, meta, meta.counts.models, runPagesOfBuild(built).length);
     expect(unbuilt(built, all)).toEqual([]);
     if (xmllint) for (const name of files.keys()) execFileSync("xmllint", ["--noout", join(built, name)]);
   });

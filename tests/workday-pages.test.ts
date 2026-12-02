@@ -1,0 +1,235 @@
+// The pages of the working-day benchmark (src/core/workday-view.ts): /benchmarks/working-day/, a run's page and the
+// methodology, built as `npm run build` builds them and served as Cloudflare serves them (tests/edge.ts). On run 1 as
+// groundtruth published it (tests/fixtures/workday.json), and on a publication without a benchmark file, which is
+// what the site has until groundtruth's main holds one. A page prints the API's fields: each figure looked for here is
+// read from the API's answer, never worked out by the test.
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
+import { markdownHref } from "../src/core/agents.ts";
+import { BENCHMARKS_SITEMAP, FIXED_PAGES } from "../src/core/crawl.ts";
+import { escapeHtml } from "../src/core/format.ts";
+import { FILES_FIRST } from "../src/core/served-pages.ts";
+import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../src/core/workday-view.ts";
+import type { WorkdayBenchmark, WorkdayRun, WorkdayScenario } from "../src/core/workday.ts";
+import { edge } from "./edge.ts";
+import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
+import { htmlText, markdownText, type PageText } from "./page-text.ts";
+
+const SITE = "https://providers.dev";
+const RUN = "2026-12-01-openai-api-gpt-6.2-astra";
+type Ask = (path: string) => Promise<Response>;
+
+/** A site of the fixture catalog, with run 1 as data/sources/workday.json or without a benchmark file, built at `now`. */
+async function site(withRun: boolean, now = "2026-12-02T12:00:00Z"): Promise<{ root: string; ask: Ask }> {
+  const dataDir = tempDataDir();
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+  writeAuthored(dataDir);
+  mkdirSync(join(dataDir, "sources"), { recursive: true });
+  if (withRun) copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now) }).errors).toEqual([]);
+  const root = tempDataDir();
+  // The methodology's document as the template build leaves it: text, and the two slots the page fills from the API.
+  mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
+  writeFileSync(join(root, "reference-content", "docs", "working-day.json"), JSON.stringify({
+    title: "The working-day benchmark: methodology", description: "How the working-day benchmark is run and scored.", lead: "How a day is run.", toc: [{ id: "margin", label: "Noise and the margin" }],
+    body_html: '<div class="prose"><h2 id="margin">Noise and the margin</h2><p>Text.</p></div><div data-workday="margin"></div><div class="prose"><h2 id="scenarios">The scenarios</h2></div><div data-workday="scenarios"></div>',
+  }));
+  await buildSite(join(dataDir, "published"), root, { now: () => new Date(now) });
+  const served = edge(root);
+  return { root, ask: (path) => served.fetch(new Request(path.startsWith("http") ? path : `${SITE}${path}`)) };
+}
+
+/** Where a page and its markdown version first differ, or null (as tests/agents.test.ts compares every page). */
+function difference(page: PageText, markdown: PageText): string | null {
+  const at = (a: string, b: string): string => {
+    let i = 0;
+    while (i < a.length && a[i] === b[i]) i++;
+    return `page …${a.slice(Math.max(0, i - 60), i + 60)}\n markdown …${b.slice(Math.max(0, i - 60), i + 60)}`;
+  };
+  if (page.text !== markdown.text) return `text: ${at(page.text, markdown.text)}`;
+  if (page.tables.length !== markdown.tables.length) return `${page.tables.length} tables, ${markdown.tables.length} in markdown`;
+  for (const [t, table] of page.tables.entries()) {
+    const other = markdown.tables[t]!;
+    if (table.length !== other.length) return `table ${t}: ${table.length} rows, ${other.length} in markdown`;
+    for (const [r, row] of table.entries()) if (JSON.stringify(row) !== JSON.stringify(other[r])) return `table ${t}, row ${r}: ${at(JSON.stringify(row), JSON.stringify(other[r]))}`;
+  }
+  return null;
+}
+async function compare(ask: Ask, path: string): Promise<string | null> {
+  const [page, markdown] = [await ask(path), await ask(markdownHref(path))];
+  if (page.status !== 200 || markdown.status !== 200) return `${path}: ${page.status}, markdown ${markdown.status}`;
+  if (markdown.headers.get("Link") !== `<${SITE}${path}>; rel="canonical"`) return `${path}: the twin's Link is ${markdown.headers.get("Link")}`;
+  const found = difference(htmlText(await page.text()), markdownText(await markdown.text()));
+  return found && `${path}: ${found}`;
+}
+const data = async <T>(ask: Ask, path: string): Promise<T> => ((await (await ask(path)).json()) as { data: T }).data;
+/** Dollars as the pages write a day's total. */
+const dollars = (value: number): string => `$${value.toFixed(2)}`;
+const main = (html: string): string => html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
+
+describe("the working-day benchmark's pages, on run 1", () => {
+  let ask: Ask;
+  let root: string;
+  let benchmark: WorkdayBenchmark;
+  let run: WorkdayRun;
+  let scenario: WorkdayScenario;
+  const PAGES = [WORKDAY, workdayRunHref(RUN), WORKDAY_METHOD];
+  beforeAll(async () => {
+    ({ ask, root } = await site(true));
+    benchmark = await data<WorkdayBenchmark>(ask, "/api/v1/benchmarks/working-day");
+    run = await data<WorkdayRun>(ask, `/api/v1/benchmarks/working-day/runs/${RUN}`);
+    scenario = await data<WorkdayScenario>(ask, "/api/v1/benchmarks/working-day/scenarios/1.0");
+  });
+
+  it("builds the index, the run and the methodology as files Cloudflare serves without the Worker, each with a markdown twin that says what the page says", async () => {
+    expect(FILES_FIRST).toContain("/benchmarks/*");
+    expect(FIXED_PAGES).toEqual(expect.arrayContaining([WORKDAY, WORKDAY_METHOD]));
+    for (const path of PAGES) {
+      const response = await ask(path);
+      expect([path, response.status, response.headers.get("Content-Type")]).toEqual([path, 200, "text/html; charset=utf-8"]);
+      const html = await response.text();
+      expect(html, path).toBe(readFileSync(join(root, `${path.slice(1)}index.html`), "utf8"));
+      expect(html, path).toContain(`<link rel="canonical" href="${SITE}${path}">`);
+      expect(await compare(ask, path), path).toBeNull();
+    }
+    const titles = await Promise.all(PAGES.map(async (path) => /<title>([^<]*)<\/title>/.exec(await (await ask(path)).text())?.[1]));
+    expect(new Set(titles).size).toBe(3);
+    // The methodology's text is a reference document of the API; it has no page under /docs/.
+    expect((await ask("/api/v1/docs/working-day")).status).toBe(200);
+    expect((await ask("/docs/working-day/")).status).toBe(404);
+    // A run the data does not hold has no page.
+    expect((await ask(workdayRunHref("2026-01-01-nobody-api-nothing"))).status).toBe(404);
+    expect((await ask(`${WORKDAY}runs/`)).status).toBe(404);
+  });
+
+  it("is linked from no menu and not from the home page", async () => {
+    for (const path of ["/", "/providers/", "/docs/methodology/", ...PAGES]) {
+      const html = await (await ask(path)).text();
+      const nav = /<nav>([\s\S]*?)<\/nav>/.exec(html)![1]!;
+      expect(nav, path).not.toContain("/benchmarks/");
+      if (!PAGES.includes(path)) expect(html, path).not.toContain("/benchmarks/");
+    }
+  });
+
+  it("prints on the index each row of the API's index: every arm's total, its difference and verdict, its cold breaks and recall, the margin, and every run", async () => {
+    const html = main(await (await ask(WORKDAY)).text());
+    expect(benchmark.index.length).toBe(1);
+    for (const row of benchmark.index) {
+      expect(html).toContain(`href="${workdayRunHref(row.run)}"`);
+      for (const arm of row.arms) {
+        expect(html, arm.id).toContain(escapeHtml(arm.label));
+        if (arm.usd !== null) expect(html, arm.id).toContain(dollars(arm.usd));
+        if (arm.pct !== null) expect(html, arm.id).toContain(`${Math.abs(arm.pct)}%`);
+        if (arm.recall_right !== null) expect(html, arm.id).toContain(`${arm.recall_right} of ${arm.recall_asked}`);
+      }
+      expect(html).toContain(row.through_provimux_holds ? "<strong>holds</strong>" : "<strong>does not hold</strong>");
+    }
+    for (const words of ["Standing differences", "None yet.", "The margin", `${benchmark.noise[0]!.margin_pct}%`, "Provisional", "Every run", "Scenario 1.x", "Runs are compared only inside one scenario version", "Did not run", "9 caveats"]) expect(html, words).toContain(words);
+    // The verdict is the API's word, never worked out from the totals.
+    expect(html.match(/wd-verdict wd-less/g)?.length).toBe(benchmark.index[0]!.arms.filter((arm) => arm.verdict === "less").length);
+    expect(html).not.toContain("wd-verdict wd-more");
+  });
+
+  it("prints on a run's page its totals, the day, the breaks, the misses, recall with every answer, the three Provimux checks, what did not run, the caveats, the prices and the raw data", async () => {
+    const html = main(await (await ask(workdayRunHref(RUN))).text());
+    for (const id of ["totals", "timeline", "breaks", "misses", "idle", "recall", "provimux", "not-run", "caveats", "setups", "prices", "raw"]) expect(html, id).toContain(`<h2 id="${id}">`);
+    for (const arm of run.arms) {
+      expect(html, arm.id).toContain(escapeHtml(arm.label));
+      if (arm.totals) expect(html, arm.id).toContain(dollars(arm.totals.usd));
+      // Every answer, whole, with its score.
+      for (const answer of arm.recall?.answers ?? []) if (answer.answer !== null) expect(html, `${arm.id} ${answer.step}`).toContain(escapeHtml(answer.answer));
+    }
+    for (const item of scenario.breaks) expect(html, item.id).toContain(escapeHtml(item.label));
+    for (const point of scenario.points) expect(html, point.id).toContain(escapeHtml(point.label));
+    for (const caveat of run.caveats) expect(html, caveat.id).toContain(escapeHtml(caveat.text));
+    for (const item of run.not_run) for (const words of [item.what, item.evidence ?? ""]) expect(html).toContain(escapeHtml(words));
+    // The day as a chart, drawn twice (a wide and a narrow one), out of the markdown and of a screen reader's way: the table under it has its numbers.
+    expect(html.match(/<svg class="wd-chart [^"]*"[^>]*aria-hidden="true"/g)?.length).toBe(2);
+    expect(html.match(/<path class="wd-line /g)?.length).toBe(2 * run.arms.filter((arm) => arm.totals !== null).length);
+    // One mark per break an arm came back cold from, on each chart.
+    const cold = run.arms.flatMap((arm) => arm.breaks.filter((item) => item.first_request === "miss")).length;
+    expect(html.match(/<circle class="wd-cold-dot"/g)?.length).toBe(2 * cold);
+    expect(html.match(/<span class="wd-outcome wd-miss">Cold<\/span>/g)?.length).toBe(cold);
+    // Through Provimux: the API's word and its three checks.
+    expect(run.through_provimux).not.toBeNull();
+    expect(html).toContain(`<p class="wd-word">${run.through_provimux!.holds ? "Holds" : "Does not hold"}</p>`);
+    expect(html.match(/<li class="wd-fail">/g)?.length).toBe([run.through_provimux!.within_margin, run.through_provimux!.colder_breaks.length === 0, run.through_provimux!.unexplained_misses === 0].filter((passes) => !passes).length);
+    // Every miss and every keep-warm request or compaction is a row.
+    expect(html.match(/Explained: idle longer than the lifetime|<strong class="wd-cold">Unexplained<\/strong>/g)?.length).toBe(run.arms.reduce((sum, arm) => sum + arm.misses.length, 0));
+    expect(html).toContain(`Each of the ${run.arms.reduce((sum, arm) => sum + arm.events.length, 0)}, in the order they were sent`);
+    // The raw data: the run's folder in groundtruth, and the API's own records.
+    expect(html).toContain(`href="${run.raw.url}"`);
+    expect(html).toContain(`href="/api/v1/benchmarks/working-day/runs/${RUN}"`);
+    expect(html).toContain('href="/api/v1/benchmarks/working-day/scenarios/1.0"');
+    expect(html).toContain(run.scenario.sha256);
+    for (const entry of run.prices.entries) expect(html, entry.ref).toContain(entry.ref);
+  });
+
+  it("sets the API's margin and each scenario into the methodology's text", async () => {
+    const html = main(await (await ask(WORKDAY_METHOD)).text());
+    expect(html).toContain(`<p class="crumbs"><a href="${WORKDAY}">The working-day benchmark</a> / Methodology</p>`);
+    expect(html).toContain(`<td class="num" data-label="Margin in force">${benchmark.noise[0]!.margin_pct}%</td>`);
+    expect(html).toContain(`<h3 id="scenario-1-0">Scenario 1.0: ${escapeHtml(scenario.title)}</h3>`);
+    for (const step of scenario.steps) if (step.text !== null) expect(html, step.id).toContain(escapeHtml(step.text));
+    for (const question of scenario.recall.questions) expect(html, question.id).toContain(escapeHtml(question.text));
+    for (const arm of scenario.arms) expect(html, arm.id).toContain(escapeHtml(arm.intent));
+  });
+
+  it("lists the pages in the sitemaps and in llms.txt, and gives their files the pages' headers", async () => {
+    const pages = readFileSync(join(root, "sitemap-pages.xml"), "utf8");
+    for (const path of [WORKDAY, WORKDAY_METHOD]) expect(pages).toContain(`<loc>${SITE}${path}</loc>`);
+    expect(readFileSync(join(root, BENCHMARKS_SITEMAP), "utf8")).toContain(`<loc>${SITE}${workdayRunHref(RUN)}</loc>`);
+    expect(readFileSync(join(root, "sitemap.xml"), "utf8")).toContain(`<loc>${SITE}/${BENCHMARKS_SITEMAP}</loc>`);
+    const llms = await (await ask("/llms.txt")).text();
+    const section = llms.slice(llms.indexOf("## Benchmarks"), llms.indexOf("## Optional"));
+    const links = [...section.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
+    expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/api/v1/benchmarks/working-day`]);
+    for (const link of links) expect([link, (await ask(link)).status]).toEqual([link, 200]);
+    const headers = readFileSync(join(root, "_headers"), "utf8");
+    expect(headers).toContain("/benchmarks/*\n  Cache-Control: ");
+    expect(headers).toContain(`${WORKDAY}runs/:run/index.html.md\n  Link: <${SITE}${WORKDAY}runs/:run/>; rel="canonical"`);
+  });
+
+  it("builds the same files from the same data at another instant", async () => {
+    const later = await site(true, "2026-12-03T09:30:00Z");
+    for (const path of PAGES) for (const file of ["index.html", "index.html.md"]) {
+      // The dataset's version is of the publication's content, and the two publications differ only by their time.
+      expect(readFileSync(join(later.root, path.slice(1), file), "utf8"), `${path}${file}`).toBe(readFileSync(join(root, path.slice(1), file), "utf8"));
+    }
+  });
+});
+
+describe("the working-day benchmark's pages, while no run is published", () => {
+  let ask: Ask;
+  let root: string;
+  beforeAll(async () => {
+    ({ ask, root } = await site(false));
+  });
+
+  it("builds the index and the methodology, which say so, and no run's page", async () => {
+    expect((await data<WorkdayBenchmark>(ask, "/api/v1/benchmarks/working-day")).index).toEqual([]);
+    const index = main(await (await ask(WORKDAY)).text());
+    expect(index).toContain("<h1>The working-day benchmark</h1>");
+    expect(index).toContain("<strong>No run is published yet.</strong>");
+    expect(index).toContain(`href="${WORKDAY_METHOD}"`);
+    for (const id of ["latest", "standing", "margin"]) expect(index, id).not.toContain(`id="${id}"`);
+    const method = main(await (await ask(WORKDAY_METHOD)).text());
+    expect(method).toContain("No margin is published yet: no scenario has a run.");
+    expect(method).toContain("No scenario is published yet.");
+    for (const path of [WORKDAY, WORKDAY_METHOD]) expect(await compare(ask, path), path).toBeNull();
+    expect((await ask(workdayRunHref(RUN))).status).toBe(404);
+    expect(existsSync(join(root, "benchmarks", "working-day", "runs"))).toBe(false);
+  });
+
+  it("keeps the two pages in the sitemap and llms.txt, and writes no sitemap of runs", async () => {
+    expect(existsSync(join(root, BENCHMARKS_SITEMAP))).toBe(false);
+    expect(readFileSync(join(root, "sitemap.xml"), "utf8")).not.toContain(BENCHMARKS_SITEMAP);
+    expect(readFileSync(join(root, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${WORKDAY}</loc>`);
+    const llms = await (await ask("/llms.txt")).text();
+    expect(llms).toContain(`(${SITE}${WORKDAY}index.html.md)`);
+    expect(llms).not.toContain(`${WORKDAY}runs/`);
+  });
+});

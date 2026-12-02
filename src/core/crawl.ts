@@ -7,6 +7,7 @@ import { ARTICLES, articleHref, publishedArticles, type Article } from "./articl
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
 import { DOCUMENTS } from "./resources.ts";
+import { WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD } from "./workday-view.ts";
 
 /** The site's one address. The www host and plain http are sent here by the Worker. */
 export const SITE = "https://providers.dev";
@@ -14,9 +15,15 @@ export const SITE = "https://providers.dev";
 /** The pages that are not a provider, a model or an entry, at their canonical addresses. */
 export const FIXED_PAGES: readonly string[] = [
   "/", "/providers/", "/models/", "/evidence/", ARTICLES, "/docs/api/",
-  // The support document's page is on provimux.providers.dev.
-  ...DOCUMENTS.filter((name) => name !== "support").map((name) => `/docs/${name}/`),
+  // The support document's page is on provimux.providers.dev; the working-day benchmark's methodology is with the benchmark.
+  ...DOCUMENTS.filter((name) => name !== "support" && name !== WORKDAY_DOCUMENT).map((name) => `/docs/${name}/`),
+  // The working-day benchmark: its index and its methodology, built also while no run is published. A run's page is
+  // of the data (`runs` of sitemapFiles, `more` of sitePages).
+  WORKDAY, WORKDAY_METHOD,
 ];
+
+/** The sitemap of the working-day benchmark's runs; written only when there is one. */
+export const BENCHMARKS_SITEMAP = "sitemap-benchmarks.xml";
 
 /** The sitemap of the published articles; written only when there is one. */
 export const ARTICLES_SITEMAP = "sitemap-articles.xml";
@@ -38,14 +45,18 @@ function urlset(site: string, paths: readonly string[]): string {
  * the fixed pages, every provider, every canonical model and every entry. No lastmod: the data has no date at which
  * a page last changed. No priority or changefreq. The published articles have a sitemap of their own once there is
  * one, `sitemap-articles.xml`, and there each has a lastmod: an article does say the day its text last changed. A
- * draft is in none.
+ * draft is in none. The pages of the working-day benchmark's runs (`runs`) have `sitemap-benchmarks.xml`, once there
+ * is a run; its index and its methodology are among the fixed pages.
  */
-export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set(), articles: readonly Article[] = []): Map<string, string> {
+export function sitemapFiles(index: Index, site: string = SITE, leftOut: ReadonlySet<string> = new Set(), articles: readonly Article[] = [], runs: readonly string[] = []): Map<string, string> {
   // A page that is not built (its address is another page's, src/core/site-files.ts) is not listed.
   const kept = (paths: string[]): string[] => paths.filter((path) => !leftOut.has(path));
   const entries = kept(index.entries.map((summary) => entryHref(summary.ref)));
+  // The runs of the working-day benchmark, by their pages' addresses (`runs`): a sitemap of their own once there is one.
+  const runPages = kept([...runs]);
   const files = new Map<string, string>([
     ["sitemap-pages.xml", urlset(site, kept([...FIXED_PAGES]))],
+    ...(runPages.length > 0 ? [[BENCHMARKS_SITEMAP, urlset(site, runPages)] as const] : []),
     ["sitemap-providers.xml", urlset(site, kept(index.providers.map((provider) => providerHref(provider.id))))],
     ["sitemap-models.xml", urlset(site, kept(modelsFor(index).map((model) => modelHref(model.id))))],
   ]);

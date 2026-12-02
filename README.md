@@ -706,6 +706,22 @@ and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.2
 (the owner, 2026-12-02): the file and the API have no field for a plan's meter, not even `null`, and a file that
 carried one would be refused by the structure.
 
+The benchmark's pages (`src/core/workday-view.ts`) are views of those three paths and work nothing out: a total, a
+percentage, a verdict's word, `latest`, `holds` are each a field of the answer. `/benchmarks/working-day/` lists the
+newest run that counts per model and route, the standing differences, the margin and every run, grouped by scenario
+major (runs are compared only inside one); `/benchmarks/working-day/runs/{run}/` is one run (each setup's total, the
+day as a chart and as a table, the breaks, every miss, recall with every answer, the three checks of "through
+Provimux", what did not run, the caveats, the setups, the prices and the raw data);
+`/benchmarks/working-day/methodology/` is the reference document `working-day`
+(`src/pages/reference-content/docs/working-day.astro`, in the API at `/api/v1/docs/working-day`) with the margin in
+force and each scenario set into its two slots (`<div data-workday="margin">`, `"scenarios"`) from the API. With no
+benchmark file the index and the methodology are still built and say that no run is published; a run's page exists
+once its row is in the API's index. The pages are in the sitemaps and in `llms.txt`, and in no menu and not on the
+home page until the owner says so. A setup (an arm) keeps one colour in every run: its place among its scenario's own
+arms (`--wd-2` to `--wd-5` in `src/styles/global.css`, the first a grey); a dashed line is a setup through Provimux
+or a settings variant, and amber is kept for a cold cache and a failed check, always beside the word.
+`tests/workday-pages.test.ts` builds them on run 1 and on a publication with no file.
+
 What the sync checks before it replaces the snapshot: the answer is JSON in the expected v2 structure; every
 provider and model id matches its key; the import is not empty and has not lost more than 40% of its providers or
 entries since the last one. It sends the stored ETag, so an unchanged upstream costs one small request; an ETag
@@ -836,7 +852,7 @@ method), **models** (canonical: a model as its lab names it) and **evaluations**
 | `GET /api/v1/benchmarks/working-day/scenarios/{version}` | one scenario of the benchmark, whole: every message, break, recall question and key (since 1.23.0) |
 | `GET /api/v1/facets` | the catalog's filter options and their counts |
 | `GET /api/v1/corrections` | providers.dev's corrections, grouped by identical change and evidence |
-| `GET /api/v1/docs/{document}` | the methodology, licensing, contributing and support text the site shows (`methodology`, `licensing`, `contributing`, `support`) |
+| `GET /api/v1/docs/{document}` | the methodology, licensing, contributing and support text the site shows, and the methodology of the working-day benchmark (`methodology`, `licensing`, `contributing`, `support`, `working-day`) |
 | `GET /api/v1/catalog` | the complete merged catalog, `{ meta, data }` with `data` keyed by provider id |
 | `GET /api/v1/meta` | dataset version, counts, freshness, the stale threshold (`stale_after_days`), upstream commit, sync status, Pi's catalog (`pi`), the listings and the discovery file (`listings`), open issues |
 | `GET /api/v1/openapi.json` | the OpenAPI 3.1 document |
@@ -1387,7 +1403,8 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    `handleApi`, in one process, over the same bundle the Worker answers from), once, as HTML and as markdown. The
    articles are the one kind of page that is not: authored text that reads no dataset and has no path in the API,
    compiled by step 2 and set into the same shell here (`/articles/`, each `/articles/{slug}/`, their twins and the
-   feed `/articles/feed.xml`; `src/core/articles.ts`). The pages
+   feed `/articles/feed.xml`; `src/core/articles.ts`). The working-day benchmark's pages are made here like every
+   page of the data (`/benchmarks/working-day/`, its methodology, and a page per run of the API's index). The pages
    and sitemaps of an earlier build go first, so a provider, model or entry that left the data has no file. The step
    states how many pages, how long it took and the most memory it held. Two files that would have one address (an
    entry whose id ends in `.md` or `.html`, or two ids that differ only in case) stop the one that came second, not the
@@ -1412,15 +1429,16 @@ first scheduled run of a UTC day even when it found nothing new (see [Syncing](#
 
 `wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "404-page"`,
 `html_handling: "auto-trailing-slash"` and `run_worker_first: ["/*", "!/entries/*", "!/providers/*", "!/models/*",
-"!/articles/*", "!/_astro/*"]`:
+"!/articles/*", "!/benchmarks/*", "!/_astro/*"]`:
 
 - **Cloudflare's file layer, without the Worker:** the pages of entries, providers and models, the lists
-  `/providers/` and `/models/`, the articles (`/articles/`, each article, the feed and an article's pictures), their
-  markdown twins, and `/_astro/`. A missing address there gets `404.html` with
+  `/providers/` and `/models/`, the articles (`/articles/`, each article, the feed and an article's pictures), the
+  working-day benchmark's pages (`/benchmarks/working-day/`, its runs and its methodology), their markdown twins, and
+  `/_astro/`. A missing address there gets `404.html` with
   status 404, the other form of a final slash a 307, a method other than GET and HEAD a 405. These files are served on
   every host (`www`, plain http, the product sites) and each names `https://providers.dev/…` as its canonical address.
-  A product site must therefore never have a page under `/entries/`, `/providers/`, `/models/` or `/articles/`
-  (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
+  A product site must therefore never have a page under `/entries/`, `/providers/`, `/models/`, `/articles/` or
+  `/benchmarks/` (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
 - **The Worker** (`worker/index.ts`, `worker/app.ts`) answers everything else: `www` and plain http, the product
   sites, the addresses that moved to a product site and `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`;
   the pages whose address another host also has, the home page, `/evidence/` and `/docs/…` (`WORKER_PAGES` in
@@ -1494,7 +1512,9 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   asks every address of the fixture's sitemaps for its canonical, checks that each has its page file and its twin, and
   the counts of the build's sitemaps against its meta. The published articles have a sitemap of their own once there
   is one, `/sitemap-articles.xml`, and there each has a `lastmod`: an article does say the day its text last changed.
-  A draft is in none, and in no deployed build at all. The product sites keep their own static `sitemap.xml`.
+  A draft is in none, and in no deployed build at all. The runs of the working-day benchmark have
+  `/sitemap-benchmarks.xml` once there is a run; its index and its methodology are among the fixed pages. The product
+  sites keep their own static `sitemap.xml`.
 - `robots.txt` on each host (`public/robots.txt`, `public/provimux/robots.txt`, `public/pi-cache-keeper/robots.txt`):
   one group for every user agent, `Allow: /`, no `Disallow`, the content signals `search=yes, ai-input=yes,
   ai-train=yes` (search, AI input and AI training are all allowed), and the host's `Sitemap:`. Views of the catalog

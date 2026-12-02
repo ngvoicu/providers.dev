@@ -119,6 +119,8 @@ interface LlmsInput {
   negotiated: readonly string[];
   /** The published articles, the newest first (src/core/articles.ts). */
   articles: readonly { slug: string; title: string; description: string }[];
+  /** The runs of the working-day benchmark, the newest first, as its API lists them (src/core/workday.ts). */
+  workdayRuns?: readonly { run: string; date: string; model: string; route: string; scenario: string }[];
 }
 
 /**
@@ -175,6 +177,13 @@ export function llmsTxt(input: LlmsInput): string {
     `- [Providers](${at("/providers/index.html.md")}): every provider and how it is reached`,
     `- [Models](${at("/models/index.html.md")}): canonical models across providers and access methods`,
     `- [Evidence](${at("/evidence/index.html.md")}): corrections and evaluations, with sources and dates`,
+    "",
+    "## Benchmarks",
+    "",
+    `- [The working-day benchmark](${at("/benchmarks/working-day/index.html.md")}): one scripted developer's working day run in several coding-agent setups side by side; each run's cost at list prices, its cache misses at each break, its compactions and its recall`,
+    `- [The working-day benchmark, methodology](${at("/benchmarks/working-day/methodology/index.html.md")}): the scripted day, the setups, what a cache miss is, the noise margin, and what a run cannot tell`,
+    ...(input.workdayRuns ?? []).map((run) => `- [Working day, ${run.date}, ${run.model}](${at(`/benchmarks/working-day/runs/${encodeURIComponent(run.run)}/index.html.md`)}): the run on route ${run.route}, scenario ${run.scenario}, with its timeline, breaks, recall and raw data`),
+    `- [The working-day benchmark, as JSON](${at("/api/v1/benchmarks/working-day")}): \`GET /api/v1/benchmarks/working-day\`; one run at \`/runs/{run}\`, one scenario at \`/scenarios/{version}\``,
     "",
     "## Optional",
     "",

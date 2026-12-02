@@ -16,6 +16,8 @@ import { PAGE_SHELL } from "../../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
+import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
+import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
@@ -108,8 +110,25 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     "/articles/:slug/index.html.md",
     `  Link: <${site}/articles/:slug/>; rel="canonical"`,
     ...drafts.flatMap((slug) => [`${articleHref(slug)}*`, "  X-Robots-Tag: noindex"]),
+    // The working-day benchmark: pages of the data, like the three families. A twin names its page.
+    "/benchmarks/*",
+    ...page,
+    `${WORKDAY}index.html.md`,
+    `  Link: <${site}${WORKDAY}>; rel="canonical"`,
+    `${WORKDAY_METHOD}index.html.md`,
+    `  Link: <${site}${WORKDAY_METHOD}>; rel="canonical"`,
+    `${WORKDAY}runs/:run/index.html.md`,
+    `  Link: <${site}${WORKDAY}runs/:run/>; rel="canonical"`,
     "",
   ].join("\n");
+}
+
+/** The addresses of the pages of the working-day benchmark's runs: one per row of the benchmark's index, as the API answers it. */
+export async function workdayRunPages(api: (path: string) => Promise<Response>): Promise<string[]> {
+  const response = await api("/api/v1/benchmarks/working-day");
+  if (!response.ok) throw new Error(`The working-day benchmark answered ${response.status}.`);
+  const { data } = await response.json() as { data: WorkdayBenchmark };
+  return data.index.map((row) => workdayRunHref(row.run));
 }
 
 export interface BuildPagesOptions {
@@ -141,6 +160,8 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   for (const family of ["entries", "providers", "models"]) rmSync(join(dist, family), { recursive: true, force: true });
   for (const name of readdirSync(dist)) if (SITEMAP_PATH.test(`/${name}`)) rmSync(join(dist, name), { force: true });
   removeArticlePages(dist);
+  // The working-day benchmark's pages too: a run that left the data must answer 404.
+  rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
   const { deps, api } = publishedApi(published, dist);
   const articles = compiledArticles(dist);
   const pageDeps: PageDeps = { api, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()) };
@@ -150,7 +171,9 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
     writeFileSync(path, text);
   };
 
-  const { pages, taken } = sitePages(deps.index, articles.map((article) => articleHref(article.slug)));
+  // The runs of the working-day benchmark, as the API lists them: one page each.
+  const runs = await workdayRunPages(api);
+  const { pages, taken } = sitePages(deps.index, [...articles.map((article) => articleHref(article.slug)), ...runs]);
   let twins = 0;
   for (const page of pages) {
     const built = await renderPage(page.address, pageDeps);
@@ -165,7 +188,7 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   const missing = await renderPage("/nothing-at-this-address/", pageDeps);
   if (missing.status !== 404) throw new Error(`The not-found page answered ${missing.status}.`);
   write("404.html", missing.html);
-  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)), articles);
+  const sitemaps = sitemapFiles(deps.index, SITE, new Set(taken.filter((item) => item.kind === "page").map((item) => item.address)), articles, runs);
   for (const [name, text] of sitemaps) write(name, text);
   // Without the publication's time, which the Worker writes in when it passes the file through.
   write("llms.txt", withoutPublication(await llms(api, articles), deps.meta));

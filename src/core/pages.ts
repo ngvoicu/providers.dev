@@ -8,7 +8,7 @@ import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from 
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
-import { apiDocsMeta, articleMeta, articlesMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta } from "./page-meta.ts";
+import { apiDocsMeta, articleMeta, articlesMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
 import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -18,6 +18,8 @@ import type { JsonObject } from "./merge.ts";
 import { fillShell, PAGE_SHELL } from "./page-shell.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT } from "./query.ts";
 import { entryHtml, piRechecked } from "./render.ts";
+import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, workdayIndexHtml, workdayMethodHtml, workdayRunHref, workdayRunHtml, type WorkdayNames } from "./workday-view.ts";
+import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 
@@ -56,7 +58,7 @@ class ApiError extends Error {
 }
 
 export function isPage(path: string): boolean {
-  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/articles|\/docs)(\/|$)/.test(path);
+  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/articles|\/benchmarks|\/docs)(\/|$)/.test(path);
 }
 
 /** The folded raw JSON a page shows and the API serves whole: left out of the page's markdown, which links the API. */
@@ -87,6 +89,22 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
   };
   const now = new Date(`${deps.now().toISOString().slice(0, 10)}T00:00:00Z`);
   const articles = async (): Promise<readonly Article[]> => (deps.articles ? await deps.articles() : []);
+  /** One answer, or null where the API has none at that path (404). */
+  const maybe = async <T>(api: string): Promise<T | null> => one<T>(api).catch((error: unknown) => {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  });
+  /** The names the benchmark's pages print beside its ids: of the entries the catalog holds, and of every provider. */
+  const workdayNames = async (refs: readonly string[]): Promise<WorkdayNames> => {
+    const [facets, summaries] = await Promise.all([
+      one<Facets>("/api/v1/facets"),
+      Promise.all([...new Set(refs)].filter((ref) => refFromPath(ref) !== null).map(async (ref) => [ref, await maybe<{ summary: Summary }>(`/api/v1${entryHref(ref)}`)] as const)),
+    ]);
+    return {
+      providers: new Map(facets.providers.map((provider) => [provider.id, provider.name])),
+      models: new Map(summaries.flatMap(([ref, found]) => (found ? [[ref, found.summary.name] as const] : []))),
+    };
+  };
 
   /** The page at `pathname`: its status, the meta it read, and what it shows. */
   // A list is one page, whatever the query: page one of the catalog in the site's order (the browser shows any other
@@ -174,12 +192,36 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
           // A draft, where a local build has one, is kept out of every list and index; it claims nothing as an article.
           ...(article.draft || article.published === null ? { unlisted: true as const } : { ld: articleGraph(absolute(canonical), about, { ...article, published: article.published }, crumbs) }),
         };
+      } else if (path === WORKDAY.slice(0, -1)) {
+        const benchmark = await one<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
+        // A run that is in no comparison says why on the list: its own record's caveats and what did not run.
+        const [names, notCounted] = await Promise.all([
+          workdayNames(benchmark.index.map((row) => `${row.provider}/${row.model}`)),
+          Promise.all(benchmark.index.filter((row) => !row.counts).map(async (row) => [row.run, await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${encodeURIComponent(row.run)}`)] as const)),
+        ]);
+        const about = workdayMeta(benchmark);
+        view = { ...about, html: workdayIndexHtml(benchmark, names, new Map(notCounted)), canonical: WORKDAY, ld: catalogPage(absolute(WORKDAY), about, { type: "CollectionPage" }) };
+      } else if (path === WORKDAY_METHOD.slice(0, -1)) {
+        const [document, benchmark] = await Promise.all([one<Documentation>(`/api/v1/docs/${WORKDAY_DOCUMENT}`), one<WorkdayBenchmark>("/api/v1/benchmarks/working-day")]);
+        const scenarios = await Promise.all(benchmark.scenarios.map((scenario) => one<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${scenario.version}`)));
+        const about = workdayMethodMeta(document);
+        view = { ...about, html: workdayMethodHtml(fillWorkdaySlots(document, benchmark, scenarios)), canonical: WORKDAY_METHOD, ld: documentGraph(absolute(WORKDAY_METHOD), about, document.title, true) };
+      } else if (path.startsWith(`${WORKDAY}runs/`)) {
+        const id = path.slice(`${WORKDAY}runs/`.length);
+        if (!isRunId(id)) throw new ApiError(404);
+        const run = await one<WorkdayRun>(`/api/v1/benchmarks/working-day/runs/${id}`);
+        const scenario = await maybe<WorkdayScenario>(`/api/v1/benchmarks/working-day/scenarios/${run.scenario.version}`);
+        const names = await workdayNames([`${run.route.provider}/${run.models.main}`, `${run.route.provider}/${run.models.side}`, ...run.prices.entries.map((entry) => entry.ref), ...run.arms.flatMap((arm) => arm.sessions.flatMap((session) => (session.entry ? [session.entry] : [])))]);
+        const about = workdayRunMeta(run, names);
+        const canonical = workdayRunHref(run.id);
+        view = { ...about, canonical, html: workdayRunHtml(run, scenario, names), ld: catalogPage(absolute(canonical), about, { crumbs: [["The working-day benchmark", absolute(WORKDAY)], [about.title.split(" · ")[0]!, absolute(canonical)]] }) };
       } else if (path === "/docs/api") {
         const openapi = await read<OpenApiDocument>("/api/v1/openapi.json");
         const about = apiDocsMeta(openapi.info);
         view = { ...about, html: openapiHtml(openapi), canonical: "/docs/api/", ld: documentGraph(absolute("/docs/api/"), about, "API", true, webApi(openapi.info)) };
-      } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support") {
+      } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).
+        // The working-day benchmark's methodology is in the API too; its page is with the benchmark's (WORKDAY_METHOD).
         const name = path.split("/").at(-1)!;
         const document = await one<Documentation>(`/api/v1/docs/${name}`);
         const about = documentMeta(name, document);

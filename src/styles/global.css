@@ -23,6 +23,11 @@
   --documented-bg: #eff6ff;
   --warn: #b45309;
   --warn-bg: #fffbeb;
+  /* The working-day benchmark's arms, second to fifth (the first is a grey): checked with the dataviz validator on each mode's surface */
+  --wd-2: #5b4fd6;
+  --wd-3: #00a37a;
+  --wd-4: #c2255c;
+  --wd-5: #3b9ae8;
   --shadow: 0 1px 2px rgb(9 9 11 / 0.04), 0 1px 3px rgb(9 9 11 / 0.06);
   --header: rgb(255 255 255 / 0.82);
 }
@@ -46,6 +51,10 @@
   --documented-bg: #0c1f3f;
   --warn: #fcd34d;
   --warn-bg: #2a1d05;
+  --wd-2: #6a5ce6;
+  --wd-3: #22b58c;
+  --wd-4: #bf3a6c;
+  --wd-5: #489fee;
   --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
   --header: rgb(9 9 11 / 0.8);
 }
@@ -70,6 +79,10 @@
     --documented-bg: #0c1f3f;
     --warn: #fcd34d;
     --warn-bg: #2a1d05;
+    --wd-2: #6a5ce6;
+    --wd-3: #22b58c;
+    --wd-4: #bf3a6c;
+    --wd-5: #489fee;
     --shadow: 0 1px 2px rgb(0 0 0 / 0.4);
     --header: rgb(9 9 11 / 0.8);
   }
@@ -3486,6 +3499,753 @@
     table.day .day-cost {
       white-space: normal;
     }
+  }
+
+  /* The working-day benchmark (src/core/workday-view.ts): its index, a run and its methodology. An arm has one colour
+     on every page (wd-s1 the plain grey of the baseline, wd-s2 to wd-s5 the --wd-* tokens, wd-s0 an arm past the
+     fifth); a dashed mark is an arm through Provimux or a settings variant. Amber says cold, or a check that fails,
+     and always beside the word. */
+  .wd-s0 {
+    --series: var(--muted);
+  }
+  .wd-s1 {
+    --series: color-mix(in oklab, var(--fg) 48%, var(--bg));
+  }
+  .wd-s2 {
+    --series: var(--wd-2);
+  }
+  .wd-s3 {
+    --series: var(--wd-3);
+  }
+  .wd-s4 {
+    --series: var(--wd-4);
+  }
+  .wd-s5 {
+    --series: var(--wd-5);
+  }
+  .wd-head .lead {
+    max-width: 50rem;
+    margin-top: 0.7rem;
+  }
+  .wd-head .lead + .lead {
+    margin-top: 0.4rem;
+  }
+  .wd-head .note {
+    margin-bottom: 0;
+  }
+  .wd-intro {
+    max-width: 54rem;
+    margin-bottom: 0.9rem;
+    color: var(--fg-soft);
+    font-size: 0.92rem;
+  }
+  .wd-under {
+    max-width: 60rem;
+    margin-top: 0.6rem;
+  }
+  .wd-gap {
+    margin-top: 0.9rem;
+  }
+  .wd-arm {
+    white-space: nowrap;
+  }
+  .wd-arm > i {
+    display: inline-block;
+    width: 0.95rem;
+    height: 3px;
+    margin-right: 0.35rem;
+    border-radius: 2px;
+    background: var(--series);
+    vertical-align: middle;
+  }
+  .wd-arm.wd-dash > i {
+    border-radius: 0;
+    background: repeating-linear-gradient(90deg, var(--series) 0 4px, transparent 4px 6.5px);
+  }
+  .wd-arm > b {
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+  .wd-label {
+    color: var(--fg-soft);
+    font-weight: 400;
+  }
+  .wd-th-label {
+    font-weight: 400;
+  }
+  .wd-usd,
+  .wd-pct {
+    font-family: var(--font-mono);
+    font-size: 0.86rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .wd-usd {
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .wd-bar {
+    display: block;
+    height: 0.4rem;
+    margin-top: 0.4rem;
+    border-radius: 3px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  .wd-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: 0 3px 3px 0;
+    background: var(--series, var(--muted));
+  }
+  .wd-verdict,
+  .wd-status,
+  .wd-outcome,
+  .wd-answer,
+  .wd-check {
+    display: inline-block;
+    padding: 0.05rem 0.45rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--fg-soft);
+    font-size: 0.76rem;
+    font-weight: 520;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+  .wd-verdict.wd-not_told_apart,
+  .wd-status {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  .wd-cold {
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .wd-outcome.wd-hit {
+    border-color: transparent;
+    background: var(--panel);
+  }
+  .wd-outcome.wd-miss,
+  .wd-check {
+    border-color: color-mix(in oklab, var(--warn) 45%, var(--bg));
+    background: var(--warn-bg);
+    color: var(--warn);
+    font-weight: 600;
+  }
+  .wd-outcome.wd-not_reported,
+  .wd-outcome.wd-not_sent {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  .wd-outcome.wd-miss::before,
+  .wd-fail .wd-check::before,
+  .wd-answer-wrong::before {
+    content: "✕ ";
+  }
+  .wd-pass .wd-check::before,
+  .wd-answer-right::before {
+    content: "✓ ";
+  }
+  .wd-pass .wd-check {
+    border-color: var(--line-strong);
+    background: none;
+    color: var(--fg-soft);
+    font-weight: 520;
+  }
+  .wd-answer-wrong {
+    border-color: var(--fg-soft);
+    color: var(--fg);
+    font-weight: 620;
+  }
+  .wd-answer-declined,
+  .wd-answer-not_asked {
+    border-style: dashed;
+    color: var(--muted);
+  }
+
+  /* The index */
+  .wd-cards {
+    display: grid;
+    gap: 1.6rem;
+  }
+  .wd-card-head h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    letter-spacing: -0.01em;
+  }
+  .wd-card-head {
+    margin-bottom: 0.6rem;
+  }
+  .wd-card-foot {
+    max-width: 60rem;
+  }
+  table.wd-arms .wd-cost {
+    min-width: 11rem;
+  }
+  table.wd-arms tr.wd-out > * {
+    background: var(--bg-subtle);
+  }
+  .wd-minis {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .wd-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    white-space: nowrap;
+  }
+  .wd-why {
+    margin: 0.4rem 0 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .wd-empty p {
+    max-width: 46rem;
+  }
+  .wd-empty p + p {
+    margin-top: 0.5rem;
+  }
+
+  /* A run: the totals */
+  .wd-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr));
+    gap: 0.6rem;
+  }
+  .wd-tile-name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.5rem;
+    color: var(--fg-soft);
+    font-size: 0.84rem;
+  }
+  .wd-tile .value {
+    margin-top: 0.3rem;
+    font-size: 1.55rem;
+  }
+  .wd-tile .value .wd-status {
+    letter-spacing: 0;
+    vertical-align: middle;
+  }
+  .wd-tile .wd-bar {
+    margin-top: 0.3rem;
+  }
+  .wd-against {
+    margin-top: 0.55rem;
+    font-size: 0.86rem;
+  }
+  .wd-against .hint {
+    display: block;
+    margin-top: 0.1rem;
+  }
+  .wd-against > .hint:only-child {
+    display: inline;
+  }
+  .wd-tile-facts {
+    display: grid;
+    gap: 0.1rem;
+    margin-top: 0.55rem;
+    padding-top: 0.55rem;
+    border-top: 1px solid var(--line);
+    color: var(--fg-soft);
+    font-size: 0.82rem;
+  }
+  .wd-tile-out {
+    border-style: dashed;
+    background: var(--bg-subtle);
+    box-shadow: none;
+  }
+  .wd-tile-out .value {
+    color: var(--muted);
+  }
+
+  /* A run: the day as a chart */
+  .wd-figure {
+    margin: 0 0 1rem;
+    padding: 1rem 1rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .wd-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .wd-chart-narrow,
+  .wd-numbers-wrap {
+    display: none;
+  }
+  @media (max-width: 759.98px) {
+    .wd-chart-wide {
+      display: none;
+    }
+    .wd-chart-narrow,
+    .wd-numbers-wrap {
+      display: block;
+    }
+    .wd-figure {
+      padding: 0.8rem 0.6rem;
+    }
+  }
+  .wd-chart text {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    fill: var(--muted);
+  }
+  .wd-chart .wd-tick,
+  .wd-chart .wd-lane-id,
+  .wd-chart .wd-end-usd {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .wd-chart .wd-lane-id,
+  .wd-chart .wd-end-id {
+    fill: var(--fg);
+    font-weight: 600;
+  }
+  .wd-chart .wd-end-id {
+    font-family: var(--font-mono);
+  }
+  .wd-chart .wd-band-label {
+    fill: var(--fg-soft);
+  }
+  .wd-band {
+    fill: color-mix(in oklab, var(--fg) 5%, var(--bg));
+  }
+  .wd-band-tick,
+  .wd-hour,
+  .wd-axis {
+    stroke: var(--line-strong);
+    stroke-width: 1;
+  }
+  .wd-grid,
+  .wd-lane-line {
+    stroke: var(--line);
+    stroke-width: 1;
+  }
+  .wd-line {
+    fill: none;
+    stroke: var(--series);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .wd-line.wd-dash {
+    stroke-dasharray: 6 4;
+    stroke-linecap: butt;
+  }
+  .wd-lead {
+    stroke: var(--series);
+    stroke-width: 1;
+  }
+  .wd-cold-dot {
+    fill: var(--bg);
+    stroke: var(--warn);
+    stroke-width: 2;
+  }
+  .wd-cell {
+    fill: color-mix(in oklab, var(--fg) 20%, var(--bg));
+  }
+  .wd-cell.wd-miss {
+    fill: var(--warn);
+  }
+  .wd-cell.wd-rewrite {
+    fill: var(--bg);
+    stroke: var(--fg-soft);
+    stroke-width: 1.3;
+  }
+  .wd-cell.wd-not_reported,
+  .wd-cell.wd-not_sent {
+    fill: none;
+    stroke: var(--line-strong);
+    stroke-width: 1;
+    stroke-dasharray: 2 2;
+  }
+  .wd-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.3rem;
+    margin: 0.9rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--fg-soft);
+    font-size: 0.82rem;
+  }
+  .wd-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .wd-keys {
+    margin-top: 0.45rem;
+    color: var(--muted);
+  }
+  .wd-key {
+    width: 0.95rem;
+    height: 0.5rem;
+    border-radius: 2px;
+    background: color-mix(in oklab, var(--fg) 20%, var(--bg));
+  }
+  .wd-key.wd-key-band {
+    height: 0.8rem;
+    border-radius: 0;
+    background: color-mix(in oklab, var(--fg) 7%, var(--bg));
+  }
+  .wd-key.wd-miss {
+    background: var(--warn);
+  }
+  .wd-key.wd-rewrite {
+    border: 1.3px solid var(--fg-soft);
+    background: var(--bg);
+  }
+  .wd-key.wd-key-side {
+    height: 3px;
+  }
+  .wd-numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.1rem 1rem;
+    margin: 0.7rem 0 0;
+    padding-left: 1.4rem;
+    list-style: decimal;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .wd-figure figcaption {
+    max-width: 58rem;
+    margin-top: 0.8rem;
+  }
+  /* The ledger under it: the articles' day table, each setup's column in its own colour */
+  .wd-ledger table.day .day-cost {
+    width: 18%;
+    min-width: 8rem;
+  }
+  .wd-ledger table.day .day-what {
+    min-width: 9rem;
+  }
+  .wd-ledger table.day tbody tr:last-child > * {
+    border-bottom: 0;
+  }
+
+  /* A run: the breaks */
+  .wd-n {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    margin-right: 0.25rem;
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  table.wd-breaks tbody th {
+    min-width: 11rem;
+  }
+  .wd-came > span {
+    display: block;
+    width: fit-content;
+  }
+  .wd-came .wd-first {
+    margin-top: 0.35rem;
+    color: var(--fg-soft);
+    font-size: 0.82rem;
+  }
+  .wd-came .wd-during,
+  .wd-came .wd-alone {
+    margin-top: 0.15rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  table.facts td.wd-came-miss {
+    background: color-mix(in oklab, var(--warn-bg) 55%, var(--bg));
+  }
+  table.facts tr.wd-unexplained {
+    background: color-mix(in oklab, var(--warn-bg) 55%, var(--bg));
+  }
+  details.wd-fold {
+    margin-top: 0.8rem;
+  }
+  details.wd-fold > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--link);
+    font-size: 0.86rem;
+    list-style: none;
+  }
+  details.wd-fold > summary::-webkit-details-marker,
+  details.wd-question > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.wd-fold > summary::before,
+  details.wd-question > summary::before {
+    content: "";
+    flex: none;
+    width: 0.42rem;
+    height: 0.42rem;
+    margin-right: 0.15rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.08rem) rotate(-45deg);
+  }
+  details.wd-fold[open] > summary::before,
+  details.wd-question[open] > summary::before {
+    transform: translateY(-0.16rem) rotate(45deg);
+  }
+  details.wd-fold[open] > summary {
+    margin-bottom: 0.6rem;
+  }
+  table.wd-exact {
+    font-size: 0.84rem;
+  }
+
+  /* A run: recall */
+  .wd-questions {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  details.wd-question {
+    padding: 0.65rem 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+  details.wd-question:last-child {
+    border-bottom: 0;
+  }
+  details.wd-question > summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0.3rem 0.6rem;
+    list-style: none;
+  }
+  details.wd-question > summary::before {
+    color: var(--muted);
+  }
+  .wd-q {
+    font-size: 0.92rem;
+    font-weight: 520;
+  }
+  .wd-q .hint {
+    margin-left: 0.3rem;
+    white-space: nowrap;
+  }
+  details.wd-question[open] > summary {
+    margin-bottom: 0.5rem;
+  }
+  details.wd-question > .hint {
+    max-width: 60rem;
+    margin: 0 0 0.6rem 1.1rem;
+  }
+  details.wd-question > .scroll {
+    margin-left: 1.1rem;
+    box-shadow: none;
+  }
+  @media (max-width: 899.98px) {
+    details.wd-question > summary {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+    details.wd-question > summary > .wd-minis {
+      grid-column: 2;
+    }
+    details.wd-question > .hint,
+    details.wd-question > .scroll {
+      margin-left: 0;
+    }
+  }
+  .wd-said q {
+    display: block;
+    max-width: 62rem;
+    color: var(--fg-soft);
+    font-size: 0.88rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+    quotes: none;
+  }
+  .wd-said .hint {
+    margin-top: 0.3rem;
+  }
+
+  /* A run: through Provimux */
+  .wd-holds {
+    display: grid;
+    gap: 0.9rem 2rem;
+    max-width: 66rem;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  @media (min-width: 760px) {
+    .wd-holds {
+      grid-template-columns: 11rem minmax(0, 1fr);
+      align-items: start;
+    }
+  }
+  .wd-word {
+    font-size: 1.35rem;
+    font-weight: 640;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .wd-holds.wd-fail .wd-word {
+    color: var(--warn);
+  }
+  .wd-holds ol {
+    display: grid;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .wd-holds li {
+    display: grid;
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    gap: 0.8rem;
+    align-items: start;
+  }
+  .wd-holds li + li {
+    padding-top: 0.8rem;
+    border-top: 1px solid var(--line);
+  }
+  .wd-holds li .wd-check {
+    justify-self: start;
+    margin-top: 0.1rem;
+  }
+  .wd-holds li p {
+    margin-top: 0.15rem;
+    color: var(--fg-soft);
+    font-size: 0.9rem;
+  }
+
+  /* A run: what did not run, the caveats, the setups, the raw data */
+  .wd-list {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 62rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.92rem;
+  }
+  .wd-list > li > p {
+    margin-top: 0.15rem;
+    color: var(--fg-soft);
+  }
+  ol.wd-caveats {
+    gap: 0.55rem;
+    padding-left: 1.5rem;
+    list-style: decimal;
+  }
+  ol.wd-caveats > li::marker {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+  }
+  ol.wd-caveats > li > p {
+    margin: 0;
+  }
+  .wd-quote {
+    margin: 0.5rem 0 0;
+    padding: 0.5rem 0.8rem;
+    border-left: 3px solid var(--line-strong);
+    background: var(--bg-subtle);
+    color: var(--fg-soft);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+  }
+  code.wd-json {
+    color: var(--fg-soft);
+    font-size: 0.76rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  table.wd-setups td:nth-child(4) {
+    max-width: 30rem;
+  }
+  .wd-raw .hint {
+    display: block;
+    margin-top: 0.1rem;
+  }
+  .wd-files {
+    gap: 0.5rem;
+    font-size: 0.84rem;
+  }
+  .wd-files code {
+    margin-right: 0.5rem;
+    color: var(--fg-soft);
+  }
+
+  /* The methodology: the document's text, and between its parts what the API has (the margin, each scenario) */
+  .wd-method [data-workday] {
+    max-width: 76rem;
+    margin: 1.1rem 0;
+  }
+  code.wd-package {
+    overflow-wrap: normal;
+    white-space: nowrap;
+  }
+  .wd-scenario > h3 {
+    margin-top: 1.6rem;
+    font-size: 1.02rem;
+  }
+  .wd-scenario h4 {
+    margin: 1.3rem 0 0.5rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  .wd-facts {
+    display: grid;
+    gap: 0;
+    max-width: 62rem;
+    margin: 0.7rem 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+  }
+  .wd-facts > div {
+    display: grid;
+    gap: 0.1rem 1.2rem;
+    padding: 0.55rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  @media (min-width: 760px) {
+    .wd-facts > div {
+      grid-template-columns: 12rem minmax(0, 1fr);
+    }
+  }
+  .wd-facts dt {
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .wd-facts dd {
+    margin: 0;
+    color: var(--fg-soft);
+    overflow-wrap: anywhere;
+  }
+  table.wd-steps td:last-child {
+    max-width: 52rem;
+    color: var(--fg-soft);
+    font-size: 0.86rem;
   }
 }
 

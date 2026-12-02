@@ -10,6 +10,7 @@ import { WORKER_PAGES } from "./served-pages.ts";
 import type { CanonicalModel } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import { TEAMVSSOLO } from "./teamvssolo-site.ts";
+import type { WorkdayBenchmark } from "./workday.ts";
 
 /** The products named at the end of providers.dev's llms.txt, each with its own. */
 export const LLMS_PRODUCTS = [
@@ -35,7 +36,9 @@ export async function llms(api: (path: string) => Promise<Response>, articles: r
     if (!await twinTaken(item)) { entry = item; break; }
   }
   const model = entry?.canonical_id ?? (await data<CanonicalModel[]>("/api/v1/models?limit=1"))[0]?.id ?? null;
-  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()], articles: publishedArticles(articles) });
+  // The working-day benchmark's runs, as its API lists them (the newest first).
+  const workday = await data<WorkdayBenchmark>("/api/v1/benchmarks/working-day");
+  return llmsTxt({ site: SITE, meta, entry: entry ?? null, entryMarkdown: null, model, products: LLMS_PRODUCTS, negotiated: [...WORKER_PAGES.keys()], articles: publishedArticles(articles), workdayRuns: workday.index });
 }
 
 /**
