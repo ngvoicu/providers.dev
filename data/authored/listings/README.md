@@ -8,3 +8,5 @@ lab's own source; the README of the repository says how, under "Release dates". 
 and per-effort ids (`variants`) Devin's models page gives `swe-2-1-lightning` (SWE-2.1 Ultrafast).
 `antigravity.yaml` is Antigravity's list of reasoning models from its own models page (no discovery reads it), with
 the plans the page attaches to each model and the CLI ids Antigravity states as `variants`.
+`meta-subscription.yaml` is the Muse Code subscription's list from Meta's own model pages (no discovery reads it):
+the model IDs Meta offers in Muse Code on every plan, with the reasoning levels Meta's reasoning page states for each.

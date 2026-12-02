@@ -1,0 +1,162 @@
+# data/authored/listings/meta-subscription.yaml
+# The models a Muse Code subscription offers, from Meta's own documentation (dev.meta.ai/docs), read 2026-12-02: a
+# documented list, not a measurement. No discovery reads this login's list, and models.dev has no such provider.
+# Nothing of it reaches an entry.
+#
+# What Meta states. Each model page has an "Availability" table with a "Muse Code" column; a model whose cell says
+# "Pay-as-you-go and every plan" is listed here, under the model ID the page gives. The reasoning page states the
+# levels: "minimal" to "xhigh" for every Muse reasoning model, "max" only for muse-wonder-1.0, muse-spark-1.3 and
+# muse-ember-1.0 and "not available with muse-spark-1.3-contributor", and "none" refused (HTTP 400) by all of them.
+# Muse Code's own configuration page offers the same levels (it adds "ultra", which it calls a client-side setting
+# mapped to a provider's highest level, so it is not a level of a model) and says "The Meta provider does not accept
+# none". Meta's Muse Code overview says "Muse Code and the Model API are two ways to use the same model."
+# No level here is taken from the paid `meta` provider's listing.
+#
+# Not stated here, on purpose:
+#   the levels of muse-spark-1.3-contributor: Meta's reasoning page says "max" is "not available with
+#     muse-spark-1.3-contributor"; Muse Code's configuration page says "Muse Code offers max in both Standard and
+#     Contributor mode", and its changelog says Spark 1.3 contributor sessions "default to max reasoning effort". The
+#     pages disagree on one level, so the list of levels stays unknown; that it reasons and cannot be turned off is
+#     stated.
+#   Muse Wonder Full: Meta names it ("available only in Muse Code", on the Power Usage and Maximum Usage plans, and
+#     "also supports max") but gives no model ID and no list of levels.
+#   Contributor-mode Muse Wonder: Meta says Muse Wonder (and Wonder Full) are available in Contributor mode in Muse Code
+#     but gives no model ID for it.
+#   muse-spark-1.1: Meta's Muse Spark page says "Not available" in Muse Code.
+#   Muse Image: the subscription page names it among what the plans give access to, but it is reached through Muse
+#     Code's image and asset tools, not chosen as a model; Meta lists no Muse Code model ID or levels for it.
+#   max_output, except Muse Ember's: Meta states none for Muse Wonder or Muse Spark.
+provider: meta-subscription
+list:
+  models:
+    - muse-wonder-1.0
+    - muse-spark-1.3
+    - muse-spark-1.3-contributor
+    - muse-spark-1.2
+    - muse-spark-1.2-contributor
+    - muse-ember-1.0
+  reason: >-
+    Meta's model pages give each of these model IDs with "Pay-as-you-go and every plan" in the Muse Code column of
+    their availability tables. Muse Spark 1.1 is "Not available" in Muse Code. Meta also names Muse Wonder Full, on the
+    Power Usage and Maximum Usage plans, without a model ID, so it is not listed.
+  evidence:
+    - &wonder
+      kind: documented
+      url: https://dev.meta.ai/docs/muse-wonder
+      date: "2026-12-02"
+      note: >-
+        "At a glance": "Model ID muse-wonder-1.0", "Context window 1,048,576 tokens", "Reasoning effort "minimal" to
+        "max"; the default is "max"". Availability table "Variant | Model API (pay-as-you-go) | Muse Code": "Muse Wonder
+        (muse-wonder-1.0) | Available (Standard mode only) | Pay-as-you-go and every plan"; "Muse Wonder Full | Not
+        available | Power Usage and Maximum Usage". "With a subscription, Muse Wonder is available on every plan and
+        Muse Wonder Full on the Power Usage and Maximum Usage plans, each in Standard mode and Contributor mode."
+    - &spark
+      kind: documented
+      url: https://dev.meta.ai/docs/muse-spark
+      date: "2026-12-02"
+      note: >-
+        "At a glance": "Standard mode model IDs muse-spark-1.3, muse-spark-1.2, muse-spark-1.1", "Contributor-mode
+        variants muse-spark-1.3-contributor, muse-spark-1.2-contributor", "Context window 1,048,576 tokens",
+        "Reasoning effort "minimal" to "max" on muse-spark-1.3; see Versions. The default is "high"". Versions: Muse
+        Spark 1.3 "Supports all reasoning effort levels, including the "max" level for extended reasoning (not
+        available with muse-spark-1.3-contributor)". Availability, Muse Code column: muse-spark-1.3,
+        muse-spark-1.3-contributor, muse-spark-1.2 and muse-spark-1.2-contributor "Pay-as-you-go and every plan";
+        muse-spark-1.1 "Not available". "All versions except Muse Spark 1.1 are also available in Muse Code, on
+        pay-as-you-go and with any subscription."
+    - &ember
+      kind: documented
+      url: https://dev.meta.ai/docs/muse-ember
+      date: "2026-12-02"
+      note: >-
+        "At a glance": "Standard mode model ID muse-ember-1.0", "Context window 1,048,576 tokens", "Max output 524,288
+        tokens", "Reasoning effort "minimal" to "max"; the default is "max"". Availability: "Muse Ember
+        (muse-ember-1.0) | Standard mode | Pay-as-you-go and every plan"; "Muse Ember is on Model API and in Muse Code,
+        on pay-as-you-go and with any subscription."
+    - &plans
+      kind: documented
+      url: https://dev.meta.ai/docs/muse-code/subscriptions
+      date: "2026-12-02"
+      note: >-
+        "There are 4 subscription plans available for Muse Code": Everyday Usage ("Access to Muse Ember, Muse Spark,
+        Muse Wonder and Muse Image"), High Usage ("Everything from the Everyday Usage plan"), Power Usage ("Everything
+        from the High Usage plan", "Access to Muse Wonder Full, the higher-capability variant of Muse Wonder") and
+        Maximum Usage ("Everything from the Power Usage plan").
+rules:
+  - models: [muse-wonder-1.0, muse-spark-1.3, muse-spark-1.3-contributor, muse-spark-1.2, muse-spark-1.2-contributor, muse-ember-1.0]
+    set:
+      owner: meta
+      plans: [Everyday Usage, High Usage, Power Usage, Maximum Usage]
+      context_window: 1048576
+      input_modalities: [text, image, video, audio, pdf]
+      output_modalities: [text]
+      reasoning: { supported: true, can_disable: false }
+    reason: >-
+      Meta offers each of these models in Muse Code on every subscription plan, with a 1,048,576-token context window,
+      text, image, video, audio and PDF input and text output. All are Muse Wonder, Muse Spark or Muse Ember, which
+      Meta calls reasoning models; reasoning cannot be turned off: "none" is refused with HTTP 400, and Muse Code says
+      the Meta provider does not accept it. Meta says Muse Code and the Model API are two ways to use the same model.
+    evidence:
+      - *wonder
+      - *spark
+      - *ember
+      - *plans
+      - &reasoning
+        kind: documented
+        url: https://dev.meta.ai/docs/reasoning
+        date: "2026-12-02"
+        note: >-
+          "Muse Wonder, Muse Spark, and Muse Ember are reasoning models". Table "Value | Behavior": ""none" Disables
+          reasoning. Not supported by Muse Wonder, Muse Spark, or Muse Ember: returns HTTP 400."; "minimal", "low",
+          "medium", "high", "xhigh"; ""max" Extended reasoning beyond "xhigh". Supported by muse-wonder-1.0,
+          muse-spark-1.3, and muse-ember-1.0; not available with muse-spark-1.3-contributor." "In Muse Code, Muse
+          Wonder Full also supports max".
+      - &museCode
+        kind: documented
+        url: https://dev.meta.ai/docs/muse-code/configuration#reasoning-effort
+        date: "2026-12-02"
+        note: >-
+          "--reasoning-effort trades latency for depth: none, minimal, low, medium, high (default), xhigh, max, ultra."
+          "Muse Code offers max in both Standard and Contributor mode. ultra is a client-side setting that maps to each
+          provider's highest supported reasoning level ... The Meta provider does not accept none". The overview
+          (https://dev.meta.ai/docs/muse-code): "Muse Code and the Model API are two ways to use the same model."
+  - models: [muse-wonder-1.0]
+    set: { name: Muse Wonder, reasoning: { levels: [minimal, low, medium, high, xhigh, max] } }
+    reason: Meta states that Muse Wonder supports every reasoning effort level from "minimal" to "max", in Muse Code as on the Model API.
+    evidence: [*wonder, *reasoning, *museCode]
+  - models: [muse-spark-1.3]
+    set: { name: Muse Spark 1.3, reasoning: { levels: [minimal, low, medium, high, xhigh, max] } }
+    reason: Meta states that Muse Spark 1.3 supports all reasoning effort levels, "minimal" to "max".
+    evidence: [*spark, *reasoning, *museCode]
+  - models: [muse-spark-1.3-contributor]
+    set: { name: Muse Spark 1.3 Contributor }
+    reason: >-
+      Meta's Muse Spark page names this Contributor-mode variant. Its levels are not stated here: Meta's reasoning page
+      says "max" is not available with it, while Muse Code's pages say Muse Code offers max in Contributor mode and that
+      Spark 1.3 contributor sessions default to max.
+    evidence:
+      - *spark
+      - *reasoning
+      - *museCode
+      - kind: documented
+        url: https://dev.meta.ai/docs/muse-code/changelog
+        date: "2026-12-02"
+        note: >-
+          "muse exec and offline sessions using Spark 1.3 contributor now default to max reasoning effort, like
+          connected sessions".
+  - models: [muse-spark-1.2]
+    set: { name: Muse Spark 1.2, reasoning: { levels: [minimal, low, medium, high, xhigh] } }
+    reason: >-
+      Meta's reasoning page gives the levels "minimal" to "xhigh" for the Muse reasoning models and "max" only for
+      muse-wonder-1.0, muse-spark-1.3 and muse-ember-1.0, so Muse Spark 1.2 has "minimal" to "xhigh".
+    evidence: [*spark, *reasoning, *museCode]
+  - models: [muse-spark-1.2-contributor]
+    set: { name: Muse Spark 1.2 Contributor, reasoning: { levels: [minimal, low, medium, high, xhigh] } }
+    reason: >-
+      Meta's reasoning page gives the levels "minimal" to "xhigh" for the Muse reasoning models and "max" only for
+      muse-wonder-1.0, muse-spark-1.3 and muse-ember-1.0, so this Contributor-mode variant of Muse Spark 1.2 has
+      "minimal" to "xhigh".
+    evidence: [*spark, *reasoning, *museCode]
+  - models: [muse-ember-1.0]
+    set: { name: Muse Ember, max_output: 524288, reasoning: { levels: [minimal, low, medium, high, xhigh, max] } }
+    reason: Meta states a maximum output of 524,288 tokens for Muse Ember 1.0 and reasoning effort levels from "minimal" to "max".
+    evidence: [*ember, *reasoning, *museCode]
