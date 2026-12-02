@@ -1,7 +1,7 @@
 {
-  "about": "Worked examples of providers.dev's \"Reading the data as a client\" (https://providers.dev/docs/api/#reading): the five steps a client takes over the readings. Each example is a route, a request's facts (situation) and the values a client must give for them, over the dataset below, as the reads give it: meta (the envelope of an answer), readings (the data of /api/v1/readings/{provider}, one item per provider) and pi_providers (/api/v1/pi-providers, cut to the keys step 1 reads). The dataset is fictional except for google/gemini-3.8-flash, cut from providers.dev's answers of 1 December 2026, and openai-codex/gpt-6.2-astra and claude-subscription/claude-opus-5-5, cut from its answers of 2 December 2026; the readings carry every key. Every client, in every language, copies this file into its tests and gives exactly these values: it fails on an example of a step it implements and cannot run. version is the version of the five steps; api is the API version whose readings it holds. Version 1, over the summaries and the listings by the rules R1 to R8, had the same examples with the same values, less step3-before-the-first-period.",
-  "version": 2,
-  "api": "1.27.1",
+  "about": "Worked examples of providers.dev's \"Reading the data as a client\" (https://providers.dev/docs/api/#reading): the five steps a client takes over the readings. Each example is a route, a request's facts (situation) and the values a client must give for them, over the dataset below, as the reads give it: meta (the envelope of an answer), readings (the data of /api/v1/readings/{provider}, one item per provider) and pi_providers (/api/v1/pi-providers, cut to the keys step 1 reads). The dataset is fictional except for google/gemini-3.8-flash, cut from providers.dev's answers of 1 December 2026, and openai-codex/gpt-6.2-astra and claude-subscription/claude-opus-5-5, cut from its answers of 2 December 2026; the readings carry every key. Every client, in every language, copies this file into its tests and gives exactly these values: it fails on an example of a step it implements and cannot run. version is the version of the five steps; api is the API version whose readings it holds. Version 1, over the summaries and the listings by the rules R1 to R8, had the same examples with the same values, less step3-before-the-first-period. Version 3 (API 1.27.2) reads the kinds of input and the reasoning levels item by item in step 5, where several readings count: r8-a-name-on-two-accounts gives the kinds text where version 2 gave unknown, and r8-kinds-item-by-item, r8-levels-item-by-item, r8-a-list-not-stated and r8-no-item-in-common are added; every other example has the values of version 2.",
+  "version": 3,
+  "api": "1.27.2",
   "shapes": {
     "situation": "input_tokens: the request's input, cached tokens included. lifetime: the value of lifetimes the client's request carries, null for none. service_tier: the tier the request names, null for none. at: the instant of the request.",
     "route": "pi_key, pi_login: Pi's provider and model, with an API key or a subscription login. provimux: a gateway's model and its accounts in the order they are tried, each with the entries its answers named, the entry it expects, and what the gateway adds to a request: {} for nothing, null where it cannot say (the lifetime value is then unknown, step 4).",
@@ -483,6 +483,282 @@
                 ]
               }
             ]
+          },
+          {
+            "ref": "acme/acme-vision",
+            "provider": "acme",
+            "model": "acme-vision",
+            "entry": true,
+            "name": "Acme Vision",
+            "names": [
+              "acme-vision"
+            ],
+            "pi": [
+              {
+                "provider": "acme",
+                "sign_in": "api_key",
+                "model": "acme-vision"
+              },
+              {
+                "provider": "acme",
+                "sign_in": "login",
+                "model": "acme-vision"
+              }
+            ],
+            "access": "api",
+            "billing": "per_use",
+            "price_from": null,
+            "price_conditions": [],
+            "window": {
+              "value": 400000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "max_output": {
+              "value": 64000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "reasoning_levels": [
+              "none",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "input_kinds": [
+              "text",
+              "image",
+              "pdf"
+            ],
+            "service_tiers": null,
+            "lifetimes": [
+              {
+                "value": null,
+                "retention_s": 300,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [
+                  {
+                    "client": "agent+cliproxyapi",
+                    "rely_on_s": 240
+                  }
+                ],
+                "ask": []
+              },
+              {
+                "value": "5m",
+                "retention_s": 300,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [
+                  {
+                    "client": "agent+cliproxyapi",
+                    "rely_on_s": 240
+                  }
+                ],
+                "ask": [
+                  {
+                    "endpoints": null,
+                    "settings": [
+                      {
+                        "location": "body",
+                        "path": "/cache/ttl",
+                        "scope": "request",
+                        "value": "5m"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "value": "1h",
+                "retention_s": 3600,
+                "profile": "long",
+                "rely_on_s": 3600,
+                "through": [],
+                "ask": [
+                  {
+                    "endpoints": null,
+                    "settings": [
+                      {
+                        "location": "body",
+                        "path": "/cache/ttl",
+                        "scope": "request",
+                        "value": "1h"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "prices": [
+              {
+                "from": null,
+                "until": "2027-02-01T00:00:00.000Z",
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": 200000,
+                    "input": 2,
+                    "output": 10,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 2.5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 2.5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 4
+                      }
+                    ]
+                  },
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 4,
+                    "output": 15,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 8
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "from": "2027-02-01T00:00:00.000Z",
+                "until": null,
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": 200000,
+                    "input": 3,
+                    "output": 12,
+                    "cache_read": 0.3,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 3.75
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 3.75
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 6
+                      }
+                    ]
+                  },
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 4,
+                    "output": 15,
+                    "cache_read": 0.3,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "5m",
+                        "price": 5
+                      },
+                      {
+                        "lifetime": "1h",
+                        "price": 8
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "ref": "acme/acme-echo",
+            "provider": "acme",
+            "model": "acme-echo",
+            "entry": true,
+            "name": "Acme Echo",
+            "names": [
+              "acme-echo"
+            ],
+            "pi": [],
+            "access": "api",
+            "billing": "per_use",
+            "price_from": null,
+            "price_conditions": [],
+            "window": {
+              "value": 120000,
+              "from": "listing",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "max_output": {
+              "value": 32000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "reasoning_levels": [],
+            "input_kinds": [
+              "audio"
+            ],
+            "service_tiers": null,
+            "lifetimes": [
+              {
+                "value": null,
+                "retention_s": null,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [],
+                "ask": []
+              }
+            ],
+            "prices": [
+              {
+                "from": null,
+                "until": null,
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 0.5,
+                    "output": 2,
+                    "cache_read": 0.05,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 0.6
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -693,6 +969,96 @@
               }
             ],
             "prices": []
+          },
+          {
+            "ref": "acme-plan/acme-vision",
+            "provider": "acme-plan",
+            "model": "acme-vision",
+            "entry": true,
+            "name": "Acme Vision",
+            "names": [
+              "acme-vision"
+            ],
+            "pi": [
+              {
+                "provider": "acme",
+                "sign_in": "login",
+                "model": "acme-vision"
+              }
+            ],
+            "access": "subscription",
+            "billing": "reference",
+            "price_from": "acme/acme-vision",
+            "price_conditions": [],
+            "window": {
+              "value": 200000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "max_output": {
+              "value": 64000,
+              "from": "safe",
+              "at_least": false,
+              "unknown_reason": null
+            },
+            "reasoning_levels": [
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max"
+            ],
+            "input_kinds": [
+              "text",
+              "image"
+            ],
+            "service_tiers": null,
+            "lifetimes": [
+              {
+                "value": null,
+                "retention_s": null,
+                "profile": "short",
+                "rely_on_s": 300,
+                "through": [],
+                "ask": []
+              }
+            ],
+            "prices": [
+              {
+                "from": null,
+                "until": null,
+                "introductory": false,
+                "rows": [
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": 200000,
+                    "input": 2,
+                    "output": 10,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 2.5
+                      }
+                    ]
+                  },
+                  {
+                    "service_tier": null,
+                    "input_tokens_up_to": null,
+                    "input": 4,
+                    "output": 15,
+                    "cache_read": 0.2,
+                    "cache_write": [
+                      {
+                        "lifetime": null,
+                        "price": 5
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
@@ -2107,7 +2473,7 @@
         1,
         5
       ],
-      "says": "One name, a login and a key, either may answer: the smallest limits (one of them from the listing), the dearest whole row (acme-plan's, input 2 against 0.5), the rest unknown where they differ.",
+      "says": "One name, a login and a key, either may answer: the smallest limits (one of them from the listing), the dearest whole row (acme-plan's, input 2 against 0.5), access and the long option unknown where they differ. The kinds are read item by item: text, which both list (until version 3 unknown, since the lists differ); acme/acme-small does not reason (levels []), so the levels have no item in common and are unknown.",
       "route": {
         "kind": "provimux",
         "model": "acme-large",
@@ -2155,7 +2521,9 @@
         "lifetime_s": 300,
         "long_retention": null,
         "reasoning_levels": null,
-        "input_kinds": null,
+        "input_kinds": [
+          "text"
+        ],
         "from_listing": [
           "window"
         ]
@@ -2920,6 +3288,241 @@
         "reasoning_levels": null,
         "input_kinds": null,
         "from_listing": []
+      }
+    },
+    {
+      "id": "r8-kinds-item-by-item",
+      "steps": [
+        1,
+        5
+      ],
+      "says": "Pi's login is acme-plan or acme. acme-plan/acme-vision lists the kinds text and image, acme/acme-vision text, image and pdf (as a Claude login and Anthropic's API do): a list is read item by item, so the kinds are text and image, which both list; pdf only one lists. The levels likewise: low to max, which both list; none only acme lists.",
+      "route": {
+        "kind": "pi_login",
+        "pi_provider": "acme",
+        "pi_model": "acme-vision"
+      },
+      "situation": {
+        "input_tokens": 0,
+        "lifetime": null,
+        "service_tier": null,
+        "at": "2027-01-10T06:00:00.000Z"
+      },
+      "values": {
+        "entries": [
+          "acme-plan/acme-vision",
+          "acme/acme-vision"
+        ],
+        "access": null,
+        "billing": "reference",
+        "price_from": "acme/acme-vision",
+        "price": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.2,
+          "cache_write": 2.5
+        },
+        "window": 200000,
+        "max_output": 64000,
+        "lifetime_s": 300,
+        "long_retention": null,
+        "reasoning_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "input_kinds": [
+          "text",
+          "image"
+        ],
+        "from_listing": []
+      }
+    },
+    {
+      "id": "r8-levels-item-by-item",
+      "steps": [
+        1,
+        5
+      ],
+      "says": "One name, an API key first and a login, either may answer. acme/acme-vision lists the levels none, low, medium, high, xhigh and max, acme-plan/acme-vision low to max (as OpenAI's API and the ChatGPT login do for GPT-6.1 Terra): the levels are low to max, in the order of the first; thinking cannot be turned off, since only one lists none.",
+      "route": {
+        "kind": "provimux",
+        "model": "acme-vision",
+        "accounts": [
+          {
+            "access": "key",
+            "answered": [
+              "acme/acme-vision"
+            ],
+            "expected": null,
+            "adds": {}
+          },
+          {
+            "access": "login",
+            "answered": [
+              "acme-plan/acme-vision"
+            ],
+            "expected": null,
+            "adds": {}
+          }
+        ]
+      },
+      "situation": {
+        "input_tokens": 0,
+        "lifetime": null,
+        "service_tier": null,
+        "at": "2027-01-10T06:00:00.000Z"
+      },
+      "values": {
+        "entries": [
+          "acme/acme-vision",
+          "acme-plan/acme-vision"
+        ],
+        "access": null,
+        "billing": "reference",
+        "price_from": "acme/acme-vision",
+        "price": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.2,
+          "cache_write": 2.5
+        },
+        "window": 200000,
+        "max_output": 64000,
+        "lifetime_s": 240,
+        "long_retention": null,
+        "reasoning_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "input_kinds": [
+          "text",
+          "image"
+        ],
+        "from_listing": []
+      }
+    },
+    {
+      "id": "r8-a-list-not-stated",
+      "steps": [
+        1,
+        5
+      ],
+      "says": "One name, a login that answered with acme-plan/acme-vision and a key that answered with acme/acme-mini, which states no kinds and no levels (null): where one of them states no list, the list is unknown, whatever the other lists.",
+      "route": {
+        "kind": "provimux",
+        "model": "acme-vision",
+        "accounts": [
+          {
+            "access": "login",
+            "answered": [
+              "acme-plan/acme-vision"
+            ],
+            "expected": null,
+            "adds": {}
+          },
+          {
+            "access": "key",
+            "answered": [
+              "acme/acme-mini"
+            ],
+            "expected": null,
+            "adds": {}
+          }
+        ]
+      },
+      "situation": {
+        "input_tokens": 0,
+        "lifetime": null,
+        "service_tier": null,
+        "at": "2027-01-10T06:00:00.000Z"
+      },
+      "values": {
+        "entries": [
+          "acme-plan/acme-vision",
+          "acme/acme-mini"
+        ],
+        "access": null,
+        "billing": "reference",
+        "price_from": "acme/acme-vision",
+        "price": {
+          "input": 2,
+          "output": 10,
+          "cache_read": 0.2,
+          "cache_write": 2.5
+        },
+        "window": 100000,
+        "max_output": 8000,
+        "lifetime_s": null,
+        "long_retention": null,
+        "reasoning_levels": null,
+        "input_kinds": null,
+        "from_listing": []
+      }
+    },
+    {
+      "id": "r8-no-item-in-common",
+      "steps": [
+        1,
+        5
+      ],
+      "says": "One name on two keys, answered with acme/acme-small (kinds: text) and acme/acme-echo (kinds: audio): they have no kind in common, so the kinds are unknown. Neither reasons (levels [] on both), so the levels are [].",
+      "route": {
+        "kind": "provimux",
+        "model": "acme-small",
+        "accounts": [
+          {
+            "access": "key",
+            "answered": [
+              "acme/acme-small"
+            ],
+            "expected": null,
+            "adds": {}
+          },
+          {
+            "access": "key",
+            "answered": [
+              "acme/acme-echo"
+            ],
+            "expected": null,
+            "adds": {}
+          }
+        ]
+      },
+      "situation": {
+        "input_tokens": 0,
+        "lifetime": null,
+        "service_tier": null,
+        "at": "2027-01-10T06:00:00.000Z"
+      },
+      "values": {
+        "entries": [
+          "acme/acme-small",
+          "acme/acme-echo"
+        ],
+        "access": "api",
+        "billing": "per_use",
+        "price_from": null,
+        "price": {
+          "input": 0.5,
+          "output": 2,
+          "cache_read": 0.05,
+          "cache_write": 0.6
+        },
+        "window": 120000,
+        "max_output": 32000,
+        "lifetime_s": 300,
+        "long_retention": null,
+        "reasoning_levels": [],
+        "input_kinds": null,
+        "from_listing": [
+          "window"
+        ]
       }
     },
     {

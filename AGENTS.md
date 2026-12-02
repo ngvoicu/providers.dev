@@ -32,7 +32,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `worker/` | the Cloudflare Worker; `worker/generated/` is its bundle (not in git) | `npm run data` writes `worker/generated/` |
 | `src/pages/`, `src/client/` | the site | |
 | `src/pages/reference-content/articles/`, `src/components/articles/`, `public/articles/` | the articles (`/articles/`), their components and pictures (README, "Write an article") | writers |
-| `public/reading-examples.json` | the worked examples of the five steps (version 2), every client's conformance test, served at `/reading-examples.json` | people, with the guide's steps in the same commit |
+| `public/reading-examples.json` | the worked examples of the five steps (version 3), every client's conformance test, served at `/reading-examples.json` | people, with the guide's steps in the same commit |
 
 ## Rules
 
@@ -328,7 +328,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Clients read the data as is (the owner, 2026-12-01) and read the readings (docs/design/api-answers-first.md, API
   1.25.1): the API guide's "Reading the data as a client" is five steps over `/api/v1/readings/{provider}` and
   `/api/v1/pi-providers`, `src/core/reading.ts` is them as the site's own code, and `public/reading-examples.json`
-  (version 2, served at `/reading-examples.json`) holds the worked examples, every client's conformance test, in every
+  (version 3, served at `/reading-examples.json`) holds the worked examples, every client's conformance test, in every
   language. There is no package and nothing is published to npm: no `packages/`, no publish workflow. A reading keeps
   no past periods: an instant before its first period (which begins at `generated_at`) is unknown. The sentences of
   R5 (`adds` null) and R8 (an unknown write price ranks as the dearest) stay word for word in the guide and in

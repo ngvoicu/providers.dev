@@ -1,5 +1,5 @@
 // Reading the data as a client: the guide's five steps over the readings (src/core/openapi.ts, section `reading`), the
-// steps as the site's code (src/core/reading.ts), and the worked examples of version 2 (public/reading-examples.json,
+// steps as the site's code (src/core/reading.ts), and the worked examples of version 3 (public/reading-examples.json,
 // served at /reading-examples.json), every client's conformance test. While the reference reader and its examples of
 // version 1 are kept (tests/fixtures/reading-examples-v1.json), the same ids give the same values in both.
 import { existsSync, readFileSync } from "node:fs";
@@ -31,18 +31,25 @@ const text = (id: string) => guide.find((one) => one.id === id)!.paragraphs.join
 /** The sentences both clients carry word for word. */
 const R5 = "Where the gateway states that what it adds is unknown (`adds` null), the value the request carries is unknown: no lifetime and no write price, whatever the client sent.";
 const R8 = "When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one).";
+/** Step 5 since 1.27.2 (version 3): the two lists, item by item; the service tiers not. */
+const LISTS = [
+  "The kinds of input and the reasoning levels are lists, read item by item: an item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off (none) only where every one of them lists none.",
+  "Where one of them states no list, or they have no item in common, the list is unknown; where every one of them states an empty list, it is empty.",
+  "The service tiers are not read so: a tier is a price, so service_tiers is the list they all state, as any other value, and a request's tier is priced by the whole row above.",
+];
+const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common"];
 const NEXT_REQUEST = "An answer's own report of its cache writes by lifetime prices that answer's writes, but says nothing about the next request.";
 const BEFORE_FIRST = "A reading keeps no past periods: an instant before the first period is unknown, not the first period's price.";
 
-describe("the worked examples, version 2", () => {
+describe("the worked examples, version 3", () => {
   for (const example of file.examples) {
     it(`${example.id}: ${example.says}`, () => {
       expect(readFromReadings(held, example.route, example.situation)).toEqual(example.values);
     });
   }
 
-  it("is version 2 of this API, over readings of the contract's shape and Pi's providers cut to its keys", () => {
-    expect(file.version).toBe(2);
+  it("is version 3 of this API, over readings of the contract's shape and Pi's providers cut to its keys", () => {
+    expect(file.version).toBe(3);
     expect(file.api).toBe(API_VERSION);
     expect(Object.keys(file.dataset).sort()).toEqual(["meta", "pi_providers", "readings"]);
     for (const one of file.dataset.readings) expect(ProviderReadingsSchema.safeParse(one).error, one.provider).toBeUndefined();
@@ -56,11 +63,36 @@ describe("the worked examples, version 2", () => {
     expect(new Set(file.examples.map((one) => one.id)).size).toBe(file.examples.length);
   });
 
-  it("has the examples of version 1 with the same values, and the instant before the first period", () => {
+  it("has the examples of version 1 with the same values, the instant before the first period and the four of the lists", () => {
     expect(v1.version).toBe(1);
     const byId = new Map(file.examples.map((one) => [one.id, one]));
     for (const old of v1.examples) expect(byId.get(old.id)?.values, old.id).toEqual(old.values);
-    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual(["step3-before-the-first-period"]);
+    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual(["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "step3-before-the-first-period"]);
+  });
+
+  it("step 5 reads the two lists item by item: each case has its example, and one example of version 2 changed", () => {
+    const values = (id: string) => file.examples.find((one) => one.id === id)!.values;
+    for (const id of LIST_EXAMPLES) expect(file.examples.find((one) => one.id === id)?.steps, id).toEqual([1, 5]);
+    // text, image against text, image, pdf; the levels of a login (low to max) against an API (none to max).
+    expect(values("r8-kinds-item-by-item").input_kinds).toEqual(["text", "image"]);
+    expect(values("r8-kinds-item-by-item").reasoning_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
+    expect(values("r8-levels-item-by-item").reasoning_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
+    // One states no list; no item in common; every one states none.
+    expect([values("r8-a-list-not-stated").input_kinds, values("r8-a-list-not-stated").reasoning_levels]).toEqual([null, null]);
+    expect([values("r8-no-item-in-common").input_kinds, values("r8-no-item-in-common").reasoning_levels]).toEqual([null, []]);
+    // Version 2 gave unknown kinds here: text, image against text.
+    expect(values("r8-a-name-on-two-accounts").input_kinds).toEqual(["text"]);
+    expect(values("r8-a-name-on-two-accounts").reasoning_levels).toBeNull();
+    // Whole values stay whole: access and the long option are still unknown where they differ.
+    expect([values("r8-kinds-item-by-item").access, values("r8-kinds-item-by-item").long_retention]).toEqual([null, null]);
+  });
+
+  it("the order of the items is the first reading's, and none stays only where every one lists it", () => {
+    const route = (refs: string[]): Route => ({ kind: "provimux", model: "acme-vision", accounts: refs.map((ref) => ({ access: "key" as const, answered: [ref], expected: null, adds: {} })) });
+    const situation = file.examples[0]!.situation;
+    expect(readFromReadings(held, route(["acme/acme-vision", "acme/acme-vision"]), situation).reasoning_levels).toEqual(["none", "low", "medium", "high", "xhigh", "max"]);
+    expect(readFromReadings(held, route(["acme/acme-vision", "acme-plan/acme-vision"]), situation).input_kinds).toEqual(["text", "image"]);
+    expect(readFromReadings(held, route(["acme-plan/acme-vision", "acme/acme-vision"]), situation).reasoning_levels).toEqual(["low", "medium", "high", "xhigh", "max"]);
   });
 
   it("before the first period the price is unknown, from generated_at on the first period's", () => {
@@ -91,7 +123,7 @@ describe("the five steps in the API guide", () => {
     expect(at.every((one) => one >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     for (const rule of ["R1.", "R2.", "R3.", "R4.", "R5.", "R6.", "R7."]) expect(text("reading")).not.toContain(rule);
-    expect(text("reading")).toContain("https://providers.dev/reading-examples.json, version 2");
+    expect(text("reading")).toContain("https://providers.dev/reading-examples.json, version 3");
     expect(text("reading")).not.toContain("npm package");
   });
 
@@ -101,6 +133,19 @@ describe("the five steps in the API guide", () => {
       expect(text("reading")).toContain(sentence);
       expect(code).toContain(sentence);
     }
+  });
+
+  it("step 5 says the two lists alike in the guide, the site's code and the reference reader, and keeps the sentence of the rest", () => {
+    const step5 = section.paragraphs.find((one) => one.startsWith("5. "))!;
+    const code = readFileSync(join(ROOT, "src", "core", "reading.ts"), "utf8");
+    const reference = readFileSync(join(ROOT, "scripts", "lib", "reference-reader.ts"), "utf8");
+    for (const sentence of LISTS) {
+      expect(step5).toContain(sentence);
+      expect(code).toContain(sentence);
+      expect(reference).toContain(sentence);
+    }
+    expect(step5).toContain("Any other value is the one they all state, and unknown where two differ.");
+    expect(step5.indexOf(LISTS[0]!)).toBeLessThan(step5.indexOf("Any other value is the one they all state"));
   });
 
   it("step 3: before the first period is unknown; step 4: an answer's report is about that answer only", () => {

@@ -1144,6 +1144,15 @@ of the rules is offered.
 `billing`, `auth`, `provider_error`, `timeout`) with the HTTP status when known and an error code a person wrote, or
 one of the benchmark runner's own sentences. Never the provider's or the client's words, which can carry a plan's
 quota ("5-hour limit: 73% used"): groundtruth keeps them in a run's private folder. No run had been served before.
+1.27.2 changed step 5 of "Reading the data as a client", a patch step with no change of structure: where several
+readings count and it is not known which serves, the kinds of input and the reasoning levels are read item by item.
+An item is stated where every one of them lists it, in the order the first lists them, so thinking can be turned off
+(`none`) only where every one lists it; where one states no list (`null`) or they have no item in common, the list is
+unknown, and where every one states `[]` it is `[]`. Until then two lists that differed made the list unknown: a
+Claude login (`text`, `image`) beside Anthropic's API (`text`, `image`, `pdf`) gave no kinds at all, and the ChatGPT
+login beside OpenAI's API gave no levels for GPT-6.1 Terra. The service tiers keep their reading (a tier is a price),
+and so do access and the long option. The worked examples are version 3: `r8-a-name-on-two-accounts` gives the
+kinds `text` (unknown in version 2), and four examples are added. No reading and no published value changed.
 1.27.1 said more of `pricing.conditions`, a patch step with no change of structure: on `billing: reference` it holds
 those of the API entry, then what the subscription's own provider states of those rates for the entry. The Claude
 subscription entries carry Anthropic's: on usage credits, each token is billed at the standard API rates, which are
@@ -1410,12 +1419,13 @@ ones that need nothing of a request when it makes the readings (`src/core/readin
 - **The steps as code**, `src/core/reading.ts`: the site's own, imported by nothing outside it and not published.
   There is no package: each client writes the five steps in its own language (TypeScript, Go, Python).
 - **The worked examples**, `public/reading-examples.json`, served at `https://providers.dev/reading-examples.json`,
-  version 2: a small fictional dataset as the two reads give it (the readings by provider, Pi's providers, the answer's
+  version 3: a small fictional dataset as the two reads give it (the readings by provider, Pi's providers, the answer's
   `meta`), with routes, situations and the values a client must give, each example naming the steps it shows. Every
   client copies the file into its tests and runs it as its conformance test. `tests/reading.test.ts` runs every
   example through `src/core/reading.ts`, holds the guide to the sentences of R5 and R8 that the clients carry word for
-  word, and checks that each example of version 1 has the same values in version 2. A change of a step changes the
-  guide, the examples and their `version` in one commit.
+  word, holds the guide, the site's code and the reference reader to the same sentences of step 5's two lists, and
+  checks that each example of version 1 has the same values in version 3. A change of a step changes the guide, the
+  examples and their `version` in one commit (version 3, API 1.27.2: the two lists of step 5 item by item).
 - **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples of version 1
   (`tests/fixtures/reading-examples-v1.json`, tested by `tests/reference-reader.test.ts`): R1 to R8 over the
   summaries and the listings, kept for the site's own checks until every client reads the readings. The readings are

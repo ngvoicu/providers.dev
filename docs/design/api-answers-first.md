@@ -250,7 +250,9 @@ under "How a reading is made", as the definition of what the build does.
 4. **Several readings** (R8, unchanged). A limit or a lifetime is the smallest any states, unknown where one states
    none. The price is the whole row of the dearest: the highest input price, then output, then the first `ref` in
    character order, then the highest write price; unknown where one has none. Any other value is what they all
-   state. Once an answer names its entry, that reading alone counts.
+   state. Once an answer names its entry, that reading alone counts. (Since API 1.27.2, examples version 3: the
+   kinds of input and the reasoning levels are read item by item, an item stated where every reading lists it;
+   unknown where one states no list or none is common. The service tiers stay as any other value.)
 5. **Keeping a copy.** A client keeps each answer with its `dataset_version` and `generated_at`, asks again once a day
    with `If-None-Match`, and shows the date of what it holds when a fetch fails. A request names providers, never a
    model.
@@ -281,7 +283,8 @@ makes that acceptable: such a change reaches into a client outside the reader an
 of them is a worked example before it is code. If the same line is edited in both extensions a third time within a
 month, reopen this decision for those two alone.
 
-**The examples file.** `https://providers.dev/reading-examples.json`, `version: 2`, kept in the site's `public/`.
+**The examples file.** `https://providers.dev/reading-examples.json`, `version: 2`, kept in the site's `public/`
+(`version: 3` since API 1.27.2, when step 5 began to read the two lists item by item).
 
 - `api`: the API version whose readings it holds. `dataset`: `readings` by provider and `pi_providers`, fictional, as
   the two reads give them.
