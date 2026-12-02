@@ -1,7 +1,8 @@
 // Reading the data as a client: the guide's five steps over the readings (src/core/openapi.ts, section `reading`), the
 // steps as the site's code (src/core/reading.ts), and the worked examples of version 3 (public/reading-examples.json,
 // served at /reading-examples.json), every client's conformance test. While the reference reader and its examples of
-// version 1 are kept (tests/fixtures/reading-examples-v1.json), the same ids give the same values in both.
+// version 1 are kept (tests/fixtures/reading-examples-v1.json), the same ids give the same values in both, but one,
+// asserted: the kinds of r8-a-name-on-two-accounts (CHANGED_FROM_V1).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -83,6 +84,12 @@ describe("the worked examples, version 3", () => {
       }
     }
     expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual([...LIST_EXAMPLES, "step3-before-the-first-period"]);
+  });
+
+  it("against version 2, the one example it added to version 1 keeps the values version 2 gave", () => {
+    // Version 2 (API 1.25.1 to 1.27.1) is version 1's examples, asserted above, and this one; its values as served then.
+    const VERSION_2 = {"entries": ["acme/acme-large"], "access": "api", "billing": "per_use", "price_from": null, "price": {"input": null, "output": null, "cache_read": null, "cache_write": null}, "window": 400000, "max_output": 64000, "lifetime_s": 300, "long_retention": {"value": "1h"}, "reasoning_levels": ["low", "medium", "high"], "input_kinds": ["text", "image"], "from_listing": []};
+    expect(file.examples.find((one) => one.id === "step3-before-the-first-period")?.values).toEqual(VERSION_2);
   });
 
   it("the summaries reader's examples of version 3 give the same values under every id they share with this file", () => {

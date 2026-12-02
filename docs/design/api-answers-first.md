@@ -290,8 +290,9 @@ month, reopen this decision for those two alone.
 - `api`: the API version whose readings it holds. `dataset`: `readings` by provider and `pi_providers`, fictional, as
   the two reads give them.
 - `examples`: today's 31 and T-1186's, each with its `id`, the lines of section 3 it shows, a route, a situation and
-  the values. **The values do not change** from version 1: the same ids give the same values, and the site's test
-  says so while both exist.
+  the values. **The values do not change** from version 1 in version 2: the same ids give the same values. Version 3
+  (API 1.27.2) changes one: the kinds of `r8-a-name-on-two-accounts`, unknown in versions 1 and 2, are `text`; the
+  site's test asserts every other value of version 1 unchanged, and that one exception, while both exist.
 - Each client keeps a copy of one version in its tests, taken with one command, and runs every example it can answer.
   It fails on an example of a line it implements and cannot run. The consistency check compares each copy's checksum
   with the site's and fails on a difference.
