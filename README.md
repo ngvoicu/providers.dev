@@ -706,7 +706,10 @@ and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.2
 (the owner, 2026-12-02): the file and the API have no field for a plan's meter, not even `null`, and a file that
 carried one would be refused by the structure. Nor by any other name, in a client's settings either, which are open
 objects: a key that names a quota, an allowance, a rate limit, a utilization or a used share, or a weekly or 5-hour
-window's figure refuses the file (`QUOTA_KEY`, the rule of groundtruth's validator).
+window's figure refuses the file (`QUOTA_KEY`, the rule of groundtruth's validator). Nor in a provider's words: a
+field that says why something failed or did not run holds a failure's category and HTTP status, or the runner's own
+sentence (`FAILURE`, `ARM_REASON`, `STEP_REASON`, groundtruth's patterns character for character), never a refusal's
+text, which can carry a quota.
 
 The benchmark's pages (`src/core/workday-view.ts`) are views of those three paths and work nothing out: a total, a
 percentage, a verdict's word, `latest`, `holds` are each a field of the answer. `/benchmarks/working-day/` lists the
@@ -1072,6 +1075,11 @@ on 2026-12-02: Provimux prices each request at its answer and the benchmark from
 start, so no client prices a past instant from a newer copy). The worked examples at
 `/reading-examples.json` are version 2, over the readings, with the same values and one example more, and no package
 of the rules is offered.
+1.26.0 added a pattern to every field of `WorkdayRun` that says why something failed or did not run (an arm's
+`reason` and `evidence`, a step's `reason`, `not_run`): a failure's category (`rate_limited`, `plan_limit`,
+`billing`, `auth`, `provider_error`, `timeout`) with the HTTP status when known and an error code a person wrote, or
+one of the benchmark runner's own sentences. Never the provider's or the client's words, which can carry a plan's
+quota ("5-hour limit: 73% used"): groundtruth keeps them in a run's private folder. No run had been served before.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

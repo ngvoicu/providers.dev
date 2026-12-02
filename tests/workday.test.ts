@@ -1,6 +1,6 @@
 // The working-day benchmark (src/core/workday.ts, API 1.23.0): the schema that mirrors groundtruth's, the sync of its
 // workday.json, the build's three kinds of file, and the three paths of the API. tests/fixtures/workday.json is
-// groundtruth's published file as its commit 6479bdd built it, run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key) and
+// groundtruth's published file as its commit cde9805 built it, run 1 (2026-12-01, GPT-6.2 Astra on the OpenAI key) and
 // scenario 1.0; tests/fixtures/workday-schema/ holds that commit's schemas of the file, a run and a scenario. Both are
 // copied again from groundtruth when its format changes.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -253,6 +253,36 @@ describe("/api/v1/benchmarks/working-day", () => {
     }
     expect(quotaKeys(fixture())).toEqual([]);
     expect(workdayProblems(fixture())).toEqual([]);
+  });
+
+  it("carries no provider's words, only a failure's category: the review's refusal in an arm's reason or evidence, a step's reason or not_run is refused whole", async () => {
+    const words = "5-hour limit: 73% used";
+    const cases: [string, (file: WorkdayFile) => void][] = [
+      ["arm reason", (file) => { file.runs[0]!.arms[4]!.reason = words; }],
+      ["arm evidence", (file) => { file.runs[0]!.arms[4]!.evidence = words; }],
+      ["step reason", (file) => { Object.assign(file.runs[0]!.arms[0]!.steps[0]!, { status: "failed", reason: words }); }],
+      ["a refusal's words", (file) => { file.runs[0]!.arms[0]!.steps[0]!.reason = `refused by the client: ${words}`; }],
+      ["not_run reason", (file) => { file.runs[0]!.not_run[0]!.reason = words; }],
+      ["not_run evidence", (file) => { file.runs[0]!.not_run[0]!.evidence = words; }],
+    ];
+    for (const [name, change] of cases) {
+      const file = fixture();
+      change(file);
+      expect(WorkdayFile.safeParse(file).success, name).toBe(false);
+    }
+    const file = fixture();
+    file.runs[0]!.arms[4]!.reason = words;
+    const dataDir = tempDataDir();
+    expect((await sync({ dataDir, fetch: withWorkday(() => new Response(JSON.stringify(file))) })).workday).toEqual({ status: "failed", error: WORKDAY_REASONS.schema });
+    // run 1's Codex refusal, as groundtruth now publishes it: a category and OpenAI's error code
+    const c = fixture().runs[0]!.arms.find((arm) => arm.id === "C")!;
+    expect([c.reason, c.evidence]).toEqual(["auth", "auth: codex_byok_restricted_by_api_credit_promo"]);
+    expect(fixtureText).not.toContain("This organization cannot be used");
+    for (const ok of ["rate_limited (HTTP 429)", "plan_limit", "provider_error (HTTP 529)"]) {
+      const good = fixture();
+      Object.assign(good.runs[0]!.arms[0]!.steps[0]!, { status: "failed", reason: ok });
+      expect(WorkdayFile.safeParse(good).success, ok).toBe(true);
+    }
   });
 
   it("publishes a stored file that does not read as an empty benchmark with a warning, and a failed fetch with its fixed reason", async () => {

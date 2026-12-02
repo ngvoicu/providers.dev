@@ -29,6 +29,19 @@ export const isRunId = (value: string): boolean => RUN_ID.test(value);
 /** A scenario's version, major.minor, as in the path /api/v1/benchmarks/working-day/scenarios/{version}. */
 export const isScenarioVersion = (value: string): boolean => VERSION.test(value);
 
+/**
+ * A failure in the file is never in the provider's or the client's own words (a refusal can carry a plan's quota,
+ * "5-hour limit: 73% used"): one category, the HTTP status when known, and an error code a person wrote (letters and
+ * underscores, no figure). An arm's or a step's reason is a category or one of groundtruth's runner's own sentences.
+ * The three patterns are groundtruth's (docs/benchmark/schema/workday-run.schema.json, $defs failure, arm_reason,
+ * step_reason), character for character.
+ */
+const CATEGORY = String.raw`(?:rate_limited|plan_limit|billing|auth|provider_error|timeout)(?: \(HTTP [1-5][0-9]{2}\))?(?:: [a-z][a-z_]{0,79})?`;
+const STOPPED = String.raw`the day stopped(?: at its dollar ceiling| at the plan's meter|: its spend could not be priced)`;
+export const FAILURE = new RegExp(`^${CATEGORY}$`);
+export const ARM_REASON = new RegExp(String.raw`^(?:${CATEGORY}|[0-9]+ steps failed, [0-9]+ skipped|no request was answered|${STOPPED}|the route [a-z0-9-]+ has no vendor's own client|the runner has no driver for this arm)$`);
+export const STEP_REASON = new RegExp(String.raw`^(?:${CATEGORY}|refused by the client: (?:${CATEGORY}|(?:Compaction failed: )?Nothing to compact \(session too small\))|not sent|not reached before the day's end|the day's end \(no request after it\)|${STOPPED}|the day stopped: the session was aborted|the arm never started|codex exec has no compact command)$`);
+
 const runId = z.string().regex(RUN_ID);
 const slug = z.string().regex(SLUG);
 const stepId = z.string().regex(STEP_ID);
@@ -194,7 +207,7 @@ const step = z.strictObject({
   step: stepId,
   session: slug,
   status: z.enum(["sent", "failed", "skipped"]),
-  reason: z.string().nullable(),
+  reason: z.string().regex(STEP_REASON).nullable().describe("Why a step failed, was refused or was skipped: a failure's category, Pi's own `Nothing to compact`, or one of the runner's own sentences. Never a provider's or a client's words."),
   extra: z.boolean().describe("An after-compaction question: sent in this arm only."),
   sent: instant.nullable(),
   late_s: z.number().nullable().describe("Seconds after the step's time."),
@@ -263,8 +276,8 @@ const arm = z.strictObject({
   label: z.string(),
   variant_of: armId.nullable().describe("The run's arm this one differs from by settings only."),
   status: z.enum(["ran", "partial", "failed", "not_run"]).describe("ran: every step sent. partial: some steps, with `reason`. failed: nothing usable. not_run: never started."),
-  reason: z.string().nullable(),
-  evidence: z.string().nullable().describe("The provider's or the client's own words, for a refusal."),
+  reason: z.string().regex(ARM_REASON).nullable().describe("Why an arm did not run, stopped or is partial: a failure's category, or one of the runner's own sentences."),
+  evidence: z.string().regex(FAILURE).nullable().describe("A refusal, by its category and HTTP status; never the provider's or the client's words."),
   client: z.strictObject({ name: z.string(), version: z.string().nullable() }),
   packages: z.array(z.strictObject({ name: z.string(), version: z.string() })),
   through: z.enum(["direct", "provimux"]),
@@ -366,7 +379,7 @@ export const WorkdayRunSchema = z
       spread_pct: z.number().nullable().describe("A calibration run's own result: the standard deviation of its identical arms' totals, as a share of their mean."),
     }),
     account_free: z.string().nullable().describe("For a subscription: who said the account was free that day."),
-    not_run: z.array(z.strictObject({ what: z.string(), reason: z.string(), evidence: z.string().nullable() })).describe("What the run planned and did not do, each with why."),
+    not_run: z.array(z.strictObject({ what: z.string(), reason: z.string().regex(ARM_REASON), evidence: z.string().regex(FAILURE).nullable() })).describe("What the run planned and did not do, each with why: a category, never the provider's words."),
     caveats: z.array(z.strictObject({ id: slug, text: z.string() })).describe("What a reader must know before comparing this run with another."),
     counts: z.boolean().describe("False for a pilot, a run stopped before the lunch break, or a run with a caveat that forbids comparison; the index then lists it and compares nothing."),
     raw: z.strictObject({ folder: z.string().describe("results/workday/<id>/ in groundtruth."), url: z.string() }),

@@ -143,7 +143,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
   (`plans`). Still no prices, allowances or quotas. The working-day benchmark (`/api/v1/benchmarks/working-day`, groundtruth's
   `workday.json`, `src/core/workday.ts`) has no field for a plan's quota, not even `null` (the owner, 2026-12-02): its
   schema refuses a file that carries one, by any name, a client's settings included (`QUOTA_KEY`, kept alike with
-  groundtruth's validator). Its pages print the file's fields and work nothing out.
+  groundtruth's validator), nor in a provider's words: why something failed is a category
+  (`FAILURE`, `ARM_REASON`, `STEP_REASON`, groundtruth's patterns). Its pages print the file's fields and work nothing out.
 - The website and the API must read the same publication and use the same query code (`src/core/query.ts`).
   Do not add a second filter implementation. Pages are made by the build from API responses through `PageDeps.api`
   (`renderPage`); never import a catalog or index into a renderer, and never make a page in the Worker. A page reads

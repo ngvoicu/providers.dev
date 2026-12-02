@@ -1,9 +1,9 @@
 {
  "schema": "workday-1",
- "generated_at": "2026-12-02T00:01:03Z",
+ "generated_at": "2026-12-02T02:59:49Z",
  "built_from": {
   "repository": "https://github.com/ngvoicu/groundtruth",
-  "commit": "393cc6a940a8bc7565413bedf5cf70d6d68614ed",
+  "commit": "f2893a63eb86f3496368636b7da7d4bd2863c0c0",
   "dirty": true
  },
  "benchmark": {
@@ -7081,8 +7081,8 @@
      "label": "The vendor's own client",
      "variant_of": null,
      "status": "not_run",
-     "reason": "OpenAI refused the Codex CLI on both of the organisation's API keys",
-     "evidence": "This organization cannot be used for Codex usage because it is enrolled in the monthly API Credits benefit with ChatGPT subscriptions. To enable Codex usage, an Organization Owner must cancel the benefit on https://platform.openai.com/settings/organization/billing/overview. (codex_byok_restricted_by_api_credit_promo, 2026-12-01 10:42 EET)",
+     "reason": "auth",
+     "evidence": "auth: codex_byok_restricted_by_api_credit_promo",
      "client": {
       "name": "codex-cli",
       "version": null
@@ -7153,8 +7153,8 @@
    "not_run": [
     {
      "what": "Arm C, the Codex CLI on the OpenAI key",
-     "reason": "OpenAI refused Codex on both of the organisation's API keys, the second on 2026-12-01 at 10:42 EET, before the day began",
-     "evidence": "This organization cannot be used for Codex usage because it is enrolled in the monthly API Credits benefit with ChatGPT subscriptions. To enable Codex usage, an Organization Owner must cancel the benefit on https://platform.openai.com/settings/organization/billing/overview. (codex_byok_restricted_by_api_credit_promo)"
+     "reason": "auth",
+     "evidence": "auth: codex_byok_restricted_by_api_credit_promo"
     }
    ],
    "caveats": [
@@ -7176,7 +7176,7 @@
     },
     {
      "id": "arm-c-refused",
-     "text": "Arm C (the Codex CLI) did not run: OpenAI refused Codex on both of the organisation's API keys, in its own words under not_run."
+     "text": "Arm C (the Codex CLI) did not run: OpenAI refused Codex on both of the organisation's API keys, the second on 2026-12-01 at 10:42 EET, before the day began. Under not_run it is `auth`, with OpenAI's error code codex_byok_restricted_by_api_credit_promo."
     },
     {
      "id": "side-compact-refused",
