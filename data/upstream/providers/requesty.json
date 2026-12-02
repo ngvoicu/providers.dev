@@ -17150,7 +17150,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -17309,7 +17308,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },

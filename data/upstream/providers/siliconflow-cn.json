@@ -769,7 +769,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -1226,7 +1225,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
@@ -1325,7 +1323,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
@@ -1404,7 +1401,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-03-02",
    "recommended_api": "chat-completions"
   },
@@ -1503,7 +1499,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
@@ -1650,7 +1645,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-17",
    "recommended_api": "chat-completions"
   },
@@ -2324,6 +2318,158 @@
    },
    "open_weights": true,
    "last_updated": "2025-11-25",
+   "recommended_api": "chat-completions"
+  },
+  "meituan-longcat/LongCat-2.0": {
+   "id": "meituan-longcat/LongCat-2.0",
+   "name": "LongCat-2.0",
+   "description": "Meituan LongCat-2.0, a reasoning model with tool calling and a 1M-token context window",
+   "type": "chat",
+   "family": "longcat",
+   "canonical_id": "meituan/longcat-2.0",
+   "release_date": "2026-06-30",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "budget": {
+      "min": 128,
+      "max": 32768
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.74967397,
+      "cache": {
+       "read": 0.01499348
+      }
+     },
+     "output": {
+      "price": 2.99869587
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.siliconflow.cn/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-30",
+   "recommended_api": "chat-completions"
+  },
+  "moonshotai/Kimi-K2.7-Code": {
+   "id": "moonshotai/Kimi-K2.7-Code",
+   "name": "Kimi K2.7 Code",
+   "description": "Coding-focused Kimi model, stronger on long-horizon repo work with less overthinking",
+   "type": "chat",
+   "family": "kimi-code",
+   "canonical_id": "moonshotai/kimi-k2.7-code",
+   "release_date": "2026-06-12",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "budget": {
+      "min": 128,
+      "max": 32768
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.97457616,
+      "cache": {
+       "read": 0.19491523
+      }
+     },
+     "output": {
+      "price": 4.04823942
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.siliconflow.cn/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-06-12",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-4.5-Air": {

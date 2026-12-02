@@ -923,18 +923,22 @@
    "name": "Ergo 1.0",
    "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1048568,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {
-    "temperature": false,
-    "structured_output": false,
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -977,6 +981,17 @@
      "sdk": {
       "aisdk": "@openrouter/ai-sdk-provider",
       "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -984,6 +999,17 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "messages": {
@@ -991,10 +1017,22 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-05",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -8848,17 +8886,20 @@
   },
   "deepseek/deepseek-v3.1-terminus": {
    "id": "deepseek/deepseek-v3.1-terminus",
-   "name": "DeepSeek V3.1 Terminus",
+   "name": "DeepSeek-V3.1-Terminus",
    "description": "DeepSeek chat model for instruction following, coding, and analysis",
    "type": "chat",
    "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.1-terminus",
    "release_date": "2025-09-22",
    "limit": {
     "context": 163840,
-    "output": 147456
+    "output": 163840
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -8945,7 +8986,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-22",
    "recommended_api": "chat-completions"
   },
@@ -9061,17 +9101,20 @@
   },
   "deepseek/deepseek-v3.2-exp": {
    "id": "deepseek/deepseek-v3.2-exp",
-   "name": "DeepSeek V3.2 Exp",
+   "name": "DeepSeek-V3.2-Exp",
    "description": "DeepSeek chat model for instruction following, coding, and analysis",
    "type": "chat",
    "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2-exp",
    "release_date": "2025-09-29",
    "limit": {
     "context": 163840,
-    "output": 147456
+    "output": 163840
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -9159,7 +9202,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-07-31",
    "last_updated": "2025-09-29",
    "recommended_api": "chat-completions"
   },
@@ -9173,7 +9215,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -9197,13 +9239,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.12,
       "cache": {
-       "read": 0.018
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.17
      }
     }
    },
@@ -9545,13 +9587,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.84683,
+      "price": 0.75386,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5369
+      "price": 1.5099
      }
     }
    },
@@ -16263,13 +16305,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.0765,
       "cache": {
-       "read": 0.05
+       "read": 0.0425
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.255
      }
     }
    },
@@ -17457,7 +17499,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.14
      },
      "output": {
       "price": 0
@@ -17515,7 +17557,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042
+      "price": 0.09
      },
      "output": {
       "price": 0
@@ -22527,6 +22569,7 @@
    "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
    "type": "chat",
    "family": "phi",
+   "status": "deprecated",
    "release_date": "2025-01-10",
    "limit": {
     "context": 16384,
@@ -28362,13 +28405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.05,
       "cache": {
-       "read": 0.04
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.2
+      "price": 0.16
      }
     }
    },
@@ -28552,14 +28595,19 @@
   "nvidia/nemotron-3.5-rerank-8b:free": {
    "id": "nvidia/nemotron-3.5-rerank-8b:free",
    "name": "Nemotron 3.5 Rerank 8B (free)",
-   "description": "Reranking model",
+   "description": "Multimodal reranking model that scores text or document-image passages against a query",
    "type": "reranking",
-   "release_date": "2026-10-21",
+   "family": "nemotron-rerank",
+   "canonical_id": "nvidia/nemotron-3.5-rerank-8b",
+   "release_date": "2026-10-20",
    "limit": {
     "context": 32768,
     "output": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -28580,9 +28628,7 @@
     "input": [
      "text",
      "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif"
+     "image/jpeg"
     ],
     "output": [
      "reranking"
@@ -28596,8 +28642,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-21",
+   "open_weights": true,
+   "last_updated": "2026-10-20",
    "recommended_api": "rerank"
   },
   "nvidia/nemotron-3.5-super-vl": {
@@ -37450,13 +37496,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.03,
       "cache": {
-       "read": 0.05
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.25
+      "price": 0.187
      }
     }
    },
@@ -38744,117 +38790,6 @@
      },
      "output": {
       "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-28",
-   "recommended_api": "chat-completions"
-  },
-  "particle-ai/particle-1:free": {
-   "id": "particle-ai/particle-1:free",
-   "name": "Particle-1 (free)",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "particle",
-   "release_date": "2026-10-28",
-   "limit": {
-    "context": 1048576,
-    "output": 943718
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
      }
     }
    },
@@ -41457,7 +41392,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -41685,7 +41619,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -41791,7 +41724,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-31",
    "recommended_api": "chat-completions"
   },
@@ -41944,7 +41876,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
@@ -42053,7 +41984,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
@@ -42268,7 +42198,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -42536,7 +42465,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -43263,13 +43191,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083,
+      "price": 0.085,
       "cache": {
-       "read": 0.074
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.122
+      "price": 0.125
      }
     }
    },
@@ -43590,7 +43518,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -43740,7 +43667,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -43760,10 +43687,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32
+      "price": 0.25,
+      "cache": {
+       "read": 0.025
+      }
      },
      "output": {
-      "price": 3.2
+      "price": 2
      }
     }
    },
@@ -44251,7 +44181,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -44667,7 +44596,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -55329,13 +55257,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0356,
+      "price": 0.15,
       "cache": {
        "read": 0.03
       }
      },
      "output": {
-      "price": 0.0815
+      "price": 0.5
      }
     },
     "multipliers": [
@@ -55348,12 +55276,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.64607,
+         "price": 0.15333,
          "cache": {
           "read": 0.3
          }
         },
-        "output": 0.83436
+        "output": 0.136
        }
       }
      }
@@ -55433,10 +55361,11 @@
   },
   "z-ai/glm-5.3-flashx": {
    "id": "z-ai/glm-5.3-flashx",
-   "name": "GLM 5.3 FlashX",
+   "name": "GLM-5.3-FlashX",
    "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
    "type": "chat",
-   "family": "glm",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
    "release_date": "2026-09-18",
    "limit": {
     "context": 1048576,
@@ -55444,6 +55373,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -55545,7 +55476,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-09-18",
    "recommended_api": "chat-completions"
   },
@@ -56680,7 +56611,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -56703,13 +56634,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04532,
+      "price": 0.0456,
       "cache": {
-       "read": 0.001442
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.13596
+      "price": 0.27
      }
     }
    },

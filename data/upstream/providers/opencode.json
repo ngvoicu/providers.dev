@@ -5426,7 +5426,7 @@
    "status": "deprecated",
    "release_date": "2025-09-30",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -5496,7 +5496,7 @@
    "status": "deprecated",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -5569,7 +5569,7 @@
    "status": "deprecated",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -5642,7 +5642,7 @@
    "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -5718,7 +5718,7 @@
    "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -14738,7 +14738,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -14879,7 +14878,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "messages"
   },
@@ -14971,7 +14969,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "messages"
   },
@@ -15056,7 +15053,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "messages"
   },

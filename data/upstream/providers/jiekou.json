@@ -1918,7 +1918,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -2157,7 +2156,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -2220,7 +2218,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -2283,7 +2280,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
@@ -2346,7 +2342,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -2409,7 +2404,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -2623,7 +2617,7 @@
    "canonical_id": "zhipuai/glm-4.7",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -2686,7 +2680,7 @@
    "canonical_id": "zhipuai/glm-4.7-flash",
    "release_date": "2026-01-19",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {

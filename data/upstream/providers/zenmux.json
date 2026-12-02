@@ -3747,10 +3747,10 @@
   "moonshotai/kimi-k2.7-code-highspeed": {
    "id": "moonshotai/kimi-k2.7-code-highspeed",
    "name": "Kimi K2.7 Code HighSpeed",
-   "description": "Coding-focused Kimi model, stronger on long-horizon repo work with less overthinking",
+   "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
    "type": "chat",
    "family": "kimi-code",
-   "canonical_id": "moonshotai/kimi-k2.7-code",
+   "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
    "release_date": "2026-06-12",
    "limit": {
     "context": 262144,
@@ -6009,7 +6009,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -6125,7 +6124,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -6315,7 +6313,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -8380,7 +8377,7 @@
    "canonical_id": "zhipuai/glm-4.7-flash",
    "release_date": "2026-01-19",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {
@@ -8452,7 +8449,7 @@
    "canonical_id": "zhipuai/glm-4.7-flashx",
    "release_date": "2026-01-19",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {
@@ -8619,7 +8616,7 @@
    "canonical_id": "zhipuai/glm-5-turbo",
    "release_date": "2026-03-16",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {
@@ -8714,7 +8711,7 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {
@@ -9124,7 +9121,7 @@
    "canonical_id": "zhipuai/glm-5v-turbo",
    "release_date": "2026-04-01",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 128000
    },
    "capabilities": {

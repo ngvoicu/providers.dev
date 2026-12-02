@@ -489,6 +489,94 @@
    "last_updated": "2026-09-23",
    "recommended_api": "chat-completions"
   },
+  "amazon-ergo-1-0": {
+   "id": "amazon-ergo-1-0",
+   "name": "Amazon Ergo 1.0",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048568,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "venice-ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/venice"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://api.venice.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "claude-fable-5": {
    "id": "claude-fable-5",
    "name": "Claude Fable 5",
@@ -5474,97 +5562,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-04",
-   "recommended_api": "chat-completions"
-  },
-  "hy4-preview": {
-   "id": "hy4-preview",
-   "name": "Hy4 Preview",
-   "description": "Preview model for early access evaluation, prototyping, and compatibility testing",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy4-preview",
-   "status": "deprecated",
-   "release_date": "2026-08-28",
-   "limit": {
-    "context": 1048576,
-    "input": 983040,
-    "output": 64000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.0425,
-      "cache": {
-       "read": 0.0525
-      }
-     },
-     "output": {
-      "price": 3.12625
-     }
-    },
-    "web_search": {
-     "price": 10
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "venice-ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/venice"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://api.venice.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-28",
    "recommended_api": "chat-completions"
   },
   "inkling-2-mini": {
@@ -10793,7 +10790,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -11947,7 +11943,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },

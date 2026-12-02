@@ -7071,6 +7071,108 @@
    "last_updated": "2025-12-01",
    "recommended_api": "invoke-model"
   },
+  "global.amazon.ergo-1.0": {
+   "id": "global.amazon.ergo-1.0",
+   "name": "Ergo 1.0 (Global)",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "targets": [
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03,
+       "write": {
+        "30m": 1.25
+       }
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "converse"
+  },
   "global.amazon.nova-2-lite-v1:0": {
    "id": "global.amazon.nova-2-lite-v1:0",
    "name": "Nova 2 Lite (Global)",
@@ -17940,7 +18042,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-18",
    "recommended_api": "converse"
   },
@@ -18038,7 +18139,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-18",
    "recommended_api": "converse"
   },
@@ -18125,7 +18225,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-18",
    "recommended_api": "converse"
   },
@@ -18234,7 +18333,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-06",
    "recommended_api": "converse"
   },
@@ -18338,7 +18436,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-11-25",
    "recommended_api": "converse"
   },
@@ -18445,7 +18542,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-11-25",
    "recommended_api": "converse"
   },
@@ -18656,6 +18752,108 @@
    "open_weights": true,
    "knowledge": "2024-06",
    "last_updated": "2025-08-05",
+   "recommended_api": "converse"
+  },
+  "us.amazon.ergo-1.0": {
+   "id": "us.amazon.ergo-1.0",
+   "name": "Ergo 1.0 (US)",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "targets": [
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.1,
+      "cache": {
+       "read": 0.033,
+       "write": {
+        "30m": 1.375
+       }
+      }
+     },
+     "output": {
+      "price": 3.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool"
+       ],
+       "strict": true,
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
    "recommended_api": "converse"
   },
   "us.amazon.nova-2-lite-v1:0": {

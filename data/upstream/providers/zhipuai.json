@@ -728,7 +728,7 @@
    "canonical_id": "zhipuai/glm-4.6",
    "release_date": "2025-09-30",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -840,7 +840,7 @@
    "canonical_id": "zhipuai/glm-4.6v",
    "release_date": "2025-12-08",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -982,7 +982,7 @@
    "canonical_id": "zhipuai/glm-4.6v-flash",
    "release_date": "2025-12-08",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -1099,7 +1099,7 @@
    "canonical_id": "zhipuai/glm-4.6v-flash",
    "release_date": "2025-12-08",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -1240,7 +1240,7 @@
    "canonical_id": "zhipuai/glm-4.7",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -1376,7 +1376,7 @@
    "canonical_id": "zhipuai/glm-4.7-flash",
    "release_date": "2026-01-19",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -1488,7 +1488,7 @@
    "canonical_id": "zhipuai/glm-4.7-flashx",
    "release_date": "2026-01-19",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -1600,7 +1600,7 @@
    "canonical_id": "zhipuai/glm-5",
    "release_date": "2026-02-12",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -1736,7 +1736,7 @@
    "canonical_id": "zhipuai/glm-5-turbo",
    "release_date": "2026-03-16",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -1872,7 +1872,7 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -2601,6 +2601,129 @@
    "last_updated": "2026-11-02",
    "recommended_api": "chat-completions"
   },
+  "glm-5.4": {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.19516,
+      "cache": {
+       "read": 0.29879,
+       "write": 0
+      }
+     },
+     "output": {
+      "price": 4.18306
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://open.bigmodel.cn/api/paas/v4",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/zai/chat"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "messages": {
+     "base_url": "https://open.bigmodel.cn/api/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/zai-coding-plan/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://open.bigmodel.cn/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/zai-coding-plan/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
   "glm-5v-turbo": {
    "id": "glm-5v-turbo",
    "name": "GLM-5V-Turbo",
@@ -2610,7 +2733,7 @@
    "canonical_id": "zhipuai/glm-5v-turbo",
    "release_date": "2026-04-01",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {

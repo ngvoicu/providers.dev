@@ -2941,10 +2941,10 @@
   "moonshotai/kimi-k3.1-pro-highspeed": {
    "id": "moonshotai/kimi-k3.1-pro-highspeed",
    "name": "Kimi K3.1 Pro Highspeed",
-   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -3889,7 +3889,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },

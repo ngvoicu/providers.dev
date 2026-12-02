@@ -1,6 +1,6 @@
 {
  "id": "privatemode-ai",
- "name": "Privatemode AI",
+ "name": "Privatemode",
  "doc": "https://docs.privatemode.ai/models/overview/",
  "env": [
   "PRIVATEMODE_API_KEY"
@@ -92,6 +92,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -162,6 +163,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -234,6 +236,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -306,6 +309,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -507,12 +511,10 @@
     }
    },
    "cost": {
-    "text": {
+    "audio": {
      "input": {
+      "unit": "minute",
       "price": 0.00462
-     },
-     "output": {
-      "price": 0
      }
     }
    },
@@ -564,12 +566,10 @@
     }
    },
    "cost": {
-    "text": {
+    "audio": {
      "input": {
+      "unit": "minute",
       "price": 0.01618
-     },
-     "output": {
-      "price": 0
      }
     }
    },

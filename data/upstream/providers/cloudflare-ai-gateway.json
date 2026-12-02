@@ -469,7 +469,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -735,7 +734,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -4108,11 +4106,11 @@
     "image": {
      "input": {
       "unit": "image",
-      "price": 0.008
+      "price": 0.0064
      },
      "output": {
       "unit": "image",
-      "price": 0.035,
+      "price": 0.028,
       "overrides": [
        {
         "when": {
@@ -4120,7 +4118,7 @@
           "equals": "1k"
          }
         },
-        "price": 0.02
+        "price": 0.016
        }
       ]
      }
@@ -6095,13 +6093,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 4,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 10
+      "price": 20
      }
     }
    },
@@ -7533,6 +7531,71 @@
    "last_updated": "2025-12-03",
    "recommended_api": "workers-ai-run"
   },
+  "klingai/kling-v3": {
+   "id": "klingai/kling-v3",
+   "name": "Kling v3",
+   "description": "Higher-quality Kling 3.0 video model with first and last frame control and native audio",
+   "type": "video",
+   "family": "kling",
+   "canonical_id": "kuaishou/kling-v3.0-pro",
+   "release_date": "2026-02-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.168,
+      "overrides": [
+       {
+        "when": {
+         "generate_audio": {
+          "equals": false
+         }
+        },
+        "price": 0.112
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-05",
+   "recommended_api": "workers-ai-run"
+  },
   "klingai/kling-v3-image": {
    "id": "klingai/kling-v3-image",
    "name": "Kling v3 Image",
@@ -7588,6 +7651,73 @@
    "last_updated": "2026-02-05",
    "recommended_api": "workers-ai-run"
   },
+  "klingai/kling-v3-motion-control": {
+   "id": "klingai/kling-v3-motion-control",
+   "name": "Kling v3 Motion Control",
+   "description": "Higher-quality Kling 3.0 video model with first and last frame control and native audio",
+   "type": "video",
+   "family": "kling",
+   "canonical_id": "kuaishou/kling-v3.0-pro",
+   "release_date": "2026-02-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.126,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.168
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/quicktime"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-05",
+   "recommended_api": "workers-ai-run"
+  },
   "klingai/kling-v3-omni": {
    "id": "klingai/kling-v3-omni",
    "name": "Kling v3 Omni",
@@ -7611,6 +7741,24 @@
     },
     "reasoning": {
      "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.145,
+      "overrides": [
+       {
+        "when": {
+         "generate_audio": {
+          "equals": false
+         }
+        },
+        "price": 0.113
+       }
+      ]
+     }
     }
    },
    "modalities": {
@@ -8073,6 +8221,24 @@
      "supported": false
     }
    },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.14,
+      "overrides": [
+       {
+        "when": {
+         "generate_audio": {
+          "equals": false
+         }
+        },
+        "price": 0.07
+       }
+      ]
+     }
+    }
+   },
    "modalities": {
     "input": [
      "text"
@@ -8091,6 +8257,248 @@
    },
    "open_weights": false,
    "last_updated": "2025-12-03",
+   "recommended_api": "workers-ai-run"
+  },
+  "lightricks/audio-to-video": {
+   "id": "lightricks/audio-to-video",
+   "name": "LTX Audio-to-Video",
+   "description": "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes",
+   "type": "video",
+   "family": "ltx",
+   "canonical_id": "lightricks/ltx-2.3-pro",
+   "release_date": "2026-03-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.06,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "1920x1080",
+           "1080x1920"
+          ]
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "2560x1440",
+           "1440x2560"
+          ]
+         }
+        },
+        "price": 0.18
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "3840x2160",
+           "2160x3840"
+          ]
+         }
+        },
+        "price": 0.34
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/ogg"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-03-05",
+   "recommended_api": "workers-ai-run"
+  },
+  "lightricks/ltx-2-3-pro": {
+   "id": "lightricks/ltx-2-3-pro",
+   "name": "LTX-2.3 Pro",
+   "description": "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes",
+   "type": "video",
+   "family": "ltx",
+   "canonical_id": "lightricks/ltx-2.3-pro",
+   "release_date": "2026-03-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.04,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "1920x1080",
+           "1080x1920"
+          ]
+         }
+        },
+        "price": 0.08
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "2560x1440",
+           "1440x2560"
+          ]
+         }
+        },
+        "price": 0.16
+       },
+       {
+        "when": {
+         "resolution": {
+          "in": [
+           "3840x2160",
+           "2160x3840"
+          ]
+         }
+        },
+        "price": 0.32
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-03-05",
+   "recommended_api": "workers-ai-run"
+  },
+  "lightricks/ltx-2-retake": {
+   "id": "lightricks/ltx-2-retake",
+   "name": "LTX-2 Retake",
+   "description": "Lightricks video model with synchronized audio, up to 4K, for text, image and audio to video and video retakes",
+   "type": "video",
+   "family": "ltx",
+   "canonical_id": "lightricks/ltx-2.3-pro",
+   "release_date": "2026-03-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-matroska"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-03-05",
    "recommended_api": "workers-ai-run"
   },
   "meta/muse-ember-1.0": {
@@ -11861,10 +12269,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       },
       "overrides": [
        {
@@ -11873,16 +12281,16 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
-         "write": 10
+         "read": 1,
+         "write": 12.5
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -11890,7 +12298,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
@@ -12129,7 +12537,7 @@
       "price": 10,
       "cache": {
        "read": 1,
-       "write": 12
+       "write": 12.5
       },
       "overrides": [
        {
@@ -12931,10 +13339,10 @@
           "gt": 272000
          }
         },
-        "price": 12,
+        "price": 16,
         "cache": {
-         "read": 0.6,
-         "write": 15
+         "read": 0.8,
+         "write": 20
         }
        }
       ]
@@ -13089,10 +13497,10 @@
           "gt": 272000
          }
         },
-        "price": 3,
+        "price": 4,
         "cache": {
-         "read": 0.15,
-         "write": 3.75
+         "read": 0.2,
+         "write": 5
         }
        }
       ]
@@ -14095,6 +14503,118 @@
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
+  "pruna/p-image-edit": {
+   "id": "pruna/p-image-edit",
+   "name": "P-Image-Edit",
+   "description": "Pruna's sub-second image editing model that edits and composes 1-5 reference images from text instructions",
+   "type": "image",
+   "family": "p-image-edit",
+   "canonical_id": "pruna/p-image-edit",
+   "release_date": "2025-12-01",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-01",
+   "recommended_api": "workers-ai-run"
+  },
+  "pruna/p-image-edit-lora": {
+   "id": "pruna/p-image-edit-lora",
+   "name": "P-Image-Edit-LoRA",
+   "description": "P-Image-Edit with custom LoRA weights from Hugging Face for learned styles and edits",
+   "type": "image",
+   "family": "p-image-edit",
+   "canonical_id": "pruna/p-image-edit-lora",
+   "release_date": "2026-02-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-02-12",
+   "recommended_api": "workers-ai-run"
+  },
   "pruna/z-image-turbo": {
    "id": "pruna/z-image-turbo",
    "name": "Z-Image-Turbo",
@@ -14148,6 +14668,171 @@
    },
    "open_weights": true,
    "last_updated": "2025-11-26",
+   "recommended_api": "workers-ai-run"
+  },
+  "recraft-ai/recraft-creative-upscale": {
+   "id": "recraft-ai/recraft-creative-upscale",
+   "name": "Recraft Creative Upscale",
+   "description": "Recraft upscaler that raises resolution and regenerates fine detail, textures and faces",
+   "type": "image",
+   "family": "recraft-creative-upscale",
+   "canonical_id": "recraft/recraft-creative-upscale",
+   "release_date": "2024-05-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-05-20",
+   "recommended_api": "workers-ai-run"
+  },
+  "recraft-ai/recraft-crisp-upscale": {
+   "id": "recraft-ai/recraft-crisp-upscale",
+   "name": "Recraft Crisp Upscale",
+   "description": "Recraft upscaler that raises resolution and sharpens an image while keeping its content the same",
+   "type": "image",
+   "family": "recraft-crisp-upscale",
+   "canonical_id": "recraft/recraft-crisp-upscale",
+   "release_date": "2024-05-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.004
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/webp",
+     "image/png"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-05-20",
+   "recommended_api": "workers-ai-run"
+  },
+  "recraft-ai/recraft-v3-svg": {
+   "id": "recraft-ai/recraft-v3-svg",
+   "name": "Recraft V3 SVG",
+   "description": "Recraft V3 model that generates SVG images",
+   "type": "image",
+   "family": "recraft",
+   "canonical_id": "recraft/recraft-v3-vector",
+   "release_date": "2024-10-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-10-30",
    "recommended_api": "workers-ai-run"
   },
   "recraft/recraftv3": {
@@ -15216,75 +15901,6 @@
    "last_updated": "2026-10-14",
    "recommended_api": "workers-ai-run"
   },
-  "unbiased/pareto": {
-   "id": "unbiased/pareto",
-   "name": "Pareto",
-   "description": "Blended multimodal model that runs multiple language models in parallel and returns a synthesized answer",
-   "type": "chat",
-   "family": "pareto",
-   "canonical_id": "unbiased/pareto",
-   "release_date": "2026-09-17",
-   "limit": {
-    "context": 262144,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 7.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
-     "sdk": {
-      "aisdk": "ai-gateway-provider",
-      "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-09-17",
-   "recommended_api": "chat-completions"
-  },
   "xai/grok-4.20-0309-non-reasoning": {
    "id": "xai/grok-4.20-0309-non-reasoning",
    "name": "Grok 4.20 (Non-Reasoning)",
@@ -16331,6 +16947,90 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-22",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.3": {
+   "id": "z-ai/glm-5.3",
+   "name": "GLM-5.3",
+   "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+     "sdk": {
+      "aisdk": "ai-gateway-provider",
+      "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/cloudflare-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
    "recommended_api": "chat-completions"
   }
  }

@@ -477,7 +477,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -539,7 +538,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },

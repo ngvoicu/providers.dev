@@ -1037,7 +1037,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -1120,7 +1119,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -1373,7 +1371,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -1471,7 +1468,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -5728,6 +5724,7 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4",
+   "status": "deprecated",
    "release_date": "2024-12-12",
    "limit": {
     "context": 16384,

@@ -404,30 +404,30 @@
   },
   "amazon/ergo-1.0": {
    "id": "amazon/ergo-1.0",
-   "name": "Amazon: Ergo 1.0",
-   "description": "Ergo 1.0 is an open-weight agentic reasoning model from Amazon, built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters....",
+   "name": "Ergo 1.0",
+   "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
    "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
     "context": 1048568,
     "output": 131072
    },
    "capabilities": {
-    "temperature": false,
-    "structured_output": false,
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
      "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
+      "high"
      ]
     }
    },
@@ -436,16 +436,12 @@
      "input": {
       "price": 1,
       "cache": {
-       "read": 0.03,
-       "write": 1.25
+       "read": 0.03
       }
      },
      "output": {
       "price": 3
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -462,10 +458,16 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
+   "knowledge": "2026-05",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -3648,9 +3650,10 @@
   "deepseek/deepseek-v3.1-terminus": {
    "id": "deepseek/deepseek-v3.1-terminus",
    "name": "DeepSeek: DeepSeek V3.1 Terminus",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
+   "description": "Update to the hybrid-reasoning DeepSeek-V3.1 with steadier language output and stronger code and search agents",
    "type": "chat",
    "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.1-terminus",
    "release_date": "2025-09-22",
    "limit": {
     "context": 163840,
@@ -3658,6 +3661,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -3704,7 +3709,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2025-09-22",
    "recommended_api": "chat-completions"
   },
@@ -3781,9 +3786,10 @@
   "deepseek/deepseek-v3.2-exp": {
    "id": "deepseek/deepseek-v3.2-exp",
    "name": "DeepSeek: DeepSeek V3.2 Exp",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
+   "description": "Experimental DeepSeek model built on V3.1-Terminus that adds DeepSeek Sparse Attention for cheaper long-context work",
    "type": "chat",
    "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2-exp",
    "release_date": "2025-09-29",
    "limit": {
     "context": 163840,
@@ -3791,6 +3797,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -3837,16 +3845,17 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2025-09-29",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v3.2-thinking": {
    "id": "deepseek/deepseek-v3.2-thinking",
    "name": "DeepSeek: DeepSeek V3.2 Thinking",
-   "description": "DeepSeek‑V3.2 from DeepSeek harmonizes high computational efficiency with superior reasoning and agent performance. It builds on three main techniques: DeepSeek Sparse Attention for long‑context efficiency, a scalable reinforcement learning framework, and a large‑scale agentic task synthesis pipeline. This model excels at long-context reasoning and agentic tasks, efficiently handling extended inputs while maintaining strong accuracy. Its sparse attention design enables it to process complex, multi-step workflows without excessive compute costs. Overall, DeepSeek‑V3.2 targets long‑context reasoning, tool‑using agents, and efficient deployment in production environments.",
+   "description": "Hybrid-reasoning DeepSeek model with thinking and non-thinking modes, sparse attention, and tool-use",
    "type": "chat",
    "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
     "context": 128000,
@@ -3854,6 +3863,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -3903,7 +3914,8 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
+   "knowledge": "2024-07",
    "last_updated": "2025-12-01",
    "recommended_api": "chat-completions"
   },
@@ -3917,7 +3929,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -3941,13 +3953,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.12,
       "cache": {
-       "read": 0.018
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.17
      }
     }
    },
@@ -4159,13 +4171,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.84683,
+      "price": 0.75386,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5369
+      "price": 1.5099
      }
     }
    },
@@ -4528,13 +4540,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.4,
+      "price": 1.2,
       "cache": {
-       "read": 0.048
+       "read": 0.024
       }
      },
      "output": {
-      "price": 9.6,
+      "price": 4.8,
       "reasoning": 0
      }
     }
@@ -8607,6 +8619,7 @@
    "description": "Ling 3.1 Flash 1019 is InclusionAI's updated hybrid reasoning language model for coding, multi-step analysis, and tool-using agents. Its mixture-of-experts architecture has 560B total parameters with 25B active per token, and its 1M-token context window supports long-document analysis and extended agentic workflows.",
    "type": "chat",
    "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.1-flash-1019",
    "release_date": "2026-10-30",
    "limit": {
     "context": 1000000,
@@ -8614,6 +8627,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -8664,7 +8679,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-10-30",
    "recommended_api": "chat-completions"
   },
@@ -10340,13 +10355,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.25,
       "cache": {
-       "read": 0.04
+       "read": 0.03
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.1
      }
     }
    },
@@ -14388,8 +14403,8 @@
    "canonical_id": "nvidia/nemotron-3.5-lightning",
    "release_date": "2026-08-11",
    "limit": {
-    "context": 262144,
-    "output": 235929
+    "context": 1048576,
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -22123,75 +22138,6 @@
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
-  "particle-ai/particle-1:free": {
-   "id": "particle-ai/particle-1:free",
-   "name": "Particle AI: Particle-1 (free)",
-   "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
-   "type": "chat",
-   "family": "particle",
-   "release_date": "2026-10-28",
-   "limit": {
-    "context": 1048576,
-    "output": 943718
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-28",
-   "recommended_api": "chat-completions"
-  },
   "particle/particle-1": {
    "id": "particle/particle-1",
    "name": "Particle-1",
@@ -23564,7 +23510,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -23630,7 +23575,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -23693,7 +23637,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-31",
    "recommended_api": "chat-completions"
   },
@@ -23760,7 +23703,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
@@ -23826,7 +23768,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
@@ -23889,7 +23830,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -23961,7 +23901,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -24456,13 +24395,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0425,
+      "price": 0.038,
       "cache": {
-       "read": 0.03825
+       "read": 0.034
       }
      },
      "output": {
-      "price": 0.0625
+      "price": 0.056
      }
     }
    },
@@ -24732,7 +24671,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -24899,7 +24837,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -25211,7 +25149,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -25447,7 +25384,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -26371,13 +26307,13 @@
    "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
-  "reflection/beam-free": {
-   "id": "reflection/beam-free",
-   "name": "Reflection: Beam 1.0 (Free)",
-   "description": "Beam is Reflection’s reasoning model for coding and agentic workflows, combining strong coding capabilities with fast, low-latency inference.",
+  "reflection/beam-contributor": {
+   "id": "reflection/beam-contributor",
+   "name": "Reflection: Beam 1.0 Contributor",
+   "description": "Beam 1.0 Contributor is Reflection's Beam reasoning model for coding and agentic workflows, offered free under contributor terms: Reflection may use prompts and outputs to improve its models.",
    "type": "chat",
-   "family": "beam-free",
-   "release_date": "2026-10-16",
+   "family": "beam",
+   "release_date": "2026-12-01",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -26404,10 +26340,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
      },
      "output": {
-      "price": 0
+      "price": 0,
+      "reasoning": 0
      }
     }
    },
@@ -26434,7 +26374,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-16",
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "rekaai/reka-edge": {
@@ -31528,7 +31468,7 @@
    "release_date": "2026-08-26",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -31598,7 +31538,8 @@
    "name": "Z.ai: GLM 5.3 FlashX",
    "description": "GLM-5.3-FlashX is the high-speed variant of Z.ai's GLM-5.3-Flash, a native multimodal model delivering inference speeds of up to 200 tokens/s. Built on the same hybrid sparse and linear attention architecture...",
    "type": "chat",
-   "family": "glm",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
    "release_date": "2026-09-18",
    "limit": {
     "context": 1048576,
@@ -31606,6 +31547,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -31661,7 +31604,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-09-18",
    "recommended_api": "chat-completions"
   },
@@ -32353,7 +32296,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,

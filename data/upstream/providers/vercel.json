@@ -320,7 +320,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -424,7 +423,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-31",
    "recommended_api": "chat-completions"
   },
@@ -529,7 +527,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
@@ -792,7 +789,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -905,7 +901,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-24",
    "recommended_api": "chat-completions"
   },
@@ -1193,7 +1188,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -1573,7 +1567,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -2029,7 +2022,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -3740,6 +3732,8 @@
    "name": "Ergo 1.0",
    "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
     "context": 1048576,
@@ -3750,6 +3744,9 @@
      "implicit": true,
      "explicit": true
     },
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -3758,10 +3755,11 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh",
+      "max"
      ]
     }
    },
@@ -3843,7 +3841,8 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
+   "knowledge": "2026-05",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -11337,13 +11336,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.4,
+      "price": 1.2,
       "cache": {
-       "read": 0.048
+       "read": 0.024
       }
      },
      "output": {
-      "price": 9.6
+      "price": 4.8
      }
     }
    },
@@ -18324,6 +18323,7 @@
    "description": "Efficient model for low-latency assistance, extraction, and routine automation",
    "type": "chat",
    "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.1-flash-1019",
    "release_date": "2026-10-30",
    "limit": {
     "context": 1000000,
@@ -18333,6 +18333,9 @@
     "cache": {
      "implicit": true
     },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -18420,7 +18423,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-10-30",
    "recommended_api": "chat-completions"
   },
@@ -40370,10 +40373,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.125,
+      "cache": {
+       "read": 0.015
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.4
      }
     }
    },
@@ -40449,14 +40455,13 @@
    "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
-  "reflection/beam-free": {
-   "id": "reflection/beam-free",
-   "name": "Beam 1.0 (Free)",
-   "description": "Free provider route for experiments, demos, and cost-sensitive chat workloads",
+  "reflection/beam-contributor": {
+   "id": "reflection/beam-contributor",
+   "name": "Beam 1.0 Contributor",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
-   "family": "beam-free",
-   "canonical_id": "reflection/beam-1.0-501b-a23b",
-   "release_date": "2026-10-05",
+   "family": "beam",
+   "release_date": "2026-12-01",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -40465,10 +40470,6 @@
     "cache": {
      "implicit": true
     },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -40520,9 +40521,6 @@
        ],
        "updates": []
       }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
      }
     },
     "responses": {
@@ -40562,9 +40560,8 @@
      }
     }
    },
-   "open_weights": true,
-   "knowledge": "2026-06-30",
-   "last_updated": "2026-10-16",
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "sakana/fugu-max": {

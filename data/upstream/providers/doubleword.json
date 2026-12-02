@@ -142,7 +142,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },

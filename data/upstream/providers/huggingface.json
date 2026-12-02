@@ -6,6 +6,91 @@
   "HF_TOKEN"
  ],
  "models": {
+  "Amazon-FMR/Ergo": {
+   "id": "Amazon-FMR/Ergo",
+   "name": "Ergo 1.0",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1
+     },
+     "output": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "BAAI/bge-base-en-v1.5": {
    "id": "BAAI/bge-base-en-v1.5",
    "name": "BGE Base EN v1.5",
@@ -334,7 +419,7 @@
    "canonical_id": "gryphe/mythomax-l2-13b",
    "release_date": "2023-08-10",
    "limit": {
-    "context": 4096,
+    "context": 8192,
     "output": 3200
    },
    "capabilities": {
@@ -1481,7 +1566,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -1559,7 +1643,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-31",
    "recommended_api": "chat-completions"
   },
@@ -1637,7 +1720,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -1714,7 +1796,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-09",
    "last_updated": "2026-02-03",
    "recommended_api": "chat-completions"
   },
@@ -1961,7 +2042,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -2045,7 +2125,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-03-31",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -2467,7 +2546,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-15",
    "recommended_api": "chat-completions"
   },
@@ -2500,10 +2578,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083
+      "price": 0.085
      },
      "output": {
-      "price": 0.122
+      "price": 0.125
      }
     }
    },
@@ -4087,10 +4165,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85697
+      "price": 0.75386
      },
      "output": {
-      "price": 1.5228
+      "price": 1.5099
      }
     }
    },
@@ -4725,10 +4803,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -5950,10 +6028,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3
+      "price": 0.25
      },
      "output": {
-      "price": 1.2
+      "price": 1.1
      }
     }
    },
@@ -7667,8 +7745,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 524288,
-    "output": 524288
+    "context": 1048576,
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,

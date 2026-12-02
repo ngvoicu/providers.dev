@@ -56,7 +56,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -75,7 +75,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -151,7 +151,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -172,7 +172,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -189,7 +189,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -267,7 +267,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -288,7 +288,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -305,7 +305,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -384,7 +384,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -405,7 +405,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -422,7 +422,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -504,7 +504,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -525,7 +525,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -542,7 +542,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -625,7 +625,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -646,7 +646,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -663,7 +663,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -737,7 +737,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -756,7 +756,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -827,7 +827,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -846,7 +846,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -920,7 +920,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -939,7 +939,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -955,7 +955,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -1030,7 +1030,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -1049,7 +1049,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -1065,7 +1065,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -1129,7 +1129,7 @@
    },
    "api": {
     "videos": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com",
+     "base_url": "https://token-plan.maas.qwencloudapi.com",
      "sdk": {
       "aisdk": "@ai-sdk/alibaba"
      }
@@ -1183,7 +1183,7 @@
    },
    "api": {
     "videos": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com",
+     "base_url": "https://token-plan.maas.qwencloudapi.com",
      "sdk": {
       "aisdk": "@ai-sdk/alibaba"
      }
@@ -1234,7 +1234,7 @@
    },
    "api": {
     "videos": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com",
+     "base_url": "https://token-plan.maas.qwencloudapi.com",
      "sdk": {
       "aisdk": "@ai-sdk/alibaba"
      }
@@ -1312,7 +1312,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -1331,7 +1331,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -1420,7 +1420,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -1439,7 +1439,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -1529,7 +1529,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -1548,7 +1548,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -1671,7 +1671,7 @@
    },
    "api": {
     "speech": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/api/v1",
      "path": "/services/audio/tts/SpeechSynthesizer",
      "sdk": {}
     }
@@ -1728,7 +1728,7 @@
    },
    "api": {
     "images": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/api/v1",
      "sdk": {
       "opencodeai": "@opencode/ai/providers/alibaba/images"
      }
@@ -1786,7 +1786,7 @@
    },
    "api": {
     "images": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/api/v1",
      "sdk": {
       "opencodeai": "@opencode/ai/providers/alibaba/images"
      }
@@ -1922,7 +1922,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -1942,7 +1942,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -1959,7 +1959,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2047,7 +2047,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2067,7 +2067,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2084,7 +2084,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2103,7 +2103,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -2161,7 +2160,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2180,7 +2179,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2196,7 +2195,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2282,7 +2281,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2302,7 +2301,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2319,7 +2318,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2338,7 +2337,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -2413,7 +2411,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2433,7 +2431,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2450,7 +2448,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2545,7 +2543,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2565,7 +2563,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2582,7 +2580,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2678,7 +2676,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2698,7 +2696,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2715,7 +2713,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2812,7 +2810,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
@@ -2832,7 +2830,7 @@
      }
     },
     "responses": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/compatible-mode/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/compatible-mode/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
@@ -2849,7 +2847,7 @@
      }
     },
     "messages": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/apps/anthropic/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/apps/anthropic/v1",
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
@@ -2916,7 +2914,7 @@
    },
    "api": {
     "images": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/api/v1",
      "sdk": {
       "opencodeai": "@opencode/ai/providers/alibaba/images"
      }
@@ -2971,7 +2969,7 @@
    },
    "api": {
     "images": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com/api/v1",
+     "base_url": "https://token-plan.maas.qwencloudapi.com/api/v1",
      "sdk": {
       "opencodeai": "@opencode/ai/providers/alibaba/images"
      }
@@ -3032,7 +3030,7 @@
    },
    "api": {
     "videos": {
-     "base_url": "https://token-plan.ap-southeast-1.maas.aliyuncs.com",
+     "base_url": "https://token-plan.maas.qwencloudapi.com",
      "sdk": {
       "aisdk": "@ai-sdk/alibaba"
      }

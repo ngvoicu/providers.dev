@@ -39,11 +39,7 @@
       "medium",
       "high",
       "max"
-     ],
-     "budget": {
-      "min": 1,
-      "max": 393216
-     }
+     ]
     }
    },
    "cost": {
@@ -3582,7 +3578,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -3968,7 +3963,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -4289,7 +4283,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-02",
    "recommended_api": "chat-completions"
   },
@@ -5662,7 +5655,7 @@
    "release_date": "2026-09-16",
    "limit": {
     "context": 1024000,
-    "output": 131072
+    "output": 64000
    },
    "capabilities": {
     "cache": {

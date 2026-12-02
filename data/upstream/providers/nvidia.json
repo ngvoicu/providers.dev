@@ -281,6 +281,58 @@
    "last_updated": "2026-01-15",
    "recommended_api": "images"
   },
+  "fastino/gliner2-pii": {
+   "id": "fastino/gliner2-pii",
+   "name": "GLiNER2 PII",
+   "description": "Multilingual PII detection model that returns entity spans and confidence scores for 42 PII types across 7 languages",
+   "type": "extraction",
+   "canonical_id": "fastino/gliner2-pii",
+   "release_date": "2026-05-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-05-10",
+   "recommended_api": "chat-completions"
+  },
   "google/google-paligemma": {
    "id": "google/google-paligemma",
    "name": "paligemma",

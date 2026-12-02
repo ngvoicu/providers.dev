@@ -867,7 +867,7 @@
    "status": "deprecated",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {

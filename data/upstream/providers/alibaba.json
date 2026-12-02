@@ -888,7 +888,7 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -4611,7 +4611,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
@@ -4879,7 +4878,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04",
    "recommended_api": "chat-completions"
   },
@@ -5057,7 +5055,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -6094,7 +6091,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-02-16",
    "recommended_api": "chat-completions"
   },
@@ -6666,7 +6662,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
@@ -7192,7 +7187,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2026-06-04",
    "recommended_api": "chat-completions"
   },

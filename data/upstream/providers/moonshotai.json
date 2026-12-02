@@ -302,10 +302,10 @@
   "kimi-k2.7-code-highspeed": {
    "id": "kimi-k2.7-code-highspeed",
    "name": "Kimi K2.7 Code HighSpeed",
-   "description": "Coding-focused Kimi model, stronger on long-horizon repo work with less overthinking",
+   "description": "Lower-latency Kimi Code variant for interactive edits and coding-agent loops",
    "type": "chat",
    "family": "kimi-code",
-   "canonical_id": "moonshotai/kimi-k2.7-code",
+   "canonical_id": "moonshotai/kimi-k2.7-code-highspeed",
    "status": "deprecated",
    "release_date": "2026-06-12",
    "limit": {
@@ -759,10 +759,10 @@
   "kimi-k3.1-pro-highspeed": {
    "id": "kimi-k3.1-pro-highspeed",
    "name": "Kimi K3.1 Pro Highspeed",
-   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
-   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,

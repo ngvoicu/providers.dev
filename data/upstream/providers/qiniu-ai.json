@@ -265,8 +265,10 @@
   "deepseek/deepseek-v3.2-exp-thinking": {
    "id": "deepseek/deepseek-v3.2-exp-thinking",
    "name": "DeepSeek/DeepSeek-V3.2-Exp-Thinking",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
+   "description": "Experimental DeepSeek model built on V3.1-Terminus that adds DeepSeek Sparse Attention for cheaper long-context work",
    "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3.2-exp",
    "status": "deprecated",
    "release_date": "2025-09-29",
    "limit": {
@@ -275,6 +277,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -317,7 +321,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2025-09-29",
    "recommended_api": "chat-completions"
   },
@@ -2270,7 +2274,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -2667,7 +2670,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -2767,7 +2769,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-22",
    "recommended_api": "chat-completions"
   },
@@ -2867,7 +2868,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -2967,7 +2967,6 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-04",
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
@@ -3031,7 +3030,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },
@@ -3095,7 +3093,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-09",
    "recommended_api": "chat-completions"
   },

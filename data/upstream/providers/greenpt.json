@@ -449,7 +449,7 @@
    "status": "deprecated",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 200000,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -2618,7 +2618,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-21",
    "recommended_api": "chat-completions"
   },
@@ -2681,7 +2680,6 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-04",
    "last_updated": "2025-07-31",
    "recommended_api": "chat-completions"
   },

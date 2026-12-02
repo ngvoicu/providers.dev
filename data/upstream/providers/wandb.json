@@ -51,7 +51,11 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/x-matroska"
     ],
     "output": [
      "text"
@@ -123,7 +127,13 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic"
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -195,7 +205,13 @@
      "image/png",
      "image/tiff",
      "image/webp",
-     "image/heic"
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -606,7 +622,8 @@
      "image/jpeg",
      "image/webp",
      "image/heic",
-     "image/heif"
+     "image/heif",
+     "video"
     ],
     "output": [
      "text"
@@ -677,7 +694,8 @@
      "image/jpeg",
      "image/webp",
      "image/heic",
-     "image/heif"
+     "image/heif",
+     "video"
     ],
     "output": [
      "text"
@@ -948,7 +966,16 @@
      "image/webp",
      "image/bmp",
      "image/heic",
-     "image/heif"
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
     ],
     "output": [
      "text"
@@ -1021,7 +1048,16 @@
      "image/webp",
      "image/bmp",
      "image/heic",
-     "image/heif"
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
     ],
     "output": [
      "text"
@@ -1224,7 +1260,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "video/mp4"
     ],
     "output": [
      "text"
@@ -1633,7 +1670,10 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
