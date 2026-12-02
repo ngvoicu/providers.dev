@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://raw.githubusercontent.com/ngvoicu/groundtruth/main/docs/benchmark/schema/workday-run.schema.json",
  "title": "One run of the working-day benchmark",
- "description": "results/workday/<id>/run.json: one scenario on one route and model on one day, its arms side by side. Built from the run's raw files by harness/workday_report.py and never edited by hand. Every key is always present; null is 'not known', [] is 'none'. Dollars are US dollars at list price from providers.dev on the run date.",
+ "description": "results/workday/<id>/run.json: one scenario on one route and model on one day, its arms side by side. Built from the run's raw files by harness/workday_report.py and never edited by hand. Every key is always present; null is 'not known', [] is 'none'. Dollars are US dollars at list price from providers.dev on the run date. A plan's meter readings are never in it: they stay in the run's private records outside the repository (the owner, 2026-12-02).",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -21,7 +21,6 @@
   "comparisons",
   "through_provimux",
   "noise",
-  "meter",
   "account_free",
   "not_run",
   "caveats",
@@ -176,8 +175,12 @@
      "type": "string"
     },
     "generated_at": {
-     "type": "string",
-     "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$",
+     "description": "The dataset's own time, as the API answered it; null where the run did not keep it (run 1 kept only the dataset's version)."
     },
     "read_at": {
      "type": "string",
@@ -357,55 +360,6 @@
     }
    }
   },
-  "meter": {
-   "type": [
-    "object",
-    "null"
-   ],
-   "additionalProperties": false,
-   "required": [
-    "unit",
-    "before",
-    "after",
-    "used",
-    "reserve",
-    "foreign_use_suspected"
-   ],
-   "properties": {
-    "unit": {
-     "type": "string",
-     "description": "What the provider's meter counts, in its own words."
-    },
-    "before": {
-     "type": [
-      "number",
-      "null"
-     ]
-    },
-    "after": {
-     "type": [
-      "number",
-      "null"
-     ]
-    },
-    "used": {
-     "type": [
-      "number",
-      "null"
-     ]
-    },
-    "reserve": {
-     "type": [
-      "number",
-      "null"
-     ],
-     "description": "The reading at which the run would have stopped."
-    },
-    "foreign_use_suspected": {
-     "type": "boolean"
-    }
-   }
-  },
   "account_free": {
    "type": [
     "string",
@@ -522,6 +476,10 @@
     "price_from",
     "rates",
     "tiers",
+    "next_change",
+    "introductory",
+    "service_tiers",
+    "retention",
     "cache_short_s",
     "cache_long_s"
    ],
@@ -546,88 +504,135 @@
     "rates": {
      "type": "array",
      "items": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-       "meter",
-       "lifetime_s",
-       "usd_per_million"
-      ],
-      "properties": {
-       "meter": {
-        "enum": [
-         "input",
-         "cache_read",
-         "cache_write",
-         "output"
-        ]
-       },
-       "lifetime_s": {
-        "type": [
-         "integer",
-         "null"
-        ],
-        "minimum": 0,
-        "description": "A cache-write rate's lifetime; null for a rate of every lifetime and for the other meters."
-       },
-       "usd_per_million": {
-        "type": "number",
-        "minimum": 0
-       }
-      }
+      "$ref": "#/$defs/rate"
      }
     },
     "tiers": {
      "type": "array",
      "items": {
+      "$ref": "#/$defs/tier"
+     },
+     "description": "The price by size of request (R3): price_at_publication's tiers, else the safe price's statement's. A part a tier does not state keeps the rate below it; a tier that states a write replaces the writes below it."
+    },
+    "next_change": {
+     "$ref": "#/$defs/change"
+    },
+    "introductory": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": false,
+     "required": [
+      "list_from",
+      "price_in",
+      "price_out"
+     ],
+     "properties": {
+      "list_from": {
+       "type": "string",
+       "pattern": "^20\\d\\d-\\d\\d-\\d\\d$"
+      },
+      "price_in": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      },
+      "price_out": {
+       "type": [
+        "number",
+        "null"
+       ],
+       "minimum": 0
+      }
+     },
+     "description": "R4: pricing.introductory: before list_from its price_in and price_out, and no cache price. The benchmark refuses an entry whose introductory price is in effect during the run."
+    },
+    "service_tiers": {
+     "type": "array",
+     "items": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-       "input_tokens_above",
-       "rates"
+       "value",
+       "rates",
+       "tiers",
+       "next_change"
       ],
       "properties": {
-       "input_tokens_above": {
-        "type": "integer",
-        "minimum": 0
+       "value": {
+        "type": "string"
        },
        "rates": {
         "type": "array",
         "items": {
-         "type": "object",
-         "additionalProperties": false,
-         "required": [
-          "meter",
-          "lifetime_s",
-          "usd_per_million"
-         ],
-         "properties": {
-          "meter": {
-           "enum": [
-            "input",
-            "cache_read",
-            "cache_write",
-            "output"
-           ]
-          },
-          "lifetime_s": {
-           "type": [
-            "integer",
-            "null"
-           ],
-           "minimum": 0,
-           "description": "A cache-write rate's lifetime; null for a rate of every lifetime and for the other meters."
-          },
-          "usd_per_million": {
-           "type": "number",
-           "minimum": 0
-          }
-         }
+         "$ref": "#/$defs/rate"
         }
+       },
+       "tiers": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/tier"
+        }
+       },
+       "next_change": {
+        "$ref": "#/$defs/change"
        }
       }
      },
-     "description": "The price by size of request, every part filled."
+     "description": "Row 9: a service tier's own price, never the base price."
+    },
+    "retention": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "additionalProperties": false,
+     "required": [
+      "options",
+      "default"
+     ],
+     "properties": {
+      "options": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "value",
+         "retention_s",
+         "profile"
+        ],
+        "properties": {
+         "value": {
+          "type": "string"
+         },
+         "retention_s": {
+          "type": [
+           "integer",
+           "null"
+          ],
+          "minimum": 0
+         },
+         "profile": {
+          "type": [
+           "string",
+           "null"
+          ]
+         }
+        }
+       }
+      },
+      "default": {
+       "type": [
+        "string",
+        "null"
+       ]
+      }
+     },
+     "description": "R5: the entry's cache.retention control: each option's value, seconds and profile, and the default. null where the run did not keep it (run 1)."
     },
     "cache_short_s": {
      "type": [
@@ -1548,6 +1553,92 @@
      "description": "The arm's raw files, relative to the run's folder."
     }
    }
+  },
+  "rate": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "meter",
+    "lifetime_s",
+    "usd_per_million"
+   ],
+   "properties": {
+    "meter": {
+     "enum": [
+      "input",
+      "cache_read",
+      "cache_write",
+      "output"
+     ]
+    },
+    "lifetime_s": {
+     "type": [
+      "integer",
+      "null"
+     ],
+     "minimum": 0,
+     "description": "A cache-write rate's lifetime; null for a rate of every lifetime and for the other meters."
+    },
+    "usd_per_million": {
+     "type": "number",
+     "minimum": 0
+    }
+   }
+  },
+  "tier": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "input_tokens_above",
+    "rates"
+   ],
+   "properties": {
+    "input_tokens_above": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "rates": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/rate"
+     }
+    }
+   }
+  },
+  "change": {
+   "type": [
+    "object",
+    "null"
+   ],
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "rates",
+    "tiers"
+   ],
+   "properties": {
+    "at": {
+     "type": "string",
+     "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+    },
+    "rates": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/rate"
+     }
+    },
+    "tiers": {
+     "type": [
+      "array",
+      "null"
+     ],
+     "items": {
+      "$ref": "#/$defs/tier"
+     },
+     "description": "null: the tiers before the change hold."
+    }
+   },
+   "description": "R4: price_at_publication.next_change: from `at` these rates. The benchmark refuses an entry whose change falls inside the run's day."
   }
  }
 }

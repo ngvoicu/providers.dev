@@ -8,9 +8,8 @@
 // know refuses the file. Every figure a page shows (a total, a percentage, a verdict, the cost of a miss, `latest`,
 // the standing differences) is a field of the file: nothing is worked out here but the split into the three answers.
 //
-// One field is withheld: a run's plan meter (`meter`). The site publishes no plan allowances or quota data, and a
-// meter reading is published only once the owner says so (the design's O1); until then it is null in every answer,
-// whatever the file holds.
+// No plan quota, ever (the owner, 2026-12-02): a plan's meter readings are not in groundtruth's file, and the schemas
+// below have no key for one, so a file that carried one would be refused whole.
 import { z } from "zod";
 
 const RUN_ID = /^20\d\d-\d\d-\d\d-[a-z0-9][a-z0-9.-]{2,79}$/;
@@ -142,12 +141,27 @@ const rate = z.strictObject({
   lifetime_s: count.nullable().describe("A cache-write rate's lifetime; null for a rate of every lifetime and for the other meters."),
   usd_per_million: usd,
 });
+const tier = z.strictObject({ input_tokens_above: count, rates: z.array(rate) });
+const change = z
+  .strictObject({ at: instant, rates: z.array(rate), tiers: z.array(tier).nullable().describe("null: the tiers before the change hold.") })
+  .nullable()
+  .describe("R4: price_at_publication.next_change: from `at` these rates. The benchmark refuses an entry whose change falls inside the run's day.");
 const priceEntry = z.strictObject({
   ref: z.string().describe("providers.dev's entry, provider/model."),
   billing: z.enum(["per_use", "reference"]),
   price_from: z.string().nullable().describe("For billing reference: the API entry whose list price this is."),
   rates: z.array(rate),
-  tiers: z.array(z.strictObject({ input_tokens_above: count, rates: z.array(rate) })).describe("The price by size of request, every part filled."),
+  tiers: z.array(tier).describe("The price by size of request (R3): price_at_publication's tiers, else the safe price's statement's. A part a tier does not state keeps the rate below it; a tier that states a write replaces the writes below it."),
+  next_change: change,
+  introductory: z
+    .strictObject({ list_from: date, price_in: usd.nullable(), price_out: usd.nullable() })
+    .nullable()
+    .describe("R4: pricing.introductory: before list_from its price_in and price_out, and no cache price. The benchmark refuses an entry whose introductory price is in effect during the run."),
+  service_tiers: z.array(z.strictObject({ value: z.string(), rates: z.array(rate), tiers: z.array(tier), next_change: change })).describe("A service tier's own price, never the base price."),
+  retention: z
+    .strictObject({ options: z.array(z.strictObject({ value: z.string(), retention_s: count.nullable(), profile: z.string().nullable() })), default: z.string().nullable() })
+    .nullable()
+    .describe("R5: the entry's cache.retention control: each option's value, seconds and profile, and the default. null where the run did not keep it."),
   cache_short_s: count.nullable().describe("providers.dev's safe short lifetime, on the run date."),
   cache_long_s: count.nullable(),
 });
@@ -280,16 +294,6 @@ const arm = z.strictObject({
     .nullable(),
   files: z.array(z.string()).describe("The arm's raw files, relative to the run's folder."),
 });
-const meter = z
-  .strictObject({
-    unit: z.string().describe("What the provider's meter counts, in its own words."),
-    before: z.number().nullable(),
-    after: z.number().nullable(),
-    used: z.number().nullable(),
-    reserve: z.number().nullable().describe("The reading at which the run would have stopped."),
-    foreign_use_suspected: z.boolean(),
-  })
-  .nullable();
 export const WorkdayRunSchema = z
   .strictObject({
     schema: z.literal("workday-run-1"),
@@ -309,7 +313,7 @@ export const WorkdayRunSchema = z
     prices: z.strictObject({
       source: z.string(),
       dataset_version: z.string(),
-      generated_at: instant,
+      generated_at: instant.nullable().describe("The dataset's own time, as the API answered it; null where the run did not keep it."),
       read_at: instant,
       reader: z.strictObject({ package: z.string(), version: z.string() }).nullable(),
       entries: z.array(priceEntry).min(1),
@@ -344,14 +348,13 @@ export const WorkdayRunSchema = z
       calibration_runs: z.array(runId),
       spread_pct: z.number().nullable().describe("A calibration run's own result: the standard deviation of its identical arms' totals, as a share of their mean."),
     }),
-    meter: meter.describe("The plan's meter, read before the run's first request and after its last. Always null on providers.dev until the owner decides that meter readings are published: the site publishes no plan allowances or quota data."),
     account_free: z.string().nullable().describe("For a subscription: who said the account was free that day."),
     not_run: z.array(z.strictObject({ what: z.string(), reason: z.string(), evidence: z.string().nullable() })).describe("What the run planned and did not do, each with why."),
     caveats: z.array(z.strictObject({ id: slug, text: z.string() })).describe("What a reader must know before comparing this run with another."),
     counts: z.boolean().describe("False for a pilot, a run stopped before the lunch break, or a run with a caveat that forbids comparison; the index then lists it and compares nothing."),
     raw: z.strictObject({ folder: z.string().describe("results/workday/<id>/ in groundtruth."), url: z.string() }),
   })
-  .describe("One run of the working-day benchmark, its record whole: one scenario on one route and model on one day, its arms side by side. groundtruth's results/workday/<run>/run.json, built from the run's raw files. Every key is always present; null is not known, [] is none. Dollars are US dollars at list price from providers.dev on the run date. Since 1.23.0.");
+  .describe("One run of the working-day benchmark, its record whole: one scenario on one route and model on one day, its arms side by side. groundtruth's results/workday/<run>/run.json, built from the run's raw files. Every key is always present; null is not known, [] is none. Dollars are US dollars at list price from providers.dev on the run date. A plan's meter readings are never in it. Since 1.23.0.");
 export type WorkdayRun = z.infer<typeof WorkdayRunSchema>;
 
 // ---- the file (workday.schema.json)
@@ -477,13 +480,11 @@ export interface WorkdayPublication {
   benchmark: WorkdayBenchmark;
   runs: WorkdayRun[];
   scenarios: WorkdayScenario[];
-  /** Runs whose meter reading the file held and the answers withhold. */
-  meterWithheld: number;
 }
 
 /** The answers of a file, or of none (no file yet, or one that does not read): every list empty, nothing an error. */
 export function workdayPublication(file: WorkdayFile | undefined, source: { fetched_at: string | null }): WorkdayPublication {
-  const runs = (file?.runs ?? []).map((run) => ({ ...run, meter: null }));
+  const runs = file?.runs ?? [];
   return {
     benchmark: {
       benchmark: { id: "working-day", title: file?.benchmark.title ?? null, design: file?.benchmark.design ?? null },
@@ -501,7 +502,6 @@ export function workdayPublication(file: WorkdayFile | undefined, source: { fetc
     },
     runs,
     scenarios: file?.scenarios ?? [],
-    meterWithheld: (file?.runs ?? []).filter((run) => run.meter !== null).length,
   };
 }
 

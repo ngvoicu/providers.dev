@@ -10,6 +10,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync, WORKDAY_REASONS } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
 import { one } from "../src/core/contract.ts";
+import { openapi } from "../src/core/openapi.ts";
 import { WORKDAY_URL, WorkdayBenchmarkSchema, WorkdayFile, workdayProblems, WorkdayRunSchema, WorkdayScenarioSchema, type WorkdayBenchmark, type WorkdayRun } from "../src/core/workday.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -216,14 +217,16 @@ describe("/api/v1/benchmarks/working-day", () => {
     expect(await (await ask(full, path, { method: "HEAD" })).text()).toBe("");
   });
 
-  it("withholds a run's plan meter, with a notice, until meter readings are published", async () => {
-    const file = fixture();
-    file.runs[0]!.meter = { unit: "percent of the week", before: 10, after: 14, used: 4, reserve: 80, foreign_use_suspected: false };
-    const { dir, issues } = await published(file);
-    const run = (await (await ask(dir, `/api/v1/benchmarks/working-day/runs/${file.runs[0]!.id}`)).json()) as { data: WorkdayRun };
-    expect(run.data.meter).toBeNull();
-    expect(JSON.stringify(run)).not.toContain("percent of the week");
-    expect(issues.filter((issue) => issue.code === "workday-meter-withheld").map((issue) => issue.message)).toEqual(["The benchmark file holds a plan meter reading for 1 run. It is published as null until meter readings are published."]);
+  it("has no field for a plan's quota: a file whose run carries a meter reading, even null, is refused whole", async () => {
+    for (const meter of [null, { unit: "percent of the week", before: 10, after: 14 }]) {
+      const file = { ...fixture(), runs: [{ ...fixture().runs[0]!, meter }] };
+      expect(WorkdayFile.safeParse(file).success).toBe(false);
+      const dataDir = tempDataDir();
+      expect((await sync({ dataDir, fetch: withWorkday(() => new Response(JSON.stringify(file))) })).workday).toEqual({ status: "failed", error: WORKDAY_REASONS.schema });
+    }
+    const run = (await (await ask(full, `/api/v1/benchmarks/working-day/runs/${fixture().runs[0]!.id}`)).json()) as { data: Record<string, unknown> };
+    expect(Object.keys(run.data)).not.toContain("meter");
+    expect(Object.keys((openapi() as { components: { schemas: { WorkdayRun: { properties: Record<string, unknown> } } } }).components.schemas.WorkdayRun.properties)).not.toContain("meter");
   });
 
   it("publishes a stored file that does not read as an empty benchmark with a warning, and a failed fetch with its fixed reason", async () => {

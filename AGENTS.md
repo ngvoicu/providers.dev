@@ -135,8 +135,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - No subscription plans, plan prices, allowances or quota data. Access is a classification only. One exception: a
   model of a listing (`/api/v1/listings`) may carry the plan names the vendor's own model list attaches to it
   (`plans`). Still no prices, allowances or quotas. The working-day benchmark (`/api/v1/benchmarks/working-day`, groundtruth's
-  `workday.json`, `src/core/workday.ts`) publishes a run's plan meter (`meter`) as `null` whatever the file holds, until
-  the owner decides that meter readings are published; its pages print the file's fields and work nothing out.
+  `workday.json`, `src/core/workday.ts`) has no field for a plan's quota, not even `null` (the owner, 2026-12-02): its
+  schema refuses a file that carries one. Its pages print the file's fields and work nothing out.
 - The website and the API must read the same publication and use the same query code (`src/core/query.ts`).
   Do not add a second filter implementation. Pages are made by the build from API responses through `PageDeps.api`
   (`renderPage`); never import a catalog or index into a renderer, and never make a page in the Worker. A page reads

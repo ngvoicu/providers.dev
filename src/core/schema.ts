@@ -1024,7 +1024,6 @@ export interface Issue {
     | "listed-provider-unknown"
     | "listed-sync-failed"
     | "workday-sync-failed"
-    | "workday-meter-withheld"
     | "unmapped-listing-client"
     | "page-address-taken"
     | "reference-unmapped"

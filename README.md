@@ -700,9 +700,9 @@ run, and both stay) keeps the last good copy: the part is recorded as `failed` w
 lost a run of the last good copy`, ...), the `Publish` run warns, and the build lists a `workday-sync-failed` warning
 in `/api/v1/meta`. It never changes `last_attempt_ok`. The build writes the benchmark into three kinds of file under
 `/data/benchmarks/working-day` (the benchmark, each run, each scenario), written also with no file, every list empty,
-and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.23.0). A run's plan meter (`meter`) is
-always published as `null`, with a `workday-meter-withheld` notice where the file holds one: the site publishes no plan
-allowances or quota data until the owner decides that meter readings are published.
+and the API passes them through (`/api/v1/benchmarks/working-day`, since API 1.23.0). A plan's quota is never published
+(the owner, 2026-12-02): the file and the API have no field for a plan's meter, not even `null`, and a file that
+carried one would be refused by the structure.
 
 What the sync checks before it replaces the snapshot: the answer is JSON in the expected v2 structure; every
 provider and model id matches its key; the import is not empty and has not lost more than 40% of its providers or
@@ -1028,7 +1028,11 @@ parts of the price stand. The reference reader, `providers-dev-reading` 1.1.0, a
 `/api/v1/benchmarks/working-day` (the margin per scenario major, the scenarios in short, one row per run, the standing
 differences), `/api/v1/benchmarks/working-day/runs/{run}` (one run's record, whole) and
 `/api/v1/benchmarks/working-day/scenarios/{version}` (one scenario, whole), with the components `WorkdayBenchmark`,
-`WorkdayRun` and `WorkdayScenario`. Every figure is the file's; a run's `meter` is `null` (Syncing).
+`WorkdayRun` and `WorkdayScenario`. Every figure is the file's.
+1.24.0 added to every price entry of a run (`prices.entries` of `WorkdayRun`) `next_change`, `introductory`,
+`service_tiers` and `retention`, as groundtruth's run schema has them; and corrected `WorkdayRun` in place, by the
+owner's decision of 2026-12-02 that a plan's quota is never published: `meter` is gone, not even `null`, and
+`prices.generated_at` may be `null`. The one exception to the growth rule, made before any run was served.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

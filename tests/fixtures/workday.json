@@ -1001,6 +1001,32 @@
         ]
        }
       ],
+      "next_change": null,
+      "introductory": null,
+      "service_tiers": [
+       {
+        "value": "priority",
+        "rates": [
+         {
+          "meter": "input",
+          "lifetime_s": null,
+          "usd_per_million": 16
+         }
+        ],
+        "tiers": [],
+        "next_change": null
+       }
+      ],
+      "retention": {
+       "options": [
+        {
+         "value": "30m",
+         "retention_s": 1800,
+         "profile": "short"
+        }
+       ],
+       "default": "30m"
+      },
       "cache_short_s": 1800,
       "cache_long_s": null
      }
@@ -1405,7 +1431,6 @@
     "calibration_runs": [],
     "spread_pct": null
    },
-   "meter": null,
    "account_free": null,
    "not_run": [
     {

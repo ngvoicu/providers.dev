@@ -7784,7 +7784,8 @@
             },
             "generated_at": {
               "type": "string",
-              "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+              "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$",
+              "nullable": true
             },
             "read_at": {
               "type": "string",
@@ -7885,6 +7886,281 @@
                         }
                       }
                     }
+                  },
+                  "next_change": {
+                    "type": "object",
+                    "properties": {
+                      "at": {
+                        "type": "string",
+                        "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+                      },
+                      "rates": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "meter": {
+                              "type": "string",
+                              "enum": [
+                                "cache_read",
+                                "cache_write",
+                                "input",
+                                "output"
+                              ]
+                            },
+                            "lifetime_s": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "nullable": true
+                            },
+                            "usd_per_million": {
+                              "type": "number",
+                              "minimum": 0
+                            }
+                          }
+                        }
+                      },
+                      "tiers": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "input_tokens_above": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "rates": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "meter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "cache_read",
+                                      "cache_write",
+                                      "input",
+                                      "output"
+                                    ]
+                                  },
+                                  "lifetime_s": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "nullable": true
+                                  },
+                                  "usd_per_million": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "nullable": true
+                      }
+                    },
+                    "nullable": true
+                  },
+                  "introductory": {
+                    "type": "object",
+                    "properties": {
+                      "list_from": {
+                        "type": "string",
+                        "pattern": "^20\\d\\d-\\d\\d-\\d\\d$"
+                      },
+                      "price_in": {
+                        "type": "number",
+                        "minimum": 0,
+                        "nullable": true
+                      },
+                      "price_out": {
+                        "type": "number",
+                        "minimum": 0,
+                        "nullable": true
+                      }
+                    },
+                    "nullable": true
+                  },
+                  "service_tiers": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "value": {
+                          "type": "string"
+                        },
+                        "rates": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "meter": {
+                                "type": "string",
+                                "enum": [
+                                  "cache_read",
+                                  "cache_write",
+                                  "input",
+                                  "output"
+                                ]
+                              },
+                              "lifetime_s": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "nullable": true
+                              },
+                              "usd_per_million": {
+                                "type": "number",
+                                "minimum": 0
+                              }
+                            }
+                          }
+                        },
+                        "tiers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "input_tokens_above": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "rates": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "meter": {
+                                      "type": "string",
+                                      "enum": [
+                                        "cache_read",
+                                        "cache_write",
+                                        "input",
+                                        "output"
+                                      ]
+                                    },
+                                    "lifetime_s": {
+                                      "type": "integer",
+                                      "minimum": 0,
+                                      "nullable": true
+                                    },
+                                    "usd_per_million": {
+                                      "type": "number",
+                                      "minimum": 0
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "next_change": {
+                          "type": "object",
+                          "properties": {
+                            "at": {
+                              "type": "string",
+                              "pattern": "^20\\d\\d-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d+)?Z$"
+                            },
+                            "rates": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "meter": {
+                                    "type": "string",
+                                    "enum": [
+                                      "cache_read",
+                                      "cache_write",
+                                      "input",
+                                      "output"
+                                    ]
+                                  },
+                                  "lifetime_s": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "nullable": true
+                                  },
+                                  "usd_per_million": {
+                                    "type": "number",
+                                    "minimum": 0
+                                  }
+                                }
+                              }
+                            },
+                            "tiers": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "input_tokens_above": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                  },
+                                  "rates": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "meter": {
+                                          "type": "string",
+                                          "enum": [
+                                            "cache_read",
+                                            "cache_write",
+                                            "input",
+                                            "output"
+                                          ]
+                                        },
+                                        "lifetime_s": {
+                                          "type": "integer",
+                                          "minimum": 0,
+                                          "nullable": true
+                                        },
+                                        "usd_per_million": {
+                                          "type": "number",
+                                          "minimum": 0
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              },
+                              "nullable": true
+                            }
+                          },
+                          "nullable": true
+                        }
+                      }
+                    }
+                  },
+                  "retention": {
+                    "type": "object",
+                    "properties": {
+                      "options": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "value": {
+                              "type": "string"
+                            },
+                            "retention_s": {
+                              "type": "integer",
+                              "minimum": 0,
+                              "nullable": true
+                            },
+                            "profile": {
+                              "type": "string",
+                              "nullable": true
+                            }
+                          }
+                        }
+                      },
+                      "default": {
+                        "type": "string",
+                        "nullable": true
+                      }
+                    },
+                    "nullable": true
                   },
                   "cache_short_s": {
                     "type": "integer",
@@ -8652,34 +8928,6 @@
               "nullable": true
             }
           }
-        },
-        "meter": {
-          "type": "object",
-          "properties": {
-            "unit": {
-              "type": "string"
-            },
-            "before": {
-              "type": "number",
-              "nullable": true
-            },
-            "after": {
-              "type": "number",
-              "nullable": true
-            },
-            "used": {
-              "type": "number",
-              "nullable": true
-            },
-            "reserve": {
-              "type": "number",
-              "nullable": true
-            },
-            "foreign_use_suspected": {
-              "type": "boolean"
-            }
-          },
-          "nullable": true
         },
         "account_free": {
           "type": "string",

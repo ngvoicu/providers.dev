@@ -312,10 +312,6 @@ export function publish(input: PublishOptions): PublishReport {
   // Only what changes with the file: the time of the last attempt to fetch it is in no served file, and a failed one is
   // the warning above.
   const workday = workdayPublication(workdayFile, { fetched_at: workdayMeta?.fetched_at ?? null });
-  // The site publishes no plan allowances or quota data: a meter reading waits for the owner's word (the design's O1).
-  if (workday.meterWithheld > 0) {
-    issues.push({ level: "notice", code: "workday-meter-withheld", target: "data/sources/workday.json", message: `The benchmark file holds a plan meter reading for ${workday.meterWithheld} run${workday.meterWithheld === 1 ? "" : "s"}. It is published as null until meter readings are published.` });
-  }
 
   const draft = withPi(buildIndex(catalog, "", generatedAt, upstream.meta.fetched_at));
   const datasetVersion = sha256(compact({ catalog, exclusions, providers: draft.providers, entries: draft.entries, listings })).slice(0, 16);
