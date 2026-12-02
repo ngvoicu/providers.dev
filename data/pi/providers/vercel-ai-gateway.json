@@ -749,6 +749,29 @@
    },
    "type": "chat"
   },
+  "amazon/ergo-1.0": {
+   "id": "amazon/ergo-1.0",
+   "name": "Ergo 1.0",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 1,
+    "output": 3,
+    "cacheRead": 0.03,
+    "cacheWrite": 1.25
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 131072,
+   "type": "chat"
+  },
   "amazon/nova-2-lite": {
    "id": "amazon/nova-2-lite",
    "name": "Nova 2 Lite",
@@ -2614,9 +2637,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 2.4,
-    "output": 9.6,
-    "cacheRead": 0.048,
+    "input": 1.2,
+    "output": 4.8,
+    "cacheRead": 0.024,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -3339,9 +3362,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 2,
-    "output": 10,
-    "cacheRead": 0.1,
+    "input": 4,
+    "output": 20,
+    "cacheRead": 0.2,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -3373,9 +3396,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 2,
-    "output": 10,
-    "cacheRead": 0.1,
+    "input": 4,
+    "output": 20,
+    "cacheRead": 0.2,
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
@@ -8751,18 +8774,18 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
+    "input": 0.125,
+    "output": 0.4,
+    "cacheRead": 0.015,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
    "maxTokens": 131072,
    "type": "chat"
   },
-  "reflection/beam-free": {
-   "id": "reflection/beam-free",
-   "name": "Beam 1.0 (Free)",
+  "reflection/beam-contributor": {
+   "id": "reflection/beam-contributor",
+   "name": "Beam 1.0 Contributor",
    "api": "anthropic-messages",
    "baseUrl": "https://ai-gateway.vercel.sh",
    "provider": "vercel-ai-gateway",
@@ -8935,6 +8958,29 @@
      }
     }
    },
+   "type": "chat"
+  },
+  "scaledown/toolcall": {
+   "id": "scaledown/toolcall",
+   "name": "Toolcall",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": false,
+   "input": [
+    "text"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 4096,
    "type": "chat"
   },
   "spacexai/grok-4.20-multi-agent": {
@@ -10462,6 +10508,40 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 131072,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "zai/glm-5.4": {
+   "id": "zai/glm-5.4",
+   "name": "GLM 5.4",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 1.4,
+    "output": 4.4,
+    "cacheRead": 0.14,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
    "inputLimits": {
     "images": {
      "resize": {

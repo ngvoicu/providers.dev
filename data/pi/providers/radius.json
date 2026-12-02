@@ -1039,6 +1039,56 @@
     }
    }
   },
+  "glm-5.4": {
+   "id": "glm-5.4",
+   "name": "GLM-5.4",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 131072,
+   "type": "chat",
+   "lab": "Z.ai",
+   "cost": {
+    "input": 1.4,
+    "output": 4.4,
+    "cacheRead": 0.26,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "gpt-5.6-luna": {
    "id": "gpt-5.6-luna",
    "name": "GPT 5.6 Luna",
@@ -1120,17 +1170,17 @@
    "type": "chat",
    "lab": "OpenAI",
    "cost": {
-    "input": 4,
-    "output": 20,
-    "cacheRead": 0.4,
-    "cacheWrite": 5,
+    "input": 5,
+    "output": 30,
+    "cacheRead": 0.5,
+    "cacheWrite": 6.25,
     "tiers": [
      {
       "inputTokensAbove": 272000,
-      "input": 8,
-      "output": 30,
-      "cacheRead": 0.8,
-      "cacheWrite": 10
+      "input": 10,
+      "output": 45,
+      "cacheRead": 1,
+      "cacheWrite": 12.5
      }
     ]
    },
@@ -1951,17 +2001,17 @@
    "type": "chat",
    "lab": "OpenAI",
    "cost": {
-    "input": 4,
-    "output": 20,
-    "cacheRead": 0.4,
-    "cacheWrite": 5,
+    "input": 5,
+    "output": 30,
+    "cacheRead": 0.5,
+    "cacheWrite": 6.25,
     "tiers": [
      {
       "inputTokensAbove": 272000,
-      "input": 8,
-      "output": 30,
-      "cacheRead": 0.8,
-      "cacheWrite": 10
+      "input": 10,
+      "output": 45,
+      "cacheRead": 1,
+      "cacheWrite": 12.5
      }
     ]
    },

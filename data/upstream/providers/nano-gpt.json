@@ -18022,79 +18022,6 @@
    "last_updated": "2026-09-29",
    "recommended_api": "chat-completions"
   },
-  "inclusionai/ling-3.2-flash": {
-   "id": "inclusionai/ling-3.2-flash",
-   "name": "Ling 3.2 Flash",
-   "description": "Native multimodal MoE model with 560B total and 25B active parameters for complex visual understanding, multimodal agents, 3D interaction, and medical imaging",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.2-flash",
-   "release_date": "2026-11-05",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 0.9
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-05",
-   "recommended_api": "chat-completions"
-  },
   "inclusionai/lingsante-3.1-air-vl": {
    "id": "inclusionai/lingsante-3.1-air-vl",
    "name": "LingSante 3.1 Air VL",
@@ -18531,65 +18458,6 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
-  "kitani/evolve-beta": {
-   "id": "kitani/evolve-beta",
-   "name": "evolve-beta",
-   "description": "Kitani trains this model on every conversation sent to it, and you are paid for each completed reply. You earn $0.135 per million input tokens and $2.25 per million output tokens, added to your balance after about a day; using it costs nothing. Spam or abusive requests earn nothing. Don't send private information or other people's personal data. Not available with zero-data-retention settings or Private Mode. Text and up to four images in, tool calling, optional reasoning, 200,000-token context and up to 8,192 output tokens.",
-   "type": "chat",
-   "release_date": "2026-11-25",
-   "limit": {
-    "context": 200000,
-    "input": 200000,
-    "output": 8192
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-25",
-   "recommended_api": "chat-completions"
-  },
   "lightonai/LightOnOCR-2-1B": {
    "id": "lightonai/LightOnOCR-2-1B",
    "name": "LightOnOCR 2",
@@ -19014,7 +18882,7 @@
      "input": {
       "price": 4,
       "cache": {
-       "read": 4
+       "read": 0.4
       }
      },
      "output": {

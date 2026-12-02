@@ -1,18 +1,18 @@
 {
- "last_attempt_at": "2026-12-02T08:17:12.851Z",
+ "last_attempt_at": "2026-12-02T14:01:25.296Z",
  "last_attempt_ok": true,
  "upstream": "updated",
  "measurements": "unchanged",
  "listed": {
-  "last_attempt_at": "2026-12-02T08:17:12.706Z",
+  "last_attempt_at": "2026-12-02T14:01:25.240Z",
   "status": "unchanged"
  },
  "workday": {
-  "last_attempt_at": "2026-12-02T08:17:12.851Z",
+  "last_attempt_at": "2026-12-02T14:01:25.296Z",
   "status": "absent"
  },
  "pi": {
-  "last_attempt_at": "2026-12-02T08:17:12.992Z",
-  "status": "unchanged"
+  "last_attempt_at": "2026-12-02T14:01:25.554Z",
+  "status": "updated"
  }
 }

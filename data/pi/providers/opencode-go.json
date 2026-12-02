@@ -1,9 +1,9 @@
 {
  "id": "opencode-go",
  "models": {
-  "beam-free": {
-   "id": "beam-free",
-   "name": "Beam Free",
+  "beam-contributor": {
+   "id": "beam-contributor",
+   "name": "Beam Contributor",
    "api": "openai-completions",
    "provider": "opencode-go",
    "baseUrl": "https://opencode.ai/inference/go/openai/v1",
