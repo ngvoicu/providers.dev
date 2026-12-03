@@ -2768,17 +2768,17 @@
     "image"
    ],
    "cost": {
-    "input": 4,
-    "output": 20,
-    "cacheRead": 0.4,
-    "cacheWrite": 5,
+    "input": 5,
+    "output": 30,
+    "cacheRead": 0.5,
+    "cacheWrite": 6.25,
     "tiers": [
      {
       "inputTokensAbove": 272000,
-      "input": 8,
-      "output": 30,
-      "cacheRead": 0.8,
-      "cacheWrite": 10
+      "input": 10,
+      "output": 45,
+      "cacheRead": 1,
+      "cacheWrite": 12.5
      }
     ]
    },
@@ -4752,17 +4752,17 @@
     "image"
    ],
    "cost": {
-    "input": 4.4,
-    "output": 22,
-    "cacheRead": 0.44,
-    "cacheWrite": 5.5,
+    "input": 5.5,
+    "output": 33,
+    "cacheRead": 0.55,
+    "cacheWrite": 6.875,
     "tiers": [
      {
       "inputTokensAbove": 272000,
-      "input": 8.8,
-      "output": 33,
-      "cacheRead": 0.88,
-      "cacheWrite": 11
+      "input": 11,
+      "output": 49.5,
+      "cacheRead": 1.1,
+      "cacheWrite": 13.75
      }
     ]
    },
@@ -6572,17 +6572,17 @@
     "image"
    ],
    "cost": {
-    "input": 4.4,
-    "output": 22,
-    "cacheRead": 0.44,
-    "cacheWrite": 5.5,
+    "input": 5.5,
+    "output": 33,
+    "cacheRead": 0.55,
+    "cacheWrite": 6.875,
     "tiers": [
      {
       "inputTokensAbove": 272000,
-      "input": 8.8,
-      "output": 33,
-      "cacheRead": 0.88,
-      "cacheWrite": 11
+      "input": 11,
+      "output": 49.5,
+      "cacheRead": 1.1,
+      "cacheWrite": 13.75
      }
     ]
    },

@@ -35,13 +35,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.95,
+      "price": 0.85,
       "cache": {
-       "read": 0.095
+       "read": 0.085
       }
      },
      "output": {
-      "price": 2.95
+      "price": 2.65
      }
     }
    },

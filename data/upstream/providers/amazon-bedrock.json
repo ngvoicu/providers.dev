@@ -9325,11 +9325,11 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
+       "read": 0.5,
        "write": {
-        "30m": 5
+        "30m": 6.25
        }
       },
       "overrides": [
@@ -9339,18 +9339,18 @@
           "gt": 272000
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8,
+         "read": 1,
          "write": {
-          "30m": 10
+          "30m": 12.5
          }
         }
        }
       ]
      },
      "output": {
-      "price": 20,
+      "price": 30,
       "overrides": [
        {
         "when": {
@@ -9358,7 +9358,7 @@
           "gt": 272000
          }
         },
-        "price": 30
+        "price": 45
        }
       ]
      }
@@ -15824,11 +15824,11 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.4,
+      "price": 5.5,
       "cache": {
-       "read": 0.44,
+       "read": 0.55,
        "write": {
-        "30m": 5.5
+        "30m": 6.875
        }
       },
       "overrides": [
@@ -15838,18 +15838,18 @@
           "gt": 272000
          }
         },
-        "price": 8.8,
+        "price": 11,
         "cache": {
-         "read": 0.88,
+         "read": 1.1,
          "write": {
-          "30m": 11
+          "30m": 13.75
          }
         }
        }
       ]
      },
      "output": {
-      "price": 22,
+      "price": 33,
       "overrides": [
        {
         "when": {
@@ -15857,7 +15857,7 @@
           "gt": 272000
          }
         },
-        "price": 33
+        "price": 49.5
        }
       ]
      }
@@ -22025,11 +22025,11 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.4,
+      "price": 5.5,
       "cache": {
-       "read": 0.44,
+       "read": 0.55,
        "write": {
-        "30m": 5.5
+        "30m": 6.875
        }
       },
       "overrides": [
@@ -22039,18 +22039,18 @@
           "gt": 272000
          }
         },
-        "price": 8.8,
+        "price": 11,
         "cache": {
-         "read": 0.88,
+         "read": 1.1,
          "write": {
-          "30m": 11
+          "30m": 13.75
          }
         }
        }
       ]
      },
      "output": {
-      "price": 22,
+      "price": 33,
       "overrides": [
        {
         "when": {
@@ -22058,7 +22058,7 @@
           "gt": 272000
          }
         },
-        "price": 33
+        "price": 49.5
        }
       ]
      }

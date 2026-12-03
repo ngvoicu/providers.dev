@@ -44,7 +44,7 @@
      "input": {
       "price": 0.25,
       "cache": {
-       "read": 0.25
+       "read": 0.05
       }
      },
      "output": {
