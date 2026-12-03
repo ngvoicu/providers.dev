@@ -29,6 +29,9 @@ pages:
   haiku-5-5:
     url: https://platform.claude.com/docs/en/models/haiku-5-5/overview
     read: "2026-12-02"
+  effort:
+    url: https://platform.claude.com/docs/en/build-with-claude/effort
+    read: "2026-12-03"
 models:
   claude-fable-5-2:                 # "Claude API | `claude-fable-5-2`"
     row: Claude Fable 5.2
@@ -50,6 +53,9 @@ models:
       max_breakpoints: 4
       lifetimes: [5m, 1h]
       default: 5m
+    effort:
+      page: effort
+      default: high                 # "Recommended effort levels", a quote
   claude-opus-5-5:                  # "Claude API | `claude-opus-5-5`"
     row: Claude Opus 5.5
     limits:
@@ -70,6 +76,9 @@ models:
       max_breakpoints: 4
       lifetimes: [5m, 1h]
       default: 5m
+    effort:
+      page: effort
+      default: medium               # "Recommended effort levels", a quote
   claude-sonnet-5-5:                # "Claude API | `claude-sonnet-5-5`"
     row: Claude Sonnet 5.5
     limits:
@@ -89,6 +98,9 @@ models:
       max_breakpoints: 4
       lifetimes: [5m, 1h]
       default: 5m
+    effort:
+      page: effort
+      default: high                 # "Recommended effort levels", a quote
   claude-haiku-5-5:                 # "Claude API | `claude-haiku-5-5`"
     row: Claude Haiku 5.5
     limits:
@@ -111,6 +123,9 @@ models:
       max_breakpoints: 4
       lifetimes: [5m, 1h]
       default: 5m
+    effort:
+      page: effort
+      default: medium               # "Recommended effort levels", a quote
 quotes:
   - page: pricing
     states: us_only
@@ -137,6 +152,18 @@ quotes:
     states: lifetimes
     text: >-
       If you find that 5 minutes is too short, Anthropic also offers a 1-hour cache duration at additional cost
+  - page: effort
+    states: default_effort
+    text: Claude Fable 5.2 supports all five effort levels. The API default is `high`.
+  - page: effort
+    states: default_effort
+    text: Claude Opus 5.5 supports all five effort levels, and `medium` is the default.
+  - page: effort
+    states: default_effort
+    text: Claude Sonnet 5.5 supports all five effort levels, and `high` is the default on the Claude API.
+  - page: effort
+    states: default_effort
+    text: Claude Haiku 5.5 supports all five effort levels, and `medium` is the default.
 not_taken:
   - rows: [Claude Fable 5.1, Claude Fable 5, Claude Opus 5, Claude Opus 4.8, Claude Opus 4.7, Claude Opus 4.6, Claude Opus 4.5, Claude Sonnet 5, Claude Sonnet 4.6, Claude Haiku 4.5]
     reason: Earlier versions of their family, left out of the catalog by data/authored/catalog-rules.yaml; no entry.

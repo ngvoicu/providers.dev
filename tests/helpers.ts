@@ -1,3 +1,4 @@
+import { NO_EFFORT } from "../src/core/effort.ts";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -158,6 +159,7 @@ export function extensionOf(more: Partial<ModelExtension> = {}): ModelExtension 
     request_controls: controlsOf({}, NO_CACHE.retention, []),
     limits: { measured: [], from_measurement: [], input_window: emptyInputWindow() },
     safe: emptySafeValues(),
+    effort: { ...NO_EFFORT, apis: [] },
     evidence: [],
     verified: null,
     pi: null,
@@ -177,7 +179,7 @@ export function summaryOf(more: Partial<Summary> = {}): Summary {
     access: "api", origin: "upstream", context: null, input: null, max_output: null, input_window: emptyInputWindow(), safe: emptySafeValues(),
     cache: "unknown", cache_modes: [], cache_mode_support: { implicit: "unknown", explicit: "unknown" },
     cache_retention: "unknown", cache_lifetime: emptyCacheLifetime(), evaluation_count: 0,
-    price_in: null, price_out: null, price_from: null, price_at_publication: { rates: [], date_rules: [], next_change: null, tiers: [], service_tiers: [] }, api_twin: null, api_twin_unknown_reason: null, counted_price: null, pricing: pricingOf({}, "api", null, []), request_controls: controlsOf({}, NO_CACHE.retention, []),
+    price_in: null, price_out: null, price_from: null, price_at_publication: { rates: [], date_rules: [], next_change: null, tiers: [], service_tiers: [] }, api_twin: null, api_twin_unknown_reason: null, counted_price: null, pricing: pricingOf({}, "api", null, []), request_controls: controlsOf({}, NO_CACHE.retention, []), effort: { ...NO_EFFORT, apis: [] },
     measured_input_accepted: null, measured_input_refused: null, measured_limit_count: 0, overridden_fields: [], verified: null, shard: 0, pi: null,
     ...more,
   };

@@ -1,8 +1,8 @@
 // Reading the data as a client: the guide's five steps over the readings (src/core/openapi.ts, section `reading`), the
-// steps as the site's code (src/core/reading.ts), and the worked examples of version 3 (public/reading-examples.json,
+// steps as the site's code (src/core/reading.ts), and the worked examples of version 4 (public/reading-examples.json,
 // served at /reading-examples.json), every client's conformance test. While the reference reader and its examples of
 // version 1 are kept (tests/fixtures/reading-examples-v1.json), the same ids give the same values in both, but one,
-// asserted: the kinds of r8-a-name-on-two-accounts (CHANGED_FROM_V1).
+// asserted: the kinds of r8-a-name-on-two-accounts (CHANGED_FROM_V1); version 4 adds the two effort values to each.
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -41,6 +41,16 @@ const LISTS = [
   "The order of the kinds of input carries no meaning, and a client must not depend on it.",
   "The service tiers are not part of this item-by-item reading: a request's tier is priced from the whole row above, as before.",
 ];
+/** Version 4 (1.28.0): the effort of a request's format, and of several readings. */
+const EFFORT_EXAMPLES = ["effort-the-format-has-its-own", "effort-a-format-with-no-item", "r8-effort-the-one-they-all-state", "r8-effort-one-states-none"];
+/** Step 5's sentence of the effort, in the guide, the site's code and the reference reader alike. */
+const EFFORT_STEP5 = "Whether the effort may change mid-conversation and the default effort are no lists: each is the one they all state, and unknown where two differ or one of them states none.";
+/** The values as versions 1 to 3 had them: without the two values version 4 adds. */
+const before4 = (values: Values | undefined): Omit<Values, "effort_updates" | "default_effort"> | undefined => {
+  if (!values) return values;
+  const { effort_updates: _updates, default_effort: _default, ...rest } = values;
+  return rest;
+};
 const LIST_EXAMPLES = ["r8-kinds-item-by-item", "r8-levels-item-by-item", "r8-a-list-not-stated", "r8-no-item-in-common", "r8-same-items-other-order", "r8-empty-beside-not-stated", "r8-only-none-in-common", "r8-same-ref-twice-in-one-account", "r8-order-of-pi-providers"];
 /** The one value of the archived version 1 that the rule of version 3 changes. */
 const CHANGED_FROM_V1 = { id: "r8-a-name-on-two-accounts", field: "input_kinds", was: null, now: ["text"] } as const;
@@ -48,15 +58,15 @@ const summaries = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "readi
 const NEXT_REQUEST = "An answer's own report of its cache writes by lifetime prices that answer's writes, but says nothing about the next request.";
 const BEFORE_FIRST = "A reading keeps no past periods: an instant before the first period is unknown, not the first period's price.";
 
-describe("the worked examples, version 3", () => {
+describe("the worked examples, version 4", () => {
   for (const example of file.examples) {
     it(`${example.id}: ${example.says}`, () => {
       expect(readFromReadings(held, example.route, example.situation)).toEqual(example.values);
     });
   }
 
-  it("is version 3 of this API, over readings of the contract's shape and Pi's providers cut to its keys", () => {
-    expect(file.version).toBe(3);
+  it("is version 4 of this API, over readings of the contract's shape and Pi's providers cut to its keys", () => {
+    expect(file.version).toBe(4);
     expect(file.api).toBe(API_VERSION);
     expect(Object.keys(file.dataset).sort()).toEqual(["meta", "pi_providers", "readings"]);
     for (const one of file.dataset.readings) expect(ProviderReadingsSchema.safeParse(one).error, one.provider).toBeUndefined();
@@ -70,11 +80,11 @@ describe("the worked examples, version 3", () => {
     expect(new Set(file.examples.map((one) => one.id)).size).toBe(file.examples.length);
   });
 
-  it("has the examples of version 1 with the same values but one, the instant before the first period and the nine of the lists", () => {
+  it("has the examples of version 1 with the same values but one, the instant before the first period, the nine of the lists and the four of the effort", () => {
     expect(v1.version).toBe(1);
     const byId = new Map(file.examples.map((one) => [one.id, one]));
     for (const old of v1.examples) {
-      const now = byId.get(old.id)?.values;
+      const now = before4(byId.get(old.id)?.values);
       if (old.id !== CHANGED_FROM_V1.id) expect(now, old.id).toEqual(old.values);
       else {
         // The one exception, asserted: version 1 read the kinds whole (unknown), version 3 item by item (text).
@@ -83,21 +93,21 @@ describe("the worked examples, version 3", () => {
         expect({ ...now, [CHANGED_FROM_V1.field]: null }).toEqual({ ...old.values, [CHANGED_FROM_V1.field]: null });
       }
     }
-    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual([...LIST_EXAMPLES, "step3-before-the-first-period"]);
+    expect(file.examples.map((one) => one.id).filter((id) => !v1.examples.some((old) => old.id === id))).toEqual([...LIST_EXAMPLES, "step3-before-the-first-period", ...EFFORT_EXAMPLES]);
   });
 
   it("against version 2, the one example it added to version 1 keeps the values version 2 gave", () => {
     // Version 2 (API 1.25.1 to 1.27.1) is version 1's examples, asserted above, and this one; its values as served then.
     const VERSION_2 = {"entries": ["acme/acme-large"], "access": "api", "billing": "per_use", "price_from": null, "price": {"input": null, "output": null, "cache_read": null, "cache_write": null}, "window": 400000, "max_output": 64000, "lifetime_s": 300, "long_retention": {"value": "1h"}, "reasoning_levels": ["low", "medium", "high"], "input_kinds": ["text", "image"], "from_listing": []};
-    expect(file.examples.find((one) => one.id === "step3-before-the-first-period")?.values).toEqual(VERSION_2);
+    expect(before4(file.examples.find((one) => one.id === "step3-before-the-first-period")?.values)).toEqual(VERSION_2);
   });
 
-  it("the summaries reader's examples of version 3 give the same values under every id they share with this file", () => {
-    expect(summaries.version).toBe(3);
+  it("the summaries reader's examples of version 4 give the same values under every id they share with this file", () => {
+    expect(summaries.version).toBe(4);
     const byId = new Map(file.examples.map((one) => [one.id, one]));
     const shared = summaries.examples.filter((one) => byId.has(one.id));
     for (const one of shared) expect(one.values, one.id).toEqual(byId.get(one.id)!.values);
-    expect(summaries.examples.map((one) => one.id)).toEqual([...v1.examples.map((one) => one.id), ...LIST_EXAMPLES]);
+    expect(summaries.examples.map((one) => one.id)).toEqual([...v1.examples.map((one) => one.id), ...LIST_EXAMPLES, ...EFFORT_EXAMPLES]);
     expect(shared.length).toBe(summaries.examples.length);
   });
 
@@ -125,6 +135,28 @@ describe("the worked examples, version 3", () => {
     expect(values("r8-a-name-on-two-accounts").reasoning_levels).toBeNull();
     // Whole values stay whole: access and the long option are still unknown where they differ.
     expect([values("r8-kinds-item-by-item").access, values("r8-kinds-item-by-item").long_retention]).toEqual([null, null]);
+  });
+
+  it("the effort: the item of the request's format, else the reading's own; several readings, the one they all state", () => {
+    const values = (id: string) => file.examples.find((one) => one.id === id)!.values;
+    const effort = (id: string) => [values(id).effort_updates, values(id).default_effort];
+    for (const id of EFFORT_EXAMPLES) expect(file.examples.find((one) => one.id === id)?.steps, id).toEqual(id.startsWith("r8-") ? [1, 5] : [1]);
+    // acme/acme-vision: false and medium, its Responses API true and medium.
+    expect(effort("effort-the-format-has-its-own")).toEqual([true, "medium"]);
+    expect(effort("effort-a-format-with-no-item")).toEqual([false, "medium"]);
+    const example = file.examples.find((one) => one.id === "effort-a-format-with-no-item")!;
+    expect([readFromReadings(held, example.route, { ...example.situation, api: null }).effort_updates, readFromReadings(held, example.route, { ...example.situation, api: undefined }).effort_updates]).toEqual([false, false]);
+    // Two that state the same; one that states no default beside one that does.
+    expect(effort("r8-effort-the-one-they-all-state")).toEqual([true, "high"]);
+    expect(effort("r8-effort-one-states-none")).toEqual([true, null]);
+    // In another format the key's switch is its own false beside the login's true: unknown.
+    const two = file.examples.find((one) => one.id === "r8-effort-one-states-none")!;
+    expect(readFromReadings(held, two.route, { ...two.situation, api: null }).effort_updates).toBeNull();
+    // A listed model and an account that names nothing state neither.
+    expect(effort("r2-gateway-names-no-entry")).toEqual([null, null]);
+    // Real values of 3 December 2026: the Claude login's default and no switch; the Codex login's switch and no default.
+    expect(effort("r5-claude-login-adds-unknown")).toEqual([null, "medium"]);
+    expect(effort("r5-codex-login-adds-nothing")).toEqual([true, null]);
   });
 
   it("the order of the items is the first reading's, and none stays only where every one lists it", () => {
@@ -163,7 +195,7 @@ describe("the five steps in the API guide", () => {
     expect(at.every((one) => one >= 0)).toBe(true);
     expect([...at].sort((a, b) => a - b)).toEqual(at);
     for (const rule of ["R1.", "R2.", "R3.", "R4.", "R5.", "R6.", "R7."]) expect(text("reading")).not.toContain(rule);
-    expect(text("reading")).toContain("https://providers.dev/reading-examples.json, version 3");
+    expect(text("reading")).toContain("https://providers.dev/reading-examples.json, version 4");
     expect(text("reading")).not.toContain("npm package");
   });
 
@@ -185,6 +217,10 @@ describe("the five steps in the API guide", () => {
       expect(reference).toContain(sentence);
     }
     expect(step5).toContain("Any other value is the one they all state, and unknown where two differ.");
+    // The effort (1.28.0): no list, the one they all state.
+    expect(step5).toContain(EFFORT_STEP5);
+    expect(code).toContain("whether the effort may change mid-conversation and the default");
+    expect(reference).toContain("whether the effort may change mid-conversation and the default");
     expect(step5.indexOf(LISTS[0]!)).toBeLessThan(step5.indexOf("Any other value is the one they all state"));
   });
 

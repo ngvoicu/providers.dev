@@ -140,3 +140,34 @@ rules:
           GPT-6.2 Sol Healthcare, GPT-6 Astra Healthcare, and GPT-6.1 Sol Healthcare promotional pricing is available
           at least through December 31, 2026." The page gives no other price for these models but the Priority one
           (twice the standard rates), and no date on which the promotion ends.
+  # ---- The effort a request gets when it names none (API 1.28.0, providers_dev.effort): OpenAI's model pages and its
+  # reasoning guide state medium for these four. GPT-6 Astra, GPT-6.2 Astra and GPT-6.2 Sol have no stated default
+  # (the GPT-6.2 guide says "Start with `medium`", a recommendation), and stay unknown.
+  - models: [gpt-6-luna, gpt-6-sol, gpt-6.1-sol, gpt-6.1-terra]
+    set:
+      capabilities:
+        reasoning: { default: { type: effort, value: medium } }
+    reason: >-
+      OpenAI's page of each model lists medium as the default of reasoning.effort, and its reasoning guide says GPT-6.1
+      Sol, GPT-6 Sol and GPT-6 Luna default to medium. models.dev states no default.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6.1-terra
+        date: "2026-12-03"
+        note: '"`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."'
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+        date: "2026-12-03"
+        note: '"`reasoning.effort` supports `low`, `medium` (default), `high`, `xhigh`, and `max`."'
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6-sol
+        date: "2026-12-03"
+        note: '"`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."'
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6-luna
+        date: "2026-12-03"
+        note: '"`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."'
+      - kind: documented
+        url: https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode
+        date: "2026-12-03"
+        note: '"If you omit `reasoning.effort`, GPT-5.6 defaults to `medium` in both modes. GPT-6.1 Sol, GPT-6 Sol, and GPT-6 Luna also default to `medium` reasoning effort."'

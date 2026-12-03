@@ -29,10 +29,11 @@ interface Summary {
     service_tiers: Array<{ value: string; tiers: Array<{ input_tokens_above: number }>; next_change: { at: string; tiers: Array<{ input_tokens_above: number }> } | null }>;
   };
   request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> };
+  effort: { apis: Array<{ api: string }> };
 }
 
 /** Each dimension of a request one entry's data distinguishes. */
-interface Dimensions { sizes: Set<number>; lifetimes: Set<string | null>; tiers: Set<string | null>; instants: Set<string> }
+interface Dimensions { sizes: Set<number>; lifetimes: Set<string | null>; tiers: Set<string | null>; instants: Set<string>; apis: Set<string | null> }
 
 const NOT_NAMED = "not-a-value-of-any-control";
 
@@ -44,7 +45,7 @@ const NOT_NAMED = "not-a-value-of-any-control";
  * still gives one, the introductory price where an introductory price ended before generated_at.)
  */
 function dimensionsOf(summaries: readonly Summary[], generatedAt: string): Dimensions {
-  const dims: Dimensions = { sizes: new Set([0]), lifetimes: new Set([null, NOT_NAMED]), tiers: new Set([null, NOT_NAMED]), instants: new Set([generatedAt]) };
+  const dims: Dimensions = { sizes: new Set([0]), lifetimes: new Set([null, NOT_NAMED]), tiers: new Set([null, NOT_NAMED]), instants: new Set([generatedAt]), apis: new Set([null, NOT_NAMED]) };
   const from = Date.parse(generatedAt);
   const instant = (at: string) => {
     for (const ms of [Date.parse(at), Date.parse(at) - 1]) if (ms >= from) dims.instants.add(new Date(ms).toISOString());
@@ -57,6 +58,8 @@ function dimensionsOf(summaries: readonly Summary[], generatedAt: string): Dimen
       dims.sizes.add(tier.input_tokens_above + 1);
     }
     for (const tier of pap.service_tiers) dims.tiers.add(tier.value);
+    // The request formats whose effort the entry states apart (1.28.0).
+    for (const item of one.effort.apis) dims.apis.add(item.api);
     for (const control of one.request_controls.items) {
       for (const option of control.options ?? []) {
         if (option.value === null) continue;
@@ -70,9 +73,14 @@ function dimensionsOf(summaries: readonly Summary[], generatedAt: string): Dimen
   return dims;
 }
 
-/** Every combination of the dimensions (the cross product): each size with each lifetime, tier and instant. */
+/**
+ * Every combination of the dimensions (the cross product): each size with each lifetime, tier and instant. The request
+ * format changes the effort values only, so it is varied alone, at the first instant.
+ */
 function* everyCase(dims: Dimensions): Iterable<Situation> {
   for (const at of dims.instants) for (const service_tier of dims.tiers) for (const lifetime of dims.lifetimes) for (const input_tokens of dims.sizes) yield { input_tokens, lifetime, service_tier, at };
+  const [first] = dims.instants;
+  for (const api of dims.apis) if (api !== null) yield { input_tokens: 0, lifetime: null, service_tier: null, at: first!, api };
 }
 
 /** Each dimension varied alone from the base request: for routes that reach several entries. */
@@ -83,6 +91,7 @@ function* eachAlone(dims: Dimensions, generatedAt: string): Iterable<Situation> 
   for (const lifetime of dims.lifetimes) if (lifetime !== null) yield { ...base, lifetime };
   for (const service_tier of dims.tiers) if (service_tier !== null) yield { ...base, service_tier };
   for (const at of dims.instants) if (at !== generatedAt) yield { ...base, at };
+  for (const api of dims.apis) if (api !== null) yield { ...base, api };
 }
 
 export interface Difference { route: string; situation: Situation; client: string | null; reference: Values; readings: Values }

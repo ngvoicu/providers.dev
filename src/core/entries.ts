@@ -1,5 +1,6 @@
 // The flat view of the catalog: one summary per provider-model entry.
 // The website tables, /api/v1/entries and the compact index all use these summaries, built once by buildIndex().
+import type { Effort } from "./effort.ts";
 import { cacheFacts, type CacheLifetimeRecord, type CacheMode, type CacheRetention, type CacheSupport, type Support } from "./cache.ts";
 import type { InputWindow } from "./limits.ts";
 import { isObject, type JsonObject } from "./merge.ts";
@@ -69,6 +70,8 @@ export interface Summary {
   counted_price: SafePrice | null;
   pricing: Pricing;
   request_controls: RequestControls;
+  /** Whether the effort may change mid-conversation, and the effort of a request that names none: the same object as `providers_dev.effort` of the full entry. Since 1.28.0. */
+  effort: Effort;
   /** The largest input an evaluation saw accepted on this entry, in tokens. The real limit is at least this. Null = not measured. */
   measured_input_accepted: number | null;
   /** The smallest input an evaluation saw refused. The real limit is below this. Null = not measured. */
@@ -210,6 +213,7 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     counted_price: extension.counted_price,
     pricing: extension.pricing,
     request_controls: extension.request_controls,
+    effort: extension.effort,
     measured_input_accepted: accepted.length > 0 ? Math.max(...accepted) : null,
     measured_input_refused: refused.length > 0 ? Math.min(...refused) : null,
     measured_limit_count: measuredLimits.length,

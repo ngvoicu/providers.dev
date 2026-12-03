@@ -2,6 +2,7 @@
 // the measurements file, and the published catalog.
 import { z } from "zod";
 import type { EntryCache } from "./cache.ts";
+import type { Effort } from "./effort.ts";
 import type { InputWindow } from "./limits.ts";
 import { CacheRetentionDeclarationSchema } from "./cache-contract.ts";
 import { ModelMetadataShape } from "./metadata-contract.ts";
@@ -959,6 +960,8 @@ export interface ModelExtension {
   };
   /** The safe value of each quantity and what every source states (src/core/safe.ts). On every entry. */
   safe: SafeValues;
+  /** Whether the effort may change mid-conversation, and the effort of a request that names none (src/core/effort.ts). On every entry. Since 1.28.0. */
+  effort: Effort;
   evidence: PublishedEvidence[];
   /** The newest date among our evidence and measurements for this entry. Null = none. */
   verified: string | null;

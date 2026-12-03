@@ -28,7 +28,8 @@ import { foldIntroductory, introductoryNote, introductoryPrice } from "./introdu
 import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, SAFE_QUANTITIES, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
-import { docsDates, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
+import { docsDates, docsEffort, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
+import { effortOf } from "./effort.ts";
 import {
   NS,
   type AccessRules,
@@ -1100,11 +1101,11 @@ export function resolve(input: ResolveInput): ResolveResult {
       if (extension.origin === "upstream") cacheEvidence.unshift({ kind: "documented", url: "https://models.dev", date: input.upstreamDate ?? null, note: "Cache capabilities imported from models.dev; any corrections are recorded in provenance." });
       const retention = retentionOf(documented, cacheEvidence, declaration);
       /** Where a field of `owner` comes from: the models.dev import, or providers.dev's own sources for it. */
-      const sourcesOf = (owner: PublishedModel, field: string, imported: string): RetentionEvidence[] => {
+      const sourcesOf = (owner: PublishedModel, field: string, imported: string, except: (path: string) => boolean = () => false): RetentionEvidence[] => {
         const ownerExtension = modelExt(owner);
         const sources: RetentionEvidence[] = [
           ...(ownerExtension.origin === "added" ? ownerExtension.evidence ?? [] : []),
-          ...(ownerExtension.provenance ?? []).filter((change) => change.path === field || change.path.startsWith(`${field}.`) || field.startsWith(`${change.path}.`)).flatMap((change) => change.evidence),
+          ...(ownerExtension.provenance ?? []).filter((change) => !except(change.path) && (change.path === field || change.path.startsWith(`${field}.`) || field.startsWith(`${change.path}.`))).flatMap((change) => change.evidence),
         ].flatMap((source) => source.kind === "listed" ? [] : [{ kind: source.kind, url: source.url, date: source.date, note: source.note ?? `Source for ${field}.` }]);
         if (ownerExtension.origin === "upstream") sources.unshift({ kind: "documented", url: "https://models.dev", date: input.upstreamDate ?? null, note: imported });
         return sources;
@@ -1150,7 +1151,8 @@ export function resolve(input: ResolveInput): ResolveResult {
       const pricedRef = reference ?? `${id}/${model.id}`;
       const folds = priceDeclaration ? undefined : foldedOf.get(pricedRef);
       if (folds && pricing.rules !== null) pricing.introductory = introductoryPrice(folds, introductoryCost.get(pricedRef));
-      const requestControls = controlsOf(model, retention, sourcesOf(model, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance."), controlDeclarations.get(model));
+      // A correction of the default effort is the evidence of providers_dev.effort, and of no request control.
+      const requestControls = controlsOf(model, retention, sourcesOf(model, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance.", (path) => path === "capabilities.reasoning.default" || path.startsWith("capabilities.reasoning.default.")), controlDeclarations.get(model));
       // A declaration made for this entry by name is evidence about the entry. One that reached it through a
       // provider-wide selection is not: its source stays with the control.
       const wide = providerWide.get(model);
@@ -1391,6 +1393,15 @@ export function resolve(input: ResolveInput): ResolveResult {
         const source = newestSource(declared.evidence);
         safe[quantity].unknown_reason = { kind: declared.statement.kind, text: declared.statement.text, date: source.date, evidence_url: source.evidence_url };
       }
+      // The effort (src/core/effort.ts): the switch as the entry states it; the default by a hand correction, the
+      // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
+      // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
+      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record) : null });
+      if (effortMade.differs) issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#effort.default`, message: `${docsOwn!.file.name} states the default effort ${effortMade.differs.documented} for ${ref}; the entry has ${effortMade.differs.entry} (capabilities.reasoning.default). The documentation's value is published in effort.default.` });
+      if (silenced?.record.effort) {
+        const stated = docsEffort(silenced.file, silenced.record)?.value;
+        if (stated !== undefined && stated !== effortMade.effort.default) issues.push({ level: "notice", code: "provider-docs-not-applied", target: `${ref}#effort.default`, message: `provider-docs not applied to ${ref}: it has a hand override. ${silenced.file.name} states the default effort ${stated}; the entry has ${effortMade.effort.default ?? "none"}.` });
+      }
       // One fixed set of keys, in one order, on every entry.
       const published: ModelExtension = {
         origin: extension.origin,
@@ -1408,6 +1419,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         request_controls: requestControls,
         limits: { measured: measuredLimits, from_measurement: fromMeasurement, input_window: entryWindow },
         safe,
+        effort: effortMade.effort,
         evidence: publishEvidence(evidence),
         verified: verified ?? null,
         // What pi's catalog states for the entry: null here, always. The build lays pi's checked part over the finished

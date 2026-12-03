@@ -58,10 +58,10 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
     for (const [id, record] of models) expect(record.limits?.page).toBe(id.replace(/^claude-/, ""));
   });
 
-  it("names each page by the address the page gives itself, and every page was read on 2026-12-02", () => {
+  it("names each page by the address the page gives itself; every page was read on 2026-12-02, the effort page on 2026-12-03", () => {
     for (const [id, item] of Object.entries(file.pages)) {
       expect(page(id)).toContain(`url: ${item.url}\n`);
-      expect(item.read).toBe("2026-12-02");
+      expect(item.read).toBe(id === "effort" ? "2026-12-03" : "2026-12-02");
     }
   });
 
@@ -111,6 +111,17 @@ describe("data/authored/provider-docs/anthropic.yaml against Anthropic's pages a
       expect(said("default")).toContain("By default, the cache has a 5-minute lifetime.");
       expect(record.cache!.lifetimes).toEqual(["5m", "1h"]);
       expect(said("lifetimes")).toContain("5 minutes is too short, Anthropic also offers a 1-hour cache duration");
+    }
+  });
+
+  it("states each model's default effort as the effort page's sentence of that model says it", () => {
+    const quotes = file.quotes.filter((quote) => quote.states === "default_effort").map((quote) => quote.text.replace(/\s+/g, " "));
+    expect(models.map(([id, record]) => [id, record.effort?.default])).toEqual([["claude-fable-5-2", "high"], ["claude-opus-5-5", "medium"], ["claude-sonnet-5-5", "high"], ["claude-haiku-5-5", "medium"]]);
+    for (const [id, record] of models) {
+      expect(record.effort!.page, id).toBe("effort");
+      const own = quotes.filter((text) => text.startsWith(`${record.row} supports all five effort levels`));
+      expect(own, id).toHaveLength(1);
+      expect(own[0], id).toMatch(new RegExp(`\`${record.effort!.default}\` is the default|The API default is \`${record.effort!.default}\``));
     }
   });
 
@@ -246,6 +257,26 @@ describe("the source provider-docs in the safe values", () => {
     expect(b.safe.price).toMatchObject({ source: "provider-docs", agreement: "agree" });
     expect(b.pricing.rules).toEqual(a.pricing.rules);
     for (const quantity of ["input_window", "max_output", "price"] as const) expect(b.safe[quantity].sources.filter((item) => item.source !== "provider-docs")).toEqual(a.safe[quantity].sources);
+  });
+
+  it("states the default effort above models.dev, with its page and day, and warns where the two differ", () => {
+    const pages = { ...docs.pages, effort: { url: "https://lab.example/effort", read: "2026-12-03" } };
+    const quotes = [{ page: "effort", states: "default_effort" as const, text: "M defaults to high." }];
+    const stated = (value: string) => ProviderDocsFile.parse({ ...docs, pages, quotes, models: { m: { ...docs.models.m!, effort: { page: "effort", default: value } } } });
+    const imported = upstream();
+    (imported.lab!.models.m as Record<string, unknown>).capabilities = { reasoning: { supported: true, effort: ["low", "high"], default: { type: "effort", value: "low" } } };
+    const made = resolve(input({ upstream: imported, providerDocs: [stated("high")] }));
+    expect(entry(made.catalog, "lab/m").effort).toEqual({ updates: null, default: "high", default_from: { source: "provider-docs", date: "2026-12-03", evidence_url: "https://lab.example/effort" }, apis: [] });
+    // The entry itself keeps models.dev's capabilities; the build says that the two differ.
+    expect((made.catalog.lab!.models.m!.capabilities as { reasoning: { default: unknown } }).reasoning.default).toEqual({ type: "effort", value: "low" });
+    expect(made.issues.filter((issue) => issue.target === "lab/m#effort.default").map((issue) => issue.code)).toEqual(["provider-docs-differs"]);
+    // The same value: the documentation's statement, no warning; a reseller gets nothing of it.
+    const same = resolve(input({ upstream: imported, providerDocs: [stated("low")] }));
+    expect(entry(same.catalog, "lab/m").effort.default_from?.source).toBe("provider-docs");
+    expect(same.issues.some((issue) => issue.target === "lab/m#effort.default")).toBe(false);
+    expect(entry(same.catalog, "reseller/m").effort.default).toBeNull();
+    // A sentence's value needs its quote.
+    expect(ProviderDocsFile.safeParse({ ...docs, pages, models: { m: { ...docs.models.m!, effort: { page: "effort", default: "high" } } } }).success).toBe(false);
   });
 
   it("fails the build on a price docsCost refuses, naming the model", () => {

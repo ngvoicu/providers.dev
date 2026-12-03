@@ -19,6 +19,7 @@ import type { PiBlock, PiCost, PiCostTier, PiDifference, PiSummary, PiValue } fr
 import type { PiProvider, PiProviderAccess } from "./pi-providers.ts";
 import type { PricePeriod, PriceRow, ProviderReadings, Reading, ReadingLifetime, ReadingLimit } from "./readings.ts";
 import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning, ListingReasoningSources, ListingSources } from "./listings.ts";
+import { EFFORT_SOURCES, type Effort, type EffortFrom, type EffortOfApi } from "./effort.ts";
 import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "./safe.ts";
 import { WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema } from "./workday.ts";
 import { Access, type ApiTwin, type ApiTwinUnknown, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
@@ -511,6 +512,31 @@ const apiTwin = ApiTwinSchema.nullable().meta({ deprecated: true }).describe(`${
 const apiTwinUnknown = ApiTwinUnknownSchema.nullable().meta({ deprecated: true }).describe(`${DEPRECATED} On a subscription entry with billing not_applicable: why it has no price. Null on every other entry. Since 1.18.0.`);
 const countedPrice = SafePriceSchema.nullable().meta({ deprecated: true }).describe(`${DEPRECATED} safe.price of the entry pricing.reference_ref names, copied when the data is built. Null where reference_ref is null. Since 1.18.0.`);
 
+// ---- the effort of an entry (since 1.28.0, src/core/effort.ts)
+export const EffortFromSchema = z
+  .strictObject({
+    source: z.enum(EFFORT_SOURCES).describe("providers.dev = a hand correction set it, with its evidence. provider-docs = the entry's own provider's documentation states it, read by a person into a dated file. models.dev = the imported capabilities.reasoning.default. The first of these that states a default gives it."),
+    date: date.nullable().describe("The day of the evidence: the correction's newest evidence, the day the page was read, the day of the models.dev import. Null = none recorded."),
+    evidence_url: z.url().nullable().describe("The page that states it; https://models.dev for models.dev. Null = none recorded."),
+  })
+  .describe("Where a default effort is from, with the page and the day. Since 1.28.0.") satisfies z.ZodType<EffortFrom>;
+export const EffortOfApiSchema = z
+  .strictObject({
+    api: z.string().describe("The key of the API in the entry's api: responses, messages, chat-completions and so on, the request format a request is sent in."),
+    updates: z.boolean().nullable().describe("The API's own capabilities.effort_updates, else the entry's. Null = not stated."),
+    default: z.string().nullable().describe("The API's own default effort, else the entry's. Null = not stated."),
+    default_from: EffortFromSchema.nullable().describe("Where default is from. Null where default is null."),
+  })
+  .describe("The effort of one API of the entry that states its own switch or default. Since 1.28.0.") satisfies z.ZodType<EffortOfApi>;
+export const EffortSchema = z
+  .strictObject({
+    updates: z.boolean().nullable().describe("Whether the reasoning effort may change mid-conversation (a configuration_update between responses, a per-message output_config) and keep the cached prefix: capabilities.effort_updates of the entry, for a request format with no item in apis. Null = not stated; providers.dev never fills it."),
+    default: z.string().nullable().describe("The effort a request gets when it names none (low, medium, high and so on), for a request format with no item in apis: by the order providers.dev (a hand correction), provider-docs, models.dev, the first that states it. On a subscription or login entry only what that plan's or client's own page states. A reasoning default that is no effort (a toggle, a budget of tokens) states none. Null = nobody states it."),
+    default_from: EffortFromSchema.nullable().describe("Where default is from. Null where default is null."),
+    apis: z.array(EffortOfApiSchema).describe("One item per API of the entry that states its own switch or default, in the entry's order: a request sent in that format reads its item, any other format updates and default. [] = none does."),
+  })
+  .describe("Whether the effort may change mid-conversation, and the effort of a request that names none, for the entry and for each API that states its own. Worked out once when the data is built. Since 1.28.0.") satisfies z.ZodType<Effort>;
+
 // ---- the providers_dev record of an entry and of a provider
 export const EntryExtensionSchema = z
   .strictObject({
@@ -533,6 +559,7 @@ export const EntryExtensionSchema = z
       input_window: InputWindowSchema,
     }),
     safe: SafeValuesSchema,
+    effort: EffortSchema.describe("Whether the effort may change mid-conversation, and the effort of a request that names none. Since 1.28.0."),
     evidence: z.array(EvidenceSchema).describe("Sources for an added entry and for authored declarations. Empty = none."),
     verified: date.nullable().describe("The newest date of providers.dev evidence or evaluations for this entry. Null = it has none."),
     pi: PiBlockSchema.nullable().describe("What Pi's catalog states for this entry. Null = Pi does not list it."),
@@ -628,6 +655,7 @@ export const EntrySummarySchema = z
     counted_price: countedPrice.describe(`${DEPRECATED} providers_dev.counted_price of the full entry. Since 1.18.0.`),
     pricing: PricingSchema.describe("The same normalized pricing record as providers_dev.pricing on the full entry, including all conditions and unparsed source fields."),
     request_controls: RequestControlsSchema.describe("The same controls as providers_dev.request_controls on the full entry. Unknown and unsupported are distinct."),
+    effort: EffortSchema.describe("Whether the effort may change mid-conversation, and the effort of a request that names none: the same object as providers_dev.effort of the full entry. Since 1.28.0."),
     measured_input_accepted: z.number().nullable().describe("Tokens: the largest input a limit evaluation saw accepted. The real limit is at least this. Null = not measured."),
     measured_input_refused: z.number().nullable().describe("Tokens: the smallest input a limit evaluation saw refused. The real limit is below this. Null = not measured."),
     measured_limit_count: z.int().min(0).describe("How many limit evaluations this entry has."),
@@ -1073,6 +1101,13 @@ export const ReadingSchema = z
     reasoning_levels: z.array(z.string()).nullable().describe("The reasoning levels of the listing's row; [] = the model does not reason. Null = not stated."),
     input_kinds: z.array(z.string()).nullable().describe("What a request may carry (text, image, pdf and so on), from the listing's row. Null = not stated."),
     service_tiers: z.array(z.string()).nullable().describe("The values of the entry's service_tier control a request may name. [] = the control is not supported. Null = not stated, and on a listed model."),
+    effort_updates: z.boolean().nullable().describe("Whether the reasoning effort may change mid-conversation, for a request format with no item in effort_by_api: effort.updates of the entry. Null = not stated, and on a listed model. Since 1.28.0."),
+    default_effort: z.string().nullable().describe("The effort a request gets when it names none, for a request format with no item in effort_by_api: effort.default of the entry. Null = nobody states it, and on a listed model. Since 1.28.0."),
+    effort_by_api: z.array(z.strictObject({
+      api: z.string().describe("The key of the API in the entry's api: the request format (responses, messages, chat-completions)."),
+      effort_updates: z.boolean().nullable().describe("For a request sent in that format. Null = not stated."),
+      default_effort: z.string().nullable().describe("For a request sent in that format. Null = nobody states it."),
+    })).describe("One item per API of the entry that states its own switch or default (effort.apis): a request sent in that format reads its item, any other the two values above. [] = none does, and on a listed model. Since 1.28.0."),
     lifetimes: z.array(ReadingLifetimeSchema).describe("The item of a request that carries no lifetime (value null) first, then one per value of the entry's cache.retention options, in their order. [] on a listed model."),
     prices: z.array(PricePeriodSchema).describe("The price from generated_at on, period by period, every dated change the rules know a period of its own. [] = no per-token price is known (billing not_applicable, a listed model, no rate)."),
   })
@@ -1147,6 +1182,9 @@ export const COMPONENTS = {
   MeasuredLimit: MeasuredLimitSchema,
   SafeValues: SafeValuesSchema,
   SafeValue: SafeValueSchema,
+  Effort: EffortSchema,
+  EffortOfApi: EffortOfApiSchema,
+  EffortFrom: EffortFromSchema,
   SourceValue: SourceValueSchema,
   SafePrice: SafePriceSchema,
   ApiTwin: ApiTwinSchema,

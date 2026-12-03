@@ -355,7 +355,8 @@ Per page, for the four entries. "Quote" = the page says it in a sentence.
 - **A measured lifetime.** The page calls 5 minutes and 1 hour a "minimum lifetime". That is the documented value; how
   long an entry really lives is the measurement's to say.
 - **Anything of a Claude plan:** no plan price, allowance or quota, as everywhere on the site.
-- **Not taken in this round, though stated:** default effort, thinking mode, knowledge cutoff, retirement dates, the
+- **Not taken in this round, though stated:** default effort (taken since 1.28.0: a set's `effort`, with its
+  quote; `src/core/effort.ts`), thinking mode, knowledge cutoff, retirement dates, the
   tool-use token counts, the Managed Agents session-hour, code execution hours.
 
 ---

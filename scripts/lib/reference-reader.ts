@@ -3,7 +3,7 @@
 // five steps (src/core/reading.ts), and the readings are made by the build from the same answers. This file is kept for
 // the site's own checks only and is not published: the comparison of the readings with it
 // (scripts/lib/readings-compare.ts, tests/readings.test.ts, npm run compare:readings) and the consistency check
-// (npm run check:clients) read it, and its worked examples (tests/fixtures/reading-examples-summaries.json, version 3:
+// (npm run check:clients) read it, and its worked examples (tests/fixtures/reading-examples-summaries.json, version 4:
 // those of version 1, archived as served in tests/fixtures/reading-examples-v1.json, under step 5's lists) are its tests. It goes once every client reads the readings.
 //
 // It looks up and chooses, and does nothing else: it never multiplies a rate, takes a value from another entry or
@@ -19,6 +19,8 @@ export interface Situation {
   service_tier: string | null;
   /** The instant of the request, ISO 8601 in UTC (R4). */
   at: string;
+  /** The request format, as an entry's api names it (responses, messages): the item of effort.apis for it. Null or absent = the entry's own. Since 1.28.0. */
+  api?: string | null;
 }
 
 /** One account behind a gateway's model, in the order the gateway tries them. */
@@ -74,6 +76,10 @@ export interface Values {
   long_retention: { value: string } | null;
   reasoning_levels: string[] | null;
   input_kinds: string[] | null;
+  /** Whether the effort may change mid-conversation, for the request's format: the summary's effort. Since 1.28.0. */
+  effort_updates: boolean | null;
+  /** The effort a request that names none gets, for the request's format: the summary's effort. Since 1.28.0. */
+  default_effort: string | null;
   /** The values taken from the provider's listing, not from a safe value (R7). */
   from_listing: Array<"window" | "max_output">;
 }
@@ -123,6 +129,8 @@ interface Summary {
   cache_lifetime: { lifetimes: LifetimeItem[] };
   request_controls: { items: Control[] };
   pi: { ref: string } | null;
+  /** effort (1.28.0) is absent from an older copy: read as nothing stated. */
+  effort?: { updates: boolean | null; default: string | null; apis: Array<{ api: string; updates: boolean | null; default: string | null }> };
 }
 interface ListingRow {
   id: string;
@@ -407,9 +415,14 @@ function memberValues(member: Member, situation: Situation, client: string | nul
     long_retention: null,
     reasoning_levels: reasoning === null ? null : reasoning.supported === false ? [] : (reasoning.levels ?? null),
     input_kinds: row?.input_modalities ?? null,
+    effort_updates: null,
+    default_effort: null,
     from_listing: fromListing,
   };
   if (!summary) return values;
+  // The effort of the request's format: the entry's item of effort.apis for it, else the entry's own.
+  const format = situation.api ?? null;
+  const ofApi = format === null ? undefined : summary.effort?.apis.find((one) => one.api === format);
   const asked = askedLifetime(summary, situation, member.adds);
   return {
     ...values,
@@ -419,6 +432,8 @@ function memberValues(member: Member, situation: Situation, client: string | nul
     price: priceOf(summary, situation, asked),
     lifetime_s: lifetimeOf(summary, asked, client),
     long_retention: longRetention(summary),
+    effort_updates: ofApi ? ofApi.updates : (summary.effort?.updates ?? null),
+    default_effort: ofApi ? ofApi.default : (summary.effort?.default ?? null),
   };
 }
 
@@ -463,7 +478,8 @@ function everyOneLists(lists: Array<string[] | null>): string[] | null {
  * the highest output price, then the first ref in character order, then, for one entry two accounts name, the highest
  * cache-write price: what one account adds may ask a dearer lifetime), unknown where one has none; its billing and
  * price_from go with it. The kinds of input and the reasoning levels are read item by item (everyOneLists). Anything
- * else is what they all state, unknown where two differ.
+ * else is what they all state, unknown where two differ: whether the effort may change mid-conversation and the default
+ * effort are no lists, each the one they all state.
  *
  * When two accounts name the same entry, an unknown write price ranks as the dearest (never priced at the known one).
  */
@@ -485,6 +501,8 @@ function combine(all: Values[]): Values {
     long_retention: agreed(all.map((one) => one.long_retention)),
     reasoning_levels: everyOneLists(all.map((one) => one.reasoning_levels)),
     input_kinds: everyOneLists(all.map((one) => one.input_kinds)),
+    effort_updates: agreed(all.map((one) => one.effort_updates)),
+    default_effort: agreed(all.map((one) => one.default_effort)),
     from_listing: [...new Set(all.flatMap((one) => one.from_listing))].sort() as Values["from_listing"],
   };
 }
@@ -502,6 +520,8 @@ export const UNKNOWN: Values = {
   long_retention: null,
   reasoning_levels: null,
   input_kinds: null,
+  effort_updates: null,
+  default_effort: null,
   from_listing: [],
 };
 

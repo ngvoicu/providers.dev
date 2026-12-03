@@ -208,3 +208,52 @@ rules:
         url: https://platform.claude.com/docs/en/about-claude/models/overview
         date: "2026-12-01"
         note: 'Models overview, "Latest models": "Max output | 128K tokens | 128K tokens | 128K tokens | 128K tokens" (Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, Claude Haiku 5.5); "Max output: Synchronous Messages API limit."'
+  # ---- The effort a request on the login gets when it names none (API 1.28.0, providers_dev.effort). Claude Code's own
+  # page says what happens to such a request: the Claude API's default applies, not Claude Code's. Claude Code's own
+  # default (medium on these four, step 5 of its resolution order) is what Claude Code sends, not what a request that
+  # names none gets, so it is not published. The API's default per model is Anthropic's effort page. Whether the
+  # effort may change mid-conversation on the login is stated nowhere for the login, and stays unknown.
+  - models: [claude-fable-5-2, claude-sonnet-5-5]
+    set:
+      capabilities:
+        reasoning: { default: { type: effort, value: high } }
+    reason: >-
+      Claude Code's model configuration page states that when it sends no effort level to a supported model, the API's
+      default applies instead of Claude Code's; Anthropic's effort page gives that default as high for Claude Fable 5.2
+      and Claude Sonnet 5.5.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/model-config#send-no-effort-level
+        date: "2026-12-03"
+        note: >-
+          "When Claude Code sends no effort level to a supported model, the API's default applies instead of Claude
+          Code's." Its own default, in its resolution order: "The model's default effort: Fable 5.2, Opus 5.5, Sonnet
+          5.5, and Haiku 5.5 default to `medium`", which is the level Claude Code sends, not taken here.
+      - kind: documented
+        url: https://platform.claude.com/docs/en/build-with-claude/effort
+        date: "2026-12-03"
+        note: >-
+          "Claude Fable 5.2 supports all five effort levels. The API default is `high`." "Claude Sonnet 5.5 supports
+          all five effort levels, and `high` is the default on the Claude API."
+  - models: [claude-haiku-5-5, claude-opus-5-5]
+    set:
+      capabilities:
+        reasoning: { default: { type: effort, value: medium } }
+    reason: >-
+      Claude Code's model configuration page states that when it sends no effort level to a supported model, the API's
+      default applies instead of Claude Code's; Anthropic's effort page gives that default as medium for Claude Opus 5.5
+      and Claude Haiku 5.5.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/model-config#send-no-effort-level
+        date: "2026-12-03"
+        note: >-
+          "When Claude Code sends no effort level to a supported model, the API's default applies instead of Claude
+          Code's." Its own default, in its resolution order: "The model's default effort: Fable 5.2, Opus 5.5, Sonnet
+          5.5, and Haiku 5.5 default to `medium`", which is the level Claude Code sends, not taken here.
+      - kind: documented
+        url: https://platform.claude.com/docs/en/build-with-claude/effort
+        date: "2026-12-03"
+        note: >-
+          "Claude Opus 5.5 supports all five effort levels, and `medium` is the default." "Claude Haiku 5.5 supports
+          all five effort levels, and `medium` is the default."

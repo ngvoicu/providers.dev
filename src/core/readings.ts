@@ -80,8 +80,21 @@ export interface Reading {
   reasoning_levels: string[] | null;
   input_kinds: string[] | null;
   service_tiers: string[] | null;
+  /** effort.updates of the entry: for a request format with no item in effort_by_api. Null = not stated. Since 1.28.0. */
+  effort_updates: boolean | null;
+  /** effort.default of the entry: for a request format with no item in effort_by_api. Null = nobody states it. Since 1.28.0. */
+  default_effort: string | null;
+  /** effort.apis of the entry: a request sent in one of these formats reads its item. Since 1.28.0. */
+  effort_by_api: ReadingEffort[];
   lifetimes: ReadingLifetime[];
   prices: PricePeriod[];
+}
+
+/** The effort of a request sent in one format (an API of the entry that states its own). */
+export interface ReadingEffort {
+  api: string;
+  effort_updates: boolean | null;
+  default_effort: string | null;
 }
 
 /** The readings of one provider: what /api/v1/readings/{provider} answers in `data`. */
@@ -345,6 +358,10 @@ function entryReading(summary: Summary, row: ListingModel | null, generatedAt: n
     max_output: limitOf(summary.safe.max_output, row?.max_output ?? null),
     ...accepted(row),
     service_tiers: serviceTiersOf(summary),
+    // The effort as the entry states it (src/core/effort.ts): no source, no other entry.
+    effort_updates: summary.effort.updates,
+    default_effort: summary.effort.default,
+    effort_by_api: summary.effort.apis.map((one) => ({ api: one.api, effort_updates: one.updates, default_effort: one.default })),
     lifetimes: lifetimes.map((one) => one.item),
     prices: pricesOf(summary, generatedAt, lifetimes),
   };
@@ -367,6 +384,9 @@ function listedReading(provider: string, row: ListingModel): Reading {
     max_output: limitOf(null, row.max_output),
     ...accepted(row),
     service_tiers: null,
+    effort_updates: null,
+    default_effort: null,
+    effort_by_api: [],
     lifetimes: [],
     prices: [],
   };

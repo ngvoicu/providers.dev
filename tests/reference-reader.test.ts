@@ -1,7 +1,8 @@
 // The reference reader (scripts/lib/reference-reader.ts), kept for the site's own checks until every client reads the
-// readings: its worked examples under the rule of version 3 (tests/fixtures/reading-examples-summaries.json: those of
+// readings: its worked examples under the rule of version 4 (tests/fixtures/reading-examples-summaries.json: those of
 // version 1, the file /reading-examples.json served until API 1.25.1 and kept as it was in
-// tests/fixtures/reading-examples-v1.json, with the one value step 5's lists change, and the nine of the lists), and
+// tests/fixtures/reading-examples-v1.json, with the one value step 5's lists change, the nine of the lists and the four of
+// the effort), and
 // the edges of R4's introductory price, of R5's unknown adds and of R8's accounts.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -17,7 +18,7 @@ const testing = "the reference reader";
 const { entriesOf, read, UNKNOWN } = reading;
 const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
 
-describe("the worked examples over the summaries, version 3", () => {
+describe("the worked examples over the summaries, version 4", () => {
   for (const example of file.examples) {
     it(`${example.id}: ${example.says}`, () => {
       assert.deepEqual(read(file.dataset, example.route, example.situation), example.values);
@@ -25,7 +26,7 @@ describe("the worked examples over the summaries, version 3", () => {
   }
 
   it("every rule has an example, and every example names the rules it shows", () => {
-    assert.equal(file.version, 3);
+    assert.equal(file.version, 4);
     for (const rule of RULES) assert.ok(file.examples.some((example) => example.rules.includes(rule)), rule);
     for (const example of file.examples) assert.ok(example.rules.every((rule) => RULES.includes(rule)), example.id);
     assert.equal(new Set(file.examples.map((example) => example.id)).size, file.examples.length);

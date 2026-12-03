@@ -2267,6 +2267,9 @@
         "request_controls": {
           "ref": "RequestControls"
         },
+        "effort": {
+          "ref": "Effort"
+        },
         "measured_input_accepted": {
           "type": "number",
           "nullable": true
@@ -2491,6 +2494,9 @@
         },
         "safe": {
           "ref": "SafeValues"
+        },
+        "effort": {
+          "ref": "Effort"
         },
         "evidence": {
           "type": "array",
@@ -5440,6 +5446,72 @@
               "nullable": true
             }
           },
+          "nullable": true
+        }
+      }
+    },
+    "Effort": {
+      "type": "object",
+      "properties": {
+        "updates": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "default": {
+          "type": "string",
+          "nullable": true
+        },
+        "default_from": {
+          "ref": "EffortFrom",
+          "nullable": true
+        },
+        "apis": {
+          "type": "array",
+          "items": {
+            "ref": "EffortOfApi"
+          }
+        }
+      }
+    },
+    "EffortOfApi": {
+      "type": "object",
+      "properties": {
+        "api": {
+          "type": "string"
+        },
+        "updates": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "default": {
+          "type": "string",
+          "nullable": true
+        },
+        "default_from": {
+          "ref": "EffortFrom",
+          "nullable": true
+        }
+      }
+    },
+    "EffortFrom": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string",
+          "enum": [
+            "models.dev",
+            "provider-docs",
+            "providers.dev"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "nullable": true
+        },
+        "evidence_url": {
+          "type": "string",
+          "format": "uri",
           "nullable": true
         }
       }
@@ -9543,6 +9615,33 @@
             "type": "string"
           },
           "nullable": true
+        },
+        "effort_updates": {
+          "type": "boolean",
+          "nullable": true
+        },
+        "default_effort": {
+          "type": "string",
+          "nullable": true
+        },
+        "effort_by_api": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "api": {
+                "type": "string"
+              },
+              "effort_updates": {
+                "type": "boolean",
+                "nullable": true
+              },
+              "default_effort": {
+                "type": "string",
+                "nullable": true
+              }
+            }
+          }
         },
         "lifetimes": {
           "type": "array",

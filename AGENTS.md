@@ -32,7 +32,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 | `worker/` | the Cloudflare Worker; `worker/generated/` is its bundle (not in git) | `npm run data` writes `worker/generated/` |
 | `src/pages/`, `src/client/` | the site | |
 | `src/pages/reference-content/articles/`, `src/components/articles/`, `public/articles/` | the articles (`/articles/`), their components and pictures (README, "Write an article") | writers |
-| `public/reading-examples.json` | the worked examples of the five steps (version 3), every client's conformance test, served at `/reading-examples.json` | people, with the guide's steps in the same commit |
+| `public/reading-examples.json` | the worked examples of the five steps (version 4), every client's conformance test, served at `/reading-examples.json` | people, with the guide's steps in the same commit |
 
 ## Rules
 
@@ -241,6 +241,17 @@ The baseline is imported from models.dev; our additions, corrections and measure
   `tests/fixtures/provider-docs/` (`tests/provider-docs.test.ts`): read a changed page again, change the value and its
   `read`, and replace the copy, in one commit. The check of the live pages (which withdraws a value the live page
   contradicts and never publishes one) is not built yet.
+- The effort of an entry (API 1.28.0, `src/core/effort.ts`) is worked out once into `providers_dev.effort` (the
+  summary's `effort`, the readings' `effort_updates`, `default_effort` and `effort_by_api`). Whether the effort may
+  change mid-conversation is the entry's `effort_updates` as published (models.dev's, or a correction's with the
+  vendor's own source): never filled in where the entry is silent. The default effort is what a request that names
+  none gets: a hand correction (`capabilities.reasoning.default`, `type: effort`, in the entry's override, with the
+  provider's page quoted), else the provider's own documentation (a set's `effort`, with its quote), else models.dev;
+  where nobody states it, it stays unknown. On a subscription or login entry, only what that plan's or client's own
+  page says a request with no effort gets: never the API's by assumption, and never the level a client sends by
+  default (Claude Code's `medium`, the Codex CLI's `default_reasoning_level`), which is not what a request that names
+  none gets. An entry of a set's providers takes it from the set, never from an override (an override silences the
+  whole set for the entry).
 - Pi's values stand last. They are never written into a field of the entry (`limit`, `cost` or any other), and a safe
   value is Pi's only where no other source states one: laid on by `layPi` after the fence, from the statements the
   fence reads with `piStatements`. No value a measurement, providers.dev or models.dev states differs with or without
@@ -328,14 +339,14 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Clients read the data as is (the owner, 2026-12-01) and read the readings (docs/design/api-answers-first.md, API
   1.25.1): the API guide's "Reading the data as a client" is five steps over `/api/v1/readings/{provider}` and
   `/api/v1/pi-providers`, `src/core/reading.ts` is them as the site's own code, and `public/reading-examples.json`
-  (version 3, served at `/reading-examples.json`) holds the worked examples, every client's conformance test, in every
+  (version 4, served at `/reading-examples.json`) holds the worked examples, every client's conformance test, in every
   language. There is no package and nothing is published to npm: no `packages/`, no publish workflow. A reading keeps
   no past periods: an instant before its first period (which begins at `generated_at`) is unknown. The sentences of
   R5 (`adds` null) and R8 (an unknown write price ranks as the dearest) stay word for word in the guide and in
   `src/core/reading.ts`, because the clients carry them; `tests/reading.test.ts` holds that, and runs every example.
   A change of a step changes the guide, the examples and their `version` in one commit. The reference reader
   (`scripts/lib/reference-reader.ts`, R1 to R8 over the summaries and the listings, with its examples in
-  `tests/fixtures/reading-examples-summaries.json`, version 3: those of version 1, archived as served in
+  `tests/fixtures/reading-examples-summaries.json`, version 4: those of version 1, archived as served in
   `tests/fixtures/reading-examples-v1.json`, under step 5's lists) is kept for the site's own checks only until every client reads the
   readings, then removed; it is never published. `npm run check:clients` (by hand, never in `npm run check` or
   Publish) compares the clients with the readings, read by `src/core/reading.ts`; it never uses port 8317 or 8787, sends no model request, reads no credential

@@ -1179,6 +1179,25 @@ with the day it was read and its status (`unchecked` until a check of the live p
 Anthropic's documentation (`data/authored/provider-docs/anthropic.yaml`); every value it states equals what was
 published, so no number and no reading changed: the Anthropic entries and the subscription entries priced at
 Anthropic's API now name the page and the day it was read as the source of their values.
+1.28.0 added the effort (`src/core/effort.ts`): `effort` on every entry (`providers_dev.effort`) and every summary,
+and `effort_updates`, `default_effort` and `effort_by_api` on every reading, which a client read until then from the
+entry in full (`api.<format>.capabilities`, else `capabilities`). `updates` is whether the reasoning effort may
+change mid-conversation, `capabilities.effort_updates` as published: never filled in where the entry is silent.
+`default` is the effort a request gets when it names none, by the order a hand correction (an override that sets
+`capabilities.reasoning.default`), the provider's own documentation (a set's `effort`, with its quote), models.dev,
+the first that states it; `default_from` names which, with the page and the day. A reasoning default that is no effort
+(a toggle, a budget) states none. `apis` holds each API of the entry that states its own switch or default; a request
+in that format reads its item, any other the entry's. On a subscription or login entry a default is published only
+where that plan's or client's own page says what a request with no effort gets, never the API's by assumption and
+never the level a client sends by default: Claude Code's page says the API's default applies to a request that names
+none, so the Claude login's four entries have Anthropic's per model; the Codex CLI's catalog and Muse Code's page give
+the level each client sends, and those logins stay unknown. Added on 2026-12-03: OpenAI's GPT-6.1 Terra, GPT-6.1 Sol,
+GPT-6 Sol and GPT-6 Luna (medium, their model pages), Google's gemini-3.1-flash-lite (minimal, its thinking page),
+the Claude login's Fable 5.2 and Sonnet 5.5 (high) and Opus 5.5 and Haiku 5.5 (medium); Anthropic's four API entries
+keep models.dev's defaults, now stated by Anthropic's effort page in `data/authored/provider-docs/anthropic.yaml`. No
+other value changed. Step 5 reads the two values as any other: the one all the readings state, unknown where two
+differ or one states none. The worked examples are version 4. The number: `show-proof`, a branch not yet on `main`,
+had planned 1.28.0 too; this release took the next number free on GitHub's `main`, so that branch takes the next.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev
@@ -1434,19 +1453,20 @@ ones that need nothing of a request when it makes the readings (`src/core/readin
 - **The steps as code**, `src/core/reading.ts`: the site's own, imported by nothing outside it and not published.
   There is no package: each client writes the five steps in its own language (TypeScript, Go, Python).
 - **The worked examples**, `public/reading-examples.json`, served at `https://providers.dev/reading-examples.json`,
-  version 3: a small fictional dataset as the two reads give it (the readings by provider, Pi's providers, the answer's
+  version 4: a small fictional dataset as the two reads give it (the readings by provider, Pi's providers, the answer's
   `meta`), with routes, situations and the values a client must give, each example naming the steps it shows. Every
   client copies the file into its tests and runs it as its conformance test. `tests/reading.test.ts` runs every
   example through `src/core/reading.ts`, holds the guide to the sentences of R5 and R8 that the clients carry word for
   word, holds the guide, the site's code and the reference reader to the same sentences of step 5's two lists, and
-  checks that each example of version 1 has the same values in version 3 but one, asserted (the kinds of
-  `r8-a-name-on-two-accounts`). A change of a step changes the guide, the
-  examples and their `version` in one commit (version 3, API 1.27.2: the two lists of step 5 item by item).
+  checks that each example of version 1 has the same values in version 4 but one, asserted (the kinds of
+  `r8-a-name-on-two-accounts`), leaving out the two effort values version 4 adds. A change of a step changes the guide,
+  the examples and their `version` in one commit (version 3, API 1.27.2: the two lists of step 5 item by item;
+  version 4, API 1.28.0: the effort of the request's format, `situation.api`, and of several readings).
 - **The reference reader**, `scripts/lib/reference-reader.ts`, with its worked examples
-  (`tests/fixtures/reading-examples-summaries.json`, version 3, tested by `tests/reference-reader.test.ts`: the
+  (`tests/fixtures/reading-examples-summaries.json`, version 4, tested by `tests/reference-reader.test.ts`: the
   examples of version 1, kept as they were served in `tests/fixtures/reading-examples-v1.json`, with the one value
-  step 5's lists change, and the nine examples of the lists, each with the values of `/reading-examples.json` under
-  the same id). A client whose reader reads the summaries copies that file. R1 to R8 over the
+  step 5's lists change, the nine examples of the lists and the four of the effort, each with the values of
+  `/reading-examples.json` under the same id). A client whose reader reads the summaries copies that file. R1 to R8 over the
   summaries and the listings, kept for the site's own checks until every client reads the readings. The readings are
   held to it (`tests/readings.test.ts`, `npm run compare:readings`); the consistency check no longer reads it. It is
   not published; the npm package `providers-dev-reading` that once held it was never published,

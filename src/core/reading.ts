@@ -1,6 +1,6 @@
 // Reading the data as a client (the API guide, section `reading`; docs/design/api-answers-first.md, section 3): the
 // five steps a client takes over the readings (/api/v1/readings/{provider}) and Pi's providers, as code. It is the
-// site's own: the worked examples (public/reading-examples.json, version 3) are its tests and every client's, and the
+// site's own: the worked examples (public/reading-examples.json, version 4) are its tests and every client's, and the
 // comparison of the readings with the reference reader (scripts/lib/readings-compare.ts) runs it over a whole dataset.
 // Nothing outside the site imports it, and nothing is published from it: a client writes the five steps in its own
 // language and runs the examples file.
@@ -19,6 +19,12 @@ export interface Situation {
   service_tier: string | null;
   /** The instant of the request, ISO 8601 in UTC (step 3). */
   at: string;
+  /**
+   * The request format, as an entry's api names it (responses, messages, chat-completions): the item of effort_by_api
+   * for it gives the effort values. Null or absent = not known: the reading's own effort_updates and default_effort.
+   * Since 1.28.0 (examples version 4).
+   */
+  api?: string | null;
 }
 
 /** One account behind a gateway's model, in the order the gateway tries them. */
@@ -66,6 +72,10 @@ export interface Values {
   long_retention: { value: string } | null;
   reasoning_levels: string[] | null;
   input_kinds: string[] | null;
+  /** Whether the effort may change mid-conversation, for the request's format. Since 1.28.0. */
+  effort_updates: boolean | null;
+  /** The effort a request that names none gets, for the request's format. Since 1.28.0. */
+  default_effort: string | null;
   /** The limits taken from the provider's listing, not from a safe value. */
   from_listing: Array<"window" | "max_output">;
 }
@@ -86,7 +96,7 @@ export const PROVIMUX_READER_CLIENT = "agent+cliproxyapi";
 const NO_PRICE: PriceValues = { input: null, output: null, cache_read: null, cache_write: null };
 
 /** The values for nothing known: no reading, every value unknown. */
-export const UNKNOWN: Values = { entries: [], access: null, billing: null, price_from: null, price: NO_PRICE, window: null, max_output: null, lifetime_s: null, long_retention: null, reasoning_levels: null, input_kinds: null, from_listing: [] };
+export const UNKNOWN: Values = { entries: [], access: null, billing: null, price_from: null, price: NO_PRICE, window: null, max_output: null, lifetime_s: null, long_retention: null, reasoning_levels: null, input_kinds: null, effort_updates: null, default_effort: null, from_listing: [] };
 
 /** A ref split at its first slash: provider ids never hold one. */
 export function splitRef(ref: string): { provider: string; model: string } | null {
@@ -138,6 +148,10 @@ function valuesOf(candidate: Candidate, situation: Situation, client: string | n
   if (reading.max_output.from === "listing") from_listing.push("max_output");
   const limits = { window: reading.window.value, max_output: reading.max_output.value, reasoning_levels: reading.reasoning_levels, input_kinds: reading.input_kinds, from_listing };
   if (!reading.entry) return { ...UNKNOWN, price: { ...NO_PRICE }, ...limits };
+  // The effort of the request's format: its item of effort_by_api, else the reading's own two values.
+  const format = situation.api ?? null;
+  const byApi = format === null ? undefined : reading.effort_by_api.find((one) => one.api === format);
+  const effort = byApi ? { effort_updates: byApi.effort_updates, default_effort: byApi.default_effort } : { effort_updates: reading.effort_updates, default_effort: reading.default_effort };
   // Step 4: the value the request has; unknown where the gateway cannot say what it adds.
   const value = adds === null ? undefined : (adds["cache.retention"] ?? situation.lifetime ?? null);
   const item = value === undefined ? undefined : reading.lifetimes.find((one) => one.value === value);
@@ -146,7 +160,7 @@ function valuesOf(candidate: Candidate, situation: Situation, client: string | n
   const row = period ? rowOf(period.rows, situation) : undefined;
   const price = row ? { input: row.input, output: row.output, cache_read: row.cache_read, cache_write: item ? (row.cache_write.find((one) => one.lifetime === item.value)?.price ?? null) : null } : { ...NO_PRICE };
   const long = reading.lifetimes.find((one) => one.profile === "long" && one.ask.some((ask) => ask.endpoints === null));
-  return { entries: [reading.ref], access: reading.access, billing: reading.billing, price_from: reading.price_from, price, ...limits, lifetime_s, long_retention: long ? { value: long.value! } : null };
+  return { entries: [reading.ref], access: reading.access, billing: reading.billing, price_from: reading.price_from, price, ...limits, ...effort, lifetime_s, long_retention: long ? { value: long.value! } : null };
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -174,7 +188,8 @@ const dearerWrite = (a: number | null, b: number | null): number => (a === b ? 0
  * unknown where one states none. The price is the whole row of the dearest: the highest input price, then output,
  * then the first ref in character order, then the highest write price; unknown where one has none. The two lists,
  * the kinds of input and the reasoning levels, are read item by item (everyOneLists). Anything else is what they all
- * state.
+ * state: whether the effort may change mid-conversation and the default effort are no lists, each the one they all
+ * state, and unknown where two differ or one states none.
  */
 function combine(all: Values[]): Values {
   const dearest = all.every((one) => one.price.input !== null)
@@ -192,6 +207,8 @@ function combine(all: Values[]): Values {
     long_retention: agreed(all.map((one) => one.long_retention)),
     reasoning_levels: everyOneLists(all.map((one) => one.reasoning_levels)),
     input_kinds: everyOneLists(all.map((one) => one.input_kinds)),
+    effort_updates: agreed(all.map((one) => one.effort_updates)),
+    default_effort: agreed(all.map((one) => one.default_effort)),
     from_listing: [...new Set(all.flatMap((one) => one.from_listing))].sort() as Values["from_listing"],
   };
 }
@@ -209,6 +226,8 @@ const ordered = (values: Values): Values => ({
   long_retention: values.long_retention,
   reasoning_levels: values.reasoning_levels,
   input_kinds: values.input_kinds,
+  effort_updates: values.effort_updates,
+  default_effort: values.default_effort,
   from_listing: values.from_listing,
 });
 

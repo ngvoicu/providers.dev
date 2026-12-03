@@ -37,7 +37,7 @@ const PriceRow = z.strictObject({
 const BatchRow = z.strictObject({ prompt_up_to: size.optional(), prompt_over: size.optional(), input: price, output: price });
 
 /** The values a page states in a sentence and not in a table: each needs its quote. */
-export const QUOTED = ["us_only", "web_search_per_1000", "min_tokens", "max_breakpoints", "default", "lifetimes"] as const;
+export const QUOTED = ["us_only", "web_search_per_1000", "min_tokens", "max_breakpoints", "default", "lifetimes", "default_effort"] as const;
 export type Quoted = (typeof QUOTED)[number];
 
 const DocsRecord = z.strictObject({
@@ -64,6 +64,13 @@ const DocsRecord = z.strictObject({
       lifetimes: z.array(z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h")).min(1).optional(),
       default: z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h").optional(),
     })
+    .optional(),
+  /**
+   * The effort a request gets when it names none, as the page says it in a sentence (since 1.28.0): an effort level as
+   * a request writes it (low, medium, high). It rests on its quote, `default_effort` under quotes.
+   */
+  effort: z
+    .strictObject({ page: pageId, default: z.string().regex(/^[a-z]+$/, "An effort level as a request writes it: low, medium, high") })
     .optional(),
 });
 export type DocsRecord = z.infer<typeof DocsRecord>;
@@ -103,6 +110,10 @@ export const ProviderDocsFile = z
       if (record.cache) {
         page(record.cache.page, at("cache", "page"));
         for (const key of ["min_tokens", "max_breakpoints", "default", "lifetimes"] as const) needs(record.cache[key], key, record.cache.page, at("cache", key));
+      }
+      if (record.effort) {
+        page(record.effort.page, at("effort", "page"));
+        needs(record.effort.default, "default_effort", record.effort.page, at("effort", "default"));
       }
       if (record.price) {
         page(record.price.page, at("price", "page"));
@@ -270,6 +281,12 @@ export function docsDates(file: ProviderDocsFile, record: DocsRecord): Record<Sa
     cache_long: of(record.cache?.page),
     price: of(record.price?.page),
   };
+}
+
+/** The default effort a record states, with its page and the day it was read. Null = it states none. */
+export function docsEffort(file: ProviderDocsFile, record: DocsRecord): { value: string; date: string; evidence_url: string } | null {
+  const page = record.effort ? file.pages[record.effort.page] : undefined;
+  return record.effort && page ? { value: record.effort.default, date: page.read, evidence_url: page.url } : null;
 }
 
 /** What a check of the live page last found. Until the check runs, every page is `unchecked`. */
