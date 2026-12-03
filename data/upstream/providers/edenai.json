@@ -12250,10 +12250,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.65136
+      "price": 0.64962
      },
      "output": {
-      "price": 3.256799
+      "price": 3.2481
      }
     }
    },
@@ -13753,7 +13753,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1048576,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -13826,7 +13826,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1048576,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -13852,13 +13852,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.075,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.3
      }
     }
    },
@@ -14059,10 +14059,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32568
+      "price": 0.32481
      },
      "output": {
-      "price": 0.43424
+      "price": 0.43308
      }
     }
    },
@@ -17151,10 +17151,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.16284
+      "price": 0.162405
      },
      "output": {
-      "price": 0.86848
+      "price": 0.86616
      }
     }
    },

@@ -13,6 +13,7 @@
    "type": "chat",
    "family": "minimax-m",
    "canonical_id": "minimax/MiniMax-M2.5",
+   "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
     "context": 204800,
@@ -261,7 +262,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1048576,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -375,7 +376,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -1322,6 +1323,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5",
+   "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
     "context": 202752,
@@ -1944,6 +1946,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -2010,6 +2013,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -2076,6 +2080,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -2139,6 +2144,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -2438,6 +2444,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2.5",
+   "status": "deprecated",
    "release_date": "2026-01-27",
    "limit": {
     "context": 262144,
@@ -3451,6 +3458,7 @@
    "type": "chat",
    "family": "qwen-flash",
    "canonical_id": "alibaba/qwen-flash",
+   "status": "deprecated",
    "release_date": "2025-07-28",
    "limit": {
     "context": 1000000,
@@ -4025,6 +4033,7 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen-plus",
+   "status": "deprecated",
    "release_date": "2025-01-25",
    "limit": {
     "context": 10000000,
@@ -4101,6 +4110,7 @@
    "type": "chat",
    "family": "qwen-max",
    "canonical_id": "alibaba/qwen-max",
+   "status": "deprecated",
    "release_date": "2024-04-03",
    "limit": {
     "context": 32768,
@@ -4272,6 +4282,7 @@
    "type": "chat",
    "family": "qwen-plus",
    "canonical_id": "alibaba/qwen-plus",
+   "status": "deprecated",
    "release_date": "2024-01-25",
    "limit": {
     "context": 1000000,
@@ -4623,6 +4634,7 @@
    "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
    "type": "transcription",
    "family": "qwen-asr-flash",
+   "status": "deprecated",
    "release_date": "2025-09-08",
    "limit": {
     "context": 53248,
@@ -4678,6 +4690,7 @@
    "type": "chat",
    "family": "qwen-coder-flash",
    "canonical_id": "alibaba/qwen3-coder-flash",
+   "status": "deprecated",
    "release_date": "2025-07-28",
    "limit": {
     "context": 1000000,
@@ -4879,6 +4892,7 @@
    "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
    "type": "chat",
    "family": "qwen-omni-flash",
+   "status": "deprecated",
    "release_date": "2025-09-15",
    "limit": {
     "context": 65536,
@@ -4990,6 +5004,7 @@
    "type": "chat",
    "family": "qwen-vl-plus",
    "canonical_id": "alibaba/qwen3-vl-plus",
+   "status": "deprecated",
    "release_date": "2025-09-23",
    "limit": {
     "context": 262144,
@@ -5178,6 +5193,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.5-122b-a10b",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5325,6 +5341,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.5-27b",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5472,6 +5489,7 @@
    "type": "chat",
    "family": "qwen",
    "canonical_id": "alibaba/qwen3.5-35b-a3b",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5765,6 +5783,7 @@
    "type": "chat",
    "family": "qwen-flash",
    "canonical_id": "alibaba/qwen3.5-flash",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 1000000,
@@ -9182,6 +9201,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9276,6 +9296,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9359,6 +9380,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9492,6 +9514,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9738,6 +9761,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,
@@ -9823,6 +9847,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,
@@ -9888,6 +9913,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,

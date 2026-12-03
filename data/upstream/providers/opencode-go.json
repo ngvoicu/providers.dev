@@ -3302,7 +3302,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -3388,7 +3388,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,

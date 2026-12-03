@@ -2009,75 +2009,6 @@
    "last_updated": "2024-07-23",
    "recommended_api": "chat-completions"
   },
-  "Qwen3.5-27B-BlueStar-v3-Derestricted": {
-   "id": "Qwen3.5-27B-BlueStar-v3-Derestricted",
-   "name": "Qwen3.5 27B BlueStar v3 Derestricted",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
-   "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-04-30",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.306,
-      "cache": {
-       "read": 0.153
-      }
-     },
-     "output": {
-      "price": 0.306
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-04-30",
-   "recommended_api": "chat-completions"
-  },
   "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted": {
    "id": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
    "name": "Qwen3.5 27B Claude 4.6 Opus Reasoning Distilled Derestricted",
@@ -4279,68 +4210,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-12-01",
-   "recommended_api": "chat-completions"
-  },
-  "TheDrummer/Artemis-v1.1": {
-   "id": "TheDrummer/Artemis-v1.1",
-   "name": "TheDrummer/Artemis v1.1",
-   "description": "TheDrummer's Artemis v1.1 is a Gemma 4 31B fine-tune for creative writing, expressive dialogue, and roleplay, with optional thinking and a 262K context window.",
-   "type": "chat",
-   "release_date": "2026-09-06",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.45
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-06",
    "recommended_api": "chat-completions"
   },
   "TheDrummer/artemis-31b-v1.2": {
@@ -10674,13 +10543,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04488,
       "cache": {
-       "read": 0.013
+       "read": 0.001428
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13464
      }
     }
    },
@@ -10747,13 +10616,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.04488,
       "cache": {
-       "read": 0.013
+       "read": 0.001428
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.13464
      }
     }
    },
@@ -18263,13 +18132,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.085,
       "cache": {
-       "read": 0.015
+       "read": 0.017
       }
      },
      "output": {
-      "price": 0.22
+      "price": 0.25
      }
     }
    },
@@ -37583,13 +37452,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.7506,
       "cache": {
-       "read": 0.042
+       "read": 0.0378
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.2509
      }
     }
    },
@@ -42772,6 +42641,151 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.4": {
+   "id": "z-ai/glm-5.4",
+   "name": "GLM 5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4,
+      "cache": {
+       "read": 0.0744
+      }
+     },
+     "output": {
+      "price": 2.464
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.4:thinking": {
+   "id": "z-ai/glm-5.4:thinking",
+   "name": "GLM 5.4 Thinking",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.4,
+      "cache": {
+       "read": 0.0744
+      }
+     },
+     "output": {
+      "price": 2.464
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
   "z-ai/glm-5:thinking": {

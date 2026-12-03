@@ -9688,7 +9688,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -14668,6 +14668,59 @@
    },
    "open_weights": true,
    "last_updated": "2025-11-26",
+   "recommended_api": "workers-ai-run"
+  },
+  "recraft-ai/recraft-20b-svg": {
+   "id": "recraft-ai/recraft-20b-svg",
+   "name": "Recraft 20B SVG",
+   "description": "Recraft V2 (20B) model that generates SVG icons and minimal vector illustrations",
+   "type": "image",
+   "family": "recraft",
+   "canonical_id": "recraft/recraft-v2-vector",
+   "release_date": "2024-03-13",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.044
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-13",
    "recommended_api": "workers-ai-run"
   },
   "recraft-ai/recraft-creative-upscale": {

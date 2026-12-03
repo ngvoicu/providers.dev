@@ -246,6 +246,84 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
+  "ergo-1.0": {
+   "id": "ergo-1.0",
+   "name": "Ergo 1.0",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.kimchi.dev/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "gemma-4-31b": {
    "id": "gemma-4-31b",
    "name": "Gemma 4 31B",
@@ -651,7 +729,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1048576,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -726,7 +804,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "cache": {

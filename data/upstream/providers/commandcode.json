@@ -144,7 +144,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -5115,7 +5115,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -7182,11 +7182,11 @@
   "z-ai/glm-5.3-flashx": {
    "id": "z-ai/glm-5.3-flashx",
    "name": "GLM-5.3-FlashX",
-   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
    "type": "chat",
    "family": "glm-flash",
-   "canonical_id": "zhipuai/glm-5.3-flash",
-   "release_date": "2026-08-26",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
+   "release_date": "2026-09-18",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -7252,7 +7252,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-08-26",
+   "last_updated": "2026-09-18",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5": {

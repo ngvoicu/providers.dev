@@ -13,6 +13,7 @@
    "type": "chat",
    "family": "minimax-m",
    "canonical_id": "minimax/MiniMax-M2.5",
+   "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
     "context": 196608,
@@ -693,6 +694,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5",
+   "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
     "context": 202752,
@@ -1251,6 +1253,7 @@
    "type": "chat",
    "family": "kimi",
    "canonical_id": "moonshotai/kimi-k2.5",
+   "status": "deprecated",
    "release_date": "2026-01-27",
    "limit": {
     "context": 262144,

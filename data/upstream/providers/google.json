@@ -292,7 +292,8 @@
       "type": "toggle",
       "value": true
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -355,6 +356,32 @@
          "price": 0.5,
          "cache": {
           "read": 0.6666666666666666
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
          }
         }
        }
@@ -995,7 +1022,8 @@
       "min": 128,
       "max": 32768
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -1055,6 +1083,24 @@
       },
       "factor": {
        "text": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       }
       }
      }
     ],
@@ -4328,6 +4374,7 @@
    "type": "chat",
    "family": "gemini",
    "canonical_id": "google/gemini-4-argon",
+   "status": "deprecated",
    "release_date": "2026-10-13",
    "limit": {
     "context": 1048576,
@@ -4934,6 +4981,162 @@
    "last_updated": "2026-11-12",
    "recommended_api": "interactions"
   },
+  "gemini-4-live": {
+   "id": "gemini-4-live",
+   "name": "Gemini 4 Live",
+   "description": "Real-time Live API voice model with a fast default mode and configurable background reasoning",
+   "type": "realtime",
+   "family": "gemini-live",
+   "canonical_id": "google/gemini-4-live",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "minimal"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.75
+     },
+     "output": {
+      "price": 4.5
+     }
+    },
+    "image": {
+     "input": {
+      "price": 1
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3
+     },
+     "output": {
+      "price": 12
+     }
+    },
+    "video": {
+     "input": {
+      "price": 1
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video",
+     "audio/pcm"
+    ],
+    "output": [
+     "text",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "bidi-generate-content"
+  },
+  "gemini-4-live-translate": {
+   "id": "gemini-4-live-translate",
+   "name": "Gemini 4 Live Translate",
+   "description": "Real-time speech-to-speech translation model for more than 70 languages on the Live API",
+   "type": "realtime",
+   "family": "gemini-live-translate",
+   "canonical_id": "google/gemini-4-live-translate",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 16384,
+    "output": 16384
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "price": 3.5
+     },
+     "output": {
+      "price": 21
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm"
+    ],
+    "output": [
+     "audio/pcm",
+     "text"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "https://generativelanguage.googleapis.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "bidi-generate-content"
+  },
   "gemini-4-neon": {
    "id": "gemini-4-neon",
    "name": "Gemini 4 Neon",
@@ -5248,7 +5451,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5258,7 +5462,19 @@
      "output": {
       "price": 0
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -6058,7 +6274,7 @@
     },
     "video": {
      "output": {
-      "price": 17.5
+      "price": 12
      }
     }
    },
@@ -6210,6 +6426,10 @@
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
     "tools": {
      "supported": true
     },
@@ -6224,7 +6444,8 @@
       "type": "effort",
       "value": "high"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -6262,6 +6483,50 @@
       ]
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": 1.8
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5
+        },
+        "output": {
+         "price": 0.5
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5
+        },
+        "output": 0.5
+       }
+      }
+     }
+    ],
     "web_search": {
      "price": 14
     }

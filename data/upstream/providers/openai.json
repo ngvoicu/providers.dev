@@ -5111,7 +5111,11 @@
         },
         "price": 40,
         "cache": {
-         "read": 4
+         "read": 4,
+         "write": {
+          "30m": 50,
+          "12h": 100
+         }
         }
        }
       ]
@@ -8213,6 +8217,7 @@
    "type": "realtime",
    "family": "gpt-live",
    "canonical_id": "openai/gpt-live-1",
+   "status": "deprecated",
    "release_date": "2026-09-10",
    "limit": {
     "context": 0,
@@ -8585,6 +8590,7 @@
    "type": "realtime",
    "family": "gpt-realtime",
    "canonical_id": "openai/gpt-realtime-2",
+   "status": "deprecated",
    "release_date": "2026-05-07",
    "limit": {
     "context": 128000,

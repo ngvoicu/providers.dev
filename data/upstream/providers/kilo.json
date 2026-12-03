@@ -4028,13 +4028,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0456,
+      "price": 0.13,
       "cache": {
-       "read": 0.035
+       "read": 0.125
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.23
      }
     }
    },
@@ -4174,13 +4174,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.73529,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5082
+      "price": 1.5087
      }
     }
    },
@@ -4246,9 +4246,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2863,
+      "price": 0.1188,
       "cache": {
-       "read": 0.29
+       "read": 0.12
       }
      },
      "output": {
@@ -4317,7 +4317,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.051,
+      "price": 0.0505,
       "cache": {
        "read": 0.018
       }
@@ -10283,9 +10283,6 @@
      "output": {
       "price": 0.5
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -10678,9 +10675,6 @@
      "output": {
       "price": 4.25
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -10916,9 +10910,6 @@
      "output": {
       "price": 20
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -11226,7 +11217,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 524288,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -11329,13 +11320,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.15,
       "cache": {
-       "read": 0.0135
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.6
      }
     }
    },
@@ -11371,6 +11362,80 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-19",
+   "recommended_api": "chat-completions"
+  },
+  "minimax/minimax-m4": {
+   "id": "minimax/minimax-m4",
+   "name": "MiniMax: MiniMax M4",
+   "description": "MiniMax M4 is a flagship open-weight multimodal reasoning model from MiniMax, with 66B active / 2.74T total parameters. It is suited for demanding agentic workloads, including complex software engineering, long-horizon...",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1000000,
+    "output": 524288
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 3.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "mistralai/codestral": {
@@ -14343,8 +14408,8 @@
    "canonical_id": "nvidia/nemotron-3.5-lightning",
    "release_date": "2026-08-11",
    "limit": {
-    "context": 1048576,
-    "output": 943718
+    "context": 262144,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -15271,9 +15336,6 @@
      "output": {
       "price": 0.4
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -16645,9 +16707,6 @@
      "output": {
       "price": 10
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -16726,9 +16785,6 @@
      "output": {
       "price": 10
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -16806,9 +16862,6 @@
      "output": {
       "price": 2
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -17117,9 +17170,6 @@
      "output": {
       "price": 14
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -24404,13 +24454,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.037,
+      "price": 0.0425,
       "cache": {
-       "read": 0.033
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.054
+      "price": 0.0625
      }
     }
    },
@@ -28865,69 +28915,6 @@
    "last_updated": "2026-07-30",
    "recommended_api": "chat-completions"
   },
-  "tngtech/deepseek-r1t2-chimera": {
-   "id": "tngtech/deepseek-r1t2-chimera",
-   "name": "TNG: DeepSeek R1T2 Chimera",
-   "description": "DeepSeek-TNG-R1T2-Chimera is the second-generation Chimera model from TNG Tech. It is a 671 B-parameter mixture-of-experts text-generation model assembled from DeepSeek-AI’s R1-0528, R1, and V3-0324 checkpoints with an Assembly-of-Experts merge. The...",
-   "type": "chat",
-   "family": "chimera",
-   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
-   "release_date": "2025-07-02",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.02
-      }
-     },
-     "output": {
-      "price": 2.625
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-07-02",
-   "recommended_api": "chat-completions"
-  },
   "undi95/remm-slerp-l2-13b": {
    "id": "undi95/remm-slerp-l2-13b",
    "name": "ReMM SLERP 13B",
@@ -30028,9 +30015,6 @@
      "output": {
       "price": 6
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -32456,9 +32440,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2863,
+      "price": 0.1188,
       "cache": {
-       "read": 0.29
+       "read": 0.12
       }
      },
      "output": {
@@ -32501,7 +32485,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32524,13 +32508,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0456,
+      "price": 0.13,
       "cache": {
-       "read": 0.035
+       "read": 0.125
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.23
      }
     }
    },
@@ -33579,9 +33563,6 @@
      "output": {
       "price": 6
      }
-    },
-    "web_search": {
-     "price": 10
     }
    },
    "modalities": {
@@ -33763,7 +33744,7 @@
    "release_date": "2026-08-19",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

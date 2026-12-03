@@ -12,6 +12,7 @@
    "description": "MiniMax model for chat, coding, office work, and agentic tasks",
    "type": "chat",
    "family": "minimax-m",
+   "status": "deprecated",
    "release_date": "2026-02-12",
    "limit": {
     "context": 196608,
@@ -98,6 +99,7 @@
    "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
    "type": "chat",
    "family": "glm",
+   "status": "deprecated",
    "release_date": "2026-02-11",
    "limit": {
     "context": 202752,
@@ -184,6 +186,7 @@
    "description": "Kimi multimodal agent model for visual understanding, coding, and planning",
    "type": "chat",
    "family": "kimi",
+   "status": "deprecated",
    "release_date": "2026-01-27",
    "limit": {
     "context": 262144,

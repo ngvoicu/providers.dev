@@ -2381,7 +2381,7 @@
    "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
    "type": "chat",
    "family": "glm-flash",
-   "canonical_id": "zhipuai/glm-5.3-flash",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
    "release_date": "2026-09-18",
    "limit": {
     "context": 1000000,
@@ -2962,6 +2962,63 @@
    "open_weights": true,
    "last_updated": "2026-01-14",
    "recommended_api": "images"
+  },
+  "glm-ocr": {
+   "id": "glm-ocr",
+   "name": "GLM-OCR",
+   "description": "Lightweight OCR model for parsing document and image layouts into text and Markdown",
+   "type": "chat",
+   "family": "glm-ocr",
+   "canonical_id": "zhipuai/glm-ocr",
+   "release_date": "2026-02-03",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.03
+     },
+     "output": {
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "application/pdf",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "ocr": {
+     "base_url": "https://api.z.ai/api/paas/v4",
+     "path": "/layout_parsing",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-03",
+   "recommended_api": "ocr"
   }
  }
 }

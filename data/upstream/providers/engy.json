@@ -251,8 +251,7 @@
    "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1178624,
-    "input": 1047552,
+    "context": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -544,8 +543,7 @@
    "canonical_id": "moonshotai/kimi-k3",
    "release_date": "2026-07-16",
    "limit": {
-    "context": 1113088,
-    "input": 1047552,
+    "context": 1048576,
     "output": 65536
    },
    "capabilities": {
@@ -630,8 +628,7 @@
    "canonical_id": "moonshotai/kimi-k3.1-pro",
    "release_date": "2026-10-23",
    "limit": {
-    "context": 1113088,
-    "input": 1047552,
+    "context": 1048576,
     "output": 65536
    },
    "capabilities": {

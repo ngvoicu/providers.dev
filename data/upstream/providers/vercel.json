@@ -21827,6 +21827,58 @@
    "last_updated": "2026-10-01",
    "recommended_api": "transcriptions"
   },
+  "microsoft/mai-transcribe-2.5": {
+   "id": "microsoft/mai-transcribe-2.5",
+   "name": "MAI-Transcribe-2.5",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "family": "mai-transcribe",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.00002778
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "transcriptions"
+  },
   "microsoft/mai-voice-2": {
    "id": "microsoft/mai-voice-2",
    "name": "MAI-Voice-2",
@@ -22702,7 +22754,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1000000,
-    "output": 512000
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -22950,6 +23002,127 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-19",
+   "recommended_api": "chat-completions"
+  },
+  "minimax/minimax-m4": {
+   "id": "minimax/minimax-m4",
+   "name": "MiniMax M4",
+   "description": "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 3.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "mistral/codestral": {
@@ -44037,8 +44210,10 @@
   "subquadratic/subq-savant-1.4": {
    "id": "subquadratic/subq-savant-1.4",
    "name": "SubQ Savant 1.4",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "description": "Subquadratic's long-context reasoning model that reads up to 4M tokens in one request, with tool calling, structured outputs, and image and PDF input",
    "type": "chat",
+   "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.4",
    "release_date": "2026-12-02",
    "limit": {
     "context": 4194304,
@@ -44048,6 +44223,10 @@
     "cache": {
      "implicit": true
     },
+    "temperature": false,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -44078,7 +44257,9 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -44148,13 +44329,18 @@
   "subquadratic/subq-snap-1.2": {
    "id": "subquadratic/subq-snap-1.2",
    "name": "SubQ Snap 1.2",
-   "description": "SubQ Snap 1.2 is Subquadratic's decision model for classification, routing, and scoring across text and images. It answers typed yes/no, multiple-choice, and scale questions about shared state and returns calibrated probabilities without generating output tokens, with a 393,216-token context window.",
+   "description": "Subquadratic's long-context decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text and images",
    "type": "decision",
-   "release_date": "2026-12-02",
+   "family": "subq-snap",
+   "canonical_id": "subquadratic/subq-snap-1.2",
+   "release_date": "2026-11-11",
    "limit": {
     "context": 393216
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -44177,10 +44363,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -44193,7 +44381,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-12-02",
+   "last_updated": "2026-11-11",
    "recommended_api": "decisions"
   },
   "tencent/hy-mt2-lite": {
@@ -48485,11 +48673,11 @@
   "zai/glm-5.3-flashx": {
    "id": "zai/glm-5.3-flashx",
    "name": "GLM 5.3 FlashX",
-   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
    "type": "chat",
    "family": "glm-flash",
-   "canonical_id": "zhipuai/glm-5.3-flash",
-   "release_date": "2026-08-26",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
+   "release_date": "2026-09-18",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -48597,7 +48785,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-08-26",
+   "last_updated": "2026-09-18",
    "recommended_api": "chat-completions"
   },
   "zai/glm-5.3-flashx-legal": {
@@ -48765,7 +48953,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp",
+     "image/bmp"
     ],
     "output": [
      "text"

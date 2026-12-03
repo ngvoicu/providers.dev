@@ -1348,6 +1348,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -1414,6 +1415,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -1480,6 +1482,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -1543,6 +1546,7 @@
    "type": "video",
    "family": "happyhorse",
    "canonical_id": "alibaba/happyhorse-1.0",
+   "status": "deprecated",
    "release_date": "2026-04-22",
    "limit": {
     "context": 0,
@@ -3083,12 +3087,194 @@
    "last_updated": "2026-07",
    "recommended_api": "speech"
   },
+  "qwen-audio-3.1-asr-flash": {
+   "id": "qwen-audio-3.1-asr-flash",
+   "name": "Qwen-Audio-3.1-ASR Flash",
+   "description": "Hosted speech recognition model with dialect support, text polishing and speaker diarization for audio up to 5 minutes",
+   "type": "transcription",
+   "family": "qwen-asr-flash",
+   "canonical_id": "alibaba/qwen-audio-3.1-asr-flash",
+   "release_date": "2026-09-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0.47
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-21",
+   "recommended_api": "transcriptions"
+  },
+  "qwen-audio-3.1-tts-flash": {
+   "id": "qwen-audio-3.1-tts-flash",
+   "name": "Qwen-Audio-3.1-TTS Flash",
+   "description": "Low-latency hosted text-to-speech model for real-time voice apps",
+   "type": "speech",
+   "family": "qwen-tts-flash",
+   "canonical_id": "alibaba/qwen-audio-3.1-tts-flash",
+   "release_date": "2026-10-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.23
+     }
+    },
+    "audio": {
+     "output": {
+      "price": 1.87
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-12",
+   "recommended_api": "speech"
+  },
+  "qwen-audio-3.1-tts-plus": {
+   "id": "qwen-audio-3.1-tts-plus",
+   "name": "Qwen-Audio-3.1-TTS Plus",
+   "description": "Quality-first hosted text-to-speech model for content creation and dubbing",
+   "type": "speech",
+   "family": "qwen-tts-plus",
+   "canonical_id": "alibaba/qwen-audio-3.1-tts-plus",
+   "release_date": "2026-10-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/wav",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-21",
+   "recommended_api": "speech"
+  },
   "qwen-flash": {
    "id": "qwen-flash",
    "name": "Qwen Flash",
    "description": "Efficient Qwen model for fast chat, extraction, and high-volume workloads",
    "type": "chat",
    "family": "qwen-flash",
+   "status": "deprecated",
    "release_date": "2025-07-28",
    "limit": {
     "context": 1000000,
@@ -3702,6 +3888,7 @@
    "description": "Flagship Qwen model for complex reasoning, coding, and agentic workflows",
    "type": "chat",
    "family": "qwen-max",
+   "status": "deprecated",
    "release_date": "2024-04-03",
    "limit": {
     "context": 32768,
@@ -3985,6 +4172,7 @@
    "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
    "type": "chat",
    "family": "qwen-plus",
+   "status": "deprecated",
    "release_date": "2024-01-25",
    "limit": {
     "context": 1000000,
@@ -4365,6 +4553,7 @@
    "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
    "type": "transcription",
    "family": "qwen-asr-flash",
+   "status": "deprecated",
    "release_date": "2025-09-08",
    "limit": {
     "context": 53248,
@@ -4419,6 +4608,7 @@
    "description": "Qwen coding model for software agents, repository edits, and code reasoning",
    "type": "chat",
    "family": "qwen-coder-flash",
+   "status": "deprecated",
    "release_date": "2025-07-28",
    "limit": {
     "context": 1000000,
@@ -4620,6 +4810,7 @@
    "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
    "type": "chat",
    "family": "qwen-omni-flash",
+   "status": "deprecated",
    "release_date": "2025-09-15",
    "limit": {
     "context": 65536,
@@ -4887,6 +5078,7 @@
    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
    "type": "chat",
    "family": "qwen-vl-plus",
+   "status": "deprecated",
    "release_date": "2025-09-23",
    "limit": {
     "context": 262144,
@@ -5064,6 +5256,7 @@
    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
    "type": "chat",
    "family": "qwen",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5189,6 +5382,7 @@
    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
    "type": "chat",
    "family": "qwen",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5314,6 +5508,7 @@
    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
    "type": "chat",
    "family": "qwen",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 262144,
@@ -5566,6 +5761,7 @@
    "type": "chat",
    "family": "qwen-flash",
    "canonical_id": "alibaba/qwen3.5-flash",
+   "status": "deprecated",
    "release_date": "2026-02-23",
    "limit": {
     "context": 1000000,
@@ -8677,6 +8873,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -8769,6 +8966,7 @@
    "name": "Wan2.6 Image",
    "description": "Wan image model for editing, multi-image fusion and interleaved text-and-image output",
    "type": "image",
+   "status": "deprecated",
    "release_date": "2025-12-15",
    "limit": {
     "context": 0,
@@ -8826,6 +9024,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -8909,6 +9108,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9040,6 +9240,7 @@
    "name": "Wan2.6 Text-to-Image",
    "description": "Wan text-to-image model with style control, realistic portraits and long-prompt understanding",
    "type": "image",
+   "status": "deprecated",
    "release_date": "2025-12-15",
    "limit": {
     "context": 0,
@@ -9093,6 +9294,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.6",
+   "status": "deprecated",
    "release_date": "2025-12-03",
    "limit": {
     "context": 0,
@@ -9339,6 +9541,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,
@@ -9424,6 +9627,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,
@@ -9489,6 +9693,7 @@
    "type": "video",
    "family": "wan",
    "canonical_id": "alibaba/wan2.7",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 0,
