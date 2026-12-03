@@ -193,7 +193,7 @@ rules:
     evidence: *or12hsource
   # What a request sends to ask for the 12-hour lifetime of an OpenAI model at OpenRouter. It applies to every entry
   # here that documents both lifetimes for explicit caching: the three above. Each option names the request-level
-  # field it sets (`settings`), on both the Chat Completions and the Responses API.
+  # field it sets (`settings`) and the endpoints it holds for (`when`): the Chat Completions and the Responses API.
   - select: { cache_mode: explicit, cache_ttl: ["30m", "12h"] }
     reason: OpenRouter's prompt caching guide names the fields that set the minimum cache lifetime of an OpenAI model, and their two values.
     evidence: &or12hcontrol
@@ -227,12 +227,12 @@ rules:
             attributes: { retention_s: 1800, profile: short }
             settings:
               - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "30m" }
-            when: null
+            when: &orOpenaiFormats { kind: predicate, field: request.endpoint, op: in, value: [/api/v1/chat/completions, /api/v1/responses] }
           - value: "12h"
             attributes: { retention_s: 43200, profile: long }
             settings:
               - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "12h" }
-            when: null
+            when: *orOpenaiFormats
         default: { value: "30m" }
         conditions: []
         evidence: *or12hcontrol

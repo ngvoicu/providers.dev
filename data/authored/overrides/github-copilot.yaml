@@ -1,6 +1,8 @@
 # ---- Prices of Microsoft's MAI models in GitHub Copilot. No API of Microsoft's is in the catalog, so these entries
 # have no API list price to refer to; Copilot's own models and pricing page states a per-token price for each, in US
-# dollars. The entries show the list price the page gives: the promotional price before May 17, 2027 is not shown.
+# dollars. The entries show the list price the page gives. Where the page gives a list price from May 17, 2027 (MAI
+# Code 2 and MAI Code 2 Flash), it is a rule from that day; before it the rate is unknown here: the promotional price
+# is not shown (an introductory cached price is not published).
 # The page has no cache-write column, so no cache-write price is stated.
 provider: github-copilot
 rules:
@@ -34,8 +36,8 @@ rules:
   - models: [mai-code-2]
     reason: >-
       GitHub's models and pricing page for Copilot says MAI Code 2 is at a promotional price until May 17, 2027, and
-      at $1.00 input, $0.05 cached input and $5.00 output per million tokens from that day. The entry shows the list
-      price.
+      at $1.00 input, $0.05 cached input and $5.00 output per million tokens from that day. The entry shows that list
+      price from that day, and no rate before it.
     pricing:
       coverage: partial
       billing: per_use
@@ -43,9 +45,9 @@ rules:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: list.input, when: null, meter: text.input, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.output, when: null, meter: text.output, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.input, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.output, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
@@ -64,8 +66,8 @@ rules:
   - models: [mai-code-2-flash]
     reason: >-
       GitHub's models and pricing page for Copilot says MAI Code 2 Flash is at a promotional price until May 17, 2027,
-      and at $0.10 input, $0.01 cached input and $0.50 output per million tokens from that day. The entry shows the
-      list price.
+      and at $0.10 input, $0.01 cached input and $0.50 output per million tokens from that day. The entry shows that
+      list price from that day, and no rate before it.
     pricing:
       coverage: partial
       billing: per_use
@@ -73,9 +75,9 @@ rules:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: list.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.input, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: { kind: predicate, field: request.date, op: gte, value: "2027-05-17" }, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing

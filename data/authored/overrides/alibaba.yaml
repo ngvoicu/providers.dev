@@ -3,6 +3,9 @@
 # explicit cache page for the Qwen4 series. The field differs by API: each option says the endpoints it holds for
 # (`when`) and the fields it sets (`settings`), one pair of options per format. The page names the models it holds
 # for; of them, the rule applies to qwen4-max, the one entry here that documents both lifetimes.
+# The lifetime applies only to the explicit cache: each option's settings turn it on (automatic caching, by
+# prompt_cache_options.mode "implicit" or a top-level cache_control) beside the ttl. A request that sets neither uses
+# the implicit cache, whose lifetime the page does not state, so the control has no default.
 provider: alibaba
 rules:
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"], models: [qwen4-max] }
@@ -54,6 +57,6 @@ rules:
               - { location: body, path: /cache_control/type, scope: request, value: ephemeral }
               - { location: body, path: /cache_control/ttl, scope: request, value: "1h" }
             when: *anthropicFormat
-        default: { value: "5m" }
+        default: null
         conditions: []
         evidence: *source

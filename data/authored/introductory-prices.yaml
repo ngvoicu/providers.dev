@@ -67,10 +67,6 @@ folds:
     when: {"date": {"gte": "2027-01-01"}}
     factor: {"text": 2, "audio": 2}
     reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: google/gemini-3.7-flash
-    when: {"date": {"gte": "2027-01-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
   - entry: google/gemini-3.8-flash
     when: {"date": {"gte": "2027-01-01"}}
     factor: {"text": 2, "audio": 2}
