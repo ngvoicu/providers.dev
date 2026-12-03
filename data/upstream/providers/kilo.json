@@ -3592,7 +3592,7 @@
    "release_date": "2025-05-28",
    "limit": {
     "context": 163840,
-    "output": 147456
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -3614,10 +3614,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 0.5,
+      "cache": {
+       "read": 0.35
+      }
      },
      "output": {
-      "price": 2.18
+      "price": 2.15
      }
     }
    },
@@ -3929,7 +3932,7 @@
    "release_date": "2026-04-24",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -3953,13 +3956,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.09,
       "cache": {
-       "read": 0.024
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.17
+      "price": 0.18
      }
     }
    },
@@ -4025,13 +4028,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0456,
+      "price": 0.13,
       "cache": {
-       "read": 0.035
+       "read": 0.125
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.23
      }
     }
    },
@@ -4171,13 +4174,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.80458,
+      "price": 0.888188,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5581
+      "price": 1.5082
      }
     }
    },
@@ -4243,9 +4246,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111,
+      "price": 0.275,
       "cache": {
-       "read": 0.097
+       "read": 0.274
       }
      },
      "output": {
@@ -4576,6 +4579,75 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-06",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1017:tee": {
+   "id": "deepseek/deepseek-v4.1-flash-1017:tee",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
+   "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-fast": {
@@ -11153,8 +11225,8 @@
    "canonical_id": "minimax/MiniMax-M3",
    "release_date": "2026-06-01",
    "limit": {
-    "context": 262144,
-    "output": 235929
+    "context": 524288,
+    "output": 512000
    },
    "capabilities": {
     "temperature": true,
@@ -11231,7 +11303,7 @@
    "release_date": "2026-10-19",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 524288
    },
    "capabilities": {
     "temperature": true,
@@ -11257,13 +11329,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.11,
+      "price": 0.15,
       "cache": {
-       "read": 0.011
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.44
+      "price": 0.6
      }
     }
    },
@@ -13042,68 +13114,6 @@
    "last_updated": "2025-07-11",
    "recommended_api": "chat-completions"
   },
-  "moonshotai/kimi-k2-0905": {
-   "id": "moonshotai/kimi-k2-0905",
-   "name": "MoonshotAI: Kimi K2 0905",
-   "description": "Kimi K2 0905 is the September update of [Kimi K2 0711](moonshotai/kimi-k2). It is a large-scale Mixture-of-Experts (MoE) language model developed by Moonshot AI, featuring 1 trillion total parameters with 32...",
-   "type": "chat",
-   "family": "kimi",
-   "canonical_id": "moonshotai/kimi-k2-0905",
-   "release_date": "2025-09-05",
-   "limit": {
-    "context": 262144,
-    "output": 98304
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.6
-     },
-     "output": {
-      "price": 2.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-09-05",
-   "recommended_api": "chat-completions"
-  },
   "moonshotai/kimi-k2.5": {
    "id": "moonshotai/kimi-k2.5",
    "name": "Kimi K2.5",
@@ -13114,7 +13124,7 @@
    "release_date": "2026-01-27",
    "limit": {
     "context": 262144,
-    "output": 131072
+    "output": 235929
    },
    "capabilities": {
     "temperature": true,
@@ -24325,13 +24335,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.041,
+      "price": 0.036,
       "cache": {
-       "read": 0.037
+       "read": 0.033
       }
      },
      "output": {
-      "price": 0.061
+      "price": 0.053
      }
     }
    },
@@ -24767,7 +24777,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -26102,13 +26112,78 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "recursive/flint-v1.0:free": {
-   "id": "recursive/flint-v1.0:free",
-   "name": "Recursive: Flint (free)",
-   "description": "Flint is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 40B total, built by Recursive's autoresearch system Eureka Machine for coding agents. It is suited...",
+  "recursive/flint-v1.1": {
+   "id": "recursive/flint-v1.1",
+   "name": "Recursive: Flint v1.1",
+   "description": "Flint is Recursive's open-weight mixture-of-experts model for agentic coding, with 40 billion total parameters and 2.5 billion active per token. It returns its reasoning alongside the answer and supports tool calling and structured outputs.",
    "type": "chat",
-   "family": "flint-free",
-   "release_date": "2026-10-21",
+   "family": "flint",
+   "release_date": "2026-11-16",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "recursive/flint-v1.1:free": {
+   "id": "recursive/flint-v1.1:free",
+   "name": "Recursive: Flint 1.1 (free)",
+   "description": "Flint 1.1 is an open-weight mixture-of-experts model from Recursive, with about 2.5B active parameters out of 39.8B total, built for coding agents. It improves agentic coding, multi-turn tool use, and...",
+   "type": "chat",
+   "family": "flint",
+   "release_date": "2026-12-02",
    "limit": {
     "context": 262144,
     "output": 235929
@@ -26161,7 +26236,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-21",
+   "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
   "reflection/beam-1.0-501b-a23b": {
@@ -27547,7 +27622,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -27606,6 +27681,75 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-20",
+   "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-savant-1.4": {
+   "id": "subquadratic/subq-savant-1.4",
+   "name": "SubQ Savant 1.4",
+   "description": "SubQ Savant 1.4 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image and PDF input.",
+   "type": "chat",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 4194304,
+    "output": 4194304
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.5,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
   "tencent/hy-mt2-1.8b": {
@@ -28741,7 +28885,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -28851,7 +28995,7 @@
   },
   "upstage/solar-mini-4-5": {
    "id": "upstage/solar-mini-4-5",
-   "name": "Upstage: Solar Mini 4.5",
+   "name": "Upstage: Solar Mini 4.5 (Preview)",
    "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
    "type": "chat",
    "family": "solar-mini",
@@ -30097,7 +30241,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -31463,6 +31607,75 @@
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
+  "z-ai/glm-5.3-flash:tee": {
+   "id": "z-ai/glm-5.3-flash:tee",
+   "name": "Z.ai: GLM 5.3 Flash (TEE)",
+   "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while...",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08,
+      "cache": {
+       "read": 0.012
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
   "z-ai/glm-5.3-flashx": {
    "id": "z-ai/glm-5.3-flashx",
    "name": "Z.ai: GLM 5.3 FlashX",
@@ -32221,6 +32434,75 @@
    "last_updated": "2026-09-14",
    "recommended_api": "chat-completions"
   },
+  "~deepseek/deepseek-flash-latest:tee": {
+   "id": "~deepseek/deepseek-flash-latest:tee",
+   "name": "DeepSeek: DeepSeek Flash Latest (TEE)",
+   "description": "This model always redirects to the latest model in the DeepSeek Flash family. This alias currently points to DeepSeek: DeepSeek V4.1 Flash 1017 (`deepseek/deepseek-v4.1-flash-1017`).",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "release_date": "2026-09-14",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.007
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-14",
+   "recommended_api": "chat-completions"
+  },
   "~deepseek/deepseek-pro-latest": {
    "id": "~deepseek/deepseek-pro-latest",
    "name": "DeepSeek: DeepSeek Pro Latest",
@@ -32253,9 +32535,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111,
+      "price": 0.275,
       "cache": {
-       "read": 0.097
+       "read": 0.274
       }
      },
      "output": {
@@ -32298,7 +32580,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -32321,13 +32603,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0456,
+      "price": 0.13,
       "cache": {
-       "read": 0.035
+       "read": 0.125
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.23
      }
     }
    },
@@ -33459,6 +33741,75 @@
      "video/mp4",
      "video/x-matroska",
      "video/quicktime"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-27",
+   "recommended_api": "chat-completions"
+  },
+  "~z-ai/glm-flash-latest:tee": {
+   "id": "~z-ai/glm-flash-latest:tee",
+   "name": "Z.ai: GLM Flash Latest (TEE)",
+   "description": "This model always redirects to the latest model in the GLM Flash family. This alias currently points to Z.ai: GLM 5.3 Flash (`z-ai/glm-5.3-flash`).",
+   "type": "chat",
+   "family": "glm-flash",
+   "release_date": "2026-08-27",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"

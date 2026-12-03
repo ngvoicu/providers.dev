@@ -10383,8 +10383,7 @@
       "low",
       "medium",
       "high"
-     ],
-     "budget": {}
+     ]
     }
    },
    "cost": {
@@ -10951,7 +10950,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 32768
    },
    "capabilities": {
     "cache": {
@@ -10981,7 +10980,7 @@
      "input": {
       "price": 0.3,
       "cache": {
-       "read": 0.006
+       "read": 0.007
       }
      },
      "output": {
@@ -12710,6 +12709,108 @@
    "last_updated": "2026-07-28",
    "recommended_api": "speech"
   },
+  "fish-audio/s3-pro": {
+   "id": "fish-audio/s3-pro",
+   "name": "S3 Pro",
+   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "type": "speech",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "speech"
+  },
+  "fish-audio/s3-pro-free": {
+   "id": "fish-audio/s3-pro-free",
+   "name": "S3 Pro Free",
+   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "type": "speech",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "speech"
+  },
   "fish-audio/transcribe-1": {
    "id": "fish-audio/transcribe-1",
    "name": "Transcribe-1",
@@ -12765,6 +12866,57 @@
    },
    "open_weights": false,
    "last_updated": "2026-03-01",
+   "recommended_api": "transcriptions"
+  },
+  "fish-audio/transcribe-2-pro": {
+   "id": "fish-audio/transcribe-2-pro",
+   "name": "Transcribe 2 Pro",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
    "recommended_api": "transcriptions"
   },
   "google/gemini-2.5-flash": {
@@ -40224,6 +40376,110 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "recursive/flint-v1.1": {
+   "id": "recursive/flint-v1.1",
+   "name": "Flint v1.1",
+   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
+   "type": "chat",
+   "family": "flint",
+   "release_date": "2026-11-16",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
   "reflection/beam": {
    "id": "reflection/beam",
    "name": "Beam 1.0",
@@ -43881,6 +44137,168 @@
    "open_weights": true,
    "last_updated": "2026-09-20",
    "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-savant-1.4": {
+   "id": "subquadratic/subq-savant-1.4",
+   "name": "SubQ Savant 1.4",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 4194304,
+    "output": 4194304
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "subquadratic/subq-snap-1.2": {
+   "id": "subquadratic/subq-snap-1.2",
+   "name": "SubQ Snap 1.2",
+   "description": "SubQ Snap 1.2 is Subquadratic's decision model for classification, routing, and scoring across text and images. It answers typed yes/no, multiple-choice, and scale questions about shared state and returns calibrated probabilities without generating output tokens, with a 393,216-token context window.",
+   "type": "decision",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 393216
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "decisions"
   },
   "tencent/hy-mt2-lite": {
    "id": "tencent/hy-mt2-lite",

@@ -539,6 +539,120 @@
    "last_updated": "2026-02-14",
    "recommended_api": "chat-completions"
   },
+  "Cloudflare/clef": {
+   "id": "Cloudflare/clef",
+   "name": "Clef",
+   "description": "Cloudflare's open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
+   "family": "clef",
+   "canonical_id": "cloudflare/clef",
+   "release_date": "2026-10-01",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.192
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-01",
+   "recommended_api": "systemone"
+  },
+  "Cloudflare/clef-flash": {
+   "id": "Cloudflare/clef-flash",
+   "name": "Clef Flash",
+   "description": "Cloudflare's fast 9B open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
+   "family": "clef-flash",
+   "canonical_id": "cloudflare/clef-flash",
+   "release_date": "2026-10-01",
+   "limit": {
+    "context": 24576
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.019
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-01",
+   "recommended_api": "systemone"
+  },
   "MiniMaxAI/MiniMax-M3": {
    "id": "MiniMaxAI/MiniMax-M3",
    "name": "MiniMax-M3",
@@ -6325,6 +6439,246 @@
    "open_weights": true,
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
+  },
+  "nace-ai/drex-max": {
+   "id": "nace-ai/drex-max",
+   "name": "Drex Max",
+   "description": "27B dense multimodal System One decision model that returns typed, calibrated probabilities over text, JSON or images without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-max",
+   "release_date": "2026-10-14",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-14",
+   "recommended_api": "systemone"
+  },
+  "nace-ai/drex-max-finance": {
+   "id": "nace-ai/drex-max-finance",
+   "name": "Drex Max Finance",
+   "description": "Multimodal System One decision model for finance that returns typed, calibrated probabilities over text, JSON or images without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-max-finance",
+   "release_date": "2026-11-01",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-01",
+   "recommended_api": "systemone"
+  },
+  "nace-ai/drex-v1.5": {
+   "id": "nace-ai/drex-v1.5",
+   "name": "Drex 1.5",
+   "description": "System One decision model for typed, calibrated probabilistic answers over text or structured state",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-v1.5",
+   "release_date": "2026-09-28",
+   "limit": {
+    "context": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-09-28",
+   "recommended_api": "systemone"
+  },
+  "nace-ai/drex-v2.0": {
+   "id": "nace-ai/drex-v2.0",
+   "name": "Drex 2.0",
+   "description": "35B mixture-of-experts System One decision model with 3B active parameters, returning typed, calibrated probabilities over text or structured state without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-v2.0",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-12",
+   "recommended_api": "systemone"
   },
   "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B": {
    "id": "nvidia/NVIDIA-Nemotron-3-Super-120B-A12B",

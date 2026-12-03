@@ -8809,10 +8809,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 0.5,
+      "cache": {
+       "read": 0.35
+      }
      },
      "output": {
-      "price": 2.18
+      "price": 2.15
      }
     }
    },
@@ -9587,13 +9590,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.79444,
+      "price": 0.7336,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5581
+      "price": 1.5181
      }
     }
    },
@@ -9704,9 +9707,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111,
+      "price": 0.275,
       "cache": {
-       "read": 0.097
+       "read": 0.274
       }
      },
      "output": {
@@ -11187,6 +11190,56 @@
    "last_updated": "2026-06-23",
    "recommended_api": "speech"
   },
+  "fish-audio/s3-pro:free": {
+   "id": "fish-audio/s3-pro:free",
+   "name": "S3 Pro (free)",
+   "description": "Text-to-speech model",
+   "type": "speech",
+   "release_date": "2026-11-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-30",
+   "recommended_api": "speech"
+  },
   "fish-audio/transcribe-1": {
    "id": "fish-audio/transcribe-1",
    "name": "Transcribe 1",
@@ -11306,6 +11359,61 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-18",
+   "recommended_api": "transcriptions"
+  },
+  "fish-audio/transcribe-2-pro:free": {
+   "id": "fish-audio/transcribe-2-pro:free",
+   "name": "Transcribe 2 Pro (free)",
+   "description": "Speech-to-text model",
+   "type": "transcription",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/webm",
+     "audio/aac"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "transcriptions"
   },
   "google/chirp-3": {
@@ -37005,72 +37113,6 @@
    "last_updated": "2026-05-05",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-image-1": {
-   "id": "openai/gpt-image-1",
-   "name": "GPT-Image-1",
-   "description": "OpenAI image model for production generation, edits, and brand-safe visual workflows",
-   "type": "image",
-   "family": "gpt-image",
-   "canonical_id": "openai/gpt-image-1",
-   "release_date": "2025-04-24",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 5
-     }
-    },
-    "image": {
-     "input": {
-      "price": 10
-     },
-     "output": {
-      "price": 40
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp"
-    ],
-    "output": [
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ]
-   },
-   "api": {
-    "images": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/images"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-04-24",
-   "recommended_api": "images"
-  },
   "openai/gpt-image-2": {
    "id": "openai/gpt-image-2",
    "name": "GPT-Image-2",
@@ -40323,6 +40365,110 @@
    },
    "open_weights": false,
    "last_updated": "2026-07",
+   "recommended_api": "speech"
+  },
+  "qwen/qwen-audio-3.1-tts-flash": {
+   "id": "qwen/qwen-audio-3.1-tts-flash",
+   "name": "Qwen-Audio-3.1-TTS Flash",
+   "description": "Text-to-speech model",
+   "type": "speech",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.23
+     }
+    },
+    "audio": {
+     "output": {
+      "price": 1.87
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "speech"
+  },
+  "qwen/qwen-audio-3.1-tts-plus": {
+   "id": "qwen/qwen-audio-3.1-tts-plus",
+   "name": "Qwen-Audio-3.1-TTS Plus",
+   "description": "Text-to-speech model",
+   "type": "speech",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
    "recommended_api": "speech"
   },
   "qwen/qwen-image-2.1-pro": {
@@ -43748,13 +43894,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.117,
       "cache": {
-       "read": 0.108
+       "read": 0.105
       }
      },
      "output": {
-      "price": 0.9
+      "price": 0.875
      }
     }
    },
@@ -51478,7 +51624,7 @@
   },
   "upstage/solar-mini-4-5": {
    "id": "upstage/solar-mini-4-5",
-   "name": "Solar Mini 4.5",
+   "name": "Solar Mini 4.5 (Preview)",
    "description": "Efficient model for low-latency assistance, extraction, and routine automation",
    "type": "chat",
    "family": "solar-mini",
@@ -54388,7 +54534,7 @@
    "canonical_id": "zhipuai/glm-4.7",
    "release_date": "2025-12-22",
    "limit": {
-    "context": 204800,
+    "context": 202752,
     "output": 131072
    },
    "capabilities": {
@@ -55084,7 +55230,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0699,
+      "price": 0.0697,
       "cache": {
        "read": 0.0689
       }
@@ -56580,9 +56726,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0999,
+      "price": 0.2131,
       "cache": {
-       "read": 0.0999
+       "read": 0.21
       }
      },
      "output": {
@@ -59076,13 +59222,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 1.2,
       "cache": {
-       "read": 0.0744
+       "read": 0.1
       }
      },
      "output": {
-      "price": 2.464
+      "price": 4
      }
     }
    },

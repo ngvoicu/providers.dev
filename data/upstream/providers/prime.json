@@ -5716,14 +5716,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 1.2,
       "cache": {
-       "read": 0.0744,
-       "write": 0.4
+       "read": 0.1,
+       "write": 1.2
       }
      },
      "output": {
-      "price": 2.464
+      "price": 4
      }
     }
    },

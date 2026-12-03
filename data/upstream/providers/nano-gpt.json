@@ -2903,6 +2903,69 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
+  "TEE/gemma4-31b-heretic": {
+   "id": "TEE/gemma4-31b-heretic",
+   "name": "Gemma 4 31B Heretic TEE",
+   "description": "Gemma 4 31B Heretic by coder3101, a decensored version of Google's Gemma 4 31B instruction-tuned model with image input, tool calling, structured output and optional reasoning, and a 131,072-token context. Runs inside a TEE (Trusted Execution Environment): each request is encrypted to an enclave instance whose attestation and measurements are verified first, and the model is unavailable while no measurement review covers its instances.",
+   "type": "chat",
+   "family": "gemma",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 131072,
+    "input": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.012
+      }
+     },
+     "output": {
+      "price": 0.37
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "TEE/gemma4-31b:thinking": {
    "id": "TEE/gemma4-31b:thinking",
    "name": "Gemma 4 31B Thinking TEE",
@@ -3532,6 +3595,69 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "TEE/inkling-2-mini-uncensored": {
+   "id": "TEE/inkling-2-mini-uncensored",
+   "name": "Inkling 2 Mini Uncensored TEE",
+   "description": "Inkling 2 Mini Uncensored by OpenUncensored, a lower-refusal finetune of Thinking Machines Lab's open-weight Inkling 2 Mini mixture-of-experts model (26.4B total, 3.4B active parameters), with image input, tool calling, structured output, optional reasoning and a 262,144-token context. Runs inside a TEE (Trusted Execution Environment): each request is encrypted to an enclave instance whose attestation and measurements are verified first, and the model is unavailable while no measurement review covers its instances.",
+   "type": "chat",
+   "family": "inkling",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "TEE/inkling-2-small": {
    "id": "TEE/inkling-2-small",
    "name": "Inkling 2 Small TEE",
@@ -4081,6 +4207,68 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/qwen3.8-27b-uncensored-fp8": {
+   "id": "TEE/qwen3.8-27b-uncensored-fp8",
+   "name": "Qwen3.8 27B Uncensored FP8 TEE",
+   "description": "Qwen3.8 27B Uncensored, a lower-refusal finetune of Qwen's Qwen3.8 27B served in FP8, for chat, coding, image understanding, tool use and optional reasoning with a 262,144-token context. Runs inside a TEE (Trusted Execution Environment): each request is encrypted to an enclave instance whose attestation and measurements are verified first, and the model is unavailable while no measurement review covers its instances.",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.039,
+      "cache": {
+       "read": 0.0039
+      }
+     },
+     "output": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "TheDrummer/Artemis-v1.1": {
@@ -10397,13 +10585,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04532,
+      "price": 0.05,
       "cache": {
-       "read": 0.001442
+       "read": 0.013
       }
      },
      "output": {
-      "price": 0.13596
+      "price": 0.16
      }
     }
    },
@@ -10470,13 +10658,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04532,
+      "price": 0.05,
       "cache": {
-       "read": 0.001442
+       "read": 0.013
       }
      },
      "output": {
-      "price": 0.13596
+      "price": 0.16
      }
     }
    },
