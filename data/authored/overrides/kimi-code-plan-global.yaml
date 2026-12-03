@@ -20,3 +20,32 @@ rules:
         url: https://platform.kimi.ai/docs/api/chat
         date: "2026-12-01"
         note: 'Moonshot AI''s API reference names kimi-k3.1-pro-highspeed as a model of its own: "Cache Write is supported by kimi-k3.1-pro, kimi-k3.1-pro-highspeed, and kimi-k3."'
+  # ---- The effort a request that names none gets (API 1.28.0, providers_dev.effort): the plan's own model page, which
+  # covers the China and the overseas endpoint alike. models.dev's default is an API's and is not taken on a plan.
+  - models: [k3, k3-256k, k3.1-pro, k3.1-pro-highspeed]
+    default_effort: high
+    reason: >-
+      Kimi Code's model page states that a request naming no effort gets the model default, high for the K3.1 Pro models
+      and the K3 series.
+    evidence:
+      - kind: documented
+        url: https://www.kimi.com/code/docs/en/kimi-code/models.html#effort-mapping-and-routing-rules
+        date: "2026-12-03"
+        note: >-
+          "Effort mapping and routing rules": "No effort (null / undefined) | Model default: high for K3.1 Pro models
+          and the K3 series; max for K2.8 Preview". The model table: k3.1-pro, k3.1-pro-highspeed, k3, k3-256k
+          "reasoning_effort: low / high / max (default high)". Base URLs: China https://api.kimi.com/coding/v1, overseas
+          https://api.kimi.ai/coding/v1.
+  - models: [kimi-for-coding]
+    default_effort: max
+    reason: >-
+      Kimi Code's model page states that a request naming no effort gets the model default, max for K2.8 Preview, which
+      the model ID kimi-for-coding serves.
+    evidence:
+      - kind: documented
+        url: https://www.kimi.com/code/docs/en/kimi-code/models.html#effort-mapping-and-routing-rules
+        date: "2026-12-03"
+        note: >-
+          "Effort mapping and routing rules": "No effort (null / undefined) | Model default: high for K3.1 Pro models
+          and the K3 series; max for K2.8 Preview". The model table: "kimi-for-coding | Model version | K2.8 Preview",
+          "reasoning_effort: low / high / max (default max)".

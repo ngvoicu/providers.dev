@@ -150,8 +150,10 @@ function valuesOf(candidate: Candidate, situation: Situation, client: string | n
   if (!reading.entry) return { ...UNKNOWN, price: { ...NO_PRICE }, ...limits };
   // The effort of the request's format: its item of effort_by_api, else the reading's own two values.
   const format = situation.api ?? null;
-  const byApi = format === null ? undefined : reading.effort_by_api.find((one) => one.api === format);
-  const effort = byApi ? { effort_updates: byApi.effort_updates, default_effort: byApi.default_effort } : { effort_updates: reading.effort_updates, default_effort: reading.default_effort };
+  // A reading served before 1.28.0 has none of the three: nothing stated.
+  const copy = reading as Partial<Pick<Reading, "effort_updates" | "default_effort" | "effort_by_api">>;
+  const byApi = format === null ? undefined : (copy.effort_by_api ?? []).find((one) => one.api === format);
+  const effort = byApi ? { effort_updates: byApi.effort_updates, default_effort: byApi.default_effort } : { effort_updates: copy.effort_updates ?? null, default_effort: copy.default_effort ?? null };
   // Step 4: the value the request has; unknown where the gateway cannot say what it adds.
   const value = adds === null ? undefined : (adds["cache.retention"] ?? situation.lifetime ?? null);
   const item = value === undefined ? undefined : reading.lifetimes.find((one) => one.value === value);

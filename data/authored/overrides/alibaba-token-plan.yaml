@@ -1,0 +1,19 @@
+# The effort a request that names none gets on Alibaba Cloud Model Studio's Token Plan (international). The plan's overview
+# page says nothing of effort; Qwen Cloud's page of the model names Token Plan Personal and Team as ways to use it and
+# states the default a request gets when it names no effort. models.dev's default is an API's and is not taken on a plan.
+provider: alibaba-token-plan
+rules:
+  - models: [qwen4-max]
+    default_effort: high
+    reason: >-
+      Qwen Cloud's Qwen4-Max page states that a request omitting reasoning_effort gets high, on Chat Completions,
+      Responses and Anthropic Messages alike, and names the Token Plan as a way to use the model.
+    evidence:
+      - kind: documented
+        url: https://docs.qwencloud.com/developer-guides/getting-started/latest-model
+        date: "2026-12-03"
+        note: >-
+          "When `reasoning_effort` and `thinking_budget` are omitted, the defaults are `reasoning_effort=high` and
+          `thinking_budget=131072`." Table: Chat Completions / DashScope, Responses and Anthropic Messages, default
+          high. "Use Qwen4-Max through Token Plan Personal, Token Plan Team, or the pay-as-you-go API." The plan's own
+          overview (https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) states no effort.

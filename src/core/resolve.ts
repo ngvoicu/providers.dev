@@ -29,7 +29,7 @@ import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, SAFE_QUANTITIES, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import { docsDates, docsEffort, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
-import { effortOf } from "./effort.ts";
+import { defaultOf, effortOf, type StatedEffort } from "./effort.ts";
 import {
   NS,
   type AccessRules,
@@ -347,6 +347,8 @@ export function resolve(input: ResolveInput): ResolveResult {
   const priceConditions = new Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>();
   const controlDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>();
   /** providers.dev's statements of why a quantity has no value (an override's `unknown`), with the rule's evidence. */
+  /** An override's statement of the default effort (`default_effort`), with its rule's evidence. */
+  const effortStatements = new Map<PublishedModel, StatedEffort>();
   const unknownDeclarations = new Map<PublishedModel, Partial<Record<Exclude<SafeQuantity, "price">, { statement: UnknownStatement; evidence: readonly Evidence[] }>>>();
 
   // 1. The upstream baseline, untouched except for our namespaced block.
@@ -577,6 +579,7 @@ export function resolve(input: ResolveInput): ResolveResult {
           priceConditions.set(model, { texts: [...stated.texts, ...rule.price_conditions], evidence: [...stated.evidence, ...rule.evidence] });
         }
         if (rule.request_controls) controlDeclarations.set(model, [...new Map([...(controlDeclarations.get(model) ?? []), ...rule.request_controls].map((control) => [control.id, control])).values()]);
+        if (rule.default_effort) effortStatements.set(model, { value: rule.default_effort, evidence: rule.evidence });
         if (rule.unknown) {
           const stated = { ...(unknownDeclarations.get(model) ?? {}) };
           for (const [quantity, statement] of Object.entries(rule.unknown) as [Exclude<SafeQuantity, "price">, UnknownStatement | undefined][]) if (statement) stated[quantity] = { statement, evidence: rule.evidence };
@@ -1396,7 +1399,10 @@ export function resolve(input: ResolveInput): ResolveResult {
       // The effort (src/core/effort.ts): the switch as the entry states it; the default by a hand correction, the
       // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
       // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
-      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record) : null });
+      const statedEffort = effortStatements.get(model) ?? null;
+      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record) : null, access: extension.access, modelId: model.id, stated: statedEffort });
+      const ownDefault = defaultOf(model.capabilities);
+      if (statedEffort && ownDefault !== null && ownDefault !== statedEffort.value) issues.push({ level: "warning", code: "effort-statement-differs", target: `${ref}#effort.default`, message: `An override states the default effort ${statedEffort.value} for ${ref}; the entry has ${ownDefault} (capabilities.reasoning.default). The statement is published in effort.default; correct capabilities too, or the statement.` });
       if (effortMade.differs) issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#effort.default`, message: `${docsOwn!.file.name} states the default effort ${effortMade.differs.documented} for ${ref}; the entry has ${effortMade.differs.entry} (capabilities.reasoning.default). The documentation's value is published in effort.default.` });
       if (silenced?.record.effort) {
         const stated = docsEffort(silenced.file, silenced.record)?.value;

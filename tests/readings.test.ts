@@ -57,6 +57,29 @@ describe("the readings of the build's dataset", () => {
     for (const kind of ["entry", "listed", "pi", "check"]) expect(result.by_kind[kind]!.cases, kind).toBeGreaterThan(0);
   });
 
+  it("a copy made before 1.28.0, with no effort in its summaries or readings, reads as nothing stated, and compares with no difference", () => {
+    const kept = new Set(["anthropic", "claude-subscription", "openai", "openai-codex", "google", "kimi-code-plan-global"]);
+    const summaries = data.index.entries.filter((one) => kept.has(one.provider)).map((one) => {
+      const { effort: _effort, ...old } = one;
+      return old as unknown as Summary;
+    });
+    const readings = data.readings.filter((one) => kept.has(one.provider)).map((one) => ({ ...one, readings: one.readings.map((reading) => {
+      const { effort_updates: _u, default_effort: _d, effort_by_api: _a, ...old } = reading;
+      return old as unknown as Reading;
+    }) }));
+    // The build's function over the old summaries: every effort value unknown, the per-API list empty.
+    const made = readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, data.listings, data.piProviders).flatMap((one) => one.readings);
+    expect(made.length).toBeGreaterThan(0);
+    for (const one of made) expect([one.effort_updates, one.default_effort, one.effort_by_api], one.ref).toEqual([null, null, []]);
+    // Both readers over the old answers, read as served (no effort keys) and as made here.
+    for (const held of [readings, readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, data.listings, data.piProviders)]) {
+      const result = compareReadings({ ...data.dataset, summaries }, held, {});
+      expect(result.first).toEqual([]);
+      expect(result.differences).toBe(0);
+      expect(result.cases).toBeGreaterThan(0);
+    }
+  });
+
   it("a reading changed by one value is a difference", () => {
     const changed = structuredClone(data.readings);
     const priced = changed.flatMap((one) => one.readings).find((one) => one.prices[0]?.rows[0]?.input != null)!;

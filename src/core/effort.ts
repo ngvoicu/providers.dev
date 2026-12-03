@@ -10,6 +10,12 @@
 // models.dev (the imported `capabilities.reasoning.default`). A default is an effort only: a reasoning default of
 // another type (a toggle, a budget of tokens) states no effort. The documentation speaks for the entry as a whole; an
 // API's own default is the entry's, or a correction's, as published.
+//
+// On an entry whose access is not an API's (a subscription, a login, a plan whose access is not established), the
+// default is only what that plan's or client's own page states: a hand correction, a plan's statement (an override's
+// `default_effort`, with the page in its evidence) or its own provider's documentation, never models.dev's alone.
+// The source a default names is the evidence of that entry: of the newest items, the one whose address names the
+// entry's model (its last path segment), else the first.
 import { isObject, type JsonObject } from "./merge.ts";
 
 /** Where a default effort is from. */
@@ -59,10 +65,22 @@ export interface DocumentedEffort {
   evidence_url: string;
 }
 
+/** An item of evidence, as an override gives it. */
+interface Source {
+  url: string;
+  date?: string | null;
+}
+
 /** A correction as the published entry records it: its path, and the evidence it rests on. */
 interface Correction {
   path: string;
-  evidence: readonly { url: string; date?: string | null }[];
+  evidence: readonly Source[];
+}
+
+/** An override's statement of the default effort (`default_effort`), with the rule's evidence. */
+export interface StatedEffort {
+  value: string;
+  evidence: readonly Source[];
 }
 
 export interface EffortInput {
@@ -75,6 +93,12 @@ export interface EffortInput {
   upstreamDate: string | null;
   /** What the entry's own provider's documentation states. Null = no set speaks for the entry, or states no default. */
   documented: DocumentedEffort | null;
+  /** The entry's access. models.dev's default is taken on an API's entry only. */
+  access: "api" | "subscription" | "unknown";
+  /** The model's id at its provider: the evidence whose address names it is that entry's. */
+  modelId: string;
+  /** An override's statement of the default (`default_effort`). Null = none. */
+  stated: StatedEffort | null;
 }
 
 /** The switch of a capabilities object: a boolean, else not stated. */
@@ -96,15 +120,31 @@ function touches(path: string, prefix: string): boolean {
   return target === path || target.startsWith(`${path}.`) || path.startsWith(`${target}.`);
 }
 
-/** The newest evidence of the corrections that set a default at `prefix`; null = no correction did. */
-function corrected(provenance: readonly Correction[], prefix: string): EffortFrom | null {
-  const changes = provenance.filter((change) => touches(change.path, prefix));
-  if (changes.length === 0) return null;
-  let from: EffortFrom = { source: "providers.dev", date: null, evidence_url: null };
-  for (const source of changes.flatMap((change) => change.evidence)) {
-    if (source.date && (from.date === null || source.date > from.date)) from = { source: "providers.dev", date: source.date, evidence_url: source.url };
+/** The last path segment of an address, without its fragment or query: the page's own name. */
+const lastSegment = (url: string): string => {
+  try {
+    return new URL(url).pathname.replace(/\/+$/, "").split("/").pop() ?? "";
+  } catch {
+    return "";
   }
-  return from;
+};
+
+/**
+ * The evidence of one entry among a rule's: the newest items, and of those the one whose address names the entry's
+ * model (`.../models/gpt-6-sol` for gpt-6-sol), else the first of them. No item with a date: no date and no page.
+ */
+export function evidenceFor(sources: readonly Source[], modelId: string): EffortFrom {
+  const dated = sources.filter((one) => one.date);
+  const newest = dated.reduce<string | null>((best, one) => (best === null || one.date! > best ? one.date! : best), null);
+  const candidates = dated.filter((one) => one.date === newest);
+  const own = candidates.find((one) => lastSegment(one.url) === modelId) ?? candidates[0];
+  return own ? { source: "providers.dev", date: own.date!, evidence_url: own.url } : { source: "providers.dev", date: null, evidence_url: null };
+}
+
+/** The evidence of the corrections that set a default at `prefix`, for the entry; null = no correction did. */
+function corrected(provenance: readonly Correction[], prefix: string, modelId: string): EffortFrom | null {
+  const changes = provenance.filter((change) => touches(change.path, prefix));
+  return changes.length === 0 ? null : evidenceFor(changes.flatMap((change) => change.evidence), modelId);
 }
 
 /**
@@ -112,31 +152,44 @@ function corrected(provenance: readonly Correction[], prefix: string): EffortFro
  * both (`differs`): the documentation's is published, and the build warns.
  */
 export function effortOf(input: EffortInput): { effort: Effort; differs: { documented: string; entry: string } | null } {
-  const { model, provenance, origin, upstreamDate, documented } = input;
+  const { model, provenance, origin, upstreamDate, documented, access, modelId, stated } = input;
   const published = defaultOf(model.capabilities);
-  const imported: EffortFrom = origin === "upstream" ? { source: "models.dev", date: upstreamDate, evidence_url: "https://models.dev" } : { source: "providers.dev", date: null, evidence_url: null };
-  let value = published;
+  // models.dev's default is an API's: on a subscription, a login or a plan it is not taken (null where nobody else states one).
+  const imported: EffortFrom | null = origin === "upstream" ? (access === "api" ? { source: "models.dev", date: upstreamDate, evidence_url: "https://models.dev" } : null) : { source: "providers.dev", date: null, evidence_url: null };
+  let value: string | null = null;
   let from: EffortFrom | null = null;
   let differs: { documented: string; entry: string } | null = null;
-  const handCorrected = corrected(provenance, "capabilities");
-  if (published !== null && handCorrected) from = handCorrected;
-  else if (documented) {
+  const handCorrected = corrected(provenance, "capabilities", modelId);
+  if (stated) {
+    value = stated.value;
+    from = evidenceFor(stated.evidence, modelId);
+  } else if (published !== null && handCorrected) {
+    value = published;
+    from = handCorrected;
+  } else if (documented) {
     if (published !== null && published !== documented.value) differs = { documented: documented.value, entry: published };
     value = documented.value;
     from = { source: "provider-docs", date: documented.date, evidence_url: documented.evidence_url };
-  } else if (published !== null) from = imported;
+  } else if (published !== null && imported) {
+    value = published;
+    from = imported;
+  }
   const updates = switchOf(model.capabilities);
   const apis: EffortOfApi[] = [];
   for (const [api, spec] of Object.entries(isObject(model.api) ? model.api : {})) {
     const capabilities = isObject(spec) ? spec.capabilities : undefined;
     const ownSwitch = switchOf(capabilities);
-    const ownDefault = defaultOf(capabilities);
+    const ownCorrected = corrected(provenance, `api.${api}.capabilities`, modelId);
+    const ownStated = defaultOf(capabilities);
+    // An API's own default, as the entry's: a correction's, else models.dev's on an API's entry only.
+    const ownFrom = ownStated === null ? null : (ownCorrected ?? imported);
+    const ownDefault = ownFrom === null ? null : ownStated;
     if (ownSwitch === null && ownDefault === null) continue;
     apis.push({
       api,
       updates: ownSwitch ?? updates,
       default: ownDefault ?? value,
-      default_from: ownDefault !== null ? (corrected(provenance, `api.${api}.capabilities`) ?? imported) : from,
+      default_from: ownDefault !== null ? ownFrom : from,
     });
   }
   return { effort: { updates, default: value, default_from: from, apis }, differs };

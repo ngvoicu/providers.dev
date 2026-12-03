@@ -29,7 +29,8 @@ interface Summary {
     service_tiers: Array<{ value: string; tiers: Array<{ input_tokens_above: number }>; next_change: { at: string; tiers: Array<{ input_tokens_above: number }> } | null }>;
   };
   request_controls: { items: Array<{ id: string; options: Array<{ value: unknown }> | null }> };
-  effort: { apis: Array<{ api: string }> };
+  /** Absent from a summary made before 1.28.0: no format is read apart. */
+  effort?: { apis: Array<{ api: string }> };
 }
 
 /** Each dimension of a request one entry's data distinguishes. */
@@ -59,7 +60,7 @@ function dimensionsOf(summaries: readonly Summary[], generatedAt: string): Dimen
     }
     for (const tier of pap.service_tiers) dims.tiers.add(tier.value);
     // The request formats whose effort the entry states apart (1.28.0).
-    for (const item of one.effort.apis) dims.apis.add(item.api);
+    for (const item of one.effort?.apis ?? []) dims.apis.add(item.api);
     for (const control of one.request_controls.items) {
       for (const option of control.options ?? []) {
         if (option.value === null) continue;

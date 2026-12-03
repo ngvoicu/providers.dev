@@ -340,6 +340,9 @@ function serviceTiersOf(summary: Summary): string[] | null {
 
 const ACCESS = new Set(["subscription", "api"]);
 
+/** The summary's effort; undefined on a summary made before 1.28.0, which has none. */
+const effortOfCopy = (summary: Summary): Summary["effort"] | undefined => (summary as { effort?: Summary["effort"] }).effort;
+
 function entryReading(summary: Summary, row: ListingModel | null, generatedAt: number): Reading {
   const lifetimes = lifetimesOf(summary);
   return {
@@ -358,10 +361,11 @@ function entryReading(summary: Summary, row: ListingModel | null, generatedAt: n
     max_output: limitOf(summary.safe.max_output, row?.max_output ?? null),
     ...accepted(row),
     service_tiers: serviceTiersOf(summary),
-    // The effort as the entry states it (src/core/effort.ts): no source, no other entry.
-    effort_updates: summary.effort.updates,
-    default_effort: summary.effort.default,
-    effort_by_api: summary.effort.apis.map((one) => ({ api: one.api, effort_updates: one.updates, default_effort: one.default })),
+    // The effort as the entry states it (src/core/effort.ts): no source, no other entry. A summary made before 1.28.0
+    // has no effort: nothing stated, as on a reading of that copy.
+    effort_updates: effortOfCopy(summary)?.updates ?? null,
+    default_effort: effortOfCopy(summary)?.default ?? null,
+    effort_by_api: (effortOfCopy(summary)?.apis ?? []).map((one) => ({ api: one.api, effort_updates: one.updates, default_effort: one.default })),
     lifetimes: lifetimes.map((one) => one.item),
     prices: pricesOf(summary, generatedAt, lifetimes),
   };

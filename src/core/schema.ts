@@ -167,13 +167,20 @@ export const OverrideRule = z
     unknown: z
       .strictObject({ input_window: UnknownStatement.optional(), max_output: UnknownStatement.optional(), cache_short: UnknownStatement.optional(), cache_long: UnknownStatement.optional() })
       .optional(),
+    /**
+     * The effort a request that names none gets, as the entry's own page states it (since API 1.28.0): on a
+     * subscription, a login or a plan, that plan's or client's page, quoted in the evidence. A statement, not a patch:
+     * published as providers_dev.effort.default with the evidence whose address names the model (else the first of the
+     * newest), and the entry's capabilities stay as they are. An effort level as a request writes it.
+     */
+    default_effort: z.string().regex(/^[a-z]+$/, "An effort level as a request writes it: low, medium, high").optional(),
     reason: z.string().min(1),
     evidence: z.array(Evidence).min(1),
   })
   .superRefine((rule, ctx) => {
     if ((rule.models === undefined) === (rule.select === undefined)) ctx.addIssue({ code: "custom", message: "A rule names its entries with `models` or selects them with `select`: exactly one of the two." });
     // A correction changes what is published for an entry, so it names the entry. A selection follows the catalog.
-    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.price_conditions !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
+    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.price_conditions !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined || rule.default_effort !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
     if (rule.select && !rule.request_controls?.length) ctx.addIssue({ code: "custom", path: ["request_controls"], message: "A `select` rule needs `request_controls`." });
   });
 export type OverrideRule = z.infer<typeof OverrideRule>;
@@ -1036,6 +1043,7 @@ export interface Issue {
     | "provider-docs-refused"
     | "provider-docs-control"
     | "provider-docs-differs"
+    | "effort-statement-differs"
     | "provider-docs-unrecorded"
     | "provider-docs-orphan"
     | "provider-docs-not-applied";

@@ -515,7 +515,7 @@ const countedPrice = SafePriceSchema.nullable().meta({ deprecated: true }).descr
 // ---- the effort of an entry (since 1.28.0, src/core/effort.ts)
 export const EffortFromSchema = z
   .strictObject({
-    source: z.enum(EFFORT_SOURCES).describe("providers.dev = a hand correction set it, with its evidence. provider-docs = the entry's own provider's documentation states it, read by a person into a dated file. models.dev = the imported capabilities.reasoning.default. The first of these that states a default gives it."),
+    source: z.enum(EFFORT_SOURCES).describe("providers.dev = a hand correction set it, or an override states it (a plan's page), with its evidence: the item whose address names the model, else the first of the newest. provider-docs = the entry's own provider's documentation states it, read by a person into a dated file. models.dev = the imported capabilities.reasoning.default. The first of these that states a default gives it."),
     date: date.nullable().describe("The day of the evidence: the correction's newest evidence, the day the page was read, the day of the models.dev import. Null = none recorded."),
     evidence_url: z.url().nullable().describe("The page that states it; https://models.dev for models.dev. Null = none recorded."),
   })
@@ -531,7 +531,7 @@ export const EffortOfApiSchema = z
 export const EffortSchema = z
   .strictObject({
     updates: z.boolean().nullable().describe("Whether the reasoning effort may change mid-conversation (a configuration_update between responses, a per-message output_config) and keep the cached prefix: capabilities.effort_updates of the entry, for a request format with no item in apis. Null = not stated; providers.dev never fills it."),
-    default: z.string().nullable().describe("The effort a request gets when it names none (low, medium, high and so on), for a request format with no item in apis: by the order providers.dev (a hand correction), provider-docs, models.dev, the first that states it. On a subscription or login entry only what that plan's or client's own page states. A reasoning default that is no effort (a toggle, a budget of tokens) states none. Null = nobody states it."),
+    default: z.string().nullable().describe("The effort a request gets when it names none (low, medium, high and so on), for a request format with no item in apis: by the order providers.dev (a hand correction), provider-docs, models.dev, the first that states it. On a subscription, a login or a plan (access not api) only what that plan's or client's own page states, never models.dev's alone. A reasoning default that is no effort (a toggle, a budget of tokens) states none. Null = nobody states it."),
     default_from: EffortFromSchema.nullable().describe("Where default is from. Null where default is null."),
     apis: z.array(EffortOfApiSchema).describe("One item per API of the entry that states its own switch or default, in the entry's order: a request sent in that format reads its item, any other format updates and default. [] = none does."),
   })
