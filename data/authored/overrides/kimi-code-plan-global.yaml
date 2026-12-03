@@ -49,3 +49,23 @@ rules:
           "Effort mapping and routing rules": "No effort (null / undefined) | Model default: high for K3.1 Pro models
           and the K3 series; max for K2.8 Preview". The model table: "kimi-for-coding | Model version | K2.8 Preview",
           "reasoning_effort: low / high / max (default max)".
+  # ---- The effort levels of the K3 series on the plan. models.dev lists none, low, high and max; the plan's model
+  # page lists low, high and max, and serves a request with thinking turned off by another model (K2.8 Preview
+  # without thinking), so none is not a level of K3.
+  - models: [k3, k3-256k]
+    set:
+      capabilities:
+        reasoning: { effort: [low, high, max] }
+    reason: >-
+      Kimi Code's model page lists the reasoning efforts low, high and max for k3 and k3-256k, and says a request with
+      thinking disabled on the K3 series is served by K2.8 Preview without thinking: none is not a level of K3.
+    evidence:
+      - kind: documented
+        url: https://www.kimi.com/code/docs/en/kimi-code/models.html#model-overview
+        date: "2026-12-03"
+        note: >-
+          The model table, Reasoning: k3 "reasoning_effort:low / high / max (default high)", k3-256k
+          "reasoning_effort:low / high / max (default high)". "Effort mapping and routing rules": "K3.1 Pro models, the
+          K3 series, and K2.8 Preview support low / high / max thinking effort levels." "off / none / disabled | ... K3
+          series, K2.8 Preview, and K2.7 Code Highspeed: requests with thinking disabled are served by K2.8 Preview
+          without thinking".

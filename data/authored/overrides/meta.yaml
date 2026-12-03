@@ -1,10 +1,12 @@
 # What a request can ask of the prompt cache at Meta's Model API.
 # models.dev documents that these entries cache automatically and gives no lifetime. Meta documents a request field
-# that asks for longer retention. The rule applies to every entry here with automatic caching.
+# that asks for longer retention. The rule applies to every entry here with automatic caching. The field is
+# documented for the Responses API only: each option says the endpoint it holds for (`when`) and the field it sets
+# (`settings`).
 provider: meta
 rules:
   - select: { cache_mode: implicit }
-    reason: Meta's prompt caching page names the field that asks for longer retention, and its two values.
+    reason: Meta's prompt caching page names the field that asks for longer retention on the Responses API, and its two values.
     evidence: &source
       - kind: documented
         url: https://dev.meta.ai/docs/prompt-caching#cache-retention
@@ -13,6 +15,14 @@ rules:
           'On the Responses API, prompt_cache_retention optionally requests longer retention': "in_memory", 'Keep
           the cache in memory (the default behavior)'; "24h", 'Request extended retention, keeping the cached prefix
           active for longer, up to 24 hours.'
+      - kind: documented
+        url: https://dev.meta.ai/docs/prompt-caching#cache-retention
+        date: "2026-12-03"
+        note: >-
+          "On the Responses API, `prompt_cache_retention` optionally requests longer retention", with the example
+          request body { "model": "muse-spark-1.3", "prompt_cache_retention": "24h", "input": ... }. The Responses
+          endpoint: "GET /v1/responses/{id}" on the same page, and the base URL "https://api.meta.ai/v1"
+          (https://dev.meta.ai/docs/quickstart). "prompt_cache_retention is a hint, not a guarantee."
     request_controls:
       - id: cache.retention
         support: supported
@@ -22,16 +32,16 @@ rules:
         options:
           - value: in_memory
             attributes: { profile: short }
-            settings: null
-            when: null
+            settings:
+              - { location: body, path: /prompt_cache_retention, scope: request, value: in_memory }
+            when: &responses { kind: predicate, field: request.endpoint, op: eq, value: /v1/responses }
           - value: "24h"
             attributes: { profile: long }
-            settings: null
-            when: null
+            settings:
+              - { location: body, path: /prompt_cache_retention, scope: request, value: "24h" }
+            when: *responses
         default: { value: in_memory }
-        conditions:
-          - Documented for the Responses API.
-          - '"24h" asks for up to 24 hours. It is not a lifetime the cache is sure to have.'
+        conditions: []
         evidence: *source
   # ---- Why Muse Ember 1.0's cache lifetimes are blank: Meta states no duration for either retention.
   - models: [muse-ember-1.0]

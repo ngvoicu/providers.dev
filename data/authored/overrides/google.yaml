@@ -199,3 +199,44 @@ rules:
         note: >-
           Table "Model | Default Thinking | Levels Supported": "gemini-3.1-flash-lite | On (minimal) | minimal, low,
           medium, high". The page is served from https://aistudio.google.com/docs/thinking.
+  # ---- Retired models: Google has deprecated Gemini 3.5 Flash and Gemini 3.7 Flash and routes every API request for
+  # them to their replacements. The ids answer, but the models behind them are no longer served: they are not listed.
+  - models: [gemini-3.5-flash]
+    exclude: true
+    reason: >-
+      Google has deprecated Gemini 3.5 Flash and replaced it by Gemini 3.6 Flash: API requests to gemini-3.5-flash are
+      served by gemini-3.6-flash. Its pricing page no longer has a Gemini 3.5 Flash section. The model is not listed.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/changelog#10-08-2026
+        date: "2026-12-03"
+        note: >-
+          October 8, 2026: "Gemini 3.5 Flash deprecation: gemini-3.5-flash is deprecated and has been replaced by
+          gemini-3.6-flash. It is no longer available to select in Google AI Studio, and API requests to
+          gemini-3.5-flash are automatically routed to gemini-3.6-flash."
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/deprecations
+        date: "2026-12-03"
+        note: >-
+          "gemini-3.5-flash | May 19, 2026 | N/A | gemini-3.6-flash (gemini-3.5-flash is no longer available in Google
+          AI Studio; the endpoint is not shutting down and automatically routes API requests to gemini-3.6-flash)".
+  - models: [gemini-3.7-flash]
+    exclude: true
+    reason: >-
+      Google has deprecated Gemini 3.7 Flash and replaced it by Gemini 3.8 Flash: API requests to gemini-3.7-flash are
+      served by gemini-3.8-flash. The model is not listed.
+    evidence:
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/changelog#10-08-2026
+        date: "2026-12-03"
+        note: >-
+          October 8, 2026: "Gemini 3.7 Flash deprecation: gemini-3.7-flash is deprecated and has been replaced by
+          gemini-3.8-flash. It is no longer available to select in Google AI Studio, and API requests to
+          gemini-3.7-flash are automatically routed to gemini-3.8-flash."
+      - kind: documented
+        url: https://ai.google.dev/gemini-api/docs/deprecations
+        date: "2026-12-03"
+        note: >-
+          "gemini-3.7-flash | August 13, 2026 | N/A | gemini-3.8-flash (gemini-3.7-flash is no longer available in
+          Google AI Studio; the endpoint is not shutting down and automatically routes API requests to
+          gemini-3.8-flash)".

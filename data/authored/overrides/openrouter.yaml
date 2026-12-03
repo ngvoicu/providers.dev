@@ -94,6 +94,8 @@ rules:
         note: Direct to OpenRouter, Responses API with a prompt_cache_key; 11 of 18 later re-sends were served from the cache, the oldest at 10 minutes.
   # What a request can ask of the prompt cache for Claude models at OpenRouter. models.dev documents the two
   # lifetimes (5m, 1h); this names the request field. The rule applies to every entry here that documents both.
+  # The field is set through the Chat Completions and the Anthropic Messages API, not the Responses API: each option
+  # says the endpoints it holds for (`when`).
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"] }
     reason: OpenRouter documents the field that asks for the 1-hour cache with Claude models, and through which of its APIs.
     evidence: &retention
@@ -104,6 +106,15 @@ rules:
           'OpenRouter supports two cache TTL values for Anthropic: 5 minutes (default): "cache_control": { "type":
           "ephemeral" }. 1 hour: "cache_control": { "type": "ephemeral", "ttl": "1h" }.' On the Responses API: 'if
           you need to set a cache ttl, use the Chat Completions or Anthropic Messages API with cache_control.'
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#cache-ttl-options
+        date: "2026-12-03"
+        note: >-
+          "By default, the cache expires after 5 minutes, but you can extend this to 1 hour by specifying "ttl": "1h"
+          in the cache_control object." "Anthropic-style per-block cache_control inside input items is not exposed
+          through the Responses API"; "if you need to set a cache ttl, use the Chat Completions or Anthropic Messages
+          API with cache_control." The two endpoints, in OpenRouter's API reference (server https://openrouter.ai/api/v1):
+          "post /chat/completions" and "post /messages".
     request_controls:
       - id: cache.retention
         support: supported
@@ -115,16 +126,15 @@ rules:
             attributes: { retention_s: 300, profile: short }
             settings:
               - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
-            when: null
+            when: &orClaudeFormats { kind: predicate, field: request.endpoint, op: in, value: [/api/v1/chat/completions, /api/v1/messages] }
           - value: "1h"
             attributes: { retention_s: 3600, profile: long }
             settings:
               - { location: body, path: /cache_control/type, scope: content_block, value: ephemeral }
               - { location: body, path: /cache_control/ttl, scope: content_block, value: "1h" }
-            when: null
+            when: *orClaudeFormats
         default: { value: "5m" }
-        conditions:
-          - Set through the Chat Completions or the Anthropic Messages API. The Responses API has no field for a cache ttl.
+        conditions: []
         evidence: *retention
   # ---- OpenAI's 12-hour cache at OpenRouter (GPT-5.6 and later). models.dev lists only the 30-minute lifetime and
   # one cache-write price for these entries; OpenRouter's caching guide documents a 12-hour lifetime too, asked for
@@ -182,7 +192,8 @@ rules:
     reason: *or12h
     evidence: *or12hsource
   # What a request sends to ask for the 12-hour lifetime of an OpenAI model at OpenRouter. It applies to every entry
-  # here that documents both lifetimes for explicit caching: the three above.
+  # here that documents both lifetimes for explicit caching: the three above. Each option names the request-level
+  # field it sets (`settings`), on both the Chat Completions and the Responses API.
   - select: { cache_mode: explicit, cache_ttl: ["30m", "12h"] }
     reason: OpenRouter's prompt caching guide names the fields that set the minimum cache lifetime of an OpenAI model, and their two values.
     evidence: &or12hcontrol
@@ -195,6 +206,15 @@ rules:
           override the request-level value for that boundary". "Explicit prompt caching works on both the Chat
           Completions and Responses APIs". "OpenAI explicit prompt caching is only supported by OpenAI GPT-5.6 and
           newer."
+      - kind: documented
+        url: https://openrouter.ai/docs/guides/best-practices/prompt-caching#explicit-prompt-caching
+        date: "2026-12-03"
+        note: >-
+          "prompt_cache_options: placed at the request root. ... Use ttl to set the minimum cache lifetime for every
+          breakpoint the request writes: "30m" (default) or "12h"." "Cached prefixes have a minimum 30-minute TTL by
+          default, or 12 hours with "ttl": "12h"." "Explicit prompt caching works on both the Chat Completions and
+          Responses APIs". "TTLs are not translated — ... a prompt_cache_breakpoint ttl is dropped toward Anthropic or
+          Google, and the request-level prompt_cache_options stays OpenAI-only."
     request_controls:
       - id: cache.retention
         support: supported
@@ -205,15 +225,16 @@ rules:
         options:
           - value: "30m"
             attributes: { retention_s: 1800, profile: short }
-            settings: null
+            settings:
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "30m" }
             when: null
           - value: "12h"
             attributes: { retention_s: 43200, profile: long }
-            settings: null
+            settings:
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "12h" }
             when: null
         default: { value: "30m" }
-        conditions:
-          - OpenAI models from GPT-5.6 on. A prompt_cache_breakpoint ttl is dropped when the request is routed to Anthropic or Google.
+        conditions: []
         evidence: *or12hcontrol
   # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
   # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.

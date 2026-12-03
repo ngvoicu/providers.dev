@@ -1,0 +1,59 @@
+# What a request can ask of the prompt cache of Qwen4 at Alibaba Cloud Model Studio (international). models.dev
+# documents the explicit cache with two lifetimes (5m, 1h); this names the request fields, from Alibaba Cloud's
+# explicit cache page for the Qwen4 series. The field differs by API: each option says the endpoints it holds for
+# (`when`) and the fields it sets (`settings`), one pair of options per format. The page names the models it holds
+# for; of them, the rule applies to qwen4-max, the one entry here that documents both lifetimes.
+provider: alibaba
+rules:
+  - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"], models: [qwen4-max] }
+    reason: Alibaba Cloud's explicit cache page for the Qwen4 series names the fields that set the cache lifetime, their two values and the default, for each API.
+    evidence: &source
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4
+        date: "2026-12-03"
+        note: >-
+          "Supported models: Qwen4 series, kimi-k3.1-pro, and kimi-k3. All three support cache breakpoints, automatic
+          caching, and cache TTL (5m/1h) with the same parameters". "Set the cache TTL": "The cache time-to-live (TTL)
+          can be 5m (5 minutes) or 1h (1 hour). The default is 5m." OpenAI compatible Chat Completions: "Set it in
+          prompt_cache_options.ttl at the top level of the request", with { "prompt_cache_options": { "mode":
+          "implicit", "ttl": "1h" } }; "TTL applies only to explicit cache. When you set ttl, also set a cache
+          breakpoint or enable automatic caching." OpenAI compatible Responses: "prompt_cache_options.ttl | string |
+          Optional. Supports 5m and 1h; defaults to 5m." Anthropic compatible: "When automatic caching is enabled, set
+          ttl in the top-level cache_control. The default is 5m", with {"cache_control": {"type": "ephemeral", "ttl":
+          "1h"}}. The endpoints, in the page's examples (Singapore): ".../compatible-mode/v1/chat/completions",
+          "/compatible-mode/v1/responses", ".../apps/anthropic/v1/messages".
+    request_controls:
+      - id: cache.retention
+        support: supported
+        when: null
+        bindings:
+          - { location: body, path: /prompt_cache_options/ttl, scope: request }
+          - { location: body, path: /cache_control/ttl, scope: request }
+        options:
+          - value: "5m"
+            attributes: { retention_s: 300, profile: short }
+            settings:
+              - { location: body, path: /prompt_cache_options/mode, scope: request, value: implicit }
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "5m" }
+            when: &openaiFormats { kind: predicate, field: request.endpoint, op: in, value: [/compatible-mode/v1/chat/completions, /compatible-mode/v1/responses] }
+          - value: "1h"
+            attributes: { retention_s: 3600, profile: long }
+            settings:
+              - { location: body, path: /prompt_cache_options/mode, scope: request, value: implicit }
+              - { location: body, path: /prompt_cache_options/ttl, scope: request, value: "1h" }
+            when: *openaiFormats
+          - value: "5m"
+            attributes: { retention_s: 300, profile: short }
+            settings:
+              - { location: body, path: /cache_control/type, scope: request, value: ephemeral }
+              - { location: body, path: /cache_control/ttl, scope: request, value: "5m" }
+            when: &anthropicFormat { kind: predicate, field: request.endpoint, op: eq, value: /apps/anthropic/v1/messages }
+          - value: "1h"
+            attributes: { retention_s: 3600, profile: long }
+            settings:
+              - { location: body, path: /cache_control/type, scope: request, value: ephemeral }
+              - { location: body, path: /cache_control/ttl, scope: request, value: "1h" }
+            when: *anthropicFormat
+        default: { value: "5m" }
+        conditions: []
+        evidence: *source

@@ -1,0 +1,93 @@
+# ---- Prices of Microsoft's MAI models in GitHub Copilot. No API of Microsoft's is in the catalog, so these entries
+# have no API list price to refer to; Copilot's own models and pricing page states a per-token price for each, in US
+# dollars. The entries show the list price the page gives: the promotional price before May 17, 2027 is not shown.
+# The page has no cache-write column, so no cache-write price is stated.
+provider: github-copilot
+rules:
+  - models: [mai-code-1.1-flash]
+    reason: >-
+      GitHub's models and pricing page for Copilot states the per-token price of MAI-Code-1.1-Flash: $0.20 input, $0.02
+      cached input and $1.20 output per million tokens.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: list.input, when: null, meter: text.input, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: null, meter: text.output, operation: set, amount: 1.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.02, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+          date: "2026-12-03"
+          note: >-
+            "additional usage is billed in GitHub AI Credits at the per-token rates shown in the pricing tables below
+            (1 AI credit = $0.01 USD)". Microsoft table, Model | Release status | Category | Input | Cached input |
+            Output: "MAI-Code-1.1-Flash | GA | Lightweight | $0.20 | $0.02 | $1.20".
+    evidence:
+      - kind: documented
+        url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+        date: "2026-12-03"
+        note: '"MAI-Code-1.1-Flash | GA | Lightweight | $0.20 | $0.02 | $1.20"'
+  - models: [mai-code-2]
+    reason: >-
+      GitHub's models and pricing page for Copilot says MAI Code 2 is at a promotional price until May 17, 2027, and
+      at $1.00 input, $0.05 cached input and $5.00 output per million tokens from that day. The entry shows the list
+      price.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: list.input, when: null, meter: text.input, operation: set, amount: 1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: null, meter: text.output, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.05, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+          date: "2026-12-03"
+          note: >-
+            Microsoft table: "MAI Code 2 | GA | Powerful | $0.50 | $0.025 | $2.50", with the footnote: "MAI Code 2 is
+            available at the promotional pricing of $0.50 per 1M input tokens, $0.025 per 1M cached input tokens, and
+            $2.50 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $1.00 per 1M input
+            tokens, $0.05 per 1M cached input tokens, and $5.00 per 1M output tokens." The promotional price is not
+            shown: the entry shows the list price.
+    evidence:
+      - kind: documented
+        url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+        date: "2026-12-03"
+        note: '"Starting May 17, 2027, pricing is $1.00 per 1M input tokens, $0.05 per 1M cached input tokens, and $5.00 per 1M output tokens."'
+  - models: [mai-code-2-flash]
+    reason: >-
+      GitHub's models and pricing page for Copilot says MAI Code 2 Flash is at a promotional price until May 17, 2027,
+      and at $0.10 input, $0.01 cached input and $0.50 output per million tokens from that day. The entry shows the
+      list price.
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: list.input, when: null, meter: text.input, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.output, when: null, meter: text.output, operation: set, amount: 0.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: list.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.01, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+          date: "2026-12-03"
+          note: >-
+            Microsoft table: "MAI Code 2 Flash | GA | Lightweight | $0.05 | $0.005 | $0.25", with the footnote: "MAI
+            Code 2 Flash is available at the promotional pricing of $0.05 per 1M input tokens, $0.005 per 1M cached
+            input tokens, and $0.25 per 1M output tokens until May 17, 2027. Starting May 17, 2027, pricing is $0.10
+            per 1M input tokens, $0.01 per 1M cached input tokens, and $0.50 per 1M output tokens." The promotional
+            price is not shown: the entry shows the list price.
+    evidence:
+      - kind: documented
+        url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+        date: "2026-12-03"
+        note: '"Starting May 17, 2027, pricing is $0.10 per 1M input tokens, $0.01 per 1M cached input tokens, and $0.50 per 1M output tokens."'

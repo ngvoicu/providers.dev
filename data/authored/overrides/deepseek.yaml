@@ -1,0 +1,37 @@
+# Corrections at DeepSeek's API, from DeepSeek's models and pricing page.
+provider: deepseek
+rules:
+  # ---- Retired models: DeepSeek still accepts the legacy names, but the models behind them are retired and their
+  # requests are served by DeepSeek-V4.1-Flash-1017 (deepseek-flash). They are not listed.
+  - models: [deepseek-v4-flash, deepseek-v4-flash-vision-exp]
+    exclude: true
+    reason: >-
+      DeepSeek's pricing page says the models behind the legacy names deepseek-v4-flash and
+      deepseek-v4-flash-vision-exp are retired, and their requests are served by DeepSeek-V4.1-Flash-1017 at the Flash
+      price. The models are not listed.
+    evidence:
+      - kind: documented
+        url: https://api-docs.deepseek.com/quick_start/pricing
+        date: "2026-12-03"
+        note: >-
+          "(1) Use deepseek-flash as the model name. The legacy names deepseek-v4-flash and
+          deepseek-v4-flash-vision-exp are still accepted, but the corresponding models have been retired, their
+          requests are served by the DeepSeek-V4.1-Flash-1017 model and billed at the Flash price."
+  # ---- The peak price. The entries hold it as a rule (twice the rates at peak hours), and their price rows give the
+  # off-peak rates; this says it beside them.
+  - models: [deepseek-flash, deepseek-v4-pro]
+    price_conditions:
+      - "These are DeepSeek's off-peak rates. At peak hours, 01:00 to 04:00 and 06:00 to 10:00 UTC, Monday through Friday, excluding Chinese public holidays, every rate is twice these."
+    reason: >-
+      DeepSeek's pricing page gives a peak and an off-peak rate for each charge: the off-peak rates are half of the peak
+      rates, and peak hours are 01:00 to 04:00 and 06:00 to 10:00 UTC on weekdays, excluding Chinese public holidays.
+    evidence:
+      - kind: documented
+        url: https://api-docs.deepseek.com/quick_start/pricing
+        date: "2026-12-03"
+        note: >-
+          "PRICING(2)": cache hit off-peak $0.003 / $0.022, peak $0.006 / $0.044; cache miss off-peak $0.15 / $0.66,
+          peak $0.3 / $1.32; output off-peak $0.6 / $1.98, peak $1.2 / $3.96 (deepseek-flash / deepseek-v4-pro).
+          "(2) Off-peak rates are half of the peak rates. Peak hours are 01:00 - 04:00 and 06:00 - 10:00 UTC, Monday
+          through Friday, excluding Chinese public holidays. All other hours are off-peak, including weekends and
+          Chinese public holidays in full."
