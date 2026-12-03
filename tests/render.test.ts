@@ -541,7 +541,7 @@ describe("prompt caching on an entry page", () => {
     expect(text(html)).toContain("parity/fable-gw 2026-11-29 Meets the bar");
     expect(text(html)).toContain("agent-gateway-2026-11-27/F1 2026-11-27 Doesn't meet the bar : through a gateway older than Provimux 8.1.8, a prompt below 32,000 tokens, 1 h not checked");
     expect(text(html)).toContain("gpt6/G2 2026-11-04 Doesn't meet the bar : measured before 24 November 2026, prompt size not established, a prompt above 24,000 tokens, a control that was not warm (no sample primed), replaced by the newer run parity-2026-12-02-codex/luna-gw");
-    expect(text(html)).toContain("own-clients/CX1 2026-11-04 Doesn't meet the bar : it meets it by itself; the lifetime lacks a run through another client");
+    expect(text(html)).toContain("own-clients/CX1 2026-11-04 Doesn't meet the bar : This run meets the individual requirements. Another required client still lacks a qualifying run.");
     expect(html).not.toMatch(/run-proof[^]*?through Pi[,.<]/);
   });
 

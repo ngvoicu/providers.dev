@@ -991,7 +991,7 @@ function runLabel(run: CacheEvaluation): string {
   if (!run.proof) return "";
   if (run.proof.met) return '<div class="run-proof"><span class="proof-mark proven">Meets the bar</span></div>';
   const own = runReasons(run.proof.reasons);
-  const why = own.length > 0 ? own.join(", ") : "it meets it by itself; the lifetime lacks a run through another client";
+  const why = own.length > 0 ? own.join(", ") : "This run meets the individual requirements. Another required client still lacks a qualifying run.";
   return `<div class="run-proof"><span class="proof-mark unproven">Doesn't meet the bar</span>: ${e(why)}</div>`;
 }
 
