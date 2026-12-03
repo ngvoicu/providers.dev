@@ -583,11 +583,14 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
     </ul>
     <p>
-      Where a lifetime is not proven, the line says what is missing: the clients it has not yet been measured through by this bar ("not yet measured by the bar through Pi
-      via Provimux"), then what the evaluations shown lack (measured before 24 November 2026, prompt size not established, and so on). Where the bar cannot ask for a client (the
-      Devin CLI reports no cached tokens on Devin's GPT models), the line says so. The results repository decides this for every value, and the site shows it as given; the API
-      publishes it as <code>proofs</code> in the lifetime record of every entry. Each evaluation's row gives the size of the
-      prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown through every client this way.
+      Where a lifetime is not proven, the line names the clients it has not yet been measured through by this bar ("not yet measured by the bar through Pi
+      via Provimux"). Where the bar cannot ask for a client (the Devin CLI reports no cached tokens on Devin's GPT models), the line says so. What one evaluation lacks is
+      never said of the lifetime: each evaluation's row says whether that run meets the bar and, where it does not, its own reasons (measured before 24 November 2026,
+      prompt size not established, replaced by a newer run, and so on). A run can meet the bar by itself and still not meet it as a whole, when the lifetime has no run
+      through another client; its row says so, and the line above names the client. The results repository decides this for every run and value, and the site shows it as
+      given; the API publishes it as <code>proofs</code> in the lifetime record of every entry and as <code>proof</code> on each of its evaluations. Each evaluation's row
+      also gives the size of the prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown
+      through every client this way.
     </p>
     <p>
       A lifetime has limits. A measurement is a sample: a few requests from one account, on some days. An age between two tested ages is not known: a cache that hit at 30

@@ -1733,6 +1733,14 @@
     font-size: 0.84rem;
     line-height: 1.4;
   }
+  /* A run's own label, in its row: meets the bar, or not and why */
+  .run-proof {
+    margin-top: 0.2rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--fg-soft);
+    white-space: normal;
+  }
   .proof-mark {
     font-weight: 600;
   }

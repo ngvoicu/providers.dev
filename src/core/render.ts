@@ -884,13 +884,12 @@ const orList = (items: readonly string[]): string => (items.length < 2 ? items.j
 const reasonAges = (words: string): string => words.replace(/\b(\d+(?:\.\d+)?)m\b/g, "$1 min").replace(/\b(\d+(?:\.\d+)?)h\b/g, "$1 h");
 
 /**
- * The reasons of a proof in plain words, each once, in a fixed order: when and through what it was measured, what was
- * recorded, the prompt size, then the counting rules, then the newer run that replaces one (`stale`, its
- * `replaced_by`). A prompt below or above the realistic size is said once, with the size the bar asks for. The reasons
- * the line says otherwise (a missing client) or that say nothing of the value (a run another of its setting outranks,
- * groundtruth's probe) are left out; a code the site does not know is given as it is.
+ * One run's own reasons (its `proof`, since 1.29.0) in plain words, each once, in a fixed order: who sent it, when and
+ * through what, what was recorded, the prompt size, the counting rules, then the newer run that replaces it (`stale`,
+ * its `replaced_by`). A missing client is about the lifetime, not the run: its line says it, and no row repeats it. A
+ * code the site does not know is given as it is.
  */
-function proofReasons(reasons: readonly string[]): string[] {
+export function runReasons(reasons: readonly string[]): string[] {
   const said = new Map<number, Set<string>>();
   const say = (rank: number, text: string): void => void (said.get(rank) ?? said.set(rank, new Set()).get(rank)!).add(text);
   for (const reason of reasons) {
@@ -899,14 +898,10 @@ function proofReasons(reasons: readonly string[]): string[] {
     const words = at < 0 ? "" : reason.slice(at + 1).trim();
     switch (code) {
       case "client_missing":
+        break;
       case "not_a_client_people_use":
-      case "not_standing":
+        say(0, "sent by groundtruth's probe (no client people use)");
         break;
-      case "stale": {
-        const by = /;\s*(\S+) replaces it\s*$/.exec(words)?.[1];
-        say(11, by ? `replaced by the newer run ${by}` : "replaced by a newer run");
-        break;
-      }
       case "not_measured":
         say(0, "not measured");
         break;
@@ -941,6 +936,9 @@ function proofReasons(reasons: readonly string[]): string[] {
       case "counting_rules":
         say(6, "held back by the counting rules");
         break;
+      case "not_standing":
+        say(6, words === "another run of its setting gives the value" ? "another evaluation of its setting gives the value" : words || "not the evaluation that gives its setting's value");
+        break;
       case "thin_ages":
         say(7, "too few checks at some ages");
         break;
@@ -953,6 +951,11 @@ function proofReasons(reasons: readonly string[]): string[] {
       case "documented_ages_missing":
         say(9, words ? reasonAges(words.replace(/\s*\(.*\)\s*$/, "")) : "a documented lifetime not checked with the age after it");
         break;
+      case "stale": {
+        const by = /;\s*(\S+) replaces it\s*$/.exec(words)?.[1];
+        say(11, by ? `replaced by the newer run ${by}` : "replaced by a newer run");
+        break;
+      }
       default:
         say(12, reason);
     }
@@ -962,23 +965,34 @@ function proofReasons(reasons: readonly string[]): string[] {
 
 /**
  * Whether one measured value of a retention is proven, on one plain line (`proofs` of the entry's lifetime record,
- * since 1.29.0): the lifetime asked, then proven with the clients that show it, or not proven with what is missing, the
- * clients first, then what the runs here lack. The bar is said once, in the methodology. Nothing is decided here.
+ * since 1.29.0): the lifetime asked, then proven with the clients that show it, or not proven with the clients people
+ * use that have no run meeting the bar. What one run lacks is on that run's row (`runLabel`), never here. The bar is
+ * said once, in the methodology. Nothing is decided here.
  */
 function proofLine(proof: LifetimeProof): string {
   const seconds = proof.value === null ? undefined : lifetimeSeconds(proof.value);
   const asked = proof.value === null ? "No lifetime asked" : `${seconds === undefined ? proof.value : span(seconds)} asked`;
   const head = `<span class="proof-mark ${proof.met ? "proven" : "unproven"}">${proof.met ? "Proven" : "Not proven"}</span> · ${e(asked)}`;
-  let text: string;
-  if (proof.met) text = `measured by the bar through ${e(andList(proof.clients_present.map(proofClient)))}`;
-  else {
-    const missing = proof.clients_missing.length > 0 ? `not yet measured by the bar through ${andList(proof.clients_missing.map(proofClient))}` : "";
-    const lacks = proofReasons(proof.reasons);
-    const runs = lacks.length > 0 ? `the runs here: ${lacks.join(", ")}` : "";
-    text = e([missing, runs].filter(Boolean).join("; ") || "the bar is not met");
-  }
-  const none = proof.not_applicable.length > 0 ? ` (not asked of ${e(orList(proof.not_applicable.map((item) => `${proofClient(item)}: ${item.why}`)))})` : "";
-  return `<div class="proof-line" title="The bar a value must meet to be proven is in the methodology.">${head}: ${text}${none}.</div>`;
+  const text = proof.met
+    ? `measured by the bar through ${andList(proof.clients_present.map(proofClient))}`
+    : proof.clients_missing.length > 0
+      ? `not yet measured by the bar through ${andList(proof.clients_missing.map(proofClient))}`
+      : "no evaluation of it meets the bar";
+  const none = proof.not_applicable.length > 0 ? ` (not asked of ${orList(proof.not_applicable.map((item) => `${proofClient(item)}: ${item.why}`))})` : "";
+  return `<div class="proof-line" title="The bar a value must meet to be proven is in the methodology. Each evaluation below says whether it meets it.">${head}: ${e(text + none)}.</div>`;
+}
+
+/**
+ * One run's own label, as the measurements file gives it (`proof` of the evaluation, since 1.29.0): it meets the bar,
+ * or it does not and why, in its own reasons. A run whose only reason is a client the lifetime lacks says so without
+ * naming that client: the lifetime's line names it. No label where the file states none.
+ */
+function runLabel(run: CacheEvaluation): string {
+  if (!run.proof) return "";
+  if (run.proof.met) return '<div class="run-proof"><span class="proof-mark proven">Meets the bar</span></div>';
+  const own = runReasons(run.proof.reasons);
+  const why = own.length > 0 ? own.join(", ") : "it meets it by itself; the lifetime lacks a run through another client";
+  return `<div class="run-proof"><span class="proof-mark unproven">Doesn't meet the bar</span>: ${e(why)}</div>`;
 }
 
 /**
@@ -1040,7 +1054,7 @@ function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[]):
   const proxy = proxyAskedText(run);
   // An evaluation held back says why, in its own line: it is "Held back", never "Not counted".
   const held = run.why_not === "thin" ? `<div class="held-back" title="${HELD_BACK_TITLE}">${e(heldBackText(run))}</div>` : "";
-  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}${held}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))} · ${e(promptText(run.prompt_tokens))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
+  return `<tr class="run"><td class="run-head" colspan="2"><code>${e(run.id)}</code> ${date}${held}${runLabel(run)}<div class="hint">${e(run.route_label)} · ${e(toolsText(run.tools))} · ${e(promptText(run.prompt_tokens))}${settings ? ` · <code>${e(settings)}</code>` : ""}${proxy ? ` · <span title="${PROXY_ASKED_TITLE}">${e(proxy)}</span>` : ""}${other ? ` · ${e(other)}` : ""}</div><a href="${e(run.source)}" rel="noopener">Raw result</a></td>${heatCells(run.results, columns)}</tr>${noteRow(run, columns)}`;
 }
 
 /**

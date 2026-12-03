@@ -113,6 +113,19 @@ export interface CacheEvaluation {
   added_by_proxy: JsonObject;
   /** The size of the prompt it cached, in tokens, as the results repository establishes it. Null = not established. Since 1.29.0. */
   prompt_tokens: number | null;
+  /**
+   * Whether this run meets the owner's bar, as the measurements file labels it, with its own reasons in the file's
+   * words. Null = the file states none. Since 1.29.0; on an entry's evaluations, not in /api/v1/evaluations/cache.
+   */
+  proof: EvaluationProof | null;
+}
+
+/** The label of one run (groundtruth's `proof` of the run): met, and why not. Since 1.29.0. */
+export interface EvaluationProof {
+  /** The run meets the bar. True exactly when `reasons` is empty. */
+  met: boolean;
+  /** Why not, each `code: words` as the measurements file gives it, in its order; empty exactly when `met`. */
+  reasons: string[];
 }
 
 /** A client a proof names: its public id and label, as on the evaluations. */
@@ -159,9 +172,7 @@ export interface LifetimeProof {
   clients_present: ProofClient[];
   clients_missing: ProofClient[];
   not_applicable: (ProofClient & { why: string })[];
-  /** Empty where `met`. Else the reasons of the evaluations of the value that stand (of all of them where none stands), each once, a missing client last. */
-  reasons: string[];
-  /** The entry's evaluations of the value, newest first, then by id. */
+  /** The entry's evaluations of the value, newest first, then by id. Each carries its own label and reasons (`proof`). */
   evaluation_ids: string[];
 }
 
@@ -726,12 +737,11 @@ export function cacheLifetime(
   return { short: safe("short"), long: safe("long"), lifetimes, proofs: lifetimeProofs(evaluations, proofOf) };
 }
 
-const MISSING_CLIENT = /^client_missing:/;
-
 /**
  * The proof of each value measured on an entry, from its evaluations' proofs (groundtruth's: one value is a route, a
  * model and the lifetime asked, and every run of it carries the same clients present and missing). A value meets the
- * bar where one of its evaluations does; nothing else is decided here.
+ * bar where one of its evaluations does; nothing else is decided here. The reasons stay on each run (`proof` of the
+ * evaluation): what one run lacks is never said of the lifetime.
  */
 export function lifetimeProofs(evaluations: readonly CacheEvaluation[], proofOf: (evaluation: CacheEvaluation) => CacheProof | null): LifetimeProof[] {
   const groups = new Map<string, CacheEvaluation[]>();
@@ -751,7 +761,6 @@ export function lifetimeProofs(evaluations: readonly CacheEvaluation[], proofOf:
     const standing = proved.filter((item) => item.run.stands);
     const read = (met[0] ?? standing[0] ?? proved[0])?.proof;
     if (!read) return [];
-    const reasons = met.length > 0 ? [] : [...new Set((standing.length > 0 ? standing : proved).flatMap((item) => item.proof.reasons))];
     return [{
       retention_profile: first.retention_profile,
       route: first.route,
@@ -763,7 +772,6 @@ export function lifetimeProofs(evaluations: readonly CacheEvaluation[], proofOf:
       clients_present: structuredClone(read.clients_present),
       clients_missing: structuredClone(read.clients_missing),
       not_applicable: structuredClone(read.not_applicable),
-      reasons: [...reasons.filter((reason) => !MISSING_CLIENT.test(reason)), ...reasons.filter((reason) => MISSING_CLIENT.test(reason))],
       evaluation_ids: ordered.map((run) => run.id),
     }];
   });

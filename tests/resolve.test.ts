@@ -619,7 +619,7 @@ describe("resolve: measurements", () => {
     expect(ext(catalog["lab-login"]!.models.a!).cache.evaluations[0]!.tools).toEqual({ probe: null, client: null, pi: null, pi_extension: null, pi_provimux: null, provimux: null, cliproxyapi: null, transport: null, cache_warming: null });
   });
 
-  it("carries each run's prompt size, and publishes the proof of each value on the lifetime record, its clients by their public ids and labels (1.29.0)", () => {
+  it("carries each run's prompt size and its own label and reasons, and publishes the proof of each value on the lifetime record, its clients by their public ids and labels (1.29.0)", () => {
     const labels = { clients: { ...directLabel.clients, "pi+cliproxyapi": { id: "agent+cliproxyapi", label: "Pi with pi-provimux, through Provimux", kind: "proxy" as const }, pi: { id: "pi", label: "Pi, straight to the provider", kind: "direct" as const } }, omit_note_parts_mentioning: [] };
     const run = (id: string, client: string, date: string, proof: object, more: object = {}) => observedRun({ ...RUN_1, id, client, date, source: `results/${id}.json`, prompt_tokens: 24000, proof, ...more });
     const missing = { met: false, clients_present: ["pi"], clients_missing: ["pi+cliproxyapi"], reasons: ["size_not_recorded: the run records no prompt size", "client_missing: no run through pi+cliproxyapi meets the bar"] };
@@ -637,11 +637,17 @@ describe("resolve: measurements", () => {
     const { catalog } = resolve(input([], { observed: file, routes, labels, additions: [login] }));
     const cache = ext(catalog.lab!.models["model-a"]!).cache;
     expect(Object.fromEntries(cache.evaluations.map((item) => [item.id, item.prompt_tokens]))).toEqual({ "pi-short": null, "pi-long": 24000, "probe-long": 24000 });
+    // Each evaluation carries its own run's label and reasons, as the file gives them.
+    expect(Object.fromEntries(cache.evaluations.map((item) => [item.id, item.proof]))).toEqual({
+      "pi-short": { met: false, reasons: missing.reasons },
+      "pi-long": { met: true, reasons: [] },
+      "probe-long": { met: false, reasons: ["not_a_client_people_use: direct is not a client people use on lab-api"] },
+    });
     const pi = { client: "pi", client_label: "Pi, straight to the provider" };
     const gateway = { client: "agent+cliproxyapi", client_label: "Pi with pi-provimux, through Provimux" };
     expect(cache.lifetime.proofs).toEqual([
-      { retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [], clients_present: [pi], clients_missing: [gateway], not_applicable: [], reasons: missing.reasons, evaluation_ids: ["pi-short"] },
-      { retention_profile: "long", route: "lab-api", route_label: "Lab API key", parameter: "cache_control.ttl", value: "1h", met: true, met_by: ["pi-long"], clients_present: [pi, gateway], clients_missing: [], not_applicable: [], reasons: [], evaluation_ids: ["pi-long", "probe-long"] },
+      { retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [], clients_present: [pi], clients_missing: [gateway], not_applicable: [], evaluation_ids: ["pi-short"] },
+      { retention_profile: "long", route: "lab-api", route_label: "Lab API key", parameter: "cache_control.ttl", value: "1h", met: true, met_by: ["pi-long"], clients_present: [pi, gateway], clients_missing: [], not_applicable: [], evaluation_ids: ["pi-long", "probe-long"] },
     ]);
     expect(CacheLifetimeRecordSchema.safeParse(cache.lifetime).success).toBe(true);
     // An entry whose runs carry no proof (a file written before groundtruth added it) has none.

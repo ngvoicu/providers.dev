@@ -3420,6 +3420,10 @@
           "type": "integer",
           "minimum": 0,
           "nullable": true
+        },
+        "proof": {
+          "ref": "EvaluationProof",
+          "nullable": true
         }
       }
     },
@@ -3565,13 +3569,21 @@
             }
           }
         },
-        "reasons": {
+        "evaluation_ids": {
           "type": "array",
           "items": {
             "type": "string"
           }
+        }
+      }
+    },
+    "EvaluationProof": {
+      "type": "object",
+      "properties": {
+        "met": {
+          "type": "boolean"
         },
-        "evaluation_ids": {
+        "reasons": {
           "type": "array",
           "items": {
             "type": "string"

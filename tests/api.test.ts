@@ -621,9 +621,12 @@ describe("HTTP behaviour", () => {
     expect(Object.keys(schemas.CacheFinding!.properties!)).toEqual(["kind", "retention_profile", "text", "lifetime_s", "client", "client_label", "runs"]);
     expect(Object.keys(schemas.CacheFindingRun!.properties!)).toEqual(["id", "date", "client", "client_label", "source"]);
     // Since 1.12.0 an evaluation carries how it counts, as the results repository decides it, and /meta the rules.
-    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-12)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands", "added_by_proxy", "prompt_tokens"]);
+    expect(Object.keys(schemas.CacheEvaluation!.properties!).slice(-13)).toEqual(["counts", "lifetime_s", "first_miss_s", "tested_from_s", "why_not", "thin_ages_s", "unchecked_documented_age_s", "unchecked_between_s", "setting_id", "stands", "added_by_proxy", "prompt_tokens", "proof"]);
+    // Since 1.29.0 each evaluation of an entry carries its own run's label; the list of evaluations leaves it out.
+    expect(Object.keys(schemas.EvaluationProof!.properties!)).toEqual(["met", "reasons"]);
+    expect(Object.keys(schemas.CacheEvaluationRecord!.properties!)).not.toContain("proof");
     // Since 1.29.0 the lifetime record carries the proof of each measured value.
-    expect(Object.keys(schemas.LifetimeProof!.properties!)).toEqual(["retention_profile", "route", "route_label", "parameter", "value", "met", "met_by", "clients_present", "clients_missing", "not_applicable", "reasons", "evaluation_ids"]);
+    expect(Object.keys(schemas.LifetimeProof!.properties!)).toEqual(["retention_profile", "route", "route_label", "parameter", "value", "met", "met_by", "clients_present", "clients_missing", "not_applicable", "evaluation_ids"]);
     expect(Object.keys(schemas.Meta!.properties!)).toContain("counting_rules");
     expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("cache_lifetime");
     // The fields folded into the record are gone from the contract (task 6).

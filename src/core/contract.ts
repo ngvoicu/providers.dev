@@ -7,7 +7,7 @@
 // known is null and a list with nothing in it is empty; no key is left out. So none of these schemas has an optional
 // field. Only the models.dev part of an entry or a provider keeps models.dev's shape, where a field can be absent.
 import { z } from "zod";
-import type { CacheEvaluation, CacheFinding, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, LifetimeProof, SafeLifetime } from "./cache.ts";
+import type { CacheEvaluation, CacheFinding, EvaluationProof, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, LifetimeProof, SafeLifetime } from "./cache.ts";
 import { CacheDocumentationSchema, CacheModeDocumentationSchema, CacheRetentionSchema, RetentionProfileSchema, SupportSchema } from "./cache-contract.ts";
 import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, DocumentedCacheSchema, ModelMetadataShape, PriceConditionSchema, TextPriceSchema } from "./metadata-contract.ts";
 import { BillingUnitSchema, ConditionSchema, PolicyEvidenceSchema, PricingRuleSchema, PricingSchema, RequestBindingSchema, RequestControlSchema, RequestControlsSchema, RequestOptionSchema, RequestSettingSchema } from "./policy-contract.ts";
@@ -72,6 +72,12 @@ const proofClient = {
   client_label: z.string(),
 };
 
+export const EvaluationProofSchema = z
+  .strictObject({
+    met: z.boolean().describe("The run meets the owner's bar, as the results repository labels it (its docs/proof.md): by itself, and with a run meeting it through each other client people use on the route. True exactly when reasons is empty."),
+    reasons: z.array(z.string()).describe("Empty where met. Else why not, this run's own, in the measurements file's order and words, each code: words, for example old_gateway: through Provimux 8.1.7-pmx.3, older than 8.1.8, or stale: measured on 2026-11-11, before 2026-11-24; parity-2026-12-02-codex/luna-gw replaces it. client_missing: no run through pi meets the bar is about the value, not the run, and is the same on every run of it. The codes are not_measured, not_a_client_people_use, client_missing, before_2026-11-24, old_gateway, versions_not_recorded, size_not_recorded, size_not_established, size_below_realistic, size_above_realistic, counting_rules, not_standing, stale (a newer run replaces it, named in its words), thin_ages, ages_jump, documented_age_unchecked, documented_ages_missing and stopped_at_cold_control; a client reads the code and may show the words."),
+  })
+  .describe("Since 1.29.0. Whether one cache evaluation meets the owner's bar, and why not.") satisfies z.ZodType<EvaluationProof>;
 
 export const LifetimeProofSchema = z
   .strictObject({
@@ -85,8 +91,7 @@ export const LifetimeProofSchema = z
     clients_present: z.array(z.strictObject(proofClient)).describe("The clients people use on the route that have a run of the value meeting the bar by itself."),
     clients_missing: z.array(z.strictObject(proofClient)).describe("Those with none. Empty where met."),
     not_applicable: z.array(z.strictObject({ ...proofClient, why: z.string().describe("Why, in the measurements file's words.") })).describe("Clients the bar cannot ask for on this value (the Devin CLI on Devin's GPT models reports no cached tokens), and why. Empty = none."),
-    reasons: z.array(z.string()).describe("Empty where met. Else why not: the reasons of the value's evaluations that stand (of all of them where none stands), each once, in the order they give them, the missing clients last. Each is code: words in the measurements file's words, for example before_2026-11-24: measured on 2026-11-17, size_below_realistic: 20,842 tokens, the bar is 24,000 within 3%, client_missing: no run through pi+cliproxyapi meets the bar (a client by the measurements file's id). The codes are not_measured, not_a_client_people_use, client_missing, before_2026-11-24, old_gateway, versions_not_recorded, size_not_recorded, size_not_established, size_below_realistic, size_above_realistic, counting_rules, not_standing, stale (a newer run replaces it, named in its words), thin_ages, ages_jump, documented_age_unchecked, documented_ages_missing and stopped_at_cold_control; a client reads the code and may show the words."),
-    evaluation_ids: z.array(z.string()).describe("The entry's evaluations of the value, newest first, then by id."),
+    evaluation_ids: z.array(z.string()).describe("The entry's evaluations of the value, newest first, then by id. Why one of them does not meet the bar is on that evaluation (proof), never here: a value is not proven where none of its evaluations meets the bar, and clients_missing names the clients with none."),
   })
   .describe("Since 1.29.0. The proof of one measured value of an entry: its access method and the lifetime its requests asked for, over the entry's evaluations of it.") satisfies z.ZodType<LifetimeProof>;
 
@@ -130,6 +135,7 @@ export const CacheEvaluationSchema = z
     stands: z.boolean().describe("Since 1.15.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
     added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none), as the run's records show: for example cache_control.ttl=1h, which Provimux added on a Claude login to requests whose cache markers carried no ttl. request_settings and added_by_proxy are the whole setting that setting_id names."),
     prompt_tokens: z.int().min(0).nullable().describe("Since 1.29.0. The size of the prompt the evaluation cached, in tokens, as the results repository establishes it from the raw result. Null = not established: not recorded, or recorded for the control and the checks but not for the primings of the samples."),
+    proof: EvaluationProofSchema.nullable().describe("Since 1.29.0. Whether this evaluation meets the owner's bar, and its own reasons where it does not, as the results repository labels the run. Null = the measurements file states none. On an entry's evaluations only: /api/v1/evaluations/cache leaves it out, or its pages would pass what a route may parse."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 
@@ -858,7 +864,7 @@ export const ProviderSchema = z
 // ---- evaluations as a list
 const ofEntry = { entry_ref: z.string().describe("The entry the evaluation was made on."), entry_name: z.string(), access: Access };
 export const CacheEvaluationRecordSchema = z
-  .strictObject({ kind: z.literal("cache"), ...ofEntry, ...CacheEvaluationSchema.shape })
+  .strictObject({ kind: z.literal("cache"), ...ofEntry, ...CacheEvaluationSchema.omit({ proof: true }).shape })
   .describe("One cache evaluation with the entry it was made on.");
 export const LimitEvaluationRecordSchema = z
   .strictObject({ kind: z.literal("limit"), ...ofEntry, ...MeasuredLimitSchema.shape })
@@ -1184,6 +1190,7 @@ export const COMPONENTS = {
   CacheFinding: CacheFindingSchema,
   CacheFindingRun: CacheFindingRunSchema,
   LifetimeProof: LifetimeProofSchema,
+  EvaluationProof: EvaluationProofSchema,
   Capabilities: CapabilitiesSchema,
   DocumentedCache: DocumentedCacheSchema,
   Cost: CostSchema,

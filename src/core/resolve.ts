@@ -818,8 +818,8 @@ export function resolve(input: ResolveInput): ResolveResult {
       return { probe: one("probe"), client: one("client"), pi: one("pi"), pi_extension: one("pi_extension"), pi_provimux: one("pi_provimux"), provimux: one("provimux"), cliproxyapi: one("cliproxyapi"), transport: one("transport"), cache_warming: one("cache_warming") };
     };
 
-    // A run's proof as the measurements file gives it, its clients named by their public ids and labels. Build only:
-    // the lifetime record publishes it per value (`proofs`), not on each evaluation.
+    // A run's proof as the measurements file gives it, its clients named by their public ids and labels. The lifetime
+    // record publishes the clients per value (`proofs`); each evaluation carries its own label and reasons (`proof`).
     const proofOf = (proof: ObservedProof): CacheProof => {
       const named = (client: string): ProofClient => clientOf(client);
       return {
@@ -881,6 +881,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         stands: run.stands,
         added_by_proxy: (run.added_by_proxy ?? {}) as JsonObject,
         prompt_tokens: typeof run.prompt_tokens === "number" ? run.prompt_tokens : null,
+        proof: run.proof ? { met: run.proof.met, reasons: [...run.proof.reasons] } : null,
       };
       if (run.proof) runProofs.set(evaluation, proofOf(run.proof));
       (evaluations.get(model) ?? evaluations.set(model, []).get(model)!).push(evaluation);

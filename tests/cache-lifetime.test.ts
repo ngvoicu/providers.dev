@@ -215,19 +215,19 @@ describe("lifetimeProofs (1.29.0): the proof of each value, as its evaluations c
     const long2 = evaluation("L2", "direct", "2026-11-30", "c 1/1 · 3600: 2/2", { retention_profile: "long", parameter: "cache_control.ttl", value: "1h" });
     const proofs = new Map<CacheEvaluation, CacheProof>([[short, proof(false, ["client_missing: no run through pi+cliproxyapi meets the bar", "size_not_recorded: the run records no prompt size"])], [long, proof(true, [])], [long2, proof(false, ["size_not_recorded: x"])]]);
     const items = lifetimeProofs([long, short, long2], (run) => proofs.get(run) ?? null);
-    expect(items.map((item) => [item.retention_profile, item.value, item.met, item.met_by, item.evaluation_ids, item.reasons])).toEqual([
-      ["short", null, false, [], ["S1"], ["size_not_recorded: the run records no prompt size", "client_missing: no run through pi+cliproxyapi meets the bar"]],
-      ["long", "1h", true, ["L1"], ["L2", "L1"], []],
+    expect(items.map((item) => [item.retention_profile, item.value, item.met, item.met_by, item.evaluation_ids])).toEqual([
+      ["short", null, false, [], ["S1"]],
+      ["long", "1h", true, ["L1"], ["L2", "L1"]],
     ]);
     expect(items[1]!.clients_missing).toEqual([]);
+    expect(items[0]!.clients_missing).toEqual([gateway]);
+    // No reason of a run is said of the value: each stays on its evaluation.
+    expect(items.every((item) => !("reasons" in item))).toBe(true);
   });
 
-  it("reads the reasons of the evaluations that stand, all of them where none stands, and gives no item where none carries a proof", () => {
+  it("gives no item where no evaluation carries a proof", () => {
     const standing = evaluation("A", "direct", "2026-11-30", "c 1/1 · 300: 2/2", {});
     const replaced = evaluation("B", "direct", "2026-11-20", "c 1/1 · 300: 2/2", { stands: false });
-    const both = new Map<CacheEvaluation, CacheProof>([[standing, proof(false, ["old_gateway: x"])], [replaced, proof(false, ["not_standing: y"])]]);
-    expect(lifetimeProofs([standing, replaced], (run) => both.get(run) ?? null)[0]!.reasons).toEqual(["old_gateway: x"]);
-    expect(lifetimeProofs([replaced], (run) => both.get(run) ?? null)[0]!.reasons).toEqual(["not_standing: y"]);
     expect(lifetimeProofs([standing, replaced], () => null)).toEqual([]);
   });
 });

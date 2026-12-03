@@ -489,9 +489,9 @@ describe("prompt caching on an entry page", () => {
     expect(bodies(section(page(cacheOf(undefined))))[0]).toBe("profile: Short retention No evaluation");
   });
 
-  it("says on one line per lifetime asked whether it is proven, and what is missing where it is not; each evaluation's row gives its prompt size (1.29.0)", () => {
-    const pi = run("parity/pi", "pi", "short", [[0, 1, 1], [1500, 4, 4], [1800, 4, 4], [2100, 0, 4]], { prompt_tokens: 24012 });
-    const opus = run("parity/own", "claude-code", "long", [[0, 1, 1], [3300, 4, 4], [3600, 4, 4], [3900, 0, 4]], { parameter: "cache_control.ttl", value: "1h", request_settings: { ttl: "1h" } });
+  it("says on one line per lifetime asked whether it is proven, and which clients it lacks where it is not; each evaluation's row gives its prompt size (1.29.0)", () => {
+    const pi = run("parity/pi", "pi", "short", [[0, 1, 1], [1500, 4, 4], [1800, 4, 4], [2100, 0, 4]], { prompt_tokens: 24012, proof: { met: false, reasons: ["ages_jump: nothing checked from 5m to 30m", "client_missing: no run through pi+cliproxyapi meets the bar"] } });
+    const opus = run("parity/own", "claude-code", "long", [[0, 1, 1], [3300, 4, 4], [3600, 4, 4], [3900, 0, 4]], { parameter: "cache_control.ttl", value: "1h", request_settings: { ttl: "1h" }, proof: { met: true, reasons: [] } });
     const cache = cacheOf(undefined, [pi, opus], "subscription");
     const client = (id: string, label: string) => ({ client: id, client_label: label });
     const proofs: LifetimeProof[] = [
@@ -499,45 +499,50 @@ describe("prompt caching on an entry page", () => {
         retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [],
         clients_present: [client("pi", "Pi, straight to the provider")], clients_missing: [client("agent+cliproxyapi", "Pi with pi-provimux, through Provimux"), client("codex-cli", "OpenAI's Codex CLI")],
         not_applicable: [{ ...client("devin-cli", "The Devin CLI"), why: "the Devin CLI reports no cached tokens on GPT models" }],
-        reasons: ["size_below_realistic: 7,062 tokens, the bar is 24,000", "before_2026-11-24: measured on 2026-11-17", "size_below_realistic: 3,425 tokens, the bar is 24,000", "ages_jump: nothing checked from 5m to 30m", "not_standing: another run of its setting gives the value", "client_missing: no run through pi+cliproxyapi meets the bar"],
         evaluation_ids: ["parity/pi"],
       },
       {
         retention_profile: "long", route: "lab-api", route_label: "Lab API key", parameter: "cache_control.ttl", value: "1h", met: true, met_by: ["parity/own"],
-        clients_present: [client("claude-code", "Anthropic's Claude Code"), client("pi", "Pi, straight to the provider"), client("agent+cliproxyapi", "Pi with pi-provimux, through Provimux")], clients_missing: [], not_applicable: [], reasons: [], evaluation_ids: ["parity/own"],
+        clients_present: [client("claude-code", "Anthropic's Claude Code"), client("pi", "Pi, straight to the provider"), client("agent+cliproxyapi", "Pi with pi-provimux, through Provimux")], clients_missing: [], not_applicable: [], evaluation_ids: ["parity/own"],
       },
     ];
     const html = page({ ...cache, lifetime: { ...cache.lifetime, proofs } });
     const rows = bodies(section(html));
-    expect(rows[0]).toContain("Not proven · No lifetime asked: not yet measured by the bar through Pi via Provimux and the Codex CLI; the runs here: measured before 24 November 2026, a prompt below 24,000 tokens, nothing checked from 5 min to 30 min (not asked of the Devin CLI: the Devin CLI reports no cached tokens on GPT models).");
+    // The lifetime's line says the verdict and the clients alone: what one run lacks is on that run.
+    expect(rows[0]).toContain("Not proven · No lifetime asked: not yet measured by the bar through Pi via Provimux and the Codex CLI (not asked of the Devin CLI: the Devin CLI reports no cached tokens on GPT models).");
+    expect(rows[0]).not.toContain("5 min to 30 min");
     const long = rows.find((row) => row.startsWith("profile: Long retention"))!;
     expect(long).toContain("Proven · 1 h asked: measured by the bar through Claude Code, Pi and Pi via Provimux.");
     expect(count(section(html), 'class="proof-line"')).toBe(2);
-    // Without proofs (a measurements file that states none), no line.
-    expect(count(section(page(cache)), 'class="proof-line"')).toBe(0);
-    // The prompt size is in each evaluation's row, beside its versions; not recorded, it says so.
-    expect(text(section(html))).toContain("parity/pi 2026-11-04 Lab API key · Versions not recorded · 24,012-token prompt");
-    expect(text(section(html))).toContain("parity/own 2026-11-04 Lab API key · Versions not recorded · Prompt size not established · ttl=1h");
+    // Each evaluation's row gives its own label and reasons, never the client the lifetime lacks.
+    expect(text(section(html))).toContain("parity/pi 2026-11-04 Doesn't meet the bar : nothing checked from 5 min to 30 min Lab API key · Versions not recorded · 24,012-token prompt");
+    expect(text(section(html))).toContain("parity/own 2026-11-04 Meets the bar Lab API key · Versions not recorded · Prompt size not established · ttl=1h");
+    // Without proofs (a measurements file that states none), no line and no label.
+    const bare = cacheOf(undefined, [{ ...pi, proof: null }, { ...opus, proof: null }], "subscription");
+    expect(count(section(page(bare)), 'class="proof-line"')).toBe(0);
+    expect(count(section(page(bare)), 'class="run-proof"')).toBe(0);
   });
 
-  it("says the reasons of groundtruth's landed proofs in plain words: a size not established or above the bar, a cold control, the newer run that replaces one", () => {
-    const gw = run("gpt6/G2", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 4, 4], [600, 0, 4]]);
-    const cache = cacheOf(undefined, [gw], "subscription");
-    const proofs: LifetimeProof[] = [{
-      retention_profile: "short", route: "lab-api", route_label: "Lab API key", parameter: null, value: null, met: false, met_by: [],
-      clients_present: [], clients_missing: [{ client: "agent+cliproxyapi", client_label: "Pi with pi-provimux, through Provimux" }], not_applicable: [],
-      reasons: [
-        "stale: measured on 2026-11-11, before 2026-11-24; parity-2026-12-02-codex/luna-gw replaces it",
-        "size_above_realistic: 35,000 tokens, the bar is 24,000 within 3%",
-        "stopped_at_cold_control: its control did not meet the warm threshold, so it ended there and primed no sample",
-        "size_not_established: the run records its control's priming at 4,328 tokens; not its samples' primings",
-        "before_2026-11-24: measured on 2026-11-11",
-        "client_missing: no run through pi+cliproxyapi meets the bar",
-      ],
-      evaluation_ids: ["gpt6/G2"],
-    }];
-    const rows = bodies(section(page({ ...cache, lifetime: { ...cache.lifetime, proofs } })));
-    expect(rows[0]).toContain("Not proven · No lifetime asked: not yet measured by the bar through Pi via Provimux; the runs here: measured before 24 November 2026, prompt size not established, a prompt above 24,000 tokens, a control that was not warm (no sample primed), replaced by the newer run parity-2026-12-02-codex/luna-gw.");
+  it("gives each run its own label under a proven lifetime, and its own reasons in plain words: a size not established or above the bar, a cold control, its own replacement", () => {
+    const met = run("parity/fable-gw", "agent+cliproxyapi", "long", [[0, 1, 1], [3600, 4, 4], [3900, 0, 4]], { date: "2026-11-29", parameter: "cache_control.ttl", value: "1h", proof: { met: true, reasons: [] } });
+    // claude-subscription/claude-fable-5-2's F1 as groundtruth labels it.
+    const f1 = run("agent-gateway-2026-11-27/F1", "agent+cliproxyapi", "long", [[0, 1, 1], [3600, 2, 2]], { date: "2026-11-27", parameter: "cache_control.ttl", value: "1h", proof: { met: false, reasons: ["old_gateway: through Provimux 8.1.7-pmx.3, older than 8.1.8", "size_below_realistic: 7,062 tokens, the bar is 32,000 within 3%", "documented_age_unchecked: 1h"] } });
+    const g2 = run("gpt6/G2", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 4, 4], [600, 0, 4]], { proof: { met: false, reasons: [
+      "stale: measured on 2026-11-11, before 2026-11-24; parity-2026-12-02-codex/luna-gw replaces it",
+      "size_above_realistic: 35,000 tokens, the bar is 24,000 within 3%",
+      "stopped_at_cold_control: its control did not meet the warm threshold, so it ended there and primed no sample",
+      "size_not_established: the run records its control's priming at 4,328 tokens; not its samples' primings",
+      "before_2026-11-24: measured on 2026-11-11",
+      "client_missing: no run through pi meets the bar",
+    ] } });
+    // A run that meets the bar by itself on a value that lacks a client: no reason of its own, and no client named.
+    const cx = run("own-clients/CX1", "codex-cli", "short", [[0, 1, 1], [300, 4, 4], [600, 0, 4]], { proof: { met: false, reasons: ["client_missing: no run through pi meets the bar"] } });
+    const html = section(page(cacheOf(undefined, [met, f1, g2, cx], "subscription")));
+    expect(text(html)).toContain("parity/fable-gw 2026-11-29 Meets the bar");
+    expect(text(html)).toContain("agent-gateway-2026-11-27/F1 2026-11-27 Doesn't meet the bar : through a gateway older than Provimux 8.1.8, a prompt below 32,000 tokens, 1 h not checked");
+    expect(text(html)).toContain("gpt6/G2 2026-11-04 Doesn't meet the bar : measured before 24 November 2026, prompt size not established, a prompt above 24,000 tokens, a control that was not warm (no sample primed), replaced by the newer run parity-2026-12-02-codex/luna-gw");
+    expect(text(html)).toContain("own-clients/CX1 2026-11-04 Doesn't meet the bar : it meets it by itself; the lifetime lacks a run through another client");
+    expect(html).not.toMatch(/run-proof[^]*?through Pi[,.<]/);
   });
 
   it("says where the proxy, not the client, asked for the lifetime: its own lifetime, apart from the one the client asked for", () => {

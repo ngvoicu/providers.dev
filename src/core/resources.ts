@@ -186,7 +186,8 @@ interface OfEntry {
   entry_name: string;
   access: Access;
 }
-export type CacheEvaluationRecord = { kind: "cache" } & OfEntry & CacheEvaluation;
+/** A cache evaluation in the list: its run's own `proof` stays on the entry, or the list would pass what a route may parse. */
+export type CacheEvaluationRecord = { kind: "cache" } & OfEntry & Omit<CacheEvaluation, "proof">;
 export type LimitEvaluationRecord = { kind: "limit" } & OfEntry & MeasuredLimit;
 export type EvaluationRecord = CacheEvaluationRecord | LimitEvaluationRecord;
 
@@ -199,7 +200,7 @@ export function listEvaluations(catalog: Catalog, index: Pick<Index, "entries">)
     const extension = catalog[entry.provider]?.models[entry.model]?.[NS] as unknown as ModelExtension | undefined;
     if (!extension) continue;
     const of: OfEntry = { entry_ref: entry.ref, entry_name: entry.name, access: entry.access };
-    for (const evaluation of extension.cache.evaluations) cache.push({ kind: "cache", ...of, ...evaluation });
+    for (const { proof: _proof, ...evaluation } of extension.cache.evaluations) cache.push({ kind: "cache", ...of, ...evaluation });
     for (const limit of extension.limits.measured) limits.push({ kind: "limit", ...of, ...limit });
   }
   cache.sort((a, b) => compareText(b.date, a.date) || compareText(a.entry_ref, b.entry_ref) || compareText(a.id, b.id));
