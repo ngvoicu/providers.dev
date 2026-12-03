@@ -11,11 +11,11 @@
 // another type (a toggle, a budget of tokens) states no effort. The documentation speaks for the entry as a whole; an
 // API's own default is the entry's, or a correction's, as published.
 //
-// On an entry whose access is not an API's (a subscription, a login, a plan whose access is not established), the
-// default is only what that plan's or client's own page states: a hand correction, a plan's statement (an override's
-// `default_effort`, with the page in its evidence) or its own provider's documentation, never models.dev's alone.
-// The source a default names is the evidence of that entry: of the newest items, the one whose address names the
-// entry's model (its last path segment), else the first.
+// models.dev's default is taken only on the labs' own first-party APIs (FIRST_PARTY_APIS). On every other provider
+// (a reseller, a gateway, a cloud that hosts many labs, a subscription, a login, a plan) the default is only what a hand
+// correction or a plan's statement (an override's `default_effort`, with the page in its evidence) or the provider's
+// own documentation states. The source a default names is the evidence of that entry: of the newest items, the one
+// whose address names the entry's model (its last path segment), else the first.
 import { isObject, type JsonObject } from "./merge.ts";
 
 /** Where a default effort is from. */
@@ -55,6 +55,30 @@ export interface Effort {
   apis: EffortOfApi[];
 }
 
+/**
+ * The providers whose entries are a model lab's own API, where models.dev's default effort is taken. A list, not the
+ * catalog's access class: a reseller or a subscription that uses an API key is classed `api` too (OpenCode Go).
+ */
+export const FIRST_PARTY_APIS: ReadonlySet<string> = new Set([
+  "anthropic", // Anthropic's Claude API
+  "openai", // OpenAI's API
+  "google", // Google's Gemini API (not Vertex, Google Cloud's, which hosts other labs' models)
+  "xai", // xAI's API
+  "meta", // Meta's Model API
+  "moonshotai", // Moonshot AI's Kimi API, international
+  "moonshotai-cn", // and in China
+  "deepseek", // DeepSeek's API
+  "mistral", // Mistral's API
+  "alibaba", // Alibaba Cloud Model Studio's API, international (not its Token Plan or Coding Plan)
+  "alibaba-cn", // and in China
+  "zai", // Z.AI's API, Zhipu's international one (not its coding plan)
+  "zhipuai", // Zhipu AI's API (bigmodel.cn; not its coding plan)
+  "minimax", // MiniMax's API (minimax.io; not its coding plan)
+  "minimax-cn", // and minimax.cn
+  "cohere", // Cohere's API
+  "inception", // Inception Labs' API
+]);
+
 /** The effort record of an entry that states neither. */
 export const NO_EFFORT: Effort = { updates: null, default: null, default_from: null, apis: [] };
 
@@ -93,8 +117,8 @@ export interface EffortInput {
   upstreamDate: string | null;
   /** What the entry's own provider's documentation states. Null = no set speaks for the entry, or states no default. */
   documented: DocumentedEffort | null;
-  /** The entry's access. models.dev's default is taken on an API's entry only. */
-  access: "api" | "subscription" | "unknown";
+  /** The entry's provider id. models.dev's default is taken on FIRST_PARTY_APIS only. */
+  provider: string;
   /** The model's id at its provider: the evidence whose address names it is that entry's. */
   modelId: string;
   /** An override's statement of the default (`default_effort`). Null = none. */
@@ -152,10 +176,10 @@ function corrected(provenance: readonly Correction[], prefix: string, modelId: s
  * both (`differs`): the documentation's is published, and the build warns.
  */
 export function effortOf(input: EffortInput): { effort: Effort; differs: { documented: string; entry: string } | null } {
-  const { model, provenance, origin, upstreamDate, documented, access, modelId, stated } = input;
+  const { model, provenance, origin, upstreamDate, documented, provider, modelId, stated } = input;
   const published = defaultOf(model.capabilities);
-  // models.dev's default is an API's: on a subscription, a login or a plan it is not taken (null where nobody else states one).
-  const imported: EffortFrom | null = origin === "upstream" ? (access === "api" ? { source: "models.dev", date: upstreamDate, evidence_url: "https://models.dev" } : null) : { source: "providers.dev", date: null, evidence_url: null };
+  // models.dev's default is taken on a lab's own API only (null where nobody else states one).
+  const imported: EffortFrom | null = origin === "upstream" ? (FIRST_PARTY_APIS.has(provider) ? { source: "models.dev", date: upstreamDate, evidence_url: "https://models.dev" } : null) : { source: "providers.dev", date: null, evidence_url: null };
   let value: string | null = null;
   let from: EffortFrom | null = null;
   let differs: { documented: string; entry: string } | null = null;
@@ -181,7 +205,7 @@ export function effortOf(input: EffortInput): { effort: Effort; differs: { docum
     const ownSwitch = switchOf(capabilities);
     const ownCorrected = corrected(provenance, `api.${api}.capabilities`, modelId);
     const ownStated = defaultOf(capabilities);
-    // An API's own default, as the entry's: a correction's, else models.dev's on an API's entry only.
+    // An API's own default, as the entry's: a correction's, else models.dev's on a lab's own API only.
     const ownFrom = ownStated === null ? null : (ownCorrected ?? imported);
     const ownDefault = ownFrom === null ? null : ownStated;
     if (ownSwitch === null && ownDefault === null) continue;

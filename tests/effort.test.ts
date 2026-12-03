@@ -4,10 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ROOT } from "./helpers.ts";
-import { defaultOf, effortFor, effortOf, evidenceFor, type EffortInput } from "../src/core/effort.ts";
+import { defaultOf, effortFor, effortOf, evidenceFor, FIRST_PARTY_APIS, type EffortInput } from "../src/core/effort.ts";
 
 const INDEX = join(ROOT, "data", "published", "site", "data", "index.json");
-const of = (more: Partial<EffortInput>) => effortOf({ model: {}, provenance: [], origin: "upstream", upstreamDate: "2026-12-01", documented: null, access: "api", modelId: "m", stated: null, ...more });
+const of = (more: Partial<EffortInput>) => effortOf({ model: {}, provenance: [], origin: "upstream", upstreamDate: "2026-12-01", documented: null, provider: "google", modelId: "m", stated: null, ...more });
 const MODELS_DEV = { source: "models.dev", date: "2026-12-01", evidence_url: "https://models.dev" };
 
 describe("effortOf", () => {
@@ -69,25 +69,28 @@ describe("effortOf", () => {
     expect(of({ documented }).effort).toMatchObject({ default: "high", default_from: { source: "provider-docs" } });
   });
 
-  it("takes models.dev's default on an API's entry only: never on a subscription or a plan whose access is not established", () => {
+  it("takes models.dev's default on a lab's own API only: never on a reseller, a gateway, a cloud, a subscription or a plan", () => {
     const model = { capabilities: { effort_updates: false, reasoning: { default: { type: "effort", value: "max" } } }, api: { responses: { capabilities: { reasoning: { default: { type: "effort", value: "high" } } } } } };
-    for (const access of ["subscription", "unknown"] as const) {
+    // The catalog classes OpenCode Go as api (it uses a key); it is a subscription and on no list of labs' own APIs.
+    for (const provider of ["opencode-go", "openrouter", "google-vertex", "kimi-code-plan-global", "alibaba-token-plan", "amazon-bedrock"]) {
+      expect(FIRST_PARTY_APIS.has(provider), provider).toBe(false);
       // The switch is the entry's as published; the default, the entry's or an API's own, is nobody's.
-      expect(of({ model, access }).effort, access).toEqual({ updates: false, default: null, default_from: null, apis: [] });
+      expect(of({ model, provider }).effort, provider).toEqual({ updates: false, default: null, default_from: null, apis: [] });
     }
-    expect(of({ model }).effort.default).toBe("max");
+    for (const provider of ["google", "moonshotai", "alibaba", "zhipuai"]) expect(of({ model, provider }).effort.default, provider).toBe("max");
+    expect(of({ model, provider: "moonshotai" }).effort.apis).toEqual([{ api: "responses", updates: false, default: "high", default_from: MODELS_DEV }]);
     // A plan's own source still gives it: a hand correction, the documentation.
     const provenance = [{ path: "capabilities.reasoning.default.value", evidence: [{ url: "https://plan.example/models", date: "2026-12-03" }] }];
-    expect(of({ model, access: "subscription", provenance }).effort).toMatchObject({ default: "max", default_from: { source: "providers.dev", evidence_url: "https://plan.example/models" } });
-    expect(of({ model, access: "unknown", documented: { value: "high", date: "2026-12-03", evidence_url: "https://plan.example/effort" } }).effort.default_from?.source).toBe("provider-docs");
+    expect(of({ model, provider: "kimi-code-plan-global", provenance }).effort).toMatchObject({ default: "max", default_from: { source: "providers.dev", evidence_url: "https://plan.example/models" } });
+    expect(of({ model, provider: "alibaba-token-plan", documented: { value: "high", date: "2026-12-03", evidence_url: "https://plan.example/effort" } }).effort.default_from?.source).toBe("provider-docs");
   });
 
   it("an override's statement of the default comes first, on a plan as on an API, with its own evidence", () => {
     const model = { capabilities: { reasoning: { default: { type: "effort", value: "high" } } } };
     const stated = { value: "high", evidence: [{ url: "https://www.kimi.com/code/docs/en/kimi-code/models.html#effort-mapping-and-routing-rules", date: "2026-12-03" }] };
-    expect(of({ model, access: "subscription", modelId: "k3", stated }).effort).toEqual({ updates: null, default: "high", default_from: { source: "providers.dev", date: "2026-12-03", evidence_url: stated.evidence[0]!.url }, apis: [] });
+    expect(of({ model, provider: "kimi-code-plan-global", modelId: "k3", stated }).effort).toEqual({ updates: null, default: "high", default_from: { source: "providers.dev", date: "2026-12-03", evidence_url: stated.evidence[0]!.url }, apis: [] });
     // It is published where the entry states none, and above models.dev where it states another.
-    expect(of({ access: "unknown", stated }).effort.default).toBe("high");
+    expect(of({ provider: "alibaba-token-plan", stated }).effort.default).toBe("high");
     expect(of({ model, stated: { ...stated, value: "max" } }).effort.default).toBe("max");
   });
 
@@ -113,11 +116,14 @@ describe("effortOf", () => {
 });
 
 describe("the effort the build publishes", () => {
-  const index = existsSync(INDEX) ? (JSON.parse(readFileSync(INDEX, "utf8")) as { entries: Array<{ ref: string; access: string; effort: { default: string | null; default_from: { source: string; evidence_url: string | null } | null } }> }) : null;
+  const index = existsSync(INDEX) ? (JSON.parse(readFileSync(INDEX, "utf8")) as { entries: Array<{ ref: string; provider: string; effort: { default: string | null; default_from: { source: string; evidence_url: string | null } | null } }> }) : null;
   const effort = (ref: string) => index!.entries.find((one) => one.ref === ref)!.effort;
 
-  it.skipIf(!index)("never names models.dev for a default on an entry that is not an API's", () => {
-    expect(index!.entries.filter((one) => one.access !== "api" && one.effort.default_from?.source === "models.dev").map((one) => one.ref)).toEqual([]);
+  it.skipIf(!index)("names models.dev for a default on a lab's own API only; OpenCode Go's Kimi K3.1 Pro is unknown", () => {
+    expect(index!.entries.filter((one) => !FIRST_PARTY_APIS.has(one.provider) && one.effort.default_from?.source === "models.dev").map((one) => one.ref)).toEqual([]);
+    expect(effort("opencode-go/kimi-k3.1-pro")).toMatchObject({ default: null, default_from: null });
+    expect(effort("moonshotai/kimi-k3.1-pro")).toMatchObject({ default: "max", default_from: { source: "models.dev" } });
+    expect(effort("google/gemini-4-neon")).toMatchObject({ default: "high", default_from: { source: "models.dev" } });
   });
 
   it.skipIf(!index)("gives each OpenAI default its own model's page, and each plan default its plan's page", () => {

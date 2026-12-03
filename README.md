@@ -1189,13 +1189,17 @@ the first that states it; `default_from` names which, with the page and the day.
 (a toggle, a budget) states none. `apis` holds each API of the entry that states its own switch or default; a request
 in that format reads its item, any other the entry's. On a subscription or login entry a default is published only
 where that plan's or client's own page says what a request with no effort gets, never the API's by assumption and
-never the level a client sends by default, and never models.dev's default alone (it is taken on an entry whose access
-is `api` only; a plan whose access is not established counts as a plan). A plan's statement is an override's
+never the level a client sends by default. models.dev's default is taken on a lab's own API only, a list in the code
+(`FIRST_PARTY_APIS` in `src/core/effort.ts`: anthropic, openai, google, xai, meta, moonshotai, moonshotai-cn, deepseek,
+mistral, alibaba, alibaba-cn, zai, zhipuai, minimax, minimax-cn, cohere, inception), not by the catalog's access class,
+which classes a subscription used with a key as `api` (OpenCode Go); on every other provider, a reseller, a gateway, a
+cloud that hosts many labs, a subscription or a plan, it is unknown unless a hand correction or the plan's own page
+gives it. A plan's statement is an override's
 `default_effort` (a statement, not a patch: the entry's `capabilities` stay as they are), with the page quoted in its
 evidence; the source a default names is, of the newest evidence, the item whose address names the model, else the
 first. The Kimi Code plans (`high`, `max` on kimi-for-coding) and the Token Plan's Qwen4-Max (`high`, Qwen Cloud's page
-of the model) have one; fourteen coding-plan entries (MiniMax, Volcengine, Z.AI, Zhipu) that models.dev gives `max` have
-no plan page that states it, and are unknown. Claude Code's page says the API's default applies to a request that names
+of the model) have one; 157 entries of other providers that models.dev gives a default are unknown (fourteen coding-plan
+entries of MiniMax, Volcengine, Z.AI and Zhipu, and 143 of resellers, gateways and clouds). Claude Code's page says the API's default applies to a request that names
 none, so the Claude login's four entries have Anthropic's per model; the Codex CLI's catalog and Muse Code's page give
 the level each client sends, and those logins stay unknown. Added on 2026-12-03: OpenAI's GPT-6.1 Terra, GPT-6.1 Sol,
 GPT-6 Sol and GPT-6 Luna (medium, their model pages), Google's gemini-3.1-flash-lite (minimal, its thinking page),

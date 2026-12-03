@@ -247,8 +247,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   vendor's own source): never filled in where the entry is silent. The default effort is what a request that names
   none gets: a hand correction (`capabilities.reasoning.default`, `type: effort`, in the entry's override, with the
   provider's page quoted), else the provider's own documentation (a set's `effort`, with its quote), else models.dev on
-  an entry whose access is `api` only; where nobody states it, it stays unknown. On a subscription, a login or a plan
-  (access not `api`), only what that plan's or client's own page says a request with no effort gets, as an override's
+  a lab's own API only (`FIRST_PARTY_APIS` in `src/core/effort.ts`, a list, not the access class); where nobody states
+  it, it stays unknown. On any other provider (a reseller, a gateway, a cloud, a subscription, a login, a plan), only
+  what a hand correction or that plan's or client's own page says a request with no effort gets, as an override's
   `default_effort` (a statement with the page in its evidence; no patch, so it is never a redundant override): never the API's by assumption, and never the level a client sends by
   default (Claude Code's `medium`, the Codex CLI's `default_reasoning_level`), which is not what a request that names
   none gets. An entry of a set's providers takes it from the set, never from an override (an override silences the
