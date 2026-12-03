@@ -16482,13 +16482,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.22,
+      "price": 0.3,
       "cache": {
-       "read": 0.007
+       "read": 0.006
       }
      },
      "output": {
-      "price": 0.66
+      "price": 1.2
      }
     }
    },
@@ -16599,6 +16599,78 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "fireworks/deepseek-v4.1-flash-1017-ultrafast": {
+   "id": "fireworks/deepseek-v4.1-flash-1017-ultrafast",
+   "name": "DeepSeek V4.1 Flash 1017 Ultra-fast (Fireworks AI)",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.2,
+      "cache": {
+       "read": 0.024
+      }
+     },
+     "output": {
+      "price": 4.8
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "fireworks/deepseek-v4.1-flash-latest": {

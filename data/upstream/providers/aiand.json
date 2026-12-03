@@ -54,8 +54,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "application/pdf"
+     "text"
     ],
     "output": [
      "text"

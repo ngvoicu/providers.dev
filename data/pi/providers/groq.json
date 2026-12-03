@@ -20,7 +20,7 @@
    "contextWindow": 131072,
    "maxTokens": 65536,
    "compat": {
-    "supportsStrictMode": true
+    "supportsStrictMode": false
    },
    "thinkingLevelMap": {
     "off": null,
@@ -52,7 +52,7 @@
    "contextWindow": 131072,
    "maxTokens": 65536,
    "compat": {
-    "supportsStrictMode": true
+    "supportsStrictMode": false
    },
    "thinkingLevelMap": {
     "off": null,
@@ -84,7 +84,7 @@
    "contextWindow": 131072,
    "maxTokens": 65536,
    "compat": {
-    "supportsStrictMode": true
+    "supportsStrictMode": false
    },
    "thinkingLevelMap": {
     "off": null,
@@ -117,7 +117,7 @@
    "contextWindow": 131072,
    "maxTokens": 16384,
    "compat": {
-    "supportsStrictMode": true
+    "supportsStrictMode": false
    },
    "thinkingLevelMap": {
     "off": "none",

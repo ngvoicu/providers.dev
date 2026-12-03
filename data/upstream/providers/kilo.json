@@ -4221,7 +4221,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -4246,13 +4246,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.275,
+      "price": 0.2475,
       "cache": {
-       "read": 0.274
+       "read": 0.25
       }
      },
      "output": {
-      "price": 4.3
+      "price": 4.4
      }
     }
    },
@@ -11329,13 +11329,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.11,
       "cache": {
-       "read": 0.015
+       "read": 0.011
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.44
      }
     }
    },
@@ -22078,6 +22078,75 @@
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
+  "particle-ai/particle-1:free": {
+   "id": "particle-ai/particle-1:free",
+   "name": "Particle AI: Particle-1 (free)",
+   "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
+   "type": "chat",
+   "family": "particle",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "chat-completions"
+  },
   "particle/particle-1": {
    "id": "particle/particle-1",
    "name": "Particle-1",
@@ -24335,13 +24404,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.036,
+      "price": 0.0425,
       "cache": {
-       "read": 0.033
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.053
+      "price": 0.0625
      }
     }
    },
@@ -26047,78 +26116,13 @@
    "last_updated": "2026-11-21",
    "recommended_api": "chat-completions"
   },
-  "recursive/flint-v1.0": {
-   "id": "recursive/flint-v1.0",
-   "name": "Recursive: Flint",
-   "description": "Flint is Recursive's open-weight mixture-of-experts model for agentic coding, with 40 billion total parameters and 2.5 billion active per token. It returns its reasoning alongside the answer and supports tool calling and structured outputs.",
-   "type": "chat",
-   "family": "flint",
-   "release_date": "2026-11-16",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0,
-      "reasoning": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-16",
-   "recommended_api": "chat-completions"
-  },
   "recursive/flint-v1.1": {
    "id": "recursive/flint-v1.1",
    "name": "Recursive: Flint v1.1",
    "description": "Flint is Recursive's open-weight mixture-of-experts model for agentic coding, with 40 billion total parameters and 2.5 billion active per token. It returns its reasoning alongside the answer and supports tool calling and structured outputs.",
    "type": "chat",
    "family": "flint",
-   "release_date": "2026-11-16",
+   "release_date": "2026-12-02",
    "limit": {
     "context": 262144,
     "output": 262144
@@ -26174,7 +26178,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
   "recursive/flint-v1.1:free": {
@@ -27615,14 +27619,14 @@
    "canonical_id": "stepfun/step-5-preview",
    "release_date": "2026-09-16",
    "limit": {
-    "context": 262144,
-    "output": 32768
+    "context": 1000000,
+    "output": 1000000
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -27631,6 +27635,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "high"
@@ -27646,20 +27651,15 @@
       }
      },
      "output": {
-      "price": 2.7
+      "price": 2.7,
+      "reasoning": 0
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "video/mp4",
-     "video/quicktime",
-     "video/x-matroska"
+     "image"
     ],
     "output": [
      "text"
@@ -28995,7 +28995,7 @@
   },
   "upstage/solar-mini-4-5": {
    "id": "upstage/solar-mini-4-5",
-   "name": "Upstage: Solar Mini 4.5 (Preview)",
+   "name": "Upstage: Solar Mini 4.5",
    "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
    "type": "chat",
    "family": "solar-mini",
@@ -29062,81 +29062,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-24",
-   "recommended_api": "chat-completions"
-  },
-  "upstage/solar-mini4": {
-   "id": "upstage/solar-mini4",
-   "name": "Upstage: Solar Mini 4",
-   "description": "Solar Mini 4 is Upstage's compact, cost-efficient language model, a 35B-parameter mixture-of-experts with 3B active parameters and a 524K context window. It is built for agentic use cases where response...",
-   "type": "chat",
-   "family": "solar-mini",
-   "canonical_id": "upstage/solar-mini4",
-   "release_date": "2026-09-22",
-   "limit": {
-    "context": 524288,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-02",
-   "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {
@@ -32535,13 +32460,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.275,
+      "price": 0.2475,
       "cache": {
-       "read": 0.274
+       "read": 0.25
       }
      },
      "output": {
-      "price": 4.3
+      "price": 4.4
      }
     }
    },
@@ -33866,7 +33791,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.14
+       "read": 0.26
       }
      },
      "output": {

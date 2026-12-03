@@ -2570,8 +2570,8 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 164000,
-    "input": 164000,
+    "context": 128000,
+    "input": 128000,
     "output": 65536
    },
    "capabilities": {
@@ -2582,7 +2582,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -2593,7 +2593,7 @@
      "input": {
       "price": 1,
       "cache": {
-       "read": 0.5
+       "read": 0.1
       }
      },
      "output": {
@@ -2615,6 +2615,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -4029,7 +4034,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true
@@ -4038,13 +4043,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32,
+      "price": 0.25,
       "cache": {
-       "read": 0.03
+       "read": 0.025
       }
      },
      "output": {
-      "price": 3.25
+      "price": 2
      }
     }
    },
@@ -4063,6 +4068,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -40141,13 +40151,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.54,
+      "price": 1.4,
       "cache": {
-       "read": 0.15
+       "read": 0.14
       }
      },
      "output": {
-      "price": 3.08
+      "price": 2.8
      }
     }
    },

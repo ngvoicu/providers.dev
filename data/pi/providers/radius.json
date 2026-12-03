@@ -2046,8 +2046,8 @@
     "off": null,
     "minimal": null,
     "low": "low",
-    "medium": null,
-    "high": null,
+    "medium": "medium",
+    "high": "high",
     "xhigh": null,
     "max": null
    },
@@ -2055,7 +2055,7 @@
     "text"
    ],
    "contextWindow": 262144,
-   "maxTokens": 65536,
+   "maxTokens": 235929,
    "type": "chat",
    "lab": "Recursive",
    "cost": {
@@ -2067,8 +2067,8 @@
    "enabled": true,
    "providers": [
     {
-     "id": "recursive",
-     "name": "Recursive",
+     "id": "openrouter",
+     "name": "OpenRouter",
      "credential": "radius",
      "source": "radius"
     }

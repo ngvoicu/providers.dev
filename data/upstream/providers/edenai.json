@@ -13852,13 +13852,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.15,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.6
      }
     }
    },
@@ -18524,11 +18524,11 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": true,
@@ -18556,7 +18556,8 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image"
     ],
     "output": [
      "text"
@@ -18568,6 +18569,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },

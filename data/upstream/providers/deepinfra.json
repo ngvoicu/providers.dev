@@ -8985,13 +8985,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.15,
       "cache": {
-       "read": 0.018
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.5
      }
     }
    },

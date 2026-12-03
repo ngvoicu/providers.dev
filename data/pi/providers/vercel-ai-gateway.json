@@ -2537,11 +2537,11 @@
    "cost": {
     "input": 0.3,
     "output": 1.2,
-    "cacheRead": 0.006,
+    "cacheRead": 0.007,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 1048576,
+   "maxTokens": 32768,
    "inputLimits": {
     "images": {
      "resize": {
@@ -8737,9 +8737,9 @@
    },
    "type": "chat"
   },
-  "recursive/flint-v1.0": {
-   "id": "recursive/flint-v1.0",
-   "name": "Flint",
+  "recursive/flint-v1.1": {
+   "id": "recursive/flint-v1.1",
+   "name": "Flint v1.1",
    "api": "anthropic-messages",
    "baseUrl": "https://ai-gateway.vercel.sh",
    "provider": "vercel-ai-gateway",
@@ -9721,6 +9721,40 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 1000000,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "subquadratic/subq-savant-1.4": {
+   "id": "subquadratic/subq-savant-1.4",
+   "name": "SubQ Savant 1.4",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.1,
+    "output": 0.5,
+    "cacheRead": 0.01,
+    "cacheWrite": 0
+   },
+   "contextWindow": 4194304,
+   "maxTokens": 4194304,
    "inputLimits": {
     "images": {
      "resize": {
