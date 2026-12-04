@@ -386,14 +386,14 @@ models:
 
 `inherits` copies identity (name, description, family, type, dates, canonical model). Limits, cache behaviour and
 capabilities are never copied from another access method: leave them out unless you have evidence for this one.
-One exception: a subscription entry is not paid per token, so it takes the API list price (`cost`) of the entry it
-names. It is marked: `providers_dev.inherited.fields` includes `cost`, and the summary has `price_from`. If a service does not say which model it serves, leave `inherits` out; do not guess.
+A subscription entry can also inherit the API list price (`cost`) of the entry it names. When it does so,
+`providers_dev.inherited.fields` includes `cost`. If a service gives no model identity, leave `inherits` out.
 
-That price rule is the same for every subscription entry, imported ones too: `providers_dev.pricing` is the API list
-price of the same model (`billing: reference`, with `reference_ref` naming the API entry). The API entry is the one
-the entry inherits from, or else the lab's own entry for its canonical model. An imported subscription entry keeps
-its own `cost` field as models.dev has it. With no API entry of the same model the record is `not_applicable` and the
-pages say "In plan".
+The price rule applies to imported and added subscription entries. When an entry refers to an API price,
+`cost` holds the API entry's cost and `providers_dev.pricing` has `billing: reference` and `reference_ref`.
+The summary marks that price with `price_from`. The API entry is the priced API entry named by `inherits`,
+or the lab's priced API entry for the canonical model. Without an API reference or a vendor price declaration,
+billing is `not_applicable`, the pages say "In plan", and all-zero cost placeholders are omitted.
 
 Models that exist only because they were evaluated do not need to be listed by hand: an evaluation on a route that
 `data/authored/routes.yaml` maps to one of our providers creates the entry.
@@ -402,7 +402,8 @@ An entry added by hand to a subscription needs a basis, or the build fails (`ent
 the model was evaluated there (an evaluation of that provider and id, or `measured` evidence of its own), or the
 vendor's own model list (`listed.json`) names it and the vendor's own page prices it. The price is a `pricing`
 declaration with `billing: per_use`, rules, and `documented` evidence on the site of the provider's `doc`; the entry
-takes no `cost` from the entry it inherits, which stays its reference model. A priced model the vendor's list does
+uses the vendor's rates. The inherited entry still identifies the model. An added entry's declared text rates are
+also written to `cost` when they fit the models.dev cost shape. A priced model the vendor's list does
 not name (any more) is left out with a warning. A model the vendor lists without a price has no entry. Devin's
 priced models are in `data/authored/providers/devin.yaml`.
 

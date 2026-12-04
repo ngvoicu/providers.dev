@@ -24,7 +24,7 @@ import {
   type RetentionEvidence,
 } from "./cache.ts";
 import { documentedInput, inputWindow, positiveLimit, windowMeasurement, type DocumentedField, type LimitSource } from "./limits.ts";
-import { clone, isObject, mergePatch, normalizeLimits, type Change, type Json, type JsonObject } from "./merge.ts";
+import { clone, declaredTextCost, isObject, mergePatch, normalizeLimits, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
 import { foldIntroductory, introductoryNote, introductoryPrice } from "./introductory.ts";
 import { layCounted, layReferences } from "./reference.ts";
@@ -118,7 +118,7 @@ export interface ResolveResult {
 
 /**
  * What an entry we add may take from the upstream entry it names: who the model is, never how this access behaves.
- * One more field is copied, and only by a subscription entry from an API entry: `cost`, the API list price (step 5b).
+ * A subscription can also take the API list price (`cost`) when its price reference is resolved in step 6.
  */
 export const IDENTITY_FIELDS = [
   "name",
@@ -982,26 +982,6 @@ export function resolve(input: ResolveInput): ResolveResult {
     }
   }
 
-  // 5b. A subscription entry we add is not paid per token, so it has no price of its own. It takes the API list price
-  // of the entry it names, marked as inherited, so that a client can work out what the usage is worth. Done after the
-  // overrides, so that it carries our corrections. An entry with a price of its own keeps it: a `cost` field, or the
-  // vendor's own price declared `per_use` (an entry the vendor lists and prices, `entryBasis`). The lab's entry is still
-  // its reference model (canonical_id, inherited.from), but the API list price is not another statement of its price.
-  for (const provider of Object.values(catalog)) {
-    for (const model of Object.values(provider.models)) {
-      const extension = modelExt(model);
-      const inherited = extension.inherited;
-      if (!inherited || extension.origin !== "added" || extension.access !== "subscription" || model.cost !== undefined) continue;
-      if (pricingDeclarations.get(model)?.billing === "per_use") continue;
-      const parts = splitRef(inherited.from);
-      const source = lookup(inherited.from);
-      const sourceProvider = parts ? catalog[parts.provider] : undefined;
-      if (!source || !sourceProvider || source.cost === undefined || provExt(sourceProvider).access !== "api") continue;
-      (model as JsonObject).cost = clone(source.cost as Json);
-      inherited.fields.push("cost");
-    }
-  }
-
   /**
    * The API entry of a lab's own provider for the canonical model of `model`: the entry with that very id, else the
    * first by id whose canonical model it is. Null where the lab is not in the catalog, is not reached by API key, or lists no price for it. An
@@ -1139,22 +1119,31 @@ export function resolve(input: ResolveInput): ResolveResult {
         if (ownerExtension.origin === "upstream") sources.unshift({ kind: "documented", url: "https://models.dev", date: input.upstreamDate ?? null, note: imported });
         return sources;
       };
-      // What the entry's rates are. A subscription entry is not paid per token, so it has no price of its own: it
-      // shows the API list price of the same model, and says whose it is (`reference_ref`). That is the entry it
-      // inherits from (step 5b), or the lab's own API entry for its canonical model. One rule for every subscription
-      // entry, imported or added. An entry providers.dev added with a price of its own keeps that price: a `cost` field,
-      // or the vendor's own price declared `per_use`; it refers to no API entry, and the API list price is not a second
-      // statement of its price.
-      const named = extension.inherited?.fields.includes("cost") ? extension.inherited.from : null;
-      const ownPrice = extension.origin === "added" && (model.cost !== undefined || pricingDeclarations.get(model)?.billing === "per_use") && named === null;
-      const reference = extension.access !== "subscription" || ownPrice ? null : named ?? labEntry(model);
+      // Plan access and billing are independent. Unless the entry has its vendor's own price, its rates are
+      // the named API entry's list price or the lab's API price for its canonical model.
+      const declaredPrice = pricingDeclarations.get(model);
+      const ownPrice = declaredPrice?.billing === "per_use" || (extension.origin === "added" && model.cost !== undefined);
+      const named = extension.inherited?.from;
+      const namedModel = lookup(named);
+      const namedReference = namedModel && modelExt(namedModel).access === "api" && isObject(namedModel.cost) && listsPrice(namedModel.cost) ? named : null;
+      const reference = extension.access !== "subscription" || ownPrice ? null : namedReference ?? labEntry(model);
       const priced = (reference ? lookup(reference) : undefined) ?? model;
+      if (reference && priced.cost !== undefined) {
+        model.cost = clone(priced.cost);
+        if (extension.inherited?.from === reference) extension.inherited.fields.push("cost");
+      }
       const sourceDeclaration = reference ? pricingDeclarations.get(priced) : undefined;
-      const priceDeclaration = pricingDeclarations.get(model) ?? (sourceDeclaration ? { ...sourceDeclaration, billing: "reference" as const, reference_ref: reference } : undefined);
+      const priceDeclaration = declaredPrice ?? (sourceDeclaration ? { ...sourceDeclaration, billing: "reference" as const, reference_ref: reference } : undefined);
       const priceNote = reference
         ? `The cost models.dev records for ${reference}: the API list price this subscription entry refers to. Rules are in the order models.dev applies them.`
         : "The cost models.dev records for this entry. Rules are in the order models.dev applies them: base prices, overrides in their order, then multipliers.";
       const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, "cost", priceNote), priceDeclaration, ownPrice);
+      if (extension.access === "subscription" && extension.origin === "added" && declaredPrice?.billing === "per_use" && model.cost === undefined) {
+        const cost = declaredTextCost(priceParts(pricing));
+        if (cost !== undefined) model.cost = cost;
+      }
+      // An all-zero import on an unpriced plan is a placeholder for the plan, not a rate.
+      if (pricing.billing === "not_applicable" && extension.access === "subscription" && isObject(model.cost) && !listsPrice(model.cost)) delete model.cost;
       // What the source states of the price beyond its rules: the priced entry's, so a reference carries those of the
       // API entry it refers to, then what its own provider states of that price for the entry (a subscription's
       // terms: when its tokens are billed at those rates). Its evidence is the price's evidence too.

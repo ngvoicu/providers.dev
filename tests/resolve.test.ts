@@ -352,10 +352,10 @@ describe("resolve: access and additions", () => {
     expect(catalog["lab-api"]!.models.a!.cost).toBeUndefined();
     // The entries it was taken from are untouched.
     expect(ext(catalog.lab!.models["model-a"]!).inherited).toBeNull();
-    expect(catalog["lab-coding-plan"]!.models["model-a"]!.cost).toEqual({ text: { input: { price: 0 }, output: { price: 0 } } });
+    expect(catalog["lab-coding-plan"]!.models["model-a"]!.cost).toBeUndefined();
   });
 
-  it("shows the API list price on every subscription entry by one rule, and leaves an imported cost as it is", () => {
+  it("publishes the same API list cost and reference pricing on an imported plan entry", () => {
     const priced = upstream();
     priced.lab!.models["model-a"] = { ...priced.lab!.models["model-a"]!, canonical_id: "lab/model-a", cost: { text: { input: { price: 4, overrides: [{ when: { context: { gt: 200000 } }, price: 8 }] }, output: { price: 20 } } } };
     // A dated copy of the same model comes first by id; the entry with the canonical id itself is the reference.
@@ -368,19 +368,19 @@ describe("resolve: access and additions", () => {
     };
     const { catalog } = resolve(input([], { upstream: priced }));
     const plan = catalog["lab-coding-plan"]!.models;
-    // The plan lists 0 for the model. The entry shows the lab's API price instead and says whose it is; its own
-    // `cost` stays as models.dev has it, and nothing is marked as inherited.
-    expect(plan["model-a"]!.cost).toEqual(zero);
+    // The cost field carries the same rates as the reference record, including the conditional rates.
+    expect(plan["model-a"]!.cost).toEqual(priced.lab!.models["model-a"]!.cost);
+    expect(priced["lab-coding-plan"]!.models["model-a"]!.cost).toEqual(zero);
     expect(ext(plan["model-a"]!).inherited).toBeNull();
     expect(ext(plan["model-a"]!).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/model-a", rule_order: "listed" });
     expect(summarize("lab-coding-plan", plan["model-a"]!, 0, PUBLISHED)).toMatchObject({ price_in: 4, price_out: 20, price_from: "lab/model-a", origin: "upstream" });
     // The conditional rates come with it: base prices first, then the override.
     expect(ext(plan["model-a"]!).pricing.rules!.map((rule) => rule.amount)).toEqual([4, 20, 8]);
-    // No API entry of the same model: no price per token, whatever is listed (design/sources-side-by-side.md, 2.4); the
-    // listed figures stay in the entry's own cost, and a listed zero is the plan.
+    // An entry without an API reference publishes no normalized rates and omits an all-zero plan placeholder.
     expect(ext(plan.listed!).pricing).toMatchObject({ billing: "not_applicable", coverage: "not_applicable", reference_ref: null, rules: null });
     expect(plan.listed!.cost).toEqual({ text: { input: { price: 0.2 }, output: { price: 1.2 } } });
     expect(summarize("lab-coding-plan", plan.listed!, 0, PUBLISHED)).toMatchObject({ price_in: null, price_out: null, price_from: null });
+    expect(plan.free!.cost).toBeUndefined();
     expect(ext(plan.free!).pricing).toMatchObject({ billing: "not_applicable", coverage: "not_applicable", rules: null });
     expect(summarize("lab-coding-plan", plan.free!, 0, PUBLISHED)).toMatchObject({ price_in: null, price_out: null, price_from: null });
     // The API entries are billed by their own rates and refer to nothing.
@@ -437,8 +437,7 @@ describe("resolve: an entry added to a subscription has a basis", () => {
     expect(issues.filter((issue) => issue.target.startsWith("vendor/"))).toEqual([]);
     expect(model).toMatchObject({ name: "Model A", canonical_id: "lab/model-a" });
     expect(ext(model).pricing).toMatchObject({ billing: "per_use", reference_ref: null });
-    // The lab's API price is neither copied into the entry nor set beside Devin's as a second statement of its price.
-    expect(model.cost).toBeUndefined();
+    expect(model.cost).toEqual({ text: { input: { price: 8 }, output: { price: 40 } } });
     expect(ext(model).inherited?.fields).not.toContain("cost");
     expect(summarize("vendor", model, 0, PUBLISHED)).toMatchObject({ price_in: 8, price_out: 40, price_from: null });
     expect(ext(model).safe.price).toMatchObject({ source: "providers.dev", agreement: "single" });

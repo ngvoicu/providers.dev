@@ -121,7 +121,7 @@ describe("devin: the models Devin's own list names and its models page prices (t
   it.skipIf(!existsSync(published))("claude-fable-5-2 has Devin's own price and Anthropic's model as its reference model", () => {
     const entry = devinEntries()["claude-fable-5-2"]!;
     expect(entry.canonical_id).toBe("anthropic/claude-fable-5-2");
-    expect(entry.cost).toBeUndefined();
+    expect(entry.cost).toEqual({ text: { input: { price: 8, cache: { read: 0.2, write: 10 } }, output: { price: 40 } } });
     const { pricing, safe } = entry.providers_dev;
     expect(pricing).toMatchObject({ billing: "per_use", reference_ref: null });
     expect(pricing.rules.filter((rule) => rule.when === null).map((rule) => [rule.meter, rule.amount])).toEqual([["text.input", 8], ["text.cache_read", 0.2], ["text.cache_write", 10], ["text.output", 40]]);
@@ -162,7 +162,7 @@ describe("devin: the measured entries whose model Devin's models page prices", (
     "claude-opus-5-5": [4, 0.2, 5, 20, "anthropic/claude-opus-5-5"],
     "claude-sonnet-5-5": [2, 0.1, 2.5, 10, "anthropic/claude-sonnet-5-5"],
     "deepseek-v4-pro": [1.32, 0.044, null, 3.96, "deepseek/deepseek-v4-pro-0813"],
-    "deepseek-v4-1-flash-1017": [0.22, 0.007, null, 0.66, "deepseek/deepseek-v4.1-flash-1017"],
+    "deepseek-v4-1-flash-1017": [0.30, 0.006, null, 1.20, "deepseek/deepseek-v4.1-flash-1017"],
     "gemini-4-argon": [4, 0.2, null, 20, "google/gemini-4-argon"],
     "gemini-4-neon": [3, 0.15, 3, 15, "google/gemini-4-neon"],
     "glm-5-3": [1.4, 0.26, null, 4.4, "zhipuai/glm-5.3"],
@@ -198,7 +198,6 @@ describe("devin: the measured entries whose model Devin's models page prices", (
   it.skipIf(!existsSync(published)).each(Object.entries(DEVIN))("%s: published with Devin's price and the lab's model as its reference model", (id, rates) => {
     const entry = devinEntries()[id]!;
     expect(entry.canonical_id).toBe(rates[4]);
-    expect(entry.cost).toBeUndefined();
     const { pricing, safe } = entry.providers_dev;
     expect(pricing).toMatchObject({ billing: "per_use", reference_ref: null });
     expect(pricing.rules.filter((rule) => rule.when === null).map((rule) => [rule.meter, rule.amount])).toEqual(base(rates));

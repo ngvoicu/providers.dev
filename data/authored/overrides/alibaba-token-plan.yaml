@@ -17,3 +17,74 @@ rules:
           `thinking_budget=131072`." Table: Chat Completions / DashScope, Responses and Anthropic Messages, default
           high. "Use Qwen4-Max through Token Plan Personal, Token Plan Team, or the pay-as-you-go API." The plan's own
           overview (https://www.alibabacloud.com/help/en/model-studio/token-plan-overview) states no effort.
+  # Select the API entry for the exact image model or video modality.
+  - models: [happyhorse-1.1-i2v]
+    set: { canonical_id: alibaba/happyhorse-1.1-i2v }
+    reason: Alibaba Cloud lists happyhorse-1.1-i2v in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [happyhorse-1.1-r2v]
+    set: { canonical_id: alibaba/happyhorse-1.1-r2v }
+    reason: Alibaba Cloud lists happyhorse-1.1-r2v in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [happyhorse-1.1-t2v]
+    set: { canonical_id: alibaba/happyhorse-1.1-t2v }
+    reason: Alibaba Cloud lists happyhorse-1.1-t2v in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [qwen-image-2.0]
+    set: { canonical_id: alibaba/qwen-image-2.0 }
+    reason: Alibaba Cloud lists qwen-image-2.0 in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [qwen-image-2.0-pro]
+    set: { canonical_id: alibaba/qwen-image-2.0-pro }
+    reason: Alibaba Cloud lists qwen-image-2.0-pro in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [wan2.7-image]
+    set: { canonical_id: alibaba/wan2.7-image }
+    reason: Alibaba Cloud lists wan2.7-image in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"
+  - models: [wan2.7-image-pro]
+    set: { canonical_id: alibaba/wan2.7-image-pro }
+    reason: Alibaba Cloud lists wan2.7-image-pro in both Token Plan Team Edition and Model Studio API pricing.
+    evidence:
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/token-plan-team-overview
+        date: "2026-12-04"
+      - kind: documented
+        url: https://www.alibabacloud.com/help/en/model-studio/model-pricing
+        date: "2026-12-04"

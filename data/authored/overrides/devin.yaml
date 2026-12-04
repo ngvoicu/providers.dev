@@ -302,18 +302,18 @@ rules:
       rule_order: listed
       unparsed: []
       rules:
-        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.22, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.007, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
-        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 0.66, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 0.30, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.006, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 1.20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
-          date: "2026-11-29"
-          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"DeepSeek V4.1 Flash High\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Low\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash Max\": $0.22 | $0.007 | — | $0.66; \"DeepSeek V4.1 Flash None\": $0.22 | $0.007 | — | $0.66. The Enterprise (ACUs) tab lists the same rates."
+          date: "2026-12-04"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"DeepSeek V4.1 Flash High\": $0.30 | $0.006 | — | $1.20; \"DeepSeek V4.1 Flash Low\": $0.30 | $0.006 | — | $1.20; \"DeepSeek V4.1 Flash Max\": $0.30 | $0.006 | — | $1.20; \"DeepSeek V4.1 Flash None\": $0.30 | $0.006 | — | $1.20. The Enterprise (ACUs) tab lists the same rates."
     evidence:
       - kind: documented
         url: https://docs.devin.ai/desktop/models
-        date: "2026-11-29"
+        date: "2026-12-04"
         note: "Devin prices \"DeepSeek V4.1 Flash High\", \"DeepSeek V4.1 Flash Low\", \"DeepSeek V4.1 Flash Max\", \"DeepSeek V4.1 Flash None\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
   - models: [gemini-4-argon]
     reason: "Devin's models page prices Gemini 4 Argon on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model. The entry shows the regular price the page gives, $4 / $20 and $0.20 cache reads; the introductory price, which ends 2026-12-01 08:00 UTC, is not shown, and the page gives no regular cache write price."
@@ -974,7 +974,6 @@ rules:
     evidence: *devinNoLifetime
   # ---- Why the short cache lifetime is blank: no cache evaluation of the entry on Devin yet.
   - models:
-      - claude-fable-5-2
       - deepseek-v4-flash
       - gemini-3-5-flash
       - gemini-3-6-flash

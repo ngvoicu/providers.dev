@@ -22,10 +22,12 @@ import {
 import { emptyCacheLifetime, lifetimeSeconds } from "../src/core/cache.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
 import { entryHref } from "../src/core/format.ts";
+import { isObject } from "../src/core/merge.ts";
 import { ENDPOINTS, openapi } from "../src/core/openapi.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { CACHE_EVALUATION_PARAMS, LIMIT_EVALUATION_PARAMS, PARAMS, parseQuery, runQuery } from "../src/core/query.ts";
 import { canonicalModels, inputWindowRange, listEvaluations, withoutEntries } from "../src/core/resources.ts";
+import { listsPrice, splitRef } from "../src/core/resolve.ts";
 import type { Listing, ListingSource } from "../src/core/listings.ts";
 import { ext, type Catalog, type Meta, type ModelExtension } from "../src/core/schema.ts";
 import { COUNTING_RULES, builtPage, depsFrom, depsOf, type Deps, fetchReturning, fixturePi, fixtureUpstream, contractProblems, inputWindowRuleBreaks, lifetimeRuleBreaks, piShort, ROOT, safeBreaks, summaryOf, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
@@ -1056,7 +1058,7 @@ describe("the contract", () => {
     }
     expect(lost).toEqual([]);
 
-    // The models.dev part of an entry nobody corrected preserves the import's facts and omits unknown token limits.
+    // An uncorrected entry preserves the imported fields after normalizing limits and resolving plan prices.
     const upstream = loadUpstream(join(dir, ".."))!.catalog;
     const changed: string[] = [];
     let compared = 0;
@@ -1066,12 +1068,21 @@ describe("the contract", () => {
         if (extension.origin !== "upstream" || extension.provenance.length > 0) continue;
         const { providers_dev: _ours, ...imported } = entry;
         const source = upstream[id]?.models[modelId];
-        const expected = source?.limit ? {
-          ...source,
-          limit: Object.fromEntries(Object.entries(source.limit).filter(([field, value]) =>
+        const expected: Record<string, unknown> | undefined = source ? { ...source } : undefined;
+        if (expected && source?.limit) {
+          expected.limit = Object.fromEntries(Object.entries(source.limit).filter(([field, value]) =>
             !["context", "input", "output"].includes(field) || (typeof value === "number" && value > 0),
-          )),
-        } : source;
+          ));
+        }
+        if (expected && extension.access === "subscription") {
+          const { billing, reference_ref } = extension.pricing;
+          const ref = reference_ref ? splitRef(reference_ref) : null;
+          if (billing === "reference" && ref) {
+            expected.cost = exported[ref.provider]?.models[ref.model]?.cost;
+          } else if (billing === "not_applicable" && isObject(expected.cost) && !listsPrice(expected.cost)) {
+            delete expected.cost;
+          }
+        }
         compared += 1;
         if (!isDeepStrictEqual(imported, expected)) changed.push(`${id}/${modelId}`);
       }

@@ -8,6 +8,8 @@
 //   - an array                          -> replaces the upstream array as a whole
 //   - any other value, false and 0 too  -> replaces the upstream value
 
+import type { PriceParts } from "./safe.ts";
+
 export type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 export type JsonObject = { [key: string]: Json };
 
@@ -46,6 +48,37 @@ export function normalizeLimits(model: JsonObject): void {
     const value = limit[field];
     if (value === null || nonPositive(value)) delete limit[field];
   }
+}
+
+/** Write a declared USD text price in models.dev's cost shape when all its rates fit that shape here. */
+export function declaredTextCost(parts: PriceParts | null): JsonObject | undefined {
+  if (!parts?.tiers || parts.other.length > 0 || parts.cache_write_lifetimes.length > 0 ||
+      parts.tiers.some((tier) => tier.cache_write_lifetimes.length > 0)) return undefined;
+  const inputOf = (rates: Pick<PriceParts, "input" | "cache_read" | "cache_write">): JsonObject => {
+    const cache: JsonObject = {};
+    if (rates.cache_read !== null) cache.read = rates.cache_read;
+    if (rates.cache_write !== null) cache.write = rates.cache_write;
+    return {
+      ...(rates.input === null ? {} : { price: rates.input }),
+      ...(Object.keys(cache).length === 0 ? {} : { cache }),
+    };
+  };
+  const input = inputOf(parts);
+  const output: JsonObject = parts.output === null ? {} : { price: parts.output };
+  const inputOverrides: JsonObject[] = [];
+  const outputOverrides: JsonObject[] = [];
+  for (const tier of parts.tiers) {
+    const when = { context: { gt: tier.input_tokens_above } };
+    const tierInput = inputOf(tier);
+    if (Object.keys(tierInput).length > 0) inputOverrides.push({ when, ...tierInput });
+    if (tier.output !== null) outputOverrides.push({ when, price: tier.output });
+  }
+  if (inputOverrides.length > 0) input.overrides = inputOverrides;
+  if (outputOverrides.length > 0) output.overrides = outputOverrides;
+  const text: JsonObject = {};
+  if (Object.keys(input).length > 0) text.input = input;
+  if (Object.keys(output).length > 0) text.output = output;
+  return Object.keys(text).length > 0 ? { text } : undefined;
 }
 
 export function deepEqual(a: unknown, b: unknown): boolean {

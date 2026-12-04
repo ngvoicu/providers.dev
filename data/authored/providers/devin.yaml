@@ -2,7 +2,9 @@ id: devin
 name: Devin
 doc: https://docs.devin.ai
 access: subscription
-access_basis: Reached with a Devin subscription. Devin serves other labs' models under its own model ids.
+access_basis: >-
+  Reached through a Devin login. Self-serve plans combine included quota with on-demand credits, and Enterprise
+  uses Agent Compute Units. Devin publishes per-token rates for extra Desktop and CLI usage on supported models.
 note: >-
   Entries are for the models evaluated on Devin, and for the models Devin's own list names that Devin's models page
   prices, under the ids Devin uses. Where Devin's models page prices the model, the price shown is Devin's own;
@@ -10,6 +12,10 @@ note: >-
   nor priced by Devin are shown below them, without prices or cache data. The link to a lab's model is the one
   recorded with each evaluation, or named for a priced entry; where none was recorded, the entry has no canonical model.
 evidence:
+  - kind: documented
+    url: https://docs.devin.ai/admin/billing
+    date: "2026-12-04"
+    note: Self-serve usage combines included quota and on-demand credits. Enterprise ACUs use the contracted rate.
   - kind: measured
     url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
     date: "2026-11-12"

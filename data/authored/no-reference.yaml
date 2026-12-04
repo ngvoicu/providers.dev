@@ -17,6 +17,15 @@
 #   retired on November 9, 2026: umans-kimi-k3 keeps working, served by Kimi K3.1 Pro at these rates"
 #   (https://app.umans.ai/pricing, 2026-12-01).
 entries:
+  - entry: stepfun-step-plan/step-router-v1
+    unknown:
+      kind: no_api_model
+      text: Step Router V1 is exclusive to Step Plan and chooses a model for each request.
+    reason: StepFun documents Step Router V1 as a Step Plan-only router with rates that depend on the underlying model selected.
+    evidence:
+      - kind: documented
+        url: https://platform.stepfun.com/docs/zh/guides/models/step-router.md
+        date: "2026-12-04"
   # ---- Tencent's Coding Plan: one id, "Auto", which picks a model per request.
   - entry: tencent-coding-plan/tc-code-latest
     unknown:

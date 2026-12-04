@@ -23,14 +23,6 @@ folds:
     when: {"date": {"gte": "2027-01-01"}}
     factor: 2
     reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: databricks/databricks-gemini-4-argon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: 2
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: databricks/system.ai.gemini-4-carbon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: 2
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
   - entry: google-vertex/gemini-3.6-flash
     when: {"date": {"gte": "2027-01-01"}}
     factor: {"text": {"input": {"price": 2, "cache": {"read": 2}}, "output": 2}, "audio": {"input": {"price": 2, "cache": {"read": 2}}}}
@@ -51,14 +43,6 @@ folds:
     when: {"date": {"gte": "2027-01-01"}}
     factor: 2
     reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: google-vertex/gemini-4-argon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: google-vertex/gemini-4-carbon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
   - entry: google-vertex/gemini-robotics-er-2-preview
     when: {"date": {"gte": "2027-01-01"}}
     factor: {"text": 2}
@@ -79,14 +63,6 @@ folds:
     when: {"date": {"gte": "2027-01-01"}}
     factor: 2
     reason: "The price before January 1, 2027 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: google/gemini-4-argon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
-  - entry: google/gemini-4-carbon
-    when: {"date": {"gte": "2026-12-01"}}
-    factor: {"text": 2, "audio": 2}
-    reason: "The price before December 1, 2026 is introductory; it doubles from that day: the entry shows the doubled price."
   - entry: google/gemini-flash-latest
     when: {"date": {"gte": "2027-01-01"}}
     factor: {"text": 2, "audio": 2}

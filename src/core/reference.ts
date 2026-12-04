@@ -1,11 +1,9 @@
 // What a subscription entry is counted at, as published.
 //
-// A subscription entry is not paid per token. Its pricing is the API list price of the same model: billing reference,
-// with reference_ref the API entry, chosen once by `labEntry` in src/core/resolve.ts (or the entry it inherits from).
-// A client reads the entry's own price fields, which then hold that price, and price_from for the label. Where the
-// provider documents a price for the entry itself (Devin), billing is per_use and that is its price. Otherwise billing
-// is not_applicable, and `api_twin_unknown_reason` says why: worked out here from the catalog, or stated in
-// data/authored/no-reference.yaml where the catalog cannot say it.
+// A subscription entry with an API reference carries the API entry's list price. Its reference_ref is chosen in
+// src/core/resolve.ts, from the priced entry it inherits or the lab's API entry. The summary labels it with price_from.
+// Where the vendor documents rates for the entry itself (Devin), billing is per_use. Where neither price is
+// available, billing is not_applicable and api_twin_unknown_reason explains the missing reference.
 //
 // `api_twin` and `counted_price` (API 1.18.0) are deprecated mirrors of the reference price: `api_twin` names
 // reference_ref again, `counted_price` copies the safe.price of that entry. No second choice is made here.

@@ -101,8 +101,7 @@ const SEARCH_UNIT = { name: "search", quantity: 1000 };
  * `access` and `reference` say what the rates are to the entry. An API entry is billed by them. A subscription entry
  * is not paid per token: with a `reference` the rates are the API list prices of that entry (pass the reference
  * entry as `model`); without one, the record is not applicable and has no rule, whatever the source lists
- * (design/sources-side-by-side.md, 2.4: the price is unknown). The listed figures stay in the entry's own `cost`, as
- * imported. `ownPrice`: an entry providers.dev adds with a price of its own, which keeps it.
+ * (design/sources-side-by-side.md, 2.4: the price is unknown). `ownPrice` marks a vendor's own price.
  *
  * The rules come out in the order models.dev applies them: base prices, then its overrides in their order ("matching
  * overrides merge field by field in order"), then its multipliers ("then every matching multiplier applies"). Each
@@ -248,7 +247,7 @@ export function pricingOf(model: JsonObject, access: string, reference: string |
   const rules = [...base, ...overrides, ...multipliers];
   // A subscription entry with no API entry to refer to is not paid per token, and has no price to refer to: a listed
   // zero is the plan, and any other listed figure is not what a request costs. The record says where that comes from,
-  // and publishes no rate; the figures stay in the entry's `cost`, as imported.
+  // and publishes no rate. The resolver omits an all-zero placeholder from the entry's cost.
   if (subscription && !reference && !ownPrice) {
     const zero = rules.every((rule) => rule.operation !== "set" || rule.amount === 0);
     const note = zero

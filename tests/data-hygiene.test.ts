@@ -6,8 +6,10 @@ import { handleApi } from "../src/core/api.ts";
 import { EntryDetailSchema, one } from "../src/core/contract.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { isObject } from "../src/core/merge.ts";
+import { priceParts, pricingOf } from "../src/core/policies.ts";
 import type { ProviderReadings } from "../src/core/readings.ts";
-import type { Catalog, PublishedModel } from "../src/core/schema.ts";
+import { splitRef } from "../src/core/resolve.ts";
+import type { Catalog, Issue, ModelExtension, PublishedModel, ProviderExtension } from "../src/core/schema.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const limitFields = ["context", "input", "output"] as const;
@@ -74,6 +76,77 @@ describe("the published catalog's data hygiene", () => {
       offset = page.next_offset;
     }
     expect(indexed.sort()).toEqual(Object.keys(catalog).sort());
+  });
+
+  it("publishes the API twin's entire cost for every subscription reference without a zero placeholder", async () => {
+    const { data: catalog } = await get<{ data: Catalog }>("/api/v1/catalog");
+    const placeholders: string[] = [];
+    let references = 0;
+    for (const [provider, entry] of Object.entries(catalog)) {
+      for (const [id, model] of Object.entries(entry.models)) {
+        const extension = model.providers_dev as unknown as ModelExtension;
+        if (extension.access !== "subscription") continue;
+        const ref = `${provider}/${id}`;
+        const cost = isObject(model.cost) ? model.cost : {};
+        const text = isObject(cost.text) ? cost.text : {};
+        if (isObject(text.input) && isObject(text.output) && text.input.price === 0 && text.output.price === 0 &&
+            extension.pricing.billing !== "per_use") placeholders.push(ref);
+        if (!extension.api_twin && extension.pricing.billing !== "reference") continue;
+        references++;
+        expect(extension.pricing.billing, ref).toBe("reference");
+        expect(extension.pricing.reference_ref, ref).toBe(extension.api_twin?.id);
+        const twin = splitRef(extension.api_twin!.id)!;
+        const source = catalog[twin.provider]?.models[twin.model];
+        expect(source?.cost, ref).toBeDefined();
+        expect(model.cost, ref).toEqual(source!.cost);
+        expect(extension.counted_price, ref).toEqual((source!.providers_dev as unknown as ModelExtension).safe.price);
+      }
+    }
+    expect(references).toBeGreaterThan(0);
+    expect(placeholders).toEqual([]);
+  });
+
+  it("publishes Devin's own metered rates consistently across cost, billing and safe.price", async () => {
+    const { data: catalog } = await get<{ data: Catalog }>("/api/v1/catalog");
+    for (const [id, model] of Object.entries(catalog.devin!.models)) {
+      const extension = model.providers_dev as unknown as ModelExtension;
+      expect(extension.access, id).toBe("subscription");
+      if (id === "muse-wonder-1-0") {
+        expect(extension.pricing, id).toMatchObject({ billing: "reference", reference_ref: "meta/muse-wonder-1.0" });
+        continue;
+      }
+      expect(extension.pricing, id).toMatchObject({ billing: "per_use", reference_ref: null });
+      expect(extension.api_twin, id).toBeNull();
+      expect(extension.counted_price, id).toBeNull();
+      const parts = priceParts(extension.pricing);
+      expect(parts, id).not.toBeNull();
+      expect(priceParts(pricingOf(model, "api", null, [])), id).toEqual(parts);
+      const { input, output, cache_read, cache_write, tiers } = parts!;
+      expect(extension.safe.price, id).toMatchObject({ source: "providers.dev", sources: [
+        { source: "providers.dev", input, output, cache_read, cache_write, tiers, evidence_url: "https://docs.devin.ai/desktop/models" },
+      ] });
+    }
+  });
+
+  it("classifies the ten reviewed plan providers and all of their entries as subscriptions", async () => {
+    const { data: catalog } = await get<{ data: Catalog }>("/api/v1/catalog");
+    for (const id of [
+      "alibaba-token-plan", "alibaba-token-plan-cn", "scnet-token-plan", "stepfun-ai-step-plan", "stepfun-step-plan",
+      "tencent-token-plan", "tencent-token-plan-intl", "xiaomi-token-plan-ams", "xiaomi-token-plan-cn", "xiaomi-token-plan-sgp",
+    ]) {
+      const provider = catalog[id]!;
+      const access = provider.providers_dev as unknown as ProviderExtension;
+      expect(access, id).toMatchObject({ access: "subscription", access_reviewed: true, access_source: expect.stringMatching(/^https:/) });
+      for (const model of Object.values(provider.models)) {
+        expect((model.providers_dev as unknown as ModelExtension).access, `${id}/${model.id}`).toBe("subscription");
+      }
+    }
+  });
+
+  it("has no stale introductory rules, redundant overrides, or unused unknown reasons in meta", async () => {
+    const { data: meta } = await get<{ data: { issues: Issue[] } }>("/api/v1/meta");
+    const stale = new Set(["introductory-price-unmatched", "redundant-override", "unknown-reason-unused"]);
+    expect(meta.issues.filter(({ code }) => stale.has(code))).toEqual([]);
   });
 
   it("allows output above context only for the documented modalities and exact limits", async () => {

@@ -1,0 +1,22 @@
+provider: stepfun-step-plan
+rules:
+  - models: [stepaudio-2.5-asr]
+    set: { canonical_id: stepfun/stepaudio-2.5-asr }
+    reason: StepFun documents stepaudio-2.5-asr on both Step Plan and the standard API.
+    evidence:
+      - kind: documented
+        url: https://platform.stepfun.com/docs/zh/step-plan/integrations/audio-api.md
+        date: "2026-12-04"
+      - kind: documented
+        url: https://platform.stepfun.com/docs/zh/api-reference/audio/asr-sse.md
+        date: "2026-12-04"
+  - models: [stepaudio-2.5-tts]
+    set: { canonical_id: stepfun/stepaudio-2.5-tts }
+    reason: StepFun documents stepaudio-2.5-tts on both Step Plan and the standard API.
+    evidence:
+      - kind: documented
+        url: https://platform.stepfun.com/docs/zh/step-plan/integrations/audio-api.md
+        date: "2026-12-04"
+      - kind: documented
+        url: https://platform.stepfun.com/docs/zh/api-reference/audio/create-audio.md
+        date: "2026-12-04"

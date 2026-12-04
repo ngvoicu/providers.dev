@@ -90,19 +90,14 @@ The baseline is imported from models.dev; our additions, corrections and measure
   but not in the vendor's list leaves the entry out with a warning. Do not take a vendor's model to be another it
   names differently unless its own page says so (Devin's price table data labels `swe-2-1-lightning` "SWE-2.1
   Ultrafast", which the owner took as saying so).
-- A subscription entry is not paid per token. One rule for all of them, imported or added: `providers_dev.pricing`
-  is the API list price of the same model (`billing: reference`, `reference_ref`, and `price_from` in the summary):
-  the entry it inherits from, else the lab's own API entry for its canonical model (`labEntry` in
-  `src/core/resolve.ts`). Never shown as what the subscription costs. With no such API entry the record is
-  `not_applicable` ("In plan"). An imported entry's own `cost` field is left as models.dev has it. One exception:
-  where the provider's own page states a price for the subscription entry itself (Devin: SWE-2 and SWE-2.1 free in
-  Desktop and CLI for a time, the models Devin lists and prices, and every entry measured on Devin whose model its
-  models page prices; Muse Wonder, which the page does not price, keeps the reference), it is a `pricing` declaration in the entry's
-  override or in the added model (`billing: per_use`, the page quoted in its evidence, each dated change a rule on
-  `request.date`). The page then shows it as the provider's
-  price, a rate of 0 as "Free" (`ownPrice` in `src/core/render.ts`); it is not a reference, and the all-zero guard
-  of `labEntry` does not apply to it. A change the page dates in its own time zone is a rule on `request.date` at
-  that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
+- A subscription entry with an API reference carries the API entry's `cost` and `providers_dev.pricing`
+  (`billing: reference`, `reference_ref`, and `price_from` in the summary). The reference is the priced API entry
+  named by `inherits`, or the lab's priced API entry for the canonical model (`labEntry` in `src/core/resolve.ts`).
+  Without a reference or a vendor price, billing is `not_applicable` ("In plan") and all-zero cost placeholders are
+  omitted. Where the vendor documents rates for its own entry (including Devin for metered Desktop and CLI usage),
+  use a `pricing` declaration with `billing: per_use` and documented evidence. On added entries those rates also
+  supply `cost` when they fit the models.dev cost shape. A change that the page dates in its own time zone is a rule
+  on `request.date` at that midnight as an instant in UTC (`2026-12-01T08:00:00Z` for Pacific in winter).
 - What a subscription entry is counted at is its own price fields: with `billing: reference` they hold the API list
   price of `pricing.reference_ref` (`price_from`), chosen once by `labEntry` (`src/core/resolve.ts`). Where an entry has
   no canonical model, set `canonical_id` with an override and the maker's page as evidence; never another or the
