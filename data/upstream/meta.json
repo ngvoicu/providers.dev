@@ -1,12 +1,12 @@
 {
  "source": "https://models.dev/experimental/v2.0/api.json?include=openai-codex",
  "schema": "models.dev v2 (experimental)",
- "fetched_at": "2026-12-04T19:27:36.918Z",
- "checked_at": "2026-12-04T19:27:36.918Z",
- "etag": "W/\"c7ec7602d967529c935437d10b9537f4\"",
- "commit": "582b56c7bc889eb5b252c971a0bd90e366d2a9c9",
- "commit_date": "2026-12-04T18:30:28Z",
- "sha256": "c7ec7602d967529c935437d10b9537f49d4862aee5708f8bb22ec52558628a9e",
+ "fetched_at": "2026-12-04T23:25:25.726Z",
+ "checked_at": "2026-12-04T23:25:25.726Z",
+ "etag": "W/\"0aa9c7e24996592886155c466f09b4d4\"",
+ "commit": "deefd7cbc1453cf2fd5cfad7499f51e228584249",
+ "commit_date": "2026-12-04T22:09:04Z",
+ "sha256": "0aa9c7e24996592886155c466f09b4d43796283e21cbf20fe76f69e2826fb132",
  "providers": 332,
- "models": 10721
+ "models": 10728
 }
