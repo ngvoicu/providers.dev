@@ -2,22 +2,19 @@
 # Vercel's request control applies to entries with both documented lifetimes.
 provider: vercel
 rules:
+  # Fable 5.2's 1h cache_ttl requires Responses with top-level caching: "auto".
+  # Spec 2's conditional regimes can express this case.
   - models: [anthropic/claude-fable-5.2]
     set:
       capabilities:
-        cache: { explicit: { ttl: ["5m", "1h"] } }
+        cache: { explicit: { ttl: ["5m"] } }
       cost:
         text:
           input:
-            cache: { write: { "5m": 10, "1h": 16 } }
+            cache: { write: { "5m": 10 } }
     reason: >-
-      Vercel documents five-minute and one-hour Claude cache writes and charges provider list prices. Anthropic's
-      standard Fable 5.2 write rates are $10 and $16 per million tokens for those lifetimes.
+      Vercel documents a five-minute default for Claude cache writes and lists Fable 5.2 writes at $10 per million tokens.
     evidence:
-      - kind: documented
-        url: https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
-        date: "2026-12-04"
-        note: The Claude Fable 5.2 row gives $10 per million tokens for five-minute writes and $16 for one-hour writes.
       - kind: documented
         url: https://vercel.com/ai-gateway/models/anthropic/claude-fable-5.2
         date: "2026-12-04"
@@ -25,11 +22,7 @@ rules:
       - kind: documented
         url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching#cache-lifetime
         date: "2026-12-04"
-        note: Five minutes is the default for Claude. Responses accepts a one-hour hint with top-level automatic caching.
-      - kind: documented
-        url: https://vercel.com/docs/ai-gateway/pricing#ai-gateway-rates
-        date: "2026-12-04"
-        note: AI Gateway bases its rates on the provider's list price.
+        note: Anthropic cache entries expire after five minutes by default.
   - models: [anthropic/claude-fable-5.2, anthropic/claude-sonnet-5.5]
     default_effort: high
     reason: Vercel gives the default effort in its comparison of the Claude models available through AI Gateway.

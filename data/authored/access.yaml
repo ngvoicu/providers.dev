@@ -39,7 +39,7 @@ providers:
   scnet-token-plan:
     access: subscription
     basis: "Reviewed 2026-12-04. SCNet's dedicated Token Plan key draws from a monthly Credits allowance. Requests stop when the allowance runs out."
-    source: https://www.scnet.cn/help/docs/mainsite/mass/plans/token-plan.html
+    source: https://www.scnet.cn/help/docs/mainsite/maas/plans/token-plan.html
   stepfun-ai-step-plan:
     access: subscription
     basis: "Reviewed 2026-12-04. Step Plan Global offers monthly, quarterly and annual subscriptions with monthly Credits."

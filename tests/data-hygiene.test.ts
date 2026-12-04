@@ -7,6 +7,7 @@ import { EntryDetailSchema, one } from "../src/core/contract.ts";
 import type { Summary } from "../src/core/entries.ts";
 import { isObject } from "../src/core/merge.ts";
 import { priceParts, pricingOf } from "../src/core/policies.ts";
+import { heldOf, readFromReadings, type Route } from "../src/core/reading.ts";
 import type { ProviderReadings } from "../src/core/readings.ts";
 import { splitRef } from "../src/core/resolve.ts";
 import type { Catalog, Issue, ModelExtension, PublishedModel, ProviderExtension } from "../src/core/schema.ts";
@@ -147,6 +148,26 @@ describe("the published catalog's data hygiene", () => {
     const { data: meta } = await get<{ data: { issues: Issue[] } }>("/api/v1/meta");
     const stale = new Set(["introductory-price-unmatched", "redundant-override", "unknown-reason-unused"]);
     expect(meta.issues.filter(({ code }) => stale.has(code))).toEqual([]);
+  });
+
+  it("publishes Fable 5.2's five-minute write rate without an unconditional one-hour reading on Vercel", async () => {
+    const { meta, data: vercel } = await get<{ meta: { generated_at: string }; data: ProviderReadings }>("/api/v1/readings/vercel");
+    const { data: piProviders } = await get<{ data: unknown[] }>("/api/v1/pi-providers?limit=200");
+    const held = heldOf(meta.generated_at, [vercel], piProviders);
+    const route: Route = { kind: "pi_key", pi_provider: "vercel-ai-gateway", pi_model: "anthropic/claude-fable-5.2" };
+    const ref = "vercel/anthropic/claude-fable-5.2";
+    const row = vercel.readings.find((reading) => reading.ref === ref)!;
+    expect(row.lifetimes.map((lifetime) => lifetime.value)).not.toContain("1h");
+    expect(row.prices.flatMap((period) => period.rows.flatMap((rate) => rate.cache_write.map((write) => write.lifetime)))).not.toContain("1h");
+    for (const api of ["responses", "chat-completions", "messages"]) {
+      const request = { api, at: meta.generated_at, input_tokens: 2048, service_tier: null };
+      expect(readFromReadings(held, route, { ...request, lifetime: "1h" }), api).toMatchObject({
+        entries: [ref], lifetime_s: null, long_retention: null, price: { cache_write: null }, default_effort: "high",
+      });
+      expect(readFromReadings(held, route, { ...request, lifetime: null }), api).toMatchObject({
+        entries: [ref], lifetime_s: 300, price: { cache_write: 10 },
+      });
+    }
   });
 
   it("allows output above context only for the documented modalities and exact limits", async () => {

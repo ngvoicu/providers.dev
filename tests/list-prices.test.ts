@@ -43,7 +43,7 @@ describe("OpenRouter: an entry's list price is the price its own model list stat
   });
 
   it("covers the entries whose models.dev price was another (one endpoint's, or the cheaper time window's)", () => {
-    expect(rules.flatMap((rule) => rule.models ?? [])).toEqual(expect.arrayContaining(["minimax/minimax-m3.1-flash", "minimax/minimax-m3", "google/gemini-3.8-flash"]));
+    expect(rules.flatMap((rule) => rule.models ?? [])).toEqual(expect.arrayContaining(["minimax/minimax-m3.1-flash", "google/gemini-3.8-flash"]));
   });
 
   it.each(rules.flatMap((rule) => (rule.models ?? []).map((id) => [id, rule] as const)))("%s: sets the prompt, completion and cache-read prices the list quoted in its evidence states", (id, rule) => {

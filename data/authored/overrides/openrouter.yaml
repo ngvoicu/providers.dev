@@ -408,11 +408,9 @@ rules:
           "0.0000001", "input_cache_write": "0.0000001875", ...} with no "overrides". google/gemini-4-carbon has the
           same pricing, also without overrides.
   # ---- List prices. An OpenRouter entry's list price is the price OpenRouter's own model list states
-  # (openrouter.ai/api/v1/models), not one endpoint's. models.dev's files for these three hold another price: for
-  # MiniMax M3.1 Flash, the price of the list's cheaper time window, taken as the base (its sync makes the first window
-  # the base where the windows cover the whole week); for MiniMax M3 and Gemini 3.8 Flash, the price the list gave when
-  # models.dev last wrote them (2026-11-21 and 2026-11-10), which is one endpoint's price today (CoreWeave's, and Google
-  # AI Studio's and Vertex's). The rest of each price stays as models.dev has it.
+  # (openrouter.ai/api/v1/models). For MiniMax M3.1 Flash, models.dev gives the cheaper time window as the base.
+  # For Gemini 3.8 Flash, it gives Google AI Studio's and Vertex's endpoint price. The rest of each price stays as
+  # models.dev has it.
   - models: [minimax/minimax-m3.1-flash]
     set:
       cost:
@@ -439,8 +437,7 @@ rules:
           "input_cache_read": "0.000000015", "overrides": [{"utc_start": 1500, "utc_end": 100, "prompt":
           "0.000000075", "completion": "0.0000003", "input_cache_read": "0.0000000075"}, {"utc_start": 100,
           "utc_end": 1500, "prompt": "0.00000015", "completion": "0.0000006", "input_cache_read": "0.000000015"}]}.
-          minimax/minimax-m3: "pricing": {"prompt": "0.0000003", "completion": "0.0000012", "input_cache_read":
-          "0.00000006"}. google/gemini-3.8-flash: "pricing": {"prompt": "0.000000825", "completion": "0.000004125",
+          google/gemini-3.8-flash: "pricing": {"prompt": "0.000000825", "completion": "0.000004125",
           "image": "0.000000825", "audio": "0.000000825", "input_audio_cache": "0.0000000825", "web_search": "0.014",
           "internal_reasoning": "0.000004125", "input_cache_read": "0.0000000825", "input_cache_write":
           "0.0000000416666666666667"}.
@@ -451,27 +448,6 @@ rules:
           Pricing overrides: "utc_start": "Inclusive start as HHMM clock"; "utc_end": "Exclusive end as HHMM
           clock ... A window whose end is not after its start wraps past midnight ... match wrap-aware: t >= start ||
           t < end". So utc_start 1500 and utc_end 100 is from 15:00 to 01:00 UTC.
-  - models: [minimax/minimax-m3]
-    set:
-      cost:
-        text:
-          input: { price: 0.3, cache: { read: 0.06 } }
-          output: { price: 1.2 }
-    reason: >-
-      OpenRouter's model list prices MiniMax M3 at $0.30 input, $1.20 output and $0.06 cache read per million tokens.
-      models.dev gives $0.23, $0.96 and $0.05, the price of one endpoint (CoreWeave).
-    evidence:
-      - *orListPrice
-      - &orEndpoints
-        kind: listed
-        url: https://openrouter.ai/api/v1/models/minimax/minimax-m3/endpoints
-        date: "2026-12-01"
-        note: >-
-          minimax/minimax-m3 endpoints: DeepInfra flex $0.224 / $0.88 / $0.0448, CoreWeave $0.23 / $0.96 / $0.05,
-          DeepInfra $0.28 / $1.10 / $0.056, Venice and Parasail $0.30 / $1.20 / $0.06, Parasail fast $0.45 / $1.80 /
-          $0.09 (input / output / cache read per million tokens). google/gemini-3.8-flash endpoints
-          (https://openrouter.ai/api/v1/models/google/gemini-3.8-flash/endpoints): Google AI Studio and Google Vertex
-          (global) $0.75 / $3.75 / $0.075; their flex endpoints $0.375 / $1.875; priority $1.35 / $6.75.
   - models: [google/gemini-3.8-flash]
     set:
       cost:
@@ -488,7 +464,12 @@ rules:
       Google AI Studio's and Vertex's endpoints.
     evidence:
       - *orListPrice
-      - *orEndpoints
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models/google/gemini-3.8-flash/endpoints
+        date: "2026-12-01"
+        note: >-
+          Google AI Studio and Google Vertex (global) $0.75 / $3.75 / $0.075; their flex endpoints $0.375 / $1.875;
+          priority $1.35 / $6.75 (input / output / cache read per million tokens).
   - models:
       - google/gemini-3.1-flash-tts-preview
       - google/gemini-3.8-flash-lite-tts
