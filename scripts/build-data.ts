@@ -6,7 +6,7 @@ import { placeBundle } from "./lib/bundle-files.ts";
 import { DATA, ROOT } from "./lib/files.ts";
 import { publish, writeBuildOutputs } from "./lib/publish.ts";
 
-const report = publish({ dataDir: DATA, rootDir: ROOT });
+const report = publish({ dataDir: DATA, rootDir: ROOT, v2: true });
 // For the Publish workflow: whether pi's data is in this dataset (its warning step reads it).
 if (process.env.GITHUB_OUTPUT) writeBuildOutputs(report, process.env.GITHUB_OUTPUT);
 for (const issue of report.issues) console.log(`${issue.level}: [${issue.code}] ${issue.message}`);

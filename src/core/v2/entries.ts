@@ -1,0 +1,290 @@
+import type { z } from "zod";
+import { CapabilitiesSchema } from "../metadata-contract.ts";
+import { kinds, type ListingModel } from "../listings.ts";
+import { isObject, type JsonObject } from "../merge.ts";
+import { ext, type Catalog, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
+import { cacheOf, isVercelFable, projectControl } from "./cache.ts";
+import { Offer, Entry, EntrySummary, Evidence, Evaluations, ProviderHeader, type Api, type Mode, type Pricing, type Predicate, type Snapshot } from "./contract.ts";
+import { compileRates, currentOriginal, defaultWriteId, type RawPrice, type RateTables } from "./pricing.ts";
+import { SAFE_QUANTITIES } from "../safe.ts";
+import { flagsOf } from "./safe.ts";
+import { price, select, structuralKey } from "./rules.ts";
+
+export type EntryJSON = z.infer<typeof Entry>;
+export type SummaryJSON = z.infer<typeof EntrySummary>;
+type SnapshotJSON = z.infer<typeof Snapshot>;
+type OfferJSON = z.infer<typeof Offer>;
+type EvidenceJSON = z.infer<typeof Evidence>;
+
+const string = (value: unknown) => typeof value === "string" && value !== "" ? value : null;
+const tokens = (value: unknown) => typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null;
+const list = (value: unknown) => Array.isArray(value) && value.every((item) => typeof item === "string" && item !== "") ? value as string[] : null;
+const modalities = (value: unknown) => {
+  const items = list(value);
+  return items === null ? null : kinds(items);
+};
+
+export function matchingListing<T extends Pick<ListingModel, "entry" | "id">>(rows: readonly T[], provider: string, model: string): T | null {
+  return rows.find((row) => row.entry?.provider === provider && row.entry.model === model) ??
+    rows.find((row) => row.id === model) ?? null;
+}
+
+export function offerOf(row: ListingModel, position: number): OfferJSON {
+  const { listed_by: _lists, sources: _sources, ...offer } = row;
+  return Offer.parse({ ...offer, input_modalities: modalities(offer.input_modalities), output_modalities: modalities(offer.output_modalities), position });
+}
+
+export function registration(entry: Pick<EntryJSON, "provider" | "model" | "apis" | "modalities">, offers: readonly OfferJSON[], api: string | null) {
+  const listing = matchingListing([...offers].sort((a, b) => a.position - b.position), entry.provider, entry.model);
+  const spec = api === null ? undefined : entry.apis[api];
+  const reasoning = listing?.reasoning;
+  return {
+    input_kinds: listing?.input_modalities ?? entry.modalities.input,
+    effort_levels: spec?.effort_levels ?? (reasoning?.supported === false ? [] : reasoning?.levels ?? null),
+    effort_default: spec?.effort_default ?? null,
+    effort_updates: spec?.effort_updates ?? null,
+  };
+}
+
+export function piInput(input: readonly string[] | null): string[] {
+  const accepted = input === null ? [] : kinds(input).filter((kind) => kind === "text" || kind === "image");
+  return accepted.length > 0 ? accepted : ["text"];
+}
+
+function apiMap(model: PublishedModel, x: ModelExtension): Record<string, z.infer<typeof Api>> {
+  const endpoints = isObject(model.api) ? model.api : {};
+  const root = CapabilitiesSchema.safeParse(model.capabilities).data;
+  const levels = (reasoning: typeof root) => reasoning?.reasoning?.supported === false ? [] : reasoning?.reasoning?.effort ?? null;
+  return Object.fromEntries(Object.entries(endpoints).map(([name, endpoint]) => {
+    const caps = CapabilitiesSchema.safeParse(isObject(endpoint) ? endpoint.capabilities : undefined).data;
+    const effort = x.effort.apis.find(({ api }) => api === name);
+    const mode = (kind: "implicit" | "explicit"): z.infer<typeof Mode> => {
+      const provided = caps?.cache === false ? false : caps?.cache?.[kind];
+      const inherited = x.cache.documented.modes[kind];
+      if (provided === false) return { supported: false, min_tokens: null, max_breakpoints: null, targets: null };
+      const own = isObject(provided) ? provided : {};
+      return {
+        supported: provided !== undefined ? true : inherited.support === "unknown" ? null : inherited.support === "supported",
+        min_tokens: tokens(own.min_tokens) ?? inherited.min_tokens,
+        max_breakpoints: tokens(own.max_breakpoints) ?? inherited.max_breakpoints,
+        targets: list(own.targets) ?? inherited.targets,
+      };
+    };
+    return [name, {
+      effort_default: effort?.default ?? x.effort.default,
+      effort_updates: effort?.updates ?? x.effort.updates,
+      effort_levels: levels(caps) ?? levels(root),
+      cache: { implicit: mode("implicit"), explicit: mode("explicit") },
+    }];
+  }));
+}
+
+export interface EntrySource {
+  provider: string;
+  model: PublishedModel;
+  listing: ListingModel | null;
+  listedAt: string | null;
+}
+interface PriceRecord { rates: RateTables; raw: RawPrice[] }
+
+export function modelAt(catalog: Catalog, ref: string): PublishedModel | undefined {
+  const slash = ref.indexOf("/");
+  return slash > 0 ? catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)] : undefined;
+}
+
+function referenceOf(catalog: Catalog, ref: string, model: PublishedModel): { ref: string; model: PublishedModel } | null {
+  const x = ext(model);
+  const declared = x.pricing.reference_ref;
+  const canonical = string(model.canonical_id);
+  const lab = canonical?.split("/")[0];
+  const aliases = lab && catalog[lab] ? Object.values(catalog[lab].models)
+    .filter((model) => model.canonical_id === canonical).map(({ id }) => `${lab}/${id}`).sort() : [];
+  const candidates = [...new Set([declared, canonical, x.inherited?.from ?? null, ...aliases])];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    const twin = modelAt(catalog, candidate);
+    const valid = candidate !== ref && twin && ext(twin).access === "api" && ext(twin).pricing.reference_ref === null;
+    const related = canonical === candidate || (canonical !== null && canonical === string(twin?.canonical_id)) || x.inherited?.from === candidate;
+    if (!valid || !related) {
+      if (candidate === declared) throw new Error(`${ref}: invalid or unrelated API reference ${candidate}`);
+      continue;
+    }
+    // An all-zero import on an API SKU still appears on that SKU. It does not establish a paid equivalent.
+    if (ext(twin).pricing.rules?.some(({ operation, amount }) => operation === "set" && amount > 0)) {
+      return { ref: candidate, model: twin };
+    }
+  }
+  return null;
+}
+
+export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?: UpstreamCatalog) {
+  const generatedAt = snapshot.generated_at;
+  const direct = new Map<string, PriceRecord>();
+  const ratesOf = (ref: string, model: PublishedModel): PriceRecord => {
+    const existing = direct.get(ref);
+    if (existing) return existing;
+    const compiled = compileRates({
+      model, sourceModel: model, generatedAt, loginTiers: null,
+      vercelFable: isVercelFable(ref.slice(0, ref.indexOf("/")), model.id),
+      globalScope: ref === "google/gemini-3.1-pro-preview",
+    });
+    direct.set(ref, compiled);
+    return compiled;
+  };
+  return (source: EntrySource) => {
+    const { provider, model, listing, listedAt } = source;
+    const ref = `${provider}/${model.id}`;
+    const x = ext(model);
+    const apis = apiMap(model, x);
+    const names = Object.keys(apis);
+    const advised = string(model.recommended_api);
+    const recommended_api = advised && Object.hasOwn(apis, advised) ? advised : names.length === 1 ? names[0]! : null;
+    const { cache, controls: retention } = cacheOf(provider, model.id, x, names, generatedAt);
+    const service = projectControl(x.request_controls.items.find((item) => item.id === "service_tier"), names, generatedAt);
+    const twin = x.access === "subscription" ? referenceOf(catalog, ref, model) : null;
+    const billing = x.pricing.billing;
+    const ownRates = billing === "not_applicable" || billing === "reference" ? { rates: { text: [], other: [], withheld: [] }, raw: [] } : ratesOf(ref, model);
+    const referenceRates = twin ? ratesOf(twin.ref, twin.model) : null;
+    let active = ownRates;
+    if (billing === "reference" && twin) {
+      const writes = new Map(Object.keys(cache.profiles).map((id) => [id, id]));
+      const profile = cache.short_profile;
+      const defaultWrite = defaultWriteId(twin.model);
+      if (profile === "implicit" && defaultWrite) writes.set(defaultWrite, profile);
+      active = compileRates({
+        model, sourceModel: twin.model, generatedAt,
+        loginTiers: service.options?.map(({ value }) => value) ?? [], writes,
+      });
+    }
+    const reference: z.infer<typeof Pricing>["reference"] = x.access !== "subscription" ? null : twin && referenceRates ? {
+      status: "known", ref: twin.ref,
+      ...(structuralKey(active.rates) !== structuralKey(referenceRates.rates) ? { rates: referenceRates.rates } : {}),
+    } : {
+      status: "unknown", ref: null,
+      reason: (x.api_twin_unknown_reason?.kind === "not_listed" && typeof model.canonical_id === "string" && modelAt(catalog, model.canonical_id)
+        ? "unpriced" : x.api_twin_unknown_reason?.kind) ?? (provider === "devin" && model.id.startsWith("swe-") ? "no_api_model" :
+        typeof model.canonical_id === "string" ? modelAt(catalog, model.canonical_id) ? "unpriced" : "not_listed" : "not_established"),
+    };
+    const mode: z.infer<typeof Pricing>["billing"] = provider === "claude-subscription" && billing === "reference"
+      ? [{ when: { billing_mode: "included" }, value: "included" }, { when: { billing_mode: "usage_credits" }, value: "per_use" }]
+      : [{ when: {}, value: billing === "per_use" ? "per_use" : billing === "reference" || billing === "not_applicable" ? "included" : null }];
+    const limit = isObject(model.limit) ? model.limit : {};
+    const window = x.safe.input_window;
+    const output = x.safe.max_output;
+    const listedInput = tokens(listing?.max_input) ?? tokens(listing?.context_window);
+    const listedOutput = tokens(listing?.max_output);
+    const note = (safe: typeof window, fallback: number | null): EntryJSON["limit_notes"]["input_window"] => ({
+      source: safe.value === null && fallback !== null ? "listing" : safe.source,
+      date: safe.value === null && fallback !== null ? listedAt : safe.date,
+      at_least: safe.at_least, reason: safe.unknown_reason?.text ?? null,
+    });
+    const data = Entry.parse({
+      provider, model: model.id, name: model.name, canonical_id: string(model.canonical_id), type: string(model.type),
+      family: string(model.family), release_date: string(model.release_date), access: x.access === "unknown" ? null : x.access,
+      limits: {
+        context: tokens(limit.context), input_cap: tokens(limit.input),
+        input_window: tokens(window.value) ?? listedInput, max_output: tokens(output.value) ?? listedOutput,
+      },
+      limit_notes: { input_window: note(window, listedInput), max_output: note(output, listedOutput) },
+      modalities: { input: modalities(isObject(model.modalities) ? model.modalities.input : null), output: modalities(isObject(model.modalities) ? model.modalities.output : null) },
+      recommended_api, apis, controls: { "cache.retention": retention, service_tier: service },
+      pricing: {
+        rates: active.rates, billing: mode, reference, stamp: { source: x.safe.price.source, date: x.safe.price.date },
+        conditions: x.pricing.conditions,
+      },
+      cache, ...flagsOf(x, upstream?.[provider]?.models[model.id] as JsonObject | undefined),
+      description: string(model.description), status: string(model.status),
+      origin: x.origin === "added" ? "added" : (x.provenance.length || x.evidence.length || x.cache.evaluations.length || x.limits.measured.length) ? "modified" : "upstream",
+      verified: x.verified, evaluation_count: x.cache.evaluations.length + x.limits.measured.length,
+    });
+    return { data, raw: [...active.raw, ...(reference?.status === "known" && reference.rates ? referenceRates?.raw ?? [] : [])] };
+  };
+}
+
+export function summarizeEntry(entry: EntryJSON, generatedAt: string): SummaryJSON {
+  const { provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
+    recommended_api, evaluation_count, verified, source_conflicts, client_drift } = entry;
+  const { rates, billing } = entry.pricing;
+  const facts = {
+    at: generatedAt, api: recommended_api ?? undefined, service_tier: "standard", batch: false,
+    input_tokens: 0, region: "global", cache_hint: "none", billing_mode: access === "subscription" ? "included" : undefined,
+    ...(provider === "alibaba" || provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
+  };
+  const input = price(rates.text, facts, generatedAt, (card) => card?.input ?? null);
+  const output = price(rates.text, facts, generatedAt, (card) => card?.output ?? null);
+  const basis = select(billing, facts);
+  return EntrySummary.parse({
+    provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
+    cache: entry.cache.support, recommended_api,
+    price: {
+      input, output, basis: input === null && output === null ? null : basis === "included" ? "reference" : basis,
+      conditional: [...billing, ...rates.text, ...rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0),
+    },
+    evaluation_count, verified, source_conflicts, client_drift,
+  });
+}
+
+export type Expansion = "evidence" | "evaluations";
+export function parseExpand(values: readonly string[]): Expansion[] | null {
+  if (values.length === 0) return [];
+  if (values.length !== 1) return null;
+  const options = values[0]!.split(",");
+  return new Set(options).size === options.length && options.every((item) => item === "evidence" || item === "evaluations")
+    ? options.sort() as Expansion[] : null;
+}
+
+const pointer = (path: string) => path === "" ? "" : "/" + path.replaceAll("[", ".").replaceAll("]", "")
+  .split(".").map((part) => part.replaceAll("~", "~0").replaceAll("/", "~1")).join("/");
+
+export function evidenceOf(x: ModelExtension, raw: RawPrice[], generatedAt: string): EvidenceJSON {
+  const sources = new Map<string, EvidenceJSON["sources"][number]>();
+  const add = (path: string, when: Predicate, items: readonly (Omit<EvidenceJSON["sources"][number]["citations"][number], "date"> & { date: string | null })[]): void => {
+    const citations = items.flatMap((item) => item.date === null ? [] : [{ ...item, date: item.date }]);
+    if (citations.length === 0) return;
+    const key = structuralKey([path, when]);
+    const old = sources.get(key);
+    const unique = new Map([...(old?.citations ?? []), ...citations].map((item) => [structuralKey(item), item]));
+    sources.set(key, { path, when, citations: [...unique.values()] });
+  };
+  add("", {}, x.evidence);
+  add("/pricing", {}, x.pricing.evidence);
+  add("/cache", {}, x.cache.retention.evidence);
+  for (const control of x.request_controls.items) add(`/controls/${control.id}`, {}, control.evidence);
+  const changes = x.provenance.map((change) => {
+    add(pointer(change.path), {}, change.evidence);
+    return { ...change, value: currentOriginal(change.value, generatedAt), upstream: currentOriginal(change.upstream, generatedAt) };
+  });
+  const statements = SAFE_QUANTITIES.flatMap((quantity) => x.safe[quantity].sources.map((statement) => ({ quantity, when: {}, statement })));
+  return Evidence.parse({ sources: [...sources.values()], statements, changes, raw_prices: raw, pi_values: x.pi?.values ?? [] });
+}
+
+export function evaluationsOf(x: ModelExtension): z.infer<typeof Evaluations> {
+  const { evaluations: cache, lifetime } = x.cache;
+  return Evaluations.parse({
+    cache, limits: x.limits.measured,
+    cache_selections: lifetime.lifetimes.filter((item) => item.basis === "measured" && item.evaluation_ids.length > 0).map((item) => {
+      const safe = lifetime[item.retention_profile];
+      return {
+        retention_profile: item.retention_profile, evaluation_ids: item.evaluation_ids, chosen: item.chosen,
+        lifetime_s: item.lifetime_s, safe_s: safe.safe_s, basis: safe.basis,
+      };
+    }),
+  });
+}
+
+export function expandEntry(entry: EntryJSON, x: ModelExtension, raw: RawPrice[], generatedAt: string, expansions: readonly Expansion[]): EntryJSON {
+  return {
+    ...entry,
+    ...(expansions.includes("evidence") ? { evidence: evidenceOf(x, raw, generatedAt) } : {}),
+    ...(expansions.includes("evaluations") ? { evaluations: evaluationsOf(x) } : {}),
+  };
+}
+
+export function providerHeader(provider: Catalog[string]): z.infer<typeof ProviderHeader> {
+  const x = provider.providers_dev;
+  const access = isObject(x) && (x.access === "api" || x.access === "subscription") ? x.access : null;
+  return ProviderHeader.parse({
+    id: provider.id, name: provider.name, doc: string(provider.doc), access,
+    entry_count: Object.keys(provider.models).length,
+  });
+}

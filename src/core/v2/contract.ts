@@ -1,0 +1,132 @@
+import { z } from "zod"
+import { MetaSchema as OldMeta, EvidenceSchema, ProvenanceSchema, CacheEvaluationSchema,
+  MeasuredLimitSchema, ListingModelSchema, PiValueSchema, SourceValueSchema,
+  PriceStatementSchema } from "../contract.ts"
+
+export const O = z.strictObject
+export const S = z.string().min(1)
+export const N = z.int().nonnegative()
+export const Money = z.number().nonnegative().nullable(), Num = N.nullable()
+export const Day = z.iso.date(), Instant = z.iso.datetime().refine((value) => value[16] === ":"), Str = S.nullable()
+export const Provider = z.string().regex(/^[a-z0-9][a-z0-9._-]*$/)
+export const Ref = z.string().regex(/^[a-z0-9][a-z0-9._-]*\/.+$/)
+export const Snapshot = O({ contract_version: z.literal(2), dataset_version: S, generated_at: Instant })
+export const One = <T extends z.ZodType>(data: T) => O({ meta: Snapshot, data })
+export const Page = <T extends z.ZodType>(row: T) => O({ meta: Snapshot, total: N,
+  limit: z.int().min(1).max(200), offset: N, next_offset: Num, data: z.array(row) })
+export const Access = z.enum(["api","subscription"]).nullable()
+export const Basis = z.enum(["per_use","reference"]).nullable() // basis of a quoted summary amount
+export const Billing = z.enum(["per_use","included"]).nullable() // whether this use is charged per token
+export const Quantity = z.enum(["input_window","max_output","cache_short","cache_long","price"])
+export const Flags = { source_conflicts: z.array(Quantity), client_drift: z.array(Quantity) }
+export const TokenLimit = z.int().positive().nullable()
+export const Limits = O({ context: TokenLimit, input_cap: TokenLimit, input_window: TokenLimit, max_output: TokenLimit })
+export const Identity = { provider: Provider, model: S, name: S, canonical_id: Str, type: Str,
+  release_date: Str, access: Access }
+export const Badge = z.enum(["yes","no","unknown"])
+export const EntrySummary = O({ ...Identity, family: Str, status: Str, origin: z.enum(["upstream","modified","added"]),
+  limits: Limits, cache: Badge, recommended_api: Str, price: O({ input: Money, output: Money,
+    basis: Basis, conditional: z.boolean() }), evaluation_count: N, verified: Day.nullable(), ...Flags })
+export const ProviderHeader = O({ id: Provider, name: S, doc: Str, access: Access, entry_count: N })
+export const ProviderDetail = O({ provider: ProviderHeader, entries: z.array(EntrySummary) })
+export const PiWay = O({ pi_provider: S, api_key: z.array(Provider).nullable(), login: z.array(Provider).nullable() })
+export const Directory = O({ providers: z.array(Provider), pi_routes: z.array(PiWay) })
+export const Meta = O({ ...OldMeta.omit({ api_version:true, upstream_schema:true, dataset_version:true,
+  generated_at:true }).shape, ...Snapshot.shape, directory: Directory })
+export type SummaryJSON = z.infer<typeof EntrySummary>
+
+export const DateRange = O({ from: Day.nullable(), until: Day.nullable() })
+  .refine(({ from, until }) => (from !== null || until !== null) && (from === null || until === null || from < until))
+export const UtcWindow = O({ days: z.array(z.int().min(1).max(7)).nonempty(),
+  start: z.int().min(0).max(1439), end: z.int().min(1).max(1440) })
+  .refine(({ days, start, end }) => start < end && new Set(days).size === days.length)
+export const When = O({ billing_mode: S.optional(), api: S.optional(), service_tier: S.optional(),
+  batch: z.boolean().optional(), context_tokens_gt: N.optional(), region: S.optional(),
+  cache_hint: S.optional(),
+  request_option: z.enum(["caching:auto","caching:other","cache:explicit","cache:implicit"]).optional(),
+  utc_window: UtcWindow.optional(), date_range: DateRange.optional() })
+const predicateKey = (when: z.infer<typeof When>): string => JSON.stringify(when.utc_window
+  ? { ...when, utc_window: { ...when.utc_window, days: [...when.utc_window.days].sort() } }
+  : when);
+
+export const Table = <T extends z.ZodType>(value: T) => z.array(O({ when: When, value })).superRefine((rows, ctx) => {
+  const predicates = new Set<string>();
+  const batchScopes = new Map<string, boolean>();
+  for (const [index, { when }] of rows.entries()) {
+    const key = predicateKey(when);
+    const issue = (message: string) => ctx.addIssue({ code: "custom", path: [index, "when"], message });
+    if (predicates.has(key)) issue("Duplicate rule predicate");
+    if (key === "{}" && index !== rows.length - 1) issue("Unconditional rule must be last");
+    predicates.add(key);
+    const { batch, ...scope } = when;
+    if (batch !== undefined) {
+      const parent = predicateKey(scope);
+      if (batchScopes.has(parent) && batchScopes.get(parent) !== batch) issue("Use a scoped fallback for an exhaustive batch partition");
+      batchScopes.set(parent, batch);
+    }
+  }
+});
+export type Predicate = z.infer<typeof When>
+export const Facts = O({ ...When.pick({ billing_mode:true, api:true, service_tier:true, batch:true,
+  region:true, cache_hint:true, request_option:true }).shape,
+  input_tokens: N.optional(), at: Instant.optional() })
+export type RequestFacts = z.infer<typeof Facts>
+
+export const Source = z.enum(["measured","providers.dev","provider-docs","models.dev","pi.dev","listing"])
+export const Stamp = O({ source: Source.nullable(), date: Day.nullable() })
+export const LimitNote = Stamp.extend({ at_least: z.boolean(), reason: Str })
+export const LimitNotes = O({ input_window: LimitNote, max_output: LimitNote })
+export const Card = O({ input: Money, output: Money, cache_read: Money, cache_write: z.record(S, Money) })
+export const Meter = O({ meter: S, currency: Str, unit: Str, per: z.number().positive().nullable(),
+  rates: Table(Money) })
+export const Withheld = O({ meter:S, when:When, reason:z.literal("unsupported_condition"), fields:z.array(S).nonempty() })
+export const Rates = O({ text: Table(Card.nullable()), other: z.array(Meter), withheld:z.array(Withheld) })
+export const Reference = z.discriminatedUnion("status",[
+  O({ status:z.literal("known"), ref: Ref, rates: Rates.optional() }),
+  O({ status:z.literal("unknown"), ref: z.null(), reason: z.enum(["not_listed","no_api_model","not_established","unpriced"]) })
+])
+export const Pricing = O({ rates: Rates, billing: Table(Billing), reference: Reference.nullable(),
+  stamp: Stamp, conditions: z.array(S) })
+export const Status = z.enum(["contradicted","not_contradicted","unavailable"]).nullable()
+export const Standing = z.enum(["agrees","differs","only","not_compared","silent"]).nullable()
+export const Comparison = O({ documented: Num, status: Status, pi: Num, pi_standing: Standing })
+export const Check = O({ client: S, label: Str, kind: z.enum(["proxy","direct","own_client"]).nullable(),
+  date: Day.nullable(), seconds: N, counts: z.boolean(), checks: N, hits: N, first_miss_s: Num,
+  asked: O({ parameter: S, value: S }).nullable() })
+export const Profile = O({ retention_s: Num, rely_on_s: Num, evaluation_count: N, stamp: Stamp,
+  documented: Comparison, measured_with: z.array(O({ client:S, label:Str,
+    kind:z.enum(["proxy","direct","own_client"]).nullable() })), through: z.record(S, N), checks: z.array(Check) })
+export const Cache = O({ support: Badge, short_profile: Str, long_profile: Str, profiles: z.record(S, Profile), regimes: Table(Str) })
+export const Mode = O({ supported: z.boolean().nullable(), min_tokens: Num, max_breakpoints: Num,
+  targets: z.array(S).nullable() })
+export const Api = O({ effort_default: Str, effort_updates: z.boolean().nullable(), effort_levels: z.array(S).nullable(),
+  cache: O({ implicit: Mode, explicit: Mode }) })
+export const Setting = O({ location: z.enum(["header","body","query"]), path: S,
+  scope: z.enum(["request","content_block"]), value: z.json() })
+export const Option = O({ value: S, when: When, settings: z.array(Setting), profile: Str })
+export const Control = O({ support: z.enum(["supported","unsupported","unknown"]), default: Table(Str),
+  options: z.array(Option).nullable() })
+export const Controls = O({ "cache.retention": Control, service_tier: Control })
+export const Model = O({ ...Identity, family: Str, limits: Limits, limit_notes: LimitNotes,
+  modalities: O({ input: z.array(S).nullable(), output: z.array(S).nullable() }),
+  recommended_api: Str, apis: z.record(S, Api), controls: Controls, pricing: Pricing, cache: Cache, ...Flags })
+export const Evidence = O({ sources: z.array(O({ path:z.string(), when:When, citations:z.array(EvidenceSchema) })), changes: z.array(ProvenanceSchema),
+  statements: z.array(O({ quantity: Quantity, when: When, statement: z.union([SourceValueSchema, PriceStatementSchema]) })),
+  raw_prices:z.array(O({ meter:S, source:Source, pointer:S, original:z.json(), citations:z.array(EvidenceSchema) })),
+  pi_values: z.array(PiValueSchema) })
+export const CacheSelection = O({ retention_profile:z.enum(["short","long"]), evaluation_ids:z.array(S).nonempty(),
+  chosen:z.boolean(), lifetime_s:N, safe_s:Num, basis:z.enum(["measured","documented","none"]) })
+export const Evaluations = O({ cache: z.array(CacheEvaluationSchema), limits: z.array(MeasuredLimitSchema),
+  cache_selections:z.array(CacheSelection) })
+export const Entry = Model.extend({ description: Str, status: Str, origin: EntrySummary.shape.origin,
+  verified: Day.nullable(), evaluation_count: N, evidence: Evidence.optional(), evaluations: Evaluations.optional() })
+export const Offer = ListingModelSchema.pick({ id:true, entry:true, name:true, owner:true, canonical:true, released:true,
+  context_window:true, max_input:true, max_output:true, aliases:true, variants:true, input_modalities:true,
+  output_modalities:true, reasoning:true, web_search:true, plans:true, hidden:true, removed_on:true }).extend({ position:N })
+export const Pair = O({ provider: S, sign_in: z.enum(["api_key","login"]), model: S })
+export const Reading = Model.extend({ entry: z.boolean(), offers: z.array(Offer), pi: z.array(Pair),
+  comparison: O({ input_window: Comparison, max_output: Comparison }) })
+export const ProviderReadings = O({ provider: Provider, listing: O({ basis:S, listed_at:Day.nullable() }).nullable(),
+  readings: z.array(Reading) })
+export type EntryJSON = z.infer<typeof Entry>
+export type ReadingJSON = z.infer<typeof ProviderReadings>

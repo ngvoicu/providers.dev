@@ -48,6 +48,7 @@ import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type W
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
+import { writeV2Snapshot } from "./publish-v2.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile } from "../../src/core/provider-docs.ts";
 
 /**
@@ -61,6 +62,7 @@ export interface PublishOptions {
   /** The folder holding LICENSES/models.dev-MIT.txt. */
   rootDir: string;
   now?: () => Date;
+  v2?: boolean;
   log?: (line: string) => void;
 }
 
@@ -418,6 +420,7 @@ export function publish(input: PublishOptions): PublishReport {
   try {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
+    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, meta, listings, piTable.providers, upstream.catalog);
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
     return { ok: false, errors: [`Writing the snapshot failed: ${error instanceof Error ? error.message : String(error)}`], issues, pi: pi.state };
