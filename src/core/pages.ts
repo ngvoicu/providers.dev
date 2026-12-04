@@ -122,7 +122,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
       meta = await one<Meta>("/api/v1/meta");
       const imported = meta.upstream.fetched_at.slice(0, 10);
       // Staleness is the published threshold applied to today: the one thing a page works out.
-      const today: Today = { date: now, stale_after_days: meta.stale_after_days, docs: meta.provider_docs };
+      const today: Today = { date: now, generated_at: meta.generated_at, stale_after_days: meta.stale_after_days, docs: meta.provider_docs };
       let view: View;
       if (path === "/") {
         const parsed = parseQuery(new URLSearchParams(SITE_DEFAULT), true);
@@ -167,7 +167,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // Its title and description among those of the entries of its provider whose name begins with the same word,
         // with the labels of all providers (page-meta.ts, UNIQUE).
         const [group, facets] = await Promise.all([all<Summary>(entryGroupPath(summary)), one<Facets>("/api/v1/facets")]);
-        const about = entryMeta(summary, group, providerLabels(facets.providers));
+        const about = entryMeta(summary, group, providerLabels(facets.providers), Date.parse(meta.generated_at));
         const canonical = entryHref(summary.ref);
         // Where `{address}.md` is the page of another entry (an id ending in .md), the page has no markdown version.
         const taken = (await deps.api(`/api/v1${canonical}.md`)).ok;

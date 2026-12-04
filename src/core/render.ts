@@ -17,6 +17,7 @@ import {
   type RetentionProfile,
 } from "./cache.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
+import { ARCHIVED_INTRO_EVIDENCE, expiredIntroEvidence } from "./introductory.ts";
 import type { InputWindowMeasurement } from "./limits.ts";
 import { conditionText, instantText } from "./conditions.ts";
 import type { Condition, PricingRule, RequestControl } from "./policy-contract.ts";
@@ -32,6 +33,7 @@ import {
   ORIGIN_LABEL,
   ORIGIN_TITLE,
   plural,
+  priceDisplayTime,
   shortAge,
   usdUnrounded,
   type Today,
@@ -39,7 +41,7 @@ import {
 import { isObject, type Json, type JsonObject } from "./merge.ts";
 import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
-import type { RateInEffect } from "./price-at.ts";
+import { visibleIntroductory, visiblePricingRules, type RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
 import { blankReason, blankText, lifetimeWords, priceAdditionsNote, priceWarning, QUANTITY_LABEL, safeCompact, sourceName, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
@@ -286,7 +288,7 @@ export function rowHtml(entry: Summary, options: RowOptions): string {
 ${options.hideProvider ? "" : `<td class="provider-col" data-label="${COLUMN.provider}"><a class="plain" href="/providers/${e(entry.provider)}/">${e(provider)}</a>${access}</td>`}
 <td class="num window-col" data-label="${COLUMN.input_window}">${limitCell(entry, "input_window", `${href}#limits`, options.today, listed)}</td>
 <td class="num" data-label="${COLUMN.max_output}">${limitCell(entry, "max_output", `${href}#limits`, options.today, listed)}</td>
-<td class="num mid-only" data-label="${COLUMN.price}">${priceCell(entry, wholePriceWarning(entry.safe.price, warnId(entry.ref, "price"), options.today))}</td>
+<td class="num mid-only" data-label="${COLUMN.price}">${priceCell(entry, priceDisplayTime(options.today), wholePriceWarning(entry.safe.price, warnId(entry.ref, "price"), options.today))}</td>
 <td class="wide-only" data-label="${COLUMN.released}">${entry.release_date ? `<span class="muted date">${e(entry.release_date)}</span>` : UNKNOWN}</td>
 <td class="life-col" data-label="${COLUMN.lifetime}">${lifetimeCell(entry, href, options.today)}</td>
 <td class="nowrap source-col" data-label="${COLUMN.source}">${sourcesHtml(entry, options, false, listed?.source)}</td>
@@ -309,11 +311,12 @@ const ownPrice = (entry: Pick<Summary, "access" | "pricing">): boolean => entry.
 const FREE = '<span class="price">Free</span>';
 
 /** The base price of text in a list, input then output, and the warning of the price before it where its sources disagree. */
-function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing">, warning = ""): string {
+function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing">, at: number, warning = ""): string {
   const { price_in: input, price_out: output } = entry;
-  const conditional = entry.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") || entry.pricing.conditions.length > 0;
+  const rules = visiblePricingRules(entry.pricing.rules, at);
+  const conditional = rules.some((rule) => rule.when !== null || rule.operation === "multiply") || entry.pricing.conditions.length > 0;
   // A list price that follows an introductory price: the day it starts, and the introductory price, a short line each.
-  const intro = entry.pricing.introductory;
+  const intro = visibleIntroductory(entry.pricing.introductory, at);
   const introWords = intro ? introductoryWords(intro) : null;
   const introNote = introWords ? `<div class="hint intro-note" title="providers.dev shows the list price that follows an introductory price.">${e(introWords.before)}</div>` : "";
   const conditionNote = introNote + (conditional ? '<div class="hint">Conditional rates</div>' : "");
@@ -322,7 +325,7 @@ function priceCell(entry: Pick<Summary, "price_in" | "price_out" | "price_from" 
   if (input === null && output === null) {
     // No price per token for text: a model that makes video or transcribes speech is priced by the second, the image
     // or the minute. The first of its base charges stands in the cell, with its name; the rest are on its page.
-    const other = (entry.pricing.rules ?? []).filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+    const other = rules.filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
     if (other) return `${cell(`<span class="price">${rateHtml(other)}</span>`)}<div class="hint">${e(meterLabel(other.meter))}</div>${conditionNote}`;
     return cell(entry.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN) + conditionNote;
   }
@@ -517,7 +520,7 @@ const inEffectItem = (rate: RateInEffect): RateItem => ({ meter: rate.meter, rat
  * `price_at_publication`); whose price it is; where a provider's own price is free, the first sentence of its source's
  * note, which is where the API has the terms of such an offer (who it is free for); then the rate of every charge from
  * that instant (`next_change.rates`); then, for a provider's own price, the page it is from, the whole note folded.
- * Every word is a field of the API: the page compares no date.
+ * Dates for future rate changes and current introductory terms use the publication instant.
  */
 function priceAnswer(summary: Summary, providerName: string, today: Today): string {
   const pricing = summary.pricing;
@@ -534,7 +537,7 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
   } else if (free) now = '<span class="amount">Free</span>';
   else now = `${side(input, "input")}<span class="dot">·</span>${side(output, "output")} <span class="per">per 1M tokens</span>`;
   // A list price that follows an introductory price is the price from a day, which may be after publication.
-  const intro = pricing.introductory;
+  const intro = visibleIntroductory(pricing.introductory, priceDisplayTime(today));
   const from = intro ? `<span class="until"><span class="dot">·</span> from <span class="date">${e(dayText(intro.list_from))}</span></span>` : "";
   const until = next ? `<span class="until"><span class="dot">·</span> until <span class="date">${e(instantText(next.at))}</span></span>` : "";
   const introLine = intro ? `<p class="price-whose price-intro">providers.dev's list price from ${e(dayText(intro.list_from))}, after the introductory price: ${introductoryPair(intro)} until ${e(dayText(intro.until))}.</p>` : "";
@@ -609,11 +612,10 @@ function datedMark(state: Exclude<DatedState, null>, after = ""): string {
  * price that no rule can say (`pricing.conditions`), in its words, for the rates above as they stand. The warning
  * is on a row where `safe.price.differs` names its part, and on the conditional rates where it names `tiers` or `other`.
  */
-function priceSection(summary: Summary, providerName: string, today: Today): string {
+function priceSection(summary: Summary, providerName: string, today: Today, rules: readonly PricingRule[]): string {
   const pricing = summary.pricing;
   const price = summary.safe.price;
   const atPublication = summary.price_at_publication;
-  const rules = pricing.rules ?? [];
   const base = rules.filter((rule) => rule.when === null && rule.operation === "set");
   const byLifetime = rules.filter((rule) => lifetimeOf(rule) !== null);
   const conditional = rules.filter((rule) => (rule.when !== null || rule.operation === "multiply") && lifetimeOf(rule) === null);
@@ -1390,7 +1392,15 @@ const QUANTITY_HINT = {
 export function entryHtml(view: EntryView): string {
   const { summary, provider, model, today, cache_ages_s } = view;
   const extension = model[NS] as unknown as ModelExtension;
-  const provenance = extension.provenance;
+  const at = priceDisplayTime(today);
+  const provenance = extension.provenance.map((change) => change.evidence.some(({ note }) => expiredIntroEvidence(note, at))
+    ? { ...change, reason: "The list rate follows an introductory tariff.", archived: true, evidence: change.evidence.map((item) => expiredIntroEvidence(item.note, at) ? { ...item, note: ARCHIVED_INTRO_EVIDENCE } : item) }
+    : { ...change, archived: false });
+  const rules = visiblePricingRules(summary.pricing.rules, at);
+  const archivedRules = summary.pricing.rules ?? [];
+  const archivedPrices = provenance.some(({ archived }) => archived)
+    || (summary.pricing.introductory !== null && !visibleIntroductory(summary.pricing.introductory, at))
+    || rules.length !== archivedRules.length || rules.some((rule, index) => rule !== archivedRules[index]);
   const cache = extension.cache;
   const measuredLimits = extension.limits.measured;
   const safe = summary.safe;
@@ -1407,18 +1417,18 @@ export function entryHtml(view: EntryView): string {
   /** The price in a tile: text input and output, or the first other charge; whose price it is under it. */
   const priceTile = (): string => {
     const warning = wholePriceWarning(safe.price, warnId("tile", "price"), today);
-    const intro = summary.pricing.introductory;
+    const intro = visibleIntroductory(summary.pricing.introductory, at);
     const introWords = intro ? introductoryWords(intro) : null;
     // A list price that follows an introductory price: from which day, and the introductory price until then.
     const listed = introWords ? `<div class="intro-note"><strong>List price ${e(introWords.from)}</strong></div><div class="intro-note">${e(introWords.before)}</div>` : "";
-    const conditional = listed + (summary.pricing.rules?.some((rule) => rule.when !== null || rule.operation === "multiply") ? "<div>Conditional rates below</div>" : "");
+    const conditional = listed + (rules.some((rule) => rule.when !== null || rule.operation === "multiply") ? "<div>Conditional rates below</div>" : "");
     const whose = summary.price_from
       ? `<div>API list price of <a href="${e(entryHref(summary.price_from))}"><code>${e(summary.price_from)}</code></a></div>`
       : ownPrice(summary)
         ? `<div title="${e(OWN_PRICE)}">Provider's price</div>`
         : summary.access === "subscription" && summary.pricing.rules !== null ? `<div title="${e(LISTED_PRICE)}">Listed price</div>` : "";
     if (summary.price_in === null && summary.price_out === null) {
-      const other = (summary.pricing.rules ?? []).filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+      const other = rules.filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
       if (other) return tile("Price", `<span class="safe-cell"><span>${rateHtml(other)}</span>${warning}</span>`, `${e(meterLabel(other.meter))}${whose}${conditional}`, true);
       return tile("Price", `<span class="safe-cell">${summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}${warning}</span>`, `${whose}${conditional}`);
     }
@@ -1464,7 +1474,7 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="price">
   <h2 id="price">Price</h2>
-  ${priceSection(summary, provider.name, today)}
+  ${priceSection(summary, provider.name, today, rules)}
   <h3>Request controls</h3>
   ${requestControlTable(summary.request_controls.items.filter((control) => control.id !== "cache.retention"))}
 </section>
@@ -1503,7 +1513,7 @@ export function entryHtml(view: EntryView): string {
           : provenance
               .map(
                 (change) => `<div class="change">
-        <p><code>${e(change.path)}</code> ${change.op === "set" ? `is <strong>${show(change.value)}</strong>` : change.op === "unknown" ? "is published as <strong>unknown</strong>" : "is <strong>removed</strong>"}. models.dev says: ${change.had_upstream ? show(change.upstream) : '<span class="muted">nothing</span>'}.</p>
+        <p><code>${e(change.path)}</code> ${change.op === "set" ? `is <strong>${show(change.value)}</strong>` : change.op === "unknown" ? "is published as <strong>unknown</strong>" : "is <strong>removed</strong>"}. ${change.archived ? "" : `models.dev says: ${change.had_upstream ? show(change.upstream) : '<span class="muted">nothing</span>'}.`}</p>
         <p class="muted">${e(change.reason)}</p>
         ${evidenceList(change.evidence)}
       </div>`,
@@ -1518,6 +1528,6 @@ export function entryHtml(view: EntryView): string {
 <section aria-labelledby="raw">
   <h2 id="raw">Data</h2>
   <p><a href="${e(api)}"><code>GET ${e(api)}</code></a> ${copyButton(api, "API path")}</p>
-  <details class="mt-3"><summary class="hint">Show the full entry as published</summary><pre class="mt-2">${e(JSON.stringify(model, null, 2))}</pre></details>
+  ${archivedPrices ? "" : `<details class="mt-3"><summary class="hint">Show the full entry as published</summary><pre class="mt-2">${e(JSON.stringify(model, null, 2))}</pre></details>`}
 </section>`;
 }

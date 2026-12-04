@@ -322,3 +322,12 @@ export function runQuery<Row extends QueryRow>(entries: readonly Row[], query: Q
   const next = query.offset + data.length;
   return { total: found.length, limit: query.limit, offset: query.offset, next_offset: next < found.length ? next : null, data };
 }
+
+/** The provider list uses the same filters and order in both API versions. */
+export function filterProviders<T extends { id: string; name: string; access: string; origin: string }>(providers: readonly T[], values: Record<string, unknown>): T[] {
+  const access = values.access as string[] | undefined;
+  const origin = values.origin as string[] | undefined;
+  const words = String(values.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+  return providers.filter((provider) => (!access || access.includes(provider.access)) && (!origin || origin.includes(provider.origin)) && words.every((word) => `${provider.id} ${provider.name}`.toLowerCase().includes(word)))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}

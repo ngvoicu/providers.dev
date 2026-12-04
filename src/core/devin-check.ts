@@ -21,6 +21,8 @@ export const DevinCheckFile = z.strictObject({
   fast: z.strictObject({ factor: z.number().positive(), models: z.array(z.string().min(1)) }),
   /** Entry id -> the page's name of it, checked by hand, where providers.dev publishes another name (or none). */
   names: z.record(z.string().min(1), z.string().min(1)),
+  /** Price table quotes used only by this check. */
+  historical_pricing: z.record(z.string().min(1), z.string().min(1)).optional(),
   /** Models the page prices that providers.dev does not publish, with why. */
   not_published: z.array(z.strictObject({ ids: z.array(z.string().min(1)).min(1), reason: z.string().min(1) })),
 });
@@ -149,11 +151,11 @@ function across<T>(out: string[], subject: string, aspect: string, rows: readonl
  * The rows quoted in the published evidence, Self-serve tab only ("Claude Opus 5.5 High": $4.00 | $0.20 | $5.00 | $20.00),
  * with the amounts quoted: what was checked by hand.
  */
-function quotedRows(entry: PublishedDevinEntry): Map<string, Amounts> {
+function quotedRows(quotes: readonly string[]): Map<string, Amounts> {
   const rows = new Map<string, Amounts>();
   const amount = (text: string): number | null => (text === "Free" ? 0 : text === "—" ? null : Number(text.slice(1).replace(/,/g, "")));
-  for (const item of pageEvidence(entry)) {
-    const selfServe = (item.note ?? "").split(/Enterprise \(ACUs\) tab/)[0]!;
+  for (const quote of quotes) {
+    const selfServe = quote.split(/Enterprise \(ACUs\) tab/)[0]!;
     for (const match of selfServe.matchAll(/"([^"]+)"(?: \(model_uid [^)]+\))?: (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?) \| (Free|—|\$\d[\d,]*(?:\.\d+)?)/g)) {
       rows.set(match[1]!, { input: amount(match[2]!), cache_read: amount(match[3]!), cache_write: amount(match[4]!), output: amount(match[5]!) });
     }
@@ -162,8 +164,8 @@ function quotedRows(entry: PublishedDevinEntry): Map<string, Amounts> {
 }
 
 /** The Self-serve notes quoted in the published evidence (`Self-serve tab note: "..."`, `Self-serve tab: "..."`). */
-function quotedNotes(entry: PublishedDevinEntry): string[] {
-  return pageEvidence(entry).flatMap((item) => [...(item.note ?? "").matchAll(/Self-serve tab(?: note)?: "([^"]*)"/g)].map((match) => match[1]!));
+function quotedNotes(quotes: readonly string[]): string[] {
+  return quotes.flatMap((quote) => [...quote.matchAll(/Self-serve tab(?: note)?: "([^"]*)"/g)].map((match) => match[1]!));
 }
 
 const firstRowLine = (model: DevinPageModel, free: readonly string[]): string => {
@@ -225,13 +227,16 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
     if (levelNames.length > 1) differences.push(`names of ${entry.id}: its levels on the page are named ${levelNames.map((item) => `"${item}"`).join(", ")}`);
 
     // The rows providers.dev's evidence quotes are still there.
-    const quoted = quotedRows(entry);
+    const quotes = pageEvidence(entry).flatMap(({ note }) => note ? [note] : []);
+    const historical = known.historical_pricing?.[entry.id];
+    if (historical) quotes.push(historical);
+    const quoted = quotedRows(quotes);
     for (const label of quoted.keys()) if (!model.rows.some((row) => row.label === label)) differences.push(`gone from the page: the row "${label}" of ${name}`);
 
     // A dated note: its text is the one the evidence quotes (its dates, its periods, its words), and the table's rates
     // (its promotional ones, not published) are the ones the evidence quotes.
     // Compared: the note's sentences that give a price or a date (its periods), word for word.
-    const notes = quotedNotes(entry);
+    const notes = quotedNotes(quotes);
     const periodsOf = (text: string): string => {
       try {
         return JSON.stringify(readNote(text).periods.map((period) => period.sentence));

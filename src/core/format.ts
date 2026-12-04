@@ -105,6 +105,8 @@ export function importDate(index: { upstream_fetched_at?: string }): string | un
  */
 export interface Today {
   date: Date;
+  /** Publication instant for dated price terms. */
+  generated_at?: string;
   stale_after_days: number;
   /**
    * The sets of the providers' own documentation, as `provider_docs` of /api/v1/meta lists them: a page names the
@@ -112,6 +114,8 @@ export interface Today {
    */
   docs?: readonly { name: string; pages: readonly { url: string }[] }[];
 }
+
+export const priceDisplayTime = (today: Today): number => today.generated_at ? Date.parse(today.generated_at) : today.date.getTime();
 
 /** A published date more than the published number of days before today. The only thing a page works out. */
 export function isStale(date: string | null | undefined, today: Today): boolean {

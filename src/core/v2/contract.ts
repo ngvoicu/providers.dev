@@ -138,3 +138,20 @@ export const AccountForecast = O({ gateway_protocol: z.literal(3), account: S, m
 export const AnsweredAttempt = O({ gateway_protocol: z.literal(3), request_id: S, attempt_id: S, account: S,
   entry: Ref.nullable(), api: Str, billing_mode: Str, block_ttls: z.array(ClaudeTtl.nullable()).nullable(),
   write_tokens: O({ "5m": Num, "1h": Num }).nullable() });
+
+const JsonObject = z.record(z.string(), z.json());
+export const ProviderReadingResponse = One(ProviderReadings);
+export const ExampleCase = O({
+  id: S, route: O({ provider: S, model: S }), facts: JsonObject, expect: JsonObject,
+  client: S.optional(), body: JsonObject.optional(), block: JsonObject.optional(),
+  snapshot: ProviderReadingResponse.optional(), snapshot_case: S.optional(),
+  forecast: AccountForecast.optional(), forecast_block: O({
+    ttl: ClaudeTtl.nullable(), preserved: z.boolean(), eligible: z.boolean().nullable(),
+    client_default: z.enum(["claude:plan-default", "claude:subagent-default"]).nullable(),
+  }).optional(),
+  answer: AnsweredAttempt.pick({ request_id: true, attempt_id: true, account: true, entry: true }).optional(),
+  observed_attempt: AnsweredAttempt.pick({ request_id: true, attempt_id: true, account: true, entry: true, api: true, write_tokens: true }).optional(),
+  observation: O({ body: JsonObject.nullable(), status: z.string().nullable(), overage: z.string().nullable(), credential_attributed: z.boolean() }).optional(),
+  total: N.nullable().optional(),
+});
+export const Examples = Snapshot.extend({ directory: Directory, providers: z.array(ProviderReadings), cases: z.array(ExampleCase) });

@@ -1,3 +1,4 @@
+import { visibleIntroductory, visiblePricingRules } from "./price-at.ts";
 // The title and the description of every page of providers.dev, from the API answer the page itself prints. They say
 // what the page shows and nothing more: a lower bound stays "at least", unknown stays unknown (never 0), a
 // subscription's price stays the API list price of another entry, a warning where the sources disagree stays a
@@ -295,8 +296,8 @@ export function cacheWords(short: SafeValue, long: SafeValue): string {
  * The price as the entry's tile shows it, in words; "" where the tile shows a rate of another kind (per image, per
  * second) or one side of the token price only, which a description cannot say as briefly as the page.
  */
-export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing" | "safe">): string {
-  const rules = summary.pricing.rules;
+export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "price_from" | "access" | "pricing" | "safe">, at = Number.NaN): string {
+  const rules = summary.pricing.rules === null ? null : visiblePricingRules(summary.pricing.rules, at);
   const conditional = rules?.some((rule) => rule.when !== null || rule.operation === "multiply") ? ", with conditional rates" : "";
   const warning = summary.safe.price.agreement === "differ" && summary.safe.price.differs.length > 0 ? " (not all sources agree)" : "";
   if (summary.price_in === null && summary.price_out === null) {
@@ -310,15 +311,16 @@ export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "pr
   }
   const whose = summary.price_from ? ` (API list price of ${summary.price_from})` : summary.access === "subscription" && rules !== null ? " (listed price)" : "";
   // A list price that follows an introductory price: the day it starts, and the introductory price until then.
-  const intro = summary.pricing.introductory ? introductoryWords(summary.pricing.introductory) : null;
+  const introductory = visibleIntroductory(summary.pricing.introductory, at);
+  const intro = introductory ? introductoryWords(introductory) : null;
   const dated = intro ? ` ${intro.from} (${intro.before.charAt(0).toLowerCase()}${intro.before.slice(1)})` : "";
   return `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens${dated}${whose}${warning}${conditional}`;
 }
 
 /** An entry's description: its five safe values as its tiles show them. */
-function entryDescription(summary: Summary, label: string): string {
+function entryDescription(summary: Summary, label: string, at: number): string {
   const safe = summary.safe;
-  const price = priceWords(summary);
+  const price = priceWords(summary, at);
   const facts = [
     `context window ${tokens(safe.input_window)}`,
     `maximum output ${tokens(safe.max_output)}`,
@@ -332,14 +334,14 @@ function entryDescription(summary: Summary, label: string): string {
  * An entry's page: its title and description among those of its group (`found`: what entryGroupPath reads, or any
  * list that holds the group), with the labels of every provider (providerLabels).
  */
-export function entryMeta(summary: Summary, found: readonly Summary[], labels: ReadonlyMap<string, string>): PageMeta {
+export function entryMeta(summary: Summary, found: readonly Summary[], labels: ReadonlyMap<string, string>, at = Number.NaN): PageMeta {
   const word = firstWord(shown(summary.name, summary.model));
   const group = found.filter((item) => item.ref !== summary.ref && item.provider === summary.provider && firstWord(shown(item.name, item.model)) === word);
   group.push(summary);
   const label = labels.get(summary.provider) ?? summary.provider;
   const all = new Set(labels.values());
   const titles = distinct(group, (item) => item.ref, (item, attempt) => entryTitle(item, label, all, attempt));
-  const descriptions = distinct(group, (item) => item.ref, (item, attempt) => `${entryDescription(item, label)}${attempt > 0 ? ` (${attempt})` : ""}`);
+  const descriptions = distinct(group, (item) => item.ref, (item, attempt) => `${entryDescription(item, label, at)}${attempt > 0 ? ` (${attempt})` : ""}`);
   return { title: titles.get(summary.ref)!, description: descriptions.get(summary.ref)! };
 }
 

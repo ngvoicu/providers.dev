@@ -19,7 +19,8 @@ import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-sit
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { handleV2, isV2, V2_ASSETS, type readingDirectory } from "../src/core/v2/api.ts";
+import { handleV2, isV2, type readingDirectory } from "../src/core/v2/api.ts";
+import { isPrivateV2Asset } from "../src/core/v2/routes.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -168,7 +169,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   // What agents read first: /llms.txt, from the publication, and the API catalogue (src/core/agents.ts).
   const agents = url.pathname === "/llms.txt" || url.pathname === "/.well-known/api-catalog";
   // Implementation assets are internal. CSS, scripts, icons and other public files remain static.
-  if (url.pathname === V2_ASSETS || url.pathname.startsWith(`${V2_ASSETS}/`)) return new Response(null, { status: 404 });
+  if (isPrivateV2Asset(url.pathname)) return new Response(null, { status: 404 });
   if (url.pathname.startsWith("/site-shell") || url.pathname.startsWith("/reference-content") || url.pathname.startsWith("/snapshots/") || url.pathname === "/current.json") return new Response("Not found", { status: 404 });
   if (!api && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
     // A file of the site's root (robots.txt, the icons). The build's own files at the root (index.html, 404.html,

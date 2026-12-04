@@ -115,6 +115,14 @@ export function introductoryNote(fold: Pick<IntroductoryFold, "when">): string {
   return `models.dev gives this entry an introductory price, ending ${spoken(last)}; it is not shown: the entry shows the price that follows it, from ${spoken(first)}.`;
 }
 
+/** Identify the generated evidence of a list price whose introductory period has ended. */
+export function expiredIntroEvidence(note: string | null | undefined, at: number): boolean {
+  const match = /^models\.dev gives this entry an introductory price, ending .+ from ([A-Z][a-z]+ \d{1,2}, \d{4})\.$/.exec(note ?? "");
+  return match !== null && Date.parse(`${match[1]} UTC`) <= at;
+}
+
+export const ARCHIVED_INTRO_EVIDENCE = "The archived models.dev import records the introductory tariff.";
+
 /** The day a fold's list price begins: the day of a `gte` rule, the end of an `lt` one. */
 const listFrom = (fold: Pick<IntroductoryFold, "when">): string => ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);
 

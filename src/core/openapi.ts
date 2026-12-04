@@ -61,7 +61,7 @@ const ok = (description: string, schema: Schema) => ({
 const notModified = { description: "Not modified" };
 const badParams = errorResponse("A parameter is unknown or not valid");
 
-function queryParameters(docs: readonly ParamDoc[]): Schema[] {
+export function queryParameters(docs: readonly ParamDoc[]): Schema[] {
   return docs.map((param) => {
     const schema: Schema =
       param.kind === "integer"

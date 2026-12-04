@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -27,7 +27,8 @@ const entryFiles = new Map<string, Record<string, z.infer<typeof Entry>>>();
 const evidenceFiles = new Map<string, Record<string, z.infer<typeof Evidence>>>();
 const evaluationFiles = new Map<string, Record<string, z.infer<typeof Evaluations>>>();
 function take<T>(files: Map<string, Record<string, T>>, part: string, provider: string): Record<string, T> {
-  const found = files.get(provider) ?? read<Record<string, T>>(`v2/${part}/${provider}.json`);
+  const folder = `v2/${part}/${provider}`;
+  const found = files.get(provider) ?? Object.assign({}, ...readdirSync(join(published, folder)).map((file) => read<Record<string, T>>(`${folder}/${file}`)));
   files.set(provider, found);
   return found;
 }

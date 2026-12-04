@@ -58,7 +58,7 @@ describe("a subscription entry's own price", () => {
 
 // The entries as authored, as published and as built (the last two where `npm run data` and `npm run build` have run).
 const ENTRIES = {
-  "swe-2": { free_until: "November 30, 2026", reduced_until: "December 31, 2026", list: [3, 15, 0.3] },
+  "swe-2": { list: [3, 15, 0.3] },
   "swe-2-1": { free_until: "December 8, 2026", reduced_until: "January 30, 2027", list: [2, 10, 0.2] },
 } as const;
 
@@ -72,7 +72,7 @@ const devinEntries = (): Record<string, Published> => {
 describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models page", () => {
   const overrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/devin.yaml"), "utf8")));
 
-  it.each(Object.entries(ENTRIES))("%s: the override declares the list rates and nothing dated, quoting Devin's page and saying what is not shown", (id, expected) => {
+  it.each(Object.entries(ENTRIES))("%s: the override declares the list rates with evidence from Devin's page", (id, expected) => {
     const declared = overrides.rules.find((item) => item.models?.includes(id) && item.pricing)?.pricing;
     expect(declared).toBeDefined();
     expect(declared!.billing).toBe("per_use");
@@ -82,8 +82,14 @@ describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models
     const docs = declared!.evidence.find((item) => item.url === DOCS);
     expect(docs?.kind).toBe("documented");
     const note = docs!.note.replace(/\s+/g, " ");
-    expect(note).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${expected.free_until} (Pacific time)`);
-    expect(note).toContain(`The free price (ending ${expected.free_until}) and the reduced price (ending ${expected.reduced_until}) are promotional and are not shown: the entry shows the list price.`);
+    if (id === "swe-2") {
+      expect(note).toContain("$3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads");
+      expect(note).not.toMatch(/November 30|December 1|free for self-serve/i);
+      return;
+    }
+    const { free_until, reduced_until } = ENTRIES["swe-2-1"];
+    expect(note).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${free_until} (Pacific time)`);
+    expect(note).toContain(`The free price (ending ${free_until}) and the reduced price (ending ${reduced_until}) are promotional and are not shown: the entry shows the list price.`);
   });
 
   const published = join(ROOT, "data/published/site/data/entries/devin");
@@ -184,10 +190,12 @@ describe("devin: the measured entries whose model Devin's models page prices", (
     expect(pricing!.evidence.some((item) => item.kind === "documented" && item.url === DOCS)).toBe(true);
   });
 
-  it("Gemini 4 Argon: the regular $4 / $20 and $0.20 cache reads, nothing dated, and the note says the introductory price is not shown", () => {
+  it("Gemini 4 Argon: the regular $4 / $20 and $0.20 cache reads, nothing dated, and the source note carries only regular rates", () => {
     const pricing = declared("gemini-4-argon")!;
     expect(pricing.rules!.every((item) => item.when === null)).toBe(true);
-    expect(pricing.evidence.find((item) => item.url === DOCS)!.note).toContain("The introductory price ends December 1, 2026 at 08:00 UTC and is not shown: the entry shows the regular price.");
+    const note = pricing.evidence.find((item) => item.url === DOCS)!.note;
+    expect(note).toContain("$4.00 per million input tokens, $20.00 per million output tokens and $0.20 per million cache reads");
+    expect(note).not.toMatch(/introductory|December 1|until/i);
   });
 
   it("Muse Wonder, which Devin's page does not price, declares no price of Devin's", () => {

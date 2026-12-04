@@ -26,6 +26,7 @@ import {
   MODEL_PARAMS,
   PI_PROVIDER_PARAMS,
   parseParams,
+  filterProviders,
   parseQuery,
   PROVIDER_PARAMS,
   PROVIDER_VIEW_PARAMS,
@@ -352,14 +353,7 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
   if (path === `${BASE}/providers`) {
     const values = params(PROVIDER_PARAMS);
     if (values instanceof Response) return values;
-    const access = values.access as string[] | undefined;
-    const origin = values.origin as string[] | undefined;
-    const words = String(values.q ?? "").toLowerCase().split(/\s+/).filter(Boolean);
-    return json(() => {
-      const found = data.providers.filter((provider) => (!access || access.includes(provider.access)) && (!origin || origin.includes(provider.origin)) && words.every((word) => `${provider.id} ${provider.name}`.toLowerCase().includes(word)))
-        .sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
-      return { meta: brief(meta), ...page(found, ...paging(values)) };
-    });
+    return json(() => ({ meta: brief(meta), ...page(filterProviders(data.providers, values), ...paging(values)) }));
   }
   const providerId = under("providers");
   if (providerId !== null) {

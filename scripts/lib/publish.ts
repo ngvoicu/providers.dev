@@ -420,7 +420,7 @@ export function publish(input: PublishOptions): PublishReport {
   try {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
-    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, meta, listings, piTable.providers, upstream.catalog);
+    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog);
     const examples = join(dataDir, "examples/examples.json");
     if (options.v2 && existsSync(examples)) copyFileSync(examples, join(next, "v2/examples.json"));
   } catch (error) {

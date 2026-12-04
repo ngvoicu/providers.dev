@@ -17,6 +17,7 @@ import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
+import { v2Generation } from "../../src/core/v2/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
@@ -31,9 +32,16 @@ export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
   const site = join(published, "site");
   cpSync(site, dist, { recursive: true, filter: (file) => !NOT_PLACED.has(relative(site, file).split("\\").join("/")) });
-  for (const asset of ["readings", "examples.json"]) {
-    const from = join(published, "v2", asset);
-    if (existsSync(from)) cpSync(from, join(dist, "data/v2", asset), { recursive: true });
+  const v2 = join(published, "v2");
+  if (existsSync(v2)) {
+    const meta = JSON.parse(readFileSync(join(v2, "meta.json"), "utf8")) as Meta;
+    const target = join(dist, "data/v2");
+    const generation = join(target, v2Generation(meta));
+    for (const asset of ["entries", "evidence", "evaluations", "readings", "openapi.json", "docs-api.txt"]) {
+      cpSync(join(v2, asset), join(generation, asset), { recursive: true });
+    }
+    const fixture = join(v2, "examples.json");
+    if (existsSync(fixture)) cpSync(fixture, join(target, "examples.json"));
   }
 }
 

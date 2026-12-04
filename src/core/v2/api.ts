@@ -1,15 +1,68 @@
-import { apiHeaders, etagMatches, representationTag, type ApiData } from "../api.ts";
 import type { z } from "zod";
+import { apiHeaders, etagMatches, representationTag, type ApiData } from "../api.ts";
+import type { BundleData } from "../bundle.ts";
 import { RETRY_AFTER_S } from "../pages.ts";
-import type { Meta } from "./contract.ts";
+import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
+import { page } from "../resources.ts";
+import type { EntryJSON, Meta, ProviderHeader, Snapshot, SummaryJSON } from "./contract.ts";
+import { API_VERSION, parseExpand, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
 
-export const V2_ASSETS = "/data/v2";
-export const isV2 = (path: string): boolean => path === "/api/v2" || path.startsWith("/api/v2/");
+export const isV2 = (path: string): boolean => path === V2_BASE || path.startsWith(`${V2_BASE}/`);
 const providerId = /^[a-z0-9][a-z0-9._-]*$/;
 
-export function readingDirectory(bytes: string) {
+type PublishedSnapshot = z.infer<typeof Snapshot>;
+type Header = z.infer<typeof ProviderHeader>;
+interface V2Index { meta: PublishedSnapshot; providers: Header[]; entries: SummaryJSON[] }
+interface BrowseRow extends QueryRow { summary: SummaryJSON }
+
+const sameSnapshot = (a: PublishedSnapshot, b: PublishedSnapshot): boolean =>
+  a.contract_version === b.contract_version && a.generated_at === b.generated_at && a.dataset_version === b.dataset_version;
+
+/** Compile the compact v2 index once per isolate, on the first catalog request. */
+export function readingDirectory(bytes: string, indexText?: string) {
   const meta = JSON.parse(bytes) as z.infer<typeof Meta>;
-  return { bytes, meta, providers: new Set(meta.directory.providers) };
+  const snapshot = { contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
+  let catalog: ReturnType<typeof browseIndex> | undefined;
+  return {
+    bytes, snapshot, providers: new Set(meta.directory.providers),
+    catalog(data: BundleData) {
+      if (catalog) return catalog;
+      if (indexText === undefined) return null;
+      const index = JSON.parse(indexText) as V2Index;
+      if (!sameSnapshot(index.meta, snapshot)) return null;
+      return catalog = browseIndex(index, data);
+    },
+  };
+}
+
+function browseIndex(index: V2Index, data: BundleData) {
+  const summaries = new Map(index.entries.map((row) => [`${row.provider}/${row.model}`, row]));
+  const headers = new Map(index.providers.map((header) => [header.id, header]));
+  const providers = data.providers.map((provider) => {
+    const header = headers.get(provider.id);
+    if (!header) throw new Error(`Missing v2 provider ${provider.id}.`);
+    return { ...provider, header };
+  });
+  const rows: BrowseRow[] = data.rows.map((row) => {
+    const summary = summaries.get(row.ref);
+    if (!summary) throw new Error(`Missing v2 summary ${row.ref}.`);
+    return {
+      ...row, summary,
+      name: summary.name, family: summary.family, canonical_id: summary.canonical_id, type: summary.type,
+      origin: summary.origin, cache: summary.cache, release_date: summary.release_date, verified: summary.verified,
+      context: summary.limits.context, max_output: summary.limits.max_output, evaluation_count: summary.evaluation_count,
+      price_in: summary.price.input, price_out: summary.price.output,
+      safe: { ...row.safe, input_window: { value: summary.limits.input_window } },
+    };
+  });
+  const byProvider = new Map<string, SummaryJSON[]>();
+  for (const summary of index.entries) {
+    const { provider } = summary;
+    if (!byProvider.has(provider)) byProvider.set(provider, []);
+    byProvider.get(provider)!.push(summary);
+  }
+  for (const entries of byProvider.values()) entries.sort((a, b) => a.name.localeCompare(b.name) || a.model.localeCompare(b.model));
+  return { rows, byRef: new Map(rows.map((row) => [row.ref, row])), providers, headers, byProvider };
 }
 
 export async function handleV2(request: Request, data: ApiData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
@@ -22,6 +75,7 @@ export async function handleV2(request: Request, data: ApiData, directory?: Retu
       status, headers: apiHeaders(data.meta, { "Cache-Control": "no-store", ...extra }),
     });
   const notFound = () => fail(404, "not_found", "No such v2 resource.");
+  const invalid = (message: string) => fail(400, "invalid_parameters", message);
   const incomplete = () => fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
   if (request.method === "OPTIONS") {
     headers.set("Access-Control-Max-Age", "86400");
@@ -30,31 +84,101 @@ export async function handleV2(request: Request, data: ApiData, directory?: Retu
   if (request.method !== "GET" && !head) {
     return fail(405, "method_not_allowed", "This API is read-only. Use GET.", { Allow: "GET, HEAD, OPTIONS" });
   }
-  const isMeta = path === "/api/v2/meta";
-  const isExamples = path === "/api/v2/examples.json";
-  const match = /^\/api\/v2\/readings\/([^/]+)$/.exec(path);
-  if (!isMeta && !isExamples && !match) return notFound();
-  if (url.searchParams.size > 0) return fail(400, "invalid_parameters", "This resource accepts no query parameters.");
 
-  if (!isExamples && (!directory || directory.meta.contract_version !== 2 ||
-    directory.meta.dataset_version !== data.meta.dataset_version || directory.meta.generated_at !== data.meta.generated_at)) return incomplete();
-  let piece = isExamples ? "examples.json" : "meta.json";
-  if (match) {
-    let provider: string;
-    try { provider = decodeURIComponent(match[1]!); } catch { return notFound(); }
-    if (!providerId.test(provider)) return notFound();
-    if (!directory?.providers.has(provider)) return notFound();
-    piece = `readings/${provider}.json`;
+  const examples = path === V2_PATHS.examples;
+  const metaRoute = path === V2_PATHS.meta;
+  const openapi = path === V2_PATHS.openapi;
+  const docs = path === V2_PATHS.docs;
+  const entries = path === V2_PATHS.entries;
+  const providers = path === V2_PATHS.providers;
+  const providerRoute = /^\/api\/v2\/(providers|readings)\/([^/]+)$/.exec(path);
+  const entryRoute = /^\/api\/v2\/entries\/([^/]+)\/(.+)$/.exec(path);
+  if (!examples && !metaRoute && !openapi && !docs && !entries && !providers && !providerRoute && !entryRoute) return notFound();
+
+  const expand = parseExpand(url.searchParams.getAll("expand"));
+  if (!entries && !providers) {
+    if (entryRoute) {
+      if (!expand || [...url.searchParams.keys()].some((key) => key !== "expand")) return invalid("Use one expand parameter with a comma-separated selection of evidence and evaluations.");
+    } else if (url.searchParams.size > 0) return invalid("This resource accepts no query parameters.");
   }
-  const asset = isMeta ? new Response(directory!.bytes) : await data.asset(`${V2_ASSETS}/${piece}`);
-  if (!asset?.body) return incomplete();
-  if (isExamples) {
+  const snapshot = directory?.snapshot;
+  if (!examples && (!snapshot || snapshot.contract_version !== 2 || snapshot.dataset_version !== data.meta.dataset_version || snapshot.generated_at !== data.meta.generated_at)) return incomplete();
+
+  const asset = (piece: string) => data.asset(`${V2_ASSETS}/${v2Generation(data.meta)}/${piece}`);
+  const send = async (key: string, body: () => BodyInit | null, file?: Response): Promise<Response> => {
+    const tag = await representationTag(JSON.stringify([API_VERSION, data.meta.dataset_version, data.meta.generated_at, key, file?.headers.get("ETag") ?? null]));
+    headers.set("ETag", tag);
+    const unchanged = etagMatches(request, tag);
+    if (head || unchanged) await file?.body?.cancel();
+    return new Response(head || unchanged ? null : body(), { status: unchanged ? 304 : 200, headers });
+  };
+  const fromFile = async (source: Promise<Response | null>, key: string) => {
+    const file = await source;
+    return file?.body ? send(key, () => file.body, file) : incomplete();
+  };
+
+  if (examples) {
     // Worked cases have their own pinned publication, independent of the current data refresh.
     for (const name of ["X-Dataset-Version", "X-Dataset-Generated-At", "X-Upstream-Fetched-At"]) headers.delete(name);
+    return fromFile(data.asset(`${V2_ASSETS}/examples.json`), path);
   }
-  const tag = asset.headers.get("ETag") ?? await representationTag(`v2:${data.meta.dataset_version}:${data.meta.generated_at}:${piece}`);
-  headers.set("ETag", tag);
-  const unchanged = etagMatches(request, tag);
-  if (head || unchanged) await asset.body.cancel();
-  return new Response(head || unchanged ? null : asset.body, { status: unchanged ? 304 : 200, headers });
+  if (metaRoute) return send(path, () => directory!.bytes);
+  if (openapi) return fromFile(asset("openapi.json"), path);
+  if (docs) {
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    return fromFile(asset("docs-api.txt"), path);
+  }
+
+  let provider = "";
+  let model = "";
+  try {
+    if (entryRoute) {
+      provider = decodeURIComponent(entryRoute[1]!);
+      model = entryRoute[2]!.split("/").map(decodeURIComponent).join("/");
+    } else if (providerRoute) provider = decodeURIComponent(providerRoute[2]!);
+  } catch {
+    return invalid("The identifier is not valid URL encoding.");
+  }
+  if ((entryRoute || providerRoute) && !providerId.test(provider)) return notFound();
+  if (providerRoute?.[1] === "readings") {
+    if (!directory!.providers.has(provider)) return notFound();
+    return fromFile(asset(`readings/${provider}.json`), `${V2_BASE}/readings/${provider}`);
+  }
+
+  const query = entries ? parseQuery(url.searchParams) : null;
+  const providerQuery = providers ? parseParams(url.searchParams, PROVIDER_PARAMS) : null;
+  if (query?.ok === false || providerQuery?.ok === false) return invalid("One or more query parameters are not valid.");
+  const catalog = directory!.catalog(data);
+  if (!catalog) return incomplete();
+  if (query?.ok) {
+    const today = query.query.max_age_months === undefined ? undefined : utcToday();
+    return send(`${path}?${serializeQuery(query.query)}:${today ?? ""}`, () => {
+      const { data: rows, ...counts } = runQuery(catalog.rows, query.query, today);
+      return JSON.stringify({ meta: snapshot, ...counts, data: rows.map((row) => row.summary) });
+    });
+  }
+  if (providerQuery?.ok) {
+    const { values } = providerQuery;
+    return send(`${path}?${url.searchParams.toString()}`, () => {
+      const found = filterProviders(catalog.providers, values).map(({ header }) => header);
+      return JSON.stringify({ meta: snapshot, ...page(found, (values.limit as number | undefined) ?? DEFAULT_LIMIT, (values.offset as number | undefined) ?? 0) });
+    });
+  }
+  if (providerRoute) {
+    const header = catalog.headers.get(provider);
+    if (!header) return notFound();
+    return send(`${V2_PATHS.providers}/${provider}`, () => JSON.stringify({ meta: snapshot, data: { provider: header, entries: catalog.byProvider.get(provider) ?? [] } }));
+  }
+  const row = catalog.byRef.get(`${provider}/${model}`);
+  if (!row) return notFound();
+  const parts = ["entries", ...expand!];
+  const values = await Promise.all(parts.map(async (part) => {
+    const file = await asset(`${part}/${provider}/${row.shard}.json`);
+    if (!file) return undefined;
+    const index = await file.json() as Record<string, unknown>;
+    return Object.hasOwn(index, model) ? index[model] : undefined;
+  }));
+  if (values.some((value) => value === undefined)) return incomplete();
+  const key = `${V2_PATHS.entries}/${provider}/${encodeURIComponent(model)}?expand=${expand!.join(",")}`;
+  return send(key, () => JSON.stringify({ meta: snapshot, data: { ...(values[0] as EntryJSON), ...Object.fromEntries(expand!.map((part, index) => [part, values[index + 1]])) } }));
 }

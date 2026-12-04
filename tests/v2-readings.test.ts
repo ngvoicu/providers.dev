@@ -1,13 +1,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { z } from "zod";
+import type { z } from "zod";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import type { Listing } from "../src/core/listings.ts";
 import { ext, type Catalog } from "../src/core/schema.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 import { captureBlockTtls, forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite, type Attempt } from "../src/core/v2/claude.ts";
-import { AccountForecast, AnsweredAttempt, ClaudeTtl, Directory, Facts, Meta, One, ProviderReadings, Snapshot } from "../src/core/v2/contract.ts";
+import { AnsweredAttempt, Examples, Facts, Meta, One, ProviderReadings, Snapshot, type ExampleCase } from "../src/core/v2/contract.ts";
 import { piInput, registration } from "../src/core/v2/entries.ts";
 import { evaluateReading, type ModelReading } from "../src/core/v2/readings.ts";
 import { match, normalizeFacts } from "../src/core/v2/rules.ts";
@@ -21,27 +22,12 @@ const metaText = read("v2/meta.json");
 const meta = Meta.parse(JSON.parse(metaText));
 const providerSchema = One(ProviderReadings);
 const pin = "e055e6d6ed7313ee";
-const json = z.record(z.string(), z.json());
-const key = AnsweredAttempt.pick({ request_id: true, attempt_id: true, account: true, entry: true });
-const wireAttempt = AnsweredAttempt.pick({ request_id: true, attempt_id: true, account: true, entry: true, api: true, write_tokens: true });
-const caseSchema = z.strictObject({
-  id: z.string().min(1), route: z.strictObject({ provider: z.string(), model: z.string() }), facts: json, expect: json,
-  client: z.string().optional(), body: json.optional(), block: json.optional(),
-  snapshot: providerSchema.optional(), snapshot_case: z.string().optional(),
-  forecast: AccountForecast.optional(), forecast_block: z.strictObject({
-    ttl: ClaudeTtl.nullable(), preserved: z.boolean(), eligible: z.boolean().nullable(),
-    client_default: z.enum(["claude:plan-default", "claude:subagent-default"]).nullable(),
-  }).optional(),
-  answer: key.optional(), observed_attempt: wireAttempt.optional(),
-  observation: z.strictObject({ body: json.nullable(), status: z.string().nullable(), overage: z.string().nullable(), credential_attributed: z.boolean() }).optional(),
-  total: z.int().nonnegative().nullable().optional(),
-});
 const fixtureFile = readFileSync(join(ROOT, "data/examples/examples.json"), "utf8");
-const fixture = Snapshot.extend({ directory: Directory, providers: z.array(ProviderReadings), cases: z.array(caseSchema) }).parse(JSON.parse(fixtureFile));
+const fixture = Examples.parse(JSON.parse(fixtureFile));
 const providers = new Map(fixture.providers.map(({ provider, readings }) => [provider, new Map(readings.map((row) => [row.model, row]))]));
 const byId = new Map(fixture.cases.map((vector) => [vector.id, vector]));
 
-function findFixture(vector: z.infer<typeof caseSchema>): { generatedAt: string; reading: ModelReading } {
+function findFixture(vector: z.infer<typeof ExampleCase>): { generatedAt: string; reading: ModelReading } {
   const { provider, model } = vector.route;
   const alternate = vector.snapshot ?? (vector.snapshot_case ? byId.get(vector.snapshot_case)?.snapshot : undefined);
   if ((vector.snapshot_case && !alternate) || (alternate && alternate.data.provider !== provider)) throw new Error(vector.id);
@@ -233,18 +219,19 @@ it("serves v2 reading, metadata and byte-identical examples through the Worker",
   const worker = siteWorker(() => bundle, readingDirectory(metaText));
   const fetched: string[] = [];
   let miss = false;
+  const assets = `/data/v2/${v2Generation(meta)}/`;
   const send = (path: string, init?: RequestInit) => worker.fetch(new Request(`https://providers.dev${path}`, init), { ASSETS: {
     async fetch(input) {
       const url = new URL(input instanceof Request ? input.url : input);
       fetched.push(url.pathname);
       if (miss || !url.pathname.startsWith("/data/v2/")) return new Response(null, { status: 404 });
-      return new Response(read(url.pathname.replace("/data/", "")));
+      return new Response(read(url.pathname.replace(assets, "/data/v2/").replace("/data/", "")));
     },
   } });
   const path = "/api/v2/readings/openai";
   const response = await send(path);
   expect(response.status).toBe(200);
-  expect(fetched).toEqual(["/data/v2/readings/openai.json"]);
+  expect(fetched).toEqual([`${assets}readings/openai.json`]);
   expect(await response.text()).toEqual(read("v2/readings/openai.json"));
   const etag = response.headers.get("ETag")!;
   const head = await send(path, { method: "HEAD" });

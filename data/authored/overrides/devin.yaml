@@ -122,10 +122,7 @@ rules:
   # ---- Prices of Cognition's own models in Devin: Devin's models page, self-serve tab. The entries show the list
   # price the page gives (the owner's word, 2026-11-30): the free and reduced prices that come before it are not shown.
   - models: [swe-2]
-    reason: >-
-      Devin's models page says SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30,
-      2026 (Pacific time), not in Devin cloud sessions; then a reduced price through December 31, 2026, then list
-      pricing. Enterprise (ACU) plans pay the reduced price until December 31, 2026. The entry shows the list price.
+    reason: Devin's models page gives the list price for SWE-2 on Devin Desktop and Devin CLI. The entry shows that price.
     pricing:
       coverage: partial
       billing: per_use
@@ -140,19 +137,12 @@ rules:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
           date: "2026-11-29"
-          note: >-
-            Pricing "as of November 9, 2026", Self-serve tab: "SWE-2 is free for self-serve plans in Devin Desktop and
-            Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions. From
-            December 1 through December 31, 2026 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and
-            $0.05/1M cache reads. List pricing ($3.00/1M input, $15.00/1M output, $0.30/1M cache reads) applies
-            afterward." Enterprise (ACUs) tab: "SWE-2 costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads
-            through December 31, 2026 (Pacific time)." The free price (ending November 30, 2026) and the reduced
-            price (ending December 31, 2026) are promotional and are not shown: the entry shows the list price.
+          note: Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads.
     evidence:
       - kind: documented
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
-        note: '"SWE-2 is free for self-serve plans in Devin Desktop and Devin CLI through November 30, 2026 (Pacific time); it does not apply to Devin cloud sessions."'
+        note: Devin documents SWE-2 pricing for Desktop and CLI on its models page.
   - models: [swe-2-1]
     reason: >-
       Devin's models page says SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8,
@@ -197,8 +187,8 @@ rules:
   # the Enterprise (ACUs) tab lists the same rates for all of them. The "Fast" rows (other ids, twice the rates) are not
   # these entries. A cache price the table shows as "—" (0) is not a price and is not written. Long-context rates are
   # rules on the size of the request (above 272,000 or 200,000 tokens: the page's "272K" and "200K"), for the whole
-  # request, as the page's footnote says. Gemini 4 Argon shows its regular price, not the introductory price that
-  # ends 2026-12-01 08:00 UTC; the page gives no regular cache write price, so none is written. The lab's entry stays
+  # request, as the page's footnote says. Gemini 4 Argon shows its regular price. The page gives no regular cache
+  # write price, so none is written. The lab's entry stays
   # the reference model (canonical_id); its API price is no longer shown for these.
   # Not here: muse-wonder-1-0, which the page does not price (it keeps the lab's API price as a reference); swe-2 and
   # swe-2-1, above.
@@ -316,7 +306,7 @@ rules:
         date: "2026-12-04"
         note: "Devin prices \"DeepSeek V4.1 Flash High\", \"DeepSeek V4.1 Flash Low\", \"DeepSeek V4.1 Flash Max\", \"DeepSeek V4.1 Flash None\" on its models page (Self-serve and Enterprise (ACUs) tabs)."
   - models: [gemini-4-argon]
-    reason: "Devin's models page prices Gemini 4 Argon on Devin: the entry, there because it was measured on Devin, shows Devin's price, billed per use. The lab's model stays its reference model. The entry shows the regular price the page gives, $4 / $20 and $0.20 cache reads; the introductory price, which ends 2026-12-01 08:00 UTC, is not shown, and the page gives no regular cache write price."
+    reason: "Devin's models page states the regular per-use price of Gemini 4 Argon on Devin: $4 input, $20 output and $0.20 cache reads per million tokens. The lab's model stays its reference model. Devin gives no regular cache write price."
     pricing:
       coverage: partial
       billing: per_use
@@ -331,7 +321,7 @@ rules:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
           date: "2026-11-29"
-          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"Gemini 4 Argon High\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Low\": $2.00 | $0.10 | $2.00 | $10.00; \"Gemini 4 Argon Medium\": $2.00 | $0.10 | $2.00 | $10.00. The Enterprise (ACUs) tab lists the same rates. Self-serve tab note: \"Gemini 4 Argon costs $2.00/1M input, $10.00/1M output, and $0.10/1M cache reads until December 1, 2026 at 08:00 UTC. Regular pricing ($4.00 input, $20.00 output, and $0.20 cache reads per million tokens) applies afterward.\" Enterprise (ACUs) tab note: \"Gemini 4 Argon is 50% off list price until December 1, 2026 at 08:00 UTC.\" The introductory price ends December 1, 2026 at 08:00 UTC and is not shown: the entry shows the regular price. The note gives no regular cache write price, so no cache write price is shown."
+          note: Devin's models page gives the regular price as $4.00 per million input tokens, $20.00 per million output tokens and $0.20 per million cache reads. It gives no regular cache write rate.
     evidence:
       - kind: documented
         url: https://docs.devin.ai/desktop/models

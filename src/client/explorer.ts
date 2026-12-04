@@ -140,7 +140,7 @@ async function render(): Promise<void> {
       location.reload();
       return;
     }
-    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, providerNames, imported: result.meta.upstream_fetched_at.slice(0, 10), pi })).join("");
+    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today: { ...today, generated_at: result.meta.generated_at }, providerNames, imported: result.meta.upstream_fetched_at.slice(0, 10), pi })).join("");
     count.textContent = `${exact(result.total)} entries`;
     page.textContent = `Page ${Math.floor(result.offset / result.limit) + 1} of ${exact(Math.max(1, Math.ceil(result.total / result.limit)))}`;
     const linkTo = (link: HTMLAnchorElement, offset: number | null): void => {

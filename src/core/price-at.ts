@@ -202,6 +202,42 @@ function dateBoundaries(rules: readonly PricingRule[]): number[] {
   return [...found].sort((a, b) => a - b);
 }
 
+/** A condition as it can read from the publication onward. A false branch cannot match a new request. */
+function visibleCondition(condition: Condition, times: readonly number[]): Condition | boolean {
+  const states = times.map((at) => holdsAt(condition, at));
+  if (states.every((holds) => holds === false)) return false;
+  if (condition.kind === "not") {
+    const inner = visibleCondition(condition.condition, times);
+    if (typeof inner === "boolean") return !inner;
+    return inner === condition.condition ? condition : { ...condition, condition: inner };
+  }
+  if (condition.kind !== "all" && condition.kind !== "any") return condition;
+  const children = condition.conditions.map((child) => visibleCondition(child, times));
+  if (condition.kind === "any" && children.includes(true)) return true;
+  if (condition.kind === "all" && children.includes(false)) return false;
+  const remaining = children.filter((child) => typeof child !== "boolean");
+  if (remaining.length === 0) return condition.kind === "all";
+  if (remaining.length === condition.conditions.length && remaining.every((child, i) => child === condition.conditions[i])) return condition;
+  return remaining.length === 1 ? remaining[0]! : { ...condition, conditions: remaining };
+}
+
+/** View of tariff rules for HTML. Keep current/future terms and leave the underlying v1 publication intact. */
+export function visiblePricingRules(rules: readonly PricingRule[] | null, at: number): PricingRule[] {
+  return (rules ?? []).flatMap((rule) => {
+    if (!rule.when || !Number.isFinite(at)) return [rule];
+    const edges = dateBoundaries([rule]);
+    if (edges.length === 0) return [rule];
+    const when = visibleCondition(rule.when, [at, ...edges.filter((edge) => edge > at)]);
+    if (when === false) return [];
+    return [when === rule.when ? rule : { ...rule, when: when === true ? null : when }];
+  });
+}
+
+/** The list rate is already in effect when the introductory price's exclusive end is reached. */
+export function visibleIntroductory(intro: Pricing["introductory"], at: number): Pricing["introductory"] {
+  return intro && !(Date.parse(intro.list_from) <= at) ? intro : null;
+}
+
 /**
  * The sizes at which a predicate on `request.context_tokens` can change, as thresholds of a tier (a request above N
  * tokens): `gt N` and `lte N` change above N, `gte N` and `lt N` above N less 1, `eq N` at N. Whole numbers of 0 or more, ascending.

@@ -14,7 +14,7 @@ import type { JsonObject } from "../src/core/merge.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { derivePricing, pricingOf } from "../src/core/policies.ts";
 import type { Condition, PricingInput, PricingRuleInput } from "../src/core/policy-contract.ts";
-import { dateSpan, holdsAt, priceAt, priceAtPublication, type RateInEffect } from "../src/core/price-at.ts";
+import { dateSpan, holdsAt, priceAt, priceAtPublication, visiblePricingRules, type RateInEffect } from "../src/core/price-at.ts";
 import { conditionText, instantText } from "../src/core/conditions.ts";
 import { OverrideFile } from "../src/core/schema.ts";
 import { foldIntroductory } from "../src/core/introductory.ts";
@@ -392,6 +392,19 @@ describe("one price at the publication time, in the index and in a summary made 
       expect(summarize("p", model, entry!.shard, index.generated_at)).toEqual(entry);
     }
   });
+});
+
+it("hides expired upper-date rules without losing the live branch of an OR", () => {
+  const before = { kind: "predicate", field: "request.date", op: "lt", value: "2026-12-04T18:00:00Z" } as const;
+  const priority = { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" } as const;
+  const rules = derivePricing({ ...swe2.pricing!, rules: [
+    { ...swe2.pricing!.rules![0]!, id: "expires", when: before },
+    { ...swe2.pricing!.rules![0]!, id: "or-tier", when: { kind: "any", conditions: [before, priority] } },
+  ], evidence: [] }).rules!;
+  expect(visiblePricingRules(rules, at("2026-12-04T17:59:59Z"))).toHaveLength(2);
+  expect(visiblePricingRules(rules, at("2026-12-04T18:00:00Z"))).toEqual([
+    { ...rules[1], when: priority },
+  ]);
 });
 
 describe("devin/swe-2's schedule, built on several days", () => {

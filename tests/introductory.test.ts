@@ -162,6 +162,24 @@ describe("introductory prices of imported entries", () => {
     expect(rowHtml(summaryOf({ price_in: 2, price_out: 6, pricing: pricingOf(run(), "bricks", "grok") }), today)).not.toContain("Introductory");
   });
 
+  it("drops the expired introductory note in the catalog and entry description at the list-price boundary", () => {
+    const pricing = pricingOf(run(), "google", "argon");
+    const date = new Date("2026-12-01T00:00:00Z");
+    const entry = summaryOf({ price_in: 4, price_out: 20, pricing });
+    const row = rowHtml(entry, { today: { date, stale_after_days: 90 } });
+    expect(row).toContain('$4 <span class="muted">/</span> $20');
+    expect(row).not.toMatch(/introductory|until 30 Nov|from 1 Dec/i);
+    expect(priceWords(entry, +date)).toMatch(/^price \$4 \/ \$20 per 1M input \/ output tokens/);
+    expect(priceWords(entry, +date)).not.toMatch(/introductory|until 30 Nov|from 1 Dec/i);
+  });
+
+  const expiredPage = join(ROOT, "dist/entries/opencode/gemini-4-argon.html");
+  it.skipIf(!existsSync(expiredPage))("keeps expired promotional language out of the built detail page", () => {
+    const html = readFileSync(expiredPage, "utf8");
+    expect(html).toContain("The archived models.dev import records the introductory tariff.");
+    expect(html).not.toMatch(/before December 1|until 30 Nov|models\.dev gives this entry an introductory price, ending/i);
+  });
+
   const built = join(ROOT, "dist/entries/google/gemini-3.8-flash.md");
   it.skipIf(!existsSync(built))("the built page of google/gemini-3.8-flash says the list price is from 1 Jan 2027, after the introductory price", () => {
     const page = readFileSync(built, "utf8");
