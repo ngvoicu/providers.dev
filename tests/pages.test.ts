@@ -18,7 +18,9 @@ import { edge, fileLayer } from "./edge.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
 import type { Summary } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
-import type { Meta } from "../src/core/schema.ts";
+import type { ProviderReadings } from "../src/core/readings.ts";
+import type { Facets } from "../src/core/resources.ts";
+import type { Catalog, Meta } from "../src/core/schema.ts";
 import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 import { TEAM_OFFER } from "../src/core/owner.ts";
 
@@ -593,38 +595,56 @@ it("sends www and plain http at the edge to https://providers.dev in one step, a
   }
 });
 
-it("keeps a provider whose every entry a catalog rule leaves out, with no entries, in the API and on the pages", async () => {
+it("keeps listing-only providers in listings and readings after pruning them from the catalog and pages", async () => {
   const emptied = tempDataDir();
   const upstream = fixtureUpstream();
   upstream["old-router"] = { id: "old-router", name: "Old router", doc: "https://example.com", models: { "oldfam-1": { id: "oldfam-1", name: "Oldfam 1", family: "oldfam" }, "oldfam-1.5": { id: "oldfam-1.5", name: "Oldfam 1.5", family: "oldfam" } } };
+  upstream["empty-router"] = { id: "empty-router", name: "Empty router", models: {} };
   await sync({ dataDir: emptied, fetch: fetchReturning(JSON.stringify(upstream)) });
   writeAuthored(emptied);
   writeFileSync(join(emptied, "authored", "catalog-rules.yaml"), "exclude:\n  - { id: oldfam-before-2, family: oldfam, word: oldfam, before: \"2\", leaves_out: Oldfam before 2, reason: Editorial choice., date: \"2026-11-16\" }\n");
   const report = publish({ dataDir: emptied, rootDir: ROOT, now });
-  expect([report.errors, report.issues, report.meta?.counts.providers, report.meta?.exclusions[0]?.entries]).toEqual([[], [], 32, 2]);
+  expect([report.errors, report.issues, report.meta?.counts.providers, report.meta?.exclusions[0]?.entries]).toEqual([[], [], 31, 2]);
   const destination = tempDataDir();
   mkdirSync(join(destination, "site-shell"));
   writeFileSync(join(destination, "site-shell", "index.html"), shell);
   await buildSite(join(emptied, "published"), destination, { now });
   const site = edge(destination);
   const get = (path: string) => site.fetch(new Request(`https://providers.dev${path}`));
-  const provider = await (await get("/api/v1/providers/old-router?view=full")).json() as { data: { provider: { entry_count: number }; entries: unknown[]; models: Record<string, unknown> } };
-  expect([provider.data.provider.entry_count, provider.data.entries, provider.data.models]).toEqual([0, [], {}]);
+  for (const id of ["old-router", "empty-router"]) {
+    for (const view of ["", "?view=full"]) {
+      const response = await get(`/api/v1/providers/${id}${view}`);
+      expect(response.status).toBe(404);
+      expect(await response.json()).toMatchObject({ error: { code: "provider_not_found" } });
+    }
+    expect((await get(`/providers/${id}/`)).status).toBe(404);
+  }
   const entries = await (await get("/api/v1/entries?provider=old-router&q=oldfam")).json() as { total: number; data: unknown[] };
   expect([entries.total, entries.data]).toEqual([0, []]);
   expect((await get("/api/v1/entries/old-router/oldfam-1")).status).toBe(404);
-  const providers = await (await get("/api/v1/providers?q=Old")).json() as { data: { id: string; entry_count: number }[] };
-  expect(providers.data).toEqual([expect.objectContaining({ id: "old-router", entry_count: 0 })]);
-  const page = await get("/providers/old-router/");
-  expect(page.status).toBe(200);
-  // Its entries are left out; the models models.dev lists for it are still the provider's models, with no entry.
-  const html = await page.text();
-  expect(html).toContain('<details class="more-models" open><summary><span class="count">2 models</span>');
-  expect(html).toContain('<span class="listed-name">Oldfam 1.5</span>');
+  const providers = await (await get("/api/v1/providers?limit=200")).json() as { data: { id: string; entry_count: number }[] };
+  expect(providers.data).toHaveLength(31);
+  expect(providers.data.every((row) => row.entry_count > 0)).toBe(true);
+  const providerIds = providers.data.map((row) => row.id).sort();
+  const catalog = await (await get("/api/v1/catalog")).json() as { data: Catalog };
+  expect(Object.keys(catalog.data).sort()).toEqual(providerIds);
+  expect(Object.values(catalog.data).every((row) => Object.keys(row.models).length > 0)).toBe(true);
+  expect(await (await get("/api.json")).json()).toEqual(catalog.data);
+  const facets = await (await get("/api/v1/facets")).json() as { data: Facets };
+  expect(facets.data.providers.map((row) => row.id).sort()).toEqual(providerIds);
+  const listing = await get("/api/v1/listings/old-router");
+  expect(listing.status).toBe(200);
+  expect(await listing.json()).toMatchObject({ data: { provider: "old-router", model_count: 2, models: [{ id: "oldfam-1", entry: null }, { id: "oldfam-1.5", entry: null }] } });
+  const readings = await get("/api/v1/readings/old-router");
+  expect(readings.status).toBe(200);
+  const { data } = await readings.json() as { data: ProviderReadings };
+  expect(data.readings.map((row) => [row.ref, row.entry])).toEqual([["old-router/oldfam-1", false], ["old-router/oldfam-1.5", false]]);
+  expect((await get("/api/v1/listings/empty-router")).status).toBe(404);
+  expect((await get("/api/v1/readings/empty-router")).status).toBe(404);
   expect((await get("/")).status).toBe(200);
   const providersPage = await get("/providers/");
   expect(providersPage.status).toBe(200);
-  expect(await providersPage.text()).toContain('<a href="/providers/old-router/">Old router</a>');
+  expect(await providersPage.text()).not.toContain('href="/providers/old-router/"');
 });
 
 // pi's catalog on the pages (design/pi-source.md, section h; step 6). A data directory of its own, with a pi snapshot:

@@ -28,7 +28,8 @@ function built() {
   const meta = json<{ dataset_version: string; generated_at: string }>(join(DATA, "meta.json"));
   const listings = json<Listing[]>(join(DATA, "listings.json")).map((one) => json<Listing>(join(DATA, "listings", `${one.provider}.json`)));
   const piProviders = json<PiProvider[]>(join(DATA, "pi-providers.json"));
-  const readings = index.providers.map((one) => json<ProviderReadings>(join(DATA, "readings", `${one.id}.json`)));
+  const readingProviders = new Set([...index.providers.map((one) => one.id), ...listings.map((one) => one.provider)]);
+  const readings = [...readingProviders].map((id) => json<ProviderReadings>(join(DATA, "readings", `${id}.json`)));
   // Pi's own catalog, for the Pi models no entry is for: the snapshot the build read.
   const piDir = join(ROOT, "data", "pi", "providers");
   const piModels = existsSync(piDir) ? Object.fromEntries(readdirSync(piDir).map((file) => { const one = json<{ id: string; models: Record<string, unknown> }>(join(piDir, file)); return [one.id, one.models]; })) : {};
@@ -38,8 +39,8 @@ function built() {
 describe("the readings of the build's dataset", () => {
   const data = built();
 
-  it("are one file per provider, every provider included, each of the contract's shape and as the build makes it", () => {
-    expect(readdirSync(join(DATA, "readings")).sort()).toEqual(data.index.providers.map((one) => `${one.id}.json`).sort());
+  it("are one file per catalog or listing provider, each of the contract's shape and as the build makes it", () => {
+    expect(readdirSync(join(DATA, "readings")).sort()).toEqual(data.readings.map((one) => `${one.provider}.json`).sort());
     for (const one of data.readings) expect(ProviderReadingsSchema.safeParse(one).success, one.provider).toBe(true);
     expect(data.readings).toEqual(JSON.parse(JSON.stringify(readingsOf(data.index, data.listings, data.piProviders))));
     const all = data.readings.flatMap((one) => one.readings);
@@ -63,17 +64,18 @@ describe("the readings of the build's dataset", () => {
       const { effort: _effort, ...old } = one;
       return old as unknown as Summary;
     });
+    const listings = data.listings.filter((one) => kept.has(one.provider));
     const readings = data.readings.filter((one) => kept.has(one.provider)).map((one) => ({ ...one, readings: one.readings.map((reading) => {
       const { effort_updates: _u, default_effort: _d, effort_by_api: _a, ...old } = reading;
       return old as unknown as Reading;
     }) }));
     // The build's function over the old summaries: every effort value unknown, the per-API list empty.
-    const made = readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, data.listings, data.piProviders).flatMap((one) => one.readings);
+    const made = readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, listings, data.piProviders).flatMap((one) => one.readings);
     expect(made.length).toBeGreaterThan(0);
     for (const one of made) expect([one.effort_updates, one.default_effort, one.effort_by_api], one.ref).toEqual([null, null, []]);
     // Both readers over the old answers, read as served (no effort keys) and as made here.
-    for (const held of [readings, readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, data.listings, data.piProviders)]) {
-      const result = compareReadings({ ...data.dataset, summaries }, held, {});
+    for (const held of [readings, readingsOf({ generated_at: data.meta.generated_at, providers: [...kept].map((id) => ({ id })), entries: summaries }, listings, data.piProviders)]) {
+      const result = compareReadings({ ...data.dataset, summaries, listings }, held, {});
       expect(result.first).toEqual([]);
       expect(result.differences).toBe(0);
       expect(result.cases).toBeGreaterThan(0);

@@ -88,9 +88,13 @@ export function loadAnswers(dir: string): Answers {
   };
 }
 
-/** Every provider's readings, as the site serves them, all of the dataset the other answers are of. */
-export async function fetchReadings(meta: Meta, get: Get = getJson): Promise<{ readings: ProviderReadings[]; bytes: number }> {
-  const ids = (await allPages(get, "/api/v1/providers", 200)).items.map((one) => (one as { id: string }).id).sort();
+const readingProviderIds = (answers: Answers): string[] =>
+  [...new Set([...(answers.dataset.summaries as Summary[]).map((one) => one.provider), ...(answers.dataset.listings as Listing[]).map((one) => one.provider)])].sort();
+
+/** Every catalog and listing provider's readings from the same dataset as the other answers. */
+export async function fetchReadings(answers: Answers, get: Get = getJson): Promise<{ readings: ProviderReadings[]; bytes: number }> {
+  const meta = metaOf(answers);
+  const ids = readingProviderIds(answers);
   const readings: ProviderReadings[] = [];
   let bytes = 0;
   for (let at = 0; at < ids.length; at += 8) {
@@ -106,7 +110,7 @@ export async function fetchReadings(meta: Meta, get: Get = getJson): Promise<{ r
 
 /** The readings made here, with the build's own function, from saved answers: for a dataset whose site served none. */
 export function readingsMadeFrom(answers: Answers): ProviderReadings[] {
-  const ids = [...new Set([...(answers.dataset.summaries as Summary[]).map((one) => one.provider), ...(answers.dataset.listings as Listing[]).map((one) => one.provider)])].sort();
+  const ids = readingProviderIds(answers);
   return readingsOf({ generated_at: metaOf(answers).generated_at, providers: ids.map((id) => ({ id })), entries: answers.dataset.summaries as Summary[] }, answers.dataset.listings as Listing[], answers.dataset.pi_providers as PiProvider[]);
 }
 

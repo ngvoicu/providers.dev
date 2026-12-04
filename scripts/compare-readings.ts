@@ -1,6 +1,6 @@
 // npm run compare:readings: the readings beside the reference reader over the live dataset (docs/design/
 // api-answers-first.md, section 2; scripts/lib/readings-compare.ts). It reads providers.dev's answers as a client does
-// (the summaries, the listings, Pi's providers, the providers) and Pi's catalog, and the readings: by default every
+// (the summaries, the listings, Pi's providers) and Pi's catalog, and the readings: by default every
 // provider's /api/v1/readings/{provider} as the site serves it; with --built, made here from those answers with the
 // build's own function, for a dataset whose site does not serve them yet. Every reading must give, read by the guide's
 // lines, the values the reference reader gives: it prints the counts and every difference, and fails on one.
@@ -25,7 +25,7 @@ async function main(): Promise<number> {
     readings = readingsMadeFrom(answers);
     log(`readings made here from those answers: ${readings.length} providers`);
   } else {
-    const served = await fetchReadings(meta);
+    const served = await fetchReadings(answers);
     readings = served.readings;
     log(`readings as served: ${readings.length} providers, ${served.bytes} bytes`);
   }

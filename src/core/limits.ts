@@ -75,7 +75,7 @@ export const ACCEPTED_AT_LEAST_PCT = 101;
 /** A limit evaluation as read here: `input_read` may be absent on one made before the key existed. */
 type LimitEvaluation = Omit<MeasuredLimit, "input_read"> & { input_read?: number | null };
 
-const positive = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
+export const positiveLimit = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null);
 const known = (value: number | null | undefined): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
 /**
@@ -85,9 +85,9 @@ const known = (value: number | null | undefined): number | null => (typeof value
  */
 export function documentedInput(limit: unknown, fromMeasurement: readonly string[]): { tokens: number; field: DocumentedField } | null {
   if (!isObject(limit)) return null;
-  const input = positive(limit.input);
+  const input = positiveLimit(limit.input);
   if (input !== null) return { tokens: input, field: "limit.input" };
-  const context = positive(limit.context);
+  const context = positiveLimit(limit.context);
   if (context !== null && !fromMeasurement.includes("context")) return { tokens: context, field: "limit.context" };
   return null;
 }

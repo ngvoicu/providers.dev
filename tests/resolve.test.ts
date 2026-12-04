@@ -200,7 +200,7 @@ describe("resolve: overrides", () => {
     expect(ext(catalog.lab!.models["model-a"]!).provenance).toEqual([]);
   });
 
-  it("publishes false and zero, hides an unknown, and removes a deletion", () => {
+  it("publishes false, marks unknown token limits, and records deletions", () => {
     const { catalog } = resolve(
       input([
         {
@@ -214,10 +214,10 @@ describe("resolve: overrides", () => {
     );
     const a = catalog.lab!.models["model-a"]!;
     expect(a.capabilities).toEqual({ temperature: false });
-    expect(a.limit).toEqual({ output: 0 });
+    expect(a.limit).toEqual({});
     expect(ext(a).provenance?.map((change) => [change.path, change.op])).toEqual([
       ["capabilities.temperature", "set"],
-      ["limit.output", "set"],
+      ["limit.output", "unknown"],
       ["limit.context", "unknown"],
     ]);
     const b = catalog.lab!.models["model-b"]!;
@@ -908,7 +908,7 @@ describe("resolve: measurements", () => {
       }
     });
 
-    it("leaves limit, limits.measured, limits.from_measurement, verified and origin as they were", () => {
+    it("keeps the previous limits and evidence after clearing non-positive token limits", () => {
       const { catalog } = resolved();
       const now = Object.fromEntries(Object.values(catalog).flatMap((provider) => Object.values(provider.models).map((model) => {
         const extension = ext(model);
@@ -917,7 +917,7 @@ describe("resolve: measurements", () => {
         const measured = extension.limits.measured.map(({ client_kind: _kind, ...item }) => item);
         return [`${provider.id}/${model.id}`, { limit: model.limit ?? null, measured, from_measurement: extension.limits.from_measurement, verified: extension.verified, origin: extension.origin }];
       })));
-      expect(now).toEqual(BEFORE_INPUT_WINDOW);
+      expect(now).toEqual({ ...BEFORE_INPUT_WINDOW, "lab/model-d": { ...BEFORE_INPUT_WINDOW["lab/model-d"], limit: {} } });
     });
   });
 

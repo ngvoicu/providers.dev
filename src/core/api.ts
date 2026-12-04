@@ -451,10 +451,10 @@ export async function handleApi(request: Request, data: ApiData): Promise<Respon
     }
     const values = params([]);
     if (values instanceof Response) return values;
-    // Every provider has its file, with no reading where it has no entry and no listing.
-    if (!data.providers.some((item) => item.id === id)) return fail(meta, 404, "provider_not_found", `No provider "${id}". GET ${BASE}/providers lists them.`);
     const asset = await data.asset(readingsFile(id));
-    return asset?.body ? passed(asset, true) : missing(`the readings of ${id}`);
+    if (asset?.body) return passed(asset, true);
+    if (data.providers.some((item) => item.id === id)) return missing(`the readings of ${id}`);
+    return fail(meta, 404, "provider_not_found", `No readings for "${id}". GET ${BASE}/providers lists providers with entries. GET ${BASE}/listings lists providers with model lists.`);
   }
 
   // ---- entries: a model at a provider

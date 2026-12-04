@@ -295,6 +295,10 @@ export function publish(input: PublishOptions): PublishReport {
     ...(listed ? { listed: { providers: listed.providers } } : {}),
   });
   const listings = built.listings;
+  // Catalog rules can leave a provider with listings and no entries. Keep its lists and publish only providers with entries in the catalog.
+  for (const [id, provider] of Object.entries(catalog)) {
+    if (Object.keys(provider.models).length === 0) delete catalog[id];
+  }
   issues.push(...built.issues);
   // Counted, not named: a name from the discovery file reaches /api/v1/meta only as a listing's published client.
   if (unmapped.size > 0) {
@@ -474,8 +478,8 @@ function writeSnapshot(dir: string, catalog: Catalog, index: Index, meta: Meta, 
   writeFileSync(join(data, "listings.json"), compact(listings.map((listing) => ({ ...listing, models: null }))));
   mkdirSync(join(data, "listings"), { recursive: true });
   for (const listing of listings) writeFileSync(join(data, "listings", `${listing.provider}.json`), compact(listing));
-  // The readings: every model of a provider as a client reads it, one file per provider, every provider included (a
-  // provider with no entry and no listing has none: []). What /api/v1/readings/{provider} passes through.
+  // The readings: every model of a provider as a client reads it, one file per catalog or listing provider.
+  // What /api/v1/readings/{provider} passes through.
   mkdirSync(join(data, "readings"), { recursive: true });
   for (const one of readingsOf(index, listings, piProviderList)) writeFileSync(join(data, "readings", `${one.provider}.json`), compact(one));
   // The working-day benchmark: the benchmark, written also with no run (every list empty), each run and each scenario

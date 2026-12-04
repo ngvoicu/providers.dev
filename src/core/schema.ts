@@ -5,7 +5,7 @@ import type { EntryCache } from "./cache.ts";
 import type { Effort } from "./effort.ts";
 import type { InputWindow } from "./limits.ts";
 import { CacheRetentionDeclarationSchema } from "./cache-contract.ts";
-import { ModelMetadataShape } from "./metadata-contract.ts";
+import { LimitSchema, ModelMetadataShape } from "./metadata-contract.ts";
 import { PricingDeclarationSchema, RequestControlDeclarationsSchema, type Pricing, type RequestControls } from "./policy-contract.ts";
 import type { Change, Json, JsonObject } from "./merge.ts";
 import type { PiBlock } from "./pi.ts";
@@ -20,7 +20,12 @@ export const PROVIDER_ID = /^[a-z0-9][a-z0-9._-]*$/;
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-11-13");
 
 // ---- upstream (models.dev v2). Lenient on purpose: we check identity and the fields we read, and keep the rest.
-export const UpstreamModel = z.looseObject(ModelMetadataShape);
+// The import can use non-positive numbers or null for unknown limits. The published v1 keys remain optional numbers.
+const upstreamTokenLimit = z.number().nullish();
+export const UpstreamModel = z.looseObject({
+  ...ModelMetadataShape,
+  limit: LimitSchema.extend({ context: upstreamTokenLimit, input: upstreamTokenLimit, output: upstreamTokenLimit }).optional(),
+});
 
 export const UpstreamProvider = z.looseObject({
   id: z.string().regex(PROVIDER_ID),

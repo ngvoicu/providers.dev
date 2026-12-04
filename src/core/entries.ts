@@ -2,7 +2,7 @@
 // The website tables, /api/v1/entries and the compact index all use these summaries, built once by buildIndex().
 import type { Effort } from "./effort.ts";
 import { cacheFacts, type CacheLifetimeRecord, type CacheMode, type CacheRetention, type CacheSupport, type Support } from "./cache.ts";
-import type { InputWindow } from "./limits.ts";
+import { positiveLimit, type InputWindow } from "./limits.ts";
 import { isObject, type JsonObject } from "./merge.ts";
 import type { PiSummary } from "./pi.ts";
 import type { SafePrice, SafeValues } from "./safe.ts";
@@ -150,7 +150,6 @@ export function shardsOf(models: readonly (readonly [string, unknown])[]): numbe
 }
 
 const text = (value: unknown): string | null => (typeof value === "string" && value ? value : null);
-const count = (value: unknown): number | null => (typeof value === "number" && Number.isFinite(value) ? value : null);
 
 /** The base price of one side of `cost.text`. A price in another unit (per character) is not a price per token. */
 export function basePrice(pricing: Pricing, side: "input" | "output"): number | null {
@@ -195,8 +194,8 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     release_date: text(model.release_date),
     access: extension.access,
     origin: extension.origin === "added" ? "added" : touched ? "modified" : "upstream",
-    context: count(limit.context),
-    input: count(limit.input),
+    context: positiveLimit(limit.context),
+    input: positiveLimit(limit.input),
     max_output: extension.safe.max_output.value,
     input_window: extension.limits.input_window,
     safe: extension.safe,

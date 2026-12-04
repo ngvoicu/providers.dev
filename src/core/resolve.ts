@@ -23,8 +23,8 @@ import {
   type LifetimeSource,
   type RetentionEvidence,
 } from "./cache.ts";
-import { documentedInput, inputWindow, windowMeasurement, type DocumentedField, type LimitSource } from "./limits.ts";
-import { clone, isObject, mergePatch, type Change, type Json, type JsonObject } from "./merge.ts";
+import { documentedInput, inputWindow, positiveLimit, windowMeasurement, type DocumentedField, type LimitSource } from "./limits.ts";
+import { clone, isObject, mergePatch, normalizeLimits, type Change, type Json, type JsonObject } from "./merge.ts";
 import { controlsOf, priceParts, pricingOf, retentionFromControl } from "./policies.ts";
 import { foldIntroductory, introductoryNote, introductoryPrice } from "./introductory.ts";
 import { layCounted, layReferences } from "./reference.ts";
@@ -900,8 +900,8 @@ export function resolve(input: ResolveInput): ResolveResult {
         route: limit.route,
         route_label: routeLabel(limit.route),
         ...clientOf(limit.client),
-        context: tokens(limit.context),
-        output: tokens(limit.output),
+        context: positiveLimit(limit.context),
+        output: positiveLimit(limit.output),
         input_accepted: tokens(limit.input_accepted),
         input_refused: tokens(limit.input_refused),
         input_read: tokens(limit.input_read),
@@ -1021,7 +1021,12 @@ export function resolve(input: ResolveInput): ResolveResult {
   // The draft record of every entry as it stands before step 6 publishes them: step 6 reads the corrections and the
   // evidence of the entry whose price a subscription entry refers to, whichever of the two is published first.
   const drafts = new Map<PublishedModel, DraftModel>();
-  for (const provider of Object.values(catalog)) for (const model of Object.values(provider.models)) drafts.set(model, modelExt(model));
+  for (const provider of Object.values(catalog)) {
+    for (const model of Object.values(provider.models)) {
+      normalizeLimits(model);
+      drafts.set(model, modelExt(model));
+    }
+  }
   /** The newest of dated sources, and its URL; the first listed among equals. */
   const newestSource = (sources: readonly { date?: string | null; url: string }[]): Dated => {
     let best: Dated = { date: null, evidence_url: null };
@@ -1032,7 +1037,7 @@ export function resolve(input: ResolveInput): ResolveResult {
   const readingOf = (model: JsonObject | undefined, fromMeasurement: readonly string[], pricing: Pricing | null): EntryReading => {
     const limit = model && isObject(model.limit) ? model.limit : {};
     const window = model ? documentedInput(limit, fromMeasurement) : null;
-    const output = typeof limit.output === "number" && limit.output > 0 && !fromMeasurement.includes("output") ? limit.output : null;
+    const output = fromMeasurement.includes("output") ? null : positiveLimit(limit.output);
     const items = model ? documentedItems(documentedCaching(model), () => ({ source: "models.dev", date: null })) : [];
     const lowestOf = (profile: "short" | "long"): number | null => {
       const values = items.filter((item) => item.retention_profile === profile).map((item) => item.lifetime_s);
@@ -1321,7 +1326,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         return { ...importedOwner, cost: cost as Json };
       })();
       const importedPrice = importedPriced ? pricingOf(importedPriced, extension.access, reference, [], undefined, ownPrice) : null;
-      const contextOf = isObject(model.limit) && typeof model.limit.context === "number" && model.limit.context > 0 && !fromMeasurement.includes("context") ? model.limit.context : null;
+      const contextOf = isObject(model.limit) && !fromMeasurement.includes("context") ? positiveLimit(model.limit.context) : null;
       const kindOf = (profile: "short" | "long"): ClientKind | null => cache.lifetime.lifetimes.find((item) => item.retention_profile === profile && item.chosen)?.client_kind ?? null;
       // The entry as its provider's documentation states it (D3): its own record for the limits and the lifetimes; for
       // the price, the record of the entry whose price it is, so a subscription entry has the documented price of the

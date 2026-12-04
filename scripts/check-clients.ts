@@ -68,7 +68,7 @@ async function main(): Promise<number> {
   const answers: Answers = args.dataset ? loadAnswers(resolve(args.dataset)) : await fetchAnswers();
   log(`providers.dev: dataset ${metaOf(answers).dataset_version} of ${metaOf(answers).generated_at}, ${answers.dataset.summaries.length} entries`);
   // The expected values: the readings, as served, or as saved beside the answers (made from them where none were saved).
-  const { readings, made } = args.dataset ? loadReadings(resolve(args.dataset), answers) : { ...(await fetchReadings(metaOf(answers))), made: false };
+  const { readings, made } = args.dataset ? loadReadings(resolve(args.dataset), answers) : { ...(await fetchReadings(answers)), made: false };
   log(`readings: ${readings.length} providers, ${made ? "made here from the saved answers, which hold none" : args.dataset ? "as saved" : "as served"}`);
   const held = heldOf(metaOf(answers).generated_at, readings, answers.dataset.pi_providers);
   // The keys offer the models written for them: providers.dev's entries at their provider.

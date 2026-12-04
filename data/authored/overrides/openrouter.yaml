@@ -480,3 +480,25 @@ rules:
     evidence:
       - *orListPrice
       - *orEndpoints
+  - models:
+      - google/gemini-3.1-flash-tts-preview
+      - google/gemini-3.8-flash-lite-tts
+      - google/gemini-3.8-flash-tts
+    set:
+      limit: { context: 32768, input: 8192 }
+    reason: >-
+      OpenRouter lists a 32,768-token context and a separate 8,192-token prompt cap for all three speech models.
+      The 16,384-token audio completion cap is independent of the prompt cap.
+    evidence:
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models/google/gemini-3.1-flash-tts-preview/endpoints
+        date: "2026-12-04"
+        note: "The Google Vertex endpoint lists context_length 32768, max_prompt_tokens 8192 and max_completion_tokens 16384."
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models/google/gemini-3.8-flash-lite-tts/endpoints
+        date: "2026-12-04"
+        note: "Both Google endpoints list context_length 32768, max_prompt_tokens 8192 and max_completion_tokens 16384."
+      - kind: listed
+        url: https://openrouter.ai/api/v1/models/google/gemini-3.8-flash-tts/endpoints
+        date: "2026-12-04"
+        note: "Both Google endpoints list context_length 32768, max_prompt_tokens 8192 and max_completion_tokens 16384."

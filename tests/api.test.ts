@@ -1056,7 +1056,7 @@ describe("the contract", () => {
     }
     expect(lost).toEqual([]);
 
-    // The models.dev part of an entry nobody corrected is the import, unchanged.
+    // The models.dev part of an entry nobody corrected preserves the import's facts and omits unknown token limits.
     const upstream = loadUpstream(join(dir, ".."))!.catalog;
     const changed: string[] = [];
     let compared = 0;
@@ -1065,8 +1065,15 @@ describe("the contract", () => {
         const extension = entry.providers_dev as unknown as ModelExtension;
         if (extension.origin !== "upstream" || extension.provenance.length > 0) continue;
         const { providers_dev: _ours, ...imported } = entry;
+        const source = upstream[id]?.models[modelId];
+        const expected = source?.limit ? {
+          ...source,
+          limit: Object.fromEntries(Object.entries(source.limit).filter(([field, value]) =>
+            !["context", "input", "output"].includes(field) || (typeof value === "number" && value > 0),
+          )),
+        } : source;
         compared += 1;
-        if (!isDeepStrictEqual(imported, upstream[id]?.models[modelId])) changed.push(`${id}/${modelId}`);
+        if (!isDeepStrictEqual(imported, expected)) changed.push(`${id}/${modelId}`);
       }
     }
     expect(compared).toBeGreaterThan(0);

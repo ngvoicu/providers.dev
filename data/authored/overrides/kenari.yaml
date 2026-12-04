@@ -1,4 +1,4 @@
-# Release dates of entries, from the lab's own sources where they differ from the date models.dev gives.
+# Entry corrections from provider documentation and model lists.
 provider: kenari
 rules:
   - models: [gpt-image-2-6-flare, gpt-image-2-6-sunburst]
@@ -11,3 +11,21 @@ rules:
         url: https://developers.openai.com/api/docs/changelog
         date: "2026-11-29"
         note: 'Under "Nov 4" (2026): "Feature · Model: gpt-image-2.6-sunburst · Model: gpt-image-2.6-flare ... Released GPT-Image-2.6 Sunburst and GPT-Image-2.6 Flare for image generation and editing". The entry under "Oct 28" is about API credits for ChatGPT subscribers.'
+  - models: [gemini-3-8-flash-lite-tts]
+    set:
+      limit: { context: null, output: null }
+    unknown:
+      input_window: { kind: not_published, text: "Kenari caps speech input at 2,500 characters and publishes no token limit for this route." }
+      max_output: { kind: not_published, text: "Kenari publishes no maximum output token count for this speech route." }
+    reason: >-
+      The imported numbers describe Google's native API. Kenari's speech route has its own character cap,
+      and Kenari gives no token limits for it.
+    evidence:
+      - kind: listed
+        url: https://kenari.id/v1/models
+        date: "2026-12-04"
+        note: 'gemini-3-8-flash-lite-tts lists max_input_chars: 2500, with text input and audio output, and no token limits.'
+      - kind: documented
+        url: https://kenari.id/docs/audio-speech#batas-panjang-teks
+        date: "2026-12-04"
+        note: The speech API rejects text longer than the model's max_input_chars.

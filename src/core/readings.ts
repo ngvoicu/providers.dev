@@ -431,8 +431,8 @@ function addPi(readings: Map<string, Reading[]>, byRef: Map<string, Reading>, en
 }
 
 /**
- * Every provider's readings: one per entry, in the order of the entries, then one per model of its listing that has no
- * entry, in the listing's order. A provider with neither has none ([]).
+ * Readings for catalog and listing providers: one per entry, in the order of the entries, then one per model of its
+ * listing that has no entry, in the listing's order.
  */
 export function readingsOf(input: { generated_at: string; providers: ReadonlyArray<{ id: string }>; entries: readonly Summary[] }, listings: readonly Listing[], piProviders: readonly PiProvider[]): ProviderReadings[] {
   const generatedAt = Date.parse(input.generated_at);
@@ -441,7 +441,8 @@ export function readingsOf(input: { generated_at: string; providers: ReadonlyArr
   for (const one of input.entries) (entries.get(one.provider) ?? entries.set(one.provider, []).get(one.provider)!).push(one);
   const readings = new Map<string, Reading[]>();
   const byRef = new Map<string, Reading>();
-  for (const { id } of input.providers) {
+  const providers = new Set([...input.providers.map(({ id }) => id), ...rowsBy.keys()]);
+  for (const id of providers) {
     const rows = rowsBy.get(id) ?? [];
     const at = entries.get(id) ?? [];
     const models = new Set(at.map((one) => one.model));
@@ -455,5 +456,5 @@ export function readingsOf(input: { generated_at: string; providers: ReadonlyArr
   }
   addPi(readings, byRef, entries, piProviders);
   for (const list of readings.values()) for (const one of list) one.pi.sort((a, b) => (a.provider + a.sign_in + a.model < b.provider + b.sign_in + b.model ? -1 : 1));
-  return input.providers.map(({ id }) => ({ provider: id, readings: readings.get(id) ?? [] }));
+  return Array.from(readings, ([provider, list]) => ({ provider, readings: list }));
 }

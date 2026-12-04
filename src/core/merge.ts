@@ -2,6 +2,7 @@
 // Rules (see docs/methodology and tests/merge.test.ts for examples):
 //   - a key missing from the patch      -> the upstream value stays (absent override)
 //   - null                              -> explicitly unknown: the field is not published, and the change says so
+//   - a non-positive token limit       -> explicitly unknown, just like null
 //   - the string "$delete"              -> deletion: the field does not apply here and is not published
 //   - an object                         -> merged key by key
 //   - an array                          -> replaces the upstream array as a whole
@@ -11,6 +12,11 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 export type JsonObject = { [key: string]: Json };
 
 export const DELETE = "$delete";
+
+const TOKEN_LIMIT_FIELDS = ["context", "input", "output"];
+const nonPositive = (value: unknown): boolean => typeof value === "number" && value <= 0;
+const unknownAt = (value: Json, path: string): boolean =>
+  value === null || (nonPositive(value) && path.startsWith("limit.") && TOKEN_LIMIT_FIELDS.includes(path.slice("limit.".length)));
 
 export type ChangeOp = "set" | "unknown" | "delete";
 
@@ -30,6 +36,16 @@ export interface Change {
 
 export function isObject(value: unknown): value is JsonObject {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Clear unknown token limits from the merged entry. The v1 full-entry keys are optional numbers. */
+export function normalizeLimits(model: JsonObject): void {
+  const limit = model.limit;
+  if (!isObject(limit)) return;
+  for (const field of TOKEN_LIMIT_FIELDS) {
+    const value = limit[field];
+    if (value === null || nonPositive(value)) delete limit[field];
+  }
 }
 
 export function deepEqual(a: unknown, b: unknown): boolean {
@@ -62,8 +78,8 @@ export function mergePatch(
 ): Json | undefined {
   if (patch === undefined) return base === undefined ? undefined : clone(base);
 
-  if (patch === DELETE || patch === null) {
-    const op: ChangeOp = patch === null ? "unknown" : "delete";
+  if (patch === DELETE || unknownAt(patch, path)) {
+    const op: ChangeOp = patch === DELETE ? "delete" : "unknown";
     const change: Change = { path, op, had_upstream: base !== undefined };
     if (base !== undefined) change.upstream = clone(base);
     else if (op === "delete") change.redundant = true;
@@ -74,7 +90,7 @@ export function mergePatch(
   if (isObject(patch)) {
     if (base !== undefined && !isObject(base)) {
       // Upstream has a scalar or an array (for example `cache: false`) and the patch an object: replace as a whole.
-      const value = stripMarkers(patch);
+      const value = stripMarkers(patch, path);
       changes.push({ path, op: "set", had_upstream: true, upstream: clone(base), value: clone(value) });
       return value;
     }
@@ -96,11 +112,12 @@ export function mergePatch(
 }
 
 /** An object patch that replaces a non-object: unknown and deleted keys are simply left out. */
-function stripMarkers(patch: JsonObject): JsonObject {
+function stripMarkers(patch: JsonObject, path: string): JsonObject {
   const out: JsonObject = {};
   for (const [key, value] of Object.entries(patch)) {
-    if (value === null || value === DELETE) continue;
-    out[key] = isObject(value) ? stripMarkers(value) : clone(value);
+    const field = join(path, key);
+    if (value === DELETE || unknownAt(value, field)) continue;
+    out[key] = isObject(value) ? stripMarkers(value, field) : clone(value);
   }
   return out;
 }

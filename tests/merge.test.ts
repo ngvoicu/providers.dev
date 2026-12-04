@@ -27,11 +27,20 @@ describe("mergePatch", () => {
   });
 
   it("keeps false and zero as real values", () => {
-    const { value, changes } = merge({ capabilities: { temperature: false }, limit: { output: 0 } });
-    expect(value).toMatchObject({ capabilities: { temperature: false }, limit: { output: 0, context: 200000 } });
+    const { value, changes } = merge({ capabilities: { temperature: false }, cost: { text: { output: { price: 0 } } } });
+    expect(value).toMatchObject({ capabilities: { temperature: false }, cost: { text: { output: { price: 0 } } } });
     expect(changes.map((change) => [change.path, change.value])).toEqual([
       ["capabilities.temperature", false],
-      ["limit.output", 0],
+      ["cost.text.output.price", 0],
+    ]);
+  });
+
+  it("treats a non-positive token limit override as an explicit unknown", () => {
+    const { value, changes } = merge({ limit: { output: 0, context: -1 } });
+    expect(value).toMatchObject({ limit: {} });
+    expect(changes).toEqual([
+      { path: "limit.output", op: "unknown", had_upstream: true, upstream: 64000 },
+      { path: "limit.context", op: "unknown", had_upstream: true, upstream: 200000 },
     ]);
   });
 
