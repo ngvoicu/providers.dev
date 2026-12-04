@@ -154,7 +154,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 512000,
+   "maxTokens": 524288,
    "compat": {
     "supportsStrictMode": true
    },
@@ -188,7 +188,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 512000,
+   "maxTokens": 524288,
    "compat": {
     "supportsStrictMode": true
    },
@@ -793,9 +793,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.107,
-    "output": 0.804,
-    "cacheRead": 0.096,
+    "input": 0.116,
+    "output": 0.867,
+    "cacheRead": 0.104,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1054,9 +1054,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.0625,
-    "output": 0.2,
-    "cacheRead": 0.0125,
+    "input": 0.14,
+    "output": 0.28,
+    "cacheRead": 0.0028,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1329,8 +1329,8 @@
     "text"
    ],
    "cost": {
-    "input": 0.888188,
-    "output": 1.5082,
+    "input": 0.89,
+    "output": 1.5069,
     "cacheRead": 0.2,
     "cacheWrite": 0
    },
@@ -1394,9 +1394,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.051,
-    "output": 0.48,
-    "cacheRead": 0.018,
+    "input": 0.05,
+    "output": 0.3,
+    "cacheRead": 0.003,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1582,9 +1582,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.07,
-    "output": 0.24,
-    "cacheRead": 0.046,
+    "input": 0.055,
+    "output": 0.197,
+    "cacheRead": 0.027,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -1933,9 +1933,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.25,
-    "output": 1.1,
-    "cacheRead": 0.03,
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.04,
     "cacheWrite": 0
    },
    "contextWindow": 131072,
@@ -2336,12 +2336,12 @@
     "text"
    ],
    "cost": {
-    "input": 0.05,
+    "input": 0.06,
     "output": 0.16,
-    "cacheRead": 0.01,
+    "cacheRead": 0.03,
     "cacheWrite": 0
    },
-   "contextWindow": 1048576,
+   "contextWindow": 262144,
    "maxTokens": 262144,
    "compat": {
     "supportsStrictMode": true
@@ -2395,7 +2395,7 @@
    "cost": {
     "input": 0.03,
     "output": 0.15,
-    "cacheRead": 0.03,
+    "cacheRead": 0.015,
     "cacheWrite": 0
    },
    "contextWindow": 131072,
@@ -2918,9 +2918,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.0356,
-    "output": 0.0815,
-    "cacheRead": 0.03,
+    "input": 0.0375,
+    "output": 0.125,
+    "cacheRead": 0.0075,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,

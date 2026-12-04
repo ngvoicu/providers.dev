@@ -1113,10 +1113,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0546
+      "price": 0.0975
      },
      "output": {
-      "price": 0.2392
+      "price": 0.26
      }
     }
    },

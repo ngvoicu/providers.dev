@@ -4246,9 +4246,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2991,
+      "price": 0.2948,
       "cache": {
-       "read": 0.3
+       "read": 0.29
       }
      },
      "output": {
@@ -26027,6 +26027,78 @@
    "last_updated": "2026-09-17",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen4-35b-a3b": {
+   "id": "qwen/qwen4-35b-a3b",
+   "name": "Qwen: Qwen 4 35B A3B",
+   "description": "Qwen 4 35B A3B is the first open-weight model in the Qwen 4 family: a natively multimodal mixture-of-experts model with 35 billion total and about 3 billion active parameters. It takes text, image, and video input with a 1M-token context window, and is built for agentic coding, professional knowledge work, long-document analysis, and high-volume serving.",
+   "type": "chat",
+   "family": "qwen",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.003,
+       "write": 0.075
+      }
+     },
+     "output": {
+      "price": 0.36,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen4-max": {
    "id": "qwen/qwen4-max",
    "name": "Qwen: Qwen4 Max",
@@ -26690,8 +26762,8 @@
    "type": "chat",
    "release_date": "2026-11-04",
    "limit": {
-    "context": 1048576,
-    "output": 131072
+    "context": 131072,
+    "output": 117964
    },
    "capabilities": {
     "temperature": true,
@@ -26699,7 +26771,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -26712,13 +26784,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.2,
       "cache": {
-       "read": 0.025
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.6
      }
     }
    },
@@ -26736,11 +26808,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },
@@ -32451,9 +32518,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2991,
+      "price": 0.2948,
       "cache": {
-       "read": 0.3
+       "read": 0.29
       }
      },
      "output": {

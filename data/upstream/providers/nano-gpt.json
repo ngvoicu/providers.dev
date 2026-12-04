@@ -16331,13 +16331,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.055,
       "cache": {
-       "read": 0.046
+       "read": 0.027
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.197
      }
     }
    },

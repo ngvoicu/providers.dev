@@ -1565,6 +1565,90 @@
    "last_updated": "2026-11-04",
    "recommended_api": "chat-completions"
   },
+  "stepfun-ai/Step-5": {
+   "id": "stepfun-ai/Step-5",
+   "name": "Step 5",
+   "description": "StepFun's flagship model for agentic work, coding and professional tasks, with native text, image and video input and a 1M-token context window",
+   "type": "chat",
+   "family": "step",
+   "canonical_id": "stepfun/step-5",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "input": 1000000,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/togetherai",
+      "opencodeai": "@opencode/ai/providers/togetherai"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "tencent/Hy4": {
    "id": "tencent/Hy4",
    "name": "Hy4",

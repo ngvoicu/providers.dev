@@ -932,7 +932,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1000000,
-   "maxTokens": 512000,
+   "maxTokens": 524288,
    "compat": {
     "supportsStore": false,
     "supportsStrictMode": true,
@@ -947,6 +947,37 @@
     "xhigh": "xhigh",
     "max": "max"
    },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "minimax-m4": {
+   "id": "minimax-m4",
+   "name": "MiniMax M4",
+   "api": "anthropic-messages",
+   "provider": "opencode-go",
+   "baseUrl": "https://opencode.ai/inference/go/anthropic",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.8,
+    "output": 3.1,
+    "cacheRead": 0.05,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 262144,
    "inputLimits": {
     "images": {
      "resize": {

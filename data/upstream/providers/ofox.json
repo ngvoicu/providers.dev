@@ -8706,13 +8706,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.37,
       "cache": {
-       "read": 0.03
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.5
+      "price": 1.25
      }
     }
    },

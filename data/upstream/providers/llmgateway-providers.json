@@ -36619,6 +36619,78 @@
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
+  "together-ai/step-5": {
+   "id": "together-ai/step-5",
+   "name": "Step 5 (Together AI)",
+   "description": "StepFun's flagship model for agentic work, coding and professional tasks, with native text, image and video input and a 1M-token context window",
+   "type": "chat",
+   "family": "step",
+   "canonical_id": "stepfun/step-5",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 2.7
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-matroska"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "vertex-anthropic/claude-fable-5-1": {
    "id": "vertex-anthropic/claude-fable-5-1",
    "name": "Claude Fable 5.1 (Vertex AI (Anthropic))",

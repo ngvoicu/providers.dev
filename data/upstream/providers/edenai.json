@@ -11268,7 +11268,7 @@
       "price": 2,
       "cache": {
        "read": 0.2,
-       "write": 2.5
+       "write": 1.99998
       }
      },
      "output": {
@@ -11344,11 +11344,34 @@
       "price": 2,
       "cache": {
        "read": 0.2,
-       "write": 2.5
-      }
+       "write": 1.99998
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 200000
+         }
+        },
+        "price": 4.00002,
+        "cache": {
+         "read": 0.99999
+        }
+       }
+      ]
      },
      "output": {
-      "price": 6
+      "price": 6,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 200000
+         }
+        },
+        "price": 12.00002
+       }
+      ]
      }
     }
    },
@@ -13852,13 +13875,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.15,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.6
      }
     }
    },
@@ -18634,7 +18657,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-matroska"
     ],
     "output": [
      "text"
@@ -20542,11 +20571,34 @@
       "price": 2,
       "cache": {
        "read": 0.2,
-       "write": 2.5
-      }
+       "write": 1.99998
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 200000
+         }
+        },
+        "price": 4.00002,
+        "cache": {
+         "read": 0.99999
+        }
+       }
+      ]
      },
      "output": {
-      "price": 6
+      "price": 6,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 200000
+         }
+        },
+        "price": 12.00002
+       }
+      ]
      }
     }
    },

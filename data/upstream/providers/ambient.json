@@ -9,14 +9,14 @@
   "ambient/large": {
    "id": "ambient/large",
    "name": "Ambient Large",
-   "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
    "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 202752
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -30,7 +30,9 @@
     },
     "reasoning": {
      "supported": true,
+     "toggle": true,
      "effort": [
+      "low",
       "high",
       "max"
      ]
@@ -73,7 +75,8 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-1017": {
@@ -444,7 +447,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -464,7 +468,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
     ],
     "output": [
      "text"

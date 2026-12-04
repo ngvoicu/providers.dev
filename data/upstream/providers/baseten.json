@@ -1993,7 +1993,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.14
+       "read": 0.18
       }
      },
      "output": {

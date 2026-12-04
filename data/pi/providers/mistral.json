@@ -695,7 +695,8 @@
    "baseUrl": "https://api.mistral.ai",
    "reasoning": true,
    "input": [
-    "text"
+    "text",
+    "image"
    ],
    "cost": {
     "input": 1.4,
@@ -713,6 +714,16 @@
     "high": "high",
     "xhigh": null,
     "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
    },
    "type": "chat"
   }

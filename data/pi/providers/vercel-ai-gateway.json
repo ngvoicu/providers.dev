@@ -715,6 +715,40 @@
    },
    "type": "chat"
   },
+  "alibaba/qwen4-35b-a3b": {
+   "id": "alibaba/qwen4-35b-a3b",
+   "name": "Qwen 4 35B A3B",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.06,
+    "output": 0.36,
+    "cacheRead": 0.003,
+    "cacheWrite": 0.075
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 262144,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "alibaba/qwen4-max": {
    "id": "alibaba/qwen4-max",
    "name": "Qwen 4 Max",
@@ -4448,6 +4482,40 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 524288,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "minimax/minimax-m4": {
+   "id": "minimax/minimax-m4",
+   "name": "MiniMax M4",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.8,
+    "output": 3.1,
+    "cacheRead": 0.05,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1000000,
+   "maxTokens": 262144,
    "inputLimits": {
     "images": {
      "resize": {
