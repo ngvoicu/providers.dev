@@ -3,6 +3,8 @@
 // nothing new; any error while reading means deploy.
 import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
+import type { PromotionNote } from "../src/core/introductory.ts";
+import { readJsonIfExists } from "./lib/files.ts";
 import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsOf, type GateInput } from "./lib/deploy-gate.ts";
 
 const env = process.env;
@@ -14,13 +16,17 @@ for (const part of ["upstream", "measurements", "pi", "listed", "workday"]) {
 const built = env.BUILT || execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 // The dataset this run built: the same commit and data give another dataset where a price changes on a date.
 let builtDataset: string | null = null;
+let promotionNotes: GateInput["promotionNotes"];
 try {
-  builtDataset = datasetOf(JSON.parse(readFileSync("data/published/site/data/meta.json", "utf8")));
+  const meta = JSON.parse(readFileSync("data/published/site/data/meta.json", "utf8")) as { generated_at: string };
+  builtDataset = datasetOf(meta);
+  const notes = readJsonIfExists<PromotionNote[]>("data/published/v2/promotion-notes.json") ?? [];
+  promotionNotes = { builtAt: Date.parse(meta.generated_at), changes: notes.flatMap(({ after }) => after.map(({ at }) => Date.parse(at))) };
 } catch (error) {
   console.log(`The build's dataset version could not be read: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
 }
 const today = new Date().toISOString().slice(0, 10);
-const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME ?? "", parts, committed: env.COMMITTED === "true", built, liveCommit: null, liveImports: null, builtDataset, liveDataset: null, liveGeneratedAt: null, today };
+const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME ?? "", parts, committed: env.COMMITTED === "true", built, liveCommit: null, liveImports: null, builtDataset, liveDataset: null, liveGeneratedAt: null, promotionNotes, today };
 
 const wrangler = (...args: string[]): unknown => JSON.parse(execFileSync("npx", ["wrangler", ...args, "--json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60_000 }));
 

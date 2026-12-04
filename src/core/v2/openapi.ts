@@ -73,7 +73,7 @@ const entryParamDescriptions: Partial<Record<(typeof PARAMS)[number]["name"], st
   min_output: "Minimum safe maximum output in tokens.",
   min_input_window: "Minimum safe input window in tokens.",
   evaluated: "Whether the entry has cache or limit evaluations.",
-  disagree: "Whether the sources of at least one safe value disagree.",
+  disagree: "Whether the entry has any source conflicts (source_conflicts is nonempty).",
   sort: "Sort key. Cache lifetimes are in seconds. Nulls come last in either direction. Ties use provider ID, then model ID.",
 };
 const entryParams = queryParameters(PARAMS.map((param) => ({ ...param, description: entryParamDescriptions[param.name] ?? param.description })));

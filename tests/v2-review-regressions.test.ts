@@ -1,0 +1,132 @@
+import { existsSync, readFileSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
+import { expect, it } from "vitest";
+import { publishedApi } from "../scripts/lib/build-pages.ts";
+import { bundleData } from "../scripts/lib/bundle-files.ts";
+import { publish } from "../scripts/lib/publish.ts";
+import { SITE } from "../src/core/crawl.ts";
+import { MARK } from "../src/core/page-shell.ts";
+import { renderPage } from "../src/core/pages.ts";
+import { ext } from "../src/core/schema.ts";
+import { readingDirectory } from "../src/core/v2/api.ts";
+import { Entry, EntrySummary, One, Page } from "../src/core/v2/contract.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
+import { siteWorker } from "../worker/app.ts";
+import { ROOT, tempDataDir } from "./helpers.ts";
+
+const data = join(ROOT, "data");
+const published = join(data, "published");
+const entryResponse = One(Entry);
+const browseResponse = Page(EntrySummary);
+
+function localSnapshot(snapshot: string) {
+  const bundle = bundleData(snapshot);
+  const read = (file: string) => readFileSync(join(snapshot, "v2", file), "utf8");
+  const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
+  const generation = `/data/v2/${v2Generation(bundle.meta)}/`;
+  const ask = async (path: string): Promise<unknown> => {
+    const response = await worker.fetch(new Request(new URL(path, SITE)), {
+      ASSETS: { async fetch(input) {
+        const { pathname } = new URL(input instanceof Request ? input.url : input);
+        const file = pathname.startsWith(generation)
+          ? join(snapshot, "v2", pathname.slice(generation.length))
+          : join(snapshot, "site", pathname);
+        return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+      } },
+    });
+    expect(response.status, path).toBe(200);
+    return response.json();
+  };
+  return { ask, entryCount: bundle.rows.length };
+}
+
+it("retains complete cache client-default and gateway citations on each Claude subscription entry", async () => {
+  const { ask } = localSnapshot(published);
+  const claude = ["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"];
+  let records = 0;
+  for (const model of claude) {
+    const ref = `claude-subscription/${model}`;
+    const v1 = await ask(`/api/v1/entries/${ref}`) as { data: { entry: Parameters<typeof ext>[0] } };
+    const control = ext(v1.data.entry).request_controls.items.find(({ id }) => id === "cache.retention")!;
+    const expected = control.client_defaults.flatMap((client) => [
+      ...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence),
+    ]);
+    expect(expected).toHaveLength(4);
+    records += expected.length;
+    const v2 = entryResponse.parse(await ask(`/api/v2/entries/${ref}?expand=evidence`));
+    const citations = v2.data.evidence!.sources.find(({ path }) => path === "/controls/cache.retention")!.citations;
+    expect(citations).toEqual(expect.arrayContaining([...control.evidence, ...expected]));
+    expect(new Set(citations.map((citation) => JSON.stringify(citation))).size).toBe(citations.length);
+  }
+  expect(records).toBe(16);
+});
+
+function rebuild(at: string): string {
+  const temporary = tempDataDir();
+  for (const name of ["upstream", "authored", "sources", "pi", "sync-status.json"]) {
+    const path = join(data, name);
+    if (existsSync(path)) symlinkSync(path, join(temporary, name));
+  }
+  const report = publish({ dataDir: temporary, rootDir: ROOT, now: () => new Date(at), v2: true });
+  expect(report.ok, report.errors.join("\n")).toBe(true);
+  return join(temporary, "published");
+}
+
+it("expires authored promo notes and folds past-start guards on a scheduled rebuild", async () => {
+  const active = "2026-12-04T16:00:00Z";
+  const reduced = "2026-12-09T08:00:00Z";
+  const future = "2027-05-18T00:00:00Z";
+  const refs = ["devin/swe-2-1", "github-copilot/mai-code-2", "openai/gpt-6.2-astra"];
+  const render = async (at: string, models: readonly string[]) => {
+    const snapshot = rebuild(at);
+    const { ask } = localSnapshot(snapshot);
+    const { api, promotionNotes } = publishedApi(snapshot, join(ROOT, "dist"));
+    const shell = () => Promise.resolve(new Response(`<html><head>${MARK.head}</head><body>${MARK.html}</body></html>`));
+    return Promise.all(models.map(async (ref) => {
+      const answer = entryResponse.parse(await ask(`/api/v2/entries/${ref}?expand=evidence`));
+      const page = await renderPage(`/entries/${ref}`, { api, promotionNotes, shell, now: () => new Date(at), site: SITE });
+      expect(page.status, ref).toBe(200);
+      expect(Date.parse(answer.meta.generated_at)).toBe(Date.parse(at));
+      return { html: page.html, evidence: JSON.stringify(answer.data.evidence) };
+    }));
+  };
+  const [devin, copilot] = await render(active, refs.slice(0, 2));
+  for (const value of Object.values(devin!)) expect(value).toContain("December 8, 2026");
+  for (const value of Object.values(copilot!)) expect(value).toContain("May 17, 2027");
+  const [transition] = await render(reduced, [refs[0]!]);
+  for (const value of Object.values(transition!)) {
+    expect(value).not.toMatch(/December 8, 2026|Free through 12\/8/);
+    expect(value).toContain("January 30, 2027");
+  }
+  const [laterDevin, laterCopilot, laterAstra] = await render(future, refs);
+  for (const { html, evidence } of [laterDevin!, laterCopilot!, laterAstra!]) {
+    const stale = /2027-03-01|December 8, 2026|January 30, 2027|Free through 12\/8|May 17, 2027/;
+    expect(html).not.toMatch(stale);
+    expect(evidence).not.toMatch(stale);
+  }
+  expect(laterDevin!.html).toContain("$10");
+  expect(laterCopilot!.html).toContain("$5");
+  expect(laterAstra!.html).toContain('scope="rowgroup">Service tier ultrafast</th>');
+  expect(laterAstra!.html).toContain("× 6");
+}, 90_000);
+
+it("partitions the entire v2 catalog by source conflicts", async () => {
+  const { ask, entryCount } = localSnapshot(published);
+  const found = new Set<string>();
+  for (const disagree of [true, false]) {
+    let offset: number | null = 0;
+    let count = 0;
+    let total = 0;
+    while (offset !== null) {
+      const page = browseResponse.parse(await ask(`/api/v2/entries?disagree=${disagree}&limit=200&offset=${offset}`));
+      total = page.total;
+      expect(page.data.filter(({ source_conflicts }) => (source_conflicts.length > 0) !== disagree)).toEqual([]);
+      for (const { provider, model } of page.data) found.add(`${provider}/${model}`);
+      count += page.data.length;
+      offset = page.next_offset;
+    }
+    expect(count).toBe(total);
+    expect(count).toBeGreaterThan(0);
+  }
+  expect(found.size).toBe(entryCount);
+});

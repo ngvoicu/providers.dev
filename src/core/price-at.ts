@@ -202,10 +202,11 @@ function dateBoundaries(rules: readonly PricingRule[]): number[] {
   return [...found].sort((a, b) => a - b);
 }
 
-/** A condition as it can read from the publication onward. A false branch cannot match a new request. */
+/** Fold terms whose truth is fixed for all requests from the publication onward. */
 function visibleCondition(condition: Condition, times: readonly number[]): Condition | boolean {
   const states = times.map((at) => holdsAt(condition, at));
   if (states.every((holds) => holds === false)) return false;
+  if (states.every((holds) => holds === true)) return true;
   if (condition.kind === "not") {
     const inner = visibleCondition(condition.condition, times);
     if (typeof inner === "boolean") return !inner;

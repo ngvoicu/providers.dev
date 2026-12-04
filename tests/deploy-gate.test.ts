@@ -44,6 +44,14 @@ describe("whether a run deploys", () => {
     expect(deployDecision({ ...quiet, liveImports: { models: true, pi: null, listed: null } }).deploy).toBe(false);
   });
 
+  it("deploys a same-day build at a promotion-note transition even when the v1 dataset is unchanged", () => {
+    const change = Date.parse("2026-11-29T08:00:00Z");
+    const promotionNotes = { builtAt: change, changes: [change] };
+    expect(deployDecision({ ...quiet, promotionNotes })).toEqual({ deploy: true, reason: "the display of a promotion changed since the live build" });
+    expect(deployDecision({ ...quiet, promotionNotes: { ...promotionNotes, builtAt: change - 1 } }).deploy).toBe(false);
+    expect(deployDecision({ ...quiet, liveGeneratedAt: "2026-11-29T08:00:00Z", promotionNotes }).deploy).toBe(false);
+  });
+
   it("reads the commit back from the version's message, and the imports from /api/v1/meta", () => {
     expect(commitOfMessage(deployMessage(sha))).toBe(sha);
     for (const message of [undefined, "", "commit abc", `commit ${sha} more`]) expect(commitOfMessage(message)).toBeNull();

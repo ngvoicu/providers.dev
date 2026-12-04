@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { Index } from "../../src/core/entries.ts";
+import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import type { PiProvider } from "../../src/core/pi-providers.ts";
 import { ext, type Catalog, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
@@ -17,7 +18,7 @@ interface EntryAssets {
   evaluations: [string, ReturnType<typeof evaluationsOf>][];
 }
 
-export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog): void {
+export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog, promotionNotes: readonly PromotionNote[] = []): void {
   const snapshot = { contract_version: 2 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
   const publish = entryBuilder(catalog, snapshot, upstream);
   const shardsByRef = new Map(index.entries.map(({ ref, shard }) => [ref, shard]));
@@ -49,7 +50,7 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
       if (!shards.has(shard)) shards.set(shard, { entries: [], evidence: [], evaluations: [] });
       const assets = shards.get(shard)!;
       assets.entries.push([model.id, data]);
-      assets.evidence.push([model.id, evidenceOf(extension, raw, snapshot.generated_at)]);
+      assets.evidence.push([model.id, evidenceOf(extension, raw, snapshot.generated_at, promotionNotes)]);
       assets.evaluations.push([model.id, evaluationsOf(extension)]);
       entries.push(summarizeEntry(data, snapshot.generated_at));
     }
@@ -70,6 +71,7 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
   const response = One(ProviderReadings);
   for (const data of readings) write(["readings", `${data.provider}.json`], response.parse({ meta: snapshot, data }));
   write(["meta.json"], direct);
+  write(["promotion-notes.json"], promotionNotes);
   writeFileSync(join(directory, "openapi.json"), openapiBytes());
   writeFileSync(join(directory, "docs-api.txt"), apiGuide());
 }

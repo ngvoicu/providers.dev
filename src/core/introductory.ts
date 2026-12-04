@@ -2,6 +2,7 @@
 // price, not that price (the owner's word, 2026-11-30). Which dated rule of which entry is one is never guessed from
 // its shape: data/authored/introductory-prices.yaml names each, and the build folds exactly those. A rule a later
 // sync dropped or changed is not folded, and the build says so (resolve(): introductory-price-unmatched).
+import { z } from "zod";
 import { clone, deepEqual, isObject, type Json, type JsonObject } from "./merge.ts";
 import type { IntroductoryFold } from "./schema.ts";
 import type { IntroductoryPrice } from "./policy-contract.ts";
@@ -122,6 +123,27 @@ export function expiredIntroEvidence(note: string | null | undefined, at: number
 }
 
 export const ARCHIVED_INTRO_EVIDENCE = "The archived models.dev import records the introductory tariff.";
+
+export const PromotionNotes = z.array(z.strictObject({
+  url: z.url(),
+  starts_with: z.array(z.string().min(1)).min(1),
+  after: z.array(z.strictObject({ at: z.iso.datetime(), note: z.string().min(1).optional() })).min(1)
+    .refine((items) => items.every((item, index) => index === 0 || Date.parse(item.at) > Date.parse(items[index - 1]!.at)), "Display changes must be strictly ordered by instant."),
+}));
+export type PromotionNote = z.infer<typeof PromotionNotes>[number];
+
+/** Retain the citation and show only terms still in scope at the publication time. */
+export function pricingCitationView(at: number, promotions: readonly PromotionNote[] = []) {
+  return <T extends { url: string; note: string | null }>(citation: T): T => {
+    const { note } = citation;
+    if (note === null) return citation;
+    if (expiredIntroEvidence(note, at)) return { ...citation, note: ARCHIVED_INTRO_EVIDENCE };
+    const change = promotions.find(({ url, starts_with }) => url === citation.url && starts_with.some((prefix) => note.startsWith(prefix)))?.after
+      .findLast((item) => Date.parse(item.at) <= at);
+    if (change === undefined) return citation;
+    return { ...citation, note: change.note ?? "The linked source records the expired promotion." };
+  };
+}
 
 /** The day a fold's list price begins: the day of a `gte` rule, the end of an `lt` one. */
 const listFrom = (fold: Pick<IntroductoryFold, "when">): string => ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);

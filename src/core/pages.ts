@@ -14,6 +14,7 @@ import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "
 import type { ProviderSummary, Summary } from "./entries.ts";
 import { entryHref, escapeHtml as e, modelHref, providerHref, type Today } from "./format.ts";
 import type { Listing } from "./listings.ts";
+import type { PromotionNote } from "./introductory.ts";
 import type { JsonObject } from "./merge.ts";
 import { fillShell, PAGE_SHELL } from "./page-shell.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT } from "./query.ts";
@@ -30,6 +31,8 @@ export interface PageDeps {
   shell(): Promise<Response | null>;
   /** The compiled articles (scripts/lib/build-pages.ts reads them from the template build; a draft only in a build made with drafts). Left out: the site has none. */
   articles?(): Promise<readonly Article[]>;
+  /** Authored display changes for citations with dated promotion terms. */
+  promotionNotes?: readonly PromotionNote[] | undefined;
   site: string;
   now(): Date;
   /** Whether the working-day benchmark's pages may be indexed: WORKDAY_LISTED of src/core/crawl.ts, unless a test says. */
@@ -171,7 +174,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = entryHref(summary.ref);
         // Where `{address}.md` is the page of another entry (an id ending in .md), the page has no markdown version.
         const taken = (await deps.api(`/api/v1${canonical}.md`)).ok;
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),

@@ -1,0 +1,42 @@
+# Display dates for historical quotes in the v1 publication. Match the source and the start of its note.
+# From each UTC instant, v2 evidence and entry pages use the replacement. A missing note keeps the archived source link.
+- url: https://docs.devin.ai/desktop/models
+  starts_with:
+    - 'Pricing "as of November 9, 2026", Self-serve tab: "SWE-2.1 is free'
+  after:
+    - at: "2026-12-09T08:00:00Z"
+      note: >-
+        Devin documents the reduced rate through January 30, 2027 (Pacific time) for Self-serve and Enterprise:
+        $0.50 input, $2.50 output and $0.05 cache reads per million tokens. SWE-2.1 Ultrafast is outside the offer.
+    - at: "2027-01-31T08:00:00Z"
+- url: https://docs.devin.ai/desktop/models
+  starts_with:
+    - '"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026'
+  after:
+    - at: "2026-12-09T08:00:00Z"
+- url: https://cognition.com/blog/swe-2-1
+  starts_with:
+    - '"Free through 12/8 on Desktop and CLI.'
+  after:
+    - at: "2026-12-09T08:00:00Z"
+      note: '"Available in Devin Desktop, Cloud, and CLI at a discounted price until 1/30".'
+    - at: "2027-01-31T08:00:00Z"
+- url: https://docs.devin.ai/desktop/models
+  starts_with:
+    - 'Pricing "as of November 9, 2026", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): "Gemini 3.7 Flash High":'
+    - 'Pricing "as of November 9, 2026", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): "Gemini 3.8 Flash High":'
+  after:
+    - at: "2027-01-01T00:00:00Z"
+      note: Devin documents regular pricing of $1.50 input and $7.50 output per million tokens.
+- url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+  starts_with:
+    - 'Microsoft table: "MAI Code 2 | GA | Powerful | $0.50'
+    - 'Microsoft table: "MAI Code 2 Flash | GA | Lightweight | $0.05'
+  after:
+    - at: "2027-05-17T00:00:00Z"
+- url: https://docs.github.com/en/copilot/reference/copilot-billing/models-and-pricing
+  starts_with:
+    - '"Starting May 17, 2027, pricing is'
+  after:
+    - at: "2027-05-17T00:00:00Z"
+      note: GitHub documents the regular per-token rates.

@@ -52,7 +52,7 @@ function browseIndex(index: V2Index, data: BundleData) {
       origin: summary.origin, cache: summary.cache, release_date: summary.release_date, verified: summary.verified,
       context: summary.limits.context, max_output: summary.limits.max_output, evaluation_count: summary.evaluation_count,
       price_in: summary.price.input, price_out: summary.price.output,
-      safe: { ...row.safe, input_window: { value: summary.limits.input_window } },
+      safe: { differing: summary.source_conflicts, input_window: { value: summary.limits.input_window } },
     };
   });
   const byProvider = new Map<string, SummaryJSON[]>();

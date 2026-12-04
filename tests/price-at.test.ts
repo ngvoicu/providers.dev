@@ -462,19 +462,15 @@ describe("devin/swe-2's schedule, built on several days", () => {
     } else if (day.tile === "$0.50 / $2.50") {
       expect(price).toContain("$0.50 input · $2.50 output per 1M tokens · until 2027-01-01 08:00 UTC");
       expect(price).toContain(`Then ${list}`);
-      // The rate in effect, and beside it the base rate it replaced.
-      expect(price).toContain("Charge Rate Base rate Input $0.50 / 1M tokens Free Output $2.50 / 1M tokens Free Reasoning output Unknown Unknown Cache read $0.05 / 1M tokens Free Cache write Unknown Unknown");
-      expect(price).toContain(`From 2026-12-01 08:00 UTC Applies now ${reduced} Whole request From 2027-01-01 08:00 UTC Next ${list} Whole request`);
-      expect(price).not.toContain("Replaced");
+      expect(price).toContain("Charge Rate Input $0.50 / 1M tokens Output $2.50 / 1M tokens Reasoning output Unknown Cache read $0.05 / 1M tokens Cache write Unknown");
+      expect(price).toContain(`From 2027-01-01 08:00 UTC Next ${list} Whole request`);
+      expect(price).not.toMatch(/From 2026-12-01|Base rate|Applies now|Replaced/);
       expect(entry).not.toContain('class="price-terms"');
     } else {
       expect(price).toContain("$3 input · $15 output per 1M tokens Added login's own price for this entry");
       expect(price).not.toMatch(/until|Then |Next/);
-      expect(price).toContain("Charge Rate Base rate Input $3 / 1M tokens Free Output $15 / 1M tokens Free Reasoning output Unknown Unknown Cache read $0.30 / 1M tokens Free Cache write Unknown Unknown");
-      // December's price has begun and January's took its place: only January's applies now.
-      expect(price).toContain(`From 2026-12-01 08:00 UTC Replaced ${reduced} Whole request From 2027-01-01 08:00 UTC Applies now ${list} Whole request`);
-      expect(entry.match(/Applies now<\/span>/g)).toHaveLength(1);
-      expect(entry).toContain('<tr class="group replaced"><th scope="rowgroup">From 2026-12-01 08:00 UTC <span class="chip dated past"');
+      expect(price).toContain("Charge Rate Input $3 / 1M tokens Output $15 / 1M tokens Reasoning output Unknown Cache read $0.30 / 1M tokens Cache write Unknown");
+      expect(price).not.toMatch(/From 20|Base rate|Applies now|Replaced/);
       expect(entry).not.toContain('class="price-terms"');
     }
   }, 60_000);

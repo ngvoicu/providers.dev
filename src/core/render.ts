@@ -17,7 +17,7 @@ import {
   type RetentionProfile,
 } from "./cache.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
-import { ARCHIVED_INTRO_EVIDENCE, expiredIntroEvidence } from "./introductory.ts";
+import { pricingCitationView, type PromotionNote } from "./introductory.ts";
 import type { InputWindowMeasurement } from "./limits.ts";
 import { conditionText, instantText } from "./conditions.ts";
 import type { Condition, PricingRule, RequestControl } from "./policy-contract.ts";
@@ -41,7 +41,7 @@ import {
 import { isObject, type Json, type JsonObject } from "./merge.ts";
 import type { PiBlock, PiSummary } from "./pi.ts";
 import { PI_ACCEPTS_FLAGS, PI_FLAG_GROUPS, PI_FORMAT_WORDS, piFlagGroup, type PiFlagGroup } from "./pi-words.ts";
-import { visibleIntroductory, visiblePricingRules, type RateInEffect } from "./price-at.ts";
+import { ratesAt, visibleIntroductory, visiblePricingRules, type RateInEffect } from "./price-at.ts";
 import type { PricePart, SafeQuantity, SafeValue, SourceValue } from "./safe.ts";
 import { blankReason, blankText, lifetimeWords, priceAdditionsNote, priceWarning, QUANTITY_LABEL, safeCompact, sourceName, safeText, safeTitle, safeWarning, span, warnId, wholePriceWarning, windowNote } from "./safe-view.ts";
 import { NS, type MeasuredLimit, type MetaPi, type ModelExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
@@ -616,26 +616,29 @@ function priceSection(summary: Summary, providerName: string, today: Today, rule
   const pricing = summary.pricing;
   const price = summary.safe.price;
   const atPublication = summary.price_at_publication;
-  const base = rules.filter((rule) => rule.when === null && rule.operation === "set");
-  const byLifetime = rules.filter((rule) => lifetimeOf(rule) !== null);
-  const conditional = rules.filter((rule) => (rule.when !== null || rule.operation === "multiply") && lifetimeOf(rule) === null);
-  const held = new Set(atPublication.date_rules.filter((rule) => rule.holds).map((rule) => rule.id));
+  const authoredRules = pricing.rules ?? [];
+  const visibleDates = new Set(rules.filter(({ when }) => when !== null).map(({ id }) => id));
+  const held = new Set(atPublication.date_rules.filter((rule) => rule.holds && visibleDates.has(rule.id)).map((rule) => rule.id));
+  const base = held.size ? ratesAt({ ...pricing, rules: authoredRules.filter(({ id }) => !held.has(id)) }, priceDisplayTime(today)) : [];
+  const conditional = rules.filter((rule) => (rule.when !== null || (rule.operation === "multiply" && authoredRules.includes(rule))) && lifetimeOf(rule) === null);
   const setting = new Set(atPublication.date_rules.filter((rule) => rule.sets_rate).map((rule) => rule.id));
   const begins = new Set(atPublication.next_change?.begins ?? []);
   // Every entry has the same five rows, the text charges; a charge the source prices beyond them gets a row too
   // (cache storage, and audio, image, video and web search, each in its own unit).
-  const meters = [...new Set([...METER_ORDER.slice(0, 5), ...atPublication.rates.map((rate) => rate.meter), ...base.map((rule) => rule.meter), ...byLifetime.map((rule) => rule.meter)])].sort((a, b) => meterRank(a) - meterRank(b));
+  const meters = [...new Set([...METER_ORDER.slice(0, 5), ...atPublication.rates.map((rate) => rate.meter), ...base.map((rate) => rate.meter)])].sort((a, b) => meterRank(a) - meterRank(b));
   const absent = pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN;
   const own = ownPrice(summary);
   const amount = (rate: Pick<PricingRule, "amount" | "currency" | "unit">): string => (own && rate.amount === 0 ? FREE : rateHtml(rate));
   const keyed = (rate: string, lifetime: string): string => `${rate} <span class="muted">· ${e(lifetime)} lifetime</span>`;
+  const displayRates = (rates: readonly RateInEffect[], meter: string): string[] => rates.filter((rate) => rate.meter === meter)
+    .map((rate) => rate.lifetime_s === null && rate.lifetime_value === null ? amount(rate) : keyed(amount(rate), rate.lifetime_s !== null ? duration(rate.lifetime_s) : rate.lifetime_value!));
   const rows = meters
     .map((meter) => {
-      const inEffect = atPublication.rates.filter((rate) => rate.meter === meter).map((rate) => (rate.lifetime_s === null && rate.lifetime_value === null ? amount(rate) : keyed(amount(rate), rate.lifetime_s !== null ? duration(rate.lifetime_s) : rate.lifetime_value!)));
+      const inEffect = displayRates(atPublication.rates, meter);
       const part = PRICE_PART[meter];
       const warning = part ? priceWarning(price, [part], meterLabel(meter), warnId("price", part), today) : "";
       // The base rate, where a dated rule holds: the rate with no condition applied, and the rates keyed by a lifetime.
-      const listed = [...base.filter((rule) => rule.meter === meter).map(amount), ...byLifetime.filter((rule) => rule.meter === meter).map((rule) => keyed(amount(rule), lifetimeOf(rule)!))];
+      const listed = displayRates(base, meter);
       const baseCell = held.size > 0 ? `<td class="num base-rate" data-label="Base rate"><span class="rates">${listed.length ? listed.join("<br>") : absent}</span></td>` : "";
       return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}</tr>`;
     })
@@ -1368,6 +1371,7 @@ export interface EntryView {
   provider: ProviderSummary;
   model: JsonObject;
   today: Today;
+  promotionNotes?: readonly PromotionNote[] | undefined;
   /** The age columns of the results by age: `cache_ages_s` of /api/v1/meta. */
   cache_ages_s: CacheAges;
   /** The date of the models.dev import. */
@@ -1390,15 +1394,23 @@ const QUANTITY_HINT = {
  * evidence: the limit evaluations, the price's conditions and request controls, the cache evaluations.
  */
 export function entryHtml(view: EntryView): string {
-  const { summary, provider, model, today, cache_ages_s } = view;
+  const { provider, model, today, cache_ages_s } = view;
   const extension = model[NS] as unknown as ModelExtension;
   const at = priceDisplayTime(today);
-  const provenance = extension.provenance.map((change) => change.evidence.some(({ note }) => expiredIntroEvidence(note, at))
-    ? { ...change, reason: "The list rate follows an introductory tariff.", archived: true, evidence: change.evidence.map((item) => expiredIntroEvidence(item.note, at) ? { ...item, note: ARCHIVED_INTRO_EVIDENCE } : item) }
-    : { ...change, archived: false });
+  const visibleCitation = pricingCitationView(at, view.promotionNotes);
+  const evidence = extension.evidence.map(visibleCitation);
+  const pricingEvidence = view.summary.pricing.evidence.map(visibleCitation);
+  const summary = { ...view.summary, pricing: { ...view.summary.pricing, evidence: pricingEvidence } };
+  const provenance = extension.provenance.map((change) => {
+    const citations = change.evidence.map(visibleCitation);
+    const archived = citations.some((item, index) => item !== change.evidence[index]);
+    return { ...change, archived, reason: archived ? "The list rate follows an introductory tariff." : change.reason, evidence: citations };
+  });
   const rules = visiblePricingRules(summary.pricing.rules, at);
   const archivedRules = summary.pricing.rules ?? [];
-  const archivedPrices = provenance.some(({ archived }) => archived)
+  const archivedPrices = evidence.some((item, index) => item !== extension.evidence[index])
+    || pricingEvidence.some((item, index) => item !== view.summary.pricing.evidence[index])
+    || provenance.some(({ archived }) => archived)
     || (summary.pricing.introductory !== null && !visibleIntroductory(summary.pricing.introductory, at))
     || rules.length !== archivedRules.length || rules.some((rule, index) => rule !== archivedRules[index]);
   const cache = extension.cache;
@@ -1520,7 +1532,7 @@ export function entryHtml(view: EntryView): string {
               )
               .join("")
       }</td></tr>
-      <tr><th scope="row">Evidence</th><td>${extension.evidence.length > 0 ? evidenceList(extension.evidence) : muted("No evidence")}</td></tr>
+      <tr><th scope="row">Evidence</th><td>${evidence.length > 0 ? evidenceList(evidence) : muted("No evidence")}</td></tr>
     </tbody>
   </table></div>
 </section>

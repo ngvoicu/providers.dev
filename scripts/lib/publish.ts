@@ -48,6 +48,7 @@ import { WORKDAY_FILES, WorkdayFile, workdayProblems, workdayPublication, type W
 import { buildListings, type Listing } from "../../src/core/listings.ts";
 import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-providers.ts";
 import { readingsOf } from "../../src/core/readings.ts";
+import { PromotionNotes } from "../../src/core/introductory.ts";
 import { writeV2Snapshot } from "./publish-v2.ts";
 import { docsMeta, parseDocsYaml, ProviderDocsFile } from "../../src/core/provider-docs.ts";
 
@@ -134,6 +135,8 @@ export function publish(input: PublishOptions): PublishReport {
   // The introductory prices of imported entries that are folded into the price that follows. May be absent.
   const introductoryPath = join(authored, "introductory-prices.yaml");
   const introductory = existsSync(introductoryPath) ? loadYaml(introductoryPath, IntroductoryPrices, errors) : undefined;
+  const promotionNotesPath = join(authored, "promotion-notes.yaml");
+  const promotionNotes = options.v2 && existsSync(promotionNotesPath) ? loadYaml(promotionNotesPath, PromotionNotes, errors) : undefined;
   // The adapter between pi's spelling and the catalog's. May be absent: then only equal ids match.
   const aliasesPath = join(authored, "pi-aliases.yaml");
   const piAliases = existsSync(aliasesPath) ? loadYaml(aliasesPath, PiAliases, errors) : undefined;
@@ -420,7 +423,7 @@ export function publish(input: PublishOptions): PublishReport {
   try {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
-    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog);
+    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes);
     const examples = join(dataDir, "examples/examples.json");
     if (options.v2 && existsSync(examples)) copyFileSync(examples, join(next, "v2/examples.json"));
   } catch (error) {

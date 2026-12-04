@@ -134,6 +134,8 @@ describe("the entry page", () => {
   const skeleton = (html: string): string[] =>
     [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h\1>|<th scope="(col|row|colgroup)"[^>]*>(.*?)(?:<div|<\/th>)/gs)].map((match) => (match[1] ? `h${match[1]} ${match[2]}` : `${match[3]} ${match[4]}`).replace(/<[^>]+>/g, "").trim());
 
+  const said = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ,/g, ",").trim();
+
   it("has the same sections, tables and rows whatever is known about the entry", () => {
     const bare = skeleton(pages.bare);
     expect(bare.filter((item) => item.startsWith("h"))).toEqual(["h2 Limits", "h3 Limit evaluations tokens", "h2 Price", "h3 Conditional rates", "h3 Request controls", "h2 Prompt caching", "h3 Cache evaluations", "h3 Cache modes", "h3 Retention", "h2 How Pi calls the model", "h2 Provenance", "h2 Data"]);
@@ -182,7 +184,6 @@ describe("the entry page", () => {
 
   it("gives each condition one row: the condition, its charges and rates on a line, and what they apply to", () => {
     const table = pages.full.slice(pages.full.indexOf('<table class="facts conditional'), pages.full.indexOf("</table>", pages.full.indexOf('<table class="facts conditional')));
-    const said = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/ ,/g, ",").trim();
     // Two conditions in the fixture: the context above 200,000 tokens, and the hours from 16:00.
     expect(count(table, "<tbody>")).toBe(2);
     expect(count(table, "<tr")).toBe(3);
@@ -218,33 +219,19 @@ describe("the entry page", () => {
   const conditional = (html: string): string => html.slice(html.indexOf('<table class="facts conditional'), html.indexOf("</table>", html.indexOf('<table class="facts conditional')) + 8);
   const rowsOf = (html: string): string[] => htmlToMarkdown(conditional(html), { base: "https://providers.dev/entries/lab/full" }).split("\n").filter((line) => line.startsWith("| From"));
 
-  it("marks the charge, not the row, where the charges of a dated price do not stand alike", () => {
-    // 2026-12-02: both of December's charges set a rate, so the row has the one mark and no charge its own.
+  it("folds dated starts once they hold and keeps the remaining charges and future changes", () => {
     expect(rowsOf(dated("2026-12-02T00:00:00Z"))).toEqual([
-      "| From 2026-12-01 Applies now | Input $2, Output $8 / 1M tokens | Whole request |",
       "| From 2026-12-15 Next | Input $0.50, Output $2 / 1M tokens · × 0.5 | Whole request |",
       "| From 2027-01-01 | Input $3 / 1M tokens | Whole request |",
       "| From 2027-02-01 | Output $12 / 1M tokens | Whole request |",
     ]);
-    // 2027-01-02: January's input replaced December's ($3 is the price in effect); December's output still sets a rate.
-    const page = dated("2027-01-02T00:00:00Z");
-    expect(rowsOf(page)).toEqual([
-      "| From 2026-12-01 | Input $2 Replaced, Output $8 Applies now / 1M tokens | Whole request |",
-      "| From 2026-12-15 Applies now | Input $0.50, Output $2 / 1M tokens · × 0.5 | Whole request |",
-      "| From 2027-01-01 Applies now | Input $3 / 1M tokens | Whole request |",
-      "| From 2027-02-01 Next | Output $12 / 1M tokens | Whole request |",
-    ]);
-    const december = conditional(page).split("<tbody>")[1]!;
-    // The row itself carries no mark, and is not faint as a whole: only the replaced charge is.
-    expect(december).toContain('<tr class="group"><th scope="rowgroup">From 2026-12-01</th>');
-    expect(december).toContain('<span class="rate replaced"><span class="rate-charge">Input</span> <span class="rate-amount">$2</span> <span class="chip dated past"');
-    expect(december).toContain('<span class="rate"><span class="rate-charge">Output</span> <span class="rate-amount">$8</span> <span class="chip dated now"');
-    expect(december.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).not.toMatch(/Input \$2 ,? ?Applies now/);
-    expect(count(december, "Applies now")).toBe(1);
-    expect(count(december, "Replaced")).toBe(1);
-    // 2027-02-02: output is replaced too, so the charges stand alike again and the row has the one mark, with its rates faint.
-    expect(rowsOf(dated("2027-02-02T00:00:00Z"))[0]).toBe("| From 2026-12-01 Replaced | Input $2, Output $8 / 1M tokens | Whole request |");
-    expect(conditional(dated("2027-02-02T00:00:00Z"))).toContain('<tr class="group replaced"><th scope="rowgroup">From 2026-12-01 <span class="chip dated past"');
+    const january = dated("2027-01-02T00:00:00Z");
+    expect(rowsOf(january)).toEqual(["| From 2027-02-01 Next | Output $12 / 1M tokens | Whole request |"]);
+    expect(said(january)).toContain("$3 input · $4 output per 1M tokens");
+    expect(conditional(january)).not.toMatch(/2026-12-|2027-01-|Applies now|Replaced/);
+    const february = dated("2027-02-02T00:00:00Z");
+    expect(rowsOf(february)).toEqual([]);
+    expect(said(february)).toContain("$3 input · $12 output per 1M tokens");
   });
 
   it("writes an instant with its milliseconds where they are not zero, in \"until\" and in the condition", () => {

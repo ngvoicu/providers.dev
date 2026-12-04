@@ -10,6 +10,7 @@ import { dirname, join, relative } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../../src/core/crawl.ts";
+import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Index } from "../../src/core/entries.ts";
 import { llms, withoutPublication } from "../../src/core/llms.ts";
 import { PAGE_SHELL } from "../../src/core/page-shell.ts";
@@ -19,6 +20,7 @@ import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
 import { v2Generation } from "../../src/core/v2/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
+import { readJsonIfExists } from "./files.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
@@ -49,7 +51,7 @@ export function placeData(published: string, dist: string): void {
 const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets"]);
 
 /** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
-export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response> } {
+export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response>; promotionNotes: PromotionNote[] | undefined } {
   const site = join(published, "site");
   // The index in full, for what the build lists of it (the pages, the sitemaps); the API answers from the bundle.
   const index = JSON.parse(readFileSync(join(site, "data", "index.json"), "utf8")) as Index;
@@ -66,7 +68,8 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
     const { status, headers, body } = await answer;
     return new Response(body, { status, headers });
   };
-  return { deps, api };
+  const promotionNotes = readJsonIfExists<PromotionNote[]>(join(published, "v2/promotion-notes.json"));
+  return { deps, api, promotionNotes };
 }
 
 /**
@@ -178,9 +181,9 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   removeArticlePages(dist);
   // The working-day benchmark's pages too: a run that left the data must answer 404.
   rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
-  const { deps, api } = publishedApi(published, dist);
+  const { deps, api, promotionNotes } = publishedApi(published, dist);
   const articles = compiledArticles(dist);
-  const pageDeps: PageDeps = { api, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED };
+  const pageDeps: PageDeps = { api, promotionNotes, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });

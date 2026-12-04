@@ -1,6 +1,6 @@
 import type { z } from "zod";
 import { CapabilitiesSchema } from "../metadata-contract.ts";
-import { ARCHIVED_INTRO_EVIDENCE, expiredIntroEvidence } from "../introductory.ts";
+import { pricingCitationView, type PromotionNote } from "../introductory.ts";
 import { kinds, type ListingModel } from "../listings.ts";
 import { isObject, type JsonObject } from "../merge.ts";
 import { ext, type Catalog, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
@@ -234,13 +234,11 @@ export function summarizeEntry(entry: EntryJSON, generatedAt: string): SummaryJS
 const pointer = (path: string) => path === "" ? "" : "/" + path.replaceAll("[", ".").replaceAll("]", "")
   .split(".").map((part) => part.replaceAll("~", "~0").replaceAll("/", "~1")).join("/");
 
-export function evidenceOf(x: ModelExtension, raw: RawPrice[], generatedAt: string): EvidenceJSON {
+export function evidenceOf(x: ModelExtension, raw: RawPrice[], generatedAt: string, promotionNotes: readonly PromotionNote[] = []): EvidenceJSON {
   const sources = new Map<string, EvidenceJSON["sources"][number]>();
-  const at = Date.parse(generatedAt);
-  const archiveNote = <T extends { note?: string | null }>(item: T): T =>
-    expiredIntroEvidence(item.note, at) ? { ...item, note: ARCHIVED_INTRO_EVIDENCE } : item;
+  const visibleCitation = pricingCitationView(Date.parse(generatedAt), promotionNotes);
   const add = (path: string, when: Predicate, items: readonly (Omit<EvidenceJSON["sources"][number]["citations"][number], "date"> & { date: string | null })[]): void => {
-    const citations = items.flatMap((item) => item.date === null ? [] : [archiveNote({ ...item, date: item.date })]);
+    const citations = items.flatMap((item) => item.date === null ? [] : [visibleCitation({ ...item, date: item.date })]);
     if (citations.length === 0) return;
     const key = structuralKey([path, when]);
     const old = sources.get(key);
@@ -250,18 +248,25 @@ export function evidenceOf(x: ModelExtension, raw: RawPrice[], generatedAt: stri
   add("", {}, x.evidence);
   add("/pricing", {}, x.pricing.evidence);
   add("/cache", {}, x.cache.retention.evidence);
-  for (const control of x.request_controls.items) add(`/controls/${control.id}`, {}, control.evidence);
+  for (const control of x.request_controls.items) {
+    const clientEvidence = control.client_defaults.flatMap((client) => [
+      ...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence),
+    ]);
+    add(`/controls/${control.id}`, {}, [...control.evidence, ...clientEvidence]);
+  }
   const changes = x.provenance.map((change) => {
     add(pointer(change.path), {}, change.evidence);
-    const archived = change.evidence.some(({ note }) => expiredIntroEvidence(note, at));
+    const evidence = change.evidence.map(visibleCitation);
+    const archived = evidence.some((note, index) => note !== change.evidence[index]);
     return {
       ...change, value: currentOriginal(change.value, generatedAt), upstream: archived ? null : currentOriginal(change.upstream, generatedAt),
       reason: archived ? "The list rate follows an introductory tariff." : change.reason,
-      evidence: change.evidence.map(archiveNote),
+      evidence,
     };
   });
   const statements = SAFE_QUANTITIES.flatMap((quantity) => x.safe[quantity].sources.map((statement) => ({ quantity, when: {}, statement })));
-  return Evidence.parse({ sources: [...sources.values()], statements, changes, raw_prices: raw, pi_values: x.pi?.values ?? [] });
+  const raw_prices = raw.map((price) => ({ ...price, citations: price.citations.map(visibleCitation) }));
+  return Evidence.parse({ sources: [...sources.values()], statements, changes, raw_prices, pi_values: x.pi?.values ?? [] });
 }
 
 export function evaluationsOf(x: ModelExtension): z.infer<typeof Evaluations> {

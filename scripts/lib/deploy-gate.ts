@@ -30,6 +30,8 @@ export interface GateInput {
   liveDataset: string | null;
   /** generated_at of the live /api/v1/meta, when the live pages were built; null = not read. */
   liveGeneratedAt: string | null;
+  /** The build's publication instant and the authored price-note change instants, in milliseconds since epoch. */
+  promotionNotes?: { builtAt: number; changes: readonly number[] } | undefined;
   /** The UTC day of this run, YYYY-MM-DD. */
   today: string;
 }
@@ -62,6 +64,11 @@ export function deployDecision(input: GateInput): GateDecision {
   if (input.liveGeneratedAt === null) return { deploy: true, reason: "the publication time of the live site is not known" };
   const builtOn = input.liveGeneratedAt.slice(0, 10);
   if (builtOn < input.today) return { deploy: true, reason: `the live pages were built on ${builtOn}, before ${input.today}: their stale marks are by the day of the build` };
+  const liveAt = Date.parse(input.liveGeneratedAt);
+  const notes = input.promotionNotes;
+  if (notes?.changes.some((change) => liveAt < change && change <= notes.builtAt)) {
+    return { deploy: true, reason: "the display of a promotion changed since the live build" };
+  }
   return { deploy: false, reason: `nothing new: the live site is ${input.built.slice(0, 7)} with the same data` };
 }
 
