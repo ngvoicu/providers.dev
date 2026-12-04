@@ -16,13 +16,22 @@ rules:
   - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
     set:
       capabilities:
-        cache: { explicit: { ttl: ["5m", "1h"] } }
+        cache: { explicit: { ttl: ["5m", "1h"], min_tokens: 512 } }
     reason: >-
       Claude Code's prompt caching page documents two cache lifetimes on a Claude subscription: one hour for the main
       conversation within the plan's included usage, five minutes once the plan draws on usage credits and for
       subagents and other requests outside the main conversation. The promptCacheTtl setting or the
-      CLAUDE_CODE_PROMPT_CACHE_TTL environment variable chooses 5m or 1h for the main conversation.
+      CLAUDE_CODE_PROMPT_CACHE_TTL environment variable chooses 5m or 1h for the main conversation. The login uses
+      the Claude API's prompt cache, whose minimum cacheable prefix for these four models is 512 tokens.
     evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching#where-the-cache-lives
+        date: "2026-12-04"
+        note: Claude Code places requests authenticated with a Claude subscription on Anthropic's cache through the Claude API.
+      - kind: documented
+        url: https://platform.claude.com/docs/en/build-with-claude/prompt-caching#cache-limitations
+        date: "2026-12-04"
+        note: The Claude API's 512-token minimum cacheable prefix includes Fable 5.2, Haiku 5.5, Opus 5.5, and Sonnet 5.5.
       - kind: documented
         url: https://code.claude.com/docs/en/prompt-caching
         date: "2026-11-29"
@@ -36,6 +45,33 @@ rules:
           the CLAUDE_CODE_PROMPT_CACHE_TTL environment variable"; "Everything else: the subagentPromptCacheTtl
           setting, or the CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL environment variable"; both require Claude Code
           v2.1.242 or later.
+  - models: [claude-fable-5-2, claude-haiku-5-5, claude-opus-5-5, claude-sonnet-5-5]
+    set:
+      api:
+        messages:
+          base_url: https://api.anthropic.com/v1
+          capabilities: { effort_updates: true }
+      capabilities: { effort_updates: true }
+    reason: >-
+      Claude Code uses Anthropic Messages with a Claude subscription. On these four models it can change reasoning
+      effort for a later message within the same conversation.
+    evidence:
+      - kind: documented
+        url: https://code.claude.com/docs/en/llm-gateway-protocol#api-formats
+        date: "2026-12-04"
+        note: Claude Code's Anthropic Messages format posts to /v1/messages and forwards Authorization for a claude.ai login.
+      - kind: documented
+        url: https://code.claude.com/docs/en/network-config#network-access-requirements
+        date: "2026-12-04"
+        note: The network configuration lists api.anthropic.com for Claude API requests and claude.ai for account authentication.
+      - kind: documented
+        url: https://code.claude.com/docs/en/llm-gateway-protocol#beta-header-and-body-field-pairs
+        date: "2026-12-04"
+        note: The per-turn effort row names all four models and describes output_config.effort on system messages with a beta header.
+      - kind: documented
+        url: https://code.claude.com/docs/en/prompt-caching#changing-effort-level
+        date: "2026-12-04"
+        note: Claude Code says that changing effort mid-session on a Claude subscription keeps the cache on these models.
   # ---- What a request on the login sends to ask for each lifetime. Claude Code's gateway page: the one-hour TTL is
   # "requested through the ttl field in cache_control"; the Claude API's reference names the field's two values and
   # its default.
@@ -211,8 +247,7 @@ rules:
   # ---- The effort a request on the login gets when it names none (API 1.28.0, providers_dev.effort). Claude Code's own
   # page says what happens to such a request: the Claude API's default applies, not Claude Code's. Claude Code's own
   # default (medium on these four, step 5 of its resolution order) is what Claude Code sends, not what a request that
-  # names none gets, so it is not published. The API's default per model is Anthropic's effort page. Whether the
-  # effort may change mid-conversation on the login is stated nowhere for the login, and stays unknown.
+  # names none gets, so it is not published. The API's default per model is Anthropic's effort page.
   - models: [claude-fable-5-2, claude-sonnet-5-5]
     set:
       capabilities:

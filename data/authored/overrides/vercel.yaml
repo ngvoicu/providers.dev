@@ -1,14 +1,54 @@
 # What a request can ask of the prompt cache for Claude models at Vercel AI Gateway.
-# models.dev documents the two lifetimes (5m, 1h); this names the request field Vercel documents for the lifetime,
-# from its page on prompt caching. The rule applies to every entry here that documents both lifetimes.
+# Vercel's request control applies to entries with both documented lifetimes.
 provider: vercel
 rules:
+  - models: [anthropic/claude-fable-5.2]
+    set:
+      capabilities:
+        cache: { explicit: { ttl: ["5m", "1h"] } }
+      cost:
+        text:
+          input:
+            cache: { write: { "5m": 10, "1h": 16 } }
+    reason: >-
+      Vercel documents five-minute and one-hour Claude cache writes and charges provider list prices. Anthropic's
+      standard Fable 5.2 write rates are $10 and $16 per million tokens for those lifetimes.
+    evidence:
+      - kind: documented
+        url: https://platform.claude.com/docs/en/about-claude/pricing#model-pricing
+        date: "2026-12-04"
+        note: The Claude Fable 5.2 row gives $10 per million tokens for five-minute writes and $16 for one-hour writes.
+      - kind: documented
+        url: https://vercel.com/ai-gateway/models/anthropic/claude-fable-5.2
+        date: "2026-12-04"
+        note: Vercel lists $8 per million standard input tokens and $10 per million cache writes on the model page.
+      - kind: documented
+        url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching#cache-lifetime
+        date: "2026-12-04"
+        note: Five minutes is the default for Claude. Responses accepts a one-hour hint with top-level automatic caching.
+      - kind: documented
+        url: https://vercel.com/docs/ai-gateway/pricing#ai-gateway-rates
+        date: "2026-12-04"
+        note: AI Gateway bases its rates on the provider's list price.
+  - models: [anthropic/claude-fable-5.2, anthropic/claude-sonnet-5.5]
+    default_effort: high
+    reason: Vercel gives the default effort in its comparison of the Claude models available through AI Gateway.
+    evidence: &claudeEffort
+      - kind: documented
+        url: https://vercel.com/i/which-claude-model-should-you-build-with#how-do-the-current-claude-models-compare
+        date: "2026-12-04"
+        note: The Default effort column gives Fable 5.2 and Sonnet 5.5 high, and Opus 5.5 and Haiku 5.5 medium. The guide lists the corresponding AI Gateway model IDs.
+  - models: [anthropic/claude-haiku-5.5, anthropic/claude-opus-5.5]
+    default_effort: medium
+    reason: Vercel gives the default effort in its comparison of the Claude models available through AI Gateway.
+    evidence: *claudeEffort
+
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"] }
     reason: Vercel's prompt caching page names the field that asks for the 1-hour cache, and where it applies.
     evidence: &source
       - kind: documented
-        url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching
-        date: "2026-11-14"
+        url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching#cache-lifetime
+        date: "2026-12-04"
         note: >-
           Cache lifetime: 'Anthropic cache entries expire after five minutes by default. [...] you can request a
           one-hour lifetime with the cache_ttl field on the Responses API'. 'The field accepts 5m (five minutes) or 1h
@@ -33,7 +73,7 @@ rules:
             settings:
               - { location: body, path: /caching, scope: request, value: auto }
               - { location: body, path: /cache_ttl, scope: request, value: "1h" }
-            when: null
+            when: { kind: predicate, field: request.endpoint, op: eq, value: /v1/responses }
         default: { value: "5m" }
         conditions:
           - "Documented for the Responses API, and only together with caching: 'auto' at the top level of the same request."

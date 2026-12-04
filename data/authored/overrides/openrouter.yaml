@@ -4,6 +4,15 @@
 # deleted.
 provider: openrouter
 rules:
+  - models: [anthropic/claude-fable-5.2]
+    default_effort: high
+    reason: OpenRouter's Claude Fable 5.2 page names its default reasoning effort.
+    evidence:
+      - kind: documented
+        url: https://openrouter.ai/anthropic/claude-fable-5.2
+        date: "2026-12-04"
+        note: The model description says adaptive extended thinking is always on and gives high as the default effort.
+
   - models:
       - deepseek/deepseek-chat-v3-0324
       - deepseek/deepseek-chat-v3.1

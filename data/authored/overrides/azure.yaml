@@ -4,6 +4,15 @@
 # documents both lifetimes.
 provider: azure
 rules:
+  - models: [claude-opus-5-5]
+    default_effort: medium
+    reason: Microsoft's Foundry catalog gives the default effort for Claude Opus 5.5.
+    evidence:
+      - kind: documented
+        url: https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/claude-models#available-claude-models
+        date: "2026-12-04"
+        note: The claude-opus-5-5 row lists both deployment types and explicitly names medium as its default effort.
+
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"] }
     reason: Anthropic's prompt caching guide lists this platform among those with the 1-hour cache and names the field that asks for it.
     evidence: &source

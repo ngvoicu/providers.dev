@@ -37,6 +37,14 @@ rules:
         default: { value: "30m" }
         conditions: []
         evidence: *source
+  - models: [gpt-6-astra]
+    set: { release_date: "2026-09-03" }
+    reason: OpenAI's API changelog records the release of GPT-6 Astra on September 3, 2026.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/changelog?mw_entry=2026-09-03-3f56515da8b13ccc
+        date: "2026-12-04"
+        note: The September 3, 2026 release entry for gpt-6-astra explicitly lists both Responses and Chat Completions.
   # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
   # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.
   - models: [gpt-image-2.6-flare, gpt-image-2.6-sunburst]
@@ -134,12 +142,13 @@ rules:
     evidence:
       - kind: documented
         url: https://developers.openai.com/api/docs/pricing#healthcare-model-configurations
-        date: "2026-12-01"
+        date: "2026-12-04"
         note: >-
-          Under the table: "GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, GPT-6.2 Astra Healthcare,
-          GPT-6.2 Sol Healthcare, GPT-6 Astra Healthcare, and GPT-6.1 Sol Healthcare promotional pricing is available
-          at least through December 31, 2026." The page gives no other price for these models but the Priority one
-          (twice the standard rates), and no date on which the promotion ends.
+          The promotion line ends with "GPT-6.2 Astra Healthcare, GPT-6.2 Sol Healthcare, GPT-6 Astra Healthcare,
+          and GPT-6.1 Sol Healthcare promotional pricing is available at least through December 31, 2026."
+          Standard prices per million tokens list 30-minute and 12-hour writes at $10 and $20 for GPT-6.2 Astra
+          Healthcare and $2.50 and $5 for GPT-6.2 Sol Healthcare. Both columns show dashes for GPT-6 Astra Healthcare
+          and GPT-6.1 Sol Healthcare. The table gives no write rate for either model and does not define the dashes as zero.
   # ---- The effort a request gets when it names none (API 1.28.0, providers_dev.effort): OpenAI's model pages and its
   # reasoning guide state medium for these four. GPT-6 Astra, GPT-6.2 Astra and GPT-6.2 Sol have no stated default
   # (the GPT-6.2 guide says "Start with `medium`", a recommendation), and stay unknown.
