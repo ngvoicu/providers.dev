@@ -750,13 +750,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0464,
+      "price": 0.1857,
       "cache": {
-       "read": 0.0014
+       "read": 0.0054
       }
      },
      "output": {
-      "price": 0.0857
+      "price": 0.3429
      }
     }
    },
@@ -4859,6 +4859,81 @@
    "last_updated": "2026-10-19",
    "recommended_api": "chat-completions"
   },
+  "minimax-m4": {
+   "id": "minimax-m4",
+   "name": "MiniMax-M4",
+   "description": "MiniMax flagship natively multimodal model for long-horizon coding and agentic tasks",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.9143,
+      "cache": {
+       "read": 0.0571
+      }
+     },
+     "output": {
+      "price": 3.43
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "muse-ember-1-0": {
    "id": "muse-ember-1-0",
    "name": "Muse Ember",
@@ -5999,77 +6074,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-08-03",
-   "recommended_api": "chat-completions"
-  },
-  "solar-mini4:free": {
-   "id": "solar-mini4:free",
-   "name": "Solar Mini 4",
-   "description": "Upstage's compact, cost-efficient model for agentic use",
-   "type": "chat",
-   "family": "solar-mini-free",
-   "canonical_id": "upstage/solar-mini4",
-   "release_date": "2026-09-22",
-   "limit": {
-    "context": 524288,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-02",
-   "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
   "step-3-7-flash": {

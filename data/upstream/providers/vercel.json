@@ -7920,6 +7920,167 @@
    "last_updated": "2026-08-04",
    "recommended_api": "videos"
   },
+  "bfl/flux-3.1-image": {
+   "id": "bfl/flux-3.1-image",
+   "name": "FLUX 3.1 Image",
+   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "type": "image",
+   "family": "flux",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.015,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1536x1536"
+         }
+        },
+        "price": 0.021
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2048x2048"
+         }
+        },
+        "price": 0.03
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2560x2560"
+         }
+        },
+        "price": 0.065
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "3584x3584"
+         }
+        },
+        "price": 0.1015
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4096x4096"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1024x1024"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.0075
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1536x1536"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.012
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2048x2048"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.02
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2560x2560"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.033
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "3584x3584"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.0445
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4096x4096"
+         },
+         "quality": {
+          "equals": "fast"
+         }
+        },
+        "price": 0.055
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "images"
+  },
   "bfl/flux-kontext-max": {
    "id": "bfl/flux-kontext-max",
    "name": "FLUX.1 Kontext Max",
@@ -16404,7 +16565,25 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2
+      "price": 0.2,
+      "overrides": [
+       {
+        "when": {
+         "region": {
+          "equals": "eu"
+         }
+        },
+        "price": 0.22
+       },
+       {
+        "when": {
+         "region": {
+          "equals": "us"
+         }
+        },
+        "price": 0.22
+       }
+      ]
      }
     },
     "audio": {

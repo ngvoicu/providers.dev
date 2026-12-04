@@ -5718,7 +5718,7 @@
      "input": {
       "price": 1.2,
       "cache": {
-       "read": 0.1,
+       "read": 0.22,
        "write": 1.2
       }
      },

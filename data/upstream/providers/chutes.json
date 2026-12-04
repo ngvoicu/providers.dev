@@ -1816,6 +1816,62 @@
    "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
+  "zai-org/GLM-5.2-TEE-H200": {
+   "id": "zai-org/GLM-5.2-TEE-H200",
+   "name": "GLM 5.2 TEE H200",
+   "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 262144,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.25,
+      "cache": {
+       "read": 0.125
+      }
+     },
+     "output": {
+      "price": 3.95
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "zai-org/GLM-5.3": {
    "id": "zai-org/GLM-5.3",
    "name": "GLM 5.3",

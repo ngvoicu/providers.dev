@@ -4174,13 +4174,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.73529,
+      "price": 0.89,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5087
+      "price": 1.5069
      }
     }
    },
@@ -4246,9 +4246,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1188,
+      "price": 0.2991,
       "cache": {
-       "read": 0.12
+       "read": 0.3
       }
      },
      "output": {
@@ -4586,7 +4586,8 @@
    "name": "DeepSeek: DeepSeek V4.1 Flash 1017 (TEE)",
    "description": "DeepSeek V4.1 Flash 1017 is the October 17, 2026 snapshot of DeepSeek V4.1 Flash, served by DeepSeek under the `deepseek-flash` API model name. V4.1 Flash is a sparse mixture-of-experts model...",
    "type": "chat",
-   "family": "deepseek",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
@@ -4594,6 +4595,8 @@
    },
    "capabilities": {
     "temperature": false,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -4626,7 +4629,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -4646,7 +4652,8 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
+   "knowledge": "2025-05",
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
@@ -10329,7 +10336,7 @@
    "release_date": "2026-08-10",
    "limit": {
     "context": 131072,
-    "output": 117964
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -10354,13 +10361,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.3,
       "cache": {
-       "read": 0.03
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1.1
+      "price": 1.2
      }
     }
    },
@@ -11217,7 +11224,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 524288,
-    "output": 524288
+    "output": 512000
    },
    "capabilities": {
     "temperature": true,
@@ -11320,13 +11327,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.135,
       "cache": {
-       "read": 0.015
+       "read": 0.0135
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.54
      }
     }
    },
@@ -27734,6 +27741,7 @@
    "name": "SubQ Savant 1.4",
    "description": "SubQ Savant 1.4 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image and PDF input.",
    "type": "chat",
+   "family": "subq-savant",
    "release_date": "2026-12-02",
    "limit": {
     "context": 4194304,
@@ -31517,7 +31525,8 @@
    "name": "Z.ai: GLM 5.3 Flash (TEE)",
    "description": "GLM-5.3-Flash is a native multimodal model from Z.ai. It is suited for efficient coding and long-horizon agent tasks. Its hybrid sparse and linear attention architecture maintains accurate long-context behavior while...",
    "type": "chat",
-   "family": "glm",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
    "release_date": "2026-08-26",
    "limit": {
     "context": 1048576,
@@ -31525,6 +31534,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -31577,7 +31588,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-08-26",
    "recommended_api": "chat-completions"
   },
@@ -32440,9 +32451,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1188,
+      "price": 0.2991,
       "cache": {
-       "read": 0.12
+       "read": 0.3
       }
      },
      "output": {
@@ -32485,7 +32496,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,

@@ -2779,14 +2779,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 0.9,
       "cache": {
-       "read": 0.03,
+       "read": 0.027,
        "write": 1.25
       }
      },
      "output": {
-      "price": 3
+      "price": 2.7
      }
     }
    },

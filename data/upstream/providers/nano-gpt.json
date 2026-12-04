@@ -10543,13 +10543,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04488,
+      "price": 0.05,
       "cache": {
-       "read": 0.001428
+       "read": 0.013
       }
      },
      "output": {
-      "price": 0.13464
+      "price": 0.16
      }
     }
    },
@@ -10616,13 +10616,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04488,
+      "price": 0.05,
       "cache": {
-       "read": 0.001428
+       "read": 0.013
       }
      },
      "output": {
-      "price": 0.13464
+      "price": 0.16
      }
     }
    },
@@ -11044,7 +11044,7 @@
      "input": {
       "price": 0.86979,
       "cache": {
-       "read": 0.0796
+       "read": 0.08873
       }
      },
      "output": {
@@ -11111,7 +11111,7 @@
      "input": {
       "price": 0.95124,
       "cache": {
-       "read": 0.0796
+       "read": 0.17925
       }
      },
      "output": {
@@ -11256,7 +11256,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.00825
+       "read": 0.009
       }
      },
      "output": {
@@ -11325,7 +11325,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.00825
+       "read": 0.009
       }
      },
      "output": {
@@ -11885,7 +11885,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.00825
+       "read": 0.009
       }
      },
      "output": {
@@ -11954,7 +11954,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.00825
+       "read": 0.009
       }
      },
      "output": {
@@ -37452,13 +37452,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7506,
+      "price": 0.834,
       "cache": {
-       "read": 0.0378
+       "read": 0.042
       }
      },
      "output": {
-      "price": 2.2509
+      "price": 2.501
      }
     }
    },
@@ -38224,146 +38224,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-25",
-   "recommended_api": "chat-completions"
-  },
-  "upstage/solar-mini4": {
-   "id": "upstage/solar-mini4",
-   "name": "Solar Mini 4",
-   "description": "Upstage's compact, cost-efficient model for agentic use",
-   "type": "chat",
-   "family": "solar-mini",
-   "canonical_id": "upstage/solar-mini4",
-   "release_date": "2026-09-22",
-   "limit": {
-    "context": 524288,
-    "input": 524288,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.005
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-02",
-   "last_updated": "2026-09-22",
-   "recommended_api": "chat-completions"
-  },
-  "upstage/solar-mini4:thinking": {
-   "id": "upstage/solar-mini4:thinking",
-   "name": "Solar Mini 4 Thinking",
-   "description": "Upstage's compact, cost-efficient model for agentic use",
-   "type": "chat",
-   "family": "solar-mini",
-   "canonical_id": "upstage/solar-mini4",
-   "release_date": "2026-09-22",
-   "limit": {
-    "context": 524288,
-    "input": 524288,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.005
-      }
-     },
-     "output": {
-      "price": 0.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-02",
-   "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {
@@ -42678,13 +42538,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 1.4,
       "cache": {
-       "read": 0.0744
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.464
+      "price": 4.4
      }
     }
    },
@@ -42750,13 +42610,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 1.4,
       "cache": {
-       "read": 0.0744
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.464
+      "price": 4.4
      }
     }
    },

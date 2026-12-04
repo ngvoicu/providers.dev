@@ -2677,13 +2677,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -2849,13 +2849,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.114,
+      "price": 0.116,
       "cache": {
-       "read": 0.103
+       "read": 0.104
       }
      },
      "output": {
-      "price": 0.856
+      "price": 0.867
      }
     }
    },
@@ -4462,13 +4462,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.74543,
+      "price": 0.89,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5087
+      "price": 1.5069
      }
     }
    },
@@ -4642,13 +4642,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0505,
+      "price": 0.05,
       "cache": {
-       "read": 0.018
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.48
+      "price": 0.3
      }
     }
    },
@@ -6397,13 +6397,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.3,
       "cache": {
-       "read": 0.03
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1.1
+      "price": 1.2
      }
     }
    },
@@ -7433,7 +7433,7 @@
    "canonical_id": "nvidia/nemotron-3.5-lightning",
    "release_date": "2026-08-11",
    "limit": {
-    "context": 1048576,
+    "context": 262144,
     "output": 262144
    },
    "capabilities": {
@@ -7457,9 +7457,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.06,
       "cache": {
-       "read": 0.01
+       "read": 0.03
       }
      },
      "output": {
@@ -8919,13 +8919,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5625,
-      "cache": {
-       "read": 0.105
-      }
+      "price": 0.0069
      },
      "output": {
-      "price": 1.8
+      "price": 2.61
      }
     }
    },

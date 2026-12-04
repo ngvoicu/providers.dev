@@ -2672,7 +2672,7 @@
    "release_date": "2026-06-01",
    "limit": {
     "context": 1024000,
-    "output": 524288
+    "output": 512000
    },
    "capabilities": {
     "temperature": true,
