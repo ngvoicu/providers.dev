@@ -2897,13 +2897,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.98883,
+      "price": 1,
       "cache": {
-       "read": 0.09888
+       "read": 0.1
       }
      },
      "output": {
-      "price": 2.66985
+      "price": 2.7
      }
     }
    },

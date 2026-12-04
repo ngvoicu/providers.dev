@@ -6178,9 +6178,13 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "minimal",
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh",
+      "max"
      ]
     }
    },
@@ -6199,14 +6203,8 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "video/mp4",
-     "video/quicktime",
-     "video/x-matroska"
+     "image",
+     "text"
     ],
     "output": [
      "text"

@@ -14,7 +14,7 @@
    "family": "sonar",
    "canonical_id": "perplexity/sonar",
    "status": "deprecated",
-   "release_date": "2024-01-01",
+   "release_date": "2025-01-21",
    "limit": {
     "context": 128000,
     "output": 4096
@@ -161,7 +161,7 @@
    "family": "sonar-pro",
    "canonical_id": "perplexity/sonar-pro",
    "status": "deprecated",
-   "release_date": "2024-01-01",
+   "release_date": "2025-01-21",
    "limit": {
     "context": 200000,
     "output": 8192

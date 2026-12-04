@@ -2849,13 +2849,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.116,
+      "price": 0.1,
       "cache": {
-       "read": 0.104
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.867
+      "price": 0.89
      }
     }
    },
@@ -3022,6 +3022,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "xhigh"
@@ -3179,6 +3180,95 @@
    "last_updated": "2026-08-27",
    "recommended_api": "chat-completions"
   },
+  "Qwen/Qwen4-35B-A3B": {
+   "id": "Qwen/Qwen4-35B-A3B",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "RadixArk/DaisyRose-27B": {
    "id": "RadixArk/DaisyRose-27B",
    "name": "DaisyRose-27B",
@@ -3207,6 +3297,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "xhigh"
@@ -3619,7 +3710,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.0028
+       "read": 0.003
       }
      },
      "output": {
@@ -4188,7 +4279,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "high",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -4274,6 +4370,8 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "low",
       "high",
       "max"
      ]
@@ -4363,6 +4461,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -4455,20 +4554,22 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "high"
+      "none",
+      "high",
+      "xhigh"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.7674,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.571
      }
     }
    },
@@ -4543,6 +4644,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -4634,7 +4736,6 @@
       "none",
       "low",
       "high",
-      "xhigh",
       "max"
      ]
     }
@@ -4642,13 +4743,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.0503,
       "cache": {
-       "read": 0.003
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.48
      }
     }
    },
@@ -4726,6 +4827,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -5213,13 +5315,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.055,
+      "price": 0.07,
       "cache": {
-       "read": 0.027
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.197
+      "price": 0.24
      }
     }
    },
@@ -7634,7 +7736,7 @@
      "input": {
       "price": 0.03,
       "cache": {
-       "read": 0.015
+       "read": 0.03
       }
      },
      "output": {
@@ -8158,9 +8260,12 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
+      "minimal",
       "low",
       "medium",
-      "high"
+      "high",
+      "max"
      ]
     }
    },
@@ -8342,7 +8447,6 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "minimal",
       "low",
       "medium",
@@ -8432,7 +8536,15 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -8913,7 +9025,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "high",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -9089,13 +9206,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0375,
+      "price": 0.0356,
       "cache": {
-       "read": 0.0075
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.0815
      }
     }
    },

@@ -29557,7 +29557,7 @@
    "type": "chat",
    "family": "sonar",
    "canonical_id": "perplexity/sonar",
-   "release_date": "2024-01-01",
+   "release_date": "2025-01-21",
    "limit": {
     "context": 130000,
     "output": 4096

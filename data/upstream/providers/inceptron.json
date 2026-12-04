@@ -115,7 +115,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
+      "price": 0.2,
       "cache": {
        "read": 0.006,
        "write": 0
@@ -189,7 +189,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6825,
+      "price": 0.741,
       "cache": {
        "read": 0.16,
        "write": 0
@@ -355,7 +355,7 @@
       }
      },
      "output": {
-      "price": 2.961
+      "price": 2.82
      }
     }
    },
@@ -422,9 +422,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
+      "price": 0.15,
       "cache": {
-       "read": 0.04,
+       "read": 0.045,
        "write": 0
       }
      },

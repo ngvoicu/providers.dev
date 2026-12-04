@@ -1306,6 +1306,7 @@
    "type": "chat",
    "family": "claude-sonnet",
    "canonical_id": "anthropic/claude-sonnet-4-5",
+   "status": "deprecated",
    "release_date": "2025-09-29",
    "limit": {
     "context": 200000,
@@ -1856,6 +1857,104 @@
      }
     }
    }
+  },
+  "databricks-gemini-3-1-flash-image": {
+   "id": "databricks-gemini-3-1-flash-image",
+   "name": "Nano Banana 2",
+   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-3.1-flash-image",
+   "release_date": "2026-05-28",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5
+     },
+     "output": {
+      "price": 3
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-02-01"
+       }
+      },
+      "factor": 1.25
+     },
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": 1.1
+     }
+    ],
+    "image": {
+     "output": {
+      "price": 60
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google/images"
+     }
+    },
+    "generate-content": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-01",
+   "last_updated": "2026-05-28",
+   "recommended_api": "images"
   },
   "databricks-gemini-3-1-flash-lite": {
    "id": "databricks-gemini-3-1-flash-lite",
@@ -2916,6 +3015,104 @@
     }
    }
   },
+  "databricks-gemini-3-pro-image": {
+   "id": "databricks-gemini-3-pro-image",
+   "name": "Nano Banana Pro",
+   "description": "Nano Banana Pro for higher-fidelity image generation and design-heavy edits",
+   "type": "image",
+   "family": "nano-banana-pro",
+   "canonical_id": "google/gemini-3-pro-image",
+   "release_date": "2026-05-28",
+   "limit": {
+    "context": 65536,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2
+     },
+     "output": {
+      "price": 12
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-02-01"
+       }
+      },
+      "factor": 1.25
+     },
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": 1.1
+     }
+    ],
+    "image": {
+     "output": {
+      "price": 120
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google/images"
+     }
+    },
+    "generate-content": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-01",
+   "last_updated": "2026-05-28",
+   "recommended_api": "images"
+  },
   "databricks-gemini-4-argon": {
    "id": "databricks-gemini-4-argon",
    "name": "Gemini 4 Argon",
@@ -3037,6 +3234,95 @@
    "knowledge": "2026-03",
    "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
+  },
+  "databricks-gemini-nano-banana-2-1": {
+   "id": "databricks-gemini-nano-banana-2-1",
+   "name": "Nano Banana 2.1",
+   "description": "Image model for prompt-driven generation, multi-turn editing, and visual design workflows",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-2.1",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.875,
+      "cache": {
+       "read": 0.1875
+      }
+     },
+     "output": {
+      "price": 9.375
+     }
+    },
+    "image": {
+     "output": {
+      "price": 37.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google/images"
+     }
+    },
+    "generate-content": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/gemini/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-06",
+   "recommended_api": "images"
   },
   "databricks-gemma-3-12b": {
    "id": "databricks-gemma-3-12b",

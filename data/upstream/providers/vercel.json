@@ -2912,7 +2912,8 @@
    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
    "type": "chat",
    "family": "qwen",
-   "release_date": "2026-12-03",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
    "limit": {
     "context": 1000000,
     "output": 262144
@@ -2922,6 +2923,9 @@
      "implicit": true,
      "explicit": true
     },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2934,7 +2938,8 @@
       "low",
       "high",
       "xhigh"
-     ]
+     ],
+     "budget": {}
     }
    },
    "cost": {
@@ -3016,8 +3021,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-12-03",
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "alibaba/qwen4-max": {
@@ -3052,7 +3057,8 @@
       "low",
       "high",
       "xhigh"
-     ]
+     ],
+     "budget": {}
     }
    },
    "cost": {

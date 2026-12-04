@@ -1317,7 +1317,6 @@
    "type": "chat",
    "family": "gpt-oss",
    "canonical_id": "openai/gpt-oss-120b",
-   "status": "deprecated",
    "release_date": "2025-08-05",
    "limit": {
     "context": 128072,

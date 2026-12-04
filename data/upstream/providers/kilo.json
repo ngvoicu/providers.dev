@@ -1249,7 +1249,7 @@
   },
   "anthropic/claude-fable-5.2": {
    "id": "anthropic/claude-fable-5.2",
-   "name": "Anthropic: Claude Fable 5.2",
+   "name": "Anthropic: Claude Fable 5.2 ($$$$)",
    "description": "Claude Fable 5.2 is Anthropic's most capable model for the most demanding technical work, with gains over Fable 5.1 in coding, reasoning, and vision. In prerelease testing it completed otherwise-infeasible...",
    "type": "chat",
    "family": "claude-fable",
@@ -4028,13 +4028,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.13,
+      "price": 0.0458,
       "cache": {
-       "read": 0.125
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.23
+      "price": 0.27
      }
     }
    },
@@ -4174,13 +4174,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.75726,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5005
      }
     }
    },
@@ -4246,9 +4246,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2948,
+      "price": 0.1307,
       "cache": {
-       "read": 0.29
+       "read": 0.13
       }
      },
      "output": {
@@ -4317,7 +4317,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0505,
+      "price": 0.0503,
       "cache": {
        "read": 0.018
       }
@@ -11327,13 +11327,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.15,
       "cache": {
-       "read": 0.0135
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.6
      }
     }
    },
@@ -19182,7 +19182,7 @@
   },
   "openai/gpt-6-astra-fast": {
    "id": "openai/gpt-6-astra-fast",
-   "name": "OpenAI: GPT-6 Astra (Fast)",
+   "name": "OpenAI: GPT-6 Astra (Fast) ($$$$)",
    "description": "GPT-6 Astra is OpenAI's most capable model for complex reasoning, coding, computer use, research, and document creation.",
    "type": "chat",
    "family": "gpt-astra",
@@ -19265,7 +19265,7 @@
   },
   "openai/gpt-6-astra-pro": {
    "id": "openai/gpt-6-astra-pro",
-   "name": "OpenAI: GPT-6 Astra Pro",
+   "name": "OpenAI: GPT-6 Astra Pro ($$$$)",
    "description": "GPT-6 Astra Pro is the same underlying model as [GPT-6 Astra](https://openrouter.ai/openai/gpt-6-astra), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. Learn more in OpenAI's docs: https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode",
    "type": "chat",
    "family": "gpt-astra",
@@ -20439,7 +20439,7 @@
   },
   "openai/gpt-6.2-astra-fast": {
    "id": "openai/gpt-6.2-astra-fast",
-   "name": "OpenAI: GPT-6.2 Astra (Fast)",
+   "name": "OpenAI: GPT-6.2 Astra (Fast) ($$$$)",
    "description": "GPT-6.2 Astra is OpenAI's frontier reasoning model for coding and professional work. It can build and revise software, use a computer, and work with documents. It accepts text and images, generates text, and supports a 1,050,000-token context window with up to 128,000 output tokens, along with structured outputs, prompt caching, and Responses API tools such as web search.",
    "type": "chat",
    "family": "gpt-astra",
@@ -20523,7 +20523,7 @@
   },
   "openai/gpt-6.2-astra-pro": {
    "id": "openai/gpt-6.2-astra-pro",
-   "name": "OpenAI: GPT-6.2 Astra Pro",
+   "name": "OpenAI: GPT-6.2 Astra Pro ($$$$)",
    "description": "GPT-6.2 Astra Pro is the same underlying model as [GPT-6.2 Astra](https://openrouter.ai/openai/gpt-6.2-astra), served with `reasoning.mode` set to `pro` for higher-quality responses on complex tasks. **Cost note:** pro mode spends far more...",
    "type": "chat",
    "family": "gpt-astra",
@@ -22141,6 +22141,7 @@
    "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
    "type": "chat",
    "family": "particle",
+   "canonical_id": "particle-ai/particle-1",
    "release_date": "2026-10-28",
    "limit": {
     "context": 1048576,
@@ -22148,6 +22149,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -26029,17 +26032,20 @@
   },
   "qwen/qwen4-35b-a3b": {
    "id": "qwen/qwen4-35b-a3b",
-   "name": "Qwen: Qwen 4 35B A3B",
+   "name": "Qwen: Qwen4 35B A3B",
    "description": "Qwen 4 35B A3B is the first open-weight model in the Qwen 4 family: a natively multimodal mixture-of-experts model with 35 billion total and about 3 billion active parameters. It takes text, image, and video input with a 1M-token context window, and is built for agentic coding, professional knowledge work, long-document analysis, and high-volume serving.",
    "type": "chat",
    "family": "qwen",
-   "release_date": "2026-12-03",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
    "limit": {
-    "context": 1000000,
-    "output": 262144
+    "context": 1048576,
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -26059,23 +26065,31 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.03,
       "cache": {
-       "read": 0.003,
-       "write": 0.075
+       "read": 0.0015
       }
      },
      "output": {
-      "price": 0.36,
-      "reasoning": 0
+      "price": 0.18
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
     ],
     "output": [
      "text"
@@ -26095,8 +26109,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-12-03",
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "qwen/qwen4-max": {
@@ -27659,9 +27673,9 @@
    "canonical_id": "stepfun/step-5",
    "release_date": "2026-12-01",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
     "input": 1000000,
-    "output": 64000
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -28990,6 +29004,69 @@
    "last_updated": "2026-07-30",
    "recommended_api": "chat-completions"
   },
+  "tngtech/deepseek-r1t2-chimera": {
+   "id": "tngtech/deepseek-r1t2-chimera",
+   "name": "TNG: DeepSeek R1T2 Chimera",
+   "description": "DeepSeek-TNG-R1T2-Chimera is the second-generation Chimera model from TNG Tech. It is a 671 B-parameter mixture-of-experts text-generation model assembled from DeepSeek-AI’s R1-0528, R1, and V3-0324 checkpoints with an Assembly-of-Experts merge. The...",
+   "type": "chat",
+   "family": "chimera",
+   "canonical_id": "tngtech/deepseek-tng-r1t2-chimera",
+   "release_date": "2025-07-02",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 2.625
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-07-02",
+   "recommended_api": "chat-completions"
+  },
   "undi95/remm-slerp-l2-13b": {
    "id": "undi95/remm-slerp-l2-13b",
    "name": "ReMM SLERP 13B",
@@ -30155,13 +30232,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.1,
       "cache": {
-       "read": 0.05
+       "read": 0.0028
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.28
      }
     }
    },
@@ -32021,7 +32098,7 @@
   },
   "~anthropic/claude-fable-latest": {
    "id": "~anthropic/claude-fable-latest",
-   "name": "Anthropic: Claude Fable Latest",
+   "name": "Anthropic: Claude Fable Latest ($$$$)",
    "description": "This model always redirects to the latest model in the Claude Fable family.",
    "type": "chat",
    "family": "claude-fable",
@@ -32518,9 +32595,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2948,
+      "price": 0.1307,
       "cache": {
-       "read": 0.29
+       "read": 0.13
       }
      },
      "output": {
@@ -32563,7 +32640,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -32586,13 +32663,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.13,
+      "price": 0.0458,
       "cache": {
-       "read": 0.125
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.23
+      "price": 0.27
      }
     }
    },

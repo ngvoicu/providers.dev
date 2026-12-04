@@ -3645,7 +3645,8 @@
      "effort": [
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh"
      ]
     }
    },
@@ -3729,7 +3730,8 @@
      "effort": [
       "low",
       "medium",
-      "high"
+      "high",
+      "xhigh"
      ]
     }
    },

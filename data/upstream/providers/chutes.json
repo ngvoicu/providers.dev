@@ -1688,16 +1688,19 @@
   "zai-org/GLM-5.2-Fast": {
    "id": "zai-org/GLM-5.2-Fast",
    "name": "GLM 5.2 Fast",
-   "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
    "type": "chat",
    "family": "glm",
-   "release_date": "2026-10-26",
+   "canonical_id": "zhipuai/glm-5.2",
+   "release_date": "2026-06-13",
    "limit": {
     "context": 1048576,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -1705,7 +1708,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1740,11 +1744,14 @@
       "tools": {
        "updates": []
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-26",
+   "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.2-TEE": {

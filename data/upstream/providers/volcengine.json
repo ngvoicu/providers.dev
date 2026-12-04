@@ -110,7 +110,8 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -242,7 +243,8 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -374,7 +376,8 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -768,7 +771,8 @@
      "audio/x-m4a",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -938,7 +942,8 @@
      "audio/x-m4a",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1073,7 +1078,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1180,7 +1186,8 @@
      "audio/x-m4a",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1272,7 +1279,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1367,7 +1375,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1458,7 +1467,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1573,7 +1583,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -1664,7 +1675,8 @@
      "image/heic",
      "video/mp4",
      "video/x-msvideo",
-     "video/quicktime"
+     "video/quicktime",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -2526,7 +2538,8 @@
      "video/mpg",
      "video/webm",
      "video/wmv",
-     "video/3gpp"
+     "video/3gpp",
+     "application/pdf"
     ],
     "output": [
      "text"
