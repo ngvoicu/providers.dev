@@ -5,7 +5,7 @@ import { conditionOf as sourceCondition, product } from "../policies.ts";
 import { ConditionSchema, type PricingRule } from "../policy-contract.ts";
 import type { PublishedModel } from "../schema.ts";
 import { ext } from "../schema.ts";
-import { type Evidence, Rates, type Card, type Predicate, type Source } from "./contract.ts";
+import { type Evidence, Rates, type Card, type Option, type Predicate, type Source } from "./contract.ts";
 import { durationId, meterMatches, scopesOf, writeMatches, type Scope } from "./conditions.ts";
 import { compactTable, intersect, normalizeBatch, pruneDate, structuralKey, type Rule } from "./rules.ts";
 
@@ -15,6 +15,7 @@ type TextCard = z.infer<typeof Card>;
 type SourceName = z.infer<typeof Source>;
 type Slot = { meter: string; currency: string | null; unit: string | null; per: number | null; write?: string };
 type Update = { rule: PricingRule; scopes: Scope[] };
+type LoginTier = Pick<z.infer<typeof Option>, "value" | "when">;
 
 export const emptyRates = (): RateTables => ({ text: [], other: [], withheld: [] });
 const emptyCard = (): TextCard => ({ input: null, output: null, cache_read: null, cache_write: {} });
@@ -27,23 +28,26 @@ const slotOf = (rule: PricingRule) => ({
 });
 
 type Values = (number | null)[];
-function materialize(slots: Slot[], updates: Update[], loginTiers: readonly string[] | null, guardTiers = false, globalScope = false): Rule<Values>[] {
+function materialize(slots: Slot[], updates: Update[], options: CompilePriceOptions, guardTiers = false): Rule<Values>[] {
   if (slots.length === 0) return [];
   const active = updates.filter(({ rule }) => slots.some((slot) => meterMatches(rule.meter, slot.meter)));
   const guards = active.flatMap(({ scopes }) => scopes.map((item) => item.when));
   const named = new Set(guards.flatMap(({ service_tier }) => service_tier === undefined ? [] : [service_tier]));
-  const tiered = named.size > 0 || guardTiers;
-  // Route tiers require a stated option independently of the equivalent's rules.
-  const tiers = loginTiers !== null
-    ? ["standard", ...loginTiers.filter((tier) => named.has(tier))]
-    : tiered ? ["standard", ...named] : [];
-  const inherited = loginTiers !== null;
-  const regional = !inherited && (globalScope || guards.some(({ region }) => region !== undefined));
+  const inherited = options.sourceModel !== options.model;
+  const regional = !inherited && (options.globalScope || guards.some(({ region }) => region !== undefined));
   const regions = regional ? [...new Set(["global", ...guards.flatMap(({ region }) => region === undefined ? [] : [region])])] : [];
   const batch = guards.some((when) => when.batch !== undefined);
-  const tierScopes: Predicate[] = tiered || inherited
-    ? tiers.map((service_tier) => ({ service_tier, ...(batch && service_tier !== "standard" && !guards.some((guard) => guard.service_tier === service_tier && guard.batch === true) ? { batch: false } : {}) }))
-    : [{}];
+  const scopeTier = (service_tier: string): Predicate => ({
+    service_tier,
+    ...(batch && (inherited || (service_tier !== "standard" && !guards.some((guard) =>
+      guard.service_tier === service_tier && guard.batch === true))) ? { batch: false } : {}),
+  });
+  // Named tiers are available on a login only where its own controls establish the choice.
+  const tierScopes: Predicate[] = options.loginTiers !== null ? [scopeTier("standard"), ...options.loginTiers.flatMap(({ value, when }) => {
+    if (value === "standard" || !named.has(value)) return [];
+    const scope = intersect(scopeTier(value), when);
+    return scope ? [scope] : [];
+  })] : named.size > 0 || guardTiers ? [...new Set(["standard", ...named])].map(scopeTier) : [{}];
   const partitions = regions.length > 0
     ? tierScopes.flatMap((when) => regions.map((region) => ({ ...when, region })))
     : tierScopes;
@@ -160,14 +164,14 @@ export interface CompilePriceOptions {
   model: PublishedModel;
   sourceModel: PublishedModel;
   generatedAt: string;
-  loginTiers: readonly string[] | null;
+  loginTiers: readonly LoginTier[] | null;
   writes?: ReadonlyMap<string, string>;
   vercelFable?: boolean;
   globalScope?: boolean;
 }
 
 export function compileRates(options: CompilePriceOptions): { rates: RateTables; raw: RawPrice[] } {
-  const { model, sourceModel, generatedAt, loginTiers, writes } = options;
+  const { model, sourceModel, generatedAt, writes } = options;
   const x = ext(model);
   const source: SourceName = x.safe.price.source ?? "models.dev";
   const citations = x.pricing.evidence.flatMap((item) => item.date === null ? [] : [{ ...item, date: item.date }]);
@@ -215,7 +219,7 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
   const textSlots = [...slots.values()].filter(isText);
   const declaredTiers = x.request_controls.items.find((item) => item.id === "service_tier")?.options;
   const guardTiers = declaredTiers?.some(({ value }) => typeof value === "string" && value !== "standard") ?? false;
-  let text = materialize(textSlots, updates, loginTiers, guardTiers, options.globalScope).map(({ when, value }) => ({ when, value: textCard(textSlots, value, writes) }));
+  let text = materialize(textSlots, updates, options, guardTiers).map(({ when, value }) => ({ when, value: textCard(textSlots, value, writes) }));
   if (options.vercelFable) {
     // The approved contract adds the independently stated hour rate to the route's five-minute quote.
     text = text.map(({ when, value }) => ({ when, value: { ...value, cache_write: { ...value.cache_write, "1h": when.batch === true ? null : 16 } } }));
@@ -240,7 +244,7 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
   }
   const other = [...group.values()].map((items) => ({
     ...slotOfSlot(items[0]!),
-    rates: compactTable(materialize(items, updates, loginTiers).flatMap(({ when, value }) => items.map((slot, i) => ({
+    rates: compactTable(materialize(items, updates, { ...options, globalScope: false }).flatMap(({ when, value }) => items.map((slot, i) => ({
       when: slot.write && slot.write !== "*" ? { ...when, cache_hint: slot.write } : when,
       value: value[i]!,
     })))),

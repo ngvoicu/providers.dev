@@ -1,6 +1,6 @@
 // The data build: read the three kinds of input, resolve them, check the result, and publish it in one step.
 // data/published/ is replaced only when everything succeeded; otherwise the last good publication stays.
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z, type ZodType } from "zod";
@@ -421,6 +421,8 @@ export function publish(input: PublishOptions): PublishReport {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
     if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, meta, listings, piTable.providers, upstream.catalog);
+    const examples = join(dataDir, "examples/examples.json");
+    if (options.v2 && existsSync(examples)) copyFileSync(examples, join(next, "v2/examples.json"));
   } catch (error) {
     rmSync(next, { recursive: true, force: true });
     return { ok: false, errors: [`Writing the snapshot failed: ${error instanceof Error ? error.message : String(error)}`], issues, pi: pi.state };

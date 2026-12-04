@@ -60,6 +60,7 @@ export function placeBundle(published: string, generated: string): void {
   rmSync(next, { recursive: true, force: true });
   mkdirSync(next, { recursive: true });
   for (const name of Object.values(BUNDLE_FILES)) copyFileSync(join(bundleDir(published), name), join(next, name));
+  copyFileSync(join(published, "v2/meta.json"), join(next, "v2-meta.txt"));
   rmSync(generated, { recursive: true, force: true });
   renameSync(next, generated);
 }

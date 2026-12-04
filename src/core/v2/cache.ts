@@ -4,7 +4,7 @@ import type { Json } from "../merge.ts";
 import type { RequestControl } from "../policy-contract.ts";
 import type { ModelExtension } from "../schema.ts";
 import { durationId, scopesOf } from "./conditions.ts";
-import { type Cache, type Comparison, type Control, type Option, type Predicate, type Profile } from "./contract.ts";
+import { type Cache, type Control, type Option, type Predicate, type Profile } from "./contract.ts";
 import { compileTable, intersect, pruneDate, type Rule } from "./rules.ts";
 
 type CacheJSON = z.infer<typeof Cache>;
@@ -20,17 +20,6 @@ const hintId = (hint: string): string => {
   const seconds = durationSeconds(hint);
   return seconds === undefined ? hint : durationId(seconds);
 };
-
-export function comparison(documented: number | null, status: z.infer<typeof Comparison>["status"], safe: ModelExtension["safe"]["cache_short"], pi?: number | null): z.infer<typeof Comparison> {
-  const statement = safe.sources.find(({ source }) => source === "pi.dev");
-  return {
-    documented, status, pi: pi ?? statement?.value ?? null,
-    pi_standing: !statement ? (pi == null ? "silent" : "not_compared")
-      : safe.source === "pi.dev" ? "only"
-        : safe.value === null ? "not_compared"
-          : statement.value === safe.value ? "agrees" : "differs",
-  };
-}
 
 function predicates(control: RequestControl, condition: RequestControl["when"], apis: readonly string[], generatedAt: string): Predicate[] {
   return scopesOf(control.when, apis).flatMap((a) => scopesOf(condition, apis).flatMap((b) => {
@@ -113,6 +102,7 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
     const winning = items.filter(({ chosen }) => chosen)
       .sort((a, b) => a.lifetime_s - b.lifetime_s || (b.date ?? "").localeCompare(a.date ?? ""))[0];
     const approvedHour = vercel && id === "1h";
+    const pi = id === reportId ? x.pi?.values.find(({ field }) => field === `prompt_cache.${kind}`) : undefined;
     const primary = safe.source === "measured" || id !== reportId ? null : safe;
     const rely_on_s = winning?.lifetime_s ?? primary?.value ?? nominal;
     profiles[id] = {
@@ -123,7 +113,12 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
         source: winning ? "measured" : primary?.source ?? declaration?.source ?? (approvedHour ? "provider-docs" : null),
         date: winning?.date ?? primary?.date ?? declaration?.date ?? (approvedHour ? "2026-12-04" : null),
       },
-      documented: comparison(nominal ?? (id === reportId ? selection.documented_s : null), id === reportId ? selection.documented_status : null, safe),
+      documented: {
+        documented: nominal ?? (id === reportId ? selection.documented_s : null),
+        status: id === reportId ? selection.documented_status : null,
+        pi: pi?.pi ?? null,
+        pi_standing: pi?.standing ?? "silent",
+      },
       measured_with: [...measured.values()], through,
       checks: runs.flatMap((run) => run.client_kind === "proxy" && run.lifetime_s !== null ? [{
         client: run.client, label: run.client_label, kind: run.client_kind, date: run.date,

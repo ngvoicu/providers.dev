@@ -82,7 +82,7 @@ function apiMap(model: PublishedModel, x: ModelExtension): Record<string, z.infe
 export interface EntrySource {
   provider: string;
   model: PublishedModel;
-  listing: ListingModel | null;
+  listing: Pick<ListingModel, "max_input" | "context_window" | "max_output"> | null;
   listedAt: string | null;
 }
 interface PriceRecord { rates: RateTables; raw: RawPrice[] }
@@ -123,8 +123,12 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
   const ratesOf = (ref: string, model: PublishedModel): PriceRecord => {
     const existing = direct.get(ref);
     if (existing) return existing;
+    const x = ext(model);
+    const service = x.request_controls.items.find((item) => item.id === "service_tier");
+    const apis = Object.keys(isObject(model.api) ? model.api : {});
+    const loginTiers = x.access === "subscription" ? projectControl(service, apis, generatedAt).options ?? [] : null;
     const compiled = compileRates({
-      model, sourceModel: model, generatedAt, loginTiers: null,
+      model, sourceModel: model, generatedAt, loginTiers,
       vercelFable: isVercelFable(ref.slice(0, ref.indexOf("/")), model.id),
       globalScope: ref === "google/gemini-3.1-pro-preview",
     });
@@ -153,7 +157,7 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
       if (profile === "implicit" && defaultWrite) writes.set(defaultWrite, profile);
       active = compileRates({
         model, sourceModel: twin.model, generatedAt,
-        loginTiers: service.options?.map(({ value }) => value) ?? [], writes,
+        loginTiers: service.options ?? [], writes,
       });
     }
     const reference: z.infer<typeof Pricing>["reference"] = x.access !== "subscription" ? null : twin && referenceRates ? {
@@ -176,7 +180,7 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
     const note = (safe: typeof window, fallback: number | null): EntryJSON["limit_notes"]["input_window"] => ({
       source: safe.value === null && fallback !== null ? "listing" : safe.source,
       date: safe.value === null && fallback !== null ? listedAt : safe.date,
-      at_least: safe.at_least, reason: safe.unknown_reason?.text ?? null,
+      at_least: safe.value === null && fallback !== null ? false : safe.at_least, reason: safe.unknown_reason?.text ?? null,
     });
     const data = Entry.parse({
       provider, model: model.id, name: model.name, canonical_id: string(model.canonical_id), type: string(model.type),

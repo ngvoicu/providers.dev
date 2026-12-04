@@ -31,6 +31,10 @@ export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
   const site = join(published, "site");
   cpSync(site, dist, { recursive: true, filter: (file) => !NOT_PLACED.has(relative(site, file).split("\\").join("/")) });
+  for (const asset of ["readings", "examples.json"]) {
+    const from = join(published, "v2", asset);
+    if (existsSync(from)) cpSync(from, join(dist, "data/v2", asset), { recursive: true });
+  }
 }
 
 /** The answers every page reads, kept once for the whole build. */

@@ -130,3 +130,11 @@ export const ProviderReadings = O({ provider: Provider, listing: O({ basis:S, li
   readings: z.array(Reading) })
 export type EntryJSON = z.infer<typeof Entry>
 export type ReadingJSON = z.infer<typeof ProviderReadings>
+
+export const ClaudeTtl = z.enum(["5m", "1h"]);
+const Additions = O({ "cache.retention": ClaudeTtl.optional() }).nullable();
+export const AccountForecast = O({ gateway_protocol: z.literal(3), account: S, model: S,
+  answered: z.array(Ref), expected: Ref.nullable(), adds: Additions, billing_mode: Str });
+export const AnsweredAttempt = O({ gateway_protocol: z.literal(3), request_id: S, attempt_id: S, account: S,
+  entry: Ref.nullable(), api: Str, billing_mode: Str, block_ttls: z.array(ClaudeTtl.nullable()).nullable(),
+  write_tokens: O({ "5m": Num, "1h": Num }).nullable() });

@@ -19,6 +19,7 @@ import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-sit
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
+import { handleV2, isV2, V2_ASSETS, type readingDirectory } from "../src/core/v2/api.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -144,11 +145,11 @@ function apiData(bundle: BundleData, env: Env, origin: string): ApiData {
 }
 
 /** The Worker over a bundle, which `bundle` gives the first time a request needs it. */
-export function siteWorker(bundle: () => BundleData): { fetch(request: Request, env: Env): Promise<Response> } {
-  return { fetch: (request, env) => answer(request, env, bundle) };
+export function siteWorker(bundle: () => BundleData, directory?: ReturnType<typeof readingDirectory>): { fetch(request: Request, env: Env): Promise<Response> } {
+  return { fetch: (request, env) => answer(request, env, bundle, directory) };
 }
 
-async function answer(request: Request, env: Env, bundle: () => BundleData): Promise<Response> {
+async function answer(request: Request, env: Env, bundle: () => BundleData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
   const url = new URL(request.url);
   // The zone redirects nothing; the Worker sends www and plain http to https, before anything else.
   const location = canonicalLocation(request);
@@ -158,7 +159,8 @@ async function answer(request: Request, env: Env, bundle: () => BundleData): Pro
   // The support page and anything of a product site's build live on that site's subdomain only.
   const moved = movedToProvimux(url) ?? movedToPiCacheKeeper(url) ?? movedToTeamVsSolo(url);
   if (moved) return new Response(null, { status: 301, headers: { Location: moved } });
-  const api = url.pathname.startsWith("/api/v1/") || url.pathname === "/api.json" || url.pathname === "/data/catalog.json";
+  const v2 = isV2(url.pathname);
+  const api = v2 || url.pathname.startsWith("/api/v1/") || url.pathname === "/api.json" || url.pathname === "/data/catalog.json";
   const data = url.pathname.startsWith("/data/");
   const page = isPage(url.pathname);
   // The sitemaps, written by the build at the root of the site (src/core/crawl.ts), with the publication's headers.
@@ -166,6 +168,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData): Pro
   // What agents read first: /llms.txt, from the publication, and the API catalogue (src/core/agents.ts).
   const agents = url.pathname === "/llms.txt" || url.pathname === "/.well-known/api-catalog";
   // Implementation assets are internal. CSS, scripts, icons and other public files remain static.
+  if (url.pathname === V2_ASSETS || url.pathname.startsWith(`${V2_ASSETS}/`)) return new Response(null, { status: 404 });
   if (url.pathname.startsWith("/site-shell") || url.pathname.startsWith("/reference-content") || url.pathname.startsWith("/snapshots/") || url.pathname === "/current.json") return new Response("Not found", { status: 404 });
   if (!api && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
     // A file of the site's root (robots.txt, the icons). The build's own files at the root (index.html, 404.html,
@@ -181,6 +184,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData): Pro
   }
   try {
     const snapshot = apiData(bundle(), env, url.origin);
+    if (v2) return await handleV2(request, snapshot, directory);
     if (api) return await handleApi(request, snapshot);
     if (url.pathname === "/llms.txt" || sitemap) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
