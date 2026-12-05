@@ -4356,13 +4356,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.43278,
+      "price": 0.28068,
       "cache": {
-       "read": 0.23
+       "read": 0.24
       }
      },
      "output": {
-      "price": 1.5356
+      "price": 1.5638
      }
     }
    },
@@ -30405,89 +30405,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-22",
-   "recommended_api": "chat-completions"
-  },
-  "xiaomi/mimo-v2.6-flash-mopd": {
-   "id": "xiaomi/mimo-v2.6-flash-mopd",
-   "name": "MiMo-V2.6-Flash-MOPD",
-   "description": "MiMo-V2.6-Flash-MOPD is an updated checkpoint of Xiaomi's MiMo-V2.6-Flash, a Mixture-of-Experts model with 309B total and 15B active parameters, a 1M-token context window, and native multimodal input. It adds a multi-teacher...",
-   "type": "chat",
-   "family": "mimo-flash",
-   "canonical_id": "xiaomi/mimo-v2.6-flash-mopd",
-   "release_date": "2026-09-27",
-   "limit": {
-    "context": 1048576,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 1
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "audio/mpeg",
-     "audio/wav",
-     "audio/flac",
-     "audio/mp4",
-     "audio/ogg",
-     "video/mp4",
-     "video/quicktime",
-     "video/x-msvideo",
-     "video/x-ms-wmv"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "xiaomi/mimo-v2.6-pro": {

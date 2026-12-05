@@ -36465,6 +36465,74 @@
    "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen4-35b-a3b-abliterated": {
+   "id": "qwen/qwen4-35b-a3b-abliterated",
+   "name": "Qwen4 35B A3B Abliterated",
+   "description": "An abliterated (refusal-removed) edit of Qwen's open-weight Qwen4 35B A3B mixture-of-experts model (35B total, 3B active parameters) by slugger2333, served in FP8. It handles chat, coding and tool calling on text input. Reasoning is off by default; set a reasoning effort to turn it on. It has a 524,288-token context window shared by input and output. Zero data retention is available when your request requires it.",
+   "type": "chat",
+   "family": "qwen",
+   "release_date": "2026-12-05",
+   "limit": {
+    "context": 524288,
+    "input": 524288,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.2,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-05",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen4-35b-a3b-uncensored": {
    "id": "qwen/qwen4-35b-a3b-uncensored",
    "name": "Qwen4 35B A3B Uncensored",
