@@ -1,6 +1,6 @@
 {
  "id": "amd-tokenlab",
- "name": "AMD Token Lab",
+ "name": "AMD Token Lab (Global)",
  "doc": "https://notebooks.amd.com/tokenlab",
  "env": [
   "AMD_TOKENLAB_API_KEY"

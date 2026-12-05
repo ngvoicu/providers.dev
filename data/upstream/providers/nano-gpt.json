@@ -2714,6 +2714,74 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
+  "TEE/deepseek-v4.1-flash-1017-uncensored": {
+   "id": "TEE/deepseek-v4.1-flash-1017-uncensored",
+   "name": "DeepSeek V4.1 Flash 1017 Uncensored TEE",
+   "description": "DeepSeek V4.1 Flash 1017 Uncensored TEE is dealignai's uncensored build of DeepSeek V4.1 Flash 1017, running inside a TEE (Trusted Execution Environment). It uses the same weights as DeepSeek V4.1 Flash 1017 Uncensored but is a separate private model. Text only, with a 1M-token context, tool calling, JSON output and optional reasoning (off by default; choose low, high or max effort). Its TEE status rests on the host's own hardware attestation, which is checked for each instance before a request is sent; the enclave measurement has not been independently verified.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-11-29",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 1.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-29",
+   "recommended_api": "chat-completions"
+  },
   "TEE/ergo-1.0": {
    "id": "TEE/ergo-1.0",
    "name": "Amazon Ergo 1.0 TEE",
@@ -2941,13 +3009,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.4,
       "cache": {
-       "read": 0.012
+       "read": 0.4
       }
      },
      "output": {
-      "price": 0.37
+      "price": 1
      }
     }
    },
@@ -3076,13 +3144,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.4,
       "cache": {
-       "read": 0.012
+       "read": 0.4
       }
      },
      "output": {
-      "price": 0.37
+      "price": 1
      }
     }
    },
@@ -3437,13 +3505,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 1.8,
       "cache": {
-       "read": 0.26
+       "read": 0.45
       }
      },
      "output": {
-      "price": 4.4
+      "price": 5.75
      }
     }
    },
@@ -16587,13 +16655,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.0675,
       "cache": {
-       "read": 0.046
+       "read": 0.0375
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.225
      }
     }
    },
@@ -16941,10 +17009,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
+     "text"
     ],
     "output": [
      "text"
@@ -18424,6 +18489,74 @@
    "last_updated": "2026-09-29",
    "recommended_api": "chat-completions"
   },
+  "inclusionai/ling-3.2-air": {
+   "id": "inclusionai/ling-3.2-air",
+   "name": "Ling 3.2 Air",
+   "description": "Ling 3.2 Air is inclusionAI's open-weight multimodal reasoning model, a hybrid-linear mixture-of-experts with 124B total and 5.5B active parameters, built for workflow automation and reasoning over professional documents. It accepts text and images, with a 256K-token context window and up to 32K output tokens. Thinking is enabled by default and can be turned off in settings.",
+   "type": "chat",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5275,
+      "cache": {
+       "read": 0.05275
+      }
+     },
+     "output": {
+      "price": 1.055
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "inclusionai/lingsante-3.1-air-vl": {
    "id": "inclusionai/lingsante-3.1-air-vl",
    "name": "LingSante 3.1 Air VL",
@@ -19319,6 +19452,71 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "lyber/ling-3.1-flash-abliterated": {
+   "id": "lyber/ling-3.1-flash-abliterated",
+   "name": "Ling 3.1 Flash Uncensored (Lyber)",
+   "description": "Lyber.ai's uncensored version of inclusionAI's Ling 3.1 Flash, served at NVFP4. Thinking is on by default and can be turned off. Supports tool calling (auto or none) and JSON schema output. No image input. Its behavior and response quality may differ from Ling 3.1 Flash.",
+   "type": "chat",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.29,
+      "cache": {
+       "read": 0.029
+      }
+     },
+     "output": {
+      "price": 0.99
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
   "meganova-ai/manta-flash-1.0": {
    "id": "meganova-ai/manta-flash-1.0",
    "name": "Manta Flash 1.0",
@@ -19897,7 +20095,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": false
@@ -19934,11 +20132,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },
@@ -23053,6 +23246,65 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-07",
+   "recommended_api": "chat-completions"
+  },
+  "moonshotai/Kimi-K2-Instruct-0905": {
+   "id": "moonshotai/Kimi-K2-Instruct-0905",
+   "name": "Kimi K2 0905",
+   "description": "Kimi K2 0905. Kimi-k2 is a Mixture-of-Experts (MoE) foundation model with exceptional coding and agent capabilities, featuring 1 trillion total parameters and 32 billion activated parameters. In benchmark evaluations covering general knowledge reasoning, programming, mathematics, and agent-related tasks, the K2 model outperforms other leading open-source models. Quantized at FP8.",
+   "type": "chat",
+   "family": "kimi",
+   "release_date": "2025-09-25",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 98304
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.6
+     },
+     "output": {
+      "price": 2.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-09-25",
    "recommended_api": "chat-completions"
   },
   "moonshotai/kimi-k2.5": {
@@ -38082,9 +38334,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "audio/wav"
+     "image"
     ],
     "output": [
      "text"
@@ -38158,9 +38408,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "audio/wav"
+     "image"
     ],
     "output": [
      "text"
@@ -39191,7 +39439,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": true
+     "supported": false
     },
     "reasoning": {
      "supported": true,
@@ -39233,11 +39481,6 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
      }
     }
    },

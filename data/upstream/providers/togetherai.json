@@ -1420,6 +1420,7 @@
    "type": "chat",
    "family": "beam",
    "canonical_id": "reflection/beam-1.0-501b-a23b",
+   "status": "deprecated",
    "release_date": "2026-10-05",
    "limit": {
     "context": 1048576,

@@ -15903,6 +15903,74 @@
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
+  "tinsel-alpha-free": {
+   "id": "tinsel-alpha-free",
+   "name": "Tinsel Alpha Free",
+   "description": "Stealth reasoning model, free for a limited time",
+   "type": "chat",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video",
+     "audio",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
+   "recommended_api": "responses"
+  },
   "trinity-large-preview-free": {
    "id": "trinity-large-preview-free",
    "name": "Trinity Large Preview",
