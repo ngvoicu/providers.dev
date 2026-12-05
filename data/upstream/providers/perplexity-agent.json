@@ -4660,6 +4660,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -4733,6 +4734,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -4811,6 +4813,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -4895,6 +4898,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -4994,7 +4998,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -5093,7 +5098,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"

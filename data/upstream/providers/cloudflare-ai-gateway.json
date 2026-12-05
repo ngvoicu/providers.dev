@@ -10577,7 +10577,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "responses"
   },
@@ -10679,7 +10679,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "responses"
   },
@@ -10780,7 +10780,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "responses"
   },
@@ -10882,7 +10882,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "responses"
   },
@@ -10984,7 +10984,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "responses"
   },
@@ -14200,7 +14200,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "responses"
   },
@@ -14302,7 +14302,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2023-10",
    "last_updated": "2025-01-29",
    "recommended_api": "responses"
   },
@@ -14408,7 +14408,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "responses"
   },
@@ -16095,6 +16095,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -16166,6 +16167,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -16243,6 +16245,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -16341,7 +16344,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -16439,7 +16443,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -16539,7 +16544,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -16693,6 +16699,7 @@
    "type": "image",
    "family": "grok-imagine-image",
    "canonical_id": "xai/grok-imagine-image-quality",
+   "status": "deprecated",
    "release_date": "2026-04-03",
    "limit": {
     "context": 16000,

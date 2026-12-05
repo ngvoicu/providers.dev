@@ -9393,7 +9393,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 64000
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -9413,13 +9413,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.259,
+      "price": 0.28,
       "cache": {
-       "read": 0.14
+       "read": 0.028
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.42
      }
     }
    },
@@ -10002,13 +10002,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.27054,
+      "price": 0.89,
       "cache": {
-       "read": 0.24
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5638
+      "price": 1.5069
      }
     }
    },
@@ -30387,7 +30387,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-11",
+   "knowledge": "2023-12",
    "last_updated": "2024-04-09",
    "recommended_api": "chat-completions"
   },
@@ -30521,7 +30521,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -30655,7 +30655,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -30773,7 +30773,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -30904,7 +30904,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -31014,7 +31014,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-05-13",
    "recommended_api": "chat-completions"
   },
@@ -31132,7 +31132,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -31250,7 +31250,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-11-20",
    "recommended_api": "chat-completions"
   },
@@ -31381,7 +31381,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
@@ -31499,7 +31499,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
@@ -38823,7 +38823,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -38847,13 +38847,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.17,
+      "price": 0.03,
       "cache": {
-       "read": 0.09
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.36
+      "price": 0.13
      }
     }
    },
@@ -39233,7 +39233,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
@@ -39348,7 +39348,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-06-10",
    "recommended_api": "chat-completions"
   },
@@ -45328,13 +45328,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.109,
+      "price": 0.106,
       "cache": {
-       "read": 0.098
+       "read": 0.095
       }
      },
      "output": {
-      "price": 0.815
+      "price": 0.794
      }
     }
    },
@@ -53899,6 +53899,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -54996,6 +54997,129 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-22",
+   "recommended_api": "chat-completions"
+  },
+  "xiaomi/mimo-v2.6-flash-mopd": {
+   "id": "xiaomi/mimo-v2.6-flash-mopd",
+   "name": "MiMo-V2.6-Flash-MOPD",
+   "description": "MiMo flash model for fast multimodal assistance and agent workflows",
+   "type": "chat",
+   "family": "mimo-flash",
+   "canonical_id": "xiaomi/mimo-v2.6-flash-mopd",
+   "release_date": "2026-09-27",
+   "limit": {
+    "context": 1048576,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-msvideo",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "xiaomi/mimo-v2.6-pro": {

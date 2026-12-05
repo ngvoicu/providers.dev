@@ -5508,7 +5508,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -5576,7 +5576,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -5643,7 +5643,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -5711,7 +5711,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -7953,6 +7953,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -8025,7 +8026,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8098,7 +8100,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8173,7 +8176,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8954,7 +8958,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },

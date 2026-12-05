@@ -344,7 +344,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"

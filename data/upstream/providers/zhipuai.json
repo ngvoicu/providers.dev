@@ -3030,6 +3030,58 @@
    "open_weights": true,
    "last_updated": "2026-02-03",
    "recommended_api": "ocr"
+  },
+  "glm-tts": {
+   "id": "glm-tts",
+   "name": "GLM-TTS",
+   "description": "Expressive Chinese and English text-to-speech model with emotion-aware prosody and streaming output",
+   "type": "speech",
+   "family": "glm-tts",
+   "canonical_id": "zhipuai/glm-tts",
+   "release_date": "2025-12-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 29.94,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://open.bigmodel.cn/api/paas/v4",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-12-10",
+   "recommended_api": "speech"
   }
  }
 }

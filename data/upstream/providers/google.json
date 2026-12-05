@@ -3572,7 +3572,8 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -3589,6 +3590,58 @@
     "multipliers": [
      {
       "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        },
+        "output": 1.8
+       },
+       "audio": {
+        "input": {
+         "price": 1.8,
+         "cache": {
+          "read": 1.8
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
+       "service_tier": {
+        "equals": "flex"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
+       }
+      }
+     },
+     {
+      "when": {
        "date": {
         "gte": "2027-01-01"
        }
@@ -3596,6 +3649,32 @@
       "factor": {
        "text": 2,
        "audio": 2
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        },
+        "output": 0.5
+       },
+       "audio": {
+        "input": {
+         "price": 0.5,
+         "cache": {
+          "read": 0.5
+         }
+        }
+       }
       }
      }
     ],

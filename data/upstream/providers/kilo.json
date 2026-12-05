@@ -434,13 +434,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.85,
       "cache": {
-       "read": 0.03
+       "read": 0.042857
       }
      },
      "output": {
-      "price": 2.5
+      "price": 2.65
      }
     }
    },
@@ -3907,8 +3907,8 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
-    "output": 147456
+    "context": 131072,
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -3931,13 +3931,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.259,
+      "price": 0.28,
       "cache": {
-       "read": 0.14
+       "read": 0.028
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.42
      }
     }
    },
@@ -4356,13 +4356,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.28068,
+      "price": 0.89,
       "cache": {
-       "read": 0.24
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5638
+      "price": 1.5069
      }
     }
    },
@@ -8085,13 +8085,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04704,
+      "price": 0.047,
       "cache": {
-       "read": 0.0125
+       "read": 0.023
       }
      },
      "output": {
-      "price": 0.16954
+      "price": 0.169
      }
     }
    },
@@ -8160,13 +8160,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.12,
       "cache": {
-       "read": 0.1
+       "read": 0.012
       }
      },
      "output": {
-      "price": 0.34
+      "price": 0.37
      }
     }
    },
@@ -11448,13 +11448,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.15,
       "cache": {
-       "read": 0.0135
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.6
      }
     }
    },
@@ -15123,7 +15123,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-11",
+   "knowledge": "2023-12",
    "last_updated": "2024-04-09",
    "recommended_api": "chat-completions"
   },
@@ -15197,7 +15197,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -15273,7 +15273,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -15347,7 +15347,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -15423,7 +15423,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -15494,7 +15494,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-04",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-14",
    "recommended_api": "chat-completions"
   },
@@ -15568,7 +15568,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -15636,7 +15636,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-05-13",
    "recommended_api": "chat-completions"
   },
@@ -15707,7 +15707,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -15778,7 +15778,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-11-20",
    "recommended_api": "chat-completions"
   },
@@ -15854,7 +15854,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "chat-completions"
   },
@@ -15928,7 +15928,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
@@ -15999,7 +15999,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
@@ -16075,7 +16075,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
@@ -21270,7 +21270,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 65536
+    "output": 117964
    },
    "capabilities": {
     "temperature": true,
@@ -21541,7 +21541,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-12-05",
    "recommended_api": "chat-completions"
   },
@@ -21618,7 +21618,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
@@ -21699,7 +21699,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
@@ -21776,7 +21776,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2023-10",
    "last_updated": "2025-01-29",
    "recommended_api": "chat-completions"
   },
@@ -21850,7 +21850,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-06-10",
    "recommended_api": "chat-completions"
   },
@@ -21928,7 +21928,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05",
+   "knowledge": "2024-06",
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
@@ -24585,13 +24585,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
+      "price": 0.034,
       "cache": {
-       "read": 0.036
+       "read": 0.031
       }
      },
      "output": {
-      "price": 0.059
+      "price": 0.05
      }
     }
    },
@@ -25682,13 +25682,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.039,
       "cache": {
-       "read": 0.0175
+       "read": 0.0039
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.25
      }
     }
    },
@@ -30070,6 +30070,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -30405,6 +30406,89 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-22",
+   "recommended_api": "chat-completions"
+  },
+  "xiaomi/mimo-v2.6-flash-mopd": {
+   "id": "xiaomi/mimo-v2.6-flash-mopd",
+   "name": "Xiaomi: MiMo-V2.6-Flash-MOPD",
+   "description": "MiMo-V2.6-Flash-MOPD is an updated checkpoint of Xiaomi's MiMo-V2.6-Flash, a Mixture-of-Experts model with 309B total and 15B active parameters, a 1M-token context window, and native multimodal input. It adds a multi-teacher...",
+   "type": "chat",
+   "family": "mimo-flash",
+   "canonical_id": "xiaomi/mimo-v2.6-flash-mopd",
+   "release_date": "2026-09-27",
+   "limit": {
+    "context": 1048576,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.05
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/flac",
+     "audio/mp4",
+     "audio/ogg",
+     "video/mp4",
+     "video/quicktime",
+     "video/x-msvideo",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-09-27",
    "recommended_api": "chat-completions"
   },
   "xiaomi/mimo-v2.6-pro": {

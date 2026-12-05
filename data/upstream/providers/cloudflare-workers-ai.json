@@ -836,6 +836,180 @@
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
+  "@cf/deepgram/aura-2-en": {
+   "id": "@cf/deepgram/aura-2-en",
+   "name": "Aura-2 English",
+   "description": "Enterprise text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-2",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "workers-ai-run"
+  },
+  "@cf/deepgram/aura-2-es": {
+   "id": "@cf/deepgram/aura-2-es",
+   "name": "Aura-2 Spanish",
+   "description": "Enterprise text-to-speech model for real-time voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-2",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 30,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "workers-ai-run"
+  },
+  "@cf/deepgram/nova-3": {
+   "id": "@cf/deepgram/nova-3",
+   "name": "Nova-3",
+   "description": "General-purpose speech-to-text model with monolingual and multilingual transcription",
+   "type": "transcription",
+   "family": "deepgram-nova",
+   "canonical_id": "deepgram/nova-3",
+   "release_date": "2025-02-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0052
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/aac",
+     "audio/wav",
+     "audio/flac",
+     "audio/ogg",
+     "audio/opus",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-02-12",
+   "recommended_api": "workers-ai-run"
+  },
   "@cf/deepseek-ai/deepseek-v4.1-flash-1017": {
    "id": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
    "name": "DeepSeek V4.1 Flash 1017",
@@ -1749,6 +1923,62 @@
    "knowledge": "2024-06",
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
+  },
+  "@cf/openai/whisper-large-v3-turbo": {
+   "id": "@cf/openai/whisper-large-v3-turbo",
+   "name": "Whisper Large v3 Turbo",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "family": "whisper",
+   "canonical_id": "openai/whisper-large-v3-turbo",
+   "release_date": "2024-10-01",
+   "limit": {
+    "context": 448,
+    "output": 448
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.000513
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-10-01",
+   "recommended_api": "workers-ai-run"
   },
   "@cf/pfnet/plamo-embedding-1b": {
    "id": "@cf/pfnet/plamo-embedding-1b",

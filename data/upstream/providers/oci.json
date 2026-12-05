@@ -596,8 +596,13 @@
       "none",
       "low",
       "medium",
-      "high"
-     ]
+      "high",
+      "xhigh"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "low"
+     }
     }
    },
    "cost": {
@@ -773,7 +778,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"

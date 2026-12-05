@@ -4316,7 +4316,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2023-09",
+   "knowledge": "2023-10",
    "last_updated": "2024-08-06",
    "recommended_api": "responses"
   },
@@ -7848,6 +7848,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -7923,7 +7924,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -7999,7 +8001,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8076,7 +8079,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"

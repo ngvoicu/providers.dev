@@ -196,7 +196,10 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -275,7 +278,10 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime"
     ],
     "output": [
      "text"

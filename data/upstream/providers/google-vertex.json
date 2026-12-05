@@ -7233,6 +7233,64 @@
    "last_updated": "2025-05-07",
    "recommended_api": "chat-completions"
   },
+  "mistral-ocr-2505": {
+   "id": "mistral-ocr-2505",
+   "name": "Mistral OCR 2",
+   "description": "Document OCR model that extracts interleaved text and images, with structured document annotations",
+   "type": "chat",
+   "family": "mistral-ocr",
+   "canonical_id": "mistral/mistral-ocr-2505",
+   "release_date": "2025-05-22",
+   "limit": {
+    "context": 16384,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/jpeg",
+     "image/png",
+     "image/avif",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "image/bmp",
+     "image/webp",
+     "application/pdf",
+     "text/csv",
+     "text/plain",
+     "text/xml",
+     "text/troff"
+    ],
+    "output": [
+     "text",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "ocr": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/mistralai/models",
+     "path": "/mistral-ocr-2505:rawPredict",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-05-22",
+   "recommended_api": "ocr"
+  },
   "mistral-small-2503": {
    "id": "mistral-small-2503",
    "name": "Mistral Small 3.1 24B",
@@ -8427,7 +8485,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -8539,7 +8598,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"

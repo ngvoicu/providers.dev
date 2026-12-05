@@ -2677,13 +2677,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.082,
       "cache": {
-       "read": 0.0765
+       "read": 0.074
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.12
      }
     }
    },
@@ -2849,13 +2849,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.103,
+      "price": 0.101,
       "cache": {
-       "read": 0.093
+       "read": 0.091
       }
      },
      "output": {
-      "price": 0.775
+      "price": 0.755
      }
     }
    },
@@ -3710,7 +3710,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.003
+       "read": 0.0028
       }
      },
      "output": {
@@ -4563,13 +4563,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.28068,
+      "price": 0.89,
       "cache": {
-       "read": 0.24
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5497
+      "price": 1.5069
      }
     }
    },

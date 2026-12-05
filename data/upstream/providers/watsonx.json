@@ -68,6 +68,110 @@
    "last_updated": "2025-10-02",
    "recommended_api": "chat-completions"
   },
+  "ibm/granite-embedding-278m-multilingual": {
+   "id": "ibm/granite-embedding-278m-multilingual",
+   "name": "Granite Embedding 278M Multilingual",
+   "description": "Multilingual text embedding model for retrieval, search and text similarity",
+   "type": "embedding",
+   "family": "granite-embedding",
+   "canonical_id": "ibm/granite-embedding-278m-multilingual",
+   "release_date": "2024-12-18",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.106
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://${WATSONX_REGION}.ml.cloud.ibm.com",
+     "sdk": {
+      "aisdk": "watsonx-ai-provider"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-12-18",
+   "recommended_api": "embeddings"
+  },
+  "intfloat/multilingual-e5-large": {
+   "id": "intfloat/multilingual-e5-large",
+   "name": "Multilingual E5 Large",
+   "description": "Multilingual text embedding model for retrieval and semantic similarity",
+   "type": "embedding",
+   "family": "e5-multilingual",
+   "canonical_id": "intfloat/multilingual-e5-large",
+   "release_date": "2023-06",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.106
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://${WATSONX_REGION}.ml.cloud.ibm.com",
+     "sdk": {
+      "aisdk": "watsonx-ai-provider"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-06",
+   "recommended_api": "embeddings"
+  },
   "meta-llama/llama-3-3-70b-instruct": {
    "id": "meta-llama/llama-3-3-70b-instruct",
    "name": "Llama-3.3-70B-Instruct",

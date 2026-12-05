@@ -10391,6 +10391,67 @@
    "last_updated": "2026-11-17",
    "recommended_api": "converse"
   },
+  "global.twelvelabs.pegasus-1-5-v1:0": {
+   "id": "global.twelvelabs.pegasus-1-5-v1:0",
+   "name": "Pegasus 1.5 (Global)",
+   "description": "TwelveLabs video language model that turns whole videos into summaries, answers and structured, timestamped metadata",
+   "type": "chat",
+   "canonical_id": "twelvelabs/pegasus1.5",
+   "release_date": "2026-04-19",
+   "limit": {
+    "context": 261120,
+    "output": 98304
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.00049
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-19",
+   "recommended_api": "invoke-model"
+  },
   "global.xai.grok-4.6": {
    "id": "global.xai.grok-4.6",
    "name": "Grok 4.6 (Global)",
@@ -10443,7 +10504,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -10477,8 +10539,8 @@
    "canonical_id": "xai/grok-4.7",
    "release_date": "2026-09-21",
    "limit": {
-    "context": 500000,
-    "output": 500000
+    "context": 524288,
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -10520,7 +10582,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -23143,6 +23206,67 @@
    "last_updated": "2025-12-01",
    "recommended_api": "invoke-model"
   },
+  "us.twelvelabs.pegasus-1-5-v1:0": {
+   "id": "us.twelvelabs.pegasus-1-5-v1:0",
+   "name": "Pegasus 1.5 (US)",
+   "description": "TwelveLabs video language model that turns whole videos into summaries, answers and structured, timestamped metadata",
+   "type": "chat",
+   "canonical_id": "twelvelabs/pegasus1.5",
+   "release_date": "2026-04-19",
+   "limit": {
+    "context": 261120,
+    "output": 98304
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.00049
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-19",
+   "recommended_api": "invoke-model"
+  },
   "us.writer.palmyra-x4-v1:0": {
    "id": "us.writer.palmyra-x4-v1:0",
    "name": "Palmyra X4 (US)",
@@ -23322,7 +23446,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -23356,8 +23481,8 @@
    "canonical_id": "xai/grok-4.7",
    "release_date": "2026-09-21",
    "limit": {
-    "context": 500000,
-    "output": 500000
+    "context": 524288,
+    "output": 524288
    },
    "capabilities": {
     "cache": {
@@ -23399,7 +23524,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -23881,7 +24007,8 @@
     "input": [
      "text",
      "image/jpeg",
-     "image/png"
+     "image/png",
+     "image/webp"
     ],
     "output": [
      "text"
