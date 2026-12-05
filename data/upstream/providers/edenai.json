@@ -6538,7 +6538,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -11355,7 +11355,8 @@
         },
         "price": 4.00002,
         "cache": {
-         "read": 0.99999
+         "read": 0.99999,
+         "write": 4.00002
         }
        }
       ]
@@ -12273,10 +12274,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.64962
+      "price": 0.64806
      },
      "output": {
-      "price": 3.2481
+      "price": 3.240301
      }
     }
    },
@@ -13875,13 +13876,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.075,
+      "price": 0.15,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.6
      }
     }
    },
@@ -14159,10 +14160,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32481
+      "price": 0.32403
      },
      "output": {
-      "price": 0.43308
+      "price": 0.43204
      }
     }
    },
@@ -17251,10 +17252,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.162405
+      "price": 0.162015
      },
      "output": {
-      "price": 0.86616
+      "price": 0.86408
      }
     }
    },
@@ -18316,10 +18317,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1
+      "price": 0.25,
+      "cache": {
+       "read": 0.0625
+      }
      },
      "output": {
-      "price": 1
+      "price": 2.5
      }
     }
    },
@@ -18384,11 +18388,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2
+      "price": 0.25,
+      "cache": {
+       "read": 0.0625
+      }
      },
      "output": {
-      "price": 8,
-      "reasoning": 3
+      "price": 2.5
      }
     }
    },
@@ -18443,10 +18449,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3
+      "price": 0.25,
+      "cache": {
+       "read": 0.0625
+      }
      },
      "output": {
-      "price": 15
+      "price": 2.5
      }
     }
    },
@@ -18511,10 +18520,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2
+      "price": 0.25,
+      "cache": {
+       "read": 0.0625
+      }
      },
      "output": {
-      "price": 8
+      "price": 2.5
      }
     }
    },
@@ -20666,7 +20678,8 @@
         },
         "price": 4.00002,
         "cache": {
-         "read": 0.99999
+         "read": 0.99999,
+         "write": 4.00002
         }
        }
       ]

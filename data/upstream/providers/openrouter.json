@@ -1063,10 +1063,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3
+      "price": 0.33
      },
      "output": {
-      "price": 2.5
+      "price": 2.75
      }
     }
    },
@@ -1733,81 +1733,6 @@
    "open_weights": true,
    "last_updated": "2026-11-26",
    "recommended_api": "systemone"
-  },
-  "anthracite-org/magnum-v4-72b": {
-   "id": "anthracite-org/magnum-v4-72b",
-   "name": "Magnum v4 72B",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "magnum",
-   "canonical_id": "anthracite-org/magnum-v4-72b",
-   "release_date": "2024-10-22",
-   "limit": {
-    "context": 32768,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 2.5
-      }
-     },
-     "output": {
-      "price": 5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06-30",
-   "last_updated": "2024-10-22",
-   "recommended_api": "chat-completions"
   },
   "anthropic/claude-fable-5": {
    "id": "anthropic/claude-fable-5",
@@ -9488,13 +9413,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26,
+      "price": 0.259,
       "cache": {
-       "read": 0.13
+       "read": 0.14
       }
      },
      "output": {
-      "price": 0.38
+      "price": 0.8
      }
     }
    },
@@ -10077,13 +10002,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75726,
+      "price": 0.43278,
       "cache": {
-       "read": 0.21
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5005
+      "price": 1.5356
      }
     }
    },
@@ -17018,13 +16943,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.0675,
       "cache": {
-       "read": 0.05
+       "read": 0.0375
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.225
      }
     }
    },
@@ -17863,7 +17788,7 @@
    "canonical_id": "gryphe/mythomax-l2-13b",
    "release_date": "2023-08-10",
    "limit": {
-    "context": 8192,
+    "context": 4096,
     "output": 3200
    },
    "capabilities": {
@@ -17883,13 +17808,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.2
-      }
+      "price": 0.08
      },
      "output": {
-      "price": 0.5
+      "price": 0.11
      }
     }
    },
@@ -20440,81 +20362,6 @@
    "last_updated": "2026-11-06",
    "recommended_api": "chat-completions"
   },
-  "mancer/weaver": {
-   "id": "mancer/weaver",
-   "name": "Weaver (alpha)",
-   "description": "General-purpose chat model for instruction following, writing, and analysis",
-   "type": "chat",
-   "family": "weaver",
-   "canonical_id": "mancer/weaver",
-   "release_date": "2023-08-02",
-   "limit": {
-    "context": 8000,
-    "output": 6000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.3
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2023-06-30",
-   "last_updated": "2023-08-02",
-   "recommended_api": "chat-completions"
-  },
   "meta-llama/llama-3.1-70b-instruct": {
    "id": "meta-llama/llama-3.1-70b-instruct",
    "name": "Llama-3.1-70B-Instruct",
@@ -22358,6 +22205,9 @@
      "output": {
       "price": 20
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -27727,13 +27577,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.65,
+      "price": 0.95,
       "cache": {
-       "read": 0.15
+       "read": 0.16
       }
      },
      "output": {
-      "price": 3.41
+      "price": 4
      }
     }
    },
@@ -27968,7 +27818,7 @@
       }
      },
      "output": {
-      "price": 16
+      "price": 15.9
      }
     }
    },
@@ -38866,20 +38716,33 @@
       "medium",
       "high"
      ]
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.03,
-      "cache": {
-       "read": 0.03
-      }
+      "price": 0.09
      },
      "output": {
-      "price": 0.187
+      "price": 0.36
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": {
+        "input": 0.32889,
+        "output": 0.377778
+       }
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -45465,13 +45328,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.117,
+      "price": 0.109,
       "cache": {
-       "read": 0.105
+       "read": 0.098
       }
      },
      "output": {
-      "price": 0.875
+      "price": 0.815
      }
     }
    },
@@ -50811,6 +50674,113 @@
    "last_updated": "2026-11-11",
    "recommended_api": "speech"
   },
+  "stealth/tinsel-alpha": {
+   "id": "stealth/tinsel-alpha",
+   "name": "Tinsel Alpha",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video",
+     "application/pdf",
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "stepfun/step-3.7-flash": {
    "id": "stepfun/step-3.7-flash",
    "name": "Step 3.7 Flash",
@@ -51624,13 +51594,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.417,
+      "price": 0.834,
       "cache": {
-       "read": 0.021
+       "read": 0.042
       }
      },
      "output": {
-      "price": 1.2505
+      "price": 2.501
      }
     }
    },
@@ -53054,81 +53024,6 @@
    "open_weights": false,
    "last_updated": "2026-10-14",
    "recommended_api": "systemone"
-  },
-  "undi95/remm-slerp-l2-13b": {
-   "id": "undi95/remm-slerp-l2-13b",
-   "name": "ReMM SLERP 13B",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "remm",
-   "canonical_id": "undi95/remm-slerp-l2-13b",
-   "release_date": "2023-07-22",
-   "limit": {
-    "context": 6144,
-    "output": 5529
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-06-30",
-   "last_updated": "2023-07-22",
-   "recommended_api": "chat-completions"
   },
   "upstage/solar-decide": {
    "id": "upstage/solar-decide",

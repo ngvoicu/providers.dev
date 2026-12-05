@@ -2873,6 +2873,89 @@
    "last_updated": "2026-02-15",
    "recommended_api": "chat-completions"
   },
+  "alibaba/qwen4-35b-a3b": {
+   "id": "alibaba/qwen4-35b-a3b",
+   "name": "Qwen4 35B A3B (Alibaba Cloud)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 991808,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "alibaba/qwen4-max": {
    "id": "alibaba/qwen4-max",
    "name": "Qwen4 Max (Alibaba Cloud)",
@@ -4207,6 +4290,74 @@
    "open_weights": false,
    "knowledge": "2026-06",
    "last_updated": "2026-09-28",
+   "recommended_api": "chat-completions"
+  },
+  "atlascloud/grok-4-5": {
+   "id": "atlascloud/grok-4-5",
+   "name": "Grok 4.5 (AtlasCloud)",
+   "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
+   "type": "chat",
+   "family": "grok",
+   "release_date": "2026-07-08",
+   "limit": {
+    "context": 500000,
+    "output": 500000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07-08",
    "recommended_api": "chat-completions"
   },
   "aws-bedrock/claude-fable-5": {
@@ -30076,13 +30227,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 0.5,
       "cache": {
        "read": 0.135
       }
      },
      "output": {
-      "price": 1.8
+      "price": 2
      }
     }
    },

@@ -8898,6 +8898,76 @@
    "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
+  "astorias/kimi-k3.1-pro-uncensored": {
+   "id": "astorias/kimi-k3.1-pro-uncensored",
+   "name": "Kimi K3.1 Pro Uncensored (Astorias)",
+   "description": "Astorias' uncensored version of Moonshot AI's Kimi K3.1 Pro, tuned to remove unnecessary refusals. It always reasons, with low to max effort, and supports tool calling, structured output and image input. Its behavior and response quality may differ from Kimi K3.1 Pro.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-05",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.6,
+      "cache": {
+       "read": 0.6
+      }
+     },
+     "output": {
+      "price": 12.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-05",
+   "recommended_api": "chat-completions"
+  },
   "auto-model": {
    "id": "auto-model",
    "name": "Auto model",
@@ -36359,13 +36429,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
+      "price": 0.0225,
       "cache": {
-       "read": 0.003
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.3
+      "price": 0.15
      }
     }
    },
@@ -36427,13 +36497,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.1,
       "cache": {
-       "read": 0.02
+       "read": 0.01
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.6
      }
     }
    },
@@ -38255,13 +38325,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7506,
+      "price": 0.834,
       "cache": {
-       "read": 0.0378
+       "read": 0.042
       }
      },
      "output": {
-      "price": 2.2509
+      "price": 2.501
      }
     }
    },

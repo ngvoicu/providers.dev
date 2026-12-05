@@ -45,13 +45,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9,
+      "price": 0.8,
       "cache": {
-       "read": 0.027
+       "read": 0.03
       }
      },
      "output": {
-      "price": 2.7
+      "price": 2.5
      }
     }
    },
@@ -437,7 +437,7 @@
    "canonical_id": "gryphe/mythomax-l2-13b",
    "release_date": "2023-08-10",
    "limit": {
-    "context": 8192,
+    "context": 4096,
     "output": 3200
    },
    "capabilities": {
@@ -1267,10 +1267,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12
+      "price": 0.17
      },
      "output": {
-      "price": 0.24
+      "price": 0.34
      }
     }
    },
@@ -2677,13 +2677,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.079,
       "cache": {
-       "read": 0.0765
+       "read": 0.071
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.116
      }
     }
    },
@@ -2849,13 +2849,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.109,
       "cache": {
-       "read": 0.035
+       "read": 0.098
       }
      },
      "output": {
-      "price": 0.89
+      "price": 0.815
      }
     }
    },
@@ -4563,13 +4563,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6153,
+      "price": 0.44292,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5075
+      "price": 1.5356
      }
     }
    },

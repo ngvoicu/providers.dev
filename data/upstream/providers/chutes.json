@@ -1823,26 +1823,31 @@
    "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
-  "zai-org/GLM-5.2-TEE-H200": {
-   "id": "zai-org/GLM-5.2-TEE-H200",
-   "name": "GLM 5.2 TEE H200",
-   "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
+  "zai-org/GLM-5.2-W4AFP8-TEE": {
+   "id": "zai-org/GLM-5.2-W4AFP8-TEE",
+   "name": "GLM 5.2 W4AFP8 TEE",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
    "type": "chat",
    "family": "glm",
-   "release_date": "2026-12-04",
+   "canonical_id": "zhipuai/glm-5.2",
+   "release_date": "2026-06-13",
    "limit": {
-    "context": 262144,
-    "output": 0
+    "context": 1048576,
+    "output": 65535
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1872,11 +1877,19 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
    "open_weights": true,
-   "last_updated": "2026-12-04",
+   "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.3": {

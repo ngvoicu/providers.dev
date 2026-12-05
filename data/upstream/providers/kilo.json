@@ -434,13 +434,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 0.8,
       "cache": {
-       "read": 0.085
+       "read": 0.03
       }
      },
      "output": {
-      "price": 2.65
+      "price": 2.5
      }
     }
    },
@@ -4356,13 +4356,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.59502,
+      "price": 0.43278,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5216
+      "price": 1.5356
      }
     }
    },
@@ -8085,13 +8085,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.047,
+      "price": 0.04704,
       "cache": {
-       "read": 0.023
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.169
+      "price": 0.16954
      }
     }
    },
@@ -11448,13 +11448,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.135,
       "cache": {
-       "read": 0.015
+       "read": 0.0135
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.54
      }
     }
    },
@@ -24585,13 +24585,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0425,
+      "price": 0.04,
       "cache": {
-       "read": 0.03825
+       "read": 0.036
       }
      },
      "output": {
-      "price": 0.0625
+      "price": 0.059
      }
     }
    },
@@ -27704,6 +27704,71 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-07",
+   "recommended_api": "chat-completions"
+  },
+  "stealth/tinsel-alpha": {
+   "id": "stealth/tinsel-alpha",
+   "name": "Tinsel Alpha",
+   "description": "Tinsel Alpha is a small model for high-volume coding and tool-use tasks. Use it for focused code edits, tool calls, and pulling key information from documents. In a larger workflow,...",
+   "type": "chat",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video",
+     "application/pdf",
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "stepfun/step-3.7-flash": {
