@@ -803,6 +803,7 @@
       "opencodeai": "@opencode/ai/providers/google/interactions"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -810,7 +811,11 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "updates": [
+        "add",
+        "remove",
+        "replace"
+       ]
       }
      }
     }
