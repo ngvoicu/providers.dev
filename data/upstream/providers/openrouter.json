@@ -8862,7 +8862,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 16000
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -8881,10 +8881,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2574
+      "price": 0.32
      },
      "output": {
-      "price": 1.0287
+      "price": 0.89
      }
     }
    },
@@ -9393,7 +9393,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 65536
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -9413,13 +9413,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.28,
+      "price": 0.259,
       "cache": {
-       "read": 0.028
+       "read": 0.14
       }
      },
      "output": {
-      "price": 0.42
+      "price": 0.8
      }
     }
    },
@@ -9751,13 +9751,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0458,
+      "price": 0.06,
       "cache": {
-       "read": 0.035
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.18
      }
     },
     "multipliers": [
@@ -9768,15 +9768,7 @@
        }
       },
       "factor": {
-       "text": {
-        "input": {
-         "price": 0.36923,
-         "cache": {
-          "read": 0.096
-         }
-        },
-        "output": 0.626087
-       }
+       "text": 0.8
       }
      }
     ]
@@ -24474,115 +24466,6 @@
    "last_updated": "2025-05-28",
    "recommended_api": "embeddings"
   },
-  "mistralai/devstral-2512": {
-   "id": "mistralai/devstral-2512",
-   "name": "Devstral 2",
-   "description": "Mistral coding agent model for repository tasks and software engineering workflows",
-   "type": "chat",
-   "family": "devstral",
-   "canonical_id": "mistral/devstral-2512",
-   "release_date": "2025-12-09",
-   "limit": {
-    "context": 262144,
-    "output": 209715
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.4,
-      "cache": {
-       "read": 0.04
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-12",
-   "last_updated": "2025-12-09",
-   "recommended_api": "chat-completions"
-  },
   "mistralai/ministral-14b-2512": {
    "id": "mistralai/ministral-14b-2512",
    "name": "Ministral 3 14B 2512",
@@ -24981,224 +24864,6 @@
    "open_weights": false,
    "last_updated": "2023-12-11",
    "recommended_api": "embeddings"
-  },
-  "mistralai/mistral-large": {
-   "id": "mistralai/mistral-large",
-   "name": "Mistral Large",
-   "description": "Flagship Mistral model for advanced reasoning, coding, and multilingual work",
-   "type": "chat",
-   "family": "mistral-large",
-   "canonical_id": "mistral/mistral-large",
-   "release_date": "2024-02-26",
-   "limit": {
-    "context": 128000,
-    "output": 102400
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-11-30",
-   "last_updated": "2024-02-26",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/mistral-large-2407": {
-   "id": "mistralai/mistral-large-2407",
-   "name": "Mistral Large 2407",
-   "description": "Flagship Mistral model for advanced reasoning, coding, and multilingual work",
-   "type": "chat",
-   "family": "mistral-large",
-   "canonical_id": "mistral/mistral-large-2407",
-   "release_date": "2024-07-24",
-   "limit": {
-    "context": 131072,
-    "output": 104857
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-03-31",
-   "last_updated": "2024-07-24",
-   "recommended_api": "chat-completions"
   },
   "mistralai/mistral-large-2512": {
    "id": "mistralai/mistral-large-2512",
@@ -25675,115 +25340,6 @@
    "last_updated": "2024-07-18",
    "recommended_api": "chat-completions"
   },
-  "mistralai/mistral-saba": {
-   "id": "mistralai/mistral-saba",
-   "name": "Saba",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mistral",
-   "canonical_id": "mistral/mistral-saba",
-   "release_date": "2025-02-17",
-   "limit": {
-    "context": 32768,
-    "output": 26214
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2,
-      "cache": {
-       "read": 0.02
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-02-17",
-   "recommended_api": "chat-completions"
-  },
   "mistralai/mistral-small-24b-instruct-2501": {
    "id": "mistralai/mistral-small-24b-instruct-2501",
    "name": "Mistral Small 3",
@@ -26201,115 +25757,6 @@
    "open_weights": true,
    "knowledge": "2023-10-31",
    "last_updated": "2025-06-20",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/mixtral-8x22b-instruct": {
-   "id": "mistralai/mixtral-8x22b-instruct",
-   "name": "Mixtral 8x22B Instruct",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mixtral",
-   "canonical_id": "mistral/mixtral-8x22b-instruct",
-   "release_date": "2024-04-17",
-   "limit": {
-    "context": 65536,
-    "output": 52428
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-01-31",
-   "last_updated": "2024-04-17",
    "recommended_api": "chat-completions"
   },
   "mistralai/pixtral-large-2502": {
@@ -27947,7 +27394,7 @@
       }
      },
      "output": {
-      "price": 8.8
+      "price": 8.1
      }
     }
    },
@@ -30081,315 +29528,6 @@
    "open_weights": true,
    "last_updated": "2025-08",
    "recommended_api": "transcriptions"
-  },
-  "openai/gpt-3.5-turbo-0613": {
-   "id": "openai/gpt-3.5-turbo-0613",
-   "name": "GPT-3.5 Turbo (older v0613)",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
-   "type": "chat",
-   "family": "gpt",
-   "release_date": "2024-01-25",
-   "limit": {
-    "context": 4095,
-    "output": 3685
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1
-     },
-     "output": {
-      "price": 2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2021-09-30",
-   "last_updated": "2024-01-25",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-3.5-turbo-16k": {
-   "id": "openai/gpt-3.5-turbo-16k",
-   "name": "GPT-3.5 Turbo 16k",
-   "description": "Compact GPT model for low-latency assistance and high-volume workloads",
-   "type": "chat",
-   "family": "gpt",
-   "release_date": "2023-08-28",
-   "limit": {
-    "context": 16385,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 3
-     },
-     "output": {
-      "price": 4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2021-09-30",
-   "last_updated": "2023-08-28",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-4": {
-   "id": "openai/gpt-4",
-   "name": "GPT-4",
-   "description": "GPT model for general reasoning, writing, coding, and tool-assisted tasks",
-   "type": "chat",
-   "family": "gpt",
-   "canonical_id": "openai/gpt-4",
-   "release_date": "2023-11-06",
-   "limit": {
-    "context": 8191,
-    "output": 4096
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 30
-     },
-     "output": {
-      "price": 60
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2023-12",
-   "last_updated": "2024-04-09",
-   "recommended_api": "chat-completions"
   },
   "openai/gpt-4.1": {
    "id": "openai/gpt-4.1",
@@ -45328,13 +44466,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.106,
+      "price": 0.116,
       "cache": {
-       "read": 0.095
+       "read": 0.104
       }
      },
      "output": {
-      "price": 0.794
+      "price": 0.867
      }
     }
    },

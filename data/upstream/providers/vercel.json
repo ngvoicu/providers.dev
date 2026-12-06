@@ -49320,7 +49320,8 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": true
+     "implicit": true,
+     "explicit": true
     },
     "temperature": true,
     "top_k": true,

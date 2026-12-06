@@ -4496,6 +4496,92 @@
    "last_updated": "2026-09-20",
    "recommended_api": "chat-completions"
   },
+  "subq-savant-1.4-free": {
+   "id": "subq-savant-1.4-free",
+   "name": "SubQ Savant 1.4 Free",
+   "description": "Subquadratic's long-context reasoning model that reads up to 4M tokens in one request, with tool calling, structured outputs, and image and PDF input",
+   "type": "chat",
+   "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.4",
+   "status": "beta",
+   "release_date": "2026-12-06",
+   "limit": {
+    "context": 4194304,
+    "output": 4194304
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://opencode.ai/inference/go/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-06",
+   "recommended_api": "responses"
+  },
   "text-embedding-3-small": {
    "id": "text-embedding-3-small",
    "name": "text-embedding-3-small",
