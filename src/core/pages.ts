@@ -224,7 +224,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = workdayRunHref(run.id);
         view = { ...about, ...hidden, canonical, html: workdayRunHtml(run, scenario, names), ld: catalogPage(absolute(canonical), about, { crumbs: [["The working-day benchmark", absolute(WORKDAY)], [about.title.split(" · ")[0]!, absolute(canonical)]] }) };
       } else if (path === "/docs/api") {
-        const openapi = await read<OpenApiDocument>("/api/v1/openapi.json");
+        const openapi = await read<OpenApiDocument>("/api/v2/openapi.json");
         const about = apiDocsMeta(openapi.info);
         view = { ...about, html: openapiHtml(openapi), canonical: "/docs/api/", ld: documentGraph(absolute("/docs/api/"), about, "API", true, webApi(openapi.info)) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {

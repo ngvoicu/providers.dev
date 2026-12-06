@@ -6,6 +6,8 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
 import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
+import { handleV2, isV2, readingDirectory } from "../src/core/v2/api.ts";
+import { V2_ASSETS, v2Generation } from "../src/core/v2/routes.ts";
 import { fromIndex } from "../src/core/bundle.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import {
@@ -677,13 +679,23 @@ export function fetchReturning(body: string, init: ResponseInit = { status: 200,
 }
 
 /** The API's data as the Worker has it (its bundle and the build's files), with the index in full for the tests to read. */
-export type Deps = ApiData & { index: Index };
+export type Deps = ApiData & { index: Index; v2?: ReturnType<typeof readingDirectory> | undefined };
 
 /** The files of a published folder as the Worker reads them, the reference documents as stand-ins. */
-export function publishedAsset(publishedDir: string): ApiData["asset"] {
+export function publishedAsset(publishedDir: string, generation?: string): ApiData["asset"] {
+  const v2Dir = join(publishedDir, "v2");
+  const v2Prefix = generation ? `${V2_ASSETS}/${generation}/` : null;
   return async (path) => {
     if ((DOCUMENTS as readonly string[]).some((name) => path === `/reference-content/docs/${name}.json`)) {
       return new Response(JSON.stringify(FIXTURE_DOCUMENT));
+    }
+    if (path === `${V2_ASSETS}/examples.json`) {
+      const file = join(v2Dir, "examples.json");
+      return existsSync(file) ? new Response(readFileSync(file)) : null;
+    }
+    if (v2Prefix && path.startsWith(v2Prefix)) {
+      const file = join(v2Dir, path.slice(v2Prefix.length));
+      return existsSync(file) ? new Response(readFileSync(file)) : null;
     }
     const file = join(publishedDir, "site", path);
     return existsSync(file) ? new Response(readFileSync(file)) : null;
@@ -693,7 +705,18 @@ export function publishedAsset(publishedDir: string): ApiData["asset"] {
 /** A published folder as the API reads it: the bundle it wrote, and its files. */
 export function depsFrom(publishedDir: string): Deps {
   const index = JSON.parse(readFileSync(join(publishedDir, "site", "data", "index.json"), "utf8")) as Index;
-  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir), index };
+  const v2Meta = join(publishedDir, "v2", "meta.json");
+  const v2Index = join(publishedDir, "v2", "index.json");
+  const v2 = existsSync(v2Meta)
+    ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+    : undefined;
+  return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v2Generation(index)), index, v2 };
+}
+
+/** Dispatch either `/api/v1/` or `/api/v2/` against a test publication's `Deps`. */
+export function askApi(path: string, deps: Deps, site = "https://providers.dev"): Promise<Response> {
+  const request = new Request(`${site}${path}`);
+  return isV2(new URL(request.url).pathname) ? handleV2(request, deps, deps.v2) : handleApi(request, deps);
 }
 
 /** The data of another index or meta over the same files: the bundle the build would write of them. */

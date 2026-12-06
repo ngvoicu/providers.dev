@@ -1164,7 +1164,7 @@ describe("entry pages", () => {
     expect(html).toContain("<h1>Model 4</h1>");
     expect(html).not.toContain("%%PAGE");
     // The page is the API's entry, drawn: the address of the same entry in the API is on it.
-    expect(html).toContain("/api/v1/entries/provider-02/lab/model-4");
+    expect(html).toContain("/api/v2/entries/provider-02/lab/model-4");
   });
 
   it("makes the not-found page for an entry that does not exist", async () => {

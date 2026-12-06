@@ -77,7 +77,7 @@ export function linkHeader(site: string, links: readonly { href: string; rel: st
 
 /** The links of the API that the home page and the API guide carry in their header: where the API is described. */
 export const API_LINKS = [
-  { href: "/api/v1/openapi.json", rel: "service-desc", type: "application/json" },
+  { href: "/api/v2/openapi.json", rel: "service-desc", type: "application/json" },
   { href: "/docs/api/", rel: "service-doc", type: "text/html" },
   { href: "/.well-known/api-catalog", rel: "api-catalog" },
 ] as const;
@@ -85,16 +85,16 @@ export const API_LINKS = [
 /**
  * /.well-known/api-catalog (RFC 9727): a linkset whose catalogue names one API by a working endpoint of it, and that
  * endpoint's description (the OpenAPI document, served as application/json) and documentation (the API guide).
- * `/api/v1/` itself answers 404, so it is not named.
+ * `/api/v2/` itself answers 404, so it is not named.
  */
 export function apiCatalog(site: string): string {
   const at = (path: string): string => new URL(path, site).toString();
   return JSON.stringify({
     linkset: [
-      { anchor: at("/.well-known/api-catalog"), item: [{ href: at("/api/v1/entries") }] },
+      { anchor: at("/.well-known/api-catalog"), item: [{ href: at("/api/v2/entries") }] },
       {
-        anchor: at("/api/v1/entries"),
-        "service-desc": [{ href: at("/api/v1/openapi.json"), type: "application/json" }],
+        anchor: at("/api/v2/entries"),
+        "service-desc": [{ href: at("/api/v2/openapi.json"), type: "application/json" }],
         "service-doc": [{ href: at("/docs/api/"), type: "text/html" }],
       },
     ],
@@ -150,17 +150,20 @@ export function llmsTxt(input: LlmsInput): string {
     "",
     "## API",
     "",
-    `- [OpenAPI document](${at("/api/v1/openapi.json")}): every path, parameter and field (JSON)`,
-    `- [API guide](${at("/docs/api/index.html.md")}): the paths, their parameters, and how to search and filter`,
-    `- [Dataset version and counts](${at("/api/v1/meta")}): \`GET /api/v1/meta\``,
+    `- [OpenAPI 3.1 document](${at("/api/v2/openapi.json")}): every path, parameter and schema of API v2 (JSON)`,
+    `- [API guide](${at("/docs/api/index.html.md")}): \`/api/v2/\` paths, \`?expand=evidence,evaluations\`, \`?disagree=true|false\`, conditional \`when\` regimes and subscription reference rates`,
+    `- [Dataset version, counts and reading directory](${at("/api/v2/meta")}): \`GET /api/v2/meta\``,
+    `- [Providers, as JSON](${at("/api/v2/providers")}): \`GET /api/v2/providers\``,
     ...(input.entry
       ? [
-          `- [One entry, as JSON](${at(`/api/v1${entryHref(input.entry.ref)}`)}): \`GET /api/v1/entries/{provider}/{model}\` (the model id may contain slashes)`,
+          `- [One entry, as JSON](${at(`/api/v2${entryHref(input.entry.ref)}`)}): \`GET /api/v2/entries/{provider}/{model}\` (the model id may contain slashes; add \`?expand=evidence,evaluations\` for citations and runs)`,
           `- [The same entry's page, in markdown](${at(input.entryMarkdown ?? `${entryHref(input.entry.ref)}.md`)})`,
-          `- [Entries of one provider, ten at a time](${at(`/api/v1/entries?provider=${encodeURIComponent(input.entry.provider)}&limit=10`)}): \`GET /api/v1/entries?provider={provider}&limit=10\``,
+          `- [Entries of one provider, ten at a time](${at(`/api/v2/entries?provider=${encodeURIComponent(input.entry.provider)}&limit=10`)}): \`GET /api/v2/entries?provider={provider}&limit=10\``,
+          `- [Complete readings of one provider, as JSON](${at(`/api/v2/readings/${encodeURIComponent(input.entry.provider)}`)}): \`GET /api/v2/readings/{provider}\` (includes listing-only models)`,
         ]
       : []),
-    ...(input.model ? [`- [One model at every provider, as JSON](${at(`/api/v1${modelHref(input.model).replace(/\/$/, "")}`)}): \`GET /api/v1/models/{lab}/{model}\``, `- [The same model's page, in markdown](${at(markdownHref(modelHref(input.model)))})`] : []),
+    ...(input.model ? [`- [One model at every provider, as JSON](${at(`/api/v2/entries?canonical_id=${encodeURIComponent(input.model)}`)}): \`GET /api/v2/entries?canonical_id={lab}/{model}\``, `- [The same model's page, in markdown](${at(markdownHref(modelHref(input.model)))})`] : []),
+    `- Legacy \`/api/v1/\` endpoints remain live during client migration; see [API v1 OpenAPI](${at("/api/v1/openapi.json")})`,
     "",
     "## Docs",
     "",

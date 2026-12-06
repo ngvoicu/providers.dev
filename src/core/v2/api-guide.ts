@@ -25,12 +25,12 @@ code { overflow-wrap: anywhere; }
 <main>
 <h1>API v2 guide</h1>
 <p>Browse model entries, then read the limits, prices, and cache settings for a specific provider and request.</p>
-<p><a href="${V2_PATHS.openapi}">OpenAPI 3.1 schema</a> · <a href="${V2_PATHS.examples}">Worked examples</a> · <a href="/docs/api/">API v1 guide</a></p>
+<p><a href="${V2_PATHS.openapi}">OpenAPI 3.1 schema</a> · <a href="${V2_PATHS.examples}">Worked examples</a> · <a href="/docs/api/">Full API reference</a></p>
 <h2>Browse the catalog</h2>
 <ul>
 <li><a href="${V2_PATHS.meta}"><code>${V2_PATHS.meta}</code></a> gives the publication and the directory of reading files, including providers with only a listing.</li>
 <li><a href="${V2_PATHS.providers}"><code>${V2_PATHS.providers}</code></a> lists catalog providers. <code>${V2_PATHS.provider}</code> gives a provider and all of its slim entry summaries.</li>
-<li><a href="${V2_PATHS.entries}?provider=openai&amp;limit=3"><code>${V2_PATHS.entries}?provider=openai&amp;limit=3</code></a> filters the entry list. The OpenAPI schema lists all filters and sort keys.</li>
+<li><a href="${V2_PATHS.entries}?provider=openai&amp;limit=3"><code>${V2_PATHS.entries}?provider=openai&amp;limit=3</code></a> filters the entry list. Use <code>?disagree=true</code> or <code>?disagree=false</code> to filter by source conflicts. The OpenAPI schema lists all filters and sort keys.</li>
 <li><code>${V2_PATHS.entry}</code> gives one entry. Encode the provider and model identifiers separately. A model identifier can contain slashes.</li>
 </ul>
 <p>Lists default to 50 rows and allow up to 200. Follow <code>next_offset</code> until it is <code>null</code>. The <code>total</code> counts all matches before paging.</p>
@@ -44,6 +44,7 @@ code { overflow-wrap: anywhere; }
 <p>Compare <code>contract_version</code>, <code>dataset_version</code> and <code>generated_at</code> from metadata with every reading and expansion used together. On a mismatch, refresh metadata and retry the whole set. The worked examples are pinned to their own snapshot for offline conformance tests.</p>
 <p>Store <code>ETag</code> with the response and send it as <code>If-None-Match</code> to revalidate. A matching validator returns 304. HEAD returns the headers for the corresponding GET. Different expansion sets have different validators.</p>
 <p>A 400 means the request parameters are invalid. A 404 means the resource is unknown. A 405 lists the allowed methods. A 503 means the publication is temporarily unavailable and includes <code>Retry-After</code>.</p>
+<p>Legacy <code>/api/v1/</code> endpoints are deprecated for new integrations but remain live while existing clients upgrade; see <a href="/api/v1/openapi.json"><code>/api/v1/openapi.json</code></a>.</p>
 </main>
 </body>
 </html>`;

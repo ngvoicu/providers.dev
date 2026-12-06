@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, type AssetBinding } from "../src/core/api.ts";
+import type { AssetBinding } from "../src/core/api.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, SITEMAP_ENTRIES, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
@@ -16,7 +16,7 @@ import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
-import { buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
+import { askApi, buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
@@ -30,11 +30,11 @@ beforeAll(async () => {
   dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
 });
 
-const api = (path: string) => handleApi(new Request(`https://providers.dev${path}`), deps);
+const api = (path: string) => askApi(path, deps);
 const pageDeps = (read = api): PageDeps => ({ api: read, shell: async () => new Response(shell), site: "https://providers.dev", now });
 const page = (path: string, read = api) => builtPage(path, pageDeps(read));
 /** The canonical link and the robots meta a page states, null where it has none. */

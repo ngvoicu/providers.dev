@@ -1480,7 +1480,7 @@ describe("the models of a provider", () => {
     expect(count(html, "<table")).toBe(1);
     expect(html).toContain('<h2 id="models" class="!m-0">Models</h2>');
     expect(html).not.toContain("Model list</h2>");
-    expect(html).toContain('<a href="/api/v1/providers/devin"><code>GET /api/v1/providers/devin</code></a> · <a href="/api/v1/listings/devin"><code>GET /api/v1/listings/devin</code></a>');
+    expect(html).toContain('<a href="/api/v2/providers/devin"><code>GET /api/v2/providers/devin</code></a> · <a href="/api/v2/readings/devin"><code>GET /api/v2/readings/devin</code></a>');
     // The entry is printed once, as an entry, before the fold; the model without one comes after it, quieter, with no link.
     expect(count(html, "<code>swe-2</code>")).toBe(1);
     expect(html.indexOf("<code>swe-2</code>")).toBeLessThan(html.indexOf('<tbody class="more-models"'));
@@ -1501,7 +1501,7 @@ describe("the models of a provider", () => {
     const none = table([], null);
     expect(none).toContain("No models are listed for this provider.");
     expect(none).not.toContain("<table");
-    expect(none).not.toContain("/api/v1/listings");
+    expect(none).not.toContain("/api/v2/readings");
   });
 
   it("prints what the lists state of a model without an entry, its source in the hover text, and Unknown where none states it", () => {
@@ -1664,7 +1664,7 @@ describe("the lists, whole", () => {
     const html = providersHtml(providers);
     expect(rowsOf(html)).toEqual(ids.map((id) => `/providers/${id}/`));
     expect(html).toContain('<p class="lead mt-3">250 providers. Access describes how each provider is reached.</p>');
-    expect(html).toContain('<a href="/api/v1/providers"><code>GET /api/v1/providers</code></a>');
+    expect(html).toContain('<a href="/api/v2/providers"><code>GET /api/v2/providers</code></a>');
     noPaging(html);
     expect(providersHtml([])).toContain('<p class="empty">No providers.</p>');
   });
@@ -1674,7 +1674,7 @@ describe("the lists, whole", () => {
     const html = modelsHtml(models);
     expect(rowsOf(html)).toEqual(ids.map((id) => `/models/lab/${id}/`));
     expect(html).toContain("250 canonical models.");
-    expect(html).toContain('<a href="/api/v1/models"><code>GET /api/v1/models</code></a>');
+    expect(html).toContain('<a href="/api/v2/entries"><code>GET /api/v2/entries</code></a>');
     noPaging(html);
   });
 
@@ -1691,7 +1691,7 @@ describe("the lists, whole", () => {
       expect(html).toContain(`<a href="/entries/${id}/m#limits">`);
     }
     expect(html).toContain("<details><summary>250 cache evaluations</summary>");
-    for (const path of ["/api/v1/corrections", "/api/v1/evaluations/cache", "/api/v1/evaluations/limits"]) expect(html).toContain(`<a href="${path}"><code>GET ${path}</code></a>`);
+    for (const path of ["/api/v2/entries?origin=modified,added", "/api/v2/entries?evaluated=true", "/api/v2/meta"]) expect(html).toContain(`<a href="${path}"><code>GET ${path}</code></a>`);
     noPaging(html);
     expect(evidenceHtml(meta, [], [], [], [], { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 })).toContain('<p class="muted">No corrections.</p>');
   });

@@ -1,5 +1,14 @@
+import { execFile } from "node:child_process";
+import { chmodSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
+import { join } from "node:path";
+import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
-import { commitOfMessage, datasetOf, deployDecision, deployMessage, generatedAtOf, liveImportsOf, type GateInput } from "../scripts/lib/deploy-gate.ts";
+import { commitOfMessage, datasetOf, deployDecision, deployMessage, generatedAtOf, liveImportsOf, shouldReadLiveState, type GateInput } from "../scripts/lib/deploy-gate.ts";
+import { ROOT, tempDataDir } from "./helpers.ts";
+
+const execFileAsync = promisify(execFile);
 
 const sha = "a".repeat(40);
 const quiet: GateInput = {
@@ -45,11 +54,92 @@ describe("whether a run deploys", () => {
   });
 
   it("deploys a same-day build at a promotion-note transition even when the v1 dataset is unchanged", () => {
-    const change = Date.parse("2026-11-29T08:00:00Z");
-    const promotionNotes = { builtAt: change, changes: [change] };
-    expect(deployDecision({ ...quiet, promotionNotes })).toEqual({ deploy: true, reason: "the display of a promotion changed since the live build" });
-    expect(deployDecision({ ...quiet, promotionNotes: { ...promotionNotes, builtAt: change - 1 } }).deploy).toBe(false);
-    expect(deployDecision({ ...quiet, liveGeneratedAt: "2026-11-29T08:00:00Z", promotionNotes }).deploy).toBe(false);
+    const change = Date.parse("2026-12-09T08:00:00Z");
+    const day = { ...quiet, today: "2026-12-09" };
+    const afterExpiry = { builtAt: Date.parse("2026-12-09T10:43:00Z"), changes: [change] };
+    const laterSameDay = { builtAt: Date.parse("2026-12-09T16:29:00Z"), changes: [change] };
+    // Pre-check must still read live state when a same-day expiry occurred, instead of assuming midnight UTC.
+    expect(shouldReadLiveState({ ...day, liveCommit: null, liveImports: null, liveDataset: null, liveGeneratedAt: null, promotionNotes: laterSameDay })).toBe(true);
+    expect(shouldReadLiveState({ ...day, event: "push", liveCommit: null, promotionNotes: laterSameDay })).toBe(false);
+    expect(shouldReadLiveState({ ...day, committed: true, liveCommit: null, promotionNotes: laterSameDay })).toBe(false);
+    // Pre-expiry live build -> post-expiry build must deploy.
+    expect(deployDecision({ ...day, liveGeneratedAt: "2026-12-09T04:17:00Z", promotionNotes: afterExpiry })).toEqual({ deploy: true, reason: "the display of a promotion changed since the live build" });
+    expect(deployDecision({ ...day, liveGeneratedAt: "2026-12-09T04:17:00Z", promotionNotes: { builtAt: change - 1, changes: [change] } }).deploy).toBe(false);
+    // Post-expiry already live -> later unchanged same-day build skips deploy.
+    expect(deployDecision({ ...day, liveGeneratedAt: "2026-12-09T08:00:00Z", promotionNotes: afterExpiry }).deploy).toBe(false);
+    expect(deployDecision({ ...day, liveGeneratedAt: "2026-12-09T10:43:00Z", promotionNotes: laterSameDay })).toEqual({ deploy: false, reason: "nothing new: the live site is aaaaaaa with the same data" });
+    // Unparseable live timestamp fails closed to deploy.
+    expect(deployDecision({ ...day, liveGeneratedAt: "2026-12-09T99:99:99Z", promotionNotes: laterSameDay })).toEqual({ deploy: true, reason: "the publication time of the live site is not known" });
+  });
+
+  it("reads live state in scripts/deploy-gate.ts after a same-day expiry: deploys pre-expiry, skips when already live", async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const dataset = "c4ba0d69186e72ed";
+    const expiry = `${today}T08:00:00Z`;
+    const runGate = async (builtAt: string, liveGeneratedAt: string) => {
+      const work = tempDataDir();
+      mkdirSync(join(work, "data/published/site/data"), { recursive: true });
+      mkdirSync(join(work, "data/published/v2"), { recursive: true });
+      mkdirSync(join(work, "bin"), { recursive: true });
+      writeFileSync(join(work, "data/published/site/data/meta.json"), JSON.stringify({ dataset_version: dataset, generated_at: builtAt }));
+      writeFileSync(join(work, "data/published/v2/promotion-notes.json"), JSON.stringify([{ url: "https://example.com/promo", quote: "before", after: [{ at: expiry, quote: "after" }] }]));
+      const npx = join(work, "bin/npx");
+      writeFileSync(npx, [
+        "#!/bin/sh",
+        'if [ "$2" = "deployments" ]; then printf \'{"versions":[{"version_id":"v1","percentage":100}]}\\n\';',
+        `else printf '{"annotations":{"workers/message":"commit ${sha}"}}\\n'; fi`,
+      ].join("\n"));
+      chmodSync(npx, 0o755);
+      const outputFile = join(work, "github-output.txt");
+      let metaReads = 0;
+      const server = createServer((_req, res) => {
+        metaReads += 1;
+        res.writeHead(200, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({
+          data: {
+            dataset_version: dataset,
+            generated_at: liveGeneratedAt,
+            sync: { last_attempt_ok: true },
+            pi: { sync: { last_attempt_ok: true } },
+            listings: { sync: { last_attempt_ok: true } },
+          },
+        }));
+      });
+      await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const { port } = server.address() as AddressInfo;
+      try {
+        const { stdout } = await execFileAsync(process.execPath, [join(ROOT, "scripts/deploy-gate.ts")], {
+          cwd: work,
+          env: {
+            ...process.env,
+            PATH: `${join(work, "bin")}:${process.env.PATH ?? ""}`,
+            EVENT: "schedule",
+            SYNC_OUTCOME: "success",
+            PART_UPSTREAM: "unchanged",
+            PART_MEASUREMENTS: "unchanged",
+            PART_PI: "unchanged",
+            PART_LISTED: "unchanged",
+            COMMITTED: "false",
+            BUILT: sha,
+            SITE_META_URL: `http://127.0.0.1:${port}/api/v1/meta`,
+            GITHUB_OUTPUT: outputFile,
+          },
+        });
+        return { stdout: stdout.trim(), output: readFileSync(outputFile, "utf8"), metaReads };
+      } finally {
+        await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
+      }
+    };
+
+    const deployNeeded = await runGate(`${today}T10:43:00.000Z`, `${today}T04:17:00.000Z`);
+    expect(deployNeeded.metaReads).toBe(1);
+    expect(deployNeeded.output).toContain("deploy=true\n");
+    expect(deployNeeded.stdout).toBe("Deploy: the display of a promotion changed since the live build.");
+
+    const alreadyLive = await runGate(`${today}T16:29:00.000Z`, `${today}T10:43:00.000Z`);
+    expect(alreadyLive.metaReads).toBe(1);
+    expect(alreadyLive.output).toContain("deploy=false\n");
+    expect(alreadyLive.stdout).toBe("No deploy: nothing new: the live site is aaaaaaa with the same data.");
   });
 
   it("reads the commit back from the version's message, and the imports from /api/v1/meta", () => {

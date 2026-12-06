@@ -18,7 +18,9 @@ import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
-import { v2Generation } from "../../src/core/v2/routes.ts";
+import { handleV2, isV2, readingDirectory } from "../../src/core/v2/api.ts";
+import { openapi as v2Openapi } from "../../src/core/v2/openapi.ts";
+import { V2_ASSETS, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { readJsonIfExists } from "./files.ts";
 import { articleRecords } from "./article-drafts.ts";
@@ -49,16 +51,40 @@ export function placeData(published: string, dist: string): void {
 
 /** The answers every page reads, kept once for the whole build. */
 const REPEATED = new Set(["/api/v1/meta", "/api/v1/facets"]);
+let cachedV2Openapi: string | undefined;
+const fallbackV2Openapi = (): Response => new Response((cachedV2Openapi ??= JSON.stringify(v2Openapi())), { headers: { "Content-Type": "application/json; charset=utf-8" } });
 
 /** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
 export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response>; promotionNotes: PromotionNote[] | undefined } {
   const site = join(published, "site");
+  const v2Dir = join(published, "v2");
+  const hasV2 = existsSync(v2Dir);
   // The index in full, for what the build lists of it (the pages, the sitemaps); the API answers from the bundle.
   const index = JSON.parse(readFileSync(join(site, "data", "index.json"), "utf8")) as Index;
-  const deps = { ...publishedData(published, (path) => (path.startsWith("/reference-content/") ? join(dist, path) : join(site, path))), index };
+  const v2Prefix = `${V2_ASSETS}/${v2Generation(index)}/`;
+  const deps = {
+    ...publishedData(published, (path) => {
+      if (path.startsWith("/reference-content/")) return join(dist, path);
+      if (hasV2 && path === `${V2_ASSETS}/examples.json`) return join(v2Dir, "examples.json");
+      if (hasV2 && path.startsWith(v2Prefix)) return join(v2Dir, path.slice(v2Prefix.length));
+      return join(site, path);
+    }),
+    index,
+  };
+  const v2Meta = join(v2Dir, "meta.json");
+  const v2Index = join(v2Dir, "index.json");
+  const directory = hasV2 && existsSync(v2Meta)
+    ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+    : undefined;
   const kept = new Map<string, Promise<{ status: number; headers: [string, string][]; body: string }>>();
   const api = async (path: string): Promise<Response> => {
-    const ask = () => handleApi(new Request(new URL(path, SITE)), deps);
+    const ask = () => {
+      if (isV2(path)) {
+        if (!hasV2 && path === V2_PATHS.openapi) return Promise.resolve(fallbackV2Openapi());
+        return handleV2(new Request(new URL(path, SITE)), deps, directory);
+      }
+      return handleApi(new Request(new URL(path, SITE)), deps);
+    };
     if (!REPEATED.has(path)) return ask();
     let answer = kept.get(path);
     if (!answer) {

@@ -65,11 +65,25 @@ export function deployDecision(input: GateInput): GateDecision {
   const builtOn = input.liveGeneratedAt.slice(0, 10);
   if (builtOn < input.today) return { deploy: true, reason: `the live pages were built on ${builtOn}, before ${input.today}: their stale marks are by the day of the build` };
   const liveAt = Date.parse(input.liveGeneratedAt);
+  if (Number.isNaN(liveAt)) return { deploy: true, reason: "the publication time of the live site is not known" };
   const notes = input.promotionNotes;
   if (notes?.changes.some((change) => liveAt < change && change <= notes.builtAt)) {
     return { deploy: true, reason: "the display of a promotion changed since the live build" };
   }
   return { deploy: false, reason: `nothing new: the live site is ${input.built.slice(0, 7)} with the same data` };
+}
+
+/** Whether a run could skip deployment and therefore must read the live Worker version and metadata first. */
+export function shouldReadLiveState(input: GateInput): boolean {
+  return deployDecision({
+    ...input,
+    liveCommit: input.built,
+    liveImports: { models: true, pi: true, listed: true },
+    builtDataset: "same",
+    liveDataset: "same",
+    liveGeneratedAt: `${input.today}T00:00:00Z`,
+    promotionNotes: undefined,
+  }).deploy === false;
 }
 
 /** dataset_version of a /api/v1/meta answer or of the build's meta.json; null where it is not a string. */

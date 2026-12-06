@@ -5,7 +5,7 @@ import { execFileSync } from "node:child_process";
 import { appendFileSync, readFileSync } from "node:fs";
 import type { PromotionNote } from "../src/core/introductory.ts";
 import { readJsonIfExists } from "./lib/files.ts";
-import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsOf, type GateInput } from "./lib/deploy-gate.ts";
+import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsOf, shouldReadLiveState, type GateInput } from "./lib/deploy-gate.ts";
 
 const env = process.env;
 const parts: Record<string, string> = {};
@@ -31,7 +31,7 @@ const input: GateInput = { event: env.EVENT ?? "", syncOutcome: env.SYNC_OUTCOME
 const wrangler = (...args: string[]): unknown => JSON.parse(execFileSync("npx", ["wrangler", ...args, "--json"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 60_000 }));
 
 // Only a run that could skip reads the live state.
-if (deployDecision({ ...input, liveCommit: built, liveImports: { models: true, pi: true, listed: true }, builtDataset: "same", liveDataset: "same", liveGeneratedAt: `${today}T00:00:00Z` }).deploy === false) {
+if (shouldReadLiveState(input)) {
   try {
     const status = wrangler("deployments", "status") as { versions?: { version_id: string; percentage: number }[] };
     const versions = status.versions ?? [];

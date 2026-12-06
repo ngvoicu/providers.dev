@@ -7,14 +7,14 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { handleApi, modelsFor, } from "../src/core/api.ts";
+import { modelsFor } from "../src/core/api.ts";
 import type { Index, Summary } from "../src/core/entries.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { cacheWords, documentMeta, entryMeta, HOME_TITLE, modelMeta, plain, providerLabels, providerMeta, UNNAMED, type PageMeta } from "../src/core/page-meta.ts";
 import type { SafeValue } from "../src/core/safe.ts";
 import type { PageDeps } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
+import { askApi, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
 import type { UpstreamCatalog } from "../src/core/schema.ts";
 
 // The shell's head as Base.astro writes it: the title, description and social tags from the markers, then the page's head.
@@ -27,11 +27,11 @@ beforeAll(async () => {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
   deps = depsFrom(join(dataDir, "published"));
 });
 
-const api = (path: string, from: Deps = deps) => handleApi(new Request(`${SITE}${path}`), from);
+const api = (path: string, from: Deps = deps) => askApi(path, from, SITE);
 const pageDeps = (from: Deps = deps): PageDeps => ({ api: (path) => api(path, from), shell: async () => new Response(shell), site: SITE, now });
 const page = (path: string, from: Deps = deps) => builtPage(path, pageDeps(from));
 
@@ -265,7 +265,7 @@ describe("titles and descriptions", () => {
     const synced = await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
     expect(synced.upstream, JSON.stringify(synced.upstream)).not.toMatchObject({ status: "failed" });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now, v2: true }).errors).toEqual([]);
     const twins = depsFrom(join(dataDir, "published"));
     const titles = await everyPageOwnsItsTitle(twins);
     expect(["twin-model", "Twin-Model", "twin_model"].map((id) => titles.get(`/entries/provider-00/${id}`))).toEqual([
@@ -356,7 +356,7 @@ describe("structured data", () => {
     expect(dataset!.description).toContain(`${meta.counts.entries.toLocaleString("en-US")} entries`);
     expect(dataset!.distribution).toEqual([
       { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api.json` },
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v1/catalog` },
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/entries` },
     ]);
     // The owner maintains the site and made and maintains the catalog; the publisher stays the organization, which has no founder.
     expect(dataset).toMatchObject({ creator: OWNER, maintainer: OWNER, publisher: { "@id": `${SITE}/#organization` } });
@@ -403,10 +403,10 @@ describe("structured data", () => {
     const node = pageNode(result);
     expect(node).toMatchObject({ "@type": "TechArticle", headline: "API" });
     const webApi = node.about as Node;
-    expect(webApi).toMatchObject({ "@type": "WebAPI", url: `${SITE}/docs/api/`, documentation: [`${SITE}/docs/api/`, `${SITE}/api/v1/openapi.json`] });
+    expect(webApi).toMatchObject({ "@type": "WebAPI", url: `${SITE}/docs/api/`, documentation: [`${SITE}/docs/api/`, `${SITE}/api/v2/openapi.json`] });
     // Never the API's root, which answers 404.
-    expect(JSON.stringify(result.graph)).not.toContain(`"${SITE}/api/v1/"`);
-    expect((await api("/api/v1/")).status).toBe(404);
+    expect(JSON.stringify(result.graph)).not.toContain(`"${SITE}/api/v2/"`);
+    expect((await api("/api/v2/")).status).toBe(404);
     await answers(result.graph);
   });
 
@@ -503,7 +503,7 @@ async function answers(graph: Node[]): Promise<void> {
   for (const address of addresses) {
     const { pathname, search } = new URL(address);
     let status: number;
-    if (pathname.startsWith("/api/v1/") || pathname === "/api.json") status = (await api(`${pathname}${search}`)).status;
+    if (pathname.startsWith("/api/v1/") || pathname.startsWith("/api/v2/") || pathname === "/api.json") status = (await api(`${pathname}${search}`)).status;
     else if (/\.[a-z]+$/.test(pathname)) status = existsSync(join(ROOT, "public", pathname)) ? 200 : 404;
     else status = (await page(`${pathname}${search}`)).status;
     expect([address, status]).toEqual([address, 200]);

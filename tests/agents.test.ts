@@ -180,7 +180,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     models["lab/model-0.md"] = { ...models["lab/model-0"]!, id: "lab/model-0.md", name: "Model 0 notes" };
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z") }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
     const root = tempDataDir();
     mkdirSync(join(root, "site-shell"));
     writeFileSync(join(root, "site-shell", "index.html"), '<html><head><title>%%PAGE_TITLE%%</title><meta name="description" content="%%PAGE_DESCRIPTION%%">%%PAGE_HEAD%%</head><body><nav>%%PAGE_NAV%%</nav><main>%%PAGE_HTML%%</main><footer><ul>%%PAGE_DATASET%%</ul></footer></body></html>');
@@ -227,7 +227,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     // The pages the Worker answers name their markdown and llms.txt in a Link header too; the home page and the API guide
     // also where the API is described.
     expect((await ask("/evidence/")).headers.get("Link")).toBe(`<${SITE}/evidence/index.html.md>; rel="alternate"; type="text/markdown", <${SITE}/llms.txt>; rel="describedby"`);
-    for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v1/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
+    for (const path of ["/", "/docs/api/"]) expect((await ask(path)).headers.get("Link")).toContain(`<${SITE}/api/v2/openapi.json>; rel="service-desc"; type="application/json", <${SITE}/docs/api/>; rel="service-doc"; type="text/html", <${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
   });
 
   it("answers the Accept header at a page's own address, in either order, and respects q=0, on the pages the Worker answers", async () => {
@@ -371,9 +371,9 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     expect([response.status, response.headers.get("Content-Type")]).toEqual([200, 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"']);
     expect(response.headers.get("Link")).toBe(`<${SITE}/.well-known/api-catalog>; rel="api-catalog"`);
     const { linkset } = (await response.json()) as { linkset: Record<string, unknown>[] };
-    expect(linkset[0]).toEqual({ anchor: `${SITE}/.well-known/api-catalog`, item: [{ href: `${SITE}/api/v1/entries` }] });
-    expect(linkset[1]).toEqual({ anchor: `${SITE}/api/v1/entries`, "service-desc": [{ href: `${SITE}/api/v1/openapi.json`, type: "application/json" }], "service-doc": [{ href: `${SITE}/docs/api/`, type: "text/html" }] });
-    for (const [href, type] of [[`${SITE}/api/v1/entries`, "application/json"], [`${SITE}/api/v1/openapi.json`, "application/json"], [`${SITE}/docs/api/`, "text/html"]] as const) {
+    expect(linkset[0]).toEqual({ anchor: `${SITE}/.well-known/api-catalog`, item: [{ href: `${SITE}/api/v2/entries` }] });
+    expect(linkset[1]).toEqual({ anchor: `${SITE}/api/v2/entries`, "service-desc": [{ href: `${SITE}/api/v2/openapi.json`, type: "application/json" }], "service-doc": [{ href: `${SITE}/docs/api/`, type: "text/html" }] });
+    for (const [href, type] of [[`${SITE}/api/v2/entries`, "application/json"], [`${SITE}/api/v2/openapi.json`, "application/json"], [`${SITE}/docs/api/`, "text/html"]] as const) {
       const answer = await ask(href);
       expect([href, answer.status, answer.headers.get("Content-Type")?.split(";")[0]]).toEqual([href, 200, type]);
     }

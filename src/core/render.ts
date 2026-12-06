@@ -1416,7 +1416,7 @@ export function entryHtml(view: EntryView): string {
   const cache = extension.cache;
   const measuredLimits = extension.limits.measured;
   const safe = summary.safe;
-  const api = `/api/v1${entryHref(summary.ref)}`;
+  const api = `/api/v2${entryHref(summary.ref)}`;
   // The sources of the entry, the pi.dev mark among them where pi lists it, dated by the pi import.
   const sources = sourcesHtml(summary, { today, imported: view.imported, pi: view.pi }, true);
   // The note under the context window: exactly where the API publishes `window_tokens`.
@@ -1539,7 +1539,7 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="raw">
   <h2 id="raw">Data</h2>
-  <p><a href="${e(api)}"><code>GET ${e(api)}</code></a> ${copyButton(api, "API path")}</p>
+  <p><a href="${e(api)}"><code>GET ${e(api)}</code></a> ${copyButton(api, "API path")} · <a href="${e(`${api}?expand=evidence,evaluations`)}"><code>?expand=evidence,evaluations</code></a></p>
   ${archivedPrices ? "" : `<details class="mt-3"><summary class="hint">Show the full entry as published</summary><pre class="mt-2">${e(JSON.stringify(model, null, 2))}</pre></details>`}
 </section>`;
 }

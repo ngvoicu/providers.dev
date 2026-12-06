@@ -13,10 +13,11 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import type { AssetBinding } from "../src/core/api.ts";
-import { fromBundle, type BundleData } from "../src/core/bundle.ts";
+import { fromBundle } from "../src/core/bundle.ts";
 import { servedWithoutWorker } from "../src/core/served-pages.ts";
 import { bundleDir, readBundle } from "../scripts/lib/bundle-files.ts";
 import { BUNDLE_FILES } from "../src/core/bundle.ts";
+import { readingDirectory } from "../src/core/v2/api.ts";
 import { siteWorker } from "../worker/app.ts";
 import { builtFrom, ROOT } from "./helpers.ts";
 
@@ -101,25 +102,38 @@ export function fileLayer(root: string): (request: Request) => Promise<Response>
 }
 
 /**
- * The Worker's bundle of the published folder a built folder was made from (buildSite records it; the build in dist/
- * is of data/published/), read again when the publication changed, as a deploy would put the new one live.
+ * The Worker over the published folder a built folder was made from (buildSite records it; the build in dist/
+ * is of data/published/), reloaded when the publication changes, as a deploy would put the new one live.
  */
-function bundleOf(root: string): () => BundleData {
-  let kept: { meta: string; data: BundleData } | null = null;
+function workerOf(root: string): () => ReturnType<typeof siteWorker> {
+  let kept: { meta: string; worker: ReturnType<typeof siteWorker> } | null = null;
   return () => {
     const published = builtFrom.get(root) ?? join(ROOT, "data", "published");
-    const meta = readFileSync(join(bundleDir(published), BUNDLE_FILES.meta), "utf8");
-    if (kept?.meta !== meta) kept = { meta, data: fromBundle(readBundle(published)) };
-    return kept.data;
+    const metaPath = join(bundleDir(published), BUNDLE_FILES.meta);
+    if (!existsSync(metaPath)) {
+      kept = null;
+      return siteWorker(() => { throw new Error(`Missing bundle at ${metaPath}`); });
+    }
+    const meta = readFileSync(metaPath, "utf8");
+    if (kept?.meta !== meta) {
+      const data = fromBundle(readBundle(published));
+      const v2Meta = join(published, "v2", "meta.json");
+      const v2Index = join(published, "v2", "index.json");
+      const directory = existsSync(v2Meta)
+        ? readingDirectory(readFileSync(v2Meta, "utf8"), existsSync(v2Index) ? readFileSync(v2Index, "utf8") : undefined)
+        : undefined;
+      kept = { meta, worker: siteWorker(() => data, directory) };
+    }
+    return kept.worker;
   };
 }
 
 /** Cloudflare in front of the Worker over a built folder: `fetch` as a visitor's request reaches it. */
 export function edge(root: string, files: (request: Request) => Promise<Response> = fileLayer(root)): { fetch(request: Request): Promise<Response>; assets: AssetBinding } {
   const assets: AssetBinding = { fetch: (request) => files(typeof request === "string" ? new Request(request) : request) };
-  const worker = siteWorker(bundleOf(root));
+  const worker = workerOf(root);
   return {
     assets,
-    fetch: (request) => servedWithoutWorker(new URL(request.url).pathname) ? files(request) : worker.fetch(request, { ASSETS: assets }),
+    fetch: (request) => servedWithoutWorker(new URL(request.url).pathname) ? files(request) : worker().fetch(request, { ASSETS: assets }),
   };
 }
