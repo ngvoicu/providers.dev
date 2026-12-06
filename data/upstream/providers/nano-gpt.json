@@ -8968,6 +8968,76 @@
    "last_updated": "2026-12-05",
    "recommended_api": "chat-completions"
   },
+  "astorias/kimi-k3.1-pro-uncensored:non-zdr": {
+   "id": "astorias/kimi-k3.1-pro-uncensored:non-zdr",
+   "name": "Kimi K3.1 Pro Uncensored (Astorias, Non-ZDR)",
+   "description": "The non-zero-retention option for Astorias' uncensored Kimi K3.1 Pro checkpoint. It is separate from the zero-retention offering and cannot serve requests that require zero data retention. It always reasons, with low to max effort, and supports tool calling, structured output and image input. Context and output limits are supplier-stated: supplier email + ZDR row (same model per supplier). This non-ZDR deployment passed a test with 899,107 input tokens; the full 1M context and maximum output were not tested.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-06",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.8,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 12
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-06",
+   "recommended_api": "chat-completions"
+  },
   "auto-model": {
    "id": "auto-model",
    "name": "Auto model",
@@ -23386,8 +23456,8 @@
    "canonical_id": "moonshotai/kimi-k2.6",
    "release_date": "2026-04-20",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 256000,
+    "input": 256000,
     "output": 65536
    },
    "capabilities": {
@@ -23456,8 +23526,8 @@
    "canonical_id": "moonshotai/kimi-k2.6",
    "release_date": "2026-04-20",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 256000,
+    "input": 256000,
     "output": 65536
    },
    "capabilities": {

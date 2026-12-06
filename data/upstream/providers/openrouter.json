@@ -9393,7 +9393,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 64000
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -9413,13 +9413,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.259,
+      "price": 0.28,
       "cache": {
-       "read": 0.14
+       "read": 0.028
       }
      },
      "output": {
-      "price": 0.8
+      "price": 0.42
      }
     }
    },
@@ -44466,13 +44466,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.113,
+      "price": 0.12,
       "cache": {
-       "read": 0.102
+       "read": 0.108
       }
      },
      "output": {
-      "price": 0.85
+      "price": 0.9
      }
     }
    },
@@ -55880,13 +55880,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.225,
+      "price": 0.15,
       "cache": {
-       "read": 0.045
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.5
      }
     },
     "multipliers": [
@@ -55899,12 +55899,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.10222,
+         "price": 0.15333,
          "cache": {
-          "read": 0.2
+          "read": 0.3
          }
         },
-        "output": 0.090667
+        "output": 0.136
        }
       }
      }
