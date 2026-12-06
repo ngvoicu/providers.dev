@@ -29430,6 +29430,75 @@
    "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
+  "orca/orcacyber-ergo-1.0": {
+   "id": "orca/orcacyber-ergo-1.0",
+   "name": "OrcaCyber Ergo 1.0",
+   "description": "An OrcaCyber model built on Amazon Ergo 1.0 for authorized security research, vulnerability analysis, code auditing, and tool use. Accepts text input, with reasoning kept enabled. Supports a 1,048,576-token context window and up to 131,072 output tokens. Offensive work is permitted only within an authorized security engagement.",
+   "type": "chat",
+   "family": "ergo",
+   "release_date": "2026-12-03",
+   "limit": {
+    "context": 1048064,
+    "input": 1048064,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.054
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
   "orca/orcacyber-flash-1.0": {
    "id": "orca/orcacyber-flash-1.0",
    "name": "OrcaCyber DeepSeek V4.1 Flash",
@@ -38253,13 +38322,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7506,
+      "price": 0.834,
       "cache": {
-       "read": 0.0378
+       "read": 0.042
       }
      },
      "output": {
-      "price": 2.2509
+      "price": 2.501
      }
     }
    },

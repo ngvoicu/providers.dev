@@ -8085,13 +8085,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.044,
+      "price": 0.047,
       "cache": {
-       "read": 0.022
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.158
+      "price": 0.17
      }
     }
    },
@@ -11448,13 +11448,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.135,
       "cache": {
-       "read": 0.015
+       "read": 0.0135
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.54
      }
     }
    },
@@ -24066,13 +24066,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
+      "price": 0.039,
       "cache": {
-       "read": 0.036
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.059
+      "price": 0.057
      }
     }
    },

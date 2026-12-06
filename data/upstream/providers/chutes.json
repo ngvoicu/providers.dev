@@ -572,6 +572,83 @@
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
+  "Qwen/Qwen4-35B-A3B-TEE": {
+   "id": "Qwen/Qwen4-35B-A3B-TEE",
+   "name": "Qwen4 35B A3B TEE",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
   "Qwen/Qwen4-Max": {
    "id": "Qwen/Qwen4-Max",
    "name": "Qwen4 Max",
@@ -1141,17 +1218,17 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
-  "deepseek-ai/DeepSeek-V4.1-Flash-1017-TEE": {
-   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017-TEE",
-   "name": "DeepSeek V4.1 Flash 1017 TEE",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+  "google/gemma-4-26B-A4B-it-TEE": {
+   "id": "google/gemma-4-26B-A4B-it-TEE",
+   "name": "Gemma 4 26B A4B IT TEE",
+   "description": "Open Gemma instruction model for efficient chat and self-hosted deployments",
    "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-26b-a4b-it",
+   "release_date": "2026-04-02",
    "limit": {
-    "context": 1048576,
-    "output": 393216
+    "context": 262144,
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -1165,34 +1242,30 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
-     "effort": [
-      "low",
-      "high",
-      "max"
-     ]
+     "toggle": true
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.04,
       "cache": {
-       "read": 0.025
+       "read": 0.004
       }
      },
      "output": {
-      "price": 1.07
+      "price": 0.15
      }
     }
    },
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
      "image/png",
-     "image/gif",
-     "image/webp"
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -1213,8 +1286,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
   "google/gemma-4-31B-turbo-TEE": {
@@ -1614,6 +1686,80 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "thinkingmachines/Inkling-2-Mini-TEE": {
+   "id": "thinkingmachines/Inkling-2-Mini-TEE",
+   "name": "Inkling 2 Mini TEE",
+   "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.035,
+      "cache": {
+       "read": 0.0035
+      }
+     },
+     "output": {
+      "price": 0.14
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://llm.chutes.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-20",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.1-TEE": {

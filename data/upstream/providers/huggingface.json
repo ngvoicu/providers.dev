@@ -1715,7 +1715,7 @@
    "canonical_id": "alibaba/qwen3-coder-480b-a35b-instruct",
    "release_date": "2025-07-22",
    "limit": {
-    "context": 262144,
+    "context": 256000,
     "output": 65536
    },
    "capabilities": {
@@ -1738,13 +1738,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.35,
       "cache": {
-       "read": 0.1
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1
+      "price": 1.5
      }
     }
    },
@@ -2677,13 +2677,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -2849,13 +2849,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.107,
+      "price": 0.113,
       "cache": {
-       "read": 0.097
+       "read": 0.102
       }
      },
      "output": {
-      "price": 0.805
+      "price": 0.85
      }
     }
    },
@@ -3710,7 +3710,7 @@
      "input": {
       "price": 0.14,
       "cache": {
-       "read": 0.0028
+       "read": 0.003
       }
      },
      "output": {
@@ -9036,10 +9036,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0069
+      "price": 0.5625,
+      "cache": {
+       "read": 0.105
+      }
      },
      "output": {
-      "price": 2.61
+      "price": 1.8
      }
     }
    },

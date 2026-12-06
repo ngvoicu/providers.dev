@@ -44466,13 +44466,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.116,
+      "price": 0.113,
       "cache": {
-       "read": 0.104
+       "read": 0.102
       }
      },
      "output": {
-      "price": 0.867
+      "price": 0.85
      }
     }
    },
@@ -55880,13 +55880,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.225,
       "cache": {
-       "read": 0.03
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.5
+      "price": 0.75
      }
     },
     "multipliers": [
@@ -55899,12 +55899,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.15333,
+         "price": 0.10222,
          "cache": {
-          "read": 0.3
+          "read": 0.2
          }
         },
-        "output": 0.136
+        "output": 0.090667
        }
       }
      }
