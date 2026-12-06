@@ -29000,7 +29000,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions",
    "experimental": {
@@ -29151,7 +29151,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -29314,7 +29314,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions",
    "experimental": {
@@ -39376,7 +39376,28 @@
      "output": {
       "price": 0.5
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "any": [
+        {
+         "utc_hours": {
+          "gte": "09:00"
+         }
+        },
+        {
+         "utc_hours": {
+          "lt": "01:30"
+         }
+        }
+       ]
+      },
+      "factor": {
+       "text": 2
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [

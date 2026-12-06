@@ -2077,7 +2077,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -2154,7 +2154,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },

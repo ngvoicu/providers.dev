@@ -920,8 +920,7 @@
      "image/png",
      "video/mp4",
      "video/x-matroska",
-     "video/quicktime",
-     "application/pdf"
+     "video/quicktime"
     ],
     "output": [
      "text"

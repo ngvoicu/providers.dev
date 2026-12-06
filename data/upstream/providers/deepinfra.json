@@ -845,7 +845,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1013,7 +1014,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1097,7 +1099,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1699,7 +1702,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1799,7 +1803,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -1903,7 +1908,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -2003,7 +2009,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -2099,7 +2106,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -2199,7 +2207,8 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true
     }
    },
    "cost": {
@@ -6287,6 +6296,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -6374,6 +6384,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"

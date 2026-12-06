@@ -3507,8 +3507,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
-    "output": 16384
+    "context": 128000,
+    "output": 16000
    },
    "capabilities": {
     "temperature": true,
@@ -3527,10 +3527,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32
+      "price": 0.2574
      },
      "output": {
-      "price": 0.89
+      "price": 1.0287
      }
     }
    },
@@ -8085,13 +8085,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.041,
+      "price": 0.04,
       "cache": {
-       "read": 0.02
+       "read": 0.004
       }
      },
      "output": {
-      "price": 0.147
+      "price": 0.15
      }
     }
    },
@@ -9729,13 +9729,16 @@
    "description": "A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and structured outputs. It reasons before it answers. Prompts and outputs may be retained and used...",
    "type": "chat",
    "family": "lfm",
-   "release_date": "2026-11-06",
+   "canonical_id": "liquid/lfm3-1.7b",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 262144,
     "output": 8192
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -9784,8 +9787,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-11-06",
+   "open_weights": true,
+   "last_updated": "2026-10-27",
    "recommended_api": "chat-completions"
   },
   "liquid/lfm-3-1.7b:free": {
@@ -9794,13 +9797,16 @@
    "description": "A compact 1.7B-parameter text model with a 256K-token context, post-trained for agents, tool calling, and structured outputs. It reasons before it answers. Prompts and outputs may be retained and used...",
    "type": "chat",
    "family": "lfm-free",
-   "release_date": "2026-11-06",
+   "canonical_id": "liquid/lfm3-1.7b",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 262144,
     "output": 8192
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -9846,8 +9852,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-11-06",
+   "open_weights": true,
+   "last_updated": "2026-10-27",
    "recommended_api": "chat-completions"
   },
   "meituan/longcat-2.5": {
@@ -11448,13 +11454,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.15,
       "cache": {
-       "read": 0.0135
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.6
      }
     }
    },
@@ -15952,7 +15958,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -16032,7 +16038,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -16113,7 +16119,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -24066,13 +24072,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.039,
       "cache": {
-       "read": 0.031
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.051
+      "price": 0.057
      }
     }
    },

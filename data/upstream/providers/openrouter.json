@@ -8862,7 +8862,7 @@
    "release_date": "2025-12-01",
    "limit": {
     "context": 163840,
-    "output": 16384
+    "output": 16000
    },
    "capabilities": {
     "temperature": true,
@@ -8881,10 +8881,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.32
+      "price": 0.2574
      },
      "output": {
-      "price": 0.89
+      "price": 1.0287
      }
     }
    },
@@ -20155,13 +20155,16 @@
    "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
    "family": "lfm",
-   "release_date": "2026-11-06",
+   "canonical_id": "liquid/lfm3-1.7b",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 262144,
     "output": 8192
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -20250,7 +20253,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-06",
+   "last_updated": "2026-10-27",
    "recommended_api": "chat-completions"
   },
   "liquid/lfm-3-1.7b:free": {
@@ -20259,13 +20262,16 @@
    "description": "Free provider route for experiments, demos, and cost-sensitive chat workloads",
    "type": "chat",
    "family": "lfm-free",
-   "release_date": "2026-11-06",
+   "canonical_id": "liquid/lfm3-1.7b",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 262144,
     "output": 8192
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -20351,7 +20357,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-06",
+   "last_updated": "2026-10-27",
    "recommended_api": "chat-completions"
   },
   "meta-llama/llama-3.1-70b-instruct": {
@@ -31163,7 +31169,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -31310,7 +31316,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -43850,13 +43856,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -44466,13 +44472,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.117,
       "cache": {
-       "read": 0.108
+       "read": 0.105
       }
      },
      "output": {
-      "price": 0.9
+      "price": 0.875
      }
     }
    },
@@ -49717,15 +49723,20 @@
   },
   "sourceful/riverflow-v2.6-pro": {
    "id": "sourceful/riverflow-v2.6-pro",
-   "name": "Riverflow V2.6 Pro",
-   "description": "Image generation model",
+   "name": "Riverflow 2.6 Pro",
+   "description": "Flagship Riverflow 2.6 agentic image model with custom output sizes, brief-derived judging and 4K output",
    "type": "image",
+   "family": "riverflow-pro",
+   "canonical_id": "sourceful/riverflow-v2.6-pro",
    "release_date": "2026-10-29",
    "limit": {
-    "context": 32768,
+    "context": 0,
     "output": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -49740,13 +49751,12 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp",
-     "image/gif"
+     "image/webp"
     ],
     "output": [
      "image/png",
-     "image/jpeg",
-     "image/webp"
+     "image/webp",
+     "image/jpeg"
     ]
    },
    "api": {

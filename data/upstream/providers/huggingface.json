@@ -578,6 +578,89 @@
    "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
   },
+  "LiquidAI/LFM3-1.7B": {
+   "id": "LiquidAI/LFM3-1.7B",
+   "name": "LFM3-1.7B",
+   "description": "Small open Liquid reasoning model for local agents, tool calling and structured outputs",
+   "type": "chat",
+   "family": "lfm",
+   "canonical_id": "liquid/lfm3-1.7b",
+   "release_date": "2026-10-27",
+   "limit": {
+    "context": 262144,
+    "output": 8192
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-27",
+   "recommended_api": "chat-completions"
+  },
   "MiniMaxAI/MiniMax-M2.5": {
    "id": "MiniMaxAI/MiniMax-M2.5",
    "name": "MiniMax-M2.5",
@@ -2849,13 +2932,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.113,
+      "price": 0.1,
       "cache": {
-       "read": 0.102
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.85
+      "price": 0.89
      }
     }
    },
@@ -4380,13 +4463,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.06,
       "cache": {
-       "read": 0.014
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.14
+      "price": 0.18
      }
     }
    },
@@ -4743,13 +4826,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08,
+      "price": 0.0503,
       "cache": {
-       "read": 0.002
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.33
+      "price": 0.48
      }
     }
    },

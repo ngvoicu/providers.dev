@@ -16297,7 +16297,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -19126,16 +19127,20 @@
   "liquid/lfm-2.5-24b-a2b": {
    "id": "liquid/lfm-2.5-24b-a2b",
    "name": "LFM2.5 24B A2B",
-   "description": "Liquid AI's text-only mixture-of-experts model for reasoning and tool-using agents, with 24B total and 2.45B active parameters. It always thinks before answering and supports structured output. Pair it with retrieval for knowledge-heavy tasks. Open weights use the LFM Open License v1.0, with a $10M annual-revenue commercial threshold; hosted API use is subject to separate service terms that permit retention and use of prompts and responses for model training.",
+   "description": "Efficient open Liquid MoE reasoning model for on-device agents and tool calling",
    "type": "chat",
    "family": "lfm",
-   "release_date": "2026-10-14",
+   "canonical_id": "liquid/lfm2.5-24b-a2b",
+   "release_date": "2026-10-13",
    "limit": {
     "context": 128000,
     "input": 128000,
     "output": 8192
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -19181,8 +19186,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-14",
+   "open_weights": true,
+   "last_updated": "2026-10-13",
    "recommended_api": "chat-completions"
   },
   "longcat-2.0": {
@@ -25946,7 +25951,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -26019,7 +26024,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2024-05-30",
+   "knowledge": "2024-05-31",
    "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
@@ -38355,77 +38360,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-16",
-   "recommended_api": "chat-completions"
-  },
-  "tencent/hy4-preview": {
-   "id": "tencent/hy4-preview",
-   "name": "Tencent Hy4 Preview",
-   "description": "A next-generation productivity model with significantly enhanced Agent and complex task execution capabilities.",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy4-preview",
-   "release_date": "2026-08-28",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 64000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.834,
-      "cache": {
-       "read": 0.042
-      }
-     },
-     "output": {
-      "price": 2.501
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-28",
    "recommended_api": "chat-completions"
   },
   "thinkingmachines/Inkling-Small": {
