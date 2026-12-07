@@ -1,0 +1,303 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "meta",
+    "model": "muse-ember-1.0",
+    "name": "Muse Ember",
+    "canonical_id": "meta/muse-ember-1.0",
+    "type": "chat",
+    "release_date": "2026-11-09",
+    "access": "api",
+    "family": "muse-ember",
+    "limits": {
+      "context": 1048576,
+      "input_cap": null,
+      "input_window": 1048576,
+      "max_output": 524288
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "pdf",
+        "audio"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "responses",
+    "apis": {
+      "responses": {
+        "effort_default": "max",
+        "effort_updates": false,
+        "effort_levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      },
+      "chat-completions": {
+        "effort_default": "max",
+        "effort_updates": false,
+        "effort_levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      },
+      "messages": {
+        "effort_default": "max",
+        "effort_updates": false,
+        "effort_levels": [
+          "minimal",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "supported",
+        "default": [
+          {
+            "when": {},
+            "value": "in_memory"
+          }
+        ],
+        "options": [
+          {
+            "value": "in_memory",
+            "when": {
+              "api": "responses"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/prompt_cache_retention",
+                "scope": "request",
+                "value": "in_memory"
+              }
+            ],
+            "profile": "in_memory"
+          },
+          {
+            "value": "24h",
+            "when": {
+              "api": "responses"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/prompt_cache_retention",
+                "scope": "request",
+                "value": "24h"
+              }
+            ],
+            "profile": "24h"
+          }
+        ]
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "context_tokens_gt": 200000
+            },
+            "value": {
+              "input": 0.3,
+              "output": 1.5,
+              "cache_read": 0.012,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 0.1,
+              "output": 0.5,
+              "cache_read": 0.004,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {},
+                "value": 2.5
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "in_memory",
+      "long_profile": "24h",
+      "profiles": {
+        "in_memory": {
+          "retention_s": null,
+          "rely_on_s": null,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": null,
+            "date": null
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        },
+        "24h": {
+          "retention_s": null,
+          "rely_on_s": null,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": null,
+            "date": null
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "api": "responses",
+            "cache_hint": "in_memory"
+          },
+          "value": "in_memory"
+        },
+        {
+          "when": {
+            "api": "responses",
+            "cache_hint": "24h"
+          },
+          "value": "24h"
+        },
+        {
+          "when": {
+            "cache_hint": "none"
+          },
+          "value": "in_memory"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Muse Ember is Meta's smallest and most efficient reasoning model, built for the work agents repeat all day: tool calls, coding subtasks, routing, extraction, and long-document parsing. It pairs with Muse Wonder or Muse Spark, which plan while Muse Ember handles the volume.",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

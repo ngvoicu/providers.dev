@@ -1,0 +1,830 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "openai-codex",
+    "model": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "canonical_id": "openai/gpt-6.2-sol",
+    "type": "chat",
+    "release_date": "2026-11-17",
+    "access": "subscription",
+    "family": "gpt-sol",
+    "limits": {
+      "context": 1050000,
+      "input_cap": 922000,
+      "input_window": 921511,
+      "max_output": 128000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "measured",
+        "date": "2026-12-02",
+        "at_least": true,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "responses",
+    "apis": {
+      "responses": {
+        "effort_default": null,
+        "effort_updates": true,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unsupported",
+        "default": [],
+        "options": []
+      },
+      "service_tier": {
+        "support": "supported",
+        "default": [],
+        "options": [
+          {
+            "value": "priority",
+            "when": {},
+            "settings": [],
+            "profile": null
+          },
+          {
+            "value": "ultrafast",
+            "when": {},
+            "settings": [],
+            "profile": null
+          }
+        ]
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "service_tier": "standard",
+              "batch": false,
+              "context_tokens_gt": 272000
+            },
+            "value": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write": {
+                "implicit": 5
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "standard",
+              "batch": false
+            },
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.1,
+              "cache_write": {
+                "implicit": 2.5
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "priority",
+              "batch": false,
+              "context_tokens_gt": 272000
+            },
+            "value": {
+              "input": 8,
+              "output": 30,
+              "cache_read": 0.4,
+              "cache_write": {
+                "implicit": 10
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "priority",
+              "batch": false
+            },
+            "value": {
+              "input": 4,
+              "output": 20,
+              "cache_read": 0.2,
+              "cache_write": {
+                "implicit": 5
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false,
+              "context_tokens_gt": 272000,
+              "date_range": {
+                "from": "2027-03-01",
+                "until": null
+              }
+            },
+            "value": {
+              "input": 24,
+              "output": 90,
+              "cache_read": 1.2,
+              "cache_write": {
+                "implicit": 30
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false,
+              "date_range": {
+                "from": "2027-03-01",
+                "until": null
+              }
+            },
+            "value": {
+              "input": 12,
+              "output": 60,
+              "cache_read": 0.6,
+              "cache_write": {
+                "implicit": 15
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false,
+              "context_tokens_gt": 272000,
+              "date_range": {
+                "from": null,
+                "until": "2027-03-01"
+              }
+            },
+            "value": {
+              "input": 12,
+              "output": 45,
+              "cache_read": 0.6,
+              "cache_write": {
+                "implicit": 15
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false,
+              "date_range": {
+                "from": null,
+                "until": "2027-03-01"
+              }
+            },
+            "value": {
+              "input": 6,
+              "output": 30,
+              "cache_read": 0.3,
+              "cache_write": {
+                "implicit": 7.5
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false,
+              "context_tokens_gt": 272000
+            },
+            "value": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.2,
+              "cache_write": {
+                "implicit": 5
+              }
+            }
+          },
+          {
+            "when": {
+              "service_tier": "ultrafast",
+              "batch": false
+            },
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.1,
+              "cache_write": {
+                "implicit": 2.5
+              }
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {
+                  "service_tier": "standard"
+                },
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "included"
+        }
+      ],
+      "reference": {
+        "status": "known",
+        "ref": "openai/gpt-6.2-sol",
+        "rates": {
+          "text": [
+            {
+              "when": {
+                "service_tier": "standard",
+                "batch": true,
+                "context_tokens_gt": 272000,
+                "region": "global"
+              },
+              "value": {
+                "input": 2,
+                "output": 7.5,
+                "cache_read": 0.1,
+                "cache_write": {
+                  "30m": 2.5,
+                  "12h": 5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "context_tokens_gt": 272000,
+                "region": "global"
+              },
+              "value": {
+                "input": 4,
+                "output": 15,
+                "cache_read": 0.2,
+                "cache_write": {
+                  "30m": 5,
+                  "12h": 10
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "batch": true,
+                "region": "global"
+              },
+              "value": {
+                "input": 1,
+                "output": 5,
+                "cache_read": 0.05,
+                "cache_write": {
+                  "30m": 1.25,
+                  "12h": 2.5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "region": "global"
+              },
+              "value": {
+                "input": 2,
+                "output": 10,
+                "cache_read": 0.1,
+                "cache_write": {
+                  "30m": 2.5,
+                  "12h": 5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "batch": true,
+                "context_tokens_gt": 272000,
+                "region": "regional"
+              },
+              "value": {
+                "input": 2.2,
+                "output": 8.25,
+                "cache_read": 0.11,
+                "cache_write": {
+                  "30m": 2.75,
+                  "12h": 5.5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "context_tokens_gt": 272000,
+                "region": "regional"
+              },
+              "value": {
+                "input": 4.4,
+                "output": 16.5,
+                "cache_read": 0.22,
+                "cache_write": {
+                  "30m": 5.5,
+                  "12h": 11
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "batch": true,
+                "region": "regional"
+              },
+              "value": {
+                "input": 1.1,
+                "output": 5.5,
+                "cache_read": 0.055,
+                "cache_write": {
+                  "30m": 1.375,
+                  "12h": 2.75
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "standard",
+                "region": "regional"
+              },
+              "value": {
+                "input": 2.2,
+                "output": 11,
+                "cache_read": 0.11,
+                "cache_write": {
+                  "30m": 2.75,
+                  "12h": 5.5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "priority",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "global"
+              },
+              "value": {
+                "input": 8,
+                "output": 30,
+                "cache_read": 0.4,
+                "cache_write": {
+                  "30m": 10,
+                  "12h": 20
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "priority",
+                "batch": false,
+                "region": "global"
+              },
+              "value": {
+                "input": 4,
+                "output": 20,
+                "cache_read": 0.2,
+                "cache_write": {
+                  "30m": 5,
+                  "12h": 10
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "priority",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "regional"
+              },
+              "value": {
+                "input": 8.8,
+                "output": 33,
+                "cache_read": 0.44,
+                "cache_write": {
+                  "30m": 11,
+                  "12h": 22
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "priority",
+                "batch": false,
+                "region": "regional"
+              },
+              "value": {
+                "input": 4.4,
+                "output": 22,
+                "cache_read": 0.22,
+                "cache_write": {
+                  "30m": 5.5,
+                  "12h": 11
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "global",
+                "date_range": {
+                  "from": "2027-03-01",
+                  "until": null
+                }
+              },
+              "value": {
+                "input": 24,
+                "output": 90,
+                "cache_read": 1.2,
+                "cache_write": {
+                  "30m": 30,
+                  "12h": 60
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "global",
+                "date_range": {
+                  "from": "2027-03-01",
+                  "until": null
+                }
+              },
+              "value": {
+                "input": 12,
+                "output": 60,
+                "cache_read": 0.6,
+                "cache_write": {
+                  "30m": 15,
+                  "12h": 30
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "global",
+                "date_range": {
+                  "from": null,
+                  "until": "2027-03-01"
+                }
+              },
+              "value": {
+                "input": 12,
+                "output": 45,
+                "cache_read": 0.6,
+                "cache_write": {
+                  "30m": 15,
+                  "12h": 30
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "global",
+                "date_range": {
+                  "from": null,
+                  "until": "2027-03-01"
+                }
+              },
+              "value": {
+                "input": 6,
+                "output": 30,
+                "cache_read": 0.3,
+                "cache_write": {
+                  "30m": 7.5,
+                  "12h": 15
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "global"
+              },
+              "value": {
+                "input": 4,
+                "output": 15,
+                "cache_read": 0.2,
+                "cache_write": {
+                  "30m": 5,
+                  "12h": 10
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "global"
+              },
+              "value": {
+                "input": 2,
+                "output": 10,
+                "cache_read": 0.1,
+                "cache_write": {
+                  "30m": 2.5,
+                  "12h": 5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "regional",
+                "date_range": {
+                  "from": "2027-03-01",
+                  "until": null
+                }
+              },
+              "value": {
+                "input": 26.4,
+                "output": 99,
+                "cache_read": 1.32,
+                "cache_write": {
+                  "30m": 33,
+                  "12h": 66
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "regional",
+                "date_range": {
+                  "from": "2027-03-01",
+                  "until": null
+                }
+              },
+              "value": {
+                "input": 13.2,
+                "output": 66,
+                "cache_read": 0.66,
+                "cache_write": {
+                  "30m": 16.5,
+                  "12h": 33
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "regional",
+                "date_range": {
+                  "from": null,
+                  "until": "2027-03-01"
+                }
+              },
+              "value": {
+                "input": 13.2,
+                "output": 49.5,
+                "cache_read": 0.66,
+                "cache_write": {
+                  "30m": 16.5,
+                  "12h": 33
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "regional",
+                "date_range": {
+                  "from": null,
+                  "until": "2027-03-01"
+                }
+              },
+              "value": {
+                "input": 6.6,
+                "output": 33,
+                "cache_read": 0.33,
+                "cache_write": {
+                  "30m": 8.25,
+                  "12h": 16.5
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "context_tokens_gt": 272000,
+                "region": "regional"
+              },
+              "value": {
+                "input": 4.4,
+                "output": 16.5,
+                "cache_read": 0.22,
+                "cache_write": {
+                  "30m": 5.5,
+                  "12h": 11
+                }
+              }
+            },
+            {
+              "when": {
+                "service_tier": "ultrafast",
+                "batch": false,
+                "region": "regional"
+              },
+              "value": {
+                "input": 2.2,
+                "output": 11,
+                "cache_read": 0.11,
+                "cache_write": {
+                  "30m": 2.75,
+                  "12h": 5.5
+                }
+              }
+            }
+          ],
+          "other": [
+            {
+              "meter": "web_search",
+              "currency": "USD",
+              "unit": "search",
+              "per": 1000,
+              "rates": [
+                {
+                  "when": {},
+                  "value": 10
+                }
+              ]
+            }
+          ],
+          "withheld": []
+        }
+      },
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "implicit",
+      "long_profile": null,
+      "profiles": {
+        "implicit": {
+          "retention_s": null,
+          "rely_on_s": 150,
+          "evaluation_count": 6,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-24"
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "codex-cli",
+              "label": "OpenAI's Codex CLI",
+              "kind": "own_client"
+            }
+          ],
+          "through": {
+            "agent+cliproxyapi": 0,
+            "cliproxyapi": 0,
+            "codex-cli": 150,
+            "pi": 300
+          },
+          "checks": [
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-12-03",
+              "seconds": 0,
+              "counts": true,
+              "checks": 25,
+              "hits": 21,
+              "first_miss_s": 300,
+              "asked": null
+            },
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-27",
+              "seconds": 0,
+              "counts": true,
+              "checks": 26,
+              "hits": 5,
+              "first_miss_s": 150,
+              "asked": null
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-17",
+              "seconds": 0,
+              "counts": true,
+              "checks": 10,
+              "hits": 3,
+              "first_miss_s": 150,
+              "asked": null
+            }
+          ]
+        }
+      },
+      "regimes": [
+        {
+          "when": {},
+          "value": "implicit"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [
+      "input_window"
+    ],
+    "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
+    "status": null,
+    "origin": "modified",
+    "verified": "2026-12-03",
+    "evaluation_count": 7
+  }
+}

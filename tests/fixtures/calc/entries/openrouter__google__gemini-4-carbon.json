@@ -1,0 +1,319 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "openrouter",
+    "model": "google/gemini-4-carbon",
+    "name": "Gemini 4 Carbon",
+    "canonical_id": "google/gemini-4-carbon",
+    "type": "chat",
+    "release_date": "2026-11-10",
+    "access": "api",
+    "family": "gemini",
+    "limits": {
+      "context": 1048576,
+      "input_cap": null,
+      "input_window": 1048576,
+      "max_output": 943718
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "providers.dev",
+        "date": "2026-11-30",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video",
+        "audio",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": 1,
+            "targets": null
+          }
+        }
+      },
+      "responses": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": 1,
+            "targets": null
+          }
+        }
+      },
+      "messages": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": 1,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "batch": true
+            },
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.1,
+              "cache_write": {
+                "*": 0.375
+              }
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 4,
+              "output": 20,
+              "cache_read": 0.2,
+              "cache_write": {
+                "*": 0.375
+              }
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "text.reasoning_output",
+            "currency": "USD",
+            "unit": "token",
+            "per": 1000000,
+            "rates": [
+              {
+                "when": {
+                  "batch": true
+                },
+                "value": 10
+              },
+              {
+                "when": {},
+                "value": 20
+              }
+            ]
+          },
+          {
+            "meter": "image.input",
+            "currency": "USD",
+            "unit": "token",
+            "per": 1000000,
+            "rates": [
+              {
+                "when": {
+                  "batch": true
+                },
+                "value": 2
+              },
+              {
+                "when": {},
+                "value": 4
+              }
+            ]
+          },
+          {
+            "meter": "audio.input",
+            "currency": "USD",
+            "unit": "token",
+            "per": 1000000,
+            "rates": [
+              {
+                "when": {
+                  "batch": true
+                },
+                "value": 2
+              },
+              {
+                "when": {},
+                "value": 4
+              }
+            ]
+          },
+          {
+            "meter": "audio.cache_read",
+            "currency": "USD",
+            "unit": "token",
+            "per": 1000000,
+            "rates": [
+              {
+                "when": {
+                  "batch": true
+                },
+                "value": 0.1
+              },
+              {
+                "when": {},
+                "value": 0.2
+              }
+            ]
+          },
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {},
+                "value": 14
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "5m",
+      "long_profile": null,
+      "profiles": {
+        "5m": {
+          "retention_s": 300,
+          "rely_on_s": 0,
+          "evaluation_count": 1,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-18"
+          },
+          "documented": {
+            "documented": 300,
+            "status": "contradicted",
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "direct",
+              "label": "groundtruth's probe, straight to the provider",
+              "kind": "direct"
+            }
+          ],
+          "through": {
+            "direct": 0
+          },
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "cache_hint": "5m"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "cache_hint": "none"
+          },
+          "value": "5m"
+        }
+      ]
+    },
+    "source_conflicts": [
+      "max_output",
+      "cache_short"
+    ],
+    "client_drift": [],
+    "description": "Gemini multimodal model for text, image, audio, video, and document tasks",
+    "status": null,
+    "origin": "modified",
+    "verified": "2026-11-30",
+    "evaluation_count": 1
+  }
+}

@@ -1,0 +1,254 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "meta-subscription",
+    "model": "muse-spark-1.3",
+    "name": "Muse Spark 1.3",
+    "canonical_id": "meta/muse-spark-1.3",
+    "type": "chat",
+    "release_date": "2026-09-02",
+    "access": "subscription",
+    "family": "muse-spark",
+    "limits": {
+      "context": 1048576,
+      "input_cap": null,
+      "input_window": 1048576,
+      "max_output": null
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "measured",
+        "date": "2026-11-16",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": null,
+        "date": null,
+        "at_least": false,
+        "reason": "Meta states no maximum output for Muse Spark, only its 1,048,576-token context window. Not tested on Muse Code yet."
+      }
+    },
+    "modalities": {
+      "input": null,
+      "output": null
+    },
+    "recommended_api": null,
+    "apis": {},
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "service_tier": "standard"
+            },
+            "value": {
+              "input": 1.25,
+              "output": 4.25,
+              "cache_read": 0.15,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {
+                  "service_tier": "standard"
+                },
+                "value": 2.5
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "included"
+        }
+      ],
+      "reference": {
+        "status": "known",
+        "ref": "meta/muse-spark-1.3",
+        "rates": {
+          "text": [
+            {
+              "when": {},
+              "value": {
+                "input": 1.25,
+                "output": 4.25,
+                "cache_read": 0.15,
+                "cache_write": {}
+              }
+            }
+          ],
+          "other": [
+            {
+              "meter": "web_search",
+              "currency": "USD",
+              "unit": "search",
+              "per": 1000,
+              "rates": [
+                {
+                  "when": {},
+                  "value": 2.5
+                }
+              ]
+            }
+          ],
+          "withheld": []
+        }
+      },
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "unknown",
+      "short_profile": "implicit",
+      "long_profile": "long",
+      "profiles": {
+        "implicit": {
+          "retention_s": null,
+          "rely_on_s": 450,
+          "evaluation_count": 1,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-04"
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy"
+            }
+          ],
+          "through": {
+            "cliproxyapi": 450
+          },
+          "checks": [
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-04",
+              "seconds": 450,
+              "counts": true,
+              "checks": 31,
+              "hits": 23,
+              "first_miss_s": 600,
+              "asked": null
+            }
+          ]
+        },
+        "long": {
+          "retention_s": null,
+          "rely_on_s": 300,
+          "evaluation_count": 2,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-10"
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy"
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy"
+            }
+          ],
+          "through": {
+            "agent+cliproxyapi": 300,
+            "cliproxyapi": 600
+          },
+          "checks": [
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-17",
+              "seconds": 600,
+              "counts": true,
+              "checks": 28,
+              "hits": 21,
+              "first_miss_s": 900,
+              "asked": {
+                "parameter": "prompt_cache_retention",
+                "value": "24h"
+              }
+            },
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-10",
+              "seconds": 300,
+              "counts": true,
+              "checks": 13,
+              "hits": 4,
+              "first_miss_s": 3600,
+              "asked": {
+                "parameter": "prompt_cache_retention",
+                "value": "24h"
+              }
+            }
+          ]
+        }
+      },
+      "regimes": [
+        {
+          "when": {},
+          "value": "implicit"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Muse Spark 1.3 is a multimodal reasoning model from Meta for long-running agentic, multi-agent, and coding workflows. It improves long-horizon agent collaboration, instruction following, and coding efficiency relative to Muse Spark 1.2.",
+    "status": null,
+    "origin": "added",
+    "verified": "2026-11-17",
+    "evaluation_count": 4
+  }
+}

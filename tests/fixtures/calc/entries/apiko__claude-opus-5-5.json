@@ -1,0 +1,179 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "apiko",
+    "model": "claude-opus-5-5",
+    "name": "Claude Opus 5.5",
+    "canonical_id": "anthropic/claude-opus-5-5",
+    "type": "chat",
+    "release_date": "2026-09-22",
+    "access": "api",
+    "family": "claude-opus",
+    "limits": {
+      "context": 1000000,
+      "input_cap": null,
+      "input_window": 1000000,
+      "max_output": 32000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      },
+      "messages": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {},
+            "value": {
+              "input": 0.8999,
+              "output": 4.4996,
+              "cache_read": 0.045,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "implicit",
+      "long_profile": null,
+      "profiles": {
+        "implicit": {
+          "retention_s": null,
+          "rely_on_s": null,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": null,
+            "date": null
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {},
+          "value": "implicit"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Claude model for long-running agentic coding and knowledge work",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

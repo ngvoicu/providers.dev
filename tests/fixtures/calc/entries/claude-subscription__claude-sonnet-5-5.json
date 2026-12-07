@@ -1,0 +1,421 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "claude-subscription",
+    "model": "claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "canonical_id": "anthropic/claude-sonnet-5-5",
+    "type": "chat",
+    "release_date": "2026-09-28",
+    "access": "subscription",
+    "family": "claude-sonnet",
+    "limits": {
+      "context": 1000000,
+      "input_cap": null,
+      "input_window": 1000000,
+      "max_output": 128000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "measured",
+        "date": "2026-11-08",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "measured",
+        "date": "2026-11-08",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": null,
+      "output": null
+    },
+    "recommended_api": "messages",
+    "apis": {
+      "messages": {
+        "effort_default": "high",
+        "effort_updates": true,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 512,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "supported",
+        "default": [
+          {
+            "when": {},
+            "value": "5m"
+          }
+        ],
+        "options": [
+          {
+            "value": "5m",
+            "when": {
+              "api": "messages"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/cache_control/type",
+                "scope": "content_block",
+                "value": "ephemeral"
+              }
+            ],
+            "profile": "5m"
+          },
+          {
+            "value": "1h",
+            "when": {
+              "api": "messages"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/cache_control/type",
+                "scope": "content_block",
+                "value": "ephemeral"
+              },
+              {
+                "location": "body",
+                "path": "/cache_control/ttl",
+                "scope": "content_block",
+                "value": "1h"
+              }
+            ],
+            "profile": "1h"
+          }
+        ]
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "service_tier": "standard",
+              "batch": false
+            },
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.1,
+              "cache_write": {
+                "5m": 2.5,
+                "1h": 4
+              }
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {
+                  "service_tier": "standard"
+                },
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {
+            "billing_mode": "included"
+          },
+          "value": "included"
+        },
+        {
+          "when": {
+            "billing_mode": "usage_credits"
+          },
+          "value": "per_use"
+        }
+      ],
+      "reference": {
+        "status": "known",
+        "ref": "anthropic/claude-sonnet-5-5",
+        "rates": {
+          "text": [
+            {
+              "when": {
+                "batch": true,
+                "region": "global"
+              },
+              "value": {
+                "input": 1,
+                "output": 5,
+                "cache_read": 0.05,
+                "cache_write": {
+                  "5m": 1.25,
+                  "1h": 2
+                }
+              }
+            },
+            {
+              "when": {
+                "region": "global"
+              },
+              "value": {
+                "input": 2,
+                "output": 10,
+                "cache_read": 0.1,
+                "cache_write": {
+                  "5m": 2.5,
+                  "1h": 4
+                }
+              }
+            },
+            {
+              "when": {
+                "batch": true,
+                "region": "us"
+              },
+              "value": {
+                "input": 1.1,
+                "output": 5.5,
+                "cache_read": 0.055,
+                "cache_write": {
+                  "5m": 1.375,
+                  "1h": 2.2
+                }
+              }
+            },
+            {
+              "when": {
+                "region": "us"
+              },
+              "value": {
+                "input": 2.2,
+                "output": 11,
+                "cache_read": 0.11,
+                "cache_write": {
+                  "5m": 2.75,
+                  "1h": 4.4
+                }
+              }
+            }
+          ],
+          "other": [
+            {
+              "meter": "web_search",
+              "currency": "USD",
+              "unit": "search",
+              "per": 1000,
+              "rates": [
+                {
+                  "when": {},
+                  "value": 10
+                }
+              ]
+            }
+          ],
+          "withheld": []
+        }
+      },
+      "stamp": {
+        "source": "provider-docs",
+        "date": "2026-12-07"
+      },
+      "conditions": [
+        "On usage credits, once the plan's included usage is used up, Anthropic bills each token at its standard API rates, which are these rates (Anthropic's help page on usage credits, https://support.claude.com/en/articles/12429409-manage-usage-credits-for-paid-claude-plans)."
+      ]
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "5m",
+      "long_profile": "1h",
+      "profiles": {
+        "5m": {
+          "retention_s": 300,
+          "rely_on_s": 300,
+          "evaluation_count": 2,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-12-06"
+          },
+          "documented": {
+            "documented": 300,
+            "status": "not_contradicted",
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "claude-code",
+              "label": "Anthropic's Claude Code",
+              "kind": "own_client"
+            }
+          ],
+          "through": {
+            "claude-code": 300,
+            "pi": 300
+          },
+          "checks": []
+        },
+        "1h": {
+          "retention_s": 3600,
+          "rely_on_s": 3300,
+          "evaluation_count": 5,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-12-06"
+          },
+          "documented": {
+            "documented": 3600,
+            "status": "contradicted",
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "claude-code",
+              "label": "Anthropic's Claude Code",
+              "kind": "own_client"
+            }
+          ],
+          "through": {
+            "agent+cliproxyapi": 3300,
+            "claude-code": 3300,
+            "cliproxyapi": 3600,
+            "pi": 3300
+          },
+          "checks": [
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-12-06",
+              "seconds": 3300,
+              "counts": true,
+              "checks": 37,
+              "hits": 24,
+              "first_miss_s": 3600,
+              "asked": {
+                "parameter": "cache_control.ttl",
+                "value": "1h"
+              }
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-16",
+              "seconds": 3600,
+              "counts": true,
+              "checks": 40,
+              "hits": 34,
+              "first_miss_s": 3900,
+              "asked": {
+                "parameter": "cache_control.ttl",
+                "value": "1h"
+              }
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-16",
+              "seconds": 3600,
+              "counts": true,
+              "checks": 40,
+              "hits": 34,
+              "first_miss_s": 3900,
+              "asked": {
+                "parameter": "cache_control.ttl",
+                "value": "1h"
+              }
+            }
+          ]
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "5m"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "1h"
+          },
+          "value": "1h"
+        },
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "none"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "billing_mode": "included",
+            "api": "messages",
+            "cache_hint": "claude:plan-default"
+          },
+          "value": "1h"
+        },
+        {
+          "when": {
+            "billing_mode": "usage_credits",
+            "api": "messages",
+            "cache_hint": "claude:plan-default"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "claude:subagent-default"
+          },
+          "value": "5m"
+        }
+      ]
+    },
+    "source_conflicts": [
+      "cache_long"
+    ],
+    "client_drift": [],
+    "description": "Fast Claude model for everyday coding, agents, and knowledge work",
+    "status": null,
+    "origin": "added",
+    "verified": "2026-12-06",
+    "evaluation_count": 8
+  }
+}

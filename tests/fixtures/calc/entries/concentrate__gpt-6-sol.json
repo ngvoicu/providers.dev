@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "concentrate",
+    "model": "gpt-6-sol",
+    "name": "GPT-6 Sol",
+    "canonical_id": "openai/gpt-6-sol",
+    "type": "chat",
+    "release_date": "2026-09-22",
+    "access": "api",
+    "family": "gpt-sol",
+    "limits": {
+      "context": 1050000,
+      "input_cap": 922000,
+      "input_window": 922000,
+      "max_output": 128000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "responses",
+    "apis": {
+      "responses": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "none",
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": 4,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "context_tokens_gt": 271999
+            },
+            "value": {
+              "input": 4,
+              "output": 15,
+              "cache_read": 0.4,
+              "cache_write": {
+                "30m": 5
+              }
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.2,
+              "cache_write": {
+                "30m": 2.5
+              }
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {},
+                "value": 14
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "30m",
+      "long_profile": "12h",
+      "profiles": {
+        "30m": {
+          "retention_s": 1800,
+          "rely_on_s": 1800,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": "models.dev",
+            "date": "2026-12-07"
+          },
+          "documented": {
+            "documented": 1800,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        },
+        "12h": {
+          "retention_s": 43200,
+          "rely_on_s": 43200,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": "models.dev",
+            "date": "2026-12-07"
+          },
+          "documented": {
+            "documented": 43200,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "cache_hint": "30m"
+          },
+          "value": "30m"
+        },
+        {
+          "when": {
+            "cache_hint": "12h"
+          },
+          "value": "12h"
+        },
+        {
+          "when": {
+            "cache_hint": "none"
+          },
+          "value": "30m"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "OpenAI model for complex coding and agentic workflows",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

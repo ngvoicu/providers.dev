@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "iteracompute",
+    "model": "deepseek/deepseek-v4-pro-0813",
+    "name": "DeepSeek V4 Pro 0813",
+    "canonical_id": "deepseek/deepseek-v4-pro-0813",
+    "type": "chat",
+    "release_date": "2026-08-13",
+    "access": "api",
+    "family": "deepseek-pro",
+    "limits": {
+      "context": 1048576,
+      "input_cap": null,
+      "input_window": 1048576,
+      "max_output": 393216
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "high",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 600,
+                "end": 1440
+              }
+            },
+            "value": {
+              "input": 0.5012658227848101,
+              "output": 1.4891596638655462,
+              "cache_read": 0.037230769230769234,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 240,
+                "end": 360
+              }
+            },
+            "value": {
+              "input": 0.5012658227848101,
+              "output": 1.4891596638655462,
+              "cache_read": 0.037230769230769234,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 0,
+                "end": 60
+              }
+            },
+            "value": {
+              "input": 0.5012658227848101,
+              "output": 1.4891596638655462,
+              "cache_read": 0.037230769230769234,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  6,
+                  7
+                ],
+                "start": 0,
+                "end": 1440
+              }
+            },
+            "value": {
+              "input": 0.5012658227848101,
+              "output": 1.4891596638655462,
+              "cache_read": 0.037230769230769234,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 0.6,
+              "output": 1.79,
+              "cache_read": 0.044,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "unknown",
+      "short_profile": null,
+      "long_profile": null,
+      "profiles": {},
+      "regimes": []
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

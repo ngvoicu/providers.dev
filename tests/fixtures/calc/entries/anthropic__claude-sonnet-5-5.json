@@ -1,0 +1,348 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "anthropic",
+    "model": "claude-sonnet-5-5",
+    "name": "Claude Sonnet 5.5",
+    "canonical_id": "anthropic/claude-sonnet-5-5",
+    "type": "chat",
+    "release_date": "2026-09-28",
+    "access": "api",
+    "family": "claude-sonnet",
+    "limits": {
+      "context": 1000000,
+      "input_cap": null,
+      "input_window": 1000000,
+      "max_output": 128000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "provider-docs",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "provider-docs",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "messages",
+    "apis": {
+      "messages": {
+        "effort_default": "high",
+        "effort_updates": true,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 512,
+            "max_breakpoints": 4,
+            "targets": [
+              "tools",
+              "system",
+              "messages"
+            ]
+          }
+        }
+      },
+      "chat-completions": {
+        "effort_default": "high",
+        "effort_updates": false,
+        "effort_levels": [
+          "low",
+          "medium",
+          "high",
+          "xhigh",
+          "max"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 512,
+            "max_breakpoints": 4,
+            "targets": [
+              "tools",
+              "system",
+              "messages"
+            ]
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "supported",
+        "default": [
+          {
+            "when": {},
+            "value": "5m"
+          }
+        ],
+        "options": [
+          {
+            "value": "5m",
+            "when": {
+              "api": "messages"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/cache_control/type",
+                "scope": "content_block",
+                "value": "ephemeral"
+              },
+              {
+                "location": "body",
+                "path": "/cache_control/ttl",
+                "scope": "content_block",
+                "value": "5m"
+              }
+            ],
+            "profile": "5m"
+          },
+          {
+            "value": "1h",
+            "when": {
+              "api": "messages"
+            },
+            "settings": [
+              {
+                "location": "body",
+                "path": "/cache_control/type",
+                "scope": "content_block",
+                "value": "ephemeral"
+              },
+              {
+                "location": "body",
+                "path": "/cache_control/ttl",
+                "scope": "content_block",
+                "value": "1h"
+              }
+            ],
+            "profile": "1h"
+          }
+        ]
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "batch": true,
+              "region": "global"
+            },
+            "value": {
+              "input": 1,
+              "output": 5,
+              "cache_read": 0.05,
+              "cache_write": {
+                "5m": 1.25,
+                "1h": 2
+              }
+            }
+          },
+          {
+            "when": {
+              "region": "global"
+            },
+            "value": {
+              "input": 2,
+              "output": 10,
+              "cache_read": 0.1,
+              "cache_write": {
+                "5m": 2.5,
+                "1h": 4
+              }
+            }
+          },
+          {
+            "when": {
+              "batch": true,
+              "region": "us"
+            },
+            "value": {
+              "input": 1.1,
+              "output": 5.5,
+              "cache_read": 0.055,
+              "cache_write": {
+                "5m": 1.375,
+                "1h": 2.2
+              }
+            }
+          },
+          {
+            "when": {
+              "region": "us"
+            },
+            "value": {
+              "input": 2.2,
+              "output": 11,
+              "cache_read": 0.11,
+              "cache_write": {
+                "5m": 2.75,
+                "1h": 4.4
+              }
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {},
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "provider-docs",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "5m",
+      "long_profile": "1h",
+      "profiles": {
+        "5m": {
+          "retention_s": 300,
+          "rely_on_s": 300,
+          "evaluation_count": 1,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-17"
+          },
+          "documented": {
+            "documented": 300,
+            "status": "not_contradicted",
+            "pi": 300,
+            "pi_standing": "agrees"
+          },
+          "measured_with": [
+            {
+              "client": "direct",
+              "label": "groundtruth's probe, straight to the provider",
+              "kind": "direct"
+            }
+          ],
+          "through": {
+            "direct": 300
+          },
+          "checks": []
+        },
+        "1h": {
+          "retention_s": 3600,
+          "rely_on_s": 3600,
+          "evaluation_count": 1,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-17"
+          },
+          "documented": {
+            "documented": 3600,
+            "status": "not_contradicted",
+            "pi": 3600,
+            "pi_standing": "agrees"
+          },
+          "measured_with": [
+            {
+              "client": "direct",
+              "label": "groundtruth's probe, straight to the provider",
+              "kind": "direct"
+            }
+          ],
+          "through": {
+            "direct": 3600
+          },
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "5m"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "1h"
+          },
+          "value": "1h"
+        },
+        {
+          "when": {
+            "api": "messages",
+            "cache_hint": "none"
+          },
+          "value": "5m"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Fast Claude model for everyday coding, agents, and knowledge work",
+    "status": null,
+    "origin": "modified",
+    "verified": "2026-11-17",
+    "evaluation_count": 2
+  }
+}

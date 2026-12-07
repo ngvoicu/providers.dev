@@ -1,0 +1,221 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "alibaba-cn",
+    "model": "glm-5.1",
+    "name": "GLM-5.1",
+    "canonical_id": "zhipuai/glm-5.1",
+    "type": "chat",
+    "release_date": "2026-04-07",
+    "access": "api",
+    "family": "glm",
+    "limits": {
+      "context": 202745,
+      "input_cap": 202745,
+      "input_window": 202745,
+      "max_output": 131072
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": 4,
+            "targets": [
+              "system",
+              "messages"
+            ]
+          }
+        }
+      },
+      "messages": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": true,
+            "min_tokens": 1024,
+            "max_breakpoints": 4,
+            "targets": [
+              "system",
+              "messages"
+            ]
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "context_tokens_gt": 32000,
+              "request_option": "cache:explicit"
+            },
+            "value": {
+              "input": 1.1,
+              "output": 3.851,
+              "cache_read": 0.11,
+              "cache_write": {
+                "*": 1.375
+              }
+            }
+          },
+          {
+            "when": {
+              "context_tokens_gt": 32000
+            },
+            "value": {
+              "input": 1.1,
+              "output": 3.851,
+              "cache_read": 0.22,
+              "cache_write": {
+                "*": null
+              }
+            }
+          },
+          {
+            "when": {
+              "request_option": "cache:explicit"
+            },
+            "value": {
+              "input": 0.825,
+              "output": 3.301,
+              "cache_read": 0.0825,
+              "cache_write": {
+                "*": 1.03125
+              }
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 0.825,
+              "output": 3.301,
+              "cache_read": 0.165,
+              "cache_write": {
+                "*": null
+              }
+            }
+          }
+        ],
+        "other": [],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "yes",
+      "short_profile": "5m",
+      "long_profile": null,
+      "profiles": {
+        "5m": {
+          "retention_s": 300,
+          "rely_on_s": 300,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": "models.dev",
+            "date": "2026-12-07"
+          },
+          "documented": {
+            "documented": 300,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        }
+      },
+      "regimes": [
+        {
+          "when": {
+            "cache_hint": "5m"
+          },
+          "value": "5m"
+        },
+        {
+          "when": {
+            "cache_hint": "none"
+          },
+          "value": "5m"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Strong GLM coding model for agentic engineering, terminals, and repository generation",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

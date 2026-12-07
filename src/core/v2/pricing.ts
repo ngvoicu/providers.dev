@@ -255,10 +255,7 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
   };
 }
 
-export function writePrice(card: TextCard | null, profile: string | null): number | null {
-  if (!card || profile === null) return null;
-  return Object.hasOwn(card.cache_write, profile) ? card.cache_write[profile]! : card.cache_write["*"] ?? null;
-}
+export { writePrice } from "./select.ts";
 
 export function defaultWriteId(model: PublishedModel): string | null {
   const x = ext(model);

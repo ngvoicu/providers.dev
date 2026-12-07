@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "meta-subscription",
+    "model": "muse-wonder-1.0",
+    "name": "Muse Wonder",
+    "canonical_id": "meta/muse-wonder-1.0",
+    "type": "chat",
+    "release_date": "2026-10-12",
+    "access": "subscription",
+    "family": "muse-wonder",
+    "limits": {
+      "context": 1048576,
+      "input_cap": null,
+      "input_window": 1048576,
+      "max_output": null
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "measured",
+        "date": "2026-11-08",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": null,
+        "date": null,
+        "at_least": false,
+        "reason": "Meta states no maximum output for Muse Wonder, only its 1,048,576-token context window. On Muse Code, 1,000,000 output tokens were accepted and no separate output limit was found."
+      }
+    },
+    "modalities": {
+      "input": null,
+      "output": null
+    },
+    "recommended_api": null,
+    "apis": {},
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "service_tier": "standard"
+            },
+            "value": {
+              "input": 4,
+              "output": 20,
+              "cache_read": 0.2,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {
+                  "service_tier": "standard"
+                },
+                "value": 2.5
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "included"
+        }
+      ],
+      "reference": {
+        "status": "known",
+        "ref": "meta/muse-wonder-1.0",
+        "rates": {
+          "text": [
+            {
+              "when": {},
+              "value": {
+                "input": 4,
+                "output": 20,
+                "cache_read": 0.2,
+                "cache_write": {}
+              }
+            }
+          ],
+          "other": [
+            {
+              "meter": "web_search",
+              "currency": "USD",
+              "unit": "search",
+              "per": 1000,
+              "rates": [
+                {
+                  "when": {},
+                  "value": 2.5
+                }
+              ]
+            }
+          ],
+          "withheld": []
+        }
+      },
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "unknown",
+      "short_profile": "implicit",
+      "long_profile": "long",
+      "profiles": {
+        "implicit": {
+          "retention_s": null,
+          "rely_on_s": 0,
+          "evaluation_count": 4,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-07"
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "muse-code",
+              "label": "Meta's Muse Code CLI",
+              "kind": "own_client"
+            }
+          ],
+          "through": {
+            "agent+cliproxyapi": 0,
+            "cliproxyapi": 600,
+            "muse-code": 0
+          },
+          "checks": [
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-12-03",
+              "seconds": 0,
+              "counts": true,
+              "checks": 23,
+              "hits": 16,
+              "first_miss_s": 300,
+              "asked": null
+            },
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-07",
+              "seconds": 7200,
+              "counts": true,
+              "checks": 22,
+              "hits": 22,
+              "first_miss_s": null,
+              "asked": null
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-06",
+              "seconds": 600,
+              "counts": true,
+              "checks": 22,
+              "hits": 15,
+              "first_miss_s": 900,
+              "asked": null
+            }
+          ]
+        },
+        "long": {
+          "retention_s": null,
+          "rely_on_s": 14400,
+          "evaluation_count": 2,
+          "stamp": {
+            "source": "measured",
+            "date": "2026-11-17"
+          },
+          "documented": {
+            "documented": null,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy"
+            },
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy"
+            }
+          ],
+          "through": {
+            "agent+cliproxyapi": 14400,
+            "cliproxyapi": 14400
+          },
+          "checks": [
+            {
+              "client": "cliproxyapi",
+              "label": "groundtruth's probe, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-17",
+              "seconds": 14400,
+              "counts": true,
+              "checks": 59,
+              "hits": 56,
+              "first_miss_s": 43200,
+              "asked": {
+                "parameter": "prompt_cache_retention",
+                "value": "24h"
+              }
+            },
+            {
+              "client": "agent+cliproxyapi",
+              "label": "Pi with pi-provimux, through Provimux",
+              "kind": "proxy",
+              "date": "2026-11-10",
+              "seconds": 14400,
+              "counts": true,
+              "checks": 10,
+              "hits": 4,
+              "first_miss_s": 43200,
+              "asked": {
+                "parameter": "prompt_cache_retention",
+                "value": "24h"
+              }
+            }
+          ]
+        }
+      },
+      "regimes": [
+        {
+          "when": {},
+          "value": "implicit"
+        }
+      ]
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Muse Wonder is a frontier multimodal reasoning model from Meta for personal and professional agents, long-horizon coding, and computer use. It combines Active Memory, which carries relevant context across conversations, with Active Focus, which keeps it working through blockers toward a goal.",
+    "status": null,
+    "origin": "added",
+    "verified": "2026-12-03",
+    "evaluation_count": 7
+  }
+}

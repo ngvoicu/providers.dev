@@ -1,0 +1,126 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "kenari",
+    "model": "hy4-flash",
+    "name": "Hy4 flash",
+    "canonical_id": "tencent/hy4-flash",
+    "type": "chat",
+    "release_date": "2026-11-16",
+    "access": "api",
+    "family": "hy-flash",
+    "limits": {
+      "context": 1048576,
+      "input_cap": 983040,
+      "input_window": 983040,
+      "max_output": 65536
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "none",
+          "high"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {},
+            "value": {
+              "input": 0.07142857,
+              "output": 0.28571429,
+              "cache_read": 0.00428571,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "unknown",
+      "short_profile": null,
+      "long_profile": null,
+      "profiles": {},
+      "regimes": []
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Tencent's lower-cost Hy4 tier for everyday agent and productivity tasks, with image understanding and a 1M-token context window.",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

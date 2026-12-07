@@ -1,0 +1,289 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "aimlapi",
+    "model": "deepseek/deepseek-v4-flash",
+    "name": "DeepSeek V4 Flash",
+    "canonical_id": "deepseek/deepseek-v4-flash",
+    "type": "chat",
+    "release_date": "2026-04-24",
+    "access": "api",
+    "family": "deepseek-flash",
+    "limits": {
+      "context": 1000000,
+      "input_cap": null,
+      "input_window": 1000000,
+      "max_output": 384000
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": [
+          "none",
+          "low",
+          "high"
+        ],
+        "cache": {
+          "implicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": null,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 60,
+                "end": 240
+              }
+            },
+            "value": {
+              "input": null,
+              "output": null,
+              "cache_read": null,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 360,
+                "end": 600
+              }
+            },
+            "value": {
+              "input": null,
+              "output": null,
+              "cache_read": null,
+              "cache_write": {}
+            }
+          },
+          {
+            "when": {},
+            "value": {
+              "input": 0.15,
+              "output": 0.6,
+              "cache_read": 0.003,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [],
+        "withheld": [
+          {
+            "meter": "text.input",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 60,
+                "end": 240
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          },
+          {
+            "meter": "text.cache_read",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 60,
+                "end": 240
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          },
+          {
+            "meter": "text.output",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 60,
+                "end": 240
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          },
+          {
+            "meter": "text.input",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 360,
+                "end": 600
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          },
+          {
+            "meter": "text.cache_read",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 360,
+                "end": 600
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          },
+          {
+            "meter": "text.output",
+            "when": {
+              "utc_window": {
+                "days": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ],
+                "start": 360,
+                "end": 600
+              }
+            },
+            "reason": "unsupported_condition",
+            "fields": [
+              "holiday"
+            ]
+          }
+        ]
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "unknown",
+      "short_profile": null,
+      "long_profile": null,
+      "profiles": {},
+      "regimes": []
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Fast DeepSeek V4 lane for economical reasoning, coding, and long-context work",
+    "status": null,
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}

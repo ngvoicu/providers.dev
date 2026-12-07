@@ -1,0 +1,212 @@
+{
+  "meta": {
+    "contract_version": 2,
+    "dataset_version": "3008841231c61bcf",
+    "generated_at": "2026-12-07T18:23:21.933Z"
+  },
+  "data": {
+    "provider": "alibaba",
+    "model": "qwen3.5-122b-a10b",
+    "name": "Qwen3.5 122B-A10B",
+    "canonical_id": null,
+    "type": "chat",
+    "release_date": "2026-02-23",
+    "access": "api",
+    "family": "qwen",
+    "limits": {
+      "context": 262144,
+      "input_cap": null,
+      "input_window": 262144,
+      "max_output": 65536
+    },
+    "limit_notes": {
+      "input_window": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      },
+      "max_output": {
+        "source": "models.dev",
+        "date": "2026-12-07",
+        "at_least": false,
+        "reason": null
+      }
+    },
+    "modalities": {
+      "input": [
+        "text",
+        "image",
+        "video"
+      ],
+      "output": [
+        "text"
+      ]
+    },
+    "recommended_api": "chat-completions",
+    "apis": {
+      "chat-completions": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      },
+      "responses": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      },
+      "messages": {
+        "effort_default": null,
+        "effort_updates": false,
+        "effort_levels": null,
+        "cache": {
+          "implicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          },
+          "explicit": {
+            "supported": false,
+            "min_tokens": null,
+            "max_breakpoints": null,
+            "targets": null
+          }
+        }
+      }
+    },
+    "controls": {
+      "cache.retention": {
+        "support": "unsupported",
+        "default": [],
+        "options": []
+      },
+      "service_tier": {
+        "support": "unknown",
+        "default": [],
+        "options": null
+      }
+    },
+    "pricing": {
+      "rates": {
+        "text": [
+          {
+            "when": {},
+            "value": {
+              "input": 0.4,
+              "output": 3.2,
+              "cache_read": null,
+              "cache_write": {}
+            }
+          }
+        ],
+        "other": [
+          {
+            "meter": "web_search",
+            "currency": "USD",
+            "unit": "search",
+            "per": 1000,
+            "rates": [
+              {
+                "when": {},
+                "value": 10
+              }
+            ]
+          }
+        ],
+        "withheld": []
+      },
+      "billing": [
+        {
+          "when": {},
+          "value": "per_use"
+        }
+      ],
+      "reference": null,
+      "stamp": {
+        "source": "models.dev",
+        "date": "2026-12-07"
+      },
+      "conditions": []
+    },
+    "cache": {
+      "support": "no",
+      "short_profile": "short",
+      "long_profile": "long",
+      "profiles": {
+        "short": {
+          "retention_s": 0,
+          "rely_on_s": 0,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": "models.dev",
+            "date": "2026-12-07"
+          },
+          "documented": {
+            "documented": 0,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        },
+        "long": {
+          "retention_s": 0,
+          "rely_on_s": 0,
+          "evaluation_count": 0,
+          "stamp": {
+            "source": "models.dev",
+            "date": "2026-12-07"
+          },
+          "documented": {
+            "documented": 0,
+            "status": null,
+            "pi": null,
+            "pi_standing": "silent"
+          },
+          "measured_with": [],
+          "through": {},
+          "checks": []
+        }
+      },
+      "regimes": []
+    },
+    "source_conflicts": [],
+    "client_drift": [],
+    "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+    "status": "deprecated",
+    "origin": "upstream",
+    "verified": null,
+    "evaluation_count": 0
+  }
+}
