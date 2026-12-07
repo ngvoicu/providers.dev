@@ -163,7 +163,7 @@ export function llmsTxt(input: LlmsInput): string {
         ]
       : []),
     ...(input.model ? [`- [One model at every provider, as JSON](${at(`/api/v2/entries?canonical_id=${encodeURIComponent(input.model)}`)}): \`GET /api/v2/entries?canonical_id={lab}/{model}\``, `- [The same model's page, in markdown](${at(markdownHref(modelHref(input.model)))})`] : []),
-    `- Legacy \`/api/v1/\` endpoints remain live during client migration; see [API v1 OpenAPI](${at("/api/v1/openapi.json")})`,
+    `- API v1 (\`/api/v1/\` and \`/api.json\`) was retired on 2026-12-07 and returns \`410 Gone\`; use \`/api/v2/\``,
     "",
     "## Docs",
     "",
@@ -191,14 +191,13 @@ export function llmsTxt(input: LlmsInput): string {
           `- [The working-day benchmark](${at("/benchmarks/working-day/index.html.md")}): one scripted developer's working day run in several coding-agent setups side by side; each run's cost at list prices, its cache misses at each break, its compactions and its recall`,
           `- [The working-day benchmark, methodology](${at("/benchmarks/working-day/methodology/index.html.md")}): the scripted day, the setups, what a cache miss is, the noise margin, and what a run cannot tell`,
           ...input.workdayRuns.map((run) => `- [Working day, ${run.date}, ${run.model}](${at(`/benchmarks/working-day/runs/${encodeURIComponent(run.run)}/index.html.md`)}): the run on route ${run.route}, scenario ${run.scenario}, with its timeline, breaks, recall and raw data`),
-          `- [The working-day benchmark, as JSON](${at("/api/v1/benchmarks/working-day")}): \`GET /api/v1/benchmarks/working-day\`; one run at \`/runs/{run}\`, one scenario at \`/scenarios/{version}\``,
+          `- [The working-day benchmark, as JSON](${at("/data/benchmarks/working-day.json")}): \`GET /data/benchmarks/working-day.json\`; one run at \`/data/benchmarks/working-day/runs/{run}.json\`, one scenario at \`/data/benchmarks/working-day/scenarios/{version}.json\``,
           "",
         ]
       : []),
     "## Optional",
     "",
     ...input.products.map((product) => `- [${product.name}](${new URL("/llms.txt", product.site).toString()}): ${product.what}`),
-    `- [The whole catalog as one JSON file](${at("/api.json")}): every entry in full, a large file`,
     "",
   ];
   return lines.join("\n");

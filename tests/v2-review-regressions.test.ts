@@ -7,7 +7,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { SITE } from "../src/core/crawl.ts";
 import { MARK } from "../src/core/page-shell.ts";
 import { renderPage } from "../src/core/pages.ts";
-import { ext } from "../src/core/schema.ts";
+import { ext, type Catalog } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 import { Entry, EntrySummary, One, Page } from "../src/core/v2/contract.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
@@ -42,12 +42,13 @@ function localSnapshot(snapshot: string) {
 
 it("retains complete cache client-default and gateway citations on each Claude subscription entry", async () => {
   const { ask } = localSnapshot(published);
+  const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
   const claude = ["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"];
   let records = 0;
   for (const model of claude) {
     const ref = `claude-subscription/${model}`;
-    const v1 = await ask(`/api/v1/entries/${ref}`) as { data: { entry: Parameters<typeof ext>[0] } };
-    const control = ext(v1.data.entry).request_controls.items.find(({ id }) => id === "cache.retention")!;
+    const sourceEntry = catalog["claude-subscription"]!.models[model]!;
+    const control = ext(sourceEntry).request_controls.items.find(({ id }) => id === "cache.retention")!;
     const expected = control.client_defaults.flatMap((client) => [
       ...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence),
     ]);

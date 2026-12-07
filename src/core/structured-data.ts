@@ -85,7 +85,7 @@ export function homeGraph(meta: Meta, page: PageMeta): JsonLd[] {
       isAccessibleForFree: true,
       variableMeasured: ["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long"],
       distribution: [
-        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api.json` },
+        { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/meta` },
         { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/entries` },
       ],
     },

@@ -1,6 +1,6 @@
-// The read-only HTTP API, as one function of (request, the data of a publication). The Worker calls it with the index
-// of its own bundle (src/core/bundle.ts) and the files of its build; the build and the tests with the same parts read
-// from the published folder. It never fetches anything outside them.
+// Build-time read-only API helpers for generating static pages (scripts/lib/build-pages.ts) and snapshot contract
+// tests. Public /api/v1/**, /api.json and legacy /data/* endpoints are retired (410 Gone in worker/app.ts); live HTTP
+// API traffic is served exclusively by src/core/v2/api.ts.
 //
 // Resources: providers, entries (a model at a provider), models (canonical), evaluations and listings (every model a
 // provider offers, since 1.5.0). Every collection answers `{ meta, total, limit, offset, next_offset, data }`; every
@@ -14,6 +14,7 @@
 import type { BundleData, BundleModel } from "./bundle.ts";
 import type { Index } from "./entries.ts";
 import { acceptsGzip } from "./gzip-export.ts";
+import { apiHeaders, etagMatches, representationTag, type ApiData } from "./http.ts";
 import { noticeText } from "./notice.ts";
 import { API_VERSION } from "./openapi.ts";
 import {
@@ -43,33 +44,9 @@ import type { Meta } from "./schema.ts";
 import { isRunId, isScenarioVersion, WORKDAY_FILES } from "./workday.ts";
 
 export type { BundleModel } from "./bundle.ts";
-
-/** What the API answers from: the bundle's data, and the files of the build. */
-export interface ApiData extends BundleData {
-  /** A file of the build, such as /data/listings/openai.json. Null when missing. */
-  asset(path: string): Promise<Response | null>;
-}
-
-/** The binding of the build's files, as the Worker has it (env.ASSETS). */
-export interface AssetBinding { fetch(request: Request | string): Promise<Response> }
+export { apiHeaders, etagMatches, representationTag, type ApiData, type AssetBinding } from "./http.ts";
 
 export const BASE = "/api/v1";
-
-export function apiHeaders(meta: Meta, extra: Record<string, string> = {}): Headers {
-  return new Headers({
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
-    "Access-Control-Expose-Headers": "ETag, X-Dataset-Version, X-Dataset-Generated-At, X-Upstream-Fetched-At",
-    "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
-    "X-Content-Type-Options": "nosniff",
-    "X-Dataset-Version": meta.dataset_version,
-    "X-Dataset-Generated-At": meta.generated_at,
-    "X-Upstream-Fetched-At": meta.upstream.fetched_at,
-    ...extra,
-  });
-}
 
 function fail(meta: Meta, status: number, code: string, message: string, details?: unknown, extra: Record<string, string> = {}): Response {
   const body = { error: { code, message, ...(details === undefined ? {} : { details }) } };
@@ -78,21 +55,6 @@ function fail(meta: Meta, status: number, code: string, message: string, details
 
 export function brief(meta: Meta): { dataset_version: string; generated_at: string; upstream_fetched_at: string } {
   return { dataset_version: meta.dataset_version, generated_at: meta.generated_at, upstream_fetched_at: meta.upstream.fetched_at };
-}
-
-export function etagMatches(request: Request, etag: string): boolean {
-  const header = request.headers.get("If-None-Match");
-  if (!header) return false;
-  return header.split(",").some((item) => {
-    const value = item.trim();
-    return value === "*" || value === etag || value === `W/${etag}`;
-  });
-}
-
-/** A validator for the actual representation, including metadata and contract/template changes. */
-export async function representationTag(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value));
-  return `"${Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")}"`;
 }
 
 /** A part of a JSON body: text, bytes as they are (a summary), or a stream passed through as it comes (a file). */

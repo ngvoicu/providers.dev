@@ -183,6 +183,20 @@ describe("scripts/serve-local.ts", () => {
       const badMethod = await fetch(`${server.url}/api/v2/meta`, { method: "POST" });
       expect(badMethod.status).toBe(405);
       expect(badMethod.headers.get("allow")).toContain("GET");
+
+      for (const retiredPath of ["/api/v1/meta", "/api.json", "/data/index.json"]) {
+        const retiredRes = await fetch(`${server.url}${retiredPath}`);
+        expect(retiredRes.status, retiredPath).toBe(410);
+        expect((await retiredRes.json() as { error: { code: string } }).error.code, retiredPath).toBe("api_v1_retired");
+      }
+
+      const privateV2 = await fetch(`${server.url}/data/v2/meta.json`);
+      expect(privateV2.status).toBe(404);
+
+      for (const publicData of ["/data/LICENSE-models.dev.txt", "/data/NOTICE.txt", "/data/benchmarks/working-day.json"]) {
+        const res = await fetch(`${server.url}${publicData}`);
+        expect(res.status, publicData).toBe(200);
+      }
     } finally {
       const exit = await server.stop("SIGTERM");
       expect(exit.code).toBe(0);

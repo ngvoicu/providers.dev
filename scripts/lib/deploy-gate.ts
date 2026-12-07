@@ -22,13 +22,13 @@ export interface GateInput {
   built: string;
   /** The commit the live Worker version was deployed from (its message `commit <sha>`); null = not known. */
   liveCommit: string | null;
-  /** What /api/v1/meta of the live site says of the last imports; null = not read. */
+  /** What /api/v2/meta of the live site says of the last imports; null = not read. */
   liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null } | null;
-  /** dataset_version of this run's build (data/published/site/data/meta.json); null = not read. */
+  /** dataset_version of this run's build (data/published/v2/meta.json); null = not read. */
   builtDataset: string | null;
-  /** dataset_version of the live /api/v1/meta; null = not read. */
+  /** dataset_version of the live /api/v2/meta; null = not read. */
   liveDataset: string | null;
-  /** generated_at of the live /api/v1/meta, when the live pages were built; null = not read. */
+  /** generated_at of the live /api/v2/meta, when the live pages were built; null = not read. */
   liveGeneratedAt: string | null;
   /** The build's publication instant and the authored price-note change instants, in milliseconds since epoch. */
   promotionNotes?: { builtAt: number; changes: readonly number[] } | undefined;
@@ -57,7 +57,7 @@ export function deployDecision(input: GateInput): GateDecision {
   if (input.liveCommit === null) return { deploy: true, reason: "the commit of the live site is not known" };
   if (input.liveCommit !== input.built) return { deploy: true, reason: `the live site was built from ${input.liveCommit.slice(0, 7)}, not from ${input.built.slice(0, 7)}` };
   const live = input.liveImports;
-  if (live === null) return { deploy: true, reason: "the live /api/v1/meta could not be read" };
+  if (live === null) return { deploy: true, reason: "the live /api/v2/meta could not be read" };
   if (live.models !== true || live.pi === false || live.listed === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
   if (input.builtDataset === null || input.liveDataset === null) return { deploy: true, reason: "the dataset version of the build or of the live site is not known" };
   if (input.builtDataset !== input.liveDataset) return { deploy: true, reason: `the build's dataset ${input.builtDataset} is not the live ${input.liveDataset} (a price that changes on a date, or another change of the data)` };
@@ -86,23 +86,33 @@ export function shouldReadLiveState(input: GateInput): boolean {
   }).deploy === false;
 }
 
-/** dataset_version of a /api/v1/meta answer or of the build's meta.json; null where it is not a string. */
+/** Unwrap a /api/v2/meta object (top-level fields) or a legacy `{ data }` envelope; null otherwise. */
+function metaRecord(body: unknown): Record<string, unknown> | null {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
+  const record = body as Record<string, unknown>;
+  if ("data" in record) {
+    const inner = record.data;
+    return inner && typeof inner === "object" && !Array.isArray(inner) ? (inner as Record<string, unknown>) : null;
+  }
+  return record;
+}
+
+/** dataset_version of a /api/v2/meta answer or of the build's meta.json; null where it is not a string. */
 export function datasetOf(body: unknown): string | null {
-  const record = body as { data?: { dataset_version?: unknown }; dataset_version?: unknown } | null;
-  const value = record?.data?.dataset_version ?? record?.dataset_version;
+  const value = metaRecord(body)?.dataset_version;
   return typeof value === "string" && value !== "" ? value : null;
 }
 
-/** generated_at of a /api/v1/meta answer; null where it is not a time. */
+/** generated_at of a /api/v2/meta answer; null where it is not an ISO timestamp string. */
 export function generatedAtOf(body: unknown): string | null {
-  const value = (body as { data?: { generated_at?: unknown } } | null)?.data?.generated_at;
+  const value = metaRecord(body)?.generated_at;
   return typeof value === "string" && /^\d{4}-\d\d-\d\dT/.test(value) ? value : null;
 }
 
-/** The three import records of /api/v1/meta, as the gate reads them. Null where the answer is not the expected shape. */
+/** The three import records of /api/v2/meta, as the gate reads them. Null where the answer is not the expected shape. */
 export function liveImportsOf(body: unknown): GateInput["liveImports"] {
-  const data = (body as { data?: Record<string, unknown> } | null)?.data;
-  if (!data || typeof data !== "object") return null;
+  const data = metaRecord(body);
+  if (!data || !data.sync || typeof data.sync !== "object" || Array.isArray(data.sync)) return null;
   const ok = (record: unknown): boolean | null => {
     const value = (record as { sync?: { last_attempt_ok?: unknown } } | undefined)?.sync?.last_attempt_ok;
     return typeof value === "boolean" ? value : null;

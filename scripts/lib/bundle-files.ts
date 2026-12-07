@@ -54,12 +54,15 @@ export function publishedData(published: string, files: (path: string) => string
   };
 }
 
+/** The bundle files imported by worker/bundle.ts and worker/index.ts (legacy v1 summaries/models/exports are excluded). */
+const WORKER_BUNDLE_FILES = [BUNDLE_FILES.meta, BUNDLE_FILES.rows, BUNDLE_FILES.providers] as const;
+
 /** The bundle of a published folder into the Worker's folder of generated modules (worker/generated/), whole or not at all. */
 export function placeBundle(published: string, generated: string): void {
   const next = `${generated}.tmp-${process.pid}`;
   rmSync(next, { recursive: true, force: true });
   mkdirSync(next, { recursive: true });
-  for (const name of Object.values(BUNDLE_FILES)) copyFileSync(join(bundleDir(published), name), join(next, name));
+  for (const name of WORKER_BUNDLE_FILES) copyFileSync(join(bundleDir(published), name), join(next, name));
   for (const part of ["meta", "index"]) copyFileSync(join(published, `v2/${part}.json`), join(next, `v2-${part}.txt`));
   rmSync(generated, { recursive: true, force: true });
   renameSync(next, generated);

@@ -6,7 +6,7 @@
 // kind of page that is not made from the API: authored text the template build compiled (src/core/articles.ts), set
 // into the same shell here, with their feed.
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../../src/core/crawl.ts";
@@ -26,16 +26,22 @@ import { readJsonIfExists } from "./files.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
-/** The files of a publication that are never placed: raw copies of what is served from gzip, and the meta (in the bundle). */
-const NOT_PLACED = new Set(["api.json", "data/index.json", "data/meta.json"]);
-/** What a former build placed (a snapshot folder and its pointer) or this one places again. */
+/** Public files from data/published/site/ still linked by live pages (licences and working-day benchmark JSON). */
+const PLACED_SITE_DATA = ["data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks"] as const;
+/** What a former build placed (legacy v1 data, snapshot folder and pointer) or this one places again. */
 const PLACED_BEFORE = ["data", "api.json", "api.json.gz", "api.json.deflate", "snapshots", "current.json", "_headers", "404.html", "llms.txt"];
 
-/** The publication's files into dist/: /data/… and /api.json.deflate at the root of the site, as the Worker reads them. */
+/** Place only the live Worker assets into dist/: private /data/v2/…, licences, and working-day benchmark JSON. */
 export function placeData(published: string, dist: string): void {
   for (const name of PLACED_BEFORE) rmSync(join(dist, name), { recursive: true, force: true });
   const site = join(published, "site");
-  cpSync(site, dist, { recursive: true, filter: (file) => !NOT_PLACED.has(relative(site, file).split("\\").join("/")) });
+  for (const item of PLACED_SITE_DATA) {
+    const source = join(site, item);
+    if (!existsSync(source)) continue;
+    const destination = join(dist, item);
+    mkdirSync(dirname(destination), { recursive: true });
+    cpSync(source, destination, { recursive: true });
+  }
   const v2 = join(published, "v2");
   if (existsSync(v2)) {
     const meta = JSON.parse(readFileSync(join(v2, "meta.json"), "utf8")) as Meta;

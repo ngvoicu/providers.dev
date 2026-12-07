@@ -13,6 +13,7 @@ import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -38,7 +39,7 @@ async function published(now: string): Promise<string> {
   models["Model-3"] = { ...models["model-3"]!, id: "Model-3", name: "Model 3 shouting" };
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream)) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now) }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
   return join(dataDir, "published");
 }
 
@@ -106,10 +107,20 @@ describe("a page in a folder spelled as an earlier one in another case", () => {
 });
 
 describe("the built site", () => {
-  it("holds the data at /data/, with no snapshot folder, no pointer, no raw copy of a gzip export, no sitemap among the data, and nothing the Worker has from its bundle", () => {
-    for (const file of ["data/index.json.deflate", "data/catalog.json.deflate", "api.json.deflate", "data/listings.json", "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt"]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
-    // The meta and the notice are written by the Worker from its bundle; the index's parts and the providers' files are gone (D5).
-    for (const file of ["snapshots", "current.json", "data/index.json", "data/catalog.json", "api.json", "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle"]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
+  it("holds only v2 private assets, licences and benchmarks under /data/, with all retired v1 files absent", () => {
+    for (const file of [
+      "data/LICENSE-models.dev.txt",
+      "data/LICENSE-pi.txt",
+      "data/benchmarks/working-day.json",
+      `data/v2/${v2Generation(meta)}/openapi.json`,
+    ]) expect([file, existsSync(join(site, file))]).toEqual([file, true]);
+    for (const file of [
+      "snapshots", "current.json", "api.json", "api.json.deflate",
+      "data/index.json", "data/index.json.deflate", "data/catalog.json", "data/catalog.json.deflate",
+      "data/listings.json", "data/listings", "data/readings", "data/entries", "data/provider-models",
+      "data/corrections.json", "data/evaluations.json", "data/facets.json", "data/openapi.json", "data/pi-providers.json",
+      "data/sitemaps", "data/meta.json", "data/NOTICE.txt", "data/index-parts", "data/providers", "bundle",
+    ]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
   it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
@@ -148,14 +159,15 @@ describe("the built site", () => {
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
   // one day gives the same files; only the home page and its twin differ, which name the publication.
-  it("gives every file byte-equal when the same data is built at another instant, but the home page's", async () => {
+  it("gives every file byte-equal when the same data is built at another instant, but the home page's and v2's timestamped folder", async () => {
     const again = tempDataDir();
     await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
-    const ours = files(site);
-    expect(files(again).sort()).toEqual([...ours].sort());
+    const stable = (dir: string) => files(dir).filter((file) => !file.startsWith("data/v2/"));
+    const ours = stable(site);
+    expect(stable(again).sort()).toEqual([...ours].sort());
     const differing = ours.filter((file) => !readFileSync(join(site, file)).equals(readFileSync(join(again, file))));
-    // _headers and every data file among them: the publication time is on the home page and in /api/v1/meta only.
-    expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/listings.json", "data/index.json.deflate"]));
+    // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v2/meta, and data/v2/<generation>/.
+    expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks/working-day.json"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
   }, 120_000);
 });

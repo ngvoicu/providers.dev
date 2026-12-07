@@ -287,7 +287,7 @@ describe("titles and descriptions", () => {
 
   // The publication `npm run build` made: every entry, provider and model of the real data.
   const built = join(ROOT, "dist");
-  it.skipIf(!(existsSync(join(built, "data", "index.json.deflate")) && existsSync(join(ROOT, "data", "published", "bundle"))))("has no two pages with one title or one description in the publication in dist/", () => {
+  it.skipIf(!(existsSync(join(built, "data", "v2")) && existsSync(join(ROOT, "data", "published", "bundle"))))("has no two pages with one title or one description in the publication in dist/", () => {
     const index = indexOfBuild(built);
     const pages = metasOf(index);
     // The documents' own descriptions, as the build wrote them.
@@ -355,7 +355,7 @@ describe("structured data", () => {
     expect((dataset!.description as string).length).toBeGreaterThanOrEqual(50);
     expect(dataset!.description).toContain(`${meta.counts.entries.toLocaleString("en-US")} entries`);
     expect(dataset!.distribution).toEqual([
-      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api.json` },
+      { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/meta` },
       { "@type": "DataDownload", encodingFormat: "application/json", contentUrl: `${SITE}/api/v2/entries` },
     ]);
     // The owner maintains the site and made and maintains the catalog; the publisher stays the organization, which has no founder.

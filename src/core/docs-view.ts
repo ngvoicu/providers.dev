@@ -172,8 +172,8 @@ const V2_GUIDE: readonly { id: string; title: string; html: string }[] = [
   },
   {
     id: "legacy-v1",
-    title: "Legacy API v1 (deprecated)",
-    html: `<p>New integrations should use <code>/api/v2/</code>. The legacy <code>/api/v1/</code> endpoints are deprecated for new work, but remain live and unchanged while existing released clients complete their migration; see <a href="/api/v1/openapi.json"><code>/api/v1/openapi.json</code></a> for the frozen v1 schema. <span id="working-day">The working-day benchmark JSON remains served at <a href="/api/v1/benchmarks/working-day"><code>/api/v1/benchmarks/working-day</code></a> (<code>/runs/{run}</code>, <code>/scenarios/{version}</code>).</span> The full raw catalog export stays available at <a href="/api.json"><code>/api.json</code></a>.</p>`,
+    title: "Legacy API v1 (retired)",
+    html: `<p>API v1 (<code>/api/v1/</code>, <code>/api.json</code> and legacy <code>/data/</code> exports) was retired on 2026-12-07 and returns <code>410 Gone</code> with a <code>Link</code> header pointing to <code>${V2_PATHS.openapi}</code>. Use <code>/api/v2/</code> instead. <span id="working-day">The working-day benchmark JSON is served at <a href="/data/benchmarks/working-day.json"><code>/data/benchmarks/working-day.json</code></a> (runs at <code>/data/benchmarks/working-day/runs/{run}.json</code>, scenarios at <code>/data/benchmarks/working-day/scenarios/{version}.json</code>).</span></p>`,
   },
 ];
 

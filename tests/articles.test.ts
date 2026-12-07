@@ -134,7 +134,7 @@ beforeAll(async () => {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW) }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
   published = join(dataDir, "published");
   index = JSON.parse(readFileSync(join(published, "site", "data", "index.json"), "utf8")) as Index;
   meta = JSON.parse(readFileSync(join(published, "site", "data", "meta.json"), "utf8")) as Meta;

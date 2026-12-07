@@ -7,15 +7,14 @@
 // takes its parent's colour and a dashed line; an arm through Provimux is dashed too). Amber is kept for a cold cache.
 import { dayText, duration, entryHref, escapeHtml as e, exact, plural } from "./format.ts";
 import type { Documentation } from "./resources.ts";
-import type { WorkdayBenchmark, WorkdayRun, WorkdayScenario } from "./workday.ts";
+import { WORKDAY_FILES, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 
 /** The benchmark's addresses. */
 export const WORKDAY = "/benchmarks/working-day/";
 export const WORKDAY_METHOD = "/benchmarks/working-day/methodology/";
 export const workdayRunHref = (run: string): string => `${WORKDAY}runs/${encodeURIComponent(run)}/`;
-/** The reference document that holds the methodology's text (`/api/v1/docs/working-day`). */
+/** The reference document that holds the methodology's text. */
 export const WORKDAY_DOCUMENT = "working-day";
-const API = "/api/v1/benchmarks/working-day";
 
 /** A model's and a provider's own names, where the catalog has them (an entry's summary, the facets): else the id is printed. */
 export interface WorkdayNames {
@@ -150,7 +149,7 @@ export function workdayIndexHtml(benchmark: WorkdayBenchmark, names: WorkdayName
     <h1>${e(benchmark.benchmark.title ?? "The working-day benchmark")}</h1>
     <p class="lead">One developer's working day with a coding agent, as a script: work blocks, a coffee, a stand-up, lunch, a teammate, a client call and a wrap-up. The same day is run in several setups side by side, on one clock and one credential.</p>
     <p class="lead">It measures what the day costs at list prices, which breaks each setup's prompt cache survived, what was compacted, and what the agent still remembered.</p>
-    <p class="facts-line"><a href="${WORKDAY_METHOD}">Methodology</a><a href="${API}">The data, as JSON</a>${source.built_from ? `<span>Built ${e(dayText((source.generated_at ?? "").slice(0, 10)))} from <a href="${e(`${source.built_from.repository}/commit/${source.built_from.commit}`)}" rel="noopener">groundtruth <code>${e(source.built_from.commit.slice(0, 7))}</code></a></span>` : ""}</p>
+    <p class="facts-line"><a href="${WORKDAY_METHOD}">Methodology</a><a href="${WORKDAY_FILES.benchmark}">The data, as JSON</a>${source.built_from ? `<span>Built ${e(dayText((source.generated_at ?? "").slice(0, 10)))} from <a href="${e(`${source.built_from.repository}/commit/${source.built_from.commit}`)}" rel="noopener">groundtruth <code>${e(source.built_from.commit.slice(0, 7))}</code></a></span>` : ""}</p>
   </header>`;
   if (index.length === 0) {
     return `${head}<section class="wd-empty"><h2 id="runs">Runs</h2><p><strong>No run is published yet.</strong> A run is listed here once its record is published: each setup's cost along the day, its breaks, its recall and the raw files behind them.</p><p class="hint">The <a href="${WORKDAY_METHOD}">methodology</a> says how a day is run and scored.</p></section>`;
@@ -640,8 +639,8 @@ function rawSection(run: WorkdayRun, drawn: readonly Drawn[]): string {
   return `<section><h2 id="raw">The raw data</h2>
     <ul class="wd-list wd-raw">
       <li><a href="${e(run.raw.url)}" rel="noopener">The run's folder in groundtruth</a> <span class="hint"><code>${e(run.raw.folder)}</code>: every request's cache fields and usage, every step, the settings, the notes.</span></li>
-      <li><a href="${API}/runs/${e(encodeURIComponent(run.id))}">This run's record, as JSON</a> <span class="hint">Everything on this page, from the API.</span></li>
-      <li><a href="${API}/scenarios/${e(run.scenario.version)}">Scenario ${e(run.scenario.version)}, as JSON</a> <span class="hint">Every message, break, question and key. Its sha256: <code class="wd-json">${e(run.scenario.sha256)}</code></span></li>
+      <li><a href="${e(WORKDAY_FILES.run(encodeURIComponent(run.id)))}">This run's record, as JSON</a> <span class="hint">Everything on this page, from the published benchmark JSON.</span></li>
+      <li><a href="${e(WORKDAY_FILES.scenario(run.scenario.version))}">Scenario ${e(run.scenario.version)}, as JSON</a> <span class="hint">Every message, break, question and key. Its sha256: <code class="wd-json">${e(run.scenario.sha256)}</code></span></li>
     </ul>
     ${files ? `<details class="wd-fold"><summary>The files of each setup, in the run's folder</summary><ul class="wd-list wd-files">${files}</ul></details>` : ""}
   </section>`;
@@ -718,7 +717,7 @@ function scenarioHtml(scenario: WorkdayScenario): string {
     <h4>The arms</h4><div class="scroll"><table class="facts stack-tablet"><thead><tr><th>Arm</th><th>Installs</th><th>Reaches the provider</th><th>What it is for</th><th>Settings, beside the defaults</th></tr></thead><tbody>${arms}</tbody></table></div>
     <h4>The recall questions</h4><div class="scroll"><table class="facts stack-phone"><thead><tr><th>Question</th><th>Scored</th><th>Where the answer lies</th></tr></thead><tbody>${questions}</tbody></table></div>
     <details class="wd-fold"><summary>The day's ${exact(scenario.steps.length)} steps, each message whole</summary><div class="scroll"><table class="facts stack-phone wd-steps"><thead><tr><th>Step</th><th class="num">At, from the first</th><th>Session</th><th>The message</th></tr></thead><tbody>${steps}</tbody></table></div></details>
-    <p class="hint wd-under"><a href="${API}/scenarios/${e(scenario.version)}">Scenario ${e(scenario.version)} as JSON</a>: the same, with each question's accepted answers.</p>
+    <p class="hint wd-under"><a href="${e(WORKDAY_FILES.scenario(scenario.version))}">Scenario ${e(scenario.version)} as JSON</a>: the same, with each question's accepted answers.</p>
   </section>`;
 }
 

@@ -160,11 +160,11 @@ import Doc from "../../../layouts/Doc.astro";
   <div class="prose">
     <h2 id="data">The data</h2>
     <p>The benchmark is run by groundtruth, the repository that holds providers.dev's measurements. A run's folder there has its raw files: every request's cache fields and the provider's usage, every message and answer, the settings, and the notes written by hand. No prompt, credential or account is in them.</p>
-    <p>providers.dev serves the results in its API, and these pages print what it answers and work nothing out:</p>
+    <p>providers.dev serves the results as JSON, and these pages print those files and work nothing out:</p>
     <ul>
-      <li><a href="/api/v1/benchmarks/working-day"><code>/api/v1/benchmarks/working-day</code></a>: the margin, the scenarios in short, one row per run and the standing differences;</li>
-      <li><code>/api/v1/benchmarks/working-day/runs/{"{run}"}</code>: one run's record, whole;</li>
-      <li><code>/api/v1/benchmarks/working-day/scenarios/{"{version}"}</code>: one scenario, whole.</li>
+      <li><a href="/data/benchmarks/working-day.json"><code>/data/benchmarks/working-day.json</code></a>: the margin, the scenarios in short, one row per run and the standing differences;</li>
+      <li><code>/data/benchmarks/working-day/runs/{"{run}"}.json</code>: one run's record, whole;</li>
+      <li><code>/data/benchmarks/working-day/scenarios/{"{version}"}.json</code>: one scenario, whole.</li>
     </ul>
     <p>The <a href="/docs/api/#working-day">API guide</a> says what each field is.</p>
   </div>

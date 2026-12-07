@@ -34,7 +34,7 @@ async function site(withRun: boolean, now = "2026-12-02T12:00:00Z", listed?: boo
   writeAuthored(dataDir);
   mkdirSync(join(dataDir, "sources"), { recursive: true });
   if (withRun) copyFileSync(join(ROOT, "tests", "fixtures", "workday.json"), join(dataDir, "sources", "workday.json"));
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now) }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
   const root = tempDataDir();
   // The methodology's document as the template build leaves it: text, and the two slots the page fills from the API.
   mkdirSync(join(root, "reference-content", "docs"), { recursive: true });
@@ -70,7 +70,7 @@ async function compare(ask: Ask, path: string): Promise<string | null> {
   const found = difference(htmlText(await page.text()), markdownText(await markdown.text()));
   return found && `${path}: ${found}`;
 }
-const data = async <T>(ask: Ask, path: string): Promise<T> => ((await (await ask(path)).json()) as { data: T }).data;
+const data = async <T>(ask: Ask, path: string): Promise<T> => (await (await ask(path)).json()) as T;
 /** Dollars as the pages write a day's total. */
 const dollars = (value: number): string => `$${value.toFixed(2)}`;
 const main = (html: string): string => html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
@@ -85,9 +85,9 @@ describe("the working-day benchmark's pages, on run 1", () => {
   beforeAll(async () => {
     // As the site builds it: the switch as it stands.
     ({ ask, root } = await site(true));
-    benchmark = await data<WorkdayBenchmark>(ask, "/api/v1/benchmarks/working-day");
-    run = await data<WorkdayRun>(ask, `/api/v1/benchmarks/working-day/runs/${RUN}`);
-    scenario = await data<WorkdayScenario>(ask, "/api/v1/benchmarks/working-day/scenarios/1.0");
+    benchmark = await data<WorkdayBenchmark>(ask, "/data/benchmarks/working-day.json");
+    run = await data<WorkdayRun>(ask, `/data/benchmarks/working-day/runs/${RUN}.json`);
+    scenario = await data<WorkdayScenario>(ask, "/data/benchmarks/working-day/scenarios/1.0.json");
   });
 
   it("builds the index, the run and the methodology as files Cloudflare serves without the Worker, each with a markdown twin that says what the page says", async () => {
@@ -103,8 +103,9 @@ describe("the working-day benchmark's pages, on run 1", () => {
     }
     const titles = await Promise.all(PAGES.map(async (path) => /<title>([^<]*)<\/title>/.exec(await (await ask(path)).text())?.[1]));
     expect(new Set(titles).size).toBe(3);
-    // The methodology's text is a reference document of the API; it has no page under /docs/.
-    expect((await ask("/api/v1/docs/working-day")).status).toBe(200);
+    // Retired v1 benchmark and docs endpoints answer 410 Gone; the methodology has no page under /docs/.
+    expect((await ask("/api/v1/docs/working-day")).status).toBe(410);
+    expect((await ask("/api/v1/benchmarks/working-day")).status).toBe(410);
     expect((await ask("/docs/working-day/")).status).toBe(404);
     // A run the data does not hold has no page.
     expect((await ask(workdayRunHref("2026-01-01-nobody-api-nothing"))).status).toBe(404);
@@ -168,8 +169,8 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(html).toContain(`Each of the ${run.arms.reduce((sum, arm) => sum + arm.events.length, 0)}, in the order they were sent`);
     // The raw data: the run's folder in groundtruth, and the API's own records.
     expect(html).toContain(`href="${run.raw.url}"`);
-    expect(html).toContain(`href="/api/v1/benchmarks/working-day/runs/${RUN}"`);
-    expect(html).toContain('href="/api/v1/benchmarks/working-day/scenarios/1.0"');
+    expect(html).toContain(`href="/data/benchmarks/working-day/runs/${RUN}.json"`);
+    expect(html).toContain('href="/data/benchmarks/working-day/scenarios/1.0.json"');
     expect(html).toContain(run.scenario.sha256);
     for (const entry of run.prices.entries) expect(html, entry.ref).toContain(entry.ref);
   });
@@ -199,7 +200,7 @@ describe("the working-day benchmark's pages, on run 1", () => {
     const llms = await (await listed.ask("/llms.txt")).text();
     const section = llms.slice(llms.indexOf("## Benchmarks"), llms.indexOf("## Optional"));
     const links = [...section.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((match) => match[1]!);
-    expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/api/v1/benchmarks/working-day`]);
+    expect(links).toEqual([`${SITE}${WORKDAY}index.html.md`, `${SITE}${WORKDAY_METHOD}index.html.md`, `${SITE}${workdayRunHref(RUN)}index.html.md`, `${SITE}/data/benchmarks/working-day.json`]);
     for (const link of links) expect([link, (await listed.ask(link)).status]).toEqual([link, 200]);
     // And a search engine may index them: no robots meta, no X-Robots-Tag, on a page or on its twin.
     expect(readFileSync(join(listed.root, "_headers"), "utf8")).not.toContain("X-Robots-Tag");
@@ -283,7 +284,7 @@ describe("the working-day benchmark's pages, while no run is published", () => {
   });
 
   it("builds the index and the methodology, which say so, and no run's page", async () => {
-    expect((await data<WorkdayBenchmark>(ask, "/api/v1/benchmarks/working-day")).index).toEqual([]);
+    expect((await data<WorkdayBenchmark>(ask, "/data/benchmarks/working-day.json")).index).toEqual([]);
     const index = main(await (await ask(WORKDAY)).text());
     expect(index).toContain("<h1>The working-day benchmark</h1>");
     expect(index).toContain("<strong>No run is published yet.</strong>");
@@ -304,7 +305,7 @@ describe("the working-day benchmark's pages, while no run is published", () => {
     expect(readFileSync(join(listed.root, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${WORKDAY}</loc>`);
     const llms = await (await listed.ask("/llms.txt")).text();
     expect(llms).toContain(`(${SITE}${WORKDAY}index.html.md)`);
-    expect(llms).not.toContain(`${WORKDAY}runs/`);
+    expect(llms).not.toContain(`(${SITE}${WORKDAY}runs/`);
   });
 
   it("while the benchmark is not listed, names the two pages nowhere", async () => {

@@ -29,7 +29,7 @@ describe("what reaches the Worker", () => {
     expect(assets.run_worker_first).toEqual(["/*", ...FILES_FIRST.map((pattern) => `!${pattern}`)]);
     expect([assets.html_handling, assets.not_found_handling]).toEqual(["auto-trailing-slash", "404-page"]);
     for (const path of ["/entries/a/b", "/entries/a/b.md", "/providers/", "/providers/a/", "/models/a/b/index.html.md", "/articles/", "/articles/a/", "/articles/feed.xml", "/benchmarks/working-day/", "/benchmarks/working-day/runs/a/index.html.md", "/_astro/x.12345678.css"]) expect([path, servedWithoutWorker(path)]).toEqual([path, true]);
-    for (const path of ["/", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence/", "/docs/api/", "/api/v1/meta", "/data/index.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.html.md"]) expect([path, servedWithoutWorker(path)]).toEqual([path, false]);
+    for (const path of ["/", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence/", "/docs/api/", "/api/v2/meta", "/api/v1/meta", "/data/index.json", "/llms.txt", "/robots.txt", "/sitemap.xml", "/index.html.md"]) expect([path, servedWithoutWorker(path)]).toEqual([path, false]);
   });
 
   it("never has a product site's page under the three families, the articles or the benchmark's pages: the file layer would answer it with providers.dev's", () => {
@@ -127,7 +127,7 @@ describe("what a search engine reads, on the fixture", () => {
     const dataDir = tempDataDir();
     await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
     writeAuthored(dataDir);
-    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW) }).errors).toEqual([]);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
     root = tempDataDir();
     await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
     index = indexOfBuild(root);
@@ -142,7 +142,7 @@ describe("what a search engine reads, on the fixture", () => {
 
 describe("what a search engine reads, on the build in dist/", () => {
   const built = join(ROOT, "dist");
-  it.skipIf(!(existsSync(join(built, "data", "index.json.deflate")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
+  it.skipIf(!(existsSync(join(built, "data", "v2")) && existsSync(join(ROOT, "data", "published", "bundle"))) || !existsSync(join(built, "404.html")))("finds every page at its address with its canonical, title and description, in the sitemaps; robots.txt; 404 with noindex", async () => {
     const index = indexOfBuild(built);
     expect(await seoProblems(built, index)).toEqual([]);
   }, 600_000);

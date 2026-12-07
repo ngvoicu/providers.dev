@@ -41,7 +41,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         providers.dev into a dated file, each value with its page and the day it was read. A page names it by the provider ("Anthropic's documentation"); the API
         calls it <code>provider-docs</code>. It speaks for the provider's own entries, never for another provider that serves the same model, and gives a subscription
         entry only the price of the API entry its price refers to. It speaks only for an entry nobody at providers.dev corrected by hand: where providers.dev holds
-        any correction of an entry, the documentation states nothing of that entry, and the build notes each value where the two differ. <a href="/api/v1/meta"><code>/api/v1/meta</code></a> lists the pages under <code>provider_docs</code>.
+        any correction of an entry, the documentation states nothing of that entry, and the build notes each value where the two differ. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.
       </li>
       <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is the date of the import.</li>
       <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is the date of the import of Pi's catalog.</li>
@@ -304,7 +304,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       A provider's page has one table of its models: its entries, and the models the lists providers.dev has name for that provider and access method, evaluated or not. Its
       entries come first, with their values, prices and cache lifetimes. Under them, folded behind one line, are the models a model list names that have no entry: what the lists
-      state of them, and no price or cache data. The lists are published as <a href="/api/v1/listings"><code>/api/v1/listings</code></a>. A listing joins the lists of four
+      state of them, and no price or cache data. The lists are published in each provider's readings at <code>/api/v2/readings/{"{provider}"}</code> (directory in <a href="/api/v2/meta"><code>/api/v2/meta</code></a>). A listing joins the lists of four
       sources, each model once: the vendor's own list as one signed-in account received it (another plan's list may differ), read through a login by the daily discovery of <a href="https://github.com/ngvoicu/groundtruth">groundtruth</a> and published
       in its <code>listed.json</code>, with the client that read it named beside the list; a list providers.dev states, with evidence; the models models.dev lists for the provider;
       and the models Pi's catalog lists for it. No list is taken as the whole: a login reads only the models its own subscription offers, and a plan tier or a subscription
@@ -351,7 +351,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>If models.dev changes a corrected field, the correction stays. The entry's provenance shows the new upstream value next to it.</li>
       <li>If a correction is removed, the current upstream value is published again at the next build.</li>
       <li>If models.dev comes to agree with a correction, the build reports it as redundant so it can be removed.</li>
-      <li>If the entry a correction targets disappears upstream, the correction is not applied and no entry is recreated from it. It is listed under <a href="/evidence/#issues">open issues</a> and in <code>/api/v1/meta</code>.</li>
+      <li>If the entry a correction targets disappears upstream, the correction is not applied and no entry is recreated from it. It is listed under <a href="/evidence/#issues">open issues</a> and in <code>/api/v2/meta</code>.</li>
       <li>Every correction carries a reason and at least one source with a URL and a date. A build without them fails.</li>
     </ul>
     <p>The same inputs always produce the same output, and the dataset version is a hash of that output.</p>
@@ -360,13 +360,13 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       Four times a day a scheduled job, at 04:17, 10:43, 16:29 and 22:51 UTC, fetches models.dev once per run, with a conditional request; a run that finds nothing new changes nothing. The import is validated before it replaces anything: it must be valid JSON in the expected structure, ids
       must match their keys, and it must not be empty or have lost a large share of its entries since the previous import. If validation fails or models.dev is unavailable, the previous
-      snapshot stays in place and keeps being served; the home page's footer and <code>/api/v1/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
+      snapshot stays in place and keeps being served; the home page's footer and <code>/api/v2/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
     </p>
     <p>
       The same run fetches Pi's model catalog from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>, automatically and on its own: it is checked in the same way, and a
       failure of either source leaves the other's import and its own last good snapshot as they were.
     </p>
-    <p>The current import, source commit and counts are published at <a href="/api/v1/meta"><code>/api/v1/meta</code></a>, Pi's under <code>pi</code>.</p>
+    <p>The current import, source commit and counts are published at <a href="/api/v2/meta"><code>/api/v2/meta</code></a>, Pi's under <code>pi</code>.</p>
 
     <h2 id="pi">Pi's catalog</h2>
     <p>
@@ -386,7 +386,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       print it.
     </p>
     <p>
-      Which provider here each of Pi's providers is, with an API key and with a subscription login, is published at <a href="/api/v1/pi-providers"><code>/api/v1/pi-providers</code></a>.
+      Which provider here each of Pi's providers is, with an API key and with a subscription login, is published in <a href="/api/v2/meta"><code>/api/v2/meta</code></a> under <code>directory.pi_routes</code>.
       Every provider of Pi's catalog is checked by hand: where the ids are equal or Pi's import pairs
       the two, that pairing is kept once it is checked; otherwise the pairing is written with a reason and its sources, such as Pi's base URL and the provider's own page. Where one
       key reaches two providers here at the same address (a pay-as-you-go API and a coding plan), both are named, and which one a request uses is not known. A provider
@@ -515,7 +515,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       Provimux's, with how Pi talked to Provimux and Pi's cache warming (off in every run so far: no run loaded pi-cache-keeper); and the vendor's own tool's version from the
       night of 23 November 2026. The Pi runs of 7 to 11 November 2026 went through Pi with pi-cliproxyapi-provider, the extension pi-provimux was forked from, and
       CLIProxyAPI 8.0.53; no version of Pi or of the extension was recorded. Where nothing was recorded, the evaluation says <em>Versions not recorded</em>.
-      A result holds for that combination on that date. The evaluation source repository is listed in <a href="/api/v1/meta"><code>/api/v1/meta</code></a>, and every evaluation links to its raw result.
+      A result holds for that combination on that date. The evaluation source repository is listed in <a href="/api/v2/meta"><code>/api/v2/meta</code></a>, and every evaluation links to its raw result.
     </p>
 
     <h2 id="lifetimes">Cache lifetimes</h2>
@@ -605,7 +605,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       whose date is more than <span data-meta="stale_after_days"><code>stale_after_days</code></span> days before today is marked <span class="stale">stale</span>. It stays published, with its date.
     </p>
     <p>
-      The number is <code>stale_after_days</code> of <a href="/api/v1/meta"><code>/api/v1/meta</code></a>, set once when the data is built. The API publishes the dates and this
+      The number is <code>stale_after_days</code> of <a href="/api/v2/meta"><code>/api/v2/meta</code></a>, set once when the data is built. The API publishes the dates and this
       number; a page compares a published date with today's date using it, and that is the only thing a page works out. A reader of the API applies it to its own date.
     </p>
     <p>

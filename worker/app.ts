@@ -8,10 +8,10 @@
 // (worker/index.ts), and from the build's files, read through ASSETS. siteWorker is the Worker over any such bundle: the
 // tests give it one read from a published folder.
 import { API_CATALOG_TYPE, apiCatalog, CONTENT_SIGNAL, linkHeader, MARKDOWN_TYPE, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
-import { handleApi, handleData, type ApiData, type AssetBinding } from "../src/core/api.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
 import { SITE, SITEMAP_PATH } from "../src/core/crawl.ts";
+import type { ApiData, AssetBinding } from "../src/core/http.ts";
 import { withPublication } from "../src/core/llms.ts";
 import { isPage, RETRY_AFTER_S } from "../src/core/pages.ts";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
@@ -19,8 +19,8 @@ import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-sit
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { handleV2, isV2, type readingDirectory } from "../src/core/v2/api.ts";
-import { isPrivateV2Asset } from "../src/core/v2/routes.ts";
+import { handlePublicData, handleV2, isV2, retiredV1Response, type readingDirectory } from "../src/core/v2/api.ts";
+import { isPrivateV2Asset, isRetiredV1 } from "../src/core/v2/routes.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -160,21 +160,20 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   // The support page and anything of a product site's build live on that site's subdomain only.
   const moved = movedToProvimux(url) ?? movedToPiCacheKeeper(url) ?? movedToTeamVsSolo(url);
   if (moved) return new Response(null, { status: 301, headers: { Location: moved } });
+  // Implementation assets are internal: private /data/v2/** always answers 404, never 410 or 200.
+  if (isPrivateV2Asset(url.pathname)) return new Response(null, { status: 404 });
+  if (isRetiredV1(url.pathname)) return retiredV1Response(request);
   const v2 = isV2(url.pathname);
-  const api = v2 || url.pathname.startsWith("/api/v1/") || url.pathname === "/api.json" || url.pathname === "/data/catalog.json";
   const data = url.pathname.startsWith("/data/");
   const page = isPage(url.pathname);
   // The sitemaps, written by the build at the root of the site (src/core/crawl.ts), with the publication's headers.
   const sitemap = SITEMAP_PATH.test(url.pathname);
   // What agents read first: /llms.txt, from the publication, and the API catalogue (src/core/agents.ts).
   const agents = url.pathname === "/llms.txt" || url.pathname === "/.well-known/api-catalog";
-  // Implementation assets are internal. CSS, scripts, icons and other public files remain static.
-  if (isPrivateV2Asset(url.pathname)) return new Response(null, { status: 404 });
   if (url.pathname.startsWith("/site-shell") || url.pathname.startsWith("/reference-content") || url.pathname.startsWith("/snapshots/") || url.pathname === "/current.json") return new Response("Not found", { status: 404 });
-  if (!api && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
-    // A file of the site's root (robots.txt, the icons). The build's own files at the root (index.html, 404.html,
-    // api.json.deflate, the stored part of /api.json) are not addresses of the site; a missing file gets an empty 404,
-    // as before the pages were files.
+  if (!v2 && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
+    // A file of the site's root (robots.txt, the icons). Build-internal files (.html, .gz, .deflate) are not addresses
+    // of the site; a missing file gets an empty 404, as before the pages were files.
     if (/\.(html|gz|deflate)$/i.test(url.pathname)) return new Response(null, { status: 404 });
     const file = await env.ASSETS.fetch(request);
     return file.status === 404 ? new Response(null, { status: 404 }) : file;
@@ -186,7 +185,6 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   try {
     const snapshot = apiData(bundle(), env, url.origin);
     if (v2) return await handleV2(request, snapshot, directory);
-    if (api) return await handleApi(request, snapshot);
     if (url.pathname === "/llms.txt" || sitemap) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
       // Written by the build (scripts/lib/build-pages.ts), passed through with the publication's headers.
@@ -199,11 +197,11 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
       const body = url.pathname === "/llms.txt" ? withPublication(await asset.text(), snapshot.meta) : asset.body;
       return new Response(request.method === "HEAD" ? null : body, { headers });
     }
-    if (data) return await handleData(request, snapshot);
+    if (data) return await handlePublicData(request, snapshot);
     return await servedPage(request, env, snapshot.meta);
   } catch {
     // A temporary failure: 503 with Retry-After, never cached.
-    const headers = { "Cache-Control": "no-store", "Retry-After": String(RETRY_AFTER_S), "Content-Type": api ? "application/json" : "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" };
-    return new Response(request.method === "HEAD" ? null : api ? JSON.stringify({ error: { code: "snapshot_incomplete", message: "The published snapshot is unavailable. Try again shortly." } }) : "The published snapshot is unavailable. Try again shortly.", { status: 503, headers });
+    const headers = { "Cache-Control": "no-store", "Retry-After": String(RETRY_AFTER_S), "Content-Type": v2 ? "application/json" : "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" };
+    return new Response(request.method === "HEAD" ? null : v2 ? JSON.stringify({ error: { code: "snapshot_incomplete", message: "The published snapshot is unavailable. Try again shortly." } }) : "The published snapshot is unavailable. Try again shortly.", { status: 503, headers });
   }
 }

@@ -1,13 +1,62 @@
 import type { z } from "zod";
-import { apiHeaders, etagMatches, representationTag, type ApiData } from "../api.ts";
+import { linkHeader } from "../agents.ts";
 import type { BundleData } from "../bundle.ts";
+import { SITE } from "../crawl.ts";
+import { apiHeaders, etagMatches, representationTag, type ApiData } from "../http.ts";
+import { noticeText } from "../notice.ts";
 import { RETRY_AFTER_S } from "../pages.ts";
 import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
 import { page } from "../resources.ts";
 import type { EntryJSON, Meta, ProviderHeader, Snapshot, SummaryJSON } from "./contract.ts";
-import { API_VERSION, parseExpand, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
+import { API_VERSION, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
 
 export const isV2 = (path: string): boolean => path === V2_BASE || path.startsWith(`${V2_BASE}/`);
+
+export const RETIRED_V1_BODY = JSON.stringify({
+  error: {
+    code: "api_v1_retired",
+    message: `API v1 has been retired. Use /api/v2/ (see ${SITE}/docs/api/ and ${SITE}${V2_PATHS.openapi}).`,
+  },
+});
+
+/** Answer retired public /api/v1/**, /api.json and legacy /data/* requests with HTTP 410 Gone. */
+export function retiredV1Response(request: Request): Response {
+  const headers = new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "public, max-age=3600",
+    Link: linkHeader(SITE, [{ href: V2_PATHS.openapi, rel: "describedby" }]),
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, If-None-Match",
+    "X-Content-Type-Options": "nosniff",
+  });
+  if (request.method === "OPTIONS") {
+    headers.delete("Content-Type");
+    headers.set("Access-Control-Max-Age", "86400");
+    return new Response(null, { status: 204, headers });
+  }
+  return new Response(request.method === "HEAD" ? null : RETIRED_V1_BODY, { status: 410, headers });
+}
+
+/** Serve the remaining public /data/* assets linked by live pages (licences, NOTICE.txt, and working-day benchmark JSON). */
+export async function handlePublicData(request: Request, data: ApiData): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const target = publicDataAsset(new URL(request.url).pathname);
+  if (!target) return new Response("Not found", { status: 404 });
+  const head = request.method === "HEAD";
+  if (target.kind === "notice") {
+    return new Response(head ? null : noticeText(data.meta), {
+      headers: apiHeaders(data.meta, { "Content-Type": "text/plain; charset=utf-8" }),
+    });
+  }
+  const asset = await data.asset(target.path);
+  if (!asset) return new Response("Not found", { status: 404 });
+  if (head) await asset.body?.cancel();
+  const contentType = target.kind === "license" ? "text/plain; charset=utf-8" : "application/json; charset=utf-8";
+  return new Response(head ? null : asset.body, { headers: apiHeaders(data.meta, { "Content-Type": contentType }) });
+}
 const providerId = /^[a-z0-9][a-z0-9._-]*$/;
 
 type PublishedSnapshot = z.infer<typeof Snapshot>;

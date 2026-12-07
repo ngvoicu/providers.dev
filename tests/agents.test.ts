@@ -323,9 +323,12 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("leaves every answer of the API as it was, whatever the Accept header", async () => {
-    for (const path of ["/api/v1/meta", "/api/v1/entries?limit=2", `/api/v1${entryHref(refs[0]!)}`, "/api/v1/providers/provider-00", "/api/v1/models/lab/model-2", "/api/v1/nothing", "/api/v1/", "/api/v1/openapi.json"]) {
+    const v2 = ["/api/v2/meta", "/api/v2/entries?limit=2", `/api/v2${entryHref(refs[0]!)}`, "/api/v2/providers/provider-00", "/api/v2/nothing", "/api/v2/openapi.json"];
+    const retired = ["/api/v1/meta", "/api/v1/entries?limit=2", `/api/v1${entryHref(refs[0]!)}`, "/api/v1/nothing", "/api/v1/", "/api/v1/openapi.json", "/api.json"];
+    for (const path of [...v2, ...retired]) {
       const plain = await ask(path);
       const asked = await ask(path, { Accept: "text/markdown" });
+      if (retired.includes(path)) expect([path, plain.status]).toEqual([path, 410]);
       expect([path, asked.status, asked.headers.get("Content-Type"), asked.headers.get("Vary"), asked.headers.get("Link")]).toEqual([path, plain.status, plain.headers.get("Content-Type"), plain.headers.get("Vary"), plain.headers.get("Link")]);
       expect(await asked.text()).toBe(await plain.text());
     }
@@ -385,7 +388,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 // real data, the docs, and the products' pages as built.
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
-  const ready = existsSync(join(built, "data", "index.json.deflate")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
+  const ready = existsSync(join(built, "data", "v2")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
 
   it.skipIf(!ready)("gives every page a markdown file that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
     const index = indexOfBuild(built);

@@ -75,11 +75,11 @@ jobs:
 
       - name: Warn about an unreadable discovery file
         if: steps.sync.outputs.listed == 'failed'
-        run: echo "::warning title=The discovery file could not be read::groundtruth's listed.json was not taken; the listings are built from the last good copy. /api/v1/meta lists the reason under issues (listed-sync-failed)."
+        run: echo "::warning title=The discovery file could not be read::groundtruth's listed.json was not taken; the listings are built from the last good copy. /api/v2/meta lists the reason under issues (listed-sync-failed)."
 
       - name: Warn about an unreadable benchmark file
         if: steps.sync.outputs.workday == 'failed'
-        run: echo "::warning title=The benchmark file could not be read::groundtruth's workday.json was not taken; the working-day benchmark is built from the last good copy. /api/v1/meta lists the reason under issues (workday-sync-failed)."
+        run: echo "::warning title=The benchmark file could not be read::groundtruth's workday.json was not taken; the working-day benchmark is built from the last good copy. /api/v2/meta lists the reason under issues (workday-sync-failed)."
 
       # The build also checks providers.dev's Devin prices against Devin's models page (scripts/devin-check.ts): each
       # difference is a warning and a line of the job summary's "Devin page" section; it never fails the build.
@@ -89,11 +89,11 @@ jobs:
 
       - name: Warn about pi data missing from the build
         if: steps.build.outputs.pi == 'turned_away' || steps.build.outputs.pi == 'published_without_blocks'
-        run: echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v1/meta lists which and why, under issues (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."
+        run: echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v2/meta lists which and why, under issues (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."
 
       - name: Warn about Pi providers not matched yet
         if: steps.build.outputs.pi_unmatched == 'true'
-        run: echo "::warning title=Pi providers not matched yet::Pi's catalog has a provider that data/authored/pi-providers.yaml has no line for. It is published in /api/v1/pi-providers as not matched yet (reviewed false, with the Pi import's own pairing), and the data deploys as usual. /api/v1/meta names it, under issues (pi-provider-unreviewed). Add a line for it."
+        run: echo "::warning title=Pi providers not matched yet::Pi's catalog has a provider that data/authored/pi-providers.yaml has no line for. It is published in /api/v2/meta under directory.pi_routes with the Pi import's own pairing, and the data deploys as usual. /api/v2/meta names it, under issues (pi-provider-unreviewed). Add a line for it."
 
       - name: Lint, type-check and test
         run: npm run check

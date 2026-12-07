@@ -27,7 +27,7 @@ const ownLicense = readFileSync(join(process.cwd(), "LICENSE"), "utf8");
       <li>Every <code>providers_dev.pi</code> block of an entry comes from the model catalog of <a href="https://pi.dev/models">Pi</a> (<a href="https://github.com/earendil-works/pi">source</a>), imported from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>.</li>
       <li>Everything else under a <code>providers_dev</code> key, every entry whose origin is <code>added</code>, and every field listed in a <code>provenance</code> array is by providers.dev.</li>
     </ul>
-    <p>This marking is kept through every export, so a consumer of <code>/api.json</code> can always tell the two apart.</p>
+    <p>This marking is kept through every response of <code>/api/v2/</code>, so a consumer can always tell the two apart.</p>
 
     <h2 id="use">Using the data</h2>
     <p>

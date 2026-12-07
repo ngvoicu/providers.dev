@@ -78,10 +78,9 @@ describe("whether a run deploys", () => {
     const expiry = `${today}T08:00:00Z`;
     const runGate = async (builtAt: string, liveGeneratedAt: string) => {
       const work = tempDataDir();
-      mkdirSync(join(work, "data/published/site/data"), { recursive: true });
       mkdirSync(join(work, "data/published/v2"), { recursive: true });
       mkdirSync(join(work, "bin"), { recursive: true });
-      writeFileSync(join(work, "data/published/site/data/meta.json"), JSON.stringify({ dataset_version: dataset, generated_at: builtAt }));
+      writeFileSync(join(work, "data/published/v2/meta.json"), JSON.stringify({ dataset_version: dataset, generated_at: builtAt }));
       writeFileSync(join(work, "data/published/v2/promotion-notes.json"), JSON.stringify([{ url: "https://example.com/promo", quote: "before", after: [{ at: expiry, quote: "after" }] }]));
       const npx = join(work, "bin/npx");
       writeFileSync(npx, [
@@ -96,13 +95,11 @@ describe("whether a run deploys", () => {
         metaReads += 1;
         res.writeHead(200, { "Content-Type": "application/json" });
         res.end(JSON.stringify({
-          data: {
-            dataset_version: dataset,
-            generated_at: liveGeneratedAt,
-            sync: { last_attempt_ok: true },
-            pi: { sync: { last_attempt_ok: true } },
-            listings: { sync: { last_attempt_ok: true } },
-          },
+          dataset_version: dataset,
+          generated_at: liveGeneratedAt,
+          sync: { last_attempt_ok: true },
+          pi: { sync: { last_attempt_ok: true } },
+          listings: { sync: { last_attempt_ok: true } },
         }));
       });
       await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -121,7 +118,7 @@ describe("whether a run deploys", () => {
             PART_LISTED: "unchanged",
             COMMITTED: "false",
             BUILT: sha,
-            SITE_META_URL: `http://127.0.0.1:${port}/api/v1/meta`,
+            SITE_META_URL: `http://127.0.0.1:${port}/api/v2/meta`,
             GITHUB_OUTPUT: outputFile,
           },
         });
@@ -142,17 +139,20 @@ describe("whether a run deploys", () => {
     expect(alreadyLive.stdout).toBe("No deploy: nothing new: the live site is aaaaaaa with the same data.");
   });
 
-  it("reads the commit back from the version's message, and the imports from /api/v1/meta", () => {
+  it("reads the commit back from the version's message, and the imports from /api/v2/meta", () => {
     expect(commitOfMessage(deployMessage(sha))).toBe(sha);
     for (const message of [undefined, "", "commit abc", `commit ${sha} more`]) expect(commitOfMessage(message)).toBeNull();
+    expect(liveImportsOf({ sync: { last_attempt_ok: true }, pi: { sync: { last_attempt_ok: false } }, listings: { sync: { last_attempt_ok: true } } })).toEqual({ models: true, pi: false, listed: true });
     expect(liveImportsOf({ data: { sync: { last_attempt_ok: true }, pi: { sync: { last_attempt_ok: false } }, listings: { sync: { last_attempt_ok: true } } } })).toEqual({ models: true, pi: false, listed: true });
+    expect(liveImportsOf({ sync: {} })).toEqual({ models: null, pi: null, listed: null });
     expect(liveImportsOf({ data: { sync: {} } })).toEqual({ models: null, pi: null, listed: null });
     expect(liveImportsOf(null)).toBeNull();
     expect(datasetOf({ data: { dataset_version: "c4ba0d69186e72ed" } })).toBe("c4ba0d69186e72ed");
     expect(datasetOf({ dataset_version: "c4ba0d69186e72ed" })).toBe("c4ba0d69186e72ed");
-    for (const body of [null, {}, { data: { dataset_version: "" } }, { data: { dataset_version: 1 } }]) expect(datasetOf(body)).toBeNull();
+    for (const body of [null, {}, { dataset_version: "" }, { dataset_version: 1 }, { data: { dataset_version: "" } }, { data: { dataset_version: 1 } }]) expect(datasetOf(body)).toBeNull();
     expect(liveImportsOf({ error: "x" })).toBeNull();
+    expect(generatedAtOf({ generated_at: "2026-11-29T04:19:03.000Z" })).toBe("2026-11-29T04:19:03.000Z");
     expect(generatedAtOf({ data: { generated_at: "2026-11-29T04:19:03.000Z" } })).toBe("2026-11-29T04:19:03.000Z");
-    for (const body of [null, {}, { data: {} }, { data: { generated_at: "" } }, { data: { generated_at: 1 } }, { generated_at: "2026-11-29T04:19:03.000Z" }]) expect(generatedAtOf(body)).toBeNull();
+    for (const body of [null, {}, { data: {} }, { generated_at: "" }, { generated_at: 1 }, { data: { generated_at: "" } }, { data: { generated_at: 1 } }, { error: "x" }]) expect(generatedAtOf(body)).toBeNull();
   });
 });

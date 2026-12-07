@@ -11,7 +11,7 @@ const directory = readingDirectory(v2Meta, v2Index);
 try {
   directory.catalog(bundle);
 } catch (error) {
-  // The v2 handler reports an incomplete snapshot. The existing v1 bundle can still serve requests.
+  // The v2 handler reports an incomplete snapshot until a valid publication is loaded.
   console.error("The v2 browse index could not be loaded.", error);
 }
 export default siteWorker(() => bundle, directory);

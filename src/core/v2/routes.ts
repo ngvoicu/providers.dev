@@ -29,16 +29,73 @@ export function parseExpand(values: readonly string[]): Expansion[] | null {
   return found.length === options.length ? found : null;
 }
 
-/** The asset binding decodes path segments, so the public routing guard does the same. */
-export function isPrivateV2Asset(path: string): boolean {
+const RETIRED_DATA_FILES: ReadonlySet<string> = new Set([
+  "/data/catalog.json",
+  "/data/catalog.json.gz",
+  "/data/index.json",
+  "/data/index.json.gz",
+  "/data/meta.json",
+  "/data/listings.json",
+  "/data/corrections.json",
+  "/data/evaluations.json",
+  "/data/facets.json",
+  "/data/openapi.json",
+  "/data/pi-providers.json",
+]);
+
+const RETIRED_DATA_DIRS: readonly string[] = [
+  "/data/entries",
+  "/data/listings",
+  "/data/provider-models",
+  "/data/readings",
+];
+
+export const PUBLIC_LICENSE_FILES: ReadonlySet<string> = new Set([
+  "/data/LICENSE-models.dev.txt",
+  "/data/LICENSE-pi.txt",
+]);
+
+/** Decode and resolve dot-segments as Cloudflare's asset binding does; null on invalid percent-encoding. */
+export function normalizeAssetPath(path: string): string | null {
   try {
     const segments: string[] = [];
     for (const segment of decodeURIComponent(path).split("/")) {
       if (segment === "..") segments.pop();
       else if (segment && segment !== ".") segments.push(segment);
     }
-    return `/${segments.slice(0, 2).join("/")}` === V2_ASSETS;
+    return `/${segments.join("/")}`;
   } catch {
-    return false;
+    return null;
   }
+}
+
+/** The asset binding decodes path segments, so the public routing guard does the same. */
+export function isPrivateV2Asset(path: string): boolean {
+  const normalized = normalizeAssetPath(path);
+  if (normalized === null) return /^\/data\/v2(?:\/|$)/i.test(path);
+  return normalized === V2_ASSETS || normalized.startsWith(`${V2_ASSETS}/`);
+}
+
+/** Retired legacy public API v1, root /api.json, and legacy /data/* endpoints that now answer 410 Gone. */
+export function isRetiredV1(path: string): boolean {
+  if (isPrivateV2Asset(path)) return false;
+  if (path === "/api/v1" || path.startsWith("/api/v1/")) return true;
+  const normalized = normalizeAssetPath(path);
+  if (normalized === null) return false;
+  if (normalized === "/api/v1" || normalized.startsWith("/api/v1/") || normalized === "/api.json") return true;
+  if (RETIRED_DATA_FILES.has(normalized)) return true;
+  return RETIRED_DATA_DIRS.some((dir) => normalized === dir || normalized.startsWith(`${dir}/`));
+}
+
+/** Public /data/* assets still served by live pages (licences, NOTICE.txt, and working-day benchmark JSON). */
+export function publicDataAsset(path: string): { kind: "notice" } | { kind: "license" | "benchmark"; path: string } | null {
+  if (isPrivateV2Asset(path)) return null;
+  const normalized = normalizeAssetPath(path);
+  if (normalized === null) return null;
+  if (normalized === "/data/NOTICE.txt") return { kind: "notice" };
+  if (PUBLIC_LICENSE_FILES.has(normalized)) return { kind: "license", path: normalized };
+  if (normalized.startsWith("/data/benchmarks/") && normalized.endsWith(".json")) {
+    return { kind: "benchmark", path: normalized };
+  }
+  return null;
 }

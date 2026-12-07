@@ -44,7 +44,7 @@ code { overflow-wrap: anywhere; }
 <p>Compare <code>contract_version</code>, <code>dataset_version</code> and <code>generated_at</code> from metadata with every reading and expansion used together. On a mismatch, refresh metadata and retry the whole set. The worked examples are pinned to their own snapshot for offline conformance tests.</p>
 <p>Store <code>ETag</code> with the response and send it as <code>If-None-Match</code> to revalidate. A matching validator returns 304. HEAD returns the headers for the corresponding GET. Different expansion sets have different validators.</p>
 <p>A 400 means the request parameters are invalid. A 404 means the resource is unknown. A 405 lists the allowed methods. A 503 means the publication is temporarily unavailable and includes <code>Retry-After</code>.</p>
-<p>Legacy <code>/api/v1/</code> endpoints are deprecated for new integrations but remain live while existing clients upgrade; see <a href="/api/v1/openapi.json"><code>/api/v1/openapi.json</code></a>.</p>
+<p>API v1 (<code>/api/v1/</code> and <code>/api.json</code>) was retired on 2026-12-07 and returns <code>410 Gone</code>. Use <code>/api/v2/</code>.</p>
 </main>
 </body>
 </html>`;

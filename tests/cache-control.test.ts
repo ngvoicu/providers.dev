@@ -25,7 +25,7 @@ async function publication(providers: number, now: string): Promise<string> {
   const dataDir = tempDataDir();
   await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream(providers))) });
   writeAuthored(dataDir);
-  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now) }).errors).toEqual([]);
+  expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(now), v2: true }).errors).toEqual([]);
   return join(dataDir, "published");
 }
 
@@ -173,10 +173,15 @@ describe("what is made from the publication", () => {
       const response = await get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, "no-store"]);
     }
+    // Retired API v1 endpoints answer 410 Gone with a public 1-hour lifetime without reading the bundle.
+    for (const path of ["/api/v1/meta", "/api.json", "/data/index.json"]) {
+      const response = await get(`https://providers.dev${path}`);
+      expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 410, "public, max-age=3600"]);
+    }
     // A bundle that cannot be read: 503, never kept.
     const empty = await site();
     builtFrom.set(empty.destination, tempDataDir());
-    for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v1/meta"]) {
+    for (const path of ["/", "/llms.txt", "/sitemap.xml", "/api/v2/meta"]) {
       const response = await empty.get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 503, "no-store"]);
     }
