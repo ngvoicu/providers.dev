@@ -2624,12 +2624,12 @@
    "last_updated": "2026-09-28",
    "recommended_api": "chat-completions"
   },
-  "baidu/ernie-5.5-flash-preview:free": {
-   "id": "baidu/ernie-5.5-flash-preview:free",
-   "name": "Baidu: ERNIE-5.5-Flash-Preview (free)",
+  "baidu/ernie-5.5-flash-preview": {
+   "id": "baidu/ernie-5.5-flash-preview",
+   "name": "Baidu: ERNIE-5.5-Flash-Preview",
    "description": "ERNIE 5.5 Flash Preview is the latest foundation model in the ERNIE family, with comprehensive improvements in coding, agentic capabilities, knowledge work, and deep research. It has 280 billion total...",
    "type": "chat",
-   "family": "ernie-free",
+   "family": "ernie",
    "release_date": "2026-11-10",
    "limit": {
     "context": 1024000,
@@ -2656,10 +2656,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.28,
+      "cache": {
+       "read": 0.028
+      }
      },
      "output": {
-      "price": 0
+      "price": 1.13
      }
     }
    },
@@ -11454,13 +11457,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.135,
       "cache": {
-       "read": 0.015
+       "read": 0.0135
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.54
      }
     }
    },
@@ -28129,7 +28132,7 @@
    "limit": {
     "context": 1048576,
     "input": 983040,
-    "output": 64000
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

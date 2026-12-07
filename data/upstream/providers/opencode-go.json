@@ -2149,6 +2149,7 @@
    "type": "chat",
    "family": "hy",
    "canonical_id": "tencent/hy4-preview",
+   "status": "deprecated",
    "release_date": "2026-08-28",
    "limit": {
     "context": 1048576,

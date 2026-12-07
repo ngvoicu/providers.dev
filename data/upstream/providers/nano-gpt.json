@@ -10327,7 +10327,7 @@
      "input": {
       "price": 0.28,
       "cache": {
-       "read": 0.14
+       "read": 0.28
       }
      },
      "output": {
@@ -10389,7 +10389,7 @@
      "input": {
       "price": 0.28,
       "cache": {
-       "read": 0.14
+       "read": 0.28
       }
      },
      "output": {
@@ -20042,13 +20042,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.1,
       "cache": {
-       "read": 0.025
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.23
+      "price": 0.32
      }
     }
    },
@@ -37447,6 +37447,64 @@
    },
    "open_weights": true,
    "last_updated": "2026-02-18",
+   "recommended_api": "chat-completions"
+  },
+  "scaledown/toolcall": {
+   "id": "scaledown/toolcall",
+   "name": "ScaleDown Toolcall",
+   "description": "ScaleDown's tool-selection model. Given a conversation and up to 64 function tools, it returns exactly one tool call, chosen from the tools you supply, with arguments that match that tool's JSON schema. It never writes text, so every request must include tools. One tool call per response; tool_choice can be auto, required or a named function. Text input, 1M-token context. Developed by ScaleDown (scaledown.ai).",
+   "type": "chat",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 1000000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "shisa-ai/shisa-v2-llama3.3-70b": {

@@ -4549,12 +4549,12 @@
    "last_updated": "2024-01-30",
    "recommended_api": "embeddings"
   },
-  "baidu/ernie-5.5-flash-preview:free": {
-   "id": "baidu/ernie-5.5-flash-preview:free",
-   "name": "ERNIE-5.5-Flash-Preview (free)",
+  "baidu/ernie-5.5-flash-preview": {
+   "id": "baidu/ernie-5.5-flash-preview",
+   "name": "ERNIE-5.5-Flash-Preview",
    "description": "Flagship model for demanding analysis, coding, and production agent workflows",
    "type": "chat",
-   "family": "ernie-free",
+   "family": "ernie",
    "release_date": "2026-11-10",
    "limit": {
     "context": 1024000,
@@ -4581,10 +4581,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.28,
+      "cache": {
+       "read": 0.028
+      }
      },
      "output": {
-      "price": 0
+      "price": 1.13
      }
     }
    },
@@ -16932,13 +16935,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0675,
+      "price": 0.09,
       "cache": {
-       "read": 0.0375
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.3
      }
     }
    },
@@ -44469,13 +44472,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.117,
+      "price": 0.12,
       "cache": {
-       "read": 0.105
+       "read": 0.108
       }
      },
      "output": {
-      "price": 0.875
+      "price": 0.9
      }
     }
    },
@@ -50946,7 +50949,7 @@
    "limit": {
     "context": 1048576,
     "input": 983040,
-    "output": 64000
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -50973,52 +50976,10 @@
       "price": 0.834,
       "cache": {
        "read": 0.042
-      },
-      "overrides": [
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "16:00"
-         }
-        },
-        "price": 0.834,
-        "cache": {
-         "read": 0.042
-        }
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "16:00"
-         }
-        },
-        "price": 0.7506,
-        "cache": {
-         "read": 0.0378
-        }
-       }
-      ]
+      }
      },
      "output": {
-      "price": 2.501,
-      "overrides": [
-       {
-        "when": {
-         "utc_hours": {
-          "lt": "16:00"
-         }
-        },
-        "price": 2.501
-       },
-       {
-        "when": {
-         "utc_hours": {
-          "gte": "16:00"
-         }
-        },
-        "price": 2.2509
-       }
-      ]
+      "price": 2.501
      }
     }
    },

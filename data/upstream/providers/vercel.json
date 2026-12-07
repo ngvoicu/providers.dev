@@ -20634,6 +20634,9 @@
      "output": {
       "price": 0.5
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -20932,6 +20935,9 @@
      "output": {
       "price": 4.25
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -21055,6 +21061,9 @@
      "output": {
       "price": 4.25
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -21173,6 +21182,9 @@
      "output": {
       "price": 0.2
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -21297,6 +21309,9 @@
      "output": {
       "price": 4.25
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -21416,6 +21431,9 @@
      "output": {
       "price": 0.2
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -21662,6 +21680,9 @@
      "output": {
       "price": 20
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
