@@ -133,7 +133,7 @@ function createAssetBinding(published: string, dist: string | null, generation: 
 
       let file: string | null;
       if (decoded.startsWith(generation)) {
-        file = safeFile(v2Dir, decoded.slice(generation.length));
+        file = safeFile(v2Dir, decoded.slice(generation.length)) ?? (distDir ? safeFile(distDir, decoded) : null);
       } else if (decoded === `${V2_ASSETS}/examples.json`) {
         file = safeFile(v2Dir, "examples.json");
       } else {

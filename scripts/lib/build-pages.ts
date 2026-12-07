@@ -5,6 +5,7 @@
 // pages as files; the Worker passes through those it answers, and reads /data/ as placed. The articles are the one
 // kind of page that is not made from the API: authored text the template build compiled (src/core/articles.ts), set
 // into the same shell here, with their feed.
+import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
@@ -17,6 +18,7 @@ import { PAGE_SHELL } from "../../src/core/page-shell.ts";
 import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
+import { isPacked, PACKED_TWINS, packOf, packPath, readTwin, TWIN_PACK_STOP, TWIN_PACKS, twinAddress, writePack, type PackedTwin } from "../../src/core/twin-packs.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
 import { handleCatalogEntries, handleV2, isV2, readingDirectory } from "../../src/core/v2/api.ts";
 import { openapi as v2Openapi } from "../../src/core/v2/openapi.ts";
@@ -191,10 +193,16 @@ export interface BuildPagesOptions {
   now?: () => Date;
   /** Whether the working-day benchmark's pages are in the sitemaps and llms.txt, and may be indexed: WORKDAY_LISTED, unless a test says. */
   workdayListed?: boolean;
+  /** The folders whose twins are packed instead of written as files: PACKED_TWINS, unless a test overrides it. */
+  packedTwins?: readonly string[];
 }
 export interface BuildPagesReport {
   pages: number;
+  /** Twins written as files. */
   twins: number;
+  /** Twins written into packs, and the size in bytes of the largest pack. */
+  packed: number;
+  largest_pack: number;
   sitemaps: number;
   taken: TakenFile[];
   seconds: number;
@@ -229,14 +237,51 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   // is listed (WORKDAY_LISTED: the sitemaps and llms.txt).
   const runs = await workdayRunPages(api);
   const { pages, taken } = sitePages(deps.index, [...articles.map((article) => articleHref(article.slug)), ...runs]);
+  const packedFamilies = options.packedTwins ?? PACKED_TWINS;
+  const buckets: PackedTwin[][] | null = packedFamilies.length > 0 ? Array.from({ length: TWIN_PACKS }, () => []) : null;
   let twins = 0;
+  let packed = 0;
   for (const page of pages) {
     const built = await renderPage(page.address, pageDeps);
     if (built.status !== 200) throw new Error(`The page ${page.address} answered ${built.status}.`);
     write(page.file, built.html);
     if (page.twin) {
-      write(page.twin.file, built.markdown);
-      twins++;
+      if (buckets && isPacked(page.twin.address, packedFamilies)) {
+        const parsed = twinAddress(page.twin.address);
+        if (!parsed || parsed.address !== page.twin.address || parsed.page !== page.address) {
+          throw new Error(`Packed twin address ${page.twin.address} does not round-trip through twinAddress.`);
+        }
+        const markdown = Buffer.from(built.markdown, "utf8");
+        const etag = createHash("sha256").update(markdown).digest("hex").slice(0, 32);
+        buckets[packOf(page.twin.address)]!.push({ address: page.twin.address, markdown, etag });
+        packed++;
+      } else {
+        write(page.twin.file, built.markdown);
+        twins++;
+      }
+    }
+  }
+  let largestPack = 0;
+  if (buckets) {
+    const generation = v2Generation(deps.meta);
+    for (let n = 0; n < TWIN_PACKS; n++) {
+      const items = buckets[n]!;
+      const file = join(dist, packPath(generation, n));
+      const payload = writePack(items);
+      if (payload.byteLength > largestPack) largestPack = payload.byteLength;
+      if (payload.byteLength >= TWIN_PACK_STOP) {
+        throw new Error(`Twin pack ${n} is ${payload.byteLength} bytes (limit ${TWIN_PACK_STOP}): raise TWIN_PACKS.`);
+      }
+      mkdirSync(dirname(file), { recursive: true });
+      writeFileSync(file, payload);
+      // Read back every packed twin through the Worker's own readTwin and check bytes and ETag.
+      const onDisk = readFileSync(file);
+      for (const expected of items) {
+        const found = readTwin(onDisk, expected.address);
+        if (!found || found.etag !== expected.etag || Buffer.compare(found.markdown, expected.markdown) !== 0) {
+          throw new Error(`Twin pack read-back mismatch for ${expected.address} in pack ${n}.`);
+        }
+      }
     }
   }
   // The not-found page: what any address no file has gets, with status 404.
@@ -249,5 +294,5 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   write("llms.txt", withoutPublication(await llms(api, articles, options.workdayListed ?? WORKDAY_LISTED), deps.meta));
   write(ARTICLES_FEED.slice(1), atomFeed(articles, SITE));
   write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug), options.workdayListed ?? WORKDAY_LISTED));
-  return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
+  return { pages: pages.length, twins, packed, largest_pack: largestPack, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
 }

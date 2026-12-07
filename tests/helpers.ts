@@ -861,7 +861,7 @@ export function indexOfBuild(dist: string): Index {
   return JSON.parse(readFileSync(join(publishedOf(dist), "site", "data", "index.json"), "utf8")) as Index;
 }
 
-export async function buildSite(published: string, dist: string, options: { shell?: string; now?: () => Date; workdayListed?: boolean } = {}): Promise<BuildPagesReport> {
+export async function buildSite(published: string, dist: string, options: { shell?: string; now?: () => Date; workdayListed?: boolean; packedTwins?: readonly string[] } = {}): Promise<BuildPagesReport> {
   builtFrom.set(dist, published);
   const shellFile = join(dist, "site-shell", "index.html");
   if (!existsSync(shellFile)) {
@@ -873,7 +873,13 @@ export async function buildSite(published: string, dist: string, options: { shel
     const file = join(dist, "reference-content", "docs", `${document}.json`);
     if (!existsSync(file)) writeFileSync(file, JSON.stringify(FIXTURE_DOCUMENT));
   }
-  return buildPages({ published, dist, ...(options.now ? { now: options.now } : {}), ...(options.workdayListed === undefined ? {} : { workdayListed: options.workdayListed }) });
+  return buildPages({
+    published,
+    dist,
+    ...(options.now ? { now: options.now } : {}),
+    ...(options.workdayListed === undefined ? {} : { workdayListed: options.workdayListed }),
+    ...(options.packedTwins === undefined ? {} : { packedTwins: options.packedTwins }),
+  });
 }
 
 /**

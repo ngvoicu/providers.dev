@@ -7,6 +7,7 @@ import { join, matchesGlob } from "node:path";
 import { PI_CACHE_KEEPER } from "../../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX } from "../../src/core/provimux-site.ts";
 import { TEAMVSSOLO } from "../../src/core/teamvssolo-site.ts";
+import { TWIN_PACK_STOP, TWIN_PACK_WARN } from "../../src/core/twin-packs.ts";
 
 export const FILES_LIMIT = 20_000;
 export const FILES_STOP = 19_500;
@@ -103,14 +104,33 @@ export function bundleWarningCommand(bundle: BundleSize): string {
   return `::warning title=Worker bundle::${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} KiB (${kib(bundle.gzip)} gzipped). Warning from ${n(BUNDLE_WARN / 1024)} KiB.`;
 }
 
+const TWIN_PACK_FILE = /^data\/v2\/[^/]+\/twins\/(?:0|[1-9][0-9]*)\.pack$/;
+
+/** The size in bytes of the largest twin pack under `dist`, or null when the build wrote no packs. */
+export function largestTwinPack(dist: string): number | null {
+  let largest: number | null = null;
+  for (const path of uploadedFiles(dist)) {
+    if (!TWIN_PACK_FILE.test(path)) continue;
+    const size = lstatSync(join(dist, path)).size;
+    if (largest === null || size > largest) largest = size;
+  }
+  return largest;
+}
+
+/** The warning from TWIN_PACK_WARN, as a GitHub workflow command. */
+export function twinPackWarningCommand(bytes: number): string {
+  return `::warning title=Twin pack size::Largest twin pack is ${kib(bytes)} (warning from ${kib(TWIN_PACK_WARN)}; build stops at ${kib(TWIN_PACK_STOP)} — raise TWIN_PACKS).`;
+}
+
 /** The line every run writes. */
-export function countLine(count: FileCount, bundle: BundleSize | string): string {
+export function countLine(count: FileCount, bundle: BundleSize | string, largestPack?: number | null): string {
   const parts = PARTS.map((part) => `${part} ${n(count.parts[part])}`).join(", ");
-  return `File count: ${n(count.total)} files of ${n(FILES_LIMIT)}, ${n(FILES_LIMIT - count.total)} left (${parts}). The Worker's bundle: ${bundleSaid(bundle)}.`;
+  const pack = largestPack !== undefined && largestPack !== null ? ` Largest twin pack: ${kib(largestPack)}.` : "";
+  return `File count: ${n(count.total)} files of ${n(FILES_LIMIT)}, ${n(FILES_LIMIT - count.total)} left (${parts}). The Worker's bundle: ${bundleSaid(bundle)}.${pack}`;
 }
 
 /** The run's summary on GitHub, as markdown. */
-export function countSummary(count: FileCount, bundle: BundleSize | string): string {
+export function countSummary(count: FileCount, bundle: BundleSize | string, largestPack?: number | null): string {
   const rows = PARTS.map((part) => `| ${part[0]!.toUpperCase()}${part.slice(1)} | ${n(count.parts[part])} |`);
   return [
     "### File count",
@@ -123,6 +143,7 @@ export function countSummary(count: FileCount, bundle: BundleSize | string): str
     `| **Total** | **${n(count.total)}** |`,
     "",
     `The Worker's bundle: ${bundleSaid(bundle)}.`,
+    ...(largestPack !== undefined && largestPack !== null ? [`Largest twin pack: ${kib(largestPack)}.`] : []),
     "",
   ].join("\n");
 }

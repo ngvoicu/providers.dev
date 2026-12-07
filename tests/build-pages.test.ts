@@ -13,6 +13,7 @@ import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
+import { packOf, packPath, readTwin, TWIN_PACKS } from "../src/core/twin-packs.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -169,5 +170,32 @@ describe("the built site", () => {
     // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v2/meta, and data/v2/<generation>/.
     expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks/working-day.json"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
+  }, 120_000);
+
+  it("writes 128 packs with empty indexes for unused buckets and matches loose twin files byte-for-byte when packing is enabled", async () => {
+    const pub = await published(FIRST);
+    const packedDir = tempDataDir();
+    const report = await buildSite(pub, packedDir, { now: () => new Date(FIRST), packedTwins: ["/providers/", "/models/"] });
+    const { pages } = sitePages(index);
+    const expectedPacked = pages.filter((page) => page.twin && (page.twin.address.startsWith("/providers/") || page.twin.address.startsWith("/models/")));
+    const expectedFiles = pages.filter((page) => page.twin && !page.twin.address.startsWith("/providers/") && !page.twin.address.startsWith("/models/"));
+    expect(report.packed).toBe(expectedPacked.length);
+    expect(report.twins).toBe(expectedFiles.length);
+    expect(report.largest_pack).toBeGreaterThan(0);
+
+    const generation = v2Generation(meta);
+    for (let n = 0; n < TWIN_PACKS; n++) {
+      expect(existsSync(join(packedDir, packPath(generation, n))), `pack ${n}`).toBe(true);
+    }
+    for (const page of expectedPacked) {
+      expect(existsSync(join(packedDir, page.twin!.file)), page.twin!.file).toBe(false);
+      const pack = readFileSync(join(packedDir, packPath(generation, packOf(page.twin!.address))));
+      const found = readTwin(pack, page.twin!.address);
+      expect(found, page.twin!.address).not.toBeNull();
+      expect(Buffer.compare(found!.markdown, readFileSync(join(site, page.twin!.file)))).toBe(0);
+    }
+    for (const page of expectedFiles) {
+      expect(existsSync(join(packedDir, page.twin!.file)), page.twin!.file).toBe(true);
+    }
   }, 120_000);
 });

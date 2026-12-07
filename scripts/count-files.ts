@@ -7,9 +7,10 @@ import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { BUNDLE_WARN, bundleSaid, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
+import { BUNDLE_WARN, bundleSaid, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, largestTwinPack, stopMessage, twinPackWarningCommand, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
 import { ROOT } from "./lib/files.ts";
 import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
+import { TWIN_PACK_WARN } from "../src/core/twin-packs.ts";
 
 const at = process.argv.indexOf("--dist");
 const dist = at > 0 ? process.argv[at + 1]! : join(ROOT, "dist");
@@ -34,13 +35,15 @@ function bundle(): BundleSize | string {
 }
 
 const count = countFiles(dist);
+const largestPack = largestTwinPack(dist);
 const size = verdictOf(count.total) === "stop" ? "not measured: the build stops" : bundle();
-console.log(countLine(count, size));
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size));
+console.log(countLine(count, size, largestPack));
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size, largestPack));
 if (typeof size !== "string" && bundleVerdictOf(size.bytes) === "warn") {
   console.log(bundleWarningCommand(size));
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> Warning: the Worker's bundle is ${bundleSaid(size)} (warning from ${(BUNDLE_WARN / 1024).toLocaleString("en-US")} KiB).\n`);
 }
+if (largestPack !== null && largestPack >= TWIN_PACK_WARN) console.log(twinPackWarningCommand(largestPack));
 const verdict = verdictOf(count.total);
 if (verdict === "warn") console.log(warningCommand(count.total));
 if (verdict === "stop") {

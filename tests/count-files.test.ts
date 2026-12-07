@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BUNDLE_LIMIT, BUNDLE_WARN, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, stopMessage, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
+import { BUNDLE_LIMIT, BUNDLE_WARN, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, largestTwinPack, stopMessage, twinPackWarningCommand, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const write = (dir: string, path: string, content = "x") => {
@@ -120,5 +120,20 @@ describe("the file count", () => {
     expect(bundleWarningCommand({ bytes: BUNDLE_WARN, gzip: 2_048 * 1024 })).toBe(
       "::warning title=Worker bundle::57,344 KiB of 65,536 KiB (2,048 KiB gzipped). Warning from 57,344 KiB.",
     );
+  });
+
+  it("reports the largest twin pack in the file-count line and summary when packs exist", () => {
+    const dir = join(tempDataDir(), "dist");
+    write(dir, "entries/p/m.html", "<html></html>");
+    expect(largestTwinPack(dir)).toBeNull();
+    write(dir, "data/v2/gen-1/twins/0.pack", "x".repeat(4096));
+    write(dir, "data/v2/gen-1/twins/127.pack", "x".repeat(12_288));
+    expect(largestTwinPack(dir)).toBe(12_288);
+    const count = countFiles(dir);
+    expect(count).toEqual({ total: 3, parts: { pages: 1, twins: 0, data: 2, "product sites": 0, other: 0 } });
+    const bundle = { bytes: 1_024 * 1024, gzip: 256 * 1024 };
+    expect(countLine(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
+    expect(countSummary(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
+    expect(twinPackWarningCommand(1024 * 1024)).toContain("raise TWIN_PACKS");
   });
 });
