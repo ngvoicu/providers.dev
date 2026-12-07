@@ -226,9 +226,8 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
 /** The console screenshots: made with example data (accounts at example.com, made-up keys). */
 const shot = (page: string, alt: string) => ({ page, alt });
 const accounts = shot("accounts", "The console's Accounts page. Chips read 10 accounts, 7 working, 1 signed out, 1 cooling down, 1 off. A Claude card lists a subscription, alex@example.com, Working, priority 10, and an API key at api.anthropic.com, Working, priority 0. A ChatGPT · OpenAI card lists a subscription that is signed out, with a Sign in again button; a second subscription, team@example.com, Working, 1 model cooling down; and an API key at api.openai.com. A Gemini API key is off.");
-// Captured before the rename to virtual models in Provimux 8.1.15-pmx.2 (provimux-ui v1.29.5-pmx.2): the Models page
-// image still visually shows the earlier console labels, so its alt text states what the image shows until recaptured.
-const models = shot("models", "The console's Models page. Chips read 13 names, 2 of yours, 7 served by more than one account, 3 cooling down. Under Your names: opus with 4 accounts (a Claude subscription, cooling down, 46 min left (quota), priority 10; a Devin subscription, priority 5; a Claude API key at api.anthropic.com and an OpenRouter API key at openrouter.ai, both priority 0), then qwen-coder, served by an OpenRouter API key. Under Used in the last 30 days: claude-opus-5-5 with 2 accounts and 1508 requests, its subscription cooling down; gpt-6.1-terra with 3 accounts and 767 requests, one of them a subscription cooling down, 18 min left (quota); claude-sonnet-5-5 with 2 accounts.");
+// Captured from provimux-ui v1.29.5-pmx.2 with example data.
+const models = shot("models", "The console's Models page, with the Serve only virtual models card off (all 13 names served, 2 of them virtual models). Chips read 13 names, 2 virtual models, 7 served by more than one account, 3 cooling down. Under Virtual models: opus (Virtual model) with 4 accounts (a Claude subscription, cooling down, 46 min left (quota), priority 10; a Devin subscription, priority 5; a Claude API key at api.anthropic.com and an OpenRouter API key at openrouter.ai, both priority 0), then qwen-coder (Virtual model), served by an OpenRouter API key. Under Used in the last 30 days: claude-opus-5-5 with 2 accounts and 1508 requests, its subscription cooling down; gpt-6.1-terra with 3 accounts and 767 requests, its top two subscriptions visible with the second cooling down, 18 min left (quota).");
 
 /**
  * A part of a console page, cropped: a wide crop from `from` pixels of the window up, and the console's own phone
@@ -236,13 +235,13 @@ const models = shot("models", "The console's Models page. Chips read 13 names, 2
  * records them, so a virtual model shows its accounts and no count.
  */
 interface Crop { name: string; alt: string; from: number; wide: { width: number; height: number }; narrow: { width: number; height: number } }
-/** Virtual model card on Models (captured before the Provimux 8.1.15-pmx.2 rename; alt text states what the image shows). */
+/** Virtual model card on Models (captured from provimux-ui v1.29.5-pmx.2 with example data). */
 const virtualModel: Crop = {
   name: "virtual-model",
-  alt: "A name on the console's Models page: opus, Your name, 4 accounts. 1: a Claude subscription, alex@example.com, sends claude-opus-5-5, cooling down, 46 min left (quota), priority 10. 2: a Devin subscription, alex@example.com, sends devin/claude-opus-5-5, priority 5. 3, shared: a Claude API key at api.anthropic.com sends claude-opus-5-5, priority 0, and an OpenRouter API key at openrouter.ai sends anthropic/claude-opus-5.5, priority 0.",
+  alt: "A virtual model card on the console's Models page: opus, Virtual model, 4 accounts. 1: a Claude subscription, alex@example.com, sends claude-opus-5-5, cooling down, 46 min left (quota), priority 10. 2: a Devin subscription, alex@example.com, sends devin/claude-opus-5-5, priority 5. 3, shared: a Claude API key at api.anthropic.com sends claude-opus-5-5, priority 0, and an OpenRouter API key at openrouter.ai sends anthropic/claude-opus-5.5, priority 0.",
   from: 640,
   wide: { width: 744, height: 318 },
-  narrow: { width: 424, height: 458 },
+  narrow: { width: 424, height: 482 },
 };
 const savings: Crop = {
   name: "savings",
@@ -251,10 +250,10 @@ const savings: Crop = {
   wide: { width: 1162, height: 733 },
   narrow: { width: 424, height: 620 },
 };
-/** "Serve only virtual models" switch preview, switched but not on yet (captured on provimux-ui v1.29.2-pmx.6, gateway v8.1.3-pmx.2, before the Provimux 8.1.15-pmx.2 rename; alt text states what the image shows). */
+/** "Serve only virtual models" switch preview, switched but not on yet (captured from provimux-ui v1.29.5-pmx.2 with example data). */
 const onlyVirtualModels: Crop = {
   name: "only-virtual-models",
-  alt: "The Serve only my names card on the console's Models page, switched but not on yet. 10 names will stop being served. 2 of them were used in the last 30 days. Stay served, 3: claude-opus-5-5, with a button to stop keeping it, opus and qwen-coder. Used in the last 30 days, 2, with a Keep all 2 button: gpt-6.1-terra, 767 requests in 30 days, served by a Codex subscription ×2 and a Codex API key, paid per token, and claude-sonnet-5-5, 348 requests in 30 days, served by a Claude subscription and a Claude API key, paid per token, each with Keep. Not used in 30 days, 8, folded. At the bottom: 2 names your tools used are not kept: a tool that asks for one will get an error. Buttons: Cancel, and Turn on: 2 used names will be refused.",
+  alt: "The Serve only virtual models card on the console's Models page, switched but not on yet. 10 names will stop being served. 2 of them were used in the last 30 days. Stay served, 3: claude-opus-5-5, with a button to stop keeping it, opus and qwen-coder. Used in the last 30 days, 2, with a Keep all 2 button: gpt-6.1-terra, 767 requests in 30 days, served by a Codex subscription ×2 and a Codex API key, paid per token, and claude-sonnet-5-5, 348 requests in 30 days, served by a Claude subscription and a Claude API key, paid per token, each with Keep. Not used in 30 days, 8, folded. At the bottom: 2 names your tools used are not kept: a tool that asks for one will get an error. Buttons: Cancel, and Turn on: 2 used names will be refused.",
   from: 900,
   wide: { width: 1154, height: 574 },
   narrow: { width: 424, height: 818 },
