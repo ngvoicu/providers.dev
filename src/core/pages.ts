@@ -4,7 +4,7 @@
 // build hands over compiled (`articles`) and this module only sets into the shell.
 import { refFromPath } from "./api.ts";
 import { ARTICLES, articleHead, articleHref, articleHtml, articlesHtml, type Article } from "./articles.ts";
-import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One, type V2Page } from "./catalog-view.ts";
+import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
@@ -24,7 +24,7 @@ import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario }
 import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
-import type { SummaryJSON } from "./v2/contract.ts";
+import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
 
 export interface PageDeps {
   /** Dispatch the same HTTP handler used by external API callers, over the publication being built. */
@@ -131,7 +131,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
       if (path === "/") {
         const parsed = parseQuery(new URLSearchParams(SITE_DEFAULT), true);
         if (!parsed.ok) throw new ApiError(400);
-        const [result, facets] = await Promise.all([read<V2Page<SummaryJSON>>(`/api/v2/entries?${serializeQuery(parsed.query)}`), one<Facets>("/api/v1/facets")]);
+        const [result, facets] = await Promise.all([read<Envelope<Summary>>(`${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(parsed.query)}`), one<Facets>("/api/v1/facets")]);
         const about = catalogMeta(meta, result, true);
         view = { ...about, html: catalogHtml(result, parsed.query, facets, meta, new URL("/", deps.site), today), canonical: "/", ld: homeGraph(meta, about) };
       } else if (path === "/providers") {

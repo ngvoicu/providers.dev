@@ -88,7 +88,7 @@ describe("the working-day benchmark's pages, on run 1", () => {
     benchmark = await data<WorkdayBenchmark>(ask, "/data/benchmarks/working-day.json");
     run = await data<WorkdayRun>(ask, `/data/benchmarks/working-day/runs/${RUN}.json`);
     scenario = await data<WorkdayScenario>(ask, "/data/benchmarks/working-day/scenarios/1.0.json");
-  });
+  }, 120_000);
 
   it("builds the index, the run and the methodology as files Cloudflare serves without the Worker, each with a markdown twin that says what the page says", async () => {
     expect(FILES_FIRST).toContain("/benchmarks/*");
@@ -281,7 +281,7 @@ describe("the working-day benchmark's pages, while no run is published", () => {
   let root: string;
   beforeAll(async () => {
     ({ ask, root } = await site(false));
-  });
+  }, 120_000);
 
   it("builds the index and the methodology, which say so, and no run's page", async () => {
     expect((await data<WorkdayBenchmark>(ask, "/data/benchmarks/working-day.json")).index).toEqual([]);

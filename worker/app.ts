@@ -19,8 +19,8 @@ import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-sit
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { handlePublicData, handleV2, isV2, retiredV1Response, type readingDirectory } from "../src/core/v2/api.ts";
-import { isPrivateV2Asset, isRetiredV1 } from "../src/core/v2/routes.ts";
+import { handleCatalogEntries, handlePublicData, handleV2, isV2, retiredV1Response, type readingDirectory } from "../src/core/v2/api.ts";
+import { INTERNAL_CATALOG_ENTRIES, isPrivateV2Asset, isRetiredV1, normalizeAssetPath } from "../src/core/v2/routes.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -133,11 +133,25 @@ async function servedPage(request: Request, env: Env, meta: Meta): Promise<Respo
  * The API's data for one request: the bundle, and the build's files through ASSETS. A file missing is null; a read
  * that fails otherwise is an error, answered 503 below.
  */
+// eslint-disable-next-line no-control-regex
+const UNSAFE_INTERNAL_ASSET_PATH = /[%?#\\\x00-\x1f\x7f]/;
+
+function isInternalBuildPath(path: string): boolean {
+  return path === "/site-shell" || path.startsWith("/site-shell/")
+    || path === "/reference-content" || path.startsWith("/reference-content/")
+    || path === "/snapshots" || path.startsWith("/snapshots/")
+    || path === "/current.json";
+}
+
 function apiData(bundle: BundleData, env: Env, origin: string): ApiData {
   return {
     ...bundle,
     async asset(path) {
-      const response = await env.ASSETS.fetch(new Request(new URL(path, origin)));
+      // Defense in depth: reject any encoded, query, fragment, backslash, control, or non-canonical path.
+      if (!path.startsWith("/") || UNSAFE_INTERNAL_ASSET_PATH.test(path)) return null;
+      const target = new URL(path, origin);
+      if (target.origin !== origin || target.pathname !== path || target.search !== "" || target.hash !== "") return null;
+      const response = await env.ASSETS.fetch(new Request(target));
       if (response.ok) return response;
       if (response.status === 404) return null;
       throw new Error(`ASSETS answered ${response.status} for ${path}.`);
@@ -164,17 +178,23 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   if (isPrivateV2Asset(url.pathname)) return new Response(null, { status: 404 });
   if (isRetiredV1(url.pathname)) return retiredV1Response(request);
   const v2 = isV2(url.pathname);
+  const catalog = url.pathname === INTERNAL_CATALOG_ENTRIES;
   const data = url.pathname.startsWith("/data/");
   const page = isPage(url.pathname);
   // The sitemaps, written by the build at the root of the site (src/core/crawl.ts), with the publication's headers.
   const sitemap = SITEMAP_PATH.test(url.pathname);
   // What agents read first: /llms.txt, from the publication, and the API catalogue (src/core/agents.ts).
   const agents = url.pathname === "/llms.txt" || url.pathname === "/.well-known/api-catalog";
-  if (url.pathname.startsWith("/site-shell") || url.pathname.startsWith("/reference-content") || url.pathname.startsWith("/snapshots/") || url.pathname === "/current.json") return new Response("Not found", { status: 404 });
-  if (!v2 && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
-    // A file of the site's root (robots.txt, the icons). Build-internal files (.html, .gz, .deflate) are not addresses
-    // of the site; a missing file gets an empty 404, as before the pages were files.
-    if (/\.(html|gz|deflate)$/i.test(url.pathname)) return new Response(null, { status: 404 });
+  const normalizedPath = normalizeAssetPath(url.pathname);
+  if (isInternalBuildPath(url.pathname) || (normalizedPath !== null && isInternalBuildPath(normalizedPath))) {
+    return new Response(request.method === "HEAD" ? null : "Not found", { status: 404 });
+  }
+  if (!v2 && !catalog && !data && !page && !sitemap && !agents && /\.[a-z0-9]+$/i.test(url.pathname)) {
+    // A file of the site's root (robots.txt, the icons). Build-internal files (.html, .gz, .deflate) and encoded/traversal
+    // paths are not addresses of the site; a missing file gets an empty 404, as before the pages were files.
+    if (normalizedPath === null || /\.(html|gz|deflate)$/i.test(url.pathname) || /\.(html|gz|deflate)$/i.test(normalizedPath)) {
+      return new Response(null, { status: 404 });
+    }
     const file = await env.ASSETS.fetch(request);
     return file.status === 404 ? new Response(null, { status: 404 }) : file;
   }
@@ -185,6 +205,7 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
   try {
     const snapshot = apiData(bundle(), env, url.origin);
     if (v2) return await handleV2(request, snapshot, directory);
+    if (catalog) return await handleCatalogEntries(request, snapshot, directory);
     if (url.pathname === "/llms.txt" || sitemap) {
       if (request.method !== "GET" && request.method !== "HEAD") return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
       // Written by the build (scripts/lib/build-pages.ts), passed through with the publication's headers.
@@ -201,7 +222,14 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
     return await servedPage(request, env, snapshot.meta);
   } catch {
     // A temporary failure: 503 with Retry-After, never cached.
-    const headers = { "Cache-Control": "no-store", "Retry-After": String(RETRY_AFTER_S), "Content-Type": v2 ? "application/json" : "text/plain; charset=utf-8", "Access-Control-Allow-Origin": "*" };
-    return new Response(request.method === "HEAD" ? null : v2 ? JSON.stringify({ error: { code: "snapshot_incomplete", message: "The published snapshot is unavailable. Try again shortly." } }) : "The published snapshot is unavailable. Try again shortly.", { status: 503, headers });
+    const jsonError = v2 || catalog;
+    const headers: Record<string, string> = {
+      "Cache-Control": "no-store",
+      "Retry-After": String(RETRY_AFTER_S),
+      "Content-Type": jsonError ? "application/json; charset=utf-8" : "text/plain; charset=utf-8",
+      "X-Content-Type-Options": "nosniff",
+      ...(catalog ? { "X-Robots-Tag": "noindex" } : { "Access-Control-Allow-Origin": "*" }),
+    };
+    return new Response(request.method === "HEAD" ? null : jsonError ? JSON.stringify({ error: { code: "snapshot_incomplete", message: "The published snapshot is unavailable. Try again shortly." } }) : "The published snapshot is unavailable. Try again shortly.", { status: 503, headers });
   }
 }

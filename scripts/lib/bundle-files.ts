@@ -54,8 +54,8 @@ export function publishedData(published: string, files: (path: string) => string
   };
 }
 
-/** The bundle files imported by worker/bundle.ts and worker/index.ts (legacy v1 summaries/models/exports are excluded). */
-const WORKER_BUNDLE_FILES = [BUNDLE_FILES.meta, BUNDLE_FILES.rows, BUNDLE_FILES.providers] as const;
+/** The bundle files imported by worker/bundle.ts and worker/index.ts (legacy v1 models/exports are excluded). */
+const WORKER_BUNDLE_FILES = [BUNDLE_FILES.meta, BUNDLE_FILES.rows, BUNDLE_FILES.providers, BUNDLE_FILES.summaries] as const;
 
 /** The bundle of a published folder into the Worker's folder of generated modules (worker/generated/), whole or not at all. */
 export function placeBundle(published: string, generated: string): void {

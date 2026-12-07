@@ -8,7 +8,7 @@ import { RETRY_AFTER_S } from "../pages.ts";
 import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
 import { page } from "../resources.ts";
 import type { EntryJSON, Meta, ProviderHeader, Snapshot, SummaryJSON } from "./contract.ts";
-import { API_VERSION, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
+import { API_VERSION, INTERNAL_CATALOG_ENTRIES, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
 
 export const isV2 = (path: string): boolean => path === V2_BASE || path.startsWith(`${V2_BASE}/`);
 
@@ -43,16 +43,16 @@ export async function handlePublicData(request: Request, data: ApiData): Promise
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const target = publicDataAsset(new URL(request.url).pathname);
-  if (!target) return new Response("Not found", { status: 404 });
   const head = request.method === "HEAD";
+  const target = publicDataAsset(new URL(request.url).pathname);
+  if (!target) return new Response(head ? null : "Not found", { status: 404 });
   if (target.kind === "notice") {
     return new Response(head ? null : noticeText(data.meta), {
       headers: apiHeaders(data.meta, { "Content-Type": "text/plain; charset=utf-8" }),
     });
   }
   const asset = await data.asset(target.path);
-  if (!asset) return new Response("Not found", { status: 404 });
+  if (!asset) return new Response(head ? null : "Not found", { status: 404 });
   if (head) await asset.body?.cancel();
   const contentType = target.kind === "license" ? "text/plain; charset=utf-8" : "application/json; charset=utf-8";
   return new Response(head ? null : asset.body, { headers: apiHeaders(data.meta, { "Content-Type": contentType }) });
@@ -62,7 +62,7 @@ const providerId = /^[a-z0-9][a-z0-9._-]*$/;
 type PublishedSnapshot = z.infer<typeof Snapshot>;
 type Header = z.infer<typeof ProviderHeader>;
 interface V2Index { meta: PublishedSnapshot; providers: Header[]; entries: SummaryJSON[] }
-interface BrowseRow extends QueryRow { summary: SummaryJSON }
+interface BrowseRow extends QueryRow { summary: SummaryJSON; bundleRow: QueryRow }
 
 const sameSnapshot = (a: PublishedSnapshot, b: PublishedSnapshot): boolean =>
   a.contract_version === b.contract_version && a.generated_at === b.generated_at && a.dataset_version === b.dataset_version;
@@ -96,7 +96,7 @@ function browseIndex(index: V2Index, data: BundleData) {
     const summary = summaries.get(row.ref);
     if (!summary) throw new Error(`Missing v2 summary ${row.ref}.`);
     return {
-      ...row, summary,
+      ...row, summary, bundleRow: row,
       name: summary.name, family: summary.family, canonical_id: summary.canonical_id, type: summary.type,
       origin: summary.origin, cache: summary.cache, release_date: summary.release_date, verified: summary.verified,
       context: summary.limits.context, max_output: summary.limits.max_output, evaluation_count: summary.evaluation_count,
@@ -230,4 +230,75 @@ export async function handleV2(request: Request, data: ApiData, directory?: Retu
   if (values.some((value) => value === undefined)) return incomplete();
   const key = `${V2_PATHS.entries}/${provider}/${encodeURIComponent(model)}?expand=${expand!.join(",")}`;
   return send(key, () => JSON.stringify({ meta: snapshot, data: { ...(values[0] as EntryJSON), ...Object.fromEntries(expand!.map((part, index) => [part, values[index + 1]])) } }));
+}
+
+const encoder = new TextEncoder();
+const COMMA = encoder.encode(",");
+const ENTRIES_TAIL = encoder.encode("]}");
+
+function concatBytes(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+  const total = chunks.reduce((sum, chunk) => sum + chunk.byteLength, 0);
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+/**
+ * Internal same-origin endpoint (`GET /_catalog/entries`) powering the interactive homepage table.
+ * Queries and orders via the exact same v2 catalog index as `/api/v2/entries` so counts and row order
+ * match `#api-link`/`#api-copy` 100%, then hydrates each entry's rich Summary bytes from `summaries.bin`.
+ */
+export async function handleCatalogEntries(request: Request, data: ApiData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
+  const head = request.method === "HEAD";
+  const baseHeaders = (extra: Record<string, string> = {}) => new Headers({
+    "Content-Type": "application/json; charset=utf-8",
+    "Cache-Control": "public, max-age=300, stale-while-revalidate=3600",
+    "X-Content-Type-Options": "nosniff",
+    "X-Robots-Tag": "noindex",
+    "X-Dataset-Version": data.meta.dataset_version,
+    "X-Dataset-Generated-At": data.meta.generated_at,
+    "X-Upstream-Fetched-At": data.meta.upstream.fetched_at,
+    ...extra,
+  });
+  const fail = (status: number, code: string, message: string, extra?: Record<string, string>) =>
+    new Response(head ? null : JSON.stringify({ error: { code, message } }), {
+      status, headers: baseHeaders({ "Cache-Control": "no-store", ...extra }),
+    });
+  if (request.method !== "GET" && !head) {
+    return fail(405, "method_not_allowed", "Method not allowed. Use GET or HEAD.", { Allow: "GET, HEAD" });
+  }
+  const url = new URL(request.url);
+  const query = parseQuery(url.searchParams);
+  if (!query.ok) return fail(400, "invalid_parameters", "One or more query parameters are not valid.");
+  const catalog = directory?.catalog(data);
+  if (!catalog) {
+    return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
+  }
+  const today = query.query.max_age_months === undefined ? undefined : utcToday();
+  const { data: rows, ...counts } = runQuery(catalog.rows, query.query, today);
+  const slices = rows.map((row) => data.summary(row.bundleRow));
+  if (slices.some((slice) => slice.byteLength === 0)) {
+    return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
+  }
+  const etag = await representationTag(`${data.meta.dataset_version}:${data.meta.generated_at}:${API_VERSION}:${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(query.query)}:${today ?? ""}`);
+  const headers = baseHeaders({ ETag: etag });
+  if (etagMatches(request, etag)) return new Response(null, { status: 304, headers });
+  if (head) return new Response(null, { status: 200, headers });
+  const metaEnvelope = {
+    dataset_version: data.meta.dataset_version,
+    generated_at: data.meta.generated_at,
+    upstream_fetched_at: data.meta.upstream.fetched_at,
+  };
+  const prefix = encoder.encode(`{"meta":${JSON.stringify(metaEnvelope)},"total":${counts.total},"limit":${counts.limit},"offset":${counts.offset},"next_offset":${counts.next_offset},"data":[`);
+  const chunks: Uint8Array[] = [prefix];
+  for (let i = 0; i < slices.length; i++) {
+    if (i > 0) chunks.push(COMMA);
+    chunks.push(slices[i]!);
+  }
+  chunks.push(ENTRIES_TAIL);
+  return new Response(concatBytes(chunks), { status: 200, headers });
 }

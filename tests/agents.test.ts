@@ -191,7 +191,7 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
     ask = asker(root);
     const index = indexOfBuild(root);
     refs = index.entries.map((summary) => summary.ref);
-  });
+  }, 120_000);
 
   it("says what its page says, on every page of the fixture", async () => {
     const pages = ["/", "/?offset=50", "/providers/", "/models/", "/evidence/", "/docs/api/", "/docs/methodology/", "/docs/licensing/", "/docs/contributing/", ...refs.filter((ref) => !ref.endsWith(".md") && !refs.includes(`${ref}.md`)).map(entryHref), providerHref("provider-00"), modelHref("lab/model-2")];

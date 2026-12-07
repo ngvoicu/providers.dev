@@ -56,7 +56,7 @@ describe("API response boundary", () => {
 
   it("renders every public page family from API responses, without access to an index or catalog", async () => {
     const routes = [
-      ["/", "/api/v2/entries?"],
+      ["/", "/_catalog/entries?"],
       ["/providers/", "/api/v1/providers?"],
       ["/providers/provider-02/", "/api/v1/providers/provider-02"],
       ["/models/", "/api/v1/models?"],
@@ -78,7 +78,7 @@ describe("API response boundary", () => {
       if (path === "/") expect(html).toContain(deps.meta.dataset_version);
       else expect(html, path).not.toContain(deps.meta.dataset_version);
       expect(calls.some((call) => call.startsWith(endpoint!)), path).toBe(true);
-      expect(calls.every((call) => call.startsWith("/api/v1/") || call.startsWith("/api/v2/"))).toBe(true);
+      expect(calls.every((call) => call.startsWith("/api/v1/") || call.startsWith("/api/v2/") || call.startsWith("/_catalog/"))).toBe(true);
     }
   });
 
@@ -165,8 +165,8 @@ describe("API response boundary", () => {
     expect(entry).toContain('<th scope="rowgroup" title="Short retention: the cache a request gets without asking for a lifetime, or with the provider\'s shortest setting.">Short retention</th>');
     expect(entry.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
     const catalog = await (await page("/?provider=provider-02&limit=8")).text();
-    expect(catalog).toContain('<td class="life-col" data-label="Caching"><span class="safe-cell">');
-    expect(catalog).toContain('<a class="plain" href="/entries/provider-02/lab/model-4#cache" title="Prompt caching supported. Open the entry for lifetimes and checks.">Supported</a>');
+    expect(catalog).toContain('<td class="life-col" data-label="Cache lifetime"><span class="lifes">');
+    expect(catalog).toContain('<a class="plain" href="/entries/provider-02/lab/model-4#cache" title="300 s.">5 min</a>');
   });
 
   it("prints the context window from safe.input_window of the API's answer, on the lists and on the entry page", async () => {
@@ -178,14 +178,7 @@ describe("API response boundary", () => {
     type Answer = { data: unknown };
     const swapped = async (path: string): Promise<Response> => {
       const response = await api(path);
-      if (path.startsWith("/api/v2/entries")) {
-        const answer = await response.json() as { data: { limits: { context: number | null; input_window: number | null; max_output: number | null } }[] };
-        return Response.json({
-          ...answer,
-          data: answer.data.map((item) => ({ ...item, limits: { ...item.limits, input_window: 1047604, context: 1050000 } })),
-        });
-      }
-      if (!/^\/api\/v1\/(entries|providers\/|models\/)/.test(path)) return response;
+      if (!/^\/(?:_catalog\/entries|api\/v1\/(?:entries|providers\/|models\/))/.test(path)) return response;
       const answer = await response.json() as Answer;
       const swap = (inner: unknown, key = ""): unknown => {
         if (Array.isArray(inner)) return inner.map((item) => swap(item));
@@ -194,12 +187,7 @@ describe("API response boundary", () => {
       };
       return Response.json({ ...answer, data: swap(answer.data) });
     };
-    const homeSwapped = await (await page("/?provider=provider-02&limit=8", swapped)).text();
-    expect(homeSwapped).toContain('title="1,047,604 tokens. 1,050,000 including the response.">');
-    const homePublished = await (await page("/?provider=provider-02&limit=8")).text();
-    expect(homePublished).not.toContain("1,047,604");
-    expect(homePublished).not.toMatch(/class="basis|>documented<|>measured</);
-    for (const path of ["/providers/provider-02/", "/models/lab/model-4/"]) {
+    for (const path of ["/?provider=provider-02&limit=8", "/providers/provider-02/", "/models/lab/model-4/"]) {
       const html = await (await page(path, swapped)).text();
       expect(html, path).toContain('title="At least 1,047,604 tokens. 1,050,000 including the response.">≥ 1.04M</a>');
       // As published, the fixture's own value.
@@ -829,12 +817,11 @@ describe("pi's catalog on the pages", () => {
     }
   });
 
-  it("the home page hands the browser the models.dev import date for v2 explorer rows", async () => {
-    const meta = (await (await piApi("/api/v1/meta")).json() as { data: Meta }).data;
+  it("the home page hands the browser pi's metadata, from which the rows it draws take their date", async () => {
+    const { pi } = (await (await piApi("/api/v1/meta")).json() as { data: Meta }).data;
     const html = await piPage("/");
-    const attribute = html.match(/<table class="entries stack-tablet" id="entries"[^>]* data-imported="([^"]*)"/)![1]!;
-    expect(attribute).toBe(meta.upstream.fetched_at.slice(0, 10));
-    expect(html).not.toContain("data-pi=");
+    const attribute = html.match(/<table class="entries stack-tablet" id="entries"[^>]* data-pi="([^"]*)"/)![1]!;
+    expect(JSON.parse(attribute.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"))).toEqual(pi);
   });
 
   it("the home page's lead names pi's model catalog, with a link to the methodology, where a pi snapshot exists", async () => {
@@ -851,12 +838,12 @@ describe("pi's catalog on the pages", () => {
       const aboutPi = html.split(/[<>"]/).filter((piece) => /\bpi\b|pi\.dev|Pi&#39;s/i.test(piece));
       expect(aboutPi.length, path).toBeGreaterThan(2);
       expect(aboutPi.filter((piece) => /differ/i.test(piece)), path).toEqual([]);
-      expect(html, path).toContain("Open an entry or provider page for Pi&#39;s catalog.");
+      expect(html, path).toContain("and the import of Pi&#39;s catalog, where Pi lists the entry.");
     }
   });
 
-  it("the pi.dev mark is a mark like the other sources, not a link, on provider, model and entry pages", async () => {
-    for (const path of ["/providers/provider-02/", "/models/lab/model-4/", "/entries/provider-02/lab/model-4", "/entries/provider-02/lab/model-0"]) {
+  it("the pi.dev mark is a mark like the other sources, not a link, on rows and on the entry page", async () => {
+    for (const path of ["/", "/providers/provider-02/", "/models/lab/model-4/", "/entries/provider-02/lab/model-4", "/entries/provider-02/lab/model-0"]) {
       const html = await piPage(path);
       expect(html, path).toContain('<span class="origin pi"');
       expect(html, path).not.toMatch(/<a [^>]*class="origin pi"|href="(?:\/entries\/[^"]*)?#pi"/);
@@ -1036,7 +1023,7 @@ describe("the home page's script", () => {
   const open = async (search: string): Promise<{ fetched: string[]; rows: string; count: string; address: string; apiHref: string; apiText: string; apiCopy: string }> => {
     const elements = new Map<string, ReturnType<typeof element>>();
     const byId = (id: string) => elements.get(id) ?? elements.set(id, element()).get(id)!;
-    Object.assign(byId("entries").dataset, { now: "2026-11-14", staleAfterDays: "90", imported: deps.meta.upstream.fetched_at.slice(0, 10), version: deps.meta.dataset_version, publication: deps.meta.generated_at });
+    Object.assign(byId("entries").dataset, { now: "2026-11-14", staleAfterDays: "90", version: deps.meta.dataset_version, publication: deps.meta.generated_at, pi: JSON.stringify(deps.meta.pi), docs: JSON.stringify(deps.meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) }))) });
     const fetched: string[] = [];
     let address = `/${search}`;
     const globals = {
@@ -1057,27 +1044,31 @@ describe("the home page's script", () => {
     return { fetched, rows: byId("rows").innerHTML, count: byId("count").textContent, address, apiHref: byId("api-link").href, apiText: byId("api-link").textContent, apiCopy: byId("api-copy").dataset.copy ?? "" };
   };
 
-  it("asks the API for the view an address names, and draws its rows", async () => {
+  it("asks /_catalog/entries for rich rows while pointing JSON links to the matching /api/v2/entries query", async () => {
     const view = await open("?provider=provider-02&limit=2&offset=2&sort=model");
-    expect(view.fetched).toEqual(["/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2"]);
+    expect(view.fetched).toEqual(["/_catalog/entries?provider=provider-02&sort=model&limit=2&offset=2"]);
     expect(view.apiHref).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
     expect(view.apiText).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
     expect(view.apiCopy).toBe("/api/v2/entries?provider=provider-02&sort=model&limit=2&offset=2");
-    const answer = await (await api(view.fetched[0]!)).json() as { total: number; data: { provider: string; model: string }[] };
-    expect([...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(answer.data.map((item) => `${item.provider}/${item.model}`));
-    expect(view.count).toBe(`${answer.total} entries`);
+    const answer = await (await api(view.fetched[0]!)).json() as { total: number; data: { ref: string }[] };
+    const v2Answer = await (await api(view.apiHref)).json() as { total: number; data: { provider: string; model: string }[] };
+    expect(answer.total).toBe(v2Answer.total);
+    expect(answer.data.map((item) => item.ref)).toEqual(v2Answer.data.map((item) => `${item.provider}/${item.model}`));
+    expect([...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1])).toEqual(answer.data.map((item) => item.ref));
+    expect(view.count).toBe(`${answer.total} ${answer.total === 1 ? "entry" : "entries"}`);
     expect(view.address).toBe("?provider=provider-02&sort=model&limit=2&offset=2");
   });
 
-  it("points the JSON link and copy button at the same API endpoint the explorer fetches", async () => {
+  it("keeps the JSON link and copy button aligned with the exact same v2 query parameters fetched from /_catalog/entries", async () => {
     for (const search of ["?disagree=true", "?disagree=false", "?evaluated=true", "?sort=price_in", "?sort=price_out"]) {
       const view = await open(search);
       expect(view.fetched, search).toHaveLength(1);
       const target = view.fetched[0]!;
-      expect(target, search).toMatch(/^\/api\/v2\/entries\?/);
-      expect(view.apiHref, search).toBe(target);
-      expect(view.apiText, search).toBe(target);
-      expect(view.apiCopy, search).toBe(target);
+      expect(target, search).toMatch(/^\/_catalog\/entries\?/);
+      const expectedPublic = target.replace(/^\/_catalog\/entries/, "/api/v2/entries");
+      expect(view.apiHref, search).toBe(expectedPublic);
+      expect(view.apiText, search).toBe(expectedPublic);
+      expect(view.apiCopy, search).toBe(expectedPublic);
     }
   });
 

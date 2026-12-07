@@ -1,9 +1,13 @@
-// Enhance the server-rendered table. Every filter and sort is answered by public API v2 (/api/v2/entries).
-import type { V2Page } from "../core/catalog-view.ts";
+// Enhance the server-rendered table. Interactive queries fetch the internal same-origin `/_catalog/entries`
+// endpoint (which shares the exact v2 query index and row order of `/api/v2/entries` while hydrating rich Summary rows);
+// the visible JSON link and copy button always point to public `/api/v2/entries`.
+import type { Envelope } from "../core/catalog-view.ts";
+import type { Summary } from "../core/entries.ts";
 import { exact, type Today } from "../core/format.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT, type Query, type SortKey } from "../core/query.ts";
-import { catalogRowHtml, catalogTableHead } from "../core/v2/catalog-rows.ts";
-import type { SummaryJSON } from "../core/v2/contract.ts";
+import { rowHtml, tableHead } from "../core/render.ts";
+import type { MetaPi } from "../core/schema.ts";
+import { INTERNAL_CATALOG_ENTRIES } from "../core/v2/routes.ts";
 
 const form = document.getElementById("filters") as HTMLFormElement;
 const table = document.getElementById("entries") as HTMLTableElement;
@@ -17,10 +21,16 @@ const empty = document.getElementById("empty") as HTMLElement;
 const failed = document.getElementById("failed") as HTMLElement;
 const apiLink = document.getElementById("api-link") as HTMLAnchorElement;
 const apiCopy = document.getElementById("api-copy") as HTMLButtonElement;
-// Today, the published stale threshold (`stale_after_days` of /api/v2/meta) and the models.dev import date, as the
-// server wrote them for this page. A new publication reloads the page, so these always match the rows' publication.
-const today: Pick<Today, "date" | "stale_after_days"> = { date: new Date(table.dataset.now ?? Date.now()), stale_after_days: Number(table.dataset.staleAfterDays) };
-const imported = table.dataset.imported || undefined;
+// Today, the published stale threshold (`stale_after_days` of /api/v2/meta), and provider documentation sets
+// (`provider_docs` of /api/v2/meta), as the server wrote them for this page. A new publication reloads the page, so
+// these always match the rows' publication.
+const today: Today = {
+  date: new Date(table.dataset.now ?? Date.now()),
+  stale_after_days: Number(table.dataset.staleAfterDays),
+  docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [],
+};
+// Pi's catalog metadata (`pi` of /api/v2/meta), written by the server in the same way: the date beside each row's pi.dev mark.
+const pi = table.dataset.pi ? (JSON.parse(table.dataset.pi) as MetaPi) : undefined;
 
 const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "disagree"] as const;
 
@@ -112,10 +122,11 @@ async function render(): Promise<void> {
   const address = siteSearch();
   history.replaceState(null, "", address ? `?${address}` : location.pathname);
   const api = `/api/v2/entries${search ? `?${search}` : ""}`;
+  const endpoint = `${INTERNAL_CATALOG_ENTRIES}${search ? `?${search}` : ""}`;
   apiLink.href = api;
   apiLink.textContent = api;
   apiCopy.dataset.copy = api;
-  head.innerHTML = catalogTableHead({ sortable: true, sort: query.sort, order: query.order });
+  head.innerHTML = tableHead({ sortable: true, sort: query.sort, order: query.order });
   const sort = control("sort");
   const order = control("order");
   if (sort) sort.value = query.sort;
@@ -127,17 +138,18 @@ async function render(): Promise<void> {
   count.textContent = "Loading entries…";
   for (const link of [prev, next]) { link.removeAttribute("href"); link.setAttribute("aria-disabled", "true"); }
   try {
-    const response = await fetch(api, { cache: "no-cache", signal: request.signal });
+    const response = await fetch(endpoint, { cache: "no-cache", signal: request.signal });
     if (!response.ok) throw new Error(String(response.status));
-    const result = await response.json() as V2Page<SummaryJSON>;
+    const result = await response.json() as Envelope<Summary>;
     if (active !== request) return;
     // Reload the surrounding API-derived counts, filters and footer if publication changed.
     if (result.meta.dataset_version !== table.dataset.version || result.meta.generated_at !== table.dataset.publication) {
       location.reload();
       return;
     }
-    rows.innerHTML = result.data.map((entry) => catalogRowHtml(entry, { today, providerNames, imported })).join("");
-    count.textContent = `${exact(result.total)} entries`;
+    const imported = result.meta.upstream_fetched_at.slice(0, 10);
+    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, providerNames, imported, pi })).join("");
+    count.textContent = `${exact(result.total)} ${result.total === 1 ? "entry" : "entries"}`;
     page.textContent = `Page ${Math.floor(result.offset / result.limit) + 1} of ${exact(Math.max(1, Math.ceil(result.total / result.limit)))}`;
     const linkTo = (link: HTMLAnchorElement, offset: number | null): void => {
       if (offset === null) return;

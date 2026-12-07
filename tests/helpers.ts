@@ -6,8 +6,8 @@ import { join } from "node:path";
 import { stringify } from "yaml";
 import type { z } from "zod";
 import { handleApi, modelsFor, type ApiData } from "../src/core/api.ts";
-import { handleV2, isV2, readingDirectory } from "../src/core/v2/api.ts";
-import { V2_ASSETS, v2Generation } from "../src/core/v2/routes.ts";
+import { handleCatalogEntries, handleV2, isV2, readingDirectory } from "../src/core/v2/api.ts";
+import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, v2Generation } from "../src/core/v2/routes.ts";
 import { fromIndex } from "../src/core/bundle.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import {
@@ -713,10 +713,12 @@ export function depsFrom(publishedDir: string): Deps {
   return { ...bundleData(publishedDir), asset: publishedAsset(publishedDir, v2Generation(index)), index, v2 };
 }
 
-/** Dispatch either `/api/v1/` or `/api/v2/` against a test publication's `Deps`. */
+/** Dispatch `/api/v2/`, internal `/_catalog/entries`, or build-time `/api/v1/` against a test publication's `Deps`. */
 export function askApi(path: string, deps: Deps, site = "https://providers.dev"): Promise<Response> {
   const request = new Request(`${site}${path}`);
-  return isV2(new URL(request.url).pathname) ? handleV2(request, deps, deps.v2) : handleApi(request, deps);
+  const { pathname } = new URL(request.url);
+  if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, deps.v2);
+  return isV2(pathname) ? handleV2(request, deps, deps.v2) : handleApi(request, deps);
 }
 
 /** The data of another index or meta over the same files: the bundle the build would write of them. */

@@ -200,7 +200,7 @@ describe("the work of every route", () => {
     const provider = deps.index.providers[0]!.id;
     const generation = v2Generation(deps.meta);
     for (const path of [
-      "/api/v2/meta", "/data/NOTICE.txt", "/api/v2/entries?limit=200",
+      "/api/v2/meta", "/data/NOTICE.txt", "/api/v2/entries?limit=200", "/_catalog/entries?limit=50",
       `/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset: "0" })}`,
       `/api/v2/entries?provider=${provider}&limit=200&offset=0`,
       "/api/v2/providers", `/api/v2/providers/${provider}`,
@@ -239,7 +239,7 @@ describe("the work of every route", () => {
 describe("the product hosts", () => {
   it("never serve an API or data file: they are answered from their own folder before the API, and read nothing outside it", async () => {
     for (const { host, assets: folder } of [PROVIMUX, PI_CACHE_KEEPER, TEAMVSSOLO]) {
-      for (const path of ["/api.json", "/api.json.deflate", "/api/v1/catalog", "/api/v2/meta", "/api/v2/entries", "/data/v2/examples.json", "/data/index.json", "/data/index.json.gz", "/data/catalog.json", "/data/catalog.json.gz", "/data/index.json.deflate"]) {
+      for (const path of ["/api.json", "/api.json.deflate", "/api/v1/catalog", "/api/v2/meta", "/api/v2/entries", "/_catalog/entries", "/data/v2/examples.json", "/data/index.json", "/data/index.json.gz", "/data/catalog.json", "/data/catalog.json.gz", "/data/index.json.deflate"]) {
         const { assets, work } = counting(root);
         const response = await siteWorker(() => { throw new Error("A product host read the dataset."); }).fetch(new Request(`https://${host}${path}`, { headers: { "Accept-Encoding": "gzip" } }), { ASSETS: assets });
         await response.arrayBuffer();

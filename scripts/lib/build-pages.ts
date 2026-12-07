@@ -18,9 +18,9 @@ import { renderPage, type PageDeps } from "../../src/core/pages.ts";
 import type { Meta } from "../../src/core/schema.ts";
 import { sitePages, type TakenFile } from "../../src/core/site-files.ts";
 import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../../src/core/workday-view.ts";
-import { handleV2, isV2, readingDirectory } from "../../src/core/v2/api.ts";
+import { handleCatalogEntries, handleV2, isV2, readingDirectory } from "../../src/core/v2/api.ts";
 import { openapi as v2Openapi } from "../../src/core/v2/openapi.ts";
-import { V2_ASSETS, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
+import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { readJsonIfExists } from "./files.ts";
 import { articleRecords } from "./article-drafts.ts";
@@ -85,11 +85,14 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
   const kept = new Map<string, Promise<{ status: number; headers: [string, string][]; body: string }>>();
   const api = async (path: string): Promise<Response> => {
     const ask = () => {
-      if (isV2(path)) {
-        if (!hasV2 && path === V2_PATHS.openapi) return Promise.resolve(fallbackV2Openapi());
-        return handleV2(new Request(new URL(path, SITE)), deps, directory);
+      const request = new Request(new URL(path, SITE));
+      const { pathname } = new URL(request.url);
+      if (pathname === INTERNAL_CATALOG_ENTRIES) return handleCatalogEntries(request, deps, directory);
+      if (isV2(pathname)) {
+        if (!hasV2 && pathname === V2_PATHS.openapi) return Promise.resolve(fallbackV2Openapi());
+        return handleV2(request, deps, directory);
       }
-      return handleApi(new Request(new URL(path, SITE)), deps);
+      return handleApi(request, deps);
     };
     if (!REPEATED.has(path)) return ask();
     let answer = kept.get(path);

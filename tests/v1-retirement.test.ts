@@ -1,15 +1,19 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
+import type { Envelope } from "../src/core/catalog-view.ts";
 import { SITE } from "../src/core/crawl.ts";
-import { escapeHtml } from "../src/core/format.ts";
+import type { Summary } from "../src/core/entries.ts";
+import { escapeHtml, type Today } from "../src/core/format.ts";
 import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
+import { rowHtml } from "../src/core/render.ts";
+import type { MetaPi } from "../src/core/schema.ts";
+import { servedWithoutWorker } from "../src/core/served-pages.ts";
 import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v2/api.ts";
-import { catalogRowHtml } from "../src/core/v2/catalog-rows.ts";
 import type { SummaryJSON } from "../src/core/v2/contract.ts";
-import { v2Generation } from "../src/core/v2/routes.ts";
+import { INTERNAL_CATALOG_ENTRIES, publicDataAsset, v2Generation } from "../src/core/v2/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -69,9 +73,16 @@ const PRIVATE_V2_PATHS = [
   "/data/v2/",
   "/data/v2/meta.json",
   "/data/v2/examples.json",
+  "/data/V2/examples.json",
   "/data/%76%32/examples.json",
   "/data/benchmarks/../v2/examples.json",
+  "/data/benchmarks/%252e%252e/v2/examples.json",
+  "/data/benchmarks/%25252e%25252e/v2/examples.json",
+  "/data/benchmarks/%252e%252e/v2/gen/docs-api.txt%3F.json",
+  "/data/benchmarks/working-day/runs/..%2f..%2f..%2fv2/meta.json",
+  "/data/benchmarks/..\\v2\\examples.json",
   "/data/v2/%ZZ",
+  "/data/benchmarks/%252e%252e/v2/gen/%ZZ",
 ] as const;
 
 describe("retired API v1 and legacy /data/* routes", () => {
@@ -119,7 +130,7 @@ describe("retired API v1 and legacy /data/* routes", () => {
     expect(reads).toEqual([]);
   });
 
-  it("keeps private /data/v2/** returning 404 with zero asset reads, even under traversal or malformed encoding", async () => {
+  it("keeps private /data/v2/** returning 404 with zero asset reads, even under double/triple encoding, backslashes, or malformed encoding", async () => {
     const reads: string[] = [];
     const assets: AssetBinding = {
       async fetch(request) {
@@ -134,8 +145,41 @@ describe("retired API v1 and legacy /data/* routes", () => {
     for (const path of PRIVATE_V2_PATHS) {
       const response = await worker.fetch(new Request(`${SITE}${path}`), { ASSETS: assets });
       expect([path, response.status]).toEqual([path, 404]);
+      const head = await worker.fetch(new Request(`${SITE}${path}`, { method: "HEAD" }), { ASSETS: assets });
+      expect([path, head.status, await head.text()]).toEqual([path, 404, ""]);
     }
     expect(reads).toEqual([]);
+  });
+
+  it("restricts publicDataAsset() strictly to allowlisted licences, NOTICE.txt, and working-day benchmark paths", () => {
+    expect(publicDataAsset("/data/NOTICE.txt")).toEqual({ kind: "notice" });
+    expect(publicDataAsset("/data/LICENSE-models.dev.txt")).toEqual({ kind: "license", path: "/data/LICENSE-models.dev.txt" });
+    expect(publicDataAsset("/data/LICENSE-pi.txt")).toEqual({ kind: "license", path: "/data/LICENSE-pi.txt" });
+    expect(publicDataAsset("/data/benchmarks/working-day.json")).toEqual({ kind: "benchmark", path: "/data/benchmarks/working-day.json" });
+    expect(publicDataAsset("/data/benchmarks/working-day/runs/2026-12-01-openai-api-gpt-6.2-astra.json")).toEqual({
+      kind: "benchmark",
+      path: "/data/benchmarks/working-day/runs/2026-12-01-openai-api-gpt-6.2-astra.json",
+    });
+    expect(publicDataAsset("/data/benchmarks/working-day/scenarios/1.0.json")).toEqual({
+      kind: "benchmark",
+      path: "/data/benchmarks/working-day/scenarios/1.0.json",
+    });
+    for (const rejected of [
+      "/data/benchmarks/other.json",
+      "/data/benchmarks/working-day/extra/file.json",
+      "/data/benchmarks/working-day/runs/..json",
+      "/data/benchmarks/working-day/runs/...json",
+      "/data/benchmarks/working-day/runs/..%2f..%2fworking-day.json",
+      "/data/benchmarks/working-day/runs/a%2fb.json",
+      "/data/benchmarks/working-day/runs/a\\b.json",
+      "/data/benchmarks/working-day/runs/a%5cb.json",
+      "/data/benchmarks/%252e%252e/%252e%252e/site-shell/index.html%3F.json",
+      "/data/benchmarks/working-day.json%3Ffoo=1",
+      "/data/benchmarks/working-day.json%23frag",
+      "/data/benchmarks/x/../working-day.json",
+    ]) {
+      expect(publicDataAsset(rejected), rejected).toBeNull();
+    }
   });
 });
 
@@ -146,7 +190,13 @@ const builtReady = existsSync(join(published, "v2", "meta.json"))
   && existsSync(join(published, "bundle"))
   && existsSync(join(dist, "index.html"));
 
-describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on the built site", () => {
+const unescapeAttr = (value: string): string =>
+  value.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+
+const stripTags = (html: string): string =>
+  html.replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+
+describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_catalog/entries, and rich homepage parity on dist/", () => {
   function liveWorker() {
     const bundle = bundleData(published);
     const directory = readingDirectory(
@@ -154,21 +204,59 @@ describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on th
       readFileSync(join(published, "v2", "index.json"), "utf8"),
     );
     const worker = siteWorker(() => bundle, directory);
+    const reads: string[] = [];
     const assets: AssetBinding = {
       async fetch(input) {
-        const pathname = decodeURIComponent(new URL(typeof input === "string" ? input : input.url).pathname);
+        // Mirror Cloudflare asset URL normalization via WHATWG URL resolution.
+        const resolved = new URL(typeof input === "string" ? input : input.url);
+        const pathname = decodeURIComponent(resolved.pathname);
+        reads.push(pathname);
         const file = join(dist, pathname.endsWith("/") ? `${pathname}index.html` : pathname);
         return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
       },
     };
     const ask = (path: string, init?: RequestInit) => worker.fetch(new Request(`${SITE}${path}`, init), { ASSETS: assets });
-    return { bundle, ask };
+    return { bundle, directory, ask, reads };
   }
 
-  it("serves retained public licences, NOTICE.txt, and benchmarks, and returns 404 on .deflate or unknown /data/* files", async () => {
-    const { bundle, ask } = liveWorker();
+  it("blocks double/triple-encoded traversal, query smuggling, backslashes, and encoded internal paths with 404 and zero asset reads", async () => {
+    const { bundle, ask, reads } = liveWorker();
     const generation = v2Generation(bundle.meta);
+    const attacks = [
+      `/data/benchmarks/%252e%252e/v2/${generation}/entries/openai/0.json`,
+      `/data/benchmarks/%252e%252e/v2/${generation}/readings/openai.json`,
+      `/data/benchmarks/%252e%252e/v2/${generation}/openapi.json`,
+      `/data/benchmarks/%252e%252e/v2/${generation}/docs-api.txt%3F.json`,
+      `/data/benchmarks/%25252e%25252e/v2/${generation}/entries/openai/0.json`,
+      `/data/benchmarks/%252e%252e/%252e%252e/site-shell/index.html%3F.json`,
+      `/data/benchmarks/working-day/runs/..%2f..%2fworking-day.json`,
+      `/data/benchmarks/working-day/runs/..%5c..%5cworking-day.json`,
+      `/data/benchmarks/working-day/runs/..%252f..%252fworking-day.json`,
+      `/data/benchmarks/working-day/scenarios/..%2f..%2fworking-day.json`,
+      `/%72eference-content/docs/methodology.json`,
+      `/%73ite-shell/index.html%3F.txt`,
+      `/site-shell/index.html`,
+      `/reference-content/docs/methodology.json`,
+      `/api.json.deflate`,
+      `/data/index.json.deflate`,
+      `/data/catalog.json.deflate`,
+      `/data/nonexistent.json`,
+      `/data/v2/${generation}/openapi.json`,
+      `/data/v2/${generation}/docs-api.txt`,
+    ];
 
+    for (const path of attacks) {
+      for (const method of ["GET", "HEAD"] as const) {
+        const res = await ask(path, { method });
+        expect([method, path, res.status]).toEqual([method, path, 404]);
+        if (method === "HEAD") expect(await res.text(), path).toBe("");
+      }
+    }
+    expect(reads).toEqual([]);
+  });
+
+  it("serves retained public licences, NOTICE.txt, and working-day benchmark JSON (GET & HEAD) cleanly", async () => {
+    const { ask } = liveWorker();
     for (const [path, contentType] of [
       ["/data/LICENSE-models.dev.txt", "text/plain; charset=utf-8"],
       ["/data/LICENSE-pi.txt", "text/plain; charset=utf-8"],
@@ -184,26 +272,74 @@ describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on th
 
     expect((await ask("/data/benchmarks/working-day/runs/missing.json")).status).toBe(404);
     expect((await ask("/data/LICENSE-pi.txt", { method: "POST" })).status).toBe(405);
+  });
 
-    for (const missing of [
-      "/api.json.deflate",
-      "/data/index.json.deflate",
-      "/data/catalog.json.deflate",
-      "/data/nonexistent.json",
-      `/data/v2/${generation}/openapi.json`,
-      `/data/v2/${generation}/docs-api.txt`,
-    ]) {
-      expect([missing, (await ask(missing)).status]).toEqual([missing, 404]);
+  it("enforces /_catalog/entries internal same-origin contract, headers, methods, 304, 503, and non-discoverability", async () => {
+    expect(servedWithoutWorker(INTERNAL_CATALOG_ENTRIES)).toBe(false);
+    const { bundle, directory, ask, reads } = liveWorker();
+
+    const res = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("X-Robots-Tag")).toBe("noindex");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    const etag = res.headers.get("ETag")!;
+    expect(etag).toMatch(/^"[0-9a-f]{64}"$/);
+    const body = await res.json() as Envelope<Summary>;
+    expect(body.meta).toEqual({
+      dataset_version: bundle.meta.dataset_version,
+      generated_at: bundle.meta.generated_at,
+      upstream_fetched_at: bundle.meta.upstream.fetched_at,
+    });
+    expect(body.data).toHaveLength(5);
+
+    const head = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`, { method: "HEAD" });
+    expect([head.status, head.headers.get("ETag"), head.headers.get("X-Robots-Tag"), await head.text()]).toEqual([200, etag, "noindex", ""]);
+
+    const notModified = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`, { headers: { "If-None-Match": etag } });
+    expect([notModified.status, await notModified.text()]).toEqual([304, ""]);
+
+    const markdown = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`, { headers: { Accept: "text/markdown" } });
+    expect([markdown.status, markdown.headers.get("Content-Type")]).toEqual([200, "application/json; charset=utf-8"]);
+
+    for (const method of ["POST", "PUT", "DELETE", "OPTIONS"] as const) {
+      const denied = await ask(INTERNAL_CATALOG_ENTRIES, { method });
+      expect([method, denied.status, denied.headers.get("Allow"), denied.headers.get("X-Robots-Tag")]).toEqual([method, 405, "GET, HEAD", "noindex"]);
+    }
+
+    const bad = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=0`);
+    expect([bad.status, bad.headers.get("Cache-Control"), bad.headers.get("X-Robots-Tag")]).toEqual([400, "no-store", "noindex"]);
+    expect(reads).toEqual([]);
+
+    // Empty summaries slab fails closed with 503 + Retry-After.
+    const emptySummaries = siteWorker(() => ({ ...bundle, summary: () => new Uint8Array(0) }), directory);
+    const broken = await emptySummaries.fetch(new Request(`${SITE}${INTERNAL_CATALOG_ENTRIES}?limit=1`), {
+      ASSETS: { async fetch() { return new Response(null, { status: 404 }); } },
+    });
+    expect([broken.status, broken.headers.get("Cache-Control"), broken.headers.get("X-Robots-Tag")]).toEqual([503, "no-store", "noindex"]);
+    expect(broken.headers.get("Retry-After")).toBeTruthy();
+
+    // Must never be listed in OpenAPI, /docs/api/, llms.txt, or sitemaps.
+    expect(readFileSync(join(published, "v2", "openapi.json"), "utf8")).not.toContain("_catalog");
+    expect(readFileSync(join(dist, "docs", "api", "index.html"), "utf8")).not.toContain("_catalog");
+    expect(readFileSync(join(dist, "llms.txt"), "utf8")).not.toContain("_catalog");
+    for (const name of readdirSync(dist).filter((f) => f.startsWith("sitemap") && f.endsWith(".xml"))) {
+      expect(readFileSync(join(dist, name), "utf8"), name).not.toContain("_catalog");
     }
   });
 
-  it("matches dist/index.html SSR rows and API link byte-for-byte with /api/v2/entries", async () => {
+  it("matches dist/index.html SSR rich rows byte-for-byte with rowHtml over /_catalog/entries, and keeps all rich columns intact", async () => {
     const { bundle, ask } = liveWorker();
     const html = readFileSync(join(dist, "index.html"), "utf8");
     const tableTag = /<table[^>]*id="entries"[^>]*>/.exec(html)![0];
-    const attr = (name: string) => new RegExp(`${name}="([^"]*)"`).exec(tableTag)![1]!;
-    const today = { date: new Date(`${attr("data-now")}T00:00:00Z`), stale_after_days: Number(attr("data-stale-after-days")) };
-    const imported = attr("data-imported");
+    const attr = (name: string) => unescapeAttr(new RegExp(`${name}="([^"]*)"`).exec(tableTag)![1]!);
+    const today: Today = {
+      date: new Date(attr("data-now")),
+      stale_after_days: Number(attr("data-stale-after-days")),
+      docs: JSON.parse(attr("data-docs")) as Today["docs"],
+    };
+    const pi = JSON.parse(attr("data-pi")) as MetaPi;
     const providerNames = Object.fromEntries(bundle.providers.map((provider) => [provider.id, provider.name]));
 
     const expectedHref = `/api/v2/entries?${SITE_DEFAULT}`;
@@ -211,17 +347,51 @@ describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on th
     expect(html).toContain(`<a id="api-link" class="min-w-0 break-all sm:truncate" href="${escapedHref}"><code>${escapedHref}</code></a>`);
     expect(html).toContain(`<button type="button" id="api-copy" class="copy" data-copy="${escapedHref}">Copy</button>`);
 
-    const response = await ask(expectedHref);
+    const response = await ask(`${INTERNAL_CATALOG_ENTRIES}?${SITE_DEFAULT}`);
     expect(response.status).toBe(200);
-    const page = await response.json() as { total: number; data: SummaryJSON[] };
-    const expectedRows = page.data.map((entry) => catalogRowHtml(entry, { today, imported, providerNames })).join("");
+    const page = await response.json() as Envelope<Summary>;
+    const imported = page.meta.upstream_fetched_at.slice(0, 10);
+    const expectedRows = page.data.map((entry) => rowHtml(entry, { today, providerNames, imported, pi })).join("");
     const ssrRows = /<tbody id="rows">([\s\S]*?)<\/tbody>/.exec(html)![1]!;
     expect(ssrRows).toBe(expectedRows);
+
+    // Rich row spot-checks via /_catalog/entries (same Summary hydration explorer.ts renders).
+    const renderOne = async (provider: string, model: string): Promise<string> => {
+      const res = await ask(`${INTERNAL_CATALOG_ENTRIES}?provider=${encodeURIComponent(provider)}&q=${encodeURIComponent(model)}&limit=50`);
+      expect(res.status, `${provider}/${model}`).toBe(200);
+      const payload = await res.json() as Envelope<Summary>;
+      const entry = payload.data.find((item) => item.ref === `${provider}/${model}`);
+      expect(entry, `${provider}/${model}`).toBeDefined();
+      return rowHtml(entry!, { today, providerNames, imported: payload.meta.upstream_fetched_at.slice(0, 10), pi });
+    };
+
+    const qwenImage = stripTags(await renderOne("alibaba", "qwen-image-2.0"));
+    expect(qwenImage).toContain("$0.035 / image");
+
+    const kimiPlan = stripTags(await renderOne("alibaba-coding-plan", "kimi-k2.5"));
+    expect(kimiPlan).toContain("In plan");
+
+    const haiku = stripTags(await renderOne("devin", "claude-haiku-5-5"));
+    expect(haiku).toContain("≥ 999K");
+    expect(haiku).not.toContain("1000K");
+
+    const astraHtml = await renderOne("openai-codex", "gpt-6-astra");
+    const astraText = stripTags(astraHtml);
+    expect(astraText).toContain("≥ 921K");
+    expect(astraText).not.toContain("922K");
+    expect(astraHtml).toContain('<span class="origin pi"');
+    expect(astraHtml).toContain('class="warn-sign"');
+    expect(astraText).toContain("Conditional rates");
+
+    const fable = stripTags(await renderOne("devin", "claude-fable-5-2"));
+    expect(fable).toContain("Short 5 min");
+
+    const intro = stripTags(await renderOne("antigravity", "gemini-3.8-flash-high"));
+    expect(intro).toContain("Introductory $0.75 / $3.75 until 31 Dec 2026");
   });
 
-  it("keeps explorer.ts fetch URL, copied URL, total count, row refs and rendered cells 100% in sync with /api/v2/entries across filters and sorts", async () => {
+  it("keeps /_catalog/entries and /api/v2/entries identical across 42 filters/sorts, renders rich rows, and handles singular entry count", async () => {
     const { bundle, ask } = liveWorker();
-    const imported = bundle.meta.upstream.fetched_at.slice(0, 10);
     const makeEl = () => {
       const attributes = new Map<string, string>();
       return {
@@ -242,15 +412,19 @@ describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on th
       };
     };
 
+    const docs = JSON.stringify(bundle.meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) })));
+    const pi = JSON.stringify(bundle.meta.pi);
+
     const open = async (search: string) => {
       const elements = new Map<string, ReturnType<typeof makeEl>>();
       const byId = (id: string) => elements.get(id) ?? elements.set(id, makeEl()).get(id)!;
       Object.assign(byId("entries").dataset, {
         now: bundle.meta.generated_at.slice(0, 10),
         staleAfterDays: String(bundle.meta.stale_after_days),
-        imported,
         version: bundle.meta.dataset_version,
         publication: bundle.meta.generated_at,
+        pi,
+        docs,
       });
       const fetched: string[] = [];
       const globals = {
@@ -326,23 +500,39 @@ describe.skipIf(!builtReady)("public /data/* assets and explorer v2 parity on th
     for (const search of queries) {
       const view = await open(search);
       expect(view.fetched, search).toHaveLength(1);
-      const target = view.fetched[0]!;
-      expect(target, search).toMatch(/^\/api\/v2\/entries(?:\?|$)/);
-      expect(view.apiHref, search).toBe(target);
-      expect(view.apiText, search).toBe(target);
-      expect(view.apiCopy, search).toBe(target);
+      const internalTarget = view.fetched[0]!;
+      expect(internalTarget, search).toMatch(/^\/_catalog\/entries(?:\?|$)/);
+      const expectedPublic = internalTarget.replace(/^\/_catalog\/entries/, "/api/v2/entries");
+      expect(view.apiHref, search).toBe(expectedPublic);
+      expect(view.apiText, search).toBe(expectedPublic);
+      expect(view.apiCopy, search).toBe(expectedPublic);
 
-      const res = await ask(target);
-      expect(res.status, target).toBe(200);
-      const body = await res.json() as { total: number; data: SummaryJSON[] };
+      const [internalRes, v2Res] = await Promise.all([ask(internalTarget), ask(expectedPublic)]);
+      expect([internalRes.status, v2Res.status], search).toEqual([200, 200]);
+      const internalBody = await internalRes.json() as Envelope<Summary>;
+      const v2Body = await v2Res.json() as { total: number; limit: number; offset: number; next_offset: number | null; data: SummaryJSON[] };
+      expect([internalBody.total, internalBody.limit, internalBody.offset, internalBody.next_offset], search).toEqual([
+        v2Body.total, v2Body.limit, v2Body.offset, v2Body.next_offset,
+      ]);
+      const v2Refs = v2Body.data.map((item) => `${item.provider}/${item.model}`);
+      expect(internalBody.data.map((item) => item.ref), search).toEqual(v2Refs);
+
       const renderedRefs = [...view.rows.matchAll(/data-copy="([^"]+)" aria-label="Copy entry id"/g)].map((match) => match[1]);
-      expect(renderedRefs, search).toEqual(body.data.map((item) => `${item.provider}/${item.model}`));
-      const expectedCount = `${body.total.toLocaleString("en-US")} ${body.total === 1 ? "entry" : "entries"}`;
+      expect(renderedRefs, search).toEqual(v2Refs);
+      const expectedCount = `${v2Body.total.toLocaleString("en-US")} ${v2Body.total === 1 ? "entry" : "entries"}`;
       expect(view.count, search).toBe(expectedCount);
       for (const [, , inner] of view.rows.matchAll(/<(td|th)\b[^>]*>([\s\S]*?)<\/\1>/g)) {
         const plain = inner!.replace(/<code\b[^>]*>[\s\S]*?<\/code>/g, "").replace(/<[^>]*>/g, " ").trim();
         expect(plain, `${search}: ${plain}`).not.toMatch(/\b(undefined|null|NaN)\b/);
       }
+    }
+
+    // Confirm singular "1 entry" formatting.
+    const single = await open("?provider=alibaba&q=qwen-image-2.0");
+    if (single.count.startsWith("1 ")) expect(single.count).toBe("1 entry");
+    else {
+      const exactSingle = await open("?provider=devin&q=claude-fable-5-2");
+      expect(exactSingle.count).toBe("1 entry");
     }
   }, 120_000);
 });

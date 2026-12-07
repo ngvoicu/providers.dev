@@ -123,7 +123,7 @@ export const CacheEvaluationSchema = z
         cache_warming: z.string().nullable().describe("Pi's cache warming setting, for example off: Pi kept no cache warm, and no extension that warms one was loaded."),
       })
       .describe("Since 1.7.0. What sent the requests, with versions, as the raw result records them. Every key is on every evaluation; null = not recorded. The probe records its version from 4 November 2026; the runs through Pi record theirs from 27 November 2026, and those of 7 to 11 November name Pi's extension and the proxy with no version of Pi; the vendors' own clients give theirs from the night of 23 November 2026 (since 1.9.0)."),
-    counts: z.boolean().describe("Since 1.15.0. The evaluation gives a lifetime, 0 included, by the counting rules of the results repository (counting_rules of /api/v1/meta). false: it is held back, and why_not says why."),
+    counts: z.boolean().describe("Since 1.15.0. The evaluation gives a lifetime, 0 included, by the counting rules of the results repository (counting_rules of /api/v2/meta). false: it is held back, and why_not says why."),
     lifetime_s: z.int().min(0).nullable().describe("Since 1.15.0. Its lifetime in seconds: the oldest age up to which every check hit, from the immediate re-send on; an age with fewer than min_samples on-time checks, all served from the cache, neither holds nor ends it. 0 = a check missed at once or at the youngest age that holds. Null exactly when counts is false."),
     first_miss_s: z.int().min(0).nullable().describe("Since 1.15.0. The age of its first miss; 0 = the immediate re-send. Null = no check missed."),
     tested_from_s: z.int().min(0).nullable().describe("Since 1.15.0. The youngest timed age it checked on time. Null = none."),
@@ -135,7 +135,7 @@ export const CacheEvaluationSchema = z
     stands: z.boolean().describe("Since 1.15.0. It gives its setting's lifetime: the newest evaluation of its access method, client, model and setting that counts. Where the newest is held back an older one stands, and both are published."),
     added_by_proxy: z.record(z.string(), json).describe("Since 1.15.0. The fields of request_settings that the proxy the requests went through added, which the client did not send ({} = none), as the run's records show: for example cache_control.ttl=1h, which Provimux added on a Claude login to requests whose cache markers carried no ttl. request_settings and added_by_proxy are the whole setting that setting_id names."),
     prompt_tokens: z.int().min(0).nullable().describe("Since 1.29.0. The size of the prompt the evaluation cached, in tokens, as the results repository establishes it from the raw result. Null = not established: not recorded, or recorded for the control and the checks but not for the primings of the samples."),
-    proof: EvaluationProofSchema.nullable().describe("Since 1.29.0. Whether this evaluation meets the owner's bar, and its own reasons where it does not, as the results repository labels the run. Null = the measurements file states none. On an entry's evaluations only: /api/v1/evaluations/cache leaves it out, or its pages would pass what a route may parse."),
+    proof: EvaluationProofSchema.nullable().describe("Since 1.29.0. Whether this evaluation meets the owner's bar, and its own reasons where it does not, as the results repository labels the run. Null = the measurements file states none. Included on an entry's expanded evaluations (?expand=evaluations)."),
   })
   .describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.") satisfies z.ZodType<CacheEvaluation>;
 
@@ -161,7 +161,7 @@ export const CacheLifetimeItemSchema = z
     request_settings: z.record(z.string(), json).nullable().describe("Since 1.15.0. Measured: that setting, as the request_settings of its evaluations. Null on a documented item."),
     added_by_proxy: z.record(z.string(), json).nullable().describe("Since 1.15.0. Measured: what the proxy added to that setting, as the added_by_proxy of its evaluations ({} = nothing): with request_settings, the whole setting. Null on a documented item."),
     evaluations: z.int().min(0).describe("Measured: how many evaluations the item is made from, at least 1: those of its client and setting that stand (since 1.12.0; as a rule one). 0 on a documented item."),
-    evaluation_ids: z.array(z.string()).describe("Measured: their ids, sorted, as in the entry's evaluations and in /api/v1/evaluations/cache. Empty on a documented item."),
+    evaluation_ids: z.array(z.string()).describe("Measured: their ids, sorted, as in the entry's evaluations (?expand=evaluations). Empty on a documented item."),
     checks: z.int().min(0).describe("Measured: re-sends made in them, the control included. 0 on a documented item."),
     hits: z.int().min(0).describe("Measured: how many of those were served from the cache. 0 on a documented item."),
     tested_from_s: z.int().min(0).nullable().describe("Measured: the youngest timed age any of them checked; no younger age was checked. Null = none made a timed check, and on a documented item."),
@@ -312,7 +312,7 @@ const agreement = z
 
 export const SourceValueSchema = z
   .strictObject({
-    source: valueSource.describe("measured = providers.dev's own evaluations of the entry, the most direct that exist. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. provider-docs (since 1.27.0) = the documentation of the entry's own provider, read by providers.dev into a dated file, with the page in evidence_url; never a reseller's, and on a subscription entry only the price of the API entry it refers to; /api/v1/meta lists the sets of pages (provider_docs). models.dev = the entry as imported. pi.dev = Pi's catalog."),
+    source: valueSource.describe("measured = providers.dev's own evaluations of the entry, the most direct that exist. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. provider-docs (since 1.27.0) = the documentation of the entry's own provider, read by providers.dev into a dated file, with the page in evidence_url; never a reseller's, and on a subscription entry only the price of the API entry it refers to; /api/v2/meta lists the sets of pages (provider_docs). models.dev = the entry as imported. pi.dev = Pi's catalog."),
     value: z.number().min(0).nullable().describe("The number the source states: tokens or seconds. 0 is a value for a lifetime (no cache to rely on). Null exactly where withheld."),
     withheld: z.boolean().describe("True on providers.dev where it publishes the value as unknown on purpose, against a value models.dev states. False on every other item."),
     at_least: z.boolean().describe("A measured lower bound: the real value is this or more. False on every other item."),
@@ -797,7 +797,7 @@ export const ListingModelSchema = z
     id: z.string().min(1).describe("The id a request names on this access method."),
     name: z.string().nullable().describe("The name from the first source that states one; where none does, the id (its source is then the first of listed_by). Never taken from the vendor's list."),
     owner: z.string().nullable().describe("The lab that makes the model. Null = not stated."),
-    entry: z.strictObject({ provider: z.string(), model: z.string() }).nullable().describe("The catalog entry for this model on this provider, as in /api/v1/entries/{provider}/{model}. Null = listed, not an entry of the catalog."),
+    entry: z.strictObject({ provider: z.string(), model: z.string() }).nullable().describe("The catalog entry for this model on this provider, as in /api/v2/entries/{provider}/{model}. Null = listed, not an entry of the catalog."),
     canonical: z.string().nullable().describe("canonical_id of that entry. Null without an entry, or where the entry names none."),
     released: z.string().nullable().describe("The release date as the source writes it. Null = not stated."),
     context_window: z.int().positive().nullable().describe("Tokens: the window input and output share. Null = not stated; never 0. Where the entry has a measured input window, never from listed or pi.dev (since 1.6.1)."),
@@ -987,7 +987,7 @@ export const MetaSchema = z
           .strictObject({ last_attempt_at: z.string().nullable(), last_attempt_ok: z.boolean().nullable(), last_error: z.string().nullable() })
           .describe("The last attempt to fetch the discovery file. All null = none is recorded. A failed attempt keeps the last good file."),
       })
-      .describe("The listings (/api/v1/listings) and the discovery file they read. Since 1.5.0."),
+      .describe("The provider model lists (exposed via /api/v2/readings/{provider}) and the discovery file they read. Since 1.5.0."),
     provider_docs: z
       .array(
         z.strictObject({

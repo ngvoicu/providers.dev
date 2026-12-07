@@ -1,15 +1,13 @@
-import type { ProviderSummary } from "./entries.ts";
+import type { ProviderSummary, Summary } from "./entries.ts";
 import { escapeHtml as e, exact, modelHref, plural, type Today } from "./format.ts";
 import type { Query } from "./query.ts";
 import { PARAMS, serializeQuery } from "./query.ts";
+import { rowHtml, tableHead } from "./render.ts";
 import type { CanonicalModel, Facets, Page } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import { TEAM_OFFER } from "./owner.ts";
-import { catalogRowHtml, catalogTableHead } from "./v2/catalog-rows.ts";
-import type { SummaryJSON } from "./v2/contract.ts";
 
 export interface Envelope<T> extends Page<T> { meta: { dataset_version: string; generated_at: string; upstream_fetched_at: string } }
-export interface V2Page<T> extends Page<T> { meta: { contract_version: 2; dataset_version: string; generated_at: string } }
 export interface One<T> { meta: Envelope<never>["meta"]; data: T }
 
 export function pageLinks(result: Page<unknown>, url: URL, prefix = ""): string {
@@ -34,7 +32,7 @@ export function apiLink(path: string): string {
 /** Parameters the form never carries: a new filter starts again at the first page. */
 const NOT_CARRIED: readonly (keyof Query)[] = ["offset"];
 
-export function catalogHtml(result: V2Page<SummaryJSON>, query: Query, facets: Facets, meta: Meta, url: URL, today: Today): string {
+export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Facets, meta: Meta, url: URL, today: Today): string {
   const value = (name: keyof Query): string => e(Array.isArray(query[name]) ? (query[name] as string[]).join(",") : String(query[name] ?? ""));
   // Every control registers its name as it is written; each other declared parameter of the query is carried in a hidden input.
   const controls = new Set<keyof Query>();
@@ -42,7 +40,6 @@ export function catalogHtml(result: V2Page<SummaryJSON>, query: Query, facets: F
   const select = (name: keyof Query, label: string, options: [string, string][]): string => `<label class="field">${label}<select ${named(name)}><option value="">Any</option>${options.map(([id, text]) => `<option value="${e(id)}"${value(name) === e(id) ? " selected" : ""}>${e(text)}</option>`).join("")}</select></label>`;
   const search = serializeQuery(query);
   const api = `/api/v2/entries${search ? `?${search}` : ""}`;
-  const imported = meta.upstream.fetched_at.slice(0, 10);
   const providerNames = Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name]));
   return `<header class="home-head"><h1>AI models as each provider exposes them</h1>
     <p class="lead">Context window, maximum output, price and prompt caching for every model, at every provider and for each way in. Built on <a href="https://models.dev">models.dev</a>${meta.pi.snapshot ? ` and <a href="/docs/methodology/#pi">Pi's model catalog</a>` : ""}, with our own <a href="/?origin=modified,added">corrections and measurements</a> on top. Each quantity has one value; <a href="/docs/methodology/#safe-values">a warning</a> marks where its sources disagree.</p>
@@ -62,15 +59,15 @@ export function catalogHtml(result: V2Page<SummaryJSON>, query: Query, facets: F
         <label class="field col-span-2">Minimum context window (tokens)<input ${named("min_input_window")} value="${value("min_input_window")}" inputmode="numeric" placeholder="200000"><span class="hint">Entries with an unknown window are excluded.</span></label>
         <label class="field col-span-2">Minimum maximum output (tokens)<input ${named("min_output")} value="${value("min_output")}" inputmode="numeric" placeholder="64000"><span class="hint">The largest single response, not a default.</span></label>
         ${select("max_age_months", "Released", [...new Set([1, 3, 6, 12, 24, ...(query.max_age_months ? [query.max_age_months] : [])])].map((months) => [String(months), `Last ${months} months`]))}
-        ${select("disagree", "Warning", [["true", "Not all sources agree"], ["false", "No warning"]])}
+        ${select("disagree", "Sources disagree", [["true", "Primary sources disagree"], ["false", "No primary conflict"]])}
         <div class="field justify-end"><button class="button" type="submit">Apply filters</button></div>
       </div></details>
       ${PARAMS.map(({ name }) => name).filter((name) => !controls.has(name) && !NOT_CARRIED.includes(name) && value(name) !== "").map((name) => `<input type="hidden" name="${name}" value="${value(name)}">`).join("")}
       <datalist id="provider-ids">${facets.providers.map((provider) => `<option value="${e(provider.id)}">${e(provider.name)}</option>`).join("")}</datalist>
     </form>
-    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.85rem]"><p id="count" class="font-medium" aria-live="polite">${exact(result.total)} entries</p><p class="muted flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap"><span>This view as JSON</span><a id="api-link" class="min-w-0 break-all sm:truncate" href="${e(api)}"><code>${e(api)}</code></a><button type="button" id="api-copy" class="copy" data-copy="${e(api)}">Copy</button></p></div>
-    <div class="scroll mt-3"><table class="entries stack-tablet" id="entries" data-now="${today.date.toISOString().slice(0, 10)}" data-stale-after-days="${today.stale_after_days}" data-version="${e(meta.dataset_version)}" data-publication="${e(meta.generated_at)}" data-imported="${e(imported)}"${result.total === 0 ? " hidden" : ""}>
-      <caption class="sr-only">Provider-model entries</caption><thead id="head">${catalogTableHead({ sortable: true, sort: query.sort, order: query.order })}</thead><tbody id="rows">${result.data.map((entry) => catalogRowHtml(entry, { today, providerNames, imported })).join("")}</tbody></table>
+    <div class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[0.85rem]"><p id="count" class="font-medium" aria-live="polite">${exact(result.total)} ${result.total === 1 ? "entry" : "entries"}</p><p class="muted flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 sm:flex-nowrap"><span>This view as JSON</span><a id="api-link" class="min-w-0 break-all sm:truncate" href="${e(api)}"><code>${e(api)}</code></a><button type="button" id="api-copy" class="copy" data-copy="${e(api)}">Copy</button></p></div>
+    <div class="scroll mt-3"><table class="entries stack-tablet" id="entries" data-now="${today.date.toISOString().slice(0, 10)}" data-stale-after-days="${today.stale_after_days}" data-version="${e(meta.dataset_version)}" data-publication="${e(meta.generated_at)}" data-pi="${e(JSON.stringify(meta.pi))}" data-docs="${e(JSON.stringify(meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((page) => ({ url: page.url })) }))))}"${result.total === 0 ? " hidden" : ""}>
+      <caption class="sr-only">Provider-model entries</caption><thead id="head">${tableHead({ sortable: true, sort: query.sort, order: query.order })}</thead><tbody id="rows">${result.data.map((entry) => rowHtml(entry, { today, providerNames, imported: result.meta.upstream_fetched_at.slice(0, 10), pi: meta.pi })).join("")}</tbody></table>
       <div id="empty" class="empty"${result.total > 0 ? " hidden" : ""}><p class="font-medium text-fg">No entries match these filters</p><button type="button" class="button mt-4" id="empty-reset">Clear filters</button></div>
       <div id="failed" class="empty" role="alert" hidden><p class="font-medium text-fg">The API request failed</p><p>Try again to load this view.</p><button type="button" class="button mt-4" id="retry">Try again</button></div></div>
     ${pageLinks(result, url)}
