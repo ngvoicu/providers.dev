@@ -22,11 +22,21 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "404-page",
+    "not_found_handling": "none",
     "html_handling": "auto-trailing-slash",
-    // The Worker first, but never for the three families of pages, the articles, the working-day benchmark's pages
-    // and the hashed files (src/core/served-pages.ts, FILES_FIRST). A product site must therefore never have a page
+    // What the Worker answers before any file is looked for (src/core/served-pages.ts, WORKER_FIRST). Every other
+    // address is a file where there is one, and the Worker where there is none. A product site must never have a page
     // under /entries/, /providers/, /models/, /articles/ or /benchmarks/.
-    "run_worker_first": ["/*", "!/entries/*", "!/providers/*", "!/models/*", "!/articles/*", "!/benchmarks/*", "!/_astro/*"]
+    "run_worker_first": [
+      "/", "/index.html", "/index.html.md", "/404", "/404.html",
+      "/llms.txt", "/robots.txt", "/sitemap*", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/og.png",
+      "/reading-examples.json", "/current.json",
+      "/providers", "/models", "/articles", "/entries", "/entry",
+      "/api/*", "/_catalog/*", "/.well-known/*",
+      "/data", "/data/*", "/docs", "/docs/*", "/evidence", "/evidence/*",
+      "/site-shell", "/site-shell/*", "/reference-content", "/reference-content/*", "/snapshots", "/snapshots/*",
+      "/provimux", "/provimux/*", "/pi-cache-keeper", "/pi-cache-keeper/*", "/teamvssolo", "/teamvssolo/*",
+      "/support", "/support/*"
+    ]
   }
 }

@@ -15,7 +15,7 @@ import { ARTICLES_SITEMAP, FIXED_PAGES, sitemapFiles } from "../src/core/crawl.t
 import type { Index } from "../src/core/entries.ts";
 import { renderPage } from "../src/core/pages.ts";
 import type { Meta } from "../src/core/schema.ts";
-import { FILES_FIRST, pageRoute, servedWithoutWorker } from "../src/core/served-pages.ts";
+import { FILES_FIRST, pageRoute, workerFirst } from "../src/core/served-pages.ts";
 import { pageFiles } from "../src/core/site-files.ts";
 import { OWNER } from "../src/core/structured-data.ts";
 import { edge } from "./edge.ts";
@@ -261,7 +261,7 @@ describe("the section with two articles and, in a build made with drafts, a draf
 
   it("is served as files without the Worker, a twin naming its page, the feed as a feed, a draft not to be indexed", async () => {
     expect(FILES_FIRST).toContain("/articles/*");
-    for (const path of [ARTICLES, "/articles/a-working-day/", "/articles/a-working-day/index.html.md", ARTICLES_FEED, "/articles/a-working-day/day.webp"]) expect([path, servedWithoutWorker(path)]).toEqual([path, true]);
+    for (const path of [ARTICLES, "/articles/a-working-day/", "/articles/a-working-day/index.html.md", ARTICLES_FEED, "/articles/a-working-day/day.webp"]) expect([path, workerFirst(path)]).toEqual([path, false]);
     expect(pageRoute("/articles", new URLSearchParams("x=1"), null)).toEqual({ redirect: "/articles/", keepQuery: true, negotiated: true });
     const served = edge(site);
     const ask = (path: string): Promise<Response> => served.fetch(new Request(`https://providers.dev${path}`));

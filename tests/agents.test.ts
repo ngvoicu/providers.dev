@@ -283,16 +283,10 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
   });
 
   it("answers 404 with the not-found page, not indexed, for a markdown address with no page, as for a page", async () => {
-    // Under the three families, the file layer's 404.html, with the family's lifetime; its robots meta says noindex.
-    for (const path of ["/entries/nobody/nothing.md", "/providers/nobody/index.html.md", "/models/lab/nothing/index.html.md", "/entries/nobody/nothing"]) {
+    // Under not_found_handling: "none", missing addresses under the three families reach the Worker too: 404.html, no-store, noindex.
+    for (const path of ["/entries/nobody/nothing.md", "/providers/nobody/index.html.md", "/models/lab/nothing/index.html.md", "/entries/nobody/nothing", "/docs/nothing/index.html.md", "/nothing"]) {
       const response = await ask(path);
-      expect([path, response.status, response.headers.get("Content-Type"), response.headers.get("Cache-Control")]).toEqual([path, 404, "text/html; charset=utf-8", "public, max-age=300, stale-while-revalidate=3600"]);
-      expect(await response.text()).toContain('<meta name="robots" content="noindex">');
-    }
-    // Elsewhere, the Worker's: the same page, never cached, and X-Robots-Tag.
-    for (const path of ["/docs/nothing/index.html.md", "/nothing"]) {
-      const response = await ask(path);
-      expect([path, response.status, response.headers.get("Cache-Control"), response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "no-store", "noindex"]);
+      expect([path, response.status, response.headers.get("Content-Type"), response.headers.get("Cache-Control"), response.headers.get("X-Robots-Tag")]).toEqual([path, 404, "text/html; charset=utf-8", "no-store", "noindex"]);
       expect(await response.text()).toContain('<meta name="robots" content="noindex">');
     }
     // No index.md alias, no llms-full.txt.

@@ -16,7 +16,7 @@ import { SHARD_BYTES, SHARD_SIZE, shardsOf, type Index } from "../src/core/entri
 import { MAX_LIMIT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import type { Catalog } from "../src/core/schema.ts";
-import { servedWithoutWorker } from "../src/core/served-pages.ts";
+import { FILES_FIRST } from "../src/core/served-pages.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 type ReadingDirectory = ReturnType<typeof readingDirectory>;
 import { V2_PATHS, v2Generation } from "../src/core/v2/routes.ts";
@@ -135,7 +135,7 @@ function routes(index: Index, root: string): string[] {
     ...RETIRED,
     // The pages and root files the Worker answers.
     "/", "/evidence/", "/docs/api/", "/docs/methodology/", "/index.html.md", "/sitemap.xml", "/sitemap-entries-1.xml", "/llms.txt", "/.well-known/api-catalog", "/favicon.svg", "/nothing",
-  ].filter((path) => !servedWithoutWorker(path.split("?")[0]!));
+  ].filter((path) => !FILES_FIRST.some((pattern) => path.split("?")[0]!.startsWith(pattern.slice(0, -1))));
 }
 
 /** Every route's work, and what breaks the rules. */

@@ -10,7 +10,7 @@ import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render.ts";
 import type { MetaPi } from "../src/core/schema.ts";
-import { servedWithoutWorker } from "../src/core/served-pages.ts";
+import { workerFirst } from "../src/core/served-pages.ts";
 import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v2/api.ts";
 import type { SummaryJSON } from "../src/core/v2/contract.ts";
 import { INTERNAL_CATALOG_ENTRIES, publicDataAsset, v2Generation } from "../src/core/v2/routes.ts";
@@ -275,7 +275,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   });
 
   it("enforces /_catalog/entries internal same-origin contract, headers, methods, 304, 503, and non-discoverability", async () => {
-    expect(servedWithoutWorker(INTERNAL_CATALOG_ENTRIES)).toBe(false);
+    expect(workerFirst(INTERNAL_CATALOG_ENTRIES)).toBe(true);
     const { bundle, directory, ask, reads } = liveWorker();
 
     const res = await ask(`${INTERNAL_CATALOG_ENTRIES}?limit=5&sort=verified&order=desc`);

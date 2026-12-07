@@ -52,17 +52,26 @@ export function partOf(path: string): Part {
   return "other";
 }
 
-/** The files under `dist` that a deploy would upload, in parts. Links are not followed and not counted, as Wrangler does. */
-export function countFiles(dist: string): FileCount {
+/** The relative POSIX paths under `dist` that a deploy would upload. Links are not followed, as Wrangler does. */
+export function uploadedFiles(dist: string): string[] {
   const ignoreFile = join(dist, ".assetsignore");
   const patterns = [...NEVER_UPLOADED, ...(existsSync(ignoreFile) ? ignorePatterns(readFileSync(ignoreFile, "utf8")) : [])];
-  const parts = Object.fromEntries(PARTS.map((part) => [part, 0])) as Record<Part, number>;
-  let total = 0;
+  const files: string[] = [];
   for (const name of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     const path = name.split("\\").join("/");
     const stat = lstatSync(join(dist, name));
     if (!stat.isFile()) continue;
     if (patterns.some((pattern) => ignoredBy(pattern, path))) continue;
+    files.push(path);
+  }
+  return files;
+}
+
+/** The files under `dist` that a deploy would upload, in parts. Links are not followed and not counted, as Wrangler does. */
+export function countFiles(dist: string): FileCount {
+  const parts = Object.fromEntries(PARTS.map((part) => [part, 0])) as Record<Part, number>;
+  let total = 0;
+  for (const path of uploadedFiles(dist)) {
     parts[partOf(path)]++;
     total++;
   }

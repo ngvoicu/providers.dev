@@ -97,13 +97,12 @@ describe("Astro's hashed files", () => {
     }
   });
 
-  it("give the whole folder a year, a missing name too, and nothing else: a redirect, a host's own files", async () => {
+  it("give existing files in the folder a year, never a missing name, a redirect, or a host's own files", async () => {
     const { get } = await site();
     for (const host of HOSTS) {
-      // One rule of _headers covers the folder (docs/design/static-at-deploy.md, section 4): a missing name is the
-      // not-found page with the year, which a hashed name allows, since it never comes back with other bytes.
+      // With not_found_handling: "none", a missing file under /_astro/ falls through to the Worker and is not cached a year.
       const missing = await get(`https://${host}/_astro/global.Zzzzzzzz.css`);
-      expect([host, missing.status, missing.headers.get("Cache-Control")]).toEqual([host, 404, IMMUTABLE_CACHE]);
+      expect([host, missing.status, missing.headers.get("Cache-Control")]).toEqual([host, 404, host === "providers.dev" ? null : "no-store"]);
       const unhashed = await get(`https://${host}/_astro/unhashed.css`);
       expect([host, unhashed.status, unhashed.headers.get("Cache-Control")]).toEqual([host, 200, IMMUTABLE_CACHE]);
       // Icons, cards and robots.txt differ per host and keep their names: revalidated, and each host's own.
@@ -163,13 +162,8 @@ describe("what is made from the publication", () => {
       const held = await get("https://providers.dev/entries/provider-01/lab/model-2", { headers: { "If-None-Match": entry.headers.get("ETag")! } });
       expect([accept, held.status, held.headers.get("Cache-Control")]).toEqual([accept, 304, PUBLICATION_CACHE]);
     }
-    // A missing page of the three families is the file layer's 404.html, with the family's lifetime; any other
-    // missing address the Worker's, never kept.
-    for (const path of ["/entries/nope/nope", "/entries/nope/nope.md", "/providers/nope/", "/models/nope/nope/"]) {
-      const response = await get(`https://providers.dev${path}`);
-      expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, PUBLICATION_CACHE]);
-    }
-    for (const path of ["/sitemap-entries-99.xml", "/nope", "/evidence/nope"]) {
+    // With not_found_handling: "none", every missing address falls through to the Worker and is never cached.
+    for (const path of ["/entries/nope/nope", "/entries/nope/nope.md", "/providers/nope/", "/models/nope/nope/", "/sitemap-entries-99.xml", "/nope", "/evidence/nope"]) {
       const response = await get(`https://providers.dev${path}`);
       expect([path, response.status, response.headers.get("Cache-Control")]).toEqual([path, 404, "no-store"]);
     }
@@ -201,6 +195,6 @@ describe("what is made from the publication", () => {
     const meta = JSON.parse(readFileSync(join(second, "site", "data", "meta.json"), "utf8")) as { dataset_version: string; generated_at: string };
     expect(await llms.text()).toContain(`Dataset ${meta.dataset_version}, published ${meta.generated_at}: `);
     const gone = await get("https://providers.dev/providers/provider-29/");
-    expect([gone.status, gone.headers.get("Cache-Control")]).toEqual([404, PUBLICATION_CACHE]);
+    expect([gone.status, gone.headers.get("Cache-Control")]).toEqual([404, "no-store"]);
   }, 60_000);
 });

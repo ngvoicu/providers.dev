@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { BUNDLE_WARN, bundleSaid, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
 import { ROOT } from "./lib/files.ts";
+import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
 
 const at = process.argv.indexOf("--dist");
 const dist = at > 0 ? process.argv[at + 1]! : join(ROOT, "dist");
@@ -47,6 +48,14 @@ if (verdict === "stop") {
   // Plain in the log, and as an error annotation on GitHub.
   console.error(message);
   if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=File count::${message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
+  process.exitCode = 1;
+}
+const uncovered = uncoveredFiles(dist);
+if (uncovered.length > 0) {
+  const message = uncoveredMessage(uncovered);
+  console.error(message);
+  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Worker-first routing::${message}`);
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
   process.exitCode = 1;
 }
