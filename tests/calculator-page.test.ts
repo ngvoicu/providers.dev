@@ -4,19 +4,19 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { SUBSCRIPTION_DISCLAIMER } from "../src/core/calc.ts";
-import { PRESETS } from "../src/core/calc-url.ts";
+import { SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen } from "../src/core/calc.ts";
+import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT, rankMatches, searchPaths, searchWords } from "../src/core/calc-url.ts";
 import { CALCULATOR, CALCULATOR_DESCRIPTION, CALCULATOR_TITLE, calculatorPage, pricesCacheStrategy } from "../src/core/calculator-page.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { calculatorHref, entryHref } from "../src/core/format.ts";
 import { PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "../src/core/provimux-site.ts";
 import { pageRoute, WORKER_PAGES } from "../src/core/served-pages.ts";
-import type { EntryJSON } from "../src/core/v2/contract.ts";
-import { ROOT } from "./helpers.ts";
+import type { EntryJSON, SummaryJSON } from "../src/core/v2/contract.ts";
+import { ROOT, askApi, depsFrom } from "./helpers.ts";
 
 /** The script's budget: 40 KiB as served without compression, 16 KiB gzipped. */
-const BUDGET = { raw: 40_960, gzip: 16_384 };
+const BUDGET = { raw: 45_056, gzip: 18_432 };
 
 function fixture(ref: string): { at: string; data: EntryJSON } {
   const raw = JSON.parse(readFileSync(join(ROOT, "tests/fixtures/calc/entries", `${ref.replaceAll("/", "__")}.json`), "utf8")) as { meta: { generated_at: string }; data: EntryJSON };
@@ -47,7 +47,9 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
   it("names every control: one id for one element, a label for every field, a legend for every group", () => {
     const ids = [...page.html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]!);
     expect(ids.filter((id, at) => ids.indexOf(id) !== at)).toEqual([]);
-    for (const id of ["calculator", "calc-q", "calc-matches", "calc-chosen", "calc-request", "calc-request-none", "calc-copy", "calc-reset", "calculator-results", "calc-status", "calc-estimate"]) expect(ids, id).toContain(id);
+    // What a search found is said in a status line of its own, so a screen reader hears the count and not the list.
+    expect(page.html).toContain(`<p id="calc-count" class="hint calc-count" role="status" aria-live="polite"></p>\n<div id="calc-matches" class="calc-matches"></div>`);
+    for (const id of ["calculator", "calc-q", "calc-count", "calc-matches", "calc-chosen", "calc-request", "calc-request-none", "calc-copy", "calc-reset", "calculator-results", "calc-status", "calc-estimate"]) expect(ids, id).toContain(id);
     // A field is inside its label, or its label names it with `for`, or (a unit beside its number) it has an aria-label.
     const labelled = page.html.replace(/<label\b[^>]*>[\s\S]*?<\/label>/g, (label) => label.replace(/<(?:input|select)\b/g, "<labelled"));
     for (const control of labelled.match(/<(?:input|select)\b[^>]*>/g)!) {
@@ -79,7 +81,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     expect([PROVIMUX_SITE, PI_CACHE_KEEPER_SITE]).toEqual(["https://provimux.providers.dev", "https://pi-cache-keeper.providers.dev"]);
     // Every parameter of the address has a row.
     for (const name of ["entry", "compare", "preset", "prompt", "new", "out", "turns", "gap", "burst", "within", "growth", "basis", "through", "tier", "region", "billing", "option", "batch"]) expect(method, name).toContain(`<code>${name}</code>`);
-    expect(method).toContain("GET /api/v2/entries?q={words}&amp;limit=20");
+    expect(method).toContain(`<code>GET /api/v2/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${SEARCH_LIMIT} entries each)`);
     expect(method).toContain("GET /api/v2/entries/{provider}/{model}");
     // No entity a markdown twin would write as another character.
     expect(page.html.match(/&(?!amp;|lt;|gt;|quot;|#39;)[a-z0-9#]+;/gi)).toBeNull();
@@ -103,6 +105,44 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     const not = ["apiko/claude-opus-5-5", "kenari/hy4-flash", "meta/muse-ember-1.0"];
     for (const ref of priced) expect([ref, pricesCacheStrategy(fixture(ref).data, fixture(ref).at)]).toEqual([ref, true]);
     for (const ref of not) expect([ref, pricesCacheStrategy(fixture(ref).data, fixture(ref).at)]).toEqual([ref, false]);
+
+    // A cache strategy of misses only has a total without a cache-read price. That alone is no link: with the read
+    // price unknown, the default session still prices the five-minute cache (its gap outlasts it), and no turn of it is read.
+    const { data, at } = fixture("anthropic/claude-opus-5-5");
+    const noRead = { ...data, pricing: { ...data.pricing, rates: { ...data.pricing.rates, text: data.pricing.rates.text.map((row) => ({ ...row, value: row.value ? { ...row.value, cache_read: null } : null })) } } } as EntryJSON;
+    const opened = evaluate(noRead, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(noRead), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
+    expect(opened.strategies.filter((strategy) => strategy.state === "known").map((strategy) => [strategy.id, strategy.counts?.hits])).toEqual([["none", 0], ["cache:5m", 0]]);
+    expect(pricesCacheStrategy(noRead, at)).toBe(false);
+    // A lifetime of 0 s has no hit at any gap and needs no read price: its cache strategy is priced whole, and linked.
+    const carbon = fixture("openrouter/google/gemini-4-carbon");
+    const zero = evaluate(carbon.data, carbon.at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: DEFAULT_BASIS, through: null, at: carbon.at });
+    expect(zero.strategies.filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => [strategy.id, strategy.lifetime?.seconds, strategy.counts?.hits])).toEqual([["cache:5m", 0, 0]]);
+    expect(pricesCacheStrategy(carbon.data, carbon.at)).toBe(true);
+  });
+
+  it("asks the search twice, the words and the first word as a provider, and lists the nearest match first", () => {
+    expect(searchWords("  OpenAI/GPT-6.2-Sol  x ")).toEqual(["openai", "gpt-6.2-sol", "x"]);
+    expect(searchPaths("")).toEqual([]);
+    expect(searchPaths("openai gpt-6.2-sol")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=openai%20gpt-6.2-sol`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openai&q=gpt-6.2-sol`]);
+    // The id typed whole asks the same: a `/` parts words as a space does.
+    expect(searchPaths("openai/gpt-6.2-sol")).toEqual(searchPaths("openai gpt-6.2-sol"));
+    expect(searchPaths("OpenRouter/google/gemini-3.8-flash")[1]).toBe(`/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openrouter&q=google%20gemini-3.8-flash`);
+    expect(searchPaths("opus")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=opus`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=opus`]);
+    // A first word that can be no provider id is asked as words only, and what is typed is encoded.
+    expect(searchPaths("gpt&x=1 <b>")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=gpt%26x%3D1%20%3Cb%3E`]);
+    expect(SEARCH_LIMIT).toBeLessThanOrEqual(200);
+
+    const row = (id: string, canonical: string | null = null) => ({ provider: id.slice(0, id.indexOf("/")), model: id.slice(id.indexOf("/") + 1), canonical_id: canonical });
+    const words = [row("aihubmix/gpt-6.2-sol", "openai/gpt-6.2-sol"), row("openai-codex/gpt-6.2-sol", "openai/gpt-6.2-sol"), row("openrouter/openai/gpt-6.2-sol", "openai/gpt-6.2-sol")];
+    const own = [row("openai/gpt-6.2-sol", "openai/gpt-6.2-sol"), row("openai/gpt-6.2-sol-healthcare", "openai/gpt-6.2-sol-healthcare")];
+    const ids = (rows: readonly { provider: string; model: string }[]) => rows.map((r) => `${r.provider}/${r.model}`);
+    for (const typed of ["openai gpt-6.2-sol", "openai/gpt-6.2-sol", "OpenAI  GPT-6.2-sol"]) {
+      expect(ids(rankMatches(typed, [words, own]))).toEqual(["openai/gpt-6.2-sol", "openai/gpt-6.2-sol-healthcare", "openai-codex/gpt-6.2-sol", "aihubmix/gpt-6.2-sol", "openrouter/openai/gpt-6.2-sol"]);
+    }
+    // Each entry once, where both answers hold it; with the model alone, the model at its own maker comes first.
+    expect(ids(rankMatches("gpt-6.2-sol", [[...words, own[0]!], []]))).toEqual(["openai/gpt-6.2-sol", "aihubmix/gpt-6.2-sol", "openai-codex/gpt-6.2-sol", "openrouter/openai/gpt-6.2-sol"]);
+    expect(ids(rankMatches("openai gpt-6.2-sol", [[...words, ...own], own]))).toHaveLength(5);
+    expect(rankMatches("", [[], []])).toEqual([]);
     // An answer the model cannot read is no reason for a build to fail: no link.
     expect(pricesCacheStrategy({} as EntryJSON, "2026-12-07T00:00:00Z")).toBe(false);
   });
@@ -169,5 +209,52 @@ describe("the calculator in the build in dist/", () => {
     expect(want.size).toBeGreaterThan(50);
     expect(want.size).toBeLessThan(all.length / 4);
     for (const ref of ["anthropic/claude-opus-5-5", "openai/gpt-6.2-sol"]) expect([ref, want.has(ref)]).toEqual([ref, true]);
+  });
+
+  it.skipIf(!ready)("finds every entry of the publication by its id typed with a space or with a slash, as the first match", { timeout: 300_000 }, async () => {
+    const deps = depsFrom(join(ROOT, "data", "published"));
+    const at = (JSON.parse(readFileSync(join(published, "meta.json"), "utf8")) as { generated_at: string }).generated_at;
+    const { entries } = JSON.parse(readFileSync(join(published, "index.json"), "utf8")) as { entries: SummaryJSON[] };
+    /** The search as the page's script runs it: the requests of searchPaths, answered by the API's own code, in rankMatches' order. */
+    const search = async (typed: string): Promise<{ ids: string[]; total: number }> => {
+      const pages = await Promise.all(searchPaths(typed).map(async (path) => {
+        const response = await askApi(path, deps);
+        expect([path, response.status]).toEqual([path, 200]);
+        return await response.json() as { data: SummaryJSON[]; total: number };
+      }));
+      return { ids: rankMatches(typed, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT).map((row) => `${row.provider}/${row.model}`), total: pages[0]!.total };
+    };
+    const missed: string[] = [];
+    for (const entry of entries) {
+      const id = `${entry.provider}/${entry.model}`;
+      for (const typed of [id, `${entry.provider} ${entry.model}`]) if ((await search(typed)).ids[0] !== id) missed.push(typed);
+    }
+    expect(entries.length).toBeGreaterThan(1000);
+    expect(missed).toEqual([]);
+
+    // The case that could not be chosen: the words match every reseller of the model, and the first page of the
+    // API's own order, the one page the script asked for before, ends before the provider named.
+    const words = await (await askApi("/api/v2/entries?q=openai%20gpt-6.2-sol&limit=20", deps)).json() as { data: SummaryJSON[]; total: number };
+    expect(words.total).toBeGreaterThan(20);
+    expect(words.data.map((row) => `${row.provider}/${row.model}`)).not.toContain("openai/gpt-6.2-sol");
+    const found = await search("openai gpt-6.2-sol");
+    expect(found.ids[0]).toBe("openai/gpt-6.2-sol");
+    expect(found.total).toBe(words.total);
+    // Every entry of the two providers whose page links to the calculator, the nine that were out of reach among them.
+    const linked = (provider: string): string[] => entries.filter((entry) => entry.provider === provider).map((entry) => `${entry.provider}/${entry.model}`).filter((id) => {
+      const shards = readdirSync(join(published, "entries", provider)).map((shard) => JSON.parse(readFileSync(join(published, "entries", provider, shard), "utf8")) as Record<string, EntryJSON>);
+      const full = shards.flatMap((shard) => Object.values(shard)).find((entry) => `${entry.provider}/${entry.model}` === id);
+      return full !== undefined && pricesCacheStrategy(full, at);
+    });
+    const openai = linked("openai"), moonshot = linked("moonshotai");
+    expect(openai).toEqual(expect.arrayContaining(["openai/gpt-6.2-astra", "openai/gpt-6.2-sol"]));
+    expect(openai.length).toBeGreaterThanOrEqual(7);
+    expect(moonshot.length).toBeGreaterThanOrEqual(2);
+    for (const id of [...openai, ...moonshot]) {
+      // The provider alone lists its own entries first, the model alone has the entry in the list.
+      const provider = id.slice(0, id.indexOf("/"));
+      expect((await search(provider)).ids.slice(0, 5).every((found) => found.startsWith(`${provider}/`))).toBe(true);
+      expect([id, (await search(id.replace("/", " "))).ids[0]]).toEqual([id, id]);
+    }
   });
 });

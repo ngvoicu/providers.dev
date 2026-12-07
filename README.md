@@ -1678,11 +1678,15 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   states its plain address as canonical, so an address with a query is a copy of it.
 - `/calculator/` is one page for every entry (`docs/design/cache-calculator.md`): its file holds the form and the
   method and no number of the publication (`calculatorPage()` in `src/core/calculator-page.ts` takes no argument).
-  Its script (`src/client/calculator.ts`, one file, held under 40,960 bytes and 16,384 gzipped by
+  Its script (`src/client/calculator.ts`, one file, held under 45,056 bytes and 18,432 gzipped by
   `tests/calculator-page.test.ts`) reads `/api/v2/entries` and works the totals out in the browser with
   `src/core/calc.ts`; the whole session is in the query, which the page's canonical leaves out. An entry's page
   links to it ("Estimate cache cost", `/calculator/?entry=…`) only where the build finds that the entry prices a
-  cache strategy under the calculator's defaults (`pricesCacheStrategy`), never from a list of ids.
+  cache strategy under the calculator's defaults, and prices it still when its turns are read from the cache
+  (`pricesCacheStrategy`), never from a list of ids. Its search asks the entry list twice, the words typed and the
+  first word as a provider id (`searchPaths`, `rankMatches` in `src/core/calc-url.ts`), so an entry is found by its
+  id typed as `provider model` or `provider/model` whatever else the words match; the test finds every entry of
+  the publication that way.
 - The not-found page (`404.html`) has no canonical and says `noindex` in its robots meta; where the Worker answers
   a missing page it also sends `X-Robots-Tag: noindex`. The Worker answers 503 with `Retry-After: 300`, never kept,
   when its bundle cannot be read.

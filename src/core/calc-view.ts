@@ -86,10 +86,14 @@ const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
 const hue = (ev: Evaluation, id: StrategyId) => id === "none" ? "s-n" : `s-${id[0]}${Math.min(2, ev.strategies.findIndex((s) => s.profile === id.slice(id.indexOf(":") + 1)) - 1)}`;
 const key = (ev: Evaluation, id: StrategyId) => `<i class="calc-key ${hue(ev, id)}" aria-hidden="true"></i>${e(sLabel(id))}`;
 
-/** An accessible table inside `.scroll`. A column name ending in `#` is numeric; a cell that is an array spans the rest of its row. */
+/**
+ * An accessible table inside `.scroll`. A column name ending in `#` is numeric; what follows a `|` in it is a second
+ * line under the name; a cell that is an array spans the rest of its row.
+ */
 function tbl(caption: string, cls: string, cols: readonly string[], rows: readonly (readonly [string, readonly (string | readonly [string])[]])[]): string {
-  const name = (c: string) => c.replace(/#$/, ""), num = (c: string) => c.endsWith("#") ? ' class="num"' : "";
-  return `<div class="scroll"><table class="facts ${cls}"><caption class="sr-only">${e(caption)}</caption><thead><tr>${cols.map((c) => `<th scope="col"${num(c)}>${e(name(c))}</th>`).join("")}</tr></thead><tbody>${rows.map(([head, cells]) =>
+  const name = (c: string) => c.replace(/#$/, "").replace("|", ": "), num = (c: string) => c.endsWith("#") ? ' class="num"' : "";
+  const col = (c: string) => { const [a, b] = c.replace(/#$/, "").split("|"); return e(a) + (b ? `<span class="hint">${e(b)}</span>` : ""); };
+  return `<div class="scroll"><table class="facts ${cls}"><caption class="sr-only">${e(caption)}</caption><thead><tr>${cols.map((c) => `<th scope="col"${num(c)}>${col(c)}</th>`).join("")}</tr></thead><tbody>${rows.map(([head, cells]) =>
     `<tr><th scope="row">${head}</th>${cells.map((v, i) => typeof v === "string" ? `<td${num(cols[i + 1]!)} data-label="${e(name(cols[i + 1]!))}">${v}</td>` : `<td colspan="${cols.length - 1 - i}" class="calc-why">${v[0]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
@@ -123,6 +127,21 @@ function stretches(ev: Evaluation): Stretch[] {
   return out;
 }
 
+const has = (ev: Evaluation, c: CaveatCode) => ev.caveats.some((x) => x.code === c);
+/**
+ * What is read before an entry's amounts: the sentence of an included plan, which is the model's own
+ * (SUBSCRIPTION_DISCLAIMER, carried by its caveat), or that a billing mode is still to choose. `lead` names the entry
+ * where the line stands outside its block.
+ */
+function first(ev: Evaluation, lead = ""): string {
+  const plan = ev.caveats.find((c) => c.code === "included_in_plan")?.text;
+  return plan ? pEl("calc-plan", `${lead}${e(plan)}${ev.reference ? ` Rates of <a href="${e(entryHref(ev.reference))}">${e(ev.reference)}</a>.` : ""}`)
+    : has(ev, "billing_mode_needed") ? pEl("calc-warn", `${lead}Choose a billing mode under Request: until then this is neither a cost nor a plan estimate.`) : "";
+}
+/** Beside an entry's id where its amounts stand among other entries': they are no fee of a plan, or not yet of a known kind. */
+const kind = (ev: Evaluation) => ev.billing === "included" ? "API-equivalent" : has(ev, "billing_mode_needed") ? "billing mode not chosen" : "";
+const CONFLICT: Record<string, string> = { price: "price", cache_short: "short cache lifetime", cache_long: "long cache lifetime" };
+
 function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
   const { id, entry, evaluation: ev } = it, link = `<a href="${e(entryHref(id))}">${e(entry?.name || id)}</a>`;
   const remove = `<button type="button" class="button" data-remove="${e(id)}">Remove</button>`;
@@ -131,12 +150,8 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
       : it.state === "missing" ? pEl("calc-warn", `No entry <code>${e(id)}</code> in the current publication.`) + remove
         : `${pEl("calc-warn", "The entry could not be loaded.")}<button type="button" class="button" data-retry="${e(id)}">Try again</button> ${remove}`}</article>`;
   }
-  const { strategies, best, unpriced, caveats, closed } = ev, hd = tHead(ev.billing), has = (c: CaveatCode) => caveats.some((x) => x.code === c);
-  const out = [`<article class="calc-entry"><h3>${link} <code>${e(id)}</code>${entry?.status ? badge(entry.status) : ""}</h3>`];
-  // The sentence of an included plan is the model's own (SUBSCRIPTION_DISCLAIMER), carried by its caveat.
-  const plan = caveats.find((c) => c.code === "included_in_plan")?.text;
-  if (plan) out.push(pEl("calc-plan", `${e(plan)}${ev.reference ? ` Rates of <a href="${e(entryHref(ev.reference))}">${e(ev.reference)}</a>.` : ""}`));
-  else if (has("billing_mode_needed")) out.push(pEl("calc-warn", "Choose a billing mode under Request: until then this is neither a cost nor a plan estimate."));
+  const { strategies, best, unpriced, caveats, closed } = ev, hd = tHead(ev.billing);
+  const out = [`<article class="calc-entry"><h3>${link} <code>${e(id)}</code>${entry?.status ? badge(entry.status) : ""}</h3>`, first(ev)];
 
   const aff = new Set<string>();
   for (const c of caveats) {
@@ -149,9 +164,9 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
   const kn = strategies.filter((s) => s.state === "known").length, up = unpriced.length;
   const none = strategies.find((s) => s.id === "none"), top = strategies.find((s) => s.id === best[0]);
   const less = top?.total && none?.total && !best.includes("none") ? subtractUsd(none.total, top.total) : null;
+  const tail = [...(less ? [`${e(shown(less))} less than no cache`] : []), ...(up ? [`${exact(up)} could not be priced`] : [])].join("; ");
   out.push(pEl("calc-answer", !top?.total ? `<strong>No strategy could be priced</strong>`
-    : `<span>${up ? `Cheapest of ${exact(kn)} priced` : "Cheapest"}</span> <strong>${e(best.map(sLabel).join(" / "))}</strong> <b>${usdEl(top.total)}</b>${
-      less ? ` <span>${e(shown(less))} less than no cache</span>` : ""}`));
+    : `<span>${up ? `Cheapest of ${exact(kn)} priced` : "Cheapest"}</span> <strong>${e(best.map(sLabel).join(" / "))}</strong> <b>${usdEl(top.total)}</b>${tail ? ` <span>${tail}</span>` : ""}`));
 
   const api = Object.values(entry?.apis ?? {})[0], min = api?.cache.explicit.min_tokens ?? api?.cache.implicit.min_tokens ?? null;
   const notes = [
@@ -159,8 +174,9 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
     ...(entry?.cache.support === "no" ? ["It states that it does not cache: only the cost without a cache is shown."] : []),
     ...(it.unused?.length ? [`Not used for ${e(id)}: ${e(it.unused.join(", "))}.`] : []),
     ...(min !== null && st.workload.prompt < min ? [`The prefix is under the ${e(exact(min))} tokens it caches at least.`] : []),
-    ...(has("time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(st.at)}.`] : []),
-    ...(has("implicit_cache") ? ["It caches without being asked: no cache is a comparison, not a setting."] : []),
+    ...(has(ev, "source_conflict") ? [`Its sources disagree on the ${e([...new Set(caveats.flatMap((c) => c.code === "source_conflict" && c.field ? [CONFLICT[c.field] ?? c.field] : []))].join(", the "))}. The estimate uses the published value; <a href="${e(entryHref(id))}">its page</a> has the warning.`] : []),
+    ...(has(ev, "time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(st.at)}.`] : []),
+    ...(has(ev, "implicit_cache") ? ["It caches without being asked: no cache is a comparison, not a setting."] : []),
     ...caveats.flatMap((c) => c.code === "price_conditions" && c.text ? [`A price condition, not applied: ${e(c.text)}`] : []),
   ];
   if (notes.length) out.push(ul(notes));
@@ -192,7 +208,11 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
     ])));
     // The closed forms, as a check on the map: the turns after which a cache repays its write, the pings a gap can hold.
     const li = closed.why ? [] : closed.profiles.flatMap((p) => [
-      ...(p.turns_to_repay !== null ? [`Cache (${e(p.profile)}) repays its write after ${e(p.turns_to_repay)} turns.`] : []),
+      // The turns are (write - read) / (input - read), and the cache is ahead once the session has more turns than that:
+      // under 1 (a write below the input price, down to a write at the read price or under it, where the quotient is 0
+      // or negative) it is ahead on the first turn; at exactly 1 (a write at the input price) the first turn is a tie.
+      ...(p.turns_to_repay !== null ? [`Cache (${e(p.profile)}) ${/^[-0]/.test(p.turns_to_repay) ? "saves from turn 1: its write costs less than plain input"
+        : p.turns_to_repay === "1" ? "has no write surcharge: its write costs what plain input costs, and it saves from turn 2" : `repays its write after ${e(p.turns_to_repay)} turns`}.`] : []),
       ...(p.pings_that_pay !== null ? [`Keep warm (${e(p.profile)}) pays up to ${e(exact(p.pings_that_pay))} pings a gap${p.gap_that_pays_s !== null ? `, a gap of ${e(duration(p.gap_that_pays_s))}` : ""}.`] : []),
     ]);
     out.push(closed.why ? pEl("hint", "No closed forms hold for this session. The map is exact.") : li.length ? ul(li) : "");
@@ -217,11 +237,13 @@ function compare(its: readonly Priced[]): string {
     totals.forEach((t, i) => {
       const v = t === null ? null : parseUsd(t);
       if (v === null) ok = false;
-      else if (min === null || v < min) { min = v; wins = [its[i]!.id]; } else if (v === min) wins.push(its[i]!.id);
+      else if (min === null || v < min) { min = v; wins = [named(its[i]!)]; } else if (v === min) wins.push(named(its[i]!));
     });
     return ok && wins.length ? e(wins.join(" / ")) : "not compared";
   };
-  return `<section class="calc-compare"><h3>Side by side</h3>${tbl("Totals by strategy and entry", "stack-phone", ["Strategy", ...its.map((it) => `${it.id}#`), "Lowest"], ids.map((sid) => {
+  // An amount of a plan's entry is no fee of the plan: its column says so under the id, and the entry named lowest beside it.
+  const named = (it: Priced, k = kind(it.evaluation)) => it.id + (k ? ` (${k})` : "");
+  return `<section class="calc-compare" id="calc-side"><h3>Side by side</h3>${tbl("Totals by strategy and entry", "stack-phone calc-side", ["Strategy", ...its.map((it) => { const k = kind(it.evaluation); return `${it.id}${k ? `|${k[0] === "A" ? `${k} estimate` : cap(k)}` : ""}#`; }), "Lowest"], ids.map((sid) => {
     const ss = its.map((it) => it.evaluation.strategies.find((x) => x.id === sid));
     return [e(sLabel(sid)), [...ss.map((s, i) => !s ? "no such lifetime" : s.total !== null ? usdEl(s.total) + (its[i]!.evaluation.best[0] === sid ? badge("cheapest", " calc-best") : "") : s.state === UK ? UK : NA), lowest(ss.map((s) => s?.total ?? null))]];
   }))}</section>`;
@@ -234,8 +256,12 @@ export function resultsHtml(items: readonly EvaluatedEntry[], state: ResultsView
     ...(state.notices?.length ? [pEl("calc-warn", `Not used: ${state.notices.map((n) => `<code>${e(n)}</code>`).join(", ")}. The defaults stand.`)] : []),
     ...(state.stale ? [pEl("calc-warn", "A field is not valid. The estimate is for the previous values.")] : []),
     ...(!items.length ? [pEl("calc-empty", "Choose an entry to estimate totals from published rates.")] : []),
-    ...(priced.length > 1 ? [compare(priced)] : []),
+    // No amount stands before the sentence of a plan it belongs to: each entry opens with its own, an entry that is
+    // not the first has it here as well, over every entry, and the table of all entries comes after them.
+    ...items.slice(1).map((it) => it.evaluation ? first(it.evaluation, `<code>${e(it.id)}</code>: `) : ""),
+    ...(priced.length > 1 ? [pEl("hint", `Each entry in full, then <a href="#calc-side">side by side</a>.`)] : []),
     ...items.map((it) => entryBlock(it, state)),
+    ...(priced.length > 1 ? [compare(priced)] : []),
   ].join("");
 }
 
@@ -246,13 +272,16 @@ export function statusText(items: readonly EvaluatedEntry[]): string {
 }
 
 /** Render search matches as native buttons with escaped name, id and cache badge; one already chosen cannot be chosen again, and none once three are. */
-export function searchHtml(rows: readonly Pick<SummaryJSON, "provider" | "model" | "name" | "cache">[], total: number, chosen: readonly string[] = []): string {
-  if (!rows.length) return pEl("hint", "No matching entries.");
-  return pEl("hint", `${e(exact(rows.length))} of ${e(exact(total))}`) + `<ul>${rows.map((r) => {
+export function searchHtml(rows: readonly Pick<SummaryJSON, "provider" | "model" | "name" | "cache">[], chosen: readonly string[] = []): string {
+  return rows.length ? `<ul>${rows.map((r) => {
     const id = `${r.provider}/${r.model}`;
     return `<li><button type="button" data-entry="${e(id)}"${chosen.length > 2 || chosen.includes(id) ? " disabled" : ""}><span>${e(r.name)}</span> <code>${e(id)}</code>${badge(`cache: ${r.cache}`)}</button></li>`;
-  }).join("")}</ul>`;
+  }).join("")}</ul>` : "";
 }
+
+/** What a search found, for the status line over the matches: how many are listed of how many, and how to see the others. */
+export const matchText = (listed: number, total: number): string =>
+  !total ? "No matching entries." : `${exact(listed)} of ${exact(total)} entries.${total > listed ? " Name the provider first to narrow the list." : ""}`;
 
 /** The chosen entries, each with the button that removes it. */
 export function chosenHtml(ids: readonly string[]): string {

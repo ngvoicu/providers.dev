@@ -34,6 +34,39 @@ export function parseEntryId(raw: string): { provider: string; model: string } |
     ? { provider, model } : null;
 }
 
+/** The words of a search as typed: lower case, parted at spaces and at `/`, so `openai/gpt-6.2-sol` reads as `openai gpt-6.2-sol`. */
+export const searchWords = (text: string): string[] => text.toLowerCase().split(/[\s/]+/).filter(Boolean);
+
+/** The most matches the page lists, and the most one request asks for. */
+export const SEARCH_LIMIT = 50;
+
+/**
+ * The requests of one search. The API lists entries in the order of their provider ids, and one page of the words'
+ * matches can end before the provider the reader named (`openai gpt-6.2-sol` matches every reseller of the model, by
+ * its canonical id). So the first word is also asked as a provider id, with the other words: that page holds the
+ * provider's own entries, whatever the first page holds.
+ */
+export function searchPaths(text: string): string[] {
+  const [first, ...rest] = searchWords(text), base = `/api/v2/entries?limit=${SEARCH_LIMIT}`;
+  return first === undefined ? [] : [
+    `${base}&q=${encodeURIComponent([first, ...rest].join(" "))}`,
+    ...(PROV.test(first) ? [`${base}&provider=${first}${rest.length ? `&q=${encodeURIComponent(rest.join(" "))}` : ""}`] : []),
+  ];
+}
+
+/**
+ * The matches of a search's requests (`pages`, in the order of `searchPaths`), each entry once, the nearest to what was
+ * typed first: the entry of that very id, then the entries of the provider named first, then a model at its own maker
+ * (the entry its canonical id names), then the providers whose id begins as typed, then the rest. Inside each, the
+ * API's order.
+ */
+export function rankMatches<Row extends { provider: string; model: string; canonical_id: string | null }>(text: string, pages: readonly (readonly Row[])[]): Row[] {
+  const words = searchWords(text), typed = words.join("/"), seen = new Set<string>();
+  const id = (row: Row) => `${row.provider}/${row.model}`;
+  const rank = (row: Row) => id(row).toLowerCase() === typed ? 0 : row.provider === words[0] ? 1 : row.canonical_id === id(row) ? 2 : row.provider.startsWith(words[0] ?? " ") ? 3 : 4;
+  return [...pages].reverse().flat().filter((row) => !seen.has(id(row)) && seen.add(id(row))).sort((a, b) => rank(a) - rank(b));
+}
+
 /** Build the safe same-origin `/api/v2/entries/{provider}/{model}` request path, or null if invalid. */
 export function entryApiPath(id: string): string | null {
   const p = parseEntryId(id);

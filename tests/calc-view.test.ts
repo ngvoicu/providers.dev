@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SUBSCRIPTION_DISCLAIMER, evaluate, type Evaluation, type Workload } from "../src/core/calc.ts";
-import { chosenHtml, duration, entryHref, escapeHtml, exact, optionsHtml, resultsHtml, searchHtml, statusText, type ResultsViewState } from "../src/core/calc-view.ts";
+import { SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen, type Evaluation, type Workload } from "../src/core/calc.ts";
+import { chosenHtml, duration, entryHref, escapeHtml, exact, matchText, optionsHtml, resultsHtml, searchHtml, statusText, type ResultsViewState } from "../src/core/calc-view.ts";
 import * as format from "../src/core/format.ts";
 import type { EntryJSON } from "../src/core/v2/contract.ts";
 import { ROOT } from "./helpers.ts";
@@ -35,8 +35,7 @@ const state = (workload: Workload, at: string, over: Partial<ResultsViewState> =
 describe("9. the view (src/core/calc-view.ts)", () => {
   it("escapes hostile HTML/XSS strings in every renderer and emits no style= or on*= attributes", () => {
     const xss = `<script>alert("xss")</script>'&<img src=x onerror=alert(1)>`;
-    const search = searchHtml([{ provider: `p${xss}`, model: `m${xss}`, name: `Name ${xss}`, cache: "yes" }], 42);
-    expect(search).toContain("1 of 42");
+    const search = searchHtml([{ provider: `p${xss}`, model: `m${xss}`, name: `Name ${xss}`, cache: "yes" }]);
     expect(search).toContain("&lt;script&gt;");
     expect(search).toContain("&quot;xss&quot;");
     expect(search).toContain("&#39;");
@@ -97,7 +96,7 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     const ev = evaluate(data, generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: generatedAt });
     const items = [{ id: "concentrate/gpt-6-sol", entry: data, evaluation: ev }];
     const html = resultsHtml(items, state(workload, generatedAt));
-    expect(words(html)).toContain("Cheapest of 3 priced Keep warm (30m) $0.5340 $0.7500 less than no cache");
+    expect(words(html)).toContain("Cheapest of 3 priced Keep warm (30m) $0.5340 $0.7500 less than no cache; 2 could not be priced");
     // A strategy without a total has one cell over the numbers' columns, and it says why.
     expect(html.match(/<td colspan="5" class="calc-why">[^<]*<\/td>/g)).toEqual([
       `<td colspan="5" class="calc-why">Unknown: no cache write price is published for 12h.</td>`,
@@ -180,8 +179,8 @@ describe("9. the view (src/core/calc-view.ts)", () => {
       [{ id: "anthropic/claude-opus-5-5", entry: opus.data, evaluation: ev1 }, { id: "concentrate/gpt-6-sol", entry: conc.data, evaluation: ev2 }],
       state(workload, opus.generatedAt),
     );
-    const compare = html.slice(0, html.indexOf("</section>"));
-    expect(compare).toContain(`<section class="calc-compare"><h3>Side by side</h3>`);
+    const compare = html.slice(html.indexOf("<section"));
+    expect(compare).toContain(`<section class="calc-compare" id="calc-side"><h3>Side by side</h3>`);
     expect(compare).toContain(`<caption class="sr-only">Totals by strategy and entry</caption>`);
     // Without a cache both have a total, so the lower one is named: concentrate/gpt-6-sol ($1.284) against opus ($2.568).
     expect(compare).toContain(`<tr><th scope="row">No cache</th><td class="num" data-label="anthropic/claude-opus-5-5"><span title="$2.568">$2.568</span></td><td class="num" data-label="concentrate/gpt-6-sol"><span title="$1.284">$1.284</span></td><td data-label="Lowest">concentrate/gpt-6-sol</td></tr>`);
@@ -189,9 +188,92 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     expect(compare).toContain(`<tr><th scope="row">Cache (12h)</th><td class="num" data-label="anthropic/claude-opus-5-5">no such lifetime</td><td class="num" data-label="concentrate/gpt-6-sol">unknown</td><td data-label="Lowest">not compared</td></tr>`);
     // Each entry's own cheapest strategy is marked in its column, in words.
     expect(compare.match(/<span class="badge calc-best">cheapest<\/span>/g)).toHaveLength(2);
-    // The comparison stands before the entries, and each entry follows whole.
+    // Each entry stands whole, then the comparison; a link over the entries leads to it.
     expect(html.match(/<article class="calc-entry">/g)).toHaveLength(2);
-    expect(html.indexOf("calc-compare")).toBeLessThan(html.indexOf("calc-entry"));
+    expect(html.lastIndexOf("</article>")).toBeLessThan(html.indexOf(`<section class="calc-compare"`));
+    expect(html.startsWith(`<p class="hint">Each entry in full, then <a href="#calc-side">side by side</a>.</p><article`)).toBe(true);
+    // Neither is a plan's entry: no column and no winner is marked as one.
+    expect(compare).not.toMatch(/API-equivalent|billing mode/);
+  });
+
+  it("says a plan's sentence, or asks for the billing mode, before any amount, in whatever place the plan's entry stands", () => {
+    const amounts = (html: string): number => html.search(/\$\d/);
+    // Claude's subscription has two billing modes and the reader chooses one; Codex's usage is included, with nothing to choose.
+    for (const [plan, api, asks] of [["claude-subscription/claude-sonnet-5-5", "anthropic/claude-sonnet-5-5", true], ["openai-codex/gpt-6.2-sol", "openai/gpt-6.2-sol", false]] as const) {
+      const sub = loadFixture(plan), own = loadFixture(api), workload = session({ fresh: 1000, output: 500, turns: 8, gap_s: 3600 });
+      const frameOf = (data: EntryJSON, want: Record<string, string | boolean>) => resolveChosen(frame(data), want).chosen;
+      const item = (id: string, f: { generatedAt: string; data: EntryJSON }, want: Record<string, string | boolean>) =>
+        ({ id, entry: f.data, evaluation: evaluate(f.data, f.generatedAt, { workload, chosen: frameOf(f.data, want), basis: "measured", through: null, at: f.generatedAt }) });
+      const included = item(plan, sub, asks ? { billing_mode: "included" } : {}), paid = item(api, own, {}), undecided = item(plan, sub, {});
+      expect([plan, included.evaluation.billing, paid.evaluation.billing, undecided.evaluation.billing]).toEqual([plan, "included", "per_use", asks ? null : "included"]);
+
+      // Alone: the sentence, then the amounts.
+      const alone = resultsHtml([included], state(workload, sub.generatedAt));
+      expect(alone.indexOf(SUBSCRIPTION_DISCLAIMER)).toBeGreaterThan(-1);
+      expect(alone.indexOf(SUBSCRIPTION_DISCLAIMER)).toBeLessThan(amounts(alone));
+      expect(alone.indexOf(SUBSCRIPTION_DISCLAIMER)).toBeLessThan(alone.indexOf("$"));
+
+      // Side by side, the plan's entry first and then second: the sentence is before the first amount both times.
+      for (const items of [[included, paid], [paid, included]]) {
+        const html = resultsHtml(items, state(workload, sub.generatedAt));
+        expect(html.indexOf(SUBSCRIPTION_DISCLAIMER), items[0]!.id).toBeGreaterThan(-1);
+        expect(html.indexOf(SUBSCRIPTION_DISCLAIMER), items[0]!.id).toBeLessThan(amounts(html));
+        expect(html.indexOf(SUBSCRIPTION_DISCLAIMER), items[0]!.id).toBeLessThan(html.indexOf("$"));
+        // The table of both comes after both entries, and names the plan's column and the plan's entry where it is lowest.
+        const side = html.slice(html.indexOf(`<section class="calc-compare"`));
+        expect(html.lastIndexOf("</article>")).toBeLessThan(html.indexOf(`<section class="calc-compare"`));
+        expect(side).toContain(`<th scope="col" class="num">${plan}<span class="hint">API-equivalent estimate</span></th>`);
+        expect(side).toContain(`<th scope="col" class="num">${api}</th>`);
+        expect(side).toContain(`data-label="${plan}: API-equivalent estimate"`);
+        // The two are priced at the same rates, so they tie, and the plan's entry is never named without the mark.
+        const lowest = [...side.matchAll(/<td data-label="Lowest">([^<]*)<\/td>/g)].map((match) => match[1]!);
+        expect(lowest.length).toBeGreaterThan(0);
+        for (const cell of lowest) if (cell.includes(plan)) expect(cell).toContain(`${plan} (API-equivalent)`);
+        expect(lowest.some((cell) => cell.includes(`${plan} (API-equivalent)`))).toBe(true);
+        for (const cell of lowest) expect(cell).not.toContain(`${api} (`);
+      }
+      // Second, the line over the entries names the entry it is about.
+      expect(resultsHtml([paid, included], state(workload, sub.generatedAt)).startsWith(`<p class="calc-plan"><code>${plan}</code>: ${SUBSCRIPTION_DISCLAIMER}`)).toBe(true);
+
+      // The billing mode not chosen: the question is before the first amount, and the column says it is not chosen.
+      for (const items of asks ? [[undecided, paid], [paid, undecided]] : []) {
+        const html = resultsHtml(items, state(workload, sub.generatedAt));
+        expect(html).not.toContain(SUBSCRIPTION_DISCLAIMER);
+        expect(html.indexOf("Choose a billing mode under Request"), items[0]!.id).toBeGreaterThan(-1);
+        expect(html.indexOf("Choose a billing mode under Request"), items[0]!.id).toBeLessThan(amounts(html));
+        expect(html).toContain(`<th scope="col" class="num">${plan}<span class="hint">Billing mode not chosen</span></th>`);
+        expect(html).not.toContain("API-equivalent");
+      }
+    }
+  });
+
+  it("names what an entry's sources disagree on, and says a write that costs no more than plain input in words, never as 0 or a negative number of turns", () => {
+    const carbon = loadFixture("openrouter/google/gemini-4-carbon"), workload = session({ gap_s: 120 });
+    expect(carbon.data.source_conflicts).toContain("cache_short");
+    const evCarbon = evaluate(carbon.data, carbon.generatedAt, { workload, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: "measured", through: null, at: carbon.generatedAt });
+    const conflict = resultsHtml([{ id: "openrouter/google/gemini-4-carbon", entry: carbon.data, evaluation: evCarbon }], state(workload, carbon.generatedAt));
+    expect(conflict).toContain(`<li>Its sources disagree on the short cache lifetime. The estimate uses the published value; <a href="/entries/openrouter/google/gemini-4-carbon">its page</a> has the warning.</li>`);
+    // An entry whose sources agree has no such line.
+    const opus = loadFixture("anthropic/claude-opus-5-5"), chosen = { service_tier: "standard", batch: false, region: "global" };
+    const closedOf = (write: (rate: { input: number; cache_read: number }) => Record<string, number>): string => {
+      const data: EntryJSON = { ...opus.data, pricing: { ...opus.data.pricing, rates: { ...opus.data.pricing.rates, text: opus.data.pricing.rates.text.map((row) =>
+        ({ ...row, value: row.value ? { ...row.value, cache_write: write(row.value as { input: number; cache_read: number }) } : null })) } } } as EntryJSON;
+      const ev = evaluate(data, opus.generatedAt, { workload, chosen, basis: "measured", through: null, at: opus.generatedAt });
+      return words(resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: data, evaluation: ev }], state(workload, opus.generatedAt)));
+    };
+    const asPublished = closedOf((rate) => ({ "5m": rate.input * 1.25, "1h": rate.input * 2 }));
+    expect(asPublished).not.toContain("Its sources disagree");
+    expect(asPublished).toMatch(/Cache \(5m\) repays its write after [0-9.]+ turns\./);
+    // A write at the read price (the quotient is 0), under it (negative) and between the read and the input price (under 1).
+    for (const text of [closedOf((rate) => ({ "5m": rate.cache_read, "1h": rate.cache_read / 2 })), closedOf((rate) => ({ "5m": (rate.cache_read + rate.input) / 2, "1h": rate.cache_read }))]) {
+      expect(text).toContain("Cache (5m) saves from turn 1: its write costs less than plain input.");
+      expect(text).toContain("Cache (1h) saves from turn 1: its write costs less than plain input.");
+      expect(text).not.toMatch(/after -?[0-9.]+ turns/);
+    }
+    // A write at the input price: the first turn costs the same, the second is ahead.
+    const level = closedOf((rate) => ({ "5m": rate.input, "1h": rate.input }));
+    expect(level).toContain("Cache (5m) has no write surcharge: its write costs what plain input costs, and it saves from turn 2.");
+    expect(level).not.toMatch(/after -?[0-9.]+ turns/);
   });
 
   it("gives every table a caption and scoped headers, and a label on every cell for the stacked layout", () => {
@@ -227,16 +309,20 @@ describe("9. the view (src/core/calc-view.ts)", () => {
   });
 
   it("lists the search's matches, the chosen entries and a select's options as native controls", () => {
-    expect(searchHtml([], 0)).toBe(`<p class="hint">No matching entries.</p>`);
+    expect(searchHtml([])).toBe("");
+    // What was found is a sentence for the status line over the list, not part of the list.
+    expect(matchText(0, 0)).toBe("No matching entries.");
+    expect(matchText(46, 46)).toBe("46 of 46 entries.");
+    expect(matchText(50, 1234)).toBe("50 of 1,234 entries. Name the provider first to narrow the list.");
     const rows = [{ provider: "a", model: "b/c", name: "B C", cache: "yes" as const }, { provider: "d", model: "e", name: "E", cache: "unknown" as const }];
-    expect(searchHtml(rows, 1234)).toBe(
-      `<p class="hint">2 of 1,234</p><ul>`
+    expect(searchHtml(rows)).toBe(
+      `<ul>`
       + `<li><button type="button" data-entry="a/b/c"><span>B C</span> <code>a/b/c</code> <span class="badge">cache: yes</span></button></li>`
       + `<li><button type="button" data-entry="d/e"><span>E</span> <code>d/e</code> <span class="badge">cache: unknown</span></button></li></ul>`,
     );
     // One already chosen cannot be chosen again; with three chosen none can.
-    expect(searchHtml(rows, 2, ["d/e"]).match(/<button[^>]*>/g)).toEqual([`<button type="button" data-entry="a/b/c">`, `<button type="button" data-entry="d/e" disabled>`]);
-    expect(searchHtml(rows, 2, ["x/1", "x/2", "x/3"]).match(/ disabled>/g)).toHaveLength(2);
+    expect(searchHtml(rows, ["d/e"]).match(/<button[^>]*>/g)).toEqual([`<button type="button" data-entry="a/b/c">`, `<button type="button" data-entry="d/e" disabled>`]);
+    expect(searchHtml(rows, ["x/1", "x/2", "x/3"]).match(/ disabled>/g)).toHaveLength(2);
     expect(chosenHtml([])).toBe("");
     expect(chosenHtml(["a/b"])).toBe(`<ul aria-label="Chosen entries"><li><code>a/b</code><button type="button" class="copy" data-remove="a/b" aria-label="Remove a/b">Remove</button></li></ul>`);
     expect(optionsHtml([["standard", "standard"], ["fast", "fast"]], "fast", null)).toBe(`<option value="standard">standard</option><option value="fast" selected>fast</option>`);

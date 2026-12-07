@@ -2,7 +2,7 @@
 // the method text. Build only. It takes no argument and reads no publication, so it holds no price, no lifetime and no
 // count of entries: the same bytes at every build. The numbers are worked out in the browser (src/client/calculator.ts).
 import { BOUNDS, KEEPWARM_MIN_INTERVAL_S, MAP_HORIZON_S, PING, SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen } from "./calc.ts";
-import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS } from "./calc-url.ts";
+import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT } from "./calc-url.ts";
 import { CALCULATOR_PATH, escapeHtml as e, exact } from "./format.ts";
 import { PI_CACHE_KEEPER_SITE } from "./pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "./provimux-site.ts";
@@ -13,13 +13,22 @@ export const CALCULATOR_TITLE = "Prompt cache calculator";
 export const CALCULATOR_DESCRIPTION = "Estimate what a session costs with no prompt cache, a short cache, a long cache or a cache kept warm, and the idle gap where the cheapest one changes. From published rates and lifetimes.";
 /**
  * Whether the calculator, opened on this entry as the link opens it (the default session, the request settings the
- * entry's own tables default to, the measured basis), prices a cache strategy: the entries whose page links to it.
+ * entry's own tables default to, the measured basis), prices a cache strategy, and prices the same strategy when its
+ * turns are read from the cache: the entries whose page links to it.
+ *
+ * The second half is the same session with no idle gap, where every turn after the first is a hit under any lifetime
+ * above 0 s. The default session's gap is longer than a five-minute lifetime, so its cache strategy is misses only and
+ * has a total without a cache-read price: a total there alone would link an entry whose read price is not known
+ * until the reader chooses a request option. An entry whose lifetime is 0 s has no hit at any gap and is priced whole.
  */
 export function pricesCacheStrategy(entry: EntryJSON, generatedAt: string): boolean {
   try {
     const { chosen } = resolveChosen(frame(entry), {});
-    const scenario = { workload: DEFAULT_WORKLOAD, chosen, basis: DEFAULT_BASIS, through: null, at: generatedAt };
-    return evaluate(entry, generatedAt, scenario).strategies.some((strategy) => strategy.id !== "none" && strategy.state === "known");
+    const priced = (workload: typeof DEFAULT_WORKLOAD): string[] =>
+      evaluate(entry, generatedAt, { workload, chosen, basis: DEFAULT_BASIS, through: null, at: generatedAt }).strategies
+        .filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => strategy.id);
+    const read = priced({ ...DEFAULT_WORKLOAD, gap_s: 0 });
+    return priced(DEFAULT_WORKLOAD).some((id) => read.includes(id));
   } catch {
     return false;
   }
@@ -85,7 +94,8 @@ export function calculatorPage(): { title: string; description: string; html: st
 <div class="calc">
 <form id="calculator" class="calc-form" aria-label="Calculator" novalidate>
 <fieldset class="calc-group"><legend>Entry</legend>
-<div class="field"><label for="calc-q">Find a model at a provider</label><input type="search" id="calc-q" placeholder="Model, provider or family" autocomplete="off" spellcheck="false" aria-describedby="calc-q-hint"><span class="hint" id="calc-q-hint">Two characters or more. Up to three entries, side by side.</span></div>
+<div class="field"><label for="calc-q">Find a model at a provider</label><input type="search" id="calc-q" placeholder="Model, provider or family" autocomplete="off" spellcheck="false" aria-describedby="calc-q-hint"><span class="hint" id="calc-q-hint">Two characters or more; the provider first finds its own entry, as in <code>openai gpt-6.2-sol</code>. Up to three entries, side by side.</span></div>
+<p id="calc-count" class="hint calc-count" role="status" aria-live="polite"></p>
 <div id="calc-matches" class="calc-matches"></div>
 <div id="calc-chosen" class="calc-chosen"></div>
 <p class="calc-jump"><a href="#calculator-results">Go to the estimate</a></p>
@@ -170,7 +180,7 @@ ${choice("basis", "Lifetime used", [["measured", "Measured (safe)", "The lifetim
 <p>The whole calculation is in the address, so a link shows the same session. A parameter that is unknown, repeated, malformed or out of bounds is not used: the page names it and the default stands. Nothing is rounded to a bound.</p>
 <div class="scroll"><table class="facts stack-phone"><caption class="sr-only">Parameters of the address</caption><thead><tr><th scope="col">Parameter</th><th scope="col">Value</th></tr></thead><tbody>${PARAMETERS.map(([name, text]) => `<tr><th scope="row">${code(name)}</th><td>${text}</td></tr>`).join("")}</tbody></table></div>
 <h3 id="method-data">The data</h3>
-<p>The page reads two addresses of the <a href="/docs/api/">API</a> and nothing else: <code>GET /api/v2/entries?q={words}&amp;limit=20</code> to find an entry, and <code>GET /api/v2/entries/{provider}/{model}</code> for each entry chosen. A change of numbers makes no request.</p>
+<p>The page reads two addresses of the <a href="/docs/api/">API</a> and nothing else: <code>GET /api/v2/entries</code> to find an entry (the words typed as <code>q</code>, and the first of them as <code>provider</code> with the others as <code>q</code>, ${exact(SEARCH_LIMIT)} entries each), and <code>GET /api/v2/entries/{provider}/{model}</code> for each entry chosen. A change of numbers makes no request.</p>
 </section>`;
   return { title: CALCULATOR_TITLE, description: CALCULATOR_DESCRIPTION, html };
 }

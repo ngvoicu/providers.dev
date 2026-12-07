@@ -1,9 +1,9 @@
-// The calculator at /calculator/ (docs/design/cache-calculator.md, section 6): events, the two API requests and the
+// The calculator at /calculator/ (docs/design/cache-calculator.md, section 6): events, the API's two addresses and the
 // address. No arithmetic and no markup of its own: the numbers are src/core/calc.ts's, the HTML src/core/calc-view.ts's
 // (every value escaped there), the address src/core/calc-url.ts's. A change of numbers makes no request.
 import { BOUNDS, evaluateResponse, frame, resolveChosen, type EntryFrame, type Workload } from "../core/calc.ts";
-import { DEFAULT_WORKLOAD, PRESETS, entryApiPath, parseEntryId, parseQuery, toQuery } from "../core/calc-url.ts";
-import { chosenHtml, exact, optionsHtml, resultsHtml, searchHtml, statusText, type EvaluatedEntry } from "../core/calc-view.ts";
+import { DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT, entryApiPath, parseEntryId, parseQuery, rankMatches, searchPaths, searchWords, toQuery } from "../core/calc-url.ts";
+import { chosenHtml, exact, matchText, optionsHtml, resultsHtml, searchHtml, statusText, type EvaluatedEntry } from "../core/calc-view.ts";
 import type { EntryJSON, SummaryJSON } from "../core/v2/contract.ts";
 
 type Envelope = { meta: { generated_at: string }; data: EntryJSON };
@@ -14,7 +14,7 @@ const form = document.getElementById("calculator") as HTMLFormElement;
 const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** A control of the form by name: an input, a select, or a group of radio buttons; each has a `value`. */
 const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
-const q = el<HTMLInputElement>("calc-q"), matches = el("calc-matches"), picked = el("calc-chosen"), out = el("calc-estimate"), status = el("calc-status");
+const q = el<HTMLInputElement>("calc-q"), count = el("calc-count"), matches = el("calc-matches"), picked = el("calc-chosen"), out = el("calc-estimate"), status = el("calc-status");
 
 const NUMS = [["prompt", "prompt"], ["new", "fresh"], ["out", "output"], ["turns", "turns"]] as const;
 const TIMES = [["gap", "gap_s"], ["within", "within_s"]] as const;
@@ -167,40 +167,69 @@ async function load(id: string): Promise<void> {
   } catch { /* the request failed: said in the entry's place, with a button to try again */ }
   if (!state.entries.includes(id)) return;
   loaded.set(id, rec);
-  // An id that is not there: the search opens on its model, to find where it is.
-  if (rec === "missing" && !q.value) { q.value = parseEntryId(id)!.model; search(); }
   sync();
+  // An id that is not there: the search opens on its model, to find where it is, and the reader is put in its field.
+  if (rec === "missing") {
+    if (!q.value) { q.value = parseEntryId(id)!.model; search(); }
+    q.focus();
+  }
 }
 
 let typing: ReturnType<typeof setTimeout> | undefined, asking: AbortController | undefined;
 const found = new Map<string, { data: SummaryJSON[]; total: number }>();
-/** The entries that match the search field: one request per pause in typing, an answer kept for the session. */
+/** The matches as listed and, in the status line over them, what was found; `said` alone where there is no list. */
+function list(hit: { data: SummaryJSON[]; total: number } | null, said = ""): void {
+  matches.innerHTML = hit ? searchHtml(hit.data, state.entries) : "";
+  count.textContent = hit ? matchText(hit.data.length, hit.total) : said;
+}
+/**
+ * The entries that match the search field: asked once per pause in typing (the words, and the first word as a
+ * provider: searchPaths), put in order (rankMatches), an answer kept for the session.
+ */
 function search(): void {
   clearTimeout(typing);
   asking?.abort();
   const words = q.value.trim();
-  if (words.length < 2) { matches.textContent = ""; return; }
+  if (words.length < 2) return list(null);
   typing = setTimeout(async () => {
     let hit = found.get(words);
     if (!hit) {
       const request = asking = new AbortController();
       try {
-        const response = await fetch(`/api/v2/entries?q=${encodeURIComponent(words)}&limit=20`, { signal: request.signal });
-        if (!response.ok) throw response;
-        found.set(words, hit = await response.json() as { data: SummaryJSON[]; total: number });
+        const pages = await Promise.all(searchPaths(words).map(async (path) => {
+          const response = await fetch(path, { signal: request.signal });
+          if (!response.ok) throw response;
+          return await response.json() as { data: SummaryJSON[]; total: number };
+        }));
+        found.set(words, hit = { data: rankMatches(words, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT), total: pages[0]!.total });
       } catch {
-        if (!request.signal.aborted) matches.textContent = "The search could not be loaded.";
+        if (!request.signal.aborted) list(null, "The search could not be loaded.");
         return;
       }
     }
-    if (q.value.trim() === words) matches.innerHTML = searchHtml(hit.data, hit.total, state.entries);
+    if (q.value.trim() === words) list(hit);
   }, 150);
 }
 
+/** An entry chosen from the matches or typed whole: three at most (the list offers none once three are chosen, searchHtml). */
+function choose(id: string): void {
+  if (state.entries.length < 3 && !state.entries.includes(id) && parseEntryId(id)) { state.entries.push(id); void load(id); }
+  q.value = "";
+  list(null);
+}
+
 q.addEventListener("input", search);
-// Down from the field goes to the first match, Up and Down move among them, Escape returns to the field.
+// Down from the field goes to the first match, Up and Down move among them, Escape returns to the field. Enter in the
+// field takes the id typed whole (`openai/gpt-6.2-sol`, or `openai gpt-6.2-sol` once the list has it first): the first
+// match where it is that id, else the text itself where it is an id; a match that is only near is never taken.
 el("calc-q").closest("fieldset")!.addEventListener("keydown", (event) => {
   const stops = [q, ...matches.querySelectorAll("button")], i = stops.indexOf(event.target as HTMLButtonElement);
+  if (event.key === "Enter" && !i) {
+    const top = stops[1]?.dataset.entry, typed = q.value.trim();
+    const id = top?.toLowerCase() === searchWords(typed).join("/") ? top : typed.includes("/") && parseEntryId(typed) ? typed : null;
+    if (id) { choose(id); sync(); }
+    return;
+  }
   const to = i < 0 ? null : event.key === "ArrowDown" ? stops[i + 1] : event.key === "ArrowUp" ? stops[i - 1] : event.key === "Escape" && i ? q : null;
   if (!to) return;
   event.preventDefault();
@@ -211,12 +240,8 @@ document.addEventListener("click", (event) => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>("#calc-matches button, [data-remove], [data-retry], #calc-reset");
   if (!button) return;
   const { entry, remove, retry } = button.dataset;
-  if (entry) {
-    // Three entries at most: the list offers none once three are chosen (searchHtml).
-    if (state.entries.length < 3 && !state.entries.includes(entry) && parseEntryId(entry)) { state.entries.push(entry); void load(entry); }
-    q.value = "";
-    matches.textContent = "";
-  } else if (remove) {
+  if (entry) choose(entry);
+  else if (remove) {
     state.entries = state.entries.filter((id) => id !== remove);
     loaded.delete(remove);
   } else if (retry) {
