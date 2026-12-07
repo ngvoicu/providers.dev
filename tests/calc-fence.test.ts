@@ -13,14 +13,19 @@ const FORMAT = "src/core/format.ts";
 const CLIENT = "src/client/calculator.ts";
 const PAGE = "src/core/calculator-page.ts";
 
-const ALLOWED_CLOSURE = new Set([SELECT, DECIMAL, CALC, CALC_URL, CALC_VIEW, FORMAT, CLIENT, PAGE]);
+// The script's closure. src/core/format.ts is not in it: the catalog's script imports that file too, and a module
+// two scripts share is lifted by the bundler into a file of its own, so the view carries its four formatters itself
+// (tests/calc-view.test.ts holds them equal to format.ts's). The page's module is build-only and may import it.
+const ALLOWED_CLOSURE = new Set([SELECT, DECIMAL, CALC, CALC_URL, CALC_VIEW, CLIENT]);
 
 const PER_MODULE_VALUE_IMPORTS: Record<string, readonly string[]> = {
   [SELECT]: [],
   [DECIMAL]: [],
   [CALC]: [SELECT, DECIMAL],
   [CALC_URL]: [CALC],
-  [CALC_VIEW]: [DECIMAL, FORMAT],
+  [CALC_VIEW]: [DECIMAL],
+  [CLIENT]: [CALC, CALC_URL, CALC_VIEW],
+  [PAGE]: [CALC, CALC_URL, FORMAT, "src/core/pi-cache-keeper-site.ts", "src/core/provimux-site.ts"],
   [FORMAT]: [],
 };
 

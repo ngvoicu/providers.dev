@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { SUBSCRIPTION_DISCLAIMER, evaluate, type Evaluation } from "../src/core/calc.ts";
-import { resultsHtml, searchHtml } from "../src/core/calc-view.ts";
+import { SUBSCRIPTION_DISCLAIMER, evaluate, type Evaluation, type Workload } from "../src/core/calc.ts";
+import { chosenHtml, duration, entryHref, escapeHtml, exact, optionsHtml, resultsHtml, searchHtml, statusText, type ResultsViewState } from "../src/core/calc-view.ts";
+import * as format from "../src/core/format.ts";
 import type { EntryJSON } from "../src/core/v2/contract.ts";
 import { ROOT } from "./helpers.ts";
 
@@ -24,22 +25,22 @@ function htmlAttrNames(html: string): string[] {
   }
   return names;
 }
+const unsafeAttrs = (html: string): string[] => htmlAttrNames(html).filter((a) => a === "style" || a.startsWith("on"));
+/** The words of a piece of HTML, as a reader has them. */
+const words = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+
+const session = (over: Partial<Workload> = {}): Workload => ({ prompt: 100000, fresh: 2000, output: 1000, turns: 6, burst: 1, within_s: 60, gap_s: 2700, growth: "fixed", ...over });
+const state = (workload: Workload, at: string, over: Partial<ResultsViewState> = {}): ResultsViewState => ({ basis: "measured", at, workload, ...over });
 
 describe("9. the view (src/core/calc-view.ts)", () => {
-  it("escapes hostile HTML/XSS strings in searchHtml and resultsHtml and emits no style= or on*= attributes", () => {
+  it("escapes hostile HTML/XSS strings in every renderer and emits no style= or on*= attributes", () => {
     const xss = `<script>alert("xss")</script>'&<img src=x onerror=alert(1)>`;
-    const search = searchHtml(
-      [{ provider: `p${xss}`, model: `m${xss}`, name: `Name ${xss}`, cache: "yes" }],
-      42,
-    );
+    const search = searchHtml([{ provider: `p${xss}`, model: `m${xss}`, name: `Name ${xss}`, cache: "yes" }], 42);
     expect(search).toContain("1 of 42");
-    expect(search).not.toContain("<script>");
-    expect(search).not.toContain("<img ");
     expect(search).toContain("&lt;script&gt;");
     expect(search).toContain("&quot;xss&quot;");
     expect(search).toContain("&#39;");
     expect(search).toContain("&amp;");
-    expect(htmlAttrNames(search).filter((a) => a === "style" || a.startsWith("on"))).toEqual([]);
 
     const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
     const hostileEntry: EntryJSON = {
@@ -62,121 +63,60 @@ describe("9. the view (src/core/calc-view.ts)", () => {
         },
       },
     };
-    const ev = evaluate(hostileEntry, generatedAt, {
-      workload: { prompt: 100000, fresh: 2000, output: 1000, turns: 4, burst: 1, within_s: 60, gap_s: 120, growth: "fixed" },
-      chosen: { service_tier: `tier${xss}` },
-      basis: "measured",
-      through: null,
-      at: generatedAt,
-    });
+    const workload = session({ turns: 4, gap_s: 120 });
+    const ev = evaluate(hostileEntry, generatedAt, { workload, chosen: { service_tier: `tier${xss}` }, basis: "measured", through: null, at: generatedAt });
+    const id = `evil-prov/model${xss}`;
     const html = resultsHtml(
-      [{ evaluation: ev, name: hostileEntry.name, status: hostileEntry.status, unusedSettings: [`opt=${xss}`] }],
-      { basis: "measured", at: generatedAt, notices: [`turns=${xss}`], queryHint: xss },
+      [
+        { id, entry: hostileEntry, evaluation: ev, unused: [`option=${xss}`] },
+        { id: `gone/${xss}`, state: "missing" },
+        { id: `down/${xss}`, state: "failed" },
+        { id: `slow/${xss}`, state: "loading" },
+      ],
+      state(workload, generatedAt, { notices: [`turns=${xss}`] }),
     );
-    expect(html).not.toContain("<script>");
-    expect(html).not.toContain("<img ");
-    expect(htmlAttrNames(html).filter((a) => a === "style" || a.startsWith("on"))).toEqual([]);
+    const chosen = chosenHtml([id]);
+    const options = optionsHtml([[xss, xss]], xss, xss);
+    for (const piece of [search, html, chosen, options]) {
+      expect(piece).not.toContain("<script>");
+      expect(piece).not.toContain("<img ");
+      expect(unsafeAttrs(piece)).toEqual([]);
+    }
     expect(html).toContain("&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;");
-    expect(html).toContain("Not used:");
-    expect(html).toContain("Published price conditions");
+    expect(words(html)).toContain("Not used:");
+    expect(words(html)).toContain("The defaults stand.");
+    expect(words(html)).toContain("Not used for evil-prov/model");
+    expect(words(html)).toContain("A price condition, not applied: Condition with");
+    // The conditions of the price row the strategies used, as published, in the rates' table.
+    expect(html).toContain("service_tier=tier&lt;script&gt;");
   });
 
-  it("renders unknown with the word unknown and reason, never as a dash or $0", () => {
+  it("renders unknown with the word unknown and its reason, never as a number, a dash or $0", () => {
     const { generatedAt, data } = loadFixture("concentrate/gpt-6-sol");
-    const ev = evaluate(data, generatedAt, {
-      workload: { prompt: 100000, fresh: 2000, output: 1000, turns: 6, burst: 1, within_s: 60, gap_s: 2700, growth: "fixed" },
-      chosen: {},
-      basis: "measured",
-      through: null,
-      at: generatedAt,
-    });
-    const html = resultsHtml([{ evaluation: ev, name: data.name }], { basis: "measured", at: generatedAt });
-    expect(html).toContain("Cheapest of 3 priced: Keep warm (30m); 2 could not be priced.");
-    expect(html).toContain("unknown (no write price for 12h)");
+    const workload = session();
+    const ev = evaluate(data, generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: generatedAt });
+    const items = [{ id: "concentrate/gpt-6-sol", entry: data, evaluation: ev }];
+    const html = resultsHtml(items, state(workload, generatedAt));
+    expect(words(html)).toContain("Cheapest of 3 priced Keep warm (30m) $0.5340 $0.7500 less than no cache");
+    // A strategy without a total has one cell over the numbers' columns, and it says why.
+    expect(html.match(/<td colspan="5" class="calc-why">[^<]*<\/td>/g)).toEqual([
+      `<td colspan="5" class="calc-why">Unknown: no cache write price is published for 12h.</td>`,
+      `<td colspan="5" class="calc-why">Unknown: no cache write price is published for 12h.</td>`,
+    ]);
     expect(html).not.toContain(">—<");
     expect(html).not.toContain(">-<");
-    expect(html).not.toContain(">$0<");
+    expect(html).not.toMatch(/>\$0</);
+    expect(html).not.toMatch(/\b(?:null|undefined|NaN)\b/);
+    expect(statusText(items)).toBe("Strategies priced: 3 of 5.");
+    // The map names the session's own gap and is drawn without a style attribute.
+    expect(words(html)).toContain("30 min to 4 h 3 min your gap Keep warm (30m)");
+    expect(html).toMatch(/<svg class="calc-bar" role="img" aria-label="[^"]+"><rect class="s-[a-z0-9]+" x="0%" width="[0-9.]+%" height="16"\/>/);
+    // The rates each strategy was priced at, and the address they came from.
+    expect(words(html)).toContain("Keep warm (30m) any request $2 $10 $0.2 $2.5 6 5");
+    expect(html).toContain("<code>GET /api/v2/entries/concentrate/gpt-6-sol</code>");
   });
 
-  it("shows exact subscription disclaimer and API-equivalent estimate heading for included plans, and omits both when billing_mode is undecided", () => {
-    const { generatedAt, data } = loadFixture("claude-subscription/claude-sonnet-5-5");
-    const workload = { prompt: 100000, fresh: 1000, output: 500, turns: 8, burst: 1, within_s: 60, gap_s: 3600, growth: "fixed" as const };
-    const evIncluded = evaluate(data, generatedAt, {
-      workload,
-      chosen: { service_tier: "standard", batch: false, billing_mode: "included" },
-      basis: "measured",
-      through: null,
-      at: generatedAt,
-    });
-    const evDoc = evaluate(data, generatedAt, {
-      workload,
-      chosen: { service_tier: "standard", batch: false, billing_mode: "included" },
-      basis: "documented",
-      through: null,
-      at: generatedAt,
-    });
-    const htmlIncluded = resultsHtml(
-      [{
-        evaluation: evIncluded,
-        alternate: evDoc,
-        name: data.name,
-        documentedLifetimes: { "1h": { rely_on_s: 3300, documented_s: 3600, date: "2026-12-06" } },
-      }],
-      { basis: "measured", at: generatedAt },
-    );
-    expect(htmlIncluded).toContain(SUBSCRIPTION_DISCLAIMER);
-    expect(htmlIncluded).toContain("API-equivalent estimate");
-    expect(htmlIncluded).not.toContain(">Cost estimate<");
-    expect(htmlIncluded).toContain(`href="/entries/anthropic/claude-sonnet-5-5"`);
-    expect(htmlIncluded).toContain("Measured 55 min on 2026-12-06; the documentation says 1 h. Totals use the measured value.");
-    expect(htmlIncluded).toContain("Documented basis");
-    expect(htmlIncluded).toContain(`title="$0.526"`);
-
-    // Undecided billing_mode: neither the included sentence nor Cost estimate heading.
-    const evUndecided = evaluate(data, generatedAt, {
-      workload,
-      chosen: { service_tier: "standard", batch: false },
-      basis: "measured",
-      through: null,
-      at: generatedAt,
-    });
-    const htmlUndecided = resultsHtml([{ evaluation: evUndecided, name: data.name }], { basis: "measured", at: generatedAt });
-    expect(htmlUndecided).not.toContain(SUBSCRIPTION_DISCLAIMER);
-    expect(htmlUndecided).not.toContain("API-equivalent estimate");
-    expect(htmlUndecided).not.toContain("Cost estimate");
-    expect(htmlUndecided).toContain("Choose a billing mode");
-  });
-
-  it("renders side-by-side comparison with 'no such lifetime' and suppresses winner when any entry is unknown", () => {
-    const opus = loadFixture("anthropic/claude-opus-5-5");
-    const conc = loadFixture("concentrate/gpt-6-sol");
-    const w = { prompt: 100000, fresh: 2000, output: 1000, turns: 6, burst: 1, within_s: 60, gap_s: 2700, growth: "fixed" as const };
-    const ev1: Evaluation = evaluate(opus.data, opus.generatedAt, {
-      workload: w,
-      chosen: { service_tier: "standard", batch: false, region: "global" },
-      basis: "measured",
-      through: null,
-      at: opus.generatedAt,
-    });
-    const ev2: Evaluation = evaluate(conc.data, conc.generatedAt, {
-      workload: w,
-      chosen: {},
-      basis: "measured",
-      through: null,
-      at: conc.generatedAt,
-    });
-    const html = resultsHtml(
-      [{ evaluation: ev1, name: opus.data.name }, { evaluation: ev2, name: conc.data.name }],
-      { basis: "measured", at: opus.generatedAt },
-    );
-    expect(html).toContain("Side-by-side comparison");
-    expect(html).toContain("no such lifetime");
-    expect(html).toContain("not compared");
-    // On `none`, both are known so concentrate/gpt-6-sol ($1.284) beats opus ($2.568).
-    expect(html).toContain("<td>concentrate/gpt-6-sol</td>");
-  });
-
-  it("lists unused missing cache_read field under the table on a miss-only session", () => {
+  it("says a cache read price is unknown where the entry has none, and still prices a session that never reads", () => {
     const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
     const noRead: EntryJSON = {
       ...data,
@@ -184,26 +124,133 @@ describe("9. the view (src/core/calc-view.ts)", () => {
         ...data.pricing,
         rates: {
           ...data.pricing.rates,
-          text: data.pricing.rates.text.map((r) => ({
-            ...r,
-            value: r.value ? { ...r.value, cache_read: null } : null,
-          })),
+          text: data.pricing.rates.text.map((r) => ({ ...r, value: r.value ? { ...r.value, cache_read: null } : null })),
         },
       },
     };
-    const ev = evaluate(noRead, generatedAt, {
-      workload: { prompt: 150000, fresh: 2000, output: 1000, turns: 4, burst: 1, within_s: 60, gap_s: 600, growth: "fixed" },
-      chosen: { service_tier: "standard", batch: false, region: "global" },
-      basis: "measured",
-      through: null,
-      at: generatedAt,
-    });
-    const html = resultsHtml([{ evaluation: ev, name: noRead.name }], { basis: "measured", at: generatedAt });
-    expect(html).toContain("cache:5m: cache_read price is not published (not used in this session)");
+    const workload = session({ prompt: 150000, turns: 4, gap_s: 600 });
+    const ev = evaluate(noRead, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
+    const html = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: noRead, evaluation: ev }], state(workload, generatedAt));
+    const rates = html.slice(html.indexOf("<details>"));
+    expect(rates).toContain(`<td class="num" data-label="Cache read">unknown</td>`);
+    expect(rates).not.toMatch(/data-label="Cache read">\$0?</);
   });
 
-  it("handles empty evaluations and empty search results gracefully", () => {
-    expect(resultsHtml([], { basis: "measured", at: "2026-12-07T18:00:00Z" })).toContain("Choose an entry");
-    expect(searchHtml([], 0)).toContain("No matching entries.");
+  it("shows the exact subscription sentence and the API-equivalent heading for an included plan, and neither while the billing mode is not chosen", () => {
+    const { generatedAt, data } = loadFixture("claude-subscription/claude-sonnet-5-5");
+    const id = "claude-subscription/claude-sonnet-5-5";
+    const workload = session({ fresh: 1000, output: 500, turns: 8, gap_s: 3600 });
+    const chosen = { service_tier: "standard", batch: false, billing_mode: "included" };
+    const evIncluded = evaluate(data, generatedAt, { workload, chosen, basis: "measured", through: null, at: generatedAt });
+    const evDoc = evaluate(data, generatedAt, { workload, chosen, basis: "documented", through: null, at: generatedAt });
+    const htmlIncluded = resultsHtml([{ id, entry: data, evaluation: evIncluded, alternate: evDoc }], state(workload, generatedAt));
+    expect(SUBSCRIPTION_DISCLAIMER).toBe("Estimated at API twin rate; included plan usage has no per-token fee.");
+    expect(htmlIncluded).toContain(`<p class="calc-plan">${SUBSCRIPTION_DISCLAIMER} Rates of <a href="/entries/anthropic/claude-sonnet-5-5">anthropic/claude-sonnet-5-5</a>.</p>`);
+    // The sentence stands before the first number.
+    expect(htmlIncluded.indexOf(SUBSCRIPTION_DISCLAIMER)).toBeLessThan(htmlIncluded.indexOf("$"));
+    expect(htmlIncluded).toContain("API-equivalent estimate");
+    expect(htmlIncluded).not.toContain(">Cost estimate<");
+    expect(htmlIncluded).toContain(`<p class="calc-warn">Measured 55 min on 2026-12-06; the documentation says 1 h. Totals use the measured value.</p>`);
+    expect(htmlIncluded).toContain(`<th scope="col" class="num">Documented basis</th>`);
+    expect(htmlIncluded).toContain(`title="$0.526"`);
+    // Nothing of a plan: no quota, no reset, no allowance.
+    expect(words(htmlIncluded)).not.toMatch(/quota|allowance|resets?\b|limit/i);
+
+    // On the documented basis the same warning names the documented value, and the other column is the measured one.
+    const htmlDoc = resultsHtml([{ id, entry: data, evaluation: evDoc, alternate: evIncluded }], state(workload, generatedAt, { basis: "documented" }));
+    expect(htmlDoc).toContain("Totals use the documented value.");
+    expect(htmlDoc).toContain(`<th scope="col" class="num">Measured basis</th>`);
+
+    // Billing mode not chosen: neither the included sentence nor a cost heading, and a prompt to choose.
+    const evUndecided = evaluate(data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false }, basis: "measured", through: null, at: generatedAt });
+    const htmlUndecided = resultsHtml([{ id, entry: data, evaluation: evUndecided }], state(workload, generatedAt));
+    expect(htmlUndecided).not.toContain(SUBSCRIPTION_DISCLAIMER);
+    expect(htmlUndecided).not.toContain("API-equivalent estimate");
+    expect(htmlUndecided).not.toContain("Cost estimate");
+    expect(htmlUndecided).toContain("Choose a billing mode under Request");
+  });
+
+  it("sets the entries side by side, with 'no such lifetime' and no winner where an entry has no total", () => {
+    const opus = loadFixture("anthropic/claude-opus-5-5");
+    const conc = loadFixture("concentrate/gpt-6-sol");
+    const workload = session();
+    const ev1: Evaluation = evaluate(opus.data, opus.generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: opus.generatedAt });
+    const ev2: Evaluation = evaluate(conc.data, conc.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: conc.generatedAt });
+    const html = resultsHtml(
+      [{ id: "anthropic/claude-opus-5-5", entry: opus.data, evaluation: ev1 }, { id: "concentrate/gpt-6-sol", entry: conc.data, evaluation: ev2 }],
+      state(workload, opus.generatedAt),
+    );
+    const compare = html.slice(0, html.indexOf("</section>"));
+    expect(compare).toContain(`<section class="calc-compare"><h3>Side by side</h3>`);
+    expect(compare).toContain(`<caption class="sr-only">Totals by strategy and entry</caption>`);
+    // Without a cache both have a total, so the lower one is named: concentrate/gpt-6-sol ($1.284) against opus ($2.568).
+    expect(compare).toContain(`<tr><th scope="row">No cache</th><td class="num" data-label="anthropic/claude-opus-5-5"><span title="$2.568">$2.568</span></td><td class="num" data-label="concentrate/gpt-6-sol"><span title="$1.284">$1.284</span></td><td data-label="Lowest">concentrate/gpt-6-sol</td></tr>`);
+    expect(compare).toContain(`<td class="num" data-label="concentrate/gpt-6-sol">no such lifetime</td><td data-label="Lowest">not compared</td>`);
+    expect(compare).toContain(`<tr><th scope="row">Cache (12h)</th><td class="num" data-label="anthropic/claude-opus-5-5">no such lifetime</td><td class="num" data-label="concentrate/gpt-6-sol">unknown</td><td data-label="Lowest">not compared</td></tr>`);
+    // Each entry's own cheapest strategy is marked in its column, in words.
+    expect(compare.match(/<span class="badge calc-best">cheapest<\/span>/g)).toHaveLength(2);
+    // The comparison stands before the entries, and each entry follows whole.
+    expect(html.match(/<article class="calc-entry">/g)).toHaveLength(2);
+    expect(html.indexOf("calc-compare")).toBeLessThan(html.indexOf("calc-entry"));
+  });
+
+  it("gives every table a caption and scoped headers, and a label on every cell for the stacked layout", () => {
+    const { generatedAt, data } = loadFixture("anthropic/claude-opus-5-5");
+    const workload = session();
+    const ev = evaluate(data, generatedAt, { workload, chosen: { service_tier: "standard", batch: false, region: "global" }, basis: "measured", through: null, at: generatedAt });
+    const html = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: data, evaluation: ev }], state(workload, generatedAt));
+    const tables = html.match(/<table[\s\S]*?<\/table>/g)!;
+    expect(tables).toHaveLength(3);
+    for (const table of tables) {
+      expect(table).toMatch(/^<table class="facts stack-(?:phone|tablet)[^"]*"><caption class="sr-only">[^<]+<\/caption><thead>/);
+      expect(table.match(/<th(?=[ >])(?![^>]*scope="(?:col|row)")[^>]*>/g)).toBeNull();
+      expect(table.match(/<td(?=[ >])(?![^>]*(?:data-label|colspan)=")[^>]*>/g)).toBeNull();
+    }
+    // The cheapest is a word beside the name, and a colour's key is hidden from a screen reader.
+    expect(html).toContain(`<span class="badge calc-best">cheapest</span>`);
+    expect(html).toContain(`<i class="calc-key s-n" aria-hidden="true"></i>No cache`);
+  });
+
+  it("says what is missing where there is no evaluation: nothing chosen, loading, not in the publication, not loaded", () => {
+    const at = "2026-12-07T18:00:00Z", workload = session();
+    expect(resultsHtml([], state(workload, at))).toBe(`<p class="calc-empty">Choose an entry to estimate totals from published rates.</p>`);
+    expect(statusText([])).toBe("");
+    expect(words(resultsHtml([{ id: "a/b", state: "loading" }], state(workload, at)))).toBe("a/b Loading.");
+    const missing = resultsHtml([{ id: "a/b", state: "missing" }], state(workload, at));
+    expect(words(missing)).toBe("a/b No entry a/b in the current publication. Remove");
+    expect(missing).toContain(`<button type="button" class="button" data-remove="a/b">Remove</button>`);
+    const failed = resultsHtml([{ id: "a/b", state: "failed" }], state(workload, at));
+    expect(words(failed)).toBe("a/b The entry could not be loaded. Try again Remove");
+    expect(failed).toContain(`<button type="button" class="button" data-retry="a/b">Try again</button>`);
+    // A field that is not valid: the estimate that stays is said to be the earlier one.
+    expect(resultsHtml([], state(workload, at, { stale: true }))).toContain(`<p class="calc-warn">A field is not valid. The estimate is for the previous values.</p>`);
+  });
+
+  it("lists the search's matches, the chosen entries and a select's options as native controls", () => {
+    expect(searchHtml([], 0)).toBe(`<p class="hint">No matching entries.</p>`);
+    const rows = [{ provider: "a", model: "b/c", name: "B C", cache: "yes" as const }, { provider: "d", model: "e", name: "E", cache: "unknown" as const }];
+    expect(searchHtml(rows, 1234)).toBe(
+      `<p class="hint">2 of 1,234</p><ul>`
+      + `<li><button type="button" data-entry="a/b/c"><span>B C</span> <code>a/b/c</code> <span class="badge">cache: yes</span></button></li>`
+      + `<li><button type="button" data-entry="d/e"><span>E</span> <code>d/e</code> <span class="badge">cache: unknown</span></button></li></ul>`,
+    );
+    // One already chosen cannot be chosen again; with three chosen none can.
+    expect(searchHtml(rows, 2, ["d/e"]).match(/<button[^>]*>/g)).toEqual([`<button type="button" data-entry="a/b/c">`, `<button type="button" data-entry="d/e" disabled>`]);
+    expect(searchHtml(rows, 2, ["x/1", "x/2", "x/3"]).match(/ disabled>/g)).toHaveLength(2);
+    expect(chosenHtml([])).toBe("");
+    expect(chosenHtml(["a/b"])).toBe(`<ul aria-label="Chosen entries"><li><code>a/b</code><button type="button" class="copy" data-remove="a/b" aria-label="Remove a/b">Remove</button></li></ul>`);
+    expect(optionsHtml([["standard", "standard"], ["fast", "fast"]], "fast", null)).toBe(`<option value="standard">standard</option><option value="fast" selected>fast</option>`);
+    // A setting the reader must choose starts on an empty first option, never on a value.
+    expect(optionsHtml([["included", "included"]], "", "Choose")).toBe(`<option value="">Choose</option><option value="included">included</option>`);
+  });
+
+  it("carries its own formatters, equal to src/core/format.ts's: the script shares no module with the catalog's", () => {
+    for (const value of ["", "plain", `<a href="x">'&'</a>`, 0, 12.5, null, undefined]) expect([value, escapeHtml(value)]).toEqual([value, format.escapeHtml(value)]);
+    for (const value of [0, 7, 999, 1000, 1048576, 10_000_000]) expect([value, exact(value)]).toEqual([value, format.exact(value)]);
+    for (const ref of ["anthropic/claude-opus-5-5", "openrouter/anthropic/claude-opus-5.5", "a/b c", "a/b:c@d~e"]) expect([ref, entryHref(ref)]).toEqual([ref, format.entryHref(ref)]);
+    for (const seconds of [0, 1, 10, 59, 60, 90, 270, 300, 1620, 3300, 3599, 3600, 3660, 5400, 43200, 86400, 90000, 604800]) expect([seconds, duration(seconds)]).toEqual([seconds, format.duration(seconds)]);
+    // The one difference: above an hour, a time that is no whole number of minutes stays in hours and minutes.
+    expect([duration(50490), format.duration(50490)]).toEqual(["14 h 1.5 min", "841.5 min"]);
+    expect(duration(3630)).toBe("1 h 0.5 min");
   });
 });

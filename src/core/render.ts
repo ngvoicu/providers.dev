@@ -23,6 +23,7 @@ import type { InputWindowMeasurement } from "./limits.ts";
 import { conditionText, instantText } from "./conditions.ts";
 import type { Condition, PricingRule, RequestControl } from "./policy-contract.ts";
 import {
+  calculatorHref,
   duration,
   entryHref,
   dayText,
@@ -1379,6 +1380,8 @@ export interface EntryView {
   imported?: string;
   /** pi's catalog as /api/v1/meta describes it (`pi`): where it came from, when, and whether the last import worked. */
   pi?: MetaPi;
+  /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */
+  calculator?: boolean;
 }
 
 /** What each safe quantity is, under its label in its table: the same words on every entry. */
@@ -1494,7 +1497,8 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="cache">
   <h2 id="cache">Prompt caching</h2>
-  ${valueTable("Lifetime", row("cache_short") + row("cache_long"))}
+  ${valueTable("Lifetime", row("cache_short") + row("cache_long"))}${view.calculator ? `
+  <p class="hint"><a href="${e(calculatorHref(summary.ref))}">Estimate cache cost</a></p>` : ""}
   <h3>Cache evaluations</h3>
   ${evaluationsTable(cache, { short: safe.cache_short, long: safe.cache_long }, summary.access, today, cache_ages_s)}
   <h3>Cache modes</h3>

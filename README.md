@@ -82,7 +82,7 @@ worker/generated/ its index, as the Worker's bundle        not in git
 dist/data/ (the publication's files), every page and its markdown twin, 404.html, the sitemaps, llms.txt, _headers
         ▼  npm run deploy (the Publish workflow)
 Cloudflare: every page of entries, providers and models as a file; the Worker: the API from its bundle and
-dist/data/, the redirects, the product sites, and the few pages it passes through (the home page, /evidence/, /docs/…)
+dist/data/, the redirects, the product sites, and the few pages it passes through (the home page, /evidence/, /calculator/, /docs/…)
 ```
 
 The published dataset is always `upstream + our additions + our overrides`, computed from scratch. Nothing is
@@ -1617,7 +1617,7 @@ first scheduled run of a UTC day even when it found nothing new (see [Syncing](#
   `/benchmarks/` (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
 - **The Worker** (`worker/index.ts`, `worker/app.ts`) answers everything else: `www` and plain http, the product
   sites, the addresses that moved to a product site and `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`;
-  the pages whose address another host also has, the home page, `/evidence/` and `/docs/…` (`WORKER_PAGES` in
+  the pages whose address another host also has, the home page, `/evidence/`, `/calculator/` and `/docs/…` (`WORKER_PAGES` in
   `src/core/served-pages.ts`), each its built file passed through, in markdown too for `?format=markdown` and an
   `Accept` header that asks for it; the sitemaps and `/llms.txt`, built files passed through with the publication's
   headers; `/.well-known/api-catalog`; and a 404 for anything else. It renders no page.
@@ -1676,6 +1676,13 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   the catalog in the site's order; its script shows any other view (a filter, a sort, a later page) from the API, at
   once when the address names one. `/providers/`, `/models/` and `/evidence/` hold every row, with no paging. Each
   states its plain address as canonical, so an address with a query is a copy of it.
+- `/calculator/` is one page for every entry (`docs/design/cache-calculator.md`): its file holds the form and the
+  method and no number of the publication (`calculatorPage()` in `src/core/calculator-page.ts` takes no argument).
+  Its script (`src/client/calculator.ts`, one file, held under 40,960 bytes and 16,384 gzipped by
+  `tests/calculator-page.test.ts`) reads `/api/v2/entries` and works the totals out in the browser with
+  `src/core/calc.ts`; the whole session is in the query, which the page's canonical leaves out. An entry's page
+  links to it ("Estimate cache cost", `/calculator/?entry=…`) only where the build finds that the entry prices a
+  cache strategy under the calculator's defaults (`pricesCacheStrategy`), never from a list of ids.
 - The not-found page (`404.html`) has no canonical and says `noindex` in its robots meta; where the Worker answers
   a missing page it also sends `X-Robots-Tag: noindex`. The Worker answers 503 with `Retry-After: 300`, never kept,
   when its bundle cannot be read.
@@ -1731,7 +1738,7 @@ are served on `www` and plain http as they are, each naming `https://providers.d
 - Every page has a markdown version: `index.html.md` after an address that ends in `/` (`/index.html.md`,
   `/providers/anthropic/index.html.md`, `/models/openai/gpt-6.1-terra/index.html.md`, `/evidence/index.html.md`,
   `/docs/methodology/index.html.md`), `.md` after an entry's address (`/entries/anthropic/claude-opus-5-5.md`). A
-  list's markdown is the whole list, as its page. The pages the Worker answers (`/`, `/evidence/`, `/docs/api/`,
+  list's markdown is the whole list, as its page. The pages the Worker answers (`/`, `/evidence/`, `/calculator/`, `/docs/api/`,
   `/docs/methodology/`, `/docs/licensing/`, `/docs/contributing/`: `WORKER_PAGES` in `src/core/served-pages.ts`) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
   `text/markdown` with a quality above 0 and not below that of `text/html` (in either order; `*/*` alone, no header,
   or `text/markdown;q=0` get HTML), with `Vary: Accept`. A page of an entry, a provider or a model is a file served

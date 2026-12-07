@@ -183,6 +183,7 @@ export function llmsTxt(input: LlmsInput): string {
     `- [Providers](${at("/providers/index.html.md")}): every provider and how it is reached`,
     `- [Models](${at("/models/index.html.md")}): canonical models across providers and access methods`,
     `- [Evidence](${at("/evidence/index.html.md")}): corrections and evaluations, with sources and dates`,
+    `- [Prompt cache calculator](${at("/calculator/index.html.md")}): the method and the address parameters of the calculator at \`/calculator/\`, which prices a session with no cache, a cache and a cache kept warm from \`GET /api/v2/entries/{provider}/{model}\``,
     "",
     ...(input.workdayRuns
       ? [

@@ -4,11 +4,12 @@
 // build hands over compiled (`articles`) and this module only sets into the shell.
 import { refFromPath } from "./api.ts";
 import { ARTICLES, articleHead, articleHref, articleHtml, articlesHtml, type Article } from "./articles.ts";
+import { CALCULATOR, calculatorPage, pricesCacheStrategy } from "./calculator-page.ts";
 import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from "./catalog-view.ts";
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
-import { apiDocsMeta, articleMeta, articlesMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
+import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
 import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -24,6 +25,7 @@ import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario }
 import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
+import type { EntryJSON } from "./v2/contract.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
 
 export interface PageDeps {
@@ -65,7 +67,7 @@ class ApiError extends Error {
 }
 
 export function isPage(path: string): boolean {
-  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/articles|\/benchmarks|\/docs)(\/|$)/.test(path);
+  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/calculator|\/articles|\/benchmarks|\/docs)(\/|$)/.test(path);
 }
 
 /** The folded raw JSON a page shows and the API serves whole: left out of the page's markdown, which links the API. */
@@ -175,7 +177,12 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const canonical = entryHref(summary.ref);
         // Where `{address}.md` is the page of another entry (an id ending in .md), the page has no markdown version.
         const taken = (await deps.api(`/api/v1${canonical}.md`)).ok;
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        // The link to the calculator, on the entries it prices a cache strategy for: asked of the model itself, over
+        // the entry as /api/v2 serves it (the owner's decision of 2026-12-07). A publication without v2 has no link.
+        const v2 = await deps.api(`/api/v2${canonical}`);
+        const priced = v2.ok ? await v2.json() as { meta: { generated_at: string }; data: EntryJSON } : null;
+        const calculator = priced !== null && pricesCacheStrategy(priced.data, priced.meta.generated_at);
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),
@@ -186,6 +193,11 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const about = evidenceMeta(meta);
         const canonical = "/evidence/";
         view = { ...about, html: evidenceHtml(meta, corrections, added, cache, measured, today), canonical, ld: catalogPage(absolute(canonical), about) };
+      } else if (path === CALCULATOR.slice(0, -1)) {
+        // No answer of the API is read: the page holds nothing of a publication, and its numbers are made in the browser.
+        const page = calculatorPage();
+        const about = calculatorMeta(page);
+        view = { ...about, html: page.html, canonical: CALCULATOR, ld: catalogPage(absolute(CALCULATOR), about) };
       } else if (path === "/articles") {
         const about = articlesMeta();
         view = { ...about, html: articlesHtml(await articles()), canonical: ARTICLES, head: articleHead(deps.site, null), ld: articlesGraph(absolute(ARTICLES), about) };
@@ -260,7 +272,7 @@ function inShell(shell: string, { status, meta, view }: Made, path: string, site
   const alternate = status === 200 && view.markdown !== null ? absolute(markdownHref(view.canonical)) : null;
   const llms = absolute("/llms.txt");
   const head = `<meta property="og:type" content="${view.type ?? "website"}">${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 ? view.head ?? "" : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
-  const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
+  const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/calculator/", "Calculator"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
   return fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,
     nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),

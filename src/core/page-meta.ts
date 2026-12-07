@@ -354,6 +354,11 @@ export function evidenceMeta(meta: Meta): PageMeta {
   };
 }
 
+/** The calculator's page: the same title and description at every build (src/core/calculator-page.ts). */
+export function calculatorMeta(page: { title: string; description: string }): PageMeta {
+  return { title: full(page.title), description: page.description };
+}
+
 /** The documents, by name: a title that says what each is, from its own description; null keeps the document's. */
 const DOCUMENT_TITLES: Readonly<Record<string, string>> = {
   methodology: "Methodology: where each value comes from",

@@ -4271,6 +4271,491 @@
     color: var(--fg-soft);
     font-size: 0.86rem;
   }
+
+  /* ---- The prompt cache calculator (src/core/calculator-page.ts; its results are src/core/calc-view.ts's). The form
+     in a column of its own beside the estimate on a wide screen, over it on a narrow one. */
+  .calc-head .lead {
+    margin-top: 0.6rem;
+    max-width: 54rem;
+  }
+  .calc {
+    display: grid;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .calc-form {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+    align-content: start;
+  }
+  /* Between a tablet and the two columns, the session's numbers stand beside the three shorter groups */
+  @media (min-width: 760px) and (max-width: 1179.98px) {
+    .calc-form {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .calc-form > .calc-group:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+    }
+    .calc-actions {
+      grid-column: 1 / -1;
+    }
+  }
+  @media (min-width: 1180px) {
+    .calc {
+      grid-template-columns: 21rem minmax(0, 1fr);
+      gap: 2.25rem;
+      align-items: start;
+    }
+    .calc-jump {
+      display: none;
+    }
+  }
+  .calc-group {
+    min-width: 0;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-subtle);
+    padding: 0.85rem 0.9rem 0.95rem;
+  }
+  /* A legend set inside its box, as a heading of the group */
+  .calc-group > legend {
+    float: left;
+    width: 100%;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--fg);
+  }
+  .calc-group > legend ~ * {
+    clear: both;
+  }
+  .calc-group > * + * {
+    margin-top: 0.75rem;
+  }
+  .calc-group > legend + * {
+    padding-top: 0.6rem;
+    margin-top: 0;
+  }
+  .calc-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 0.6rem;
+    align-items: start;
+  }
+  .calc-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+  }
+  .calc-time select {
+    width: auto;
+  }
+  .calc-error {
+    color: var(--warn);
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+  .calc-jump {
+    font-size: 0.84rem;
+  }
+  .calc-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  /* A choice of one among two: radio buttons, drawn as one control. Each button covers its label, unseen, so that the
+     keyboard and a pointer reach the real control. */
+  .calc-choice {
+    min-width: 0;
+  }
+  .calc-choice > legend {
+    margin-bottom: 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--fg-soft);
+  }
+  .calc-segments {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .calc-segments label {
+    position: relative;
+    display: flex;
+  }
+  .calc-segments input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .calc-segments span {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.9rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 6px;
+    color: var(--fg-soft);
+    font-size: 0.84rem;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .calc-segments input:checked + span {
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line-strong);
+    color: var(--fg);
+    font-weight: 520;
+  }
+  .calc-segments input:focus-visible + span {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+  }
+  /* Under the control, what the chosen one means: the line of the button that is not checked is out of sight */
+  .calc-choice > .hint {
+    margin-top: 0.3rem;
+  }
+  .calc-choice:has(label:nth-child(1) > input:not(:checked)) > .hint:nth-of-type(1),
+  .calc-choice:has(label:nth-child(2) > input:not(:checked)) > .hint:nth-of-type(2),
+  .calc-form:has(input[name="pattern"][value="even"]:checked) #calc-bursts {
+    display: none;
+  }
+  /* The entries a search found: a list of buttons, the name over the id, whether it caches at the end of the line */
+  .calc-matches:empty,
+  .calc-chosen:empty {
+    display: none;
+  }
+  .calc-matches ul {
+    max-height: 19rem;
+    margin-top: 0.3rem;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--bg);
+  }
+  .calc-matches li + li {
+    border-top: 1px solid var(--line);
+  }
+  .calc-matches button {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.05rem 0.5rem;
+    width: 100%;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.86rem;
+    text-align: left;
+    cursor: pointer;
+  }
+  .calc-matches button:hover,
+  .calc-matches button:focus-visible {
+    background: var(--panel);
+  }
+  .calc-matches button:focus-visible {
+    outline-offset: -2px;
+  }
+  .calc-matches button[disabled] {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .calc-matches button > span:first-child {
+    min-width: 0;
+    color: var(--fg);
+    font-weight: 520;
+  }
+  .calc-matches button > code {
+    order: 3;
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.76rem;
+  }
+  .calc-matches button > .badge {
+    margin-left: auto;
+  }
+  .calc-chosen ul {
+    display: grid;
+    gap: 0.35rem;
+  }
+  .calc-chosen li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 0.3rem 0.4rem 0.3rem 0.65rem;
+    border: 1px solid var(--brand-line);
+    border-radius: 8px;
+    background: var(--brand-bg);
+  }
+  .calc-chosen code {
+    min-width: 0;
+    color: var(--fg);
+    font-size: 0.8rem;
+  }
+  /* The estimate */
+  .calc-results {
+    min-width: 0;
+  }
+  .calc-results > h2 {
+    margin-top: 0;
+  }
+  .calc-status {
+    min-height: 1.3rem;
+    color: var(--muted);
+    font-size: 0.84rem;
+  }
+  .calc-empty {
+    margin-top: 0.6rem;
+    padding: 2.6rem 1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .calc-entry,
+  .calc-compare {
+    margin-top: 1.7rem;
+    padding-top: 1.3rem;
+    border-top: 1px solid var(--line);
+  }
+  #calc-estimate > :is(.calc-entry, .calc-compare):first-child {
+    margin-top: 0.6rem;
+    padding-top: 0;
+    border-top: 0;
+  }
+  .calc-entry > h3,
+  .calc-compare > h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+    margin: 0 0 0.6rem;
+    font-size: 1.08rem;
+    letter-spacing: -0.012em;
+  }
+  .calc-entry > h3 code {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-weight: 400;
+  }
+  .calc-results h4 {
+    margin: 1.4rem 0 0.5rem;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+  .calc-entry > .button {
+    margin-top: 0.3rem;
+  }
+  /* What must be read before the numbers: a plan's estimate in the colour of a documented value, a warning in the
+     site's colour for what does not hold together */
+  .calc-plan,
+  .calc-warn {
+    max-width: 56rem;
+    margin: 0.6rem 0;
+    padding: 0.6rem 0.85rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--documented);
+    border-radius: 8px;
+    background: var(--documented-bg);
+    color: var(--fg);
+    font-size: 0.9rem;
+  }
+  .calc-plan {
+    font-weight: 520;
+  }
+  .calc-plan a {
+    font-weight: 400;
+  }
+  .calc-warn {
+    border-left-color: var(--warn);
+    background: var(--warn-bg);
+  }
+  /* The answer of an entry: what it rests on in small, then the strategy and its total at a tile's size */
+  .calc-answer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.1rem 0.7rem;
+    margin: 1rem 0 0.9rem;
+  }
+  .calc-answer > span:first-child {
+    flex-basis: 100%;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .calc-answer > strong,
+  .calc-answer > b {
+    font-size: 1.35rem;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .calc-answer > b {
+    font-variant-numeric: tabular-nums;
+    color: var(--measured);
+  }
+  .calc-answer > b ~ span {
+    color: var(--fg-soft);
+    font-size: 0.88rem;
+  }
+  .calc-list {
+    max-width: 56rem;
+    margin: 0.6rem 0;
+    padding-left: 1.1rem;
+    list-style: disc;
+    color: var(--fg-soft);
+    font-size: 0.88rem;
+  }
+  .calc-list li {
+    margin: 0.2rem 0;
+  }
+  .calc-results th .hint,
+  .calc-results td .hint {
+    display: block;
+    font-family: var(--font-sans);
+    white-space: normal;
+  }
+  .calc-results td .hint {
+    margin-top: 0.1rem;
+  }
+  .calc-why {
+    color: var(--fg-soft);
+  }
+  /* A strategy's name stays on one line; what rides on it wraps under it. */
+  .calc-results tbody th {
+    white-space: nowrap;
+  }
+  /* The strategies as a table (it is stacked below 1024 px): headings may take two lines, the mark of the cheapest
+     sits under the name, and the lifetime keeps the width of a sentence. */
+  table.facts.calc-table thead th {
+    vertical-align: bottom;
+    white-space: normal;
+  }
+  /* A count needs no more room than its digits. */
+  .calc-results table.facts td.num {
+    min-width: 0;
+  }
+  @media (min-width: 1024px) {
+    .calc-table tbody th .badge {
+      display: block;
+      width: fit-content;
+      margin: 0.3rem 0 0;
+    }
+    .calc-table td:nth-child(2) {
+      min-width: 12.5rem;
+    }
+    .calc-table thead th:nth-child(3) {
+      min-width: 8rem;
+    }
+  }
+  .badge.calc-best {
+    border-color: var(--measured);
+    background: var(--measured-bg);
+    color: var(--measured);
+  }
+  .calc-results th .badge {
+    margin-left: 0.35rem;
+  }
+  .calc-results details {
+    margin-top: 1rem;
+  }
+  .calc-results summary {
+    color: var(--fg-soft);
+    font-size: 0.86rem;
+    font-weight: 520;
+  }
+  .calc-results details > .scroll {
+    margin-top: 0.6rem;
+  }
+  /* A strategy's colour, in its key and on the bar: grey without a cache, one hue per lifetime, and the hue's tint
+     where the cache is kept warm. Always beside the strategy's name. */
+  .s-n {
+    --s: var(--line-strong);
+  }
+  .s-c0 {
+    --s: var(--wd-2);
+  }
+  .s-k0 {
+    --s: color-mix(in srgb, var(--wd-2) 42%, var(--bg));
+  }
+  .s-c1 {
+    --s: var(--wd-3);
+  }
+  .s-k1 {
+    --s: color-mix(in srgb, var(--wd-3) 42%, var(--bg));
+  }
+  .s-c2 {
+    --s: var(--wd-4);
+  }
+  .s-k2 {
+    --s: color-mix(in srgb, var(--wd-4) 42%, var(--bg));
+  }
+  .calc-key {
+    display: inline-block;
+    width: 0.62rem;
+    height: 0.62rem;
+    margin-right: 0.45rem;
+    border-radius: 2px;
+    background: var(--s);
+  }
+  /* The cheapest strategy by idle gap, as a bar: 10 seconds to 7 days on a logarithmic line, the session's own gap a
+     mark across it. The table under it has the same in words. */
+  .calc-bar {
+    display: block;
+    width: 100%;
+    height: 2.7rem;
+    margin: 0.3rem 0 0.7rem;
+    overflow: visible;
+  }
+  .calc-bar rect {
+    fill: var(--s, transparent);
+    stroke: var(--bg);
+    stroke-width: 1px;
+  }
+  .calc-bar .s-u {
+    stroke: var(--line-strong);
+    stroke-dasharray: 3 3;
+  }
+  .calc-bar text {
+    fill: var(--muted);
+    font-size: 0.7rem;
+    font-variant-numeric: tabular-nums;
+    text-anchor: middle;
+  }
+  .calc-bar text:first-of-type {
+    text-anchor: start;
+  }
+  .calc-bar text:last-of-type {
+    text-anchor: end;
+  }
+  .calc-you {
+    stroke: var(--fg);
+    stroke-width: 2px;
+  }
+  .calc-method {
+    margin-top: 3rem;
+    border-top: 1px solid var(--line);
+  }
+  .calc-method var {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    font-style: normal;
+  }
+  /* A parameter's name is never broken in the middle. */
+  .calc-method th code,
+  .calc-method td:first-child code {
+    white-space: nowrap;
+  }
 }
 
 /* Pagination links remain usable without JavaScript. */

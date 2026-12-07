@@ -152,6 +152,14 @@ export function entryHref(ref: string): string {
   return `/entries/${ref.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+/** The calculator's page (src/core/calculator-page.ts). */
+export const CALCULATOR_PATH = "/calculator/";
+
+/** The address that opens the calculator on one entry: its id whole, as the `entry` parameter. */
+export function calculatorHref(ref: string): string {
+  return `${CALCULATOR_PATH}?entry=${encodeURIComponent(ref)}`;
+}
+
 /** The page of a provider: /providers/{id}/. */
 export function providerHref(id: string): string {
   return `/providers/${encodeURIComponent(id)}/`;

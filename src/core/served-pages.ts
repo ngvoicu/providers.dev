@@ -1,5 +1,5 @@
 // The pages the Worker still answers after the switch (docs/design/static-at-deploy.md, section 4): those whose address
-// another hostname also has (the home page, /evidence/, the documents), each a file of the build, passed through. The
+// another hostname also has (the home page, /evidence/, /calculator/, the documents), each a file of the build, passed through. The
 // pages of entries, providers and models, and the lists /providers/ and /models/, are files Cloudflare serves without the
 // Worker (wrangler.jsonc, run_worker_first), and so are the articles: /articles/, each article, their twins, the feed
 // and an article's pictures (src/core/articles.ts), and the pages of the working-day benchmark under /benchmarks/
@@ -12,6 +12,7 @@ type Relation = { href: string; rel: string; type?: string };
 export const WORKER_PAGES: ReadonlyMap<string, readonly Relation[]> = new Map<string, readonly Relation[]>([
   ["/", API_LINKS],
   ["/evidence/", []],
+  ["/calculator/", []],
   ["/docs/api/", API_LINKS],
   ["/docs/methodology/", []],
   ["/docs/licensing/", []],

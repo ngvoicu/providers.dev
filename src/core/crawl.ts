@@ -14,7 +14,7 @@ export const SITE = "https://providers.dev";
 
 /** The pages that are not a provider, a model or an entry, at their canonical addresses. */
 export const FIXED_PAGES: readonly string[] = [
-  "/", "/providers/", "/models/", "/evidence/", ARTICLES, "/docs/api/",
+  "/", "/providers/", "/models/", "/evidence/", "/calculator/", ARTICLES, "/docs/api/",
   // The support document's page is on provimux.providers.dev; the working-day benchmark's methodology is with the benchmark.
   ...DOCUMENTS.filter((name) => name !== "support" && name !== WORKDAY_DOCUMENT).map((name) => `/docs/${name}/`),
   // The working-day benchmark: its index and its methodology, built also while no run is published. A run's page is

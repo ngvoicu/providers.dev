@@ -1,192 +1,265 @@
-/** Pure HTML renderers for calculator results and search matches. Every external string passes escapeHtml. */
+/** Pure HTML renderers for the calculator: results, search matches, chosen entries, options. Every external string passes escapeHtml. */
 import type { CaveatCode, Evaluation, Lifetime, Note, StrategyId, StrategyResult, UnknownCode, Workload } from "./calc.ts";
 import { parseUsd, shown, subtractUsd } from "./calc-decimal.ts";
-import { duration, entryHref, escapeHtml, exact } from "./format.ts";
-import type { SummaryJSON } from "./v2/contract.ts";
+import type { EntryJSON, SummaryJSON } from "./v2/contract.ts";
 
-const e = escapeHtml, NA = "not applicable", UK = "unknown", enc = encodeURIComponent;
-const SUB = "Estimated at API twin rate; included plan usage has no per-token fee.";
-const WORDS: Partial<Record<UnknownCode | CaveatCode, string>> = {
-  profile_not_requestable: "no request setting gives this lifetime",
-  keepwarm_interval_too_short: "ping interval under 30 s",
-  zero_price: "published as 0",
-  assumes_refresh_on_read: "assumes read restarts TTL",
-  lifetime_zero: "measured 0 s",
+// The calculator's script is one file (docs/design/cache-calculator.md, section 6.1). A module the catalog's script
+// imports too is lifted by the bundler into a file of its own, so the four formatters the view needs are written here
+// and not imported from ./format.ts; tests/calc-view.test.ts holds each equal to format.ts's (`duration` but for
+// the one case its comment names).
+/** As `escapeHtml` of src/core/format.ts. */
+export function escapeHtml(value: unknown): string {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] as string);
+}
+/** As `exact` of src/core/format.ts: 1048576 -> "1,048,576". */
+export const exact = (value: number): string => value.toLocaleString("en-US");
+/**
+ * As `duration` of src/core/format.ts (300 -> "5 min"), but for a time above an hour that is no whole number of
+ * minutes: a point of the map can be one (a ping interval is nine tenths of a lifetime), and it reads as
+ * "14 h 1.5 min", not as "841.5 min".
+ */
+export function duration(seconds: number): string {
+  if (seconds < 60) return `${seconds} s`;
+  if (seconds % 86400 === 0) return `${seconds / 86400} d`;
+  const hours = Math.floor(seconds / 3600), minutes = Number((seconds % 3600 / 60).toFixed(1));
+  return hours ? minutes ? `${hours} h ${minutes} min` : `${hours} h` : `${minutes} min`;
+}
+/** As `entryHref` of src/core/format.ts: the page of an entry, each part of the id encoded. */
+export const entryHref = (ref: string): string => `/entries/${ref.split("/").map(encodeURIComponent).join("/")}`;
+
+const e = escapeHtml, NA = "not applicable", UK = "unknown";
+const NO_LIFE = "no cache lifetime is published", noPrice = (meter: string) => `no ${meter} price is published`;
+/** Why a strategy has no total, in words. `$` is the note's field or text. */
+const WHY: Record<UnknownCode, string> = {
+  unreadable_data: "the entry's data could not be read ($)",
+  no_text_rates: "no text rates are published",
+  fact_needed: "choose a $ under Request",
+  no_rate_for_request: "no published rate applies to this request",
+  rate_withheld: "the $ rate is withheld",
+  input_price_unknown: noPrice("input"),
+  output_price_unknown: noPrice("output"),
+  cache_read_price_unknown: noPrice("cache read"),
+  cache_write_price_unknown: `${noPrice("cache write")} for $`,
+  no_cache_profile: NO_LIFE,
+  profile_not_requestable: "no published request setting gives this lifetime",
+  lifetime_unknown: NO_LIFE,
+  no_documented_lifetime: "no documented lifetime is published",
+  keepwarm_interval_too_short: "a ping would be due more than twice a minute ($)",
 };
-const say = (c: UnknownCode | CaveatCode) => WORDS[c] ?? c.replaceAll("_", " ");
-const TAG_SKIP = new Set<CaveatCode>(["measured_below_documented", "documented_contradicted", "source_conflict", "time_dependent_rates"]);
+/** What rides on a priced strategy, in words; a caveat without words is said elsewhere (the heading, a line above the table). */
+const NOTE: Partial<Record<CaveatCode, string>> = {
+  lifetime_zero: "a lifetime of 0 s: every turn is a miss",
+  assumes_refresh_on_read: "assumes a read restarts the lifetime",
+  tier_crossed: "requests fall on more than one price row",
+  write_below_input: "a cache write costs less than plain input",
+  read_not_below_input: "a cached token costs no less than a new one",
+  zero_price: "a price is published as 0",
+  nothing_to_cache: "nothing to cache",
+};
+const FACT: Record<string, string> = { service_tier: "service tier", billing_mode: "billing mode", request_option: "request option" };
 
+/** One chosen entry as the page shows it: loaded and evaluated, or why it is not. */
 export interface EvaluatedEntry {
-  evaluation: Evaluation; alternate?: Evaluation | null; name?: string;
-  cacheSupport?: "yes" | "no" | "unknown"; status?: string | null;
-  documentedLifetimes?: Readonly<Record<string, { rely_on_s: number | null; documented_s: number | null; date: string | null }>>;
-  minTokens?: number | null; unusedSettings?: readonly string[];
+  id: string;
+  /** Without an evaluation: still loading, not in the publication (404), or the request failed. */
+  state?: "loading" | "missing" | "failed";
+  entry?: EntryJSON; evaluation?: Evaluation;
+  /** The same scenario on the other basis, where the entry's measured lifetime is below the documented one. */
+  alternate?: Evaluation | null;
+  /** The reader's settings this entry's tables do not name, as `parameter=value`. */
+  unused?: readonly string[];
 }
 export interface ResultsViewState {
-  basis: "measured" | "documented"; at: string; workload?: Pick<Workload, "prompt">;
-  notices?: readonly string[]; queryHint?: string; stale?: boolean;
+  basis: "measured" | "documented"; at: string; workload: Workload;
+  notices?: readonly string[]; stale?: boolean;
 }
+type Priced = EvaluatedEntry & { evaluation: Evaluation };
 
-const idOf = ({ entry: { provider, model } }: Evaluation) => `${provider}/${model}`;
-const sLabel = (id: StrategyId) => id === "none" ? "No cache (none)" : `${id[0] === "c" ? "Cache" : "Keep warm"} (${id.slice(id.indexOf(":") + 1)})`;
+const sLabel = (id: StrategyId) => id === "none" ? "No cache" : `${id[0] === "c" ? "Cache" : "Keep warm"} (${id.slice(id.indexOf(":") + 1)})`;
 const tHead = (b: Evaluation["billing"]) => b === "included" ? "API-equivalent estimate" : b === "per_use" ? "Cost estimate" : "Estimate";
 const usdEl = (v: string) => `<span title="$${e(v)}">${e(shown(v))}</span>`;
-const badge = (t: string) => ` <span class="badge">${e(t)}</span>`;
+const badge = (t: string, c = "") => ` <span class="badge${c}">${e(t)}</span>`;
 const pEl = (c: string, h: string) => `<p class="${c}">${h}</p>`;
-const ul = (xs: string[], c = "") => `<ul${c ? ` class="${c}"` : ""}>${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+const ul = (xs: readonly string[]) => `<ul class="calc-list">${xs.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+const cap = (t: string) => t[0]!.toUpperCase() + t.slice(1);
+/** The colour of a strategy: grey without a cache, else one hue per lifetime, a tint of it for keep warm. */
+const hue = (ev: Evaluation, id: StrategyId) => id === "none" ? "s-n" : `s-${id[0]}${Math.min(2, ev.strategies.findIndex((s) => s.profile === id.slice(id.indexOf(":") + 1)) - 1)}`;
+const key = (ev: Evaluation, id: StrategyId) => `<i class="calc-key ${hue(ev, id)}" aria-hidden="true"></i>${e(sLabel(id))}`;
 
-/** Build an accessible table inside `.scroll`; column names ending in `#` right-align as `.num`. */
-function tbl(cap: string, cols: readonly string[], rows: readonly (readonly [string, readonly string[]])[]): string {
-  const num = cols.slice(1).map((c) => c.endsWith("#"));
-  const head = cols.map((c) => `<th scope="col"${c.endsWith("#") ? ' class="num"' : ""}>${e(c.replace(/#$/, ""))}</th>`).join("");
-  const body = rows.map(([rh, cs]) => `<tr><th scope="row">${rh}</th>${cs.map((v, i) => `<td${num[i] ? ' class="num"' : ""}>${v}</td>`).join("")}</tr>`).join("");
-  return `<div class="scroll"><table><caption>${e(cap)}</caption><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+/** An accessible table inside `.scroll`. A column name ending in `#` is numeric; a cell that is an array spans the rest of its row. */
+function tbl(caption: string, cls: string, cols: readonly string[], rows: readonly (readonly [string, readonly (string | readonly [string])[]])[]): string {
+  const name = (c: string) => c.replace(/#$/, ""), num = (c: string) => c.endsWith("#") ? ' class="num"' : "";
+  return `<div class="scroll"><table class="facts ${cls}"><caption class="sr-only">${e(caption)}</caption><thead><tr>${cols.map((c) => `<th scope="col"${num(c)}>${e(name(c))}</th>`).join("")}</tr></thead><tbody>${rows.map(([head, cells]) =>
+    `<tr><th scope="row">${head}</th>${cells.map((v, i) => typeof v === "string" ? `<td${num(cols[i + 1]!)} data-label="${e(name(cols[i + 1]!))}">${v}</td>` : `<td colspan="${cols.length - 1 - i}" class="calc-why">${v[0]}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
 }
 
-const unkText = ({ code, field, text }: Note<UnknownCode>) =>
-  code === "fact_needed" && field ? `choose ${field}`
-    : code === "rate_withheld" && field ? `${field} withheld${text ? ` (${text})` : ""}`
-      : code === "cache_write_price_unknown" && text ? `no write price for ${text}`
-        : code === "keepwarm_interval_too_short" && text ? `${say(code)} (${text})`
-          : code === "unreadable_data" && field ? `${say(code)} (${field})` : say(code);
+const why = ({ code, field, text }: Note<UnknownCode>) =>
+  WHY[code].replace("$", code === "fact_needed" ? FACT[field!] ?? field! : code === "rate_withheld" || code === "unreadable_data" ? field ?? "" : text ?? "");
+const whys = (s: StrategyResult) => `${cap(s.state === UK ? UK : NA)}: ${e(s.unknown.map(why).join("; "))}.`;
 
-const lifeText = (l: Lifetime | null) => !l ? UK : `${duration(l.seconds)} (${
+const lifeText = (l: Lifetime | null, ping: boolean) => !l ? UK : `${duration(l.seconds)}, ${
   l.basis === "documented" ? "documented" : l.through ? `through ${l.through}`
-    : l.source === "measured" ? (l.date ? `measured, ${l.date}` : "measured") : `not measured: as stated by ${l.source}`
-})`;
+    : l.source === "measured" ? `measured${l.date ? ` ${l.date}` : ""}` : `stated by ${l.source}, not measured`
+}${ping && l.ping_every_s ? `; a ping every ${duration(l.ping_every_s)}` : ""}`;
 
-const stateCell = (s: StrategyResult) =>
-  s.state === "known" && s.total !== null ? usdEl(s.total) : `${s.state === "not_applicable" ? NA : UK} (${e(s.unknown.map(unkText).join("; "))})`;
-
-function delta(s: StrategyResult, none?: StrategyResult): string {
-  if (s.id === "none") return "baseline";
-  if (s.state === "not_applicable") return NA;
-  const d = s.state === "known" && s.total && none?.state === "known" && none.total ? subtractUsd(s.total, none.total) : null;
-  const v = d ? parseUsd(d) : null;
-  if (d === null || v === null) return UK;
-  return !v ? `<span title="$0">same ($0)</span>` : `<span title="${e(v > 0n ? `+$${d}` : `-$${d.slice(1)}`)}">${e((v > 0n ? "+" : "") + shown(d))}</span>`;
+/** The idle gaps of the map, 10 s to 7 d, on a logarithmic line: where a gap sits, in percent. */
+const at = (s: number) => s <= 10 ? 0 : Math.round((Math.log10(s) - 1) * 2091.35) / 100;
+const TICKS = [10, 60, 300, 3600, 86400, 604800];
+/** The map as a bar: one stretch per cheapest strategy, the session's own gap marked. The table under it says the same in words. */
+function bar(ev: Evaluation, runs: readonly Stretch[], gap: number | null): string {
+  return `<svg class="calc-bar" role="img" aria-label="Cheapest strategy by idle gap, 10 seconds to 7 days">${runs.map(([from, to, best]) =>
+    `<rect class="${best.length ? hue(ev, best[0]!) : "s-u"}" x="${at(from)}%" width="${Math.round((at(to) - at(from)) * 100) / 100}%" height="16"/>`).join("")}${
+    gap === null ? "" : `<line class="calc-you" x1="${at(gap)}%" x2="${at(gap)}%" y1="0" y2="22"/>`}${TICKS.map((t) => `<text x="${at(t)}%" y="36">${duration(t)}</text>`).join("")}</svg>`;
+}
+type Stretch = [from: number, to: number, best: StrategyId[], lowest: string | null, highest: string | null];
+/** The map's stretches, neighbours with the same cheapest strategies joined: from, to, the strategies, the lowest and highest total. */
+function stretches(ev: Evaluation): Stretch[] {
+  const out: Stretch[] = [];
+  for (const s of ev.map) {
+    const p = out.at(-1);
+    if (p && `${p[2]}` === `${s.best}`) { p[1] = s.to_s; if (s.total !== null) { p[3] ??= s.total; p[4] = s.total; } }
+    else out.push([s.from_s, s.to_s, [...s.best], s.total, s.total]);
+  }
+  return out;
 }
 
 function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
-  const ev = it.evaluation, { strategies, best, unpriced, caveats, closed } = ev, id = idOf(ev), hd = tHead(ev.billing);
-  const out = [`<article><h3><a href="${e(entryHref(id))}">${e(it.name && it.name !== id ? `${it.name} (${id})` : id)}</a>${it.status ? badge(it.status) : ""}${it.cacheSupport === "no" ? badge("does not cache") : ""}</h3>`];
-  if (it.unusedSettings?.length) out.push(pEl("hint", `Not used for ${e(id)}: ${e(it.unusedSettings.join(", "))}.`));
-  if (ev.billing === "included") out.push(pEl("note", `${e(SUB)}${ev.reference ? ` Rates of <a href="${e(entryHref(ev.reference))}">${e(ev.reference)}</a>.` : ""}`));
-  else if (caveats.some((c) => c.code === "billing_mode_needed")) out.push(pEl("note", "Choose a billing mode."));
+  const { id, entry, evaluation: ev } = it, link = `<a href="${e(entryHref(id))}">${e(entry?.name || id)}</a>`;
+  const remove = `<button type="button" class="button" data-remove="${e(id)}">Remove</button>`;
+  if (!ev) {
+    return `<article class="calc-entry"><h3><code>${e(id)}</code></h3>${it.state === "loading" ? pEl("muted", "Loading.")
+      : it.state === "missing" ? pEl("calc-warn", `No entry <code>${e(id)}</code> in the current publication.`) + remove
+        : `${pEl("calc-warn", "The entry could not be loaded.")}<button type="button" class="button" data-retry="${e(id)}">Try again</button> ${remove}`}</article>`;
+  }
+  const { strategies, best, unpriced, caveats, closed } = ev, hd = tHead(ev.billing), has = (c: CaveatCode) => caveats.some((x) => x.code === c);
+  const out = [`<article class="calc-entry"><h3>${link} <code>${e(id)}</code>${entry?.status ? badge(entry.status) : ""}</h3>`];
+  // The sentence of an included plan is the model's own (SUBSCRIPTION_DISCLAIMER), carried by its caveat.
+  const plan = caveats.find((c) => c.code === "included_in_plan")?.text;
+  if (plan) out.push(pEl("calc-plan", `${e(plan)}${ev.reference ? ` Rates of <a href="${e(entryHref(ev.reference))}">${e(ev.reference)}</a>.` : ""}`));
+  else if (has("billing_mode_needed")) out.push(pEl("calc-warn", "Choose a billing mode under Request: until then this is neither a cost nor a plan estimate."));
 
   const aff = new Set<string>();
   for (const c of caveats) {
-    if (c.code !== "measured_below_documented" || !c.field) continue;
-    aff.add(c.field);
-    const m = it.documentedLifetimes?.[c.field];
-    if (m?.rely_on_s != null && m.documented_s != null) {
-      out.push(pEl("note", `Measured ${e(duration(m.rely_on_s))}${e(m.date ? ` on ${m.date}` : "")}; the documentation says ${e(duration(m.documented_s))}. Totals use the ${e(st.basis)} value.`));
-    }
+    const p = c.code === "measured_below_documented" && c.field ? entry?.cache.profiles[c.field] : null;
+    if (!p || p.rely_on_s === null || p.documented.documented === null) continue;
+    aff.add(c.field!);
+    out.push(pEl("calc-warn", `Measured ${e(duration(p.rely_on_s))}${e(p.stamp.date ? ` on ${p.stamp.date}` : "")}; the documentation says ${e(duration(p.documented.documented))}. Totals use the ${e(st.basis)} value.`));
   }
-  if (it.minTokens != null && st.workload && st.workload.prompt < it.minTokens) out.push(pEl("hint", `Min cacheable prompt: ${e(exact(it.minTokens))} tokens.`));
-  if (caveats.some((c) => c.code === "time_dependent_rates")) out.push(pEl("hint", `Rates as of ${e(st.at)} UTC.`));
 
-  const kn = strategies.filter((s) => s.state === "known").length, up = unpriced.length, ws = best.map(sLabel).join(" / ");
-  out.push(`<p><strong>${e(!best.length ? `No strategy priced${up ? `; ${exact(up)} ${UK}` : ""}.` : up ? `Cheapest of ${exact(kn)} priced: ${ws}; ${exact(up)} could not be priced.` : `${best.length > 1 ? "Tied for cheapest" : "Cheapest"}: ${ws}.`)}</strong></p>`);
+  const kn = strategies.filter((s) => s.state === "known").length, up = unpriced.length;
+  const none = strategies.find((s) => s.id === "none"), top = strategies.find((s) => s.id === best[0]);
+  const less = top?.total && none?.total && !best.includes("none") ? subtractUsd(none.total, top.total) : null;
+  out.push(pEl("calc-answer", !top?.total ? `<strong>No strategy could be priced</strong>`
+    : `<span>${up ? `Cheapest of ${exact(kn)} priced` : "Cheapest"}</span> <strong>${e(best.map(sLabel).join(" / "))}</strong> <b>${usdEl(top.total)}</b>${
+      less ? ` <span>${e(shown(less))} less than no cache</span>` : ""}`));
 
-  const altOn = Boolean(it.alternate && aff.size), altList = it.alternate?.strategies ?? [];
-  const none = strategies.find((s) => s.id === "none");
-  const cols = ["Strategy", "Lifetime", `${hd}#`, ...(altOn ? [`${st.basis === "measured" ? "Documented" : "Measured"} basis#`] : []), "vs none#", "Misses#", "Hits#", "Pings#", "Notes"];
-  out.push(tbl(`Strategies for ${id}`, cols, strategies.map((s) => {
-    const fb = s.state === "not_applicable" ? NA : UK, cn = s.counts;
-    const altS = altOn && s.profile && aff.has(s.profile) ? altList.find((x) => x.id === s.id) : undefined;
-    const alt = !altOn ? [] : [s.profile && aff.has(s.profile) ? (altS ? stateCell(altS) : UK) : "same basis"];
-    const notes = [...new Set(s.caveats.flatMap((c) => c.code === "lifetime_not_measured" ? [c.text ? `stated by ${c.text}` : "not measured"] : c.code === "through_client" ? (c.text ? [`client: ${c.text}`] : []) : TAG_SKIP.has(c.code) ? [] : [say(c.code)]))].join("; ");
-    return [
-      e(sLabel(s.id)) + (best.includes(s.id) ? badge(best.length > 1 ? "tied cheapest" : "cheapest") : ""),
-      [e(s.id === "none" ? NA : lifeText(s.lifetime)), stateCell(s), ...alt, delta(s, none), e(cn ? exact(cn.misses) : fb), e(cn ? exact(cn.hits) : fb), e(cn ? (s.id[0] === "k" && !cn.pings ? "0 (no ping needed)" : exact(cn.pings)) : fb), e(notes)],
-    ];
+  const api = Object.values(entry?.apis ?? {})[0], min = api?.cache.explicit.min_tokens ?? api?.cache.implicit.min_tokens ?? null;
+  const notes = [
+    ...ev.unknown.map((u) => `${e(cap(why(u)))}${u.code === "no_cache_profile" ? ", so no cache strategy can be priced" : ""}.`),
+    ...(entry?.cache.support === "no" ? ["It states that it does not cache: only the cost without a cache is shown."] : []),
+    ...(it.unused?.length ? [`Not used for ${e(id)}: ${e(it.unused.join(", "))}.`] : []),
+    ...(min !== null && st.workload.prompt < min ? [`The prefix is under the ${e(exact(min))} tokens it caches at least.`] : []),
+    ...(has("time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(st.at)}.`] : []),
+    ...(has("implicit_cache") ? ["It caches without being asked: no cache is a comparison, not a setting."] : []),
+    ...caveats.flatMap((c) => c.code === "price_conditions" && c.text ? [`A price condition, not applied: ${e(c.text)}`] : []),
+  ];
+  if (notes.length) out.push(ul(notes));
+
+  const altOn = Boolean(it.alternate && aff.size);
+  const cols = ["Strategy", "Lifetime", `${hd}#`, ...(altOn ? [`${st.basis === "measured" ? "Documented" : "Measured"} basis#`] : []), "Against no cache#", "Misses#", "Hits#", "Pings#"];
+  out.push(tbl(`Strategies for ${id}`, "stack-tablet calc-table", cols, strategies.map((s) => {
+    const cn = s.counts, said = [...new Set(s.caveats.flatMap((c) => NOTE[c.code] ? [NOTE[c.code]!] : []))].join("; ");
+    const head = `${key(ev, s.id)}${best.includes(s.id) ? badge("cheapest", " calc-best") : ""}${said ? `<span class="hint">${e(cap(said))}.</span>` : ""}`;
+    const life = e(s.id === "none" ? NA : lifeText(s.lifetime, s.id[0] === "k"));
+    if (s.total === null || !cn) return [head, [life, [whys(s)]]];
+    const altS = altOn && s.profile && aff.has(s.profile) ? it.alternate!.strategies.find((x) => x.id === s.id) : null;
+    const d = s.id !== "none" && none?.total ? subtractUsd(s.total, none.total) : null, v = d ? parseUsd(d) : null;
+    return [head, [
+      life, usdEl(s.total),
+      ...(altOn ? [altS ? (altS.total !== null ? usdEl(altS.total) : whys(altS)) : "same"] : []),
+      s.id === "none" ? "baseline" : d === null || v === null ? UK : !v ? "same" : `<span title="${e(v > 0n ? `+$${d}` : `-$${d.slice(1)}`)}">${e((v > 0n ? "+" : "") + shown(d))}</span>`,
+      e(exact(cn.misses)), e(exact(cn.hits)), e(exact(cn.pings)),
+    ]];
   })));
 
-  if (ev.map.length) {
-    const gs: [number, number, StrategyId[], string | null, string | null][] = [];
-    for (const s of ev.map) {
-      const p = gs.at(-1);
-      if (p && `${p[2]}` === `${s.best}`) { p[1] = s.to_s; if (s.total !== null) { p[3] ??= s.total; p[4] = s.total; } }
-      else gs.push([s.from_s, s.to_s, [...s.best], s.total, s.total]);
-    }
-    out.push(tbl(`Break-even gaps${up ? ` (${exact(up)} unpriced)` : ""}`, ["Idle gap", "Cheapest", `${hd}#`], gs.map(([f, t, b, lo, hi]) => [
-      e(`from ${duration(f)} to ${duration(t)}`),
-      [e(b.length ? b.map(sLabel).join(" / ") : UK), lo === null ? UK : lo === hi ? usdEl(lo) : `<span title="$${e(lo)} to $${e(hi!)}">${e(shown(lo))} to ${e(shown(hi!))}</span>`],
+  const w = st.workload, gap = w.turns > w.burst ? w.gap_s : null;
+  // With one strategy priced there is nothing to change at any gap.
+  if (kn > 1 && ev.map.length) {
+    const runs = stretches(ev);
+    out.push(`<h4>Cheapest by idle gap</h4>${bar(ev, runs, gap)}`, tbl(`Cheapest strategy by idle gap for ${id}`, "stack-phone", ["Idle gap", "Cheapest", `${hd}#`], runs.map(([f, t, b, lo, hi]) => [
+      e(f ? `${duration(f)} to ${duration(t)}` : `up to ${duration(t)}`) + (gap !== null && (gap || 1) > f && gap <= t ? badge("your gap") : ""),
+      [b.length ? b.map((x) => key(ev, x)).join(" / ") : UK, lo === null ? UK : lo === hi ? usdEl(lo) : `<span title="$${e(lo)} to $${e(hi!)}">${e(shown(lo))} to ${e(shown(hi!))}</span>`],
     ])));
+    // The closed forms, as a check on the map: the turns after which a cache repays its write, the pings a gap can hold.
+    const li = closed.why ? [] : closed.profiles.flatMap((p) => [
+      ...(p.turns_to_repay !== null ? [`Cache (${e(p.profile)}) repays its write after ${e(p.turns_to_repay)} turns.`] : []),
+      ...(p.pings_that_pay !== null ? [`Keep warm (${e(p.profile)}) pays up to ${e(exact(p.pings_that_pay))} pings a gap${p.gap_that_pays_s !== null ? `, a gap of ${e(duration(p.gap_that_pays_s))}` : ""}.`] : []),
+    ]);
+    out.push(closed.why ? pEl("hint", "No closed forms hold for this session. The map is exact.") : li.length ? ul(li) : "");
   }
 
-  if (closed.why) out.push(pEl("hint", `Closed forms omitted (${e(closed.why.replace("_", " "))}).`));
-  else {
-    const li = [
-      ...closed.profiles.flatMap((p) => {
-        const b = [
-          ...(p.turns_to_repay !== null ? [`repays > ${p.turns_to_repay} turns`] : p.reason ? [`repays: ${UK} (${say(p.reason)})`] : []),
-          ...(p.pings_that_pay !== null ? [`keep-warm <= ${exact(p.pings_that_pay)} pings/gap${p.gap_that_pays_s !== null ? ` (${duration(p.gap_that_pays_s)})` : ""}`] : []),
-        ];
-        return b.length ? [`<strong>${e(p.profile)}:</strong> ${e(b.join("; "))}`] : [];
-      }),
-      ...closed.pairs.flatMap((p) => {
-        const b = [...(p.turns_for_long !== null ? [`${p.long} > ${p.turns_for_long} turns`] : []), ...(p.keepwarm_short_pings !== null ? [`keep-warm ${p.short} <= ${exact(p.keepwarm_short_pings)} pings/gap`] : [])];
-        return b.length ? [`<strong>${e(p.short)} vs ${e(p.long)}:</strong> ${e(b.join("; "))}`] : [];
-      }),
-    ];
-    if (li.length) out.push(ul(li, "hint"));
-  }
-
-  const cRows: [string, string[]][] = [], miss = new Set<string>(), seen = new Set<string>();
-  const rt = (v: number | null) => v === null ? UK : `$${v}`;
-  for (const s of strategies) for (const c of s.cards) {
-    if (s.profile && c.cache_read === null) miss.add(`${s.id}: cache_read price is not published (not used in this session)`);
-    const wt = Object.entries(c.when).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}=${v && typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(", ") || "default";
-    const sig = `${s.id}|${wt}|${c.input}|${c.output}|${c.cache_read}|${c.cache_write}`;
-    if (!seen.has(sig)) {
-      seen.add(sig);
-      cRows.push([e(sLabel(s.id)), [e(wt), e(rt(c.input)), e(rt(c.output)), e(rt(c.cache_read)), e(s.profile ? rt(c.cache_write) : NA), e(exact(c.turns)), e(exact(c.pings))]]);
-    }
-  }
-  if (cRows.length) out.push(tbl("Rates ($/1M tokens)", ["Strategy", "When", "In#", "Out#", "Read#", "Write#", "Turns#", "Pings#"], cRows));
-
-  const unks = [...ev.unknown.map((u) => e(unkText(u))), ...strategies.filter((s) => s.state === "unknown").map((s) => `<strong>${e(sLabel(s.id))}:</strong> ${e(s.unknown.map(unkText).join("; "))}`), ...[...miss].map(e)];
-  if (unks.length) out.push(`<h4>Unknown or missing</h4>${ul(unks)}`);
-  const conds = caveats.flatMap((c) => c.code === "price_conditions" && c.text ? [e(c.text)] : []);
-  if (conds.length) out.push(`<h4>Published price conditions</h4>${ul(conds)}`);
-  const confs = caveats.flatMap((c) => c.code === "source_conflict" && c.field ? [c.field] : []);
-  if (confs.length) out.push(pEl("hint", `Source conflicts: ${e(confs.join(", "))}.`));
-
-  return [...out, pEl("muted", `Sources: <code>${e(`/api/v2/entries/${enc(ev.entry.provider)}/${ev.entry.model.split("/").map(enc).join("/")}`)}</code> · <code>${e(`/api/v2/entries?q=${enc(st.queryHint || ev.entry.model)}&limit=20`)}</code>`), "</article>"].join("");
+  // The rates each strategy was priced at, one row per price row it used, with the conditions of that row as published.
+  const rate = (v: number | null) => v === null ? UK : `$${v}`;
+  const rows = strategies.flatMap((s) => s.cards.map((c): [string, string[]] => [e(sLabel(s.id)), [
+      Object.entries(c.when).map(([k, v]) => `${k}=${typeof v === "object" ? JSON.stringify(v) : String(v)}`).join(", ") || "any request",
+      rate(c.input), rate(c.output), rate(c.cache_read), s.profile ? rate(c.cache_write) : NA, exact(c.turns), exact(c.pings),
+    ].map(e)]));
+  if (rows.length) out.push(`<details><summary>Rates used</summary>${tbl(`Rates used for ${id}, US dollars per million tokens`, "stack-tablet", ["Strategy", "When", "Input#", "Output#", "Cache read#", "Cache write#", "Turns#", "Pings#"], rows)}</details>`);
+  return [...out, pEl("hint", `From <code>${e(`GET /api/v2${entryHref(id)}`)}</code>.`), "</article>"].join("");
 }
 
-/** Render calculator results HTML for 0 to 3 evaluated entries. Every external value is escaped via escapeHtml. */
-export function resultsHtml(evaluations: readonly EvaluatedEntry[], state: ResultsViewState): string {
-  const out = [
-    ...(state.notices?.length ? [pEl("hint", `Not used: ${e(state.notices.join(", "))}`)] : []),
-    ...(state.stale ? [pEl("hint", "Shown for the previous valid values.")] : []),
-  ];
-  if (!evaluations.length) return [...out, pEl("muted", "Choose an entry to estimate totals from published rates.")].join("");
-  if (evaluations.length > 1) {
-    const sids = [...new Set(evaluations.flatMap((it) => it.evaluation.strategies.map((s) => s.id)))];
-    out.push(tbl("Side-by-side comparison", ["Strategy", ...evaluations.map((it) => `${idOf(it.evaluation)}#`), "Cheapest"], sids.map((sid) => {
-      let all = true, min: bigint | null = null, wins: string[] = [];
-      const cs = evaluations.map((it) => {
-        const s = it.evaluation.strategies.find((x) => x.id === sid);
-        if (!s) { all = false; return "no such lifetime"; }
-        if (s.state !== "known" || s.total === null) { all = false; return s.state === "not_applicable" ? NA : stateCell(s); }
-        const v = parseUsd(s.total), id = idOf(it.evaluation);
-        if (v !== null) { if (min === null || v < min) { min = v; wins = [id]; } else if (v === min) wins.push(id); }
-        return usdEl(s.total);
-      });
-      return [e(sLabel(sid)), [...cs, all && wins.length ? e(wins.join(" / ")) : "not compared"]];
-    })));
-  }
-  return [...out, ...evaluations.map((it) => entryBlock(it, state))].join("");
+/** The entries side by side: each strategy's total per entry, and the entry it is lowest at where every entry has one. */
+function compare(its: readonly Priced[]): string {
+  const ids = [...new Set(its.flatMap((it) => it.evaluation.strategies.map((s) => s.id)))];
+  /** The lowest of the totals, named only when every entry has one. */
+  const lowest = (totals: readonly (string | null)[]): string => {
+    let min: bigint | null = null, wins: string[] = [], ok = true;
+    totals.forEach((t, i) => {
+      const v = t === null ? null : parseUsd(t);
+      if (v === null) ok = false;
+      else if (min === null || v < min) { min = v; wins = [its[i]!.id]; } else if (v === min) wins.push(its[i]!.id);
+    });
+    return ok && wins.length ? e(wins.join(" / ")) : "not compared";
+  };
+  return `<section class="calc-compare"><h3>Side by side</h3>${tbl("Totals by strategy and entry", "stack-phone", ["Strategy", ...its.map((it) => `${it.id}#`), "Lowest"], ids.map((sid) => {
+    const ss = its.map((it) => it.evaluation.strategies.find((x) => x.id === sid));
+    return [e(sLabel(sid)), [...ss.map((s, i) => !s ? "no such lifetime" : s.total !== null ? usdEl(s.total) + (its[i]!.evaluation.best[0] === sid ? badge("cheapest", " calc-best") : "") : s.state === UK ? UK : NA), lowest(ss.map((s) => s?.total ?? null))]];
+  }))}</section>`;
 }
 
-/** Render search matches as accessible native buttons with escaped name, id, and cache badge text. */
-export function searchHtml(rows: readonly Pick<SummaryJSON, "provider" | "model" | "name" | "cache">[], total: number): string {
-  if (!rows.length) return pEl("muted", "No matching entries.");
-  return pEl("hint", `${e(exact(rows.length))} of ${e(exact(total))}`) + ul(rows.map((r) => {
+/** Render calculator results HTML for 0 to 3 chosen entries. Every external value is escaped via escapeHtml. */
+export function resultsHtml(items: readonly EvaluatedEntry[], state: ResultsViewState): string {
+  const priced = items.filter((it): it is Priced => !!it.evaluation);
+  return [
+    ...(state.notices?.length ? [pEl("calc-warn", `Not used: ${state.notices.map((n) => `<code>${e(n)}</code>`).join(", ")}. The defaults stand.`)] : []),
+    ...(state.stale ? [pEl("calc-warn", "A field is not valid. The estimate is for the previous values.")] : []),
+    ...(!items.length ? [pEl("calc-empty", "Choose an entry to estimate totals from published rates.")] : []),
+    ...(priced.length > 1 ? [compare(priced)] : []),
+    ...items.map((it) => entryBlock(it, state)),
+  ].join("");
+}
+
+/** What changed, in a few words, for the status line: how many strategies have a total and how many have none. */
+export function statusText(items: readonly EvaluatedEntry[]): string {
+  const all = items.flatMap((it) => it.evaluation?.strategies ?? []), kn = all.filter((s) => s.total !== null).length;
+  return all.length ? `Strategies priced: ${exact(kn)} of ${exact(all.length)}.` : "";
+}
+
+/** Render search matches as native buttons with escaped name, id and cache badge; one already chosen cannot be chosen again, and none once three are. */
+export function searchHtml(rows: readonly Pick<SummaryJSON, "provider" | "model" | "name" | "cache">[], total: number, chosen: readonly string[] = []): string {
+  if (!rows.length) return pEl("hint", "No matching entries.");
+  return pEl("hint", `${e(exact(rows.length))} of ${e(exact(total))}`) + `<ul>${rows.map((r) => {
     const id = `${r.provider}/${r.model}`;
-    return `<button type="button" data-entry="${e(id)}"><span>${e(r.name)}</span> <code>${e(id)}</code>${badge(r.cache)}</button>`;
-  }));
+    return `<li><button type="button" data-entry="${e(id)}"${chosen.length > 2 || chosen.includes(id) ? " disabled" : ""}><span>${e(r.name)}</span> <code>${e(id)}</code>${badge(`cache: ${r.cache}`)}</button></li>`;
+  }).join("")}</ul>`;
+}
+
+/** The chosen entries, each with the button that removes it. */
+export function chosenHtml(ids: readonly string[]): string {
+  return ids.length ? `<ul aria-label="Chosen entries">${ids.map((id) => `<li><code>${e(id)}</code><button type="button" class="copy" data-remove="${e(id)}" aria-label="Remove ${e(id)}">Remove</button></li>`).join("")}</ul>` : "";
+}
+
+/** The options of a select: an empty first choice where `none` names one, then the values, the chosen one selected. */
+export function optionsHtml(values: readonly (readonly [value: string, label: string])[], selected: string, none: string | null): string {
+  return (none === null ? "" : `<option value="">${e(none)}</option>`) + values.map(([v, l]) => `<option value="${e(v)}"${v === selected ? " selected" : ""}>${e(l)}</option>`).join("");
 }

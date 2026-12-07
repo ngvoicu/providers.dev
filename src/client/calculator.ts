@@ -1,0 +1,257 @@
+// The calculator at /calculator/ (docs/design/cache-calculator.md, section 6): events, the two API requests and the
+// address. No arithmetic and no markup of its own: the numbers are src/core/calc.ts's, the HTML src/core/calc-view.ts's
+// (every value escaped there), the address src/core/calc-url.ts's. A change of numbers makes no request.
+import { BOUNDS, evaluateResponse, frame, resolveChosen, type EntryFrame, type Workload } from "../core/calc.ts";
+import { DEFAULT_WORKLOAD, PRESETS, entryApiPath, parseEntryId, parseQuery, toQuery } from "../core/calc-url.ts";
+import { chosenHtml, exact, optionsHtml, resultsHtml, searchHtml, statusText, type EvaluatedEntry } from "../core/calc-view.ts";
+import type { EntryJSON, SummaryJSON } from "../core/v2/contract.ts";
+
+type Envelope = { meta: { generated_at: string }; data: EntryJSON };
+/** An entry as loaded: its answer, the instant its rates are read at and what its tables test; or why there is none. */
+type Loaded = { env: Envelope; at: string; frame: EntryFrame } | "missing" | "failed";
+
+const form = document.getElementById("calculator") as HTMLFormElement;
+const el = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+/** A control of the form by name: an input, a select, or a group of radio buttons; each has a `value`. */
+const field = (name: string) => form.elements.namedItem(name) as HTMLInputElement;
+const q = el<HTMLInputElement>("calc-q"), matches = el("calc-matches"), picked = el("calc-chosen"), out = el("calc-estimate"), status = el("calc-status");
+
+const NUMS = [["prompt", "prompt"], ["new", "fresh"], ["out", "output"], ["turns", "turns"]] as const;
+const TIMES = [["gap", "gap_s"], ["within", "within_s"]] as const;
+const SETTINGS = [["tier", "service_tier"], ["region", "region"], ["billing", "billing_mode"], ["option", "request_option"], ["batch", "batch"]] as const;
+const text = (v: string | boolean) => v === true ? "1" : v === false ? "0" : v;
+
+const parsed = parseQuery(location.search), now = new Date().toISOString();
+const sc = parsed.scenario, state = { entries: parsed.entries, preset: parsed.preset, scenario: sc };
+let notices = parsed.notices, stale = false, fromUrl = true;
+const loaded = new Map<string, Loaded>();
+const chosen = () => sc.chosen as Record<string, string | boolean | undefined>;
+const frames = () => state.entries.flatMap((id) => { const r = loaded.get(id); return r && typeof r !== "string" ? [r.frame] : []; });
+
+/** "100,000" and "100 000" are read as 100000; anything but a whole number is refused. */
+const int = (raw: string): number | null => {
+  const s = raw.trim().replace(/[\s,_](?=\d{3}\b)/g, "");
+  return /^(0|[1-9]\d{0,7})$/.test(s) ? +s : null;
+};
+
+/** The form as the state has it. */
+function fill(): void {
+  const w = sc.workload;
+  for (const [name, key] of NUMS) field(name).value = exact(w[key]);
+  for (const [name, key] of TIMES) {
+    const unit = field(`${name}-unit`), size = w[key] ? [86400, 3600, 60, 1].find((u) => w[key] % u === 0)! : +unit.value;
+    unit.value = String(size);
+    field(name).value = exact(w[key] / size);
+  }
+  if (w.burst > 1) field("burst").value = exact(w.burst);
+  field("pattern").value = w.burst > 1 ? "bursts" : "even";
+  field("growth").value = w.growth;
+  field("basis").value = sc.basis;
+  field("preset").value = state.preset ?? "";
+}
+
+/** The state as the form has it. A field that is not valid keeps its text and says its bounds; the state keeps its last valid session. */
+function read(): void {
+  const w: Workload = { ...sc.workload };
+  let ok = true;
+  const check = (name: string, value: number | null, lo: number, hi: number): number | null => {
+    const bad = value === null || value < lo || value > hi;
+    field(name).setAttribute("aria-invalid", String(bad));
+    el(`calc-${name}-error`).hidden = !bad;
+    if (bad) ok = false;
+    return bad ? null : value;
+  };
+  for (const [name, key] of NUMS) w[key] = check(name, int(field(name).value), BOUNDS[key][0], BOUNDS[key][1]) ?? w[key];
+  const bursts = field("pattern").value === "bursts";
+  for (const [name, key] of TIMES) {
+    if (name === "within" && !bursts) continue;
+    const n = int(field(name).value);
+    w[key] = check(name, n === null ? null : n * +field(`${name}-unit`).value, 0, BOUNDS[key][1]) ?? w[key];
+  }
+  w.burst = bursts ? check("burst", int(field("burst").value), 1, w.turns) ?? w.burst : 1;
+  w.growth = field("growth").value as Workload["growth"];
+  stale = !ok;
+  if (ok) sc.workload = w;
+  for (const [name, key] of SETTINGS) {
+    const control = field(name), value = control.value;
+    if (control.parentElement!.hidden) continue;
+    if (value) chosen()[key] = key === "batch" ? value === "1" : value; else delete chosen()[key];
+  }
+  sc.basis = field("basis").value as "measured" | "documented";
+  if (!field("through").parentElement!.hidden) sc.through = field("through").value || null;
+}
+
+/** The chosen entries, each evaluated under the settings its own tables name. */
+function items(): EvaluatedEntry[] {
+  return state.entries.map((id): EvaluatedEntry => {
+    const rec = loaded.get(id), ref = parseEntryId(id)!;
+    if (!rec) return { id, state: "loading" };
+    if (typeof rec === "string") return { id, state: rec };
+    const { chosen: mine, unused } = resolveChosen(rec.frame, sc.chosen);
+    const at = { ...sc, chosen: mine, at: rec.at }, evaluation = evaluateResponse(rec.env, at, ref);
+    return {
+      // An answer the model cannot read is shown as that: nothing else of it is printed.
+      id, evaluation, ...(evaluation.unknown.some((u) => u.code === "unreadable_data") ? {} : { entry: rec.env.data }),
+      alternate: evaluation.caveats.some((c) => c.code === "measured_below_documented") ? evaluateResponse(rec.env, { ...at, basis: at.basis === "measured" ? "documented" : "measured" }, ref) : null,
+      unused: [
+        ...SETTINGS.flatMap(([name, key]) => unused.includes(key) && !(["standard", "global", false] as unknown[]).includes(sc.chosen[key]) ? [`${name}=${text(sc.chosen[key]!)}`] : []),
+        ...(sc.through && !rec.frame.through.includes(sc.through) ? [`through=${sc.through}`] : []),
+      ],
+    };
+  });
+}
+
+let later: ReturnType<typeof setTimeout> | undefined;
+/** The results, the link to copy and, a moment after the last change, the address and the status line. */
+function render(): void {
+  const its = items(), open = [...out.querySelectorAll("details")].map((d) => d.open);
+  out.innerHTML = resultsHtml(its, { basis: sc.basis, at: now, workload: sc.workload, notices, stale });
+  out.querySelectorAll("details").forEach((d, i) => { d.open = !!open[i]; });
+  const query = toQuery(state), address = location.pathname + (query ? `?${query}` : "");
+  el("calc-copy").dataset.copy = location.origin + address;
+  clearTimeout(later);
+  later = setTimeout(() => {
+    history.replaceState(null, "", address);
+    const said = statusText(its);
+    if (status.textContent !== said) status.textContent = said;
+  }, 300);
+}
+
+/** After the entries changed or one arrived: the settings their tables test, the clients they have a lifetime through. */
+function sync(): void {
+  const all = frames(), c = chosen(), settled = state.entries.every((id) => loaded.get(id) && loaded.get(id) !== "failed");
+  // A setting no chosen entry names is not used: one from the address is said so, once every entry has loaded.
+  if (settled) {
+    for (const [name, key] of SETTINGS) {
+      const v = c[key];
+      if (v === undefined || all.some((f) => f.choices.some((x) => x.key === key && x.values.includes(v)))) continue;
+      if (fromUrl) notices = [...notices, `${name}=${text(v)}`];
+      delete c[key];
+    }
+    const t = sc.through;
+    if (t && !all.some((f) => f.through.includes(t))) {
+      if (fromUrl) notices = [...notices, `through=${t}`];
+      sc.through = null;
+    }
+    fromUrl = false;
+  }
+  let any = false;
+  for (const [name, key] of SETTINGS) {
+    const specs = all.flatMap((f) => f.choices.filter((x) => x.key === key)), values = [...new Set(specs.flatMap((x) => x.values))];
+    const need = specs.some((x) => x.initial === null), first = specs.find((x) => x.initial !== null)?.initial, control = field(name);
+    control.parentElement!.hidden = !values.length;
+    any ||= values.length > 0;
+    control.innerHTML = optionsHtml(values.map((v) => [text(v), v === true ? "Yes" : v === false ? "No" : v]), text(c[key] ?? (need ? "" : first ?? "")), need ? (key === "request_option" ? "Not set" : "Choose") : null);
+  }
+  el("calc-request-none").hidden = any;
+  const clients = [...new Set(all.flatMap((f) => f.through))], through = field("through");
+  through.parentElement!.hidden = !clients.length;
+  through.innerHTML = optionsHtml(clients.map((k) => [k, k]), sc.through ?? "", "Any: the published value");
+  picked.innerHTML = chosenHtml(state.entries);
+  render();
+}
+
+async function load(id: string): Promise<void> {
+  let rec: Loaded = "failed";
+  try {
+    const response = await fetch(entryApiPath(id)!);
+    if (response.status === 404) rec = "missing";
+    else if (response.ok) {
+      const env = await response.json() as Envelope, made = env?.meta?.generated_at;
+      let tested: EntryFrame = { choices: [], profiles: [], through: [], cache: "unknown" };
+      // An answer the model cannot read has no setting of its own; the results say that it could not be read.
+      try { tested = frame(env.data); } catch { /* said by the evaluation */ }
+      // A clock that runs behind the publication must not turn every price unknown.
+      rec = { env, at: Date.parse(made) > Date.parse(now) ? made : now, frame: tested };
+    }
+  } catch { /* the request failed: said in the entry's place, with a button to try again */ }
+  if (!state.entries.includes(id)) return;
+  loaded.set(id, rec);
+  // An id that is not there: the search opens on its model, to find where it is.
+  if (rec === "missing" && !q.value) { q.value = parseEntryId(id)!.model; search(); }
+  sync();
+}
+
+let typing: ReturnType<typeof setTimeout> | undefined, asking: AbortController | undefined;
+const found = new Map<string, { data: SummaryJSON[]; total: number }>();
+/** The entries that match the search field: one request per pause in typing, an answer kept for the session. */
+function search(): void {
+  clearTimeout(typing);
+  asking?.abort();
+  const words = q.value.trim();
+  if (words.length < 2) { matches.textContent = ""; return; }
+  typing = setTimeout(async () => {
+    let hit = found.get(words);
+    if (!hit) {
+      const request = asking = new AbortController();
+      try {
+        const response = await fetch(`/api/v2/entries?q=${encodeURIComponent(words)}&limit=20`, { signal: request.signal });
+        if (!response.ok) throw response;
+        found.set(words, hit = await response.json() as { data: SummaryJSON[]; total: number });
+      } catch {
+        if (!request.signal.aborted) matches.textContent = "The search could not be loaded.";
+        return;
+      }
+    }
+    if (q.value.trim() === words) matches.innerHTML = searchHtml(hit.data, hit.total, state.entries);
+  }, 150);
+}
+
+q.addEventListener("input", search);
+// Down from the field goes to the first match, Up and Down move among them, Escape returns to the field.
+el("calc-q").closest("fieldset")!.addEventListener("keydown", (event) => {
+  const stops = [q, ...matches.querySelectorAll("button")], i = stops.indexOf(event.target as HTMLButtonElement);
+  const to = i < 0 ? null : event.key === "ArrowDown" ? stops[i + 1] : event.key === "ArrowUp" ? stops[i - 1] : event.key === "Escape" && i ? q : null;
+  if (!to) return;
+  event.preventDefault();
+  to.focus();
+});
+
+document.addEventListener("click", (event) => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>("#calc-matches button, [data-remove], [data-retry], #calc-reset");
+  if (!button) return;
+  const { entry, remove, retry } = button.dataset;
+  if (entry) {
+    // Three entries at most: the list offers none once three are chosen (searchHtml).
+    if (state.entries.length < 3 && !state.entries.includes(entry) && parseEntryId(entry)) { state.entries.push(entry); void load(entry); }
+    q.value = "";
+    matches.textContent = "";
+  } else if (remove) {
+    state.entries = state.entries.filter((id) => id !== remove);
+    loaded.delete(remove);
+  } else if (retry) {
+    loaded.delete(retry);
+    void load(retry);
+  } else {
+    sc.workload = { ...DEFAULT_WORKLOAD };
+    state.preset = null;
+    notices = [];
+    fill();
+    read();
+  }
+  if (!retry && button.id !== "calc-reset") q.focus();
+  sync();
+});
+
+form.addEventListener("submit", (event) => event.preventDefault());
+form.addEventListener("input", (event) => {
+  const target = event.target as HTMLInputElement, preset = PRESETS.find((p) => p.id === target.value);
+  if (target === q) return;
+  if (target.name === "preset") {
+    state.preset = preset?.id ?? null;
+    if (preset) { sc.workload = { ...preset.workload }; fill(); }
+  } else if (target.closest(".calc-group")!.contains(field("preset"))) {
+    state.preset = null;
+    field("preset").value = "";
+    // Bursts of one turn are no bursts: the switch starts at five turns, or as many as the session has.
+    if (target.value === "bursts" && int(field("burst").value) === 1) field("burst").value = String(Math.min(5, sc.workload.turns));
+  }
+  read();
+  render();
+});
+// A valid field is written back the way the page writes numbers, once the reader leaves it.
+form.addEventListener("change", (event) => { if (!stale && event.target !== q) fill(); });
+
+fill();
+for (const id of state.entries) void load(id);
+sync();
