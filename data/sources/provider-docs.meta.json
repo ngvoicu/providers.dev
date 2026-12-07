@@ -1,0 +1,156 @@
+{
+ "schema": 1,
+ "checked_at": "2026-12-07T15:30:45.223Z",
+ "sets": {
+  "anthropic-docs": {
+   "checked_at": "2026-12-07T15:30:45.223Z",
+   "pages": {
+    "effort": {
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+     "final_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "97b187fef4549c13ccfe79465e9d70bd0f1820c6107a0bb4dabca4521fea1b5a",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "fable-5-2": {
+     "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "4786688504a7c7ca7b8af108954734b5cabc09d3f4fb10234b82f199068502b8",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    },
+    "haiku-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5411233b53e0cb6bec6863a4f4aa1ec579b38614062a0e6522e57f705fd9e416",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    },
+    "opus-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "a1179a3377015cc93cf7d21234d328b0147fa3cd394f80b3beb8957850f9bb22",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    },
+    "pricing": {
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "fetch_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+     "final_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "2ec9b952fd042b0036ff7201eda3d6276a5c963cdf828d335824aa65b6d7ee95",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 41,
+     "total_facts": 41
+    },
+    "prompt-caching": {
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
+     "final_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5f5b4b7e5d81d6f132860b1a943ac0b5640a2a1f790d06036ca2e337acb115d7",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "sonnet-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8182856aafa2e126527486f10361b54a1b367b6953d23de0900d41df6f442f0a",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 3,
+     "total_facts": 3
+    }
+   }
+  },
+  "claude-code-docs": {
+   "checked_at": "2026-12-07T15:30:45.223Z",
+   "pages": {
+    "llm-gateway-protocol": {
+     "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
+     "fetch_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+     "final_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "f243b5a10b78bc7f52ac303a7806eac4602e70fbd31e9c1a0f462793a4a0fba3",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 2,
+     "total_facts": 2
+    },
+    "model-config": {
+     "url": "https://code.claude.com/docs/en/model-config",
+     "fetch_url": "https://code.claude.com/docs/en/model-config.md",
+     "final_url": "https://code.claude.com/docs/en/model-config.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8b1565b2169d60cf49291d9d714093dcb4373207622073abf92016c087f489ec",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 1,
+     "total_facts": 1
+    },
+    "prompt-caching": {
+     "url": "https://code.claude.com/docs/en/prompt-caching",
+     "fetch_url": "https://code.claude.com/docs/en/prompt-caching.md",
+     "final_url": "https://code.claude.com/docs/en/prompt-caching.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "aa5831cb15003e2d8006196272b7aa7049c599616f0b2b828568fd57a5055174",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 11,
+     "total_facts": 11
+    }
+   }
+  }
+ }
+}

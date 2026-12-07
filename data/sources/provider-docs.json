@@ -1,0 +1,396 @@
+{
+ "schema": 1,
+ "sets": {
+  "anthropic-docs": {
+   "id": "anthropic-docs",
+   "pages": {
+    "effort": {
+     "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
+     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+     "final_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
+     "redirected": false,
+     "read": "2026-12-03",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "97b187fef4549c13ccfe79465e9d70bd0f1820c6107a0bb4dabca4521fea1b5a",
+     "authored_sha256": "aea5126099d97bea02ad1120836e2eb1f23e2582946799577586c0dfc5bcde4c",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "fable-5-2": {
+     "url": "https://platform.claude.com/docs/en/models/fable-5-2/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "4786688504a7c7ca7b8af108954734b5cabc09d3f4fb10234b82f199068502b8",
+     "authored_sha256": "f71f1151cc1757130d44c0821b8565bf6633cdd7bca4e79ee49f985522b9441e",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "haiku-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5411233b53e0cb6bec6863a4f4aa1ec579b38614062a0e6522e57f705fd9e416",
+     "authored_sha256": "a296f8081695a76d2961c6ae3f90509a149b7f719863061d190ad0a731d8687c",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "opus-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/opus-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "a1179a3377015cc93cf7d21234d328b0147fa3cd394f80b3beb8957850f9bb22",
+     "authored_sha256": "40b7214eab3688b0c2922ed1deb0fa368755a44277d6c8bb99e97b4e2f146172",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "pricing": {
+     "url": "https://platform.claude.com/docs/en/about-claude/pricing",
+     "fetch_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+     "final_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "2ec9b952fd042b0036ff7201eda3d6276a5c963cdf828d335824aa65b6d7ee95",
+     "authored_sha256": "1d6ea8a11c83db6901a4a5ecc6a5f5635fcb2b88d4e969c2dd183701eb2f9ff5",
+     "matched_facts": 41,
+     "total_facts": 41,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "prompt-caching": {
+     "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching",
+     "fetch_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
+     "final_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5f5b4b7e5d81d6f132860b1a943ac0b5640a2a1f790d06036ca2e337acb115d7",
+     "authored_sha256": "354144ebf4b5e073298649aef09e6ca13a1d9e2089d8937c05974639eac8e63b",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "sonnet-5-5": {
+     "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview",
+     "fetch_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
+     "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
+     "redirected": false,
+     "read": "2026-12-02",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8182856aafa2e126527486f10361b54a1b367b6953d23de0900d41df6f442f0a",
+     "authored_sha256": "cec50cbe15427b9255c8b52322549eb634a79e582c34e54ee708836723072c41",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "claude-fable-5-2": {
+     "input_window": {
+      "page": "fable-5-2",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_output": {
+      "page": "fable-5-2",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_short": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_long": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "min_tokens": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_breakpoints": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "default_effort": {
+      "page": "effort",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     }
+    },
+    "claude-haiku-5-5": {
+     "input_window": {
+      "page": "haiku-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_output": {
+      "page": "haiku-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_short": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_long": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "min_tokens": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_breakpoints": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "default_effort": {
+      "page": "effort",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     }
+    },
+    "claude-opus-5-5": {
+     "input_window": {
+      "page": "opus-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_output": {
+      "page": "opus-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_short": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_long": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "min_tokens": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_breakpoints": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "default_effort": {
+      "page": "effort",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     }
+    },
+    "claude-sonnet-5-5": {
+     "input_window": {
+      "page": "sonnet-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_output": {
+      "page": "sonnet-5-5",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_short": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "cache_long": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "min_tokens": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "max_breakpoints": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     },
+     "default_effort": {
+      "page": "effort",
+      "status": "confirmed",
+      "confirmed": "2026-12-07"
+     }
+    }
+   }
+  },
+  "claude-code-docs": {
+   "id": "claude-code-docs",
+   "pages": {
+    "llm-gateway-protocol": {
+     "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
+     "fetch_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+     "final_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+     "redirected": false,
+     "read": "2026-12-07",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "f243b5a10b78bc7f52ac303a7806eac4602e70fbd31e9c1a0f462793a4a0fba3",
+     "authored_sha256": "aa95cd37c9bbf0723f2fb6c8a222f9d0bbc2776af5acfff26f4cfec48028243f",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "model-config": {
+     "url": "https://code.claude.com/docs/en/model-config",
+     "fetch_url": "https://code.claude.com/docs/en/model-config.md",
+     "final_url": "https://code.claude.com/docs/en/model-config.md",
+     "redirected": false,
+     "read": "2026-12-07",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8b1565b2169d60cf49291d9d714093dcb4373207622073abf92016c087f489ec",
+     "authored_sha256": "f9a7a80d64aba445a3e131f68aac5c7894bcf00a3e9765a1248256d1e6811064",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "prompt-caching": {
+     "url": "https://code.claude.com/docs/en/prompt-caching",
+     "fetch_url": "https://code.claude.com/docs/en/prompt-caching.md",
+     "final_url": "https://code.claude.com/docs/en/prompt-caching.md",
+     "redirected": false,
+     "read": "2026-12-07",
+     "checked": "2026-12-07",
+     "confirmed": "2026-12-07",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "aa5831cb15003e2d8006196272b7aa7049c599616f0b2b828568fd57a5055174",
+     "authored_sha256": "e241790a44b6e1a4a2ca251fd662f6986eda563cd68b310d803673ce3e05315d",
+     "matched_facts": 11,
+     "total_facts": 11,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {}
+  }
+ }
+}

@@ -1,0 +1,753 @@
+// Offline, deterministic tests for the provider-docs live-page checker (PDS-03b, design tasks A2 & A3):
+// pure parsers, saved copies of Anthropic's 7 pages + Claude Code's 3 pages, every status (confirmed, differs/changed,
+// unreadable, fetch_failed, unchecked), surgical withdrawal on differs, last-confirmed date preservation, 7-day
+// confirmation stability, HTML fallback, malformed markdown/HTML, anti-bot detection, and sync/publish integration.
+import { createHash } from "node:crypto";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { parse as parseYaml, stringify } from "yaml";
+import { describe, expect, it } from "vitest";
+import {
+  docsMeta,
+  mergeDocsCheckFile,
+  PAGE_STATUSES,
+  parseDocsYaml,
+  ProviderDocsCheckFile,
+  ProviderDocsFile,
+  pureSha256,
+  type ProviderDocsSetCheck,
+} from "../src/core/provider-docs.ts";
+import {
+  checkProviderDocsSet,
+  detectBotChallenge,
+  extractTable,
+  htmlToMarkdown,
+  parseDollars,
+  parseFrontMatter,
+  parseTokenSize,
+  type FetchedDocPage,
+} from "../src/core/provider-docs/anthropic.ts";
+import { fetchDocPage, formatDocsCheckSummary, runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync, writeStepOutputs } from "../scripts/lib/sync.ts";
+import type { Index } from "../src/core/entries.ts";
+import type { Meta, ModelExtension } from "../src/core/schema.ts";
+import { ROOT, tempDataDir } from "./helpers.ts";
+
+const ANTHROPIC_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/anthropic");
+const CLAUDE_CODE_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/claude-code");
+const anthropicFile = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8")));
+const claudeCodeFile = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/claude-code.yaml"), "utf8")));
+
+const okMd = (url: string, body: string, extra: Partial<Extract<FetchedDocPage, { ok: true }>> = {}): FetchedDocPage => ({
+  ok: true,
+  fetchUrl: `${url}.md`,
+  finalUrl: `${url}.md`,
+  redirected: false,
+  httpStatus: 200,
+  contentType: "text/markdown; charset=utf-8",
+  format: "markdown",
+  body,
+  ...extra,
+});
+
+function allFixturePages(file: ProviderDocsFile, dir: string, overrides: Partial<Record<string, FetchedDocPage>> = {}): Record<string, FetchedDocPage> {
+  const out: Record<string, FetchedDocPage> = {};
+  for (const [id, page] of Object.entries(file.pages)) {
+    out[id] = overrides[id] ?? okMd(page.url, readFileSync(join(dir, `${id}.md`), "utf8"));
+  }
+  return out;
+}
+
+function mockFetchFromMap(pages: Readonly<Record<string, () => Response | Promise<Response>>>): typeof fetch {
+  return (async (input: RequestInfo | URL) => {
+    const url = String(input);
+    const handler = pages[url];
+    if (!handler) return new Response("not found", { status: 404 });
+    const res = await handler();
+    if (!res.url) Object.defineProperty(res, "url", { value: url, configurable: true });
+    return res;
+  }) as typeof fetch;
+}
+
+function smallAnthropicDataDir(options: { withClaudeCode?: boolean; checkFile?: ProviderDocsCheckFile | string; mutateAnthropic?: (raw: string) => string } = {}): string {
+  const dataDir = tempDataDir();
+  mkdirSync(join(dataDir, "upstream", "providers"), { recursive: true });
+  mkdirSync(join(dataDir, "authored", "overrides"), { recursive: true });
+  mkdirSync(join(dataDir, "authored", "provider-docs"), { recursive: true });
+  mkdirSync(join(dataDir, "sources"), { recursive: true });
+  copyFileSync(join(ROOT, "data/upstream/meta.json"), join(dataDir, "upstream/meta.json"));
+  copyFileSync(join(ROOT, "data/upstream/providers/anthropic.json"), join(dataDir, "upstream/providers/anthropic.json"));
+  writeFileSync(
+    join(dataDir, "upstream/providers/claude-subscription.json"),
+    JSON.stringify({
+      id: "claude-subscription",
+      name: "Claude Code",
+      models: {
+        "claude-opus-5-5": { id: "claude-opus-5-5", name: "Claude Opus 5.5", canonical_id: "anthropic/claude-opus-5-5" },
+        "claude-sonnet-5-5": { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", canonical_id: "anthropic/claude-sonnet-5-5" },
+      },
+    }),
+  );
+  for (const name of ["routes.yaml", "catalog-rules.yaml"]) {
+    copyFileSync(join(ROOT, "data/authored", name), join(dataDir, "authored", name));
+  }
+  const accessDoc = parseYaml(readFileSync(join(ROOT, "data/authored/access.yaml"), "utf8")) as { providers: Record<string, unknown> };
+  accessDoc.providers["claude-subscription"] = { access: "subscription", basis: "Test fixture subscription login." };
+  writeFileSync(join(dataDir, "authored/access.yaml"), stringify(accessDoc));
+  copyFileSync(join(ROOT, "data/authored/overrides/anthropic.yaml"), join(dataDir, "authored/overrides/anthropic.yaml"));
+  copyFileSync(join(ROOT, "data/authored/overrides/claude-subscription.yaml"), join(dataDir, "authored/overrides/claude-subscription.yaml"));
+  const rawAnthropic = readFileSync(join(ROOT, "data/authored/provider-docs/anthropic.yaml"), "utf8");
+  writeFileSync(join(dataDir, "authored/provider-docs/anthropic.yaml"), options.mutateAnthropic ? options.mutateAnthropic(rawAnthropic) : rawAnthropic);
+  if (options.withClaudeCode) {
+    copyFileSync(join(ROOT, "data/authored/provider-docs/claude-code.yaml"), join(dataDir, "authored/provider-docs/claude-code.yaml"));
+  }
+  if (options.checkFile !== undefined) {
+    writeFileSync(
+      join(dataDir, "sources/provider-docs.json"),
+      typeof options.checkFile === "string" ? options.checkFile : JSON.stringify(options.checkFile, null, 2),
+    );
+  }
+  return dataDir;
+}
+
+function readPublished(dataDir: string) {
+  const site = join(dataDir, "published", "site", "data");
+  const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
+  const rawMeta = JSON.parse(readFileSync(join(site, "meta.json"), "utf8")) as Meta | { data: Meta };
+  const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
+  const entries = (provider: string) =>
+    JSON.parse(readFileSync(join(site, "entries", provider, "0.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>;
+  return { index, meta, entries };
+}
+
+describe("pure helpers and strict cell parsers", () => {
+  it("pureSha256 matches node:crypto sha256 across empty, ASCII, UTF-8, and multi-block inputs", () => {
+    for (const sample of ["", "hello", "Claude Opus 5.5 — $4 / MTok 🚀", "x".repeat(55), "x".repeat(56), "x".repeat(64), "ab".repeat(500)]) {
+      expect(pureSha256(sample)).toBe(createHash("sha256").update(sample).digest("hex"));
+    }
+  });
+
+  it("parseDollars accepts strict MTok cells and refuses anything ambiguous", () => {
+    expect(parseDollars("$4 / MTok")).toBe("4");
+    expect(parseDollars("$0.20 / MTok<sup>2</sup>")).toBe("0.20");
+    expect(parseDollars("$16 USD / MTok")).toBe("16");
+    expect(parseDollars("$0.125 / MTok")).toBe("0.125");
+    expect(parseDollars("$0 / MTok")).toBe("0");
+    expect(parseDollars("$4.0000001 / MTok")).toBeNull();
+    expect(parseDollars("$04 / MTok")).toBeNull();
+    expect(parseDollars("$4 / 1K")).toBeNull();
+    expect(parseDollars("TBD")).toBeNull();
+    expect(parseDollars("Contact sales")).toBeNull();
+    expect(parseDollars("4 / MTok")).toBeNull();
+  });
+
+  it("parseTokenSize accepts strict token counts and refuses ambiguous cells", () => {
+    expect(parseTokenSize("1M tokens")).toBe(1_000_000);
+    expect(parseTokenSize("1.5M tokens")).toBe(1_500_000);
+    expect(parseTokenSize("128K tokens")).toBe(128_000);
+    expect(parseTokenSize("200K tokens")).toBe(200_000);
+    expect(parseTokenSize("1,000,000 tokens")).toBe(1_000_000);
+    expect(parseTokenSize("512 tokens")).toBe(512);
+    expect(parseTokenSize("0 tokens")).toBeNull();
+    expect(parseTokenSize("1M")).toBeNull();
+    expect(parseTokenSize("128K tokens (beta)")).toBeNull();
+    expect(parseTokenSize("varies")).toBeNull();
+    expect(parseTokenSize("0.0001K tokens")).toBeNull();
+  });
+
+  it("extractTable ignores fenced code blocks, supports single-dash separators, and rejects ragged rows", () => {
+    const md = [
+      "```markdown",
+      "## Pricing",
+      "| Fake | Header |",
+      "| - | - |",
+      "| a | b |",
+      "```",
+      "## Pricing",
+      "| Model | Price |",
+      "| - | - |",
+      "| Claude | $4 / MTok |",
+    ].join("\n");
+    expect(extractTable(md, "Pricing")).toEqual({ header: ["Model", "Price"], rows: [["Claude", "$4 / MTok"]] });
+    expect(extractTable("## Pricing\n| A | B |\n| - | - |\n| 1 | 2 | 3 |\n", "Pricing")).toEqual({
+      error: 'table row 1 under "Pricing" has 3 cells, expected 2',
+    });
+    expect(extractTable("## Other\n| A | B |\n| - | - |\n", "Pricing")).toEqual({ error: 'missing heading "Pricing"' });
+  });
+
+  it("parseFrontMatter handles valid, absent, unclosed, and invalid YAML front matter", () => {
+    expect(parseFrontMatter("---\ntitle: Pricing\nurl: https://example.com/p\n---\nBody")).toEqual({
+      present: true,
+      url: "https://example.com/p",
+      title: "Pricing",
+      body: "Body",
+      error: null,
+    });
+    expect(parseFrontMatter("# Just markdown")).toMatchObject({ present: false, url: null, error: null });
+    expect(parseFrontMatter("---\ntitle: Unclosed\n")).toMatchObject({ error: "unclosed markdown front matter" });
+    expect(parseFrontMatter("---\n: [broken\n---\nBody")).toMatchObject({ error: "malformed YAML in markdown front matter" });
+  });
+
+  it("htmlToMarkdown strips scripts/styles and preserves headings, tables, <sup>, <code>, and canonical link", () => {
+    const html = `<!doctype html><html><head>
+      <link rel="canonical" href="https://platform.claude.com/docs/en/models/opus-5-5/overview">
+      <style>.x{color:red}</style><script>alert(1)</script>
+    </head><body>
+      <h3>Model IDs</h3>
+      <table><tr><th>Platform</th><th>Model ID</th></tr><tr><td>Claude API</td><td><code>claude-opus-5-5</code></td></tr></table>
+      <h3>Capabilities</h3>
+      <table><tr><th>Feature</th><th>Value</th></tr><tr><td><a href="/cw">Context window</a></td><td>1M tokens</td></tr><tr><td>Max output</td><td>128K tokens</td></tr></table>
+    </body></html>`;
+    const converted = htmlToMarkdown(html);
+    expect(converted.canonicalUrl).toBe("https://platform.claude.com/docs/en/models/opus-5-5/overview");
+    expect(converted.markdown).not.toContain("alert(1)");
+    expect(converted.markdown).not.toContain("color:red");
+    expect(extractTable(converted.markdown, "Model IDs")).toEqual({
+      header: ["Platform", "Model ID"],
+      rows: [["Claude API", "`claude-opus-5-5`"]],
+    });
+    expect(extractTable(converted.markdown, "Capabilities")).toEqual({
+      header: ["Feature", "Value"],
+      rows: [["Context window", "1M tokens"], ["Max output", "128K tokens"]],
+    });
+  });
+
+  it("detectBotChallenge flags Cloudflare headers and anti-bot/CAPTCHA interstitials without attempting bypass", () => {
+    expect(detectBotChallenge("ok", new Headers({ "cf-mitigated": "challenge" }))).toContain("cf-mitigated");
+    expect(detectBotChallenge("<html><title>Just a moment...</title></html>")).toContain("anti-bot");
+    expect(detectBotChallenge('<div class="cf-turnstile"></div>')).toContain("anti-bot");
+    expect(detectBotChallenge("# Normal markdown page")).toBeNull();
+  });
+});
+
+describe("saved fixture verification: anthropic-docs (A2) and claude-code-docs (A3)", () => {
+  it("confirms all 7 saved Anthropic pages (61/61 facts) with zero diffs, unreadable items, or warnings", () => {
+    const result = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES),
+      today: "2026-12-07",
+    });
+    const pages = Object.values(result.pages);
+    expect(pages).toHaveLength(7);
+    for (const p of pages) {
+      expect(p.status, p.url).toBe("confirmed");
+      expect(p.outcome, p.url).toBe("confirmed");
+      expect(p.confirmed, p.url).toBe("2026-12-07");
+      expect(p.differences).toEqual([]);
+      expect(p.unreadable).toEqual([]);
+      expect(p.warnings).toEqual([]);
+      expect(p.matched_facts).toBe(p.total_facts);
+    }
+    expect(pages.reduce((sum, p) => sum + p.matched_facts, 0)).toBe(61);
+    expect(result.values["claude-opus-5-5"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
+    expect(result.values["claude-opus-5-5"]?.default_effort).toEqual({ page: "effort", status: "confirmed", confirmed: "2026-12-07" });
+  });
+
+  it("confirms all 3 saved Claude Code pages (14/14 facts) and reports the guarded control when a sentence is reworded", () => {
+    const result = checkProviderDocsSet({
+      file: claudeCodeFile,
+      fetched: allFixturePages(claudeCodeFile, CLAUDE_CODE_FIXTURES),
+      today: "2026-12-07",
+    });
+    expect(Object.keys(result.pages).sort()).toEqual(["llm-gateway-protocol", "model-config", "prompt-caching"]);
+    for (const p of Object.values(result.pages)) {
+      expect(p.status, p.url).toBe("confirmed");
+      expect(p.outcome, p.url).toBe("confirmed");
+      expect(p.differences).toEqual([]);
+      expect(p.unreadable).toEqual([]);
+    }
+    expect(Object.values(result.pages).reduce((sum, p) => sum + p.matched_facts, 0)).toBe(14);
+
+    // Reword one sentence on prompt-caching.md and one on model-config.md -> unreadable + names control.
+    const pcChanged = readFileSync(join(CLAUDE_CODE_FIXTURES, "prompt-caching.md"), "utf8").replace(
+      "| Main conversation | One hour | Five minutes |",
+      "| Main conversation | Thirty minutes | Five minutes |",
+    );
+    const mcChanged = readFileSync(join(CLAUDE_CODE_FIXTURES, "model-config.md"), "utf8").replace(
+      "the [API's default](https://platform.claude.com/docs/en/build-with-claude/effort) applies instead of Claude Code's.",
+      "the client's medium effort applies instead.",
+    );
+    const checked = checkProviderDocsSet({
+      file: claudeCodeFile,
+      fetched: allFixturePages(claudeCodeFile, CLAUDE_CODE_FIXTURES, {
+        "prompt-caching": okMd(claudeCodeFile.pages["prompt-caching"]!.url, pcChanged),
+        "model-config": okMd(claudeCodeFile.pages["model-config"]!.url, mcChanged),
+      }),
+      today: "2026-12-07",
+    });
+    expect(checked.pages["prompt-caching"]!.status).toBe("unreadable");
+    expect(checked.pages["prompt-caching"]!.unreadable[0]!.control).toBe("request_controls.cache.retention#client_defaults");
+    expect(checked.pages["prompt-caching"]!.warnings.join(" ")).toContain("request_controls.cache.retention#client_defaults");
+    expect(checked.pages["model-config"]!.status).toBe("unreadable");
+    expect(checked.pages["model-config"]!.unreadable[0]!.control).toBe("effort.default");
+    expect(checked.pages["model-config"]!.warnings.join(" ")).toContain("effort.default");
+    expect(checked.pages["llm-gateway-protocol"]!.status).toBe("confirmed");
+  });
+});
+
+describe("changed values (differs), unreadable formats, and warnings", () => {
+  it("flags a contradicted price on one model only (leaving other models confirmed)", () => {
+    const pricing = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace(
+      "| Claude Opus 5.5 | $4 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $20 / MTok |",
+      "| Claude Opus 5.5 | $3 / MTok | $5 / MTok | $8 / MTok | $0.20 / MTok<sup>2</sup> | $15 / MTok |",
+    );
+    const result = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, pricing) }),
+      today: "2026-12-07",
+    });
+    expect(result.pages.pricing!.status).toBe("differs");
+    expect(result.pages.pricing!.outcome).toBe("changed");
+    expect(result.pages.pricing!.confirmed).toBeNull();
+    expect(result.pages.pricing!.differences).toHaveLength(2);
+    expect(result.pages.pricing!.matched_facts).toBe(39);
+    expect(result.pages.pricing!.total_facts).toBe(41);
+    expect(result.values["claude-opus-5-5"]?.price?.status).toBe("differs");
+    expect(result.values["claude-opus-5-5"]?.price?.detail).toContain("authored $4, live $3");
+    expect(result.values["claude-fable-5-2"]?.price?.status).toBe("confirmed");
+    expect(result.values["claude-sonnet-5-5"]?.price?.status).toBe("confirmed");
+    expect(result.values["claude-haiku-5-5"]?.price?.status).toBe("confirmed");
+  });
+
+  it("flags a contradicted Haiku 5.5 banded price, fast mode price, or batch price", () => {
+    const haikuChanged = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace(
+      "| Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.50 / MTok |",
+      "| Claude Haiku 5.5 (for prompts over 100,000 tokens) | $0.75 / MTok |",
+    );
+    const r1 = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, haikuChanged) }),
+      today: "2026-12-07",
+    });
+    expect(r1.values["claude-haiku-5-5"]?.price?.status).toBe("differs");
+    expect(r1.values["claude-opus-5-5"]?.price?.status).toBe("confirmed");
+
+    const fastChanged = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace(
+      "| Claude Fable 5.2 | $16 USD / MTok | $80 USD / MTok |",
+      "| Claude Fable 5.2 | $24 USD / MTok | $80 USD / MTok |",
+    );
+    const r2 = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, fastChanged) }),
+      today: "2026-12-07",
+    });
+    expect(r2.values["claude-fable-5-2"]?.price?.status).toBe("differs");
+    expect(r2.values["claude-opus-5-5"]?.price?.status).toBe("confirmed");
+
+    const batchChanged = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace(
+      "| Claude Sonnet 5.5 | $1 / MTok | $5 / MTok |",
+      "| Claude Sonnet 5.5 | $1.50 / MTok | $5 / MTok |",
+    );
+    const r3 = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, batchChanged) }),
+      today: "2026-12-07",
+    });
+    expect(r3.values["claude-sonnet-5-5"]?.price?.status).toBe("differs");
+    expect(r3.values["claude-opus-5-5"]?.price?.status).toBe("confirmed");
+  });
+
+  it("flags a contradicted max_output on opus-5-5 without disturbing input_window", () => {
+    const opus = readFileSync(join(ANTHROPIC_FIXTURES, "opus-5-5.md"), "utf8").replace("| Max output | 128K tokens |", "| Max output | 256K tokens |");
+    const result = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { "opus-5-5": okMd(anthropicFile.pages["opus-5-5"]!.url, opus) }),
+      today: "2026-12-07",
+    });
+    expect(result.pages["opus-5-5"]!.status).toBe("differs");
+    expect(result.pages["opus-5-5"]!.outcome).toBe("changed");
+    expect(result.values["claude-opus-5-5"]?.max_output?.status).toBe("differs");
+    expect(result.values["claude-opus-5-5"]?.input_window?.status).toBe("confirmed");
+  });
+
+  it("marks malformed markdown, HTML-on-.md, wrong front matter url, bad cell, and malformed HTML as unreadable", () => {
+    const opusUrl = anthropicFile.pages["opus-5-5"]!.url;
+    const pricingUrl = anthropicFile.pages.pricing!.url;
+    const cases: [string, string, FetchedDocPage, RegExp][] = [
+      ["HTML served on .md", "opus-5-5", okMd(opusUrl, "<!DOCTYPE html><html><body>oops</body></html>"), /HTML, not markdown/],
+      ["unclosed front matter", "opus-5-5", okMd(opusUrl, "---\ntitle: Oops\n"), /unclosed markdown front matter/],
+      ["missing front matter on platform.claude.com", "opus-5-5", okMd(opusUrl, "# No front matter"), /missing YAML front matter/],
+      ["front matter wrong url", "opus-5-5", okMd(opusUrl, "---\ntitle: X\nurl: https://platform.claude.com/docs/en/other\n---\n# Hi"), /names another page/],
+      ["empty body", "opus-5-5", okMd(opusUrl, `---\nurl: ${opusUrl}\n---\n   \n`), /body is empty/],
+      [
+        "unexpected table header",
+        "pricing",
+        okMd(pricingUrl, readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace("Base input tokens", "Prompt tokens")),
+        /unexpected header row/,
+      ],
+      [
+        "unparseable price cell",
+        "pricing",
+        okMd(pricingUrl, readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace("$4 / MTok", "Contact sales")),
+        /unreadable price cell/,
+      ],
+      [
+        "reworded quote",
+        "prompt-caching",
+        okMd(
+          anthropicFile.pages["prompt-caching"]!.url,
+          readFileSync(join(ANTHROPIC_FIXTURES, "prompt-caching.md"), "utf8").replace(/You can define up to 4 cache breakpoints/g, "You can define up to 8 cache breakpoints"),
+        ),
+        /quote missing or reworded for max_breakpoints/,
+      ],
+      [
+        "malformed HTML fallback",
+        "opus-5-5",
+        { ok: true, fetchUrl: opusUrl, finalUrl: opusUrl, redirected: false, httpStatus: 200, contentType: "text/html", format: "html", body: "<html><body><table><tr><td>broken" },
+        /missing heading "Model IDs"/,
+      ],
+    ];
+    for (const [label, pageId, fetchedPage, pattern] of cases) {
+      const checked = checkProviderDocsSet({
+        file: anthropicFile,
+        fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { [pageId]: fetchedPage }),
+        today: "2026-12-07",
+      });
+      const page = checked.pages[pageId]!;
+      expect(page.status, label).toBe("unreadable");
+      expect(page.outcome, label).toBe("unreadable");
+      expect(page.unreadable.map((u) => u.reason).join(" | "), label).toMatch(pattern);
+    }
+  });
+
+  it("emits warnings for redirects, new/gone Model pricing rows, and F4 cross-check mismatches without breaking confirmation", () => {
+    const pricing = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8")
+      .replace("| Claude Haiku 4.5 | $1 / MTok | $1.25 / MTok | $2 / MTok | $0.10 / MTok | $5 / MTok |", "| Claude Nova 6 | $1 / MTok | $1.25 / MTok | $2 / MTok | $0.10 / MTok | $5 / MTok |");
+    const movedUrl = "https://platform.claude.com/docs/en/models/opus-5-5/specs";
+    const opus = readFileSync(join(ANTHROPIC_FIXTURES, "opus-5-5.md"), "utf8")
+      .replace(`url: ${anthropicFile.pages["opus-5-5"]!.url}`, `url: ${movedUrl}`)
+      .replace("| [Default effort](https://platform.claude.com/docs/en/build-with-claude/effort) | `medium` |", "| [Default effort](https://platform.claude.com/docs/en/build-with-claude/effort) | `high` |")
+      .replace("| Input | $4 / MTok |", "| Input | $9 / MTok |");
+    const checked = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, {
+        pricing: okMd(anthropicFile.pages.pricing!.url, pricing),
+        "opus-5-5": okMd(anthropicFile.pages["opus-5-5"]!.url, opus, { finalUrl: `${movedUrl}.md`, redirected: true }),
+      }),
+      today: "2026-12-07",
+    });
+    expect(checked.pages.pricing!.status).toBe("confirmed");
+    expect(checked.pages.pricing!.warnings).toEqual(expect.arrayContaining([
+      'new on the page: "Claude Nova 6" (Model pricing)',
+      'gone from the page: "Claude Haiku 4.5" (Model pricing)',
+    ]));
+    expect(checked.pages["opus-5-5"]!.status).toBe("confirmed");
+    expect(checked.pages["opus-5-5"]!.redirected).toBe(true);
+    expect(checked.pages["opus-5-5"]!.warnings).toEqual(expect.arrayContaining([
+      `moved to ${movedUrl}`,
+      "cross-check: opus-5-5 Capabilities Default effort is `high`, authored `medium`",
+      "cross-check: opus-5-5 Pricing Input is $9, authored $4",
+    ]));
+  });
+
+  it("reports unchecked when a page has no fetched entry", () => {
+    const partial = allFixturePages(anthropicFile, ANTHROPIC_FIXTURES);
+    delete partial.effort;
+    const checked = checkProviderDocsSet({ file: anthropicFile, fetched: partial, today: "2026-12-07" });
+    expect(checked.pages.effort!.status).toBe("unchecked");
+    expect(checked.pages.effort!.outcome).toBe("unchecked");
+    expect(checked.pages.effort!.confirmed).toBeNull();
+  });
+});
+
+describe("fetchDocPage: HTTP errors, timeouts, bot challenges, and HTML fallback", () => {
+  const url = "https://platform.claude.com/docs/en/models/opus-5-5/overview";
+
+  it("handles HTTP 403 without falling back to HTML or retrying", async () => {
+    const seen: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      seen.push(String(input));
+      return new Response("forbidden", { status: 403, headers: { "content-type": "text/plain" } });
+    }) as typeof fetch;
+    const res = await fetchDocPage(url, fetcher);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.httpStatus).toBe(403);
+      expect(res.error).toBe("HTTP 403");
+    }
+    expect(seen).toEqual([`${url}.md`]);
+  });
+
+  it("flags Cloudflare challenge header (403) and HTTP 200 interstitial as botBlocked fetch_failed", async () => {
+    const f403 = mockFetchFromMap({
+      [`${url}.md`]: () => new Response("<html><title>Just a moment...</title></html>", { status: 403, headers: { "cf-mitigated": "challenge", "content-type": "text/html" } }),
+    });
+    const r403 = await fetchDocPage(url, f403);
+    expect(r403).toMatchObject({ ok: false, httpStatus: 403, botBlocked: true });
+
+    const f200 = mockFetchFromMap({
+      [`${url}.md`]: () => new Response("<html><title>Just a moment...</title></html>", { status: 200, headers: { "content-type": "text/html" } }),
+    });
+    const r200 = await fetchDocPage(url, f200);
+    expect(r200).toMatchObject({ ok: false, httpStatus: 200, botBlocked: true });
+  });
+
+  it("handles HTTP 500, timeouts, and oversized responses gracefully", async () => {
+    const r500 = await fetchDocPage(url, mockFetchFromMap({ [`${url}.md`]: () => new Response("err", { status: 500 }) }));
+    expect(r500).toMatchObject({ ok: false, httpStatus: 500, error: "HTTP 500" });
+
+    const timeoutFetch = (async () => {
+      const err = new Error("signal timed out");
+      err.name = "TimeoutError";
+      throw err;
+    }) as typeof fetch;
+    const rTimeout = await fetchDocPage(url, timeoutFetch, { timeoutMs: 50 });
+    expect(rTimeout).toMatchObject({ ok: false, httpStatus: null, error: "request timed out after 50 ms" });
+
+    const bigFetch = mockFetchFromMap({ [`${url}.md`]: () => new Response("x".repeat(200), { status: 200 }) });
+    const rBig = await fetchDocPage(url, bigFetch, { maxBytes: 100 });
+    expect(rBig.ok).toBe(false);
+    if (!rBig.ok) expect(rBig.error).toContain("exceeds");
+  });
+
+  it("falls back once to HTML when .md returns 404 or 406, and confirms a valid HTML page", async () => {
+    const html = `<!doctype html><html><head><link rel="canonical" href="${url}"></head><body>
+      <h3>Model IDs</h3><table><tr><th>Platform</th><th>Model ID</th></tr><tr><td>Claude API</td><td><code>claude-opus-5-5</code></td></tr></table>
+      <h3>Capabilities</h3><table><tr><th>Feature</th><th>Value</th></tr><tr><td>Context window</td><td>1M tokens</td></tr><tr><td>Max output</td><td>128K tokens</td></tr></table>
+    </body></html>`;
+    const seen: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      const target = String(input);
+      seen.push(target);
+      if (target.endsWith(".md")) return new Response("not found", { status: 404 });
+      const res = new Response(html, { status: 200, headers: { "content-type": "text/html; charset=utf-8" } });
+      Object.defineProperty(res, "url", { value: target });
+      return res;
+    }) as typeof fetch;
+    const fetched = await fetchDocPage(url, fetcher);
+    expect(seen).toEqual([`${url}.md`, url]);
+    expect(fetched).toMatchObject({ ok: true, format: "html", httpStatus: 200 });
+    const checked = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { "opus-5-5": fetched }),
+      today: "2026-12-07",
+    });
+    expect(checked.pages["opus-5-5"]!.status).toBe("confirmed");
+    expect(checked.pages["opus-5-5"]!.format).toBe("html");
+  });
+});
+
+describe("mergeDocsCheckFile: last-confirmed preservation and 7-day cadence", () => {
+  const confirmedSet = (today: string, proseSuffix = ""): ProviderDocsSetCheck => {
+    const pages = allFixturePages(anthropicFile, ANTHROPIC_FIXTURES);
+    const effort = pages.effort!;
+    if (effort.ok && proseSuffix) pages.effort = { ...effort, body: `${effort.body}\n${proseSuffix}` };
+    return checkProviderDocsSet({ file: anthropicFile, fetched: pages, today });
+  };
+
+  it("keeps previous confirmed date within 7 days (even when unrelated prose changes) and refreshes at 7 days or with force", () => {
+    const day0 = mergeDocsCheckFile(undefined, { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-07") } }, "2026-12-07");
+    expect(day0.changed).toBe(true);
+    expect(day0.file.sets["anthropic-docs"]!.pages.effort!.confirmed).toBe("2026-12-07");
+
+    const day3 = mergeDocsCheckFile(day0.file, { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-10", "unrelated note") } }, "2026-12-10");
+    expect(day3.changed).toBe(false);
+    expect(day3.file.sets["anthropic-docs"]!.pages.effort!.confirmed).toBe("2026-12-07");
+
+    const forced = mergeDocsCheckFile(day0.file, { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-10") } }, "2026-12-10", { force: true });
+    expect(forced.changed).toBe(true);
+    expect(forced.file.sets["anthropic-docs"]!.pages.effort!.confirmed).toBe("2026-12-10");
+
+    const day7 = mergeDocsCheckFile(day0.file, { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-14") } }, "2026-12-14");
+    expect(day7.changed).toBe(true);
+    expect(day7.file.sets["anthropic-docs"]!.pages.effort!.confirmed).toBe("2026-12-14");
+  });
+
+  it("preserves prior confirmed date across transient fetch_failed (403) and avoids churn on repeated failures", () => {
+    const day0 = mergeDocsCheckFile(undefined, { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-07") } }, "2026-12-07");
+    const failedPricing: FetchedDocPage = {
+      ok: false,
+      fetchUrl: `${anthropicFile.pages.pricing!.url}.md`,
+      finalUrl: null,
+      redirected: false,
+      httpStatus: 403,
+      contentType: "text/html",
+      botBlocked: true,
+      error: "HTTP 403 (anti-bot / CAPTCHA interstitial page)",
+    };
+    const failSet = (day: string) =>
+      checkProviderDocsSet({ file: anthropicFile, fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: failedPricing }), today: day });
+
+    const day1 = mergeDocsCheckFile(day0.file, { schema: 1, sets: { "anthropic-docs": failSet("2026-12-08") } }, "2026-12-08");
+    expect(day1.changed).toBe(true);
+    expect(day1.file.sets["anthropic-docs"]!.pages.pricing!.status).toBe("unreadable");
+    expect(day1.file.sets["anthropic-docs"]!.pages.pricing!.outcome).toBe("fetch_failed");
+    expect(day1.file.sets["anthropic-docs"]!.pages.pricing!.confirmed).toBe("2026-12-07");
+    expect(day1.file.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.price?.confirmed).toBe("2026-12-07");
+
+    const day2 = mergeDocsCheckFile(day1.file, { schema: 1, sets: { "anthropic-docs": failSet("2026-12-09") } }, "2026-12-09");
+    expect(day2.changed).toBe(false);
+  });
+});
+
+describe("end-to-end publish() and sync() integration", () => {
+  it("withdraws ONLY Opus 5.5 price (and its subscription reference) on differs, leaving other entries and limits on provider-docs", () => {
+    const changedPricing = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace(
+      "| Claude Opus 5.5 | $4 / MTok |",
+      "| Claude Opus 5.5 | $3 / MTok |",
+    );
+    const setCheck = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, changedPricing) }),
+      today: "2026-12-07",
+    });
+    const dataDir = smallAnthropicDataDir({ withClaudeCode: true, checkFile: { schema: 1, sets: { "anthropic-docs": setCheck } } });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-07T15:00:00Z") });
+    expect(report.ok).toBe(true);
+    const { index, meta, entries } = readPublished(dataDir);
+
+    const opus = index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!;
+    const sonnet = index.entries.find((e) => e.ref === "anthropic/claude-sonnet-5-5")!;
+    const opusSub = index.entries.find((e) => e.ref === "claude-subscription/claude-opus-5-5")!;
+    const sonnetSub = index.entries.find((e) => e.ref === "claude-subscription/claude-sonnet-5-5")!;
+
+    expect(opus.safe.price.source).toBe("models.dev");
+    expect(opus.safe.price.sources.map((s) => s.source)).not.toContain("provider-docs");
+    expect(opusSub.safe.price.source).toBe("models.dev");
+    // Opus limits, cache, effort remain confirmed on provider-docs with date bumped to confirmed day.
+    expect(opus.safe.input_window).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(opus.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(opus.effort.default_from).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    // Sonnet price (on the very same pricing page!) remains provider-docs with confirmed date.
+    expect(sonnet.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(sonnetSub.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(entries("anthropic")["claude-sonnet-5-5"]!.providers_dev.pricing.evidence[0]!.date).toBe("2026-12-07");
+
+    // Warning emitted; quote-only claude-code-docs produces zero provider-docs-unrecorded warnings.
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-opus-5-5#price"]);
+    expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded")).toEqual([]);
+
+    // /api/v2/meta contract shape: exact 4 keys per page, status in PAGE_STATUSES.
+    const metaAnthropic = meta.provider_docs.find((s) => s.id === "anthropic-docs")!;
+    for (const p of metaAnthropic.pages) {
+      expect(Object.keys(p).sort()).toEqual(["confirmed", "read", "status", "url"]);
+      expect(PAGE_STATUSES).toContain(p.status);
+    }
+    expect(metaAnthropic.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ status: "differs", confirmed: null });
+    expect(metaAnthropic.pages.find((p) => p.url.endsWith("/effort"))).toMatchObject({ status: "confirmed", confirmed: "2026-12-07" });
+    // claude-code-docs had no entry in checkFile -> unchecked.
+    const metaCc = meta.provider_docs.find((s) => s.id === "claude-code-docs")!;
+    expect(metaCc.pages.every((p) => p.status === "unchecked" && p.confirmed === null)).toBe(true);
+  });
+
+  it("immediately supersedes an old differs withdrawal when a person edits anthropic.yaml (even on the same day)", () => {
+    const changedPricing = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8").replace("| Claude Opus 5.5 | $4 / MTok |", "| Claude Opus 5.5 | $3 / MTok |");
+    const setCheck = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: okMd(anthropicFile.pages.pricing!.url, changedPricing) }),
+      today: "2026-12-07",
+    });
+    const dataDir = smallAnthropicDataDir({
+      checkFile: { schema: 1, sets: { "anthropic-docs": setCheck } },
+      mutateAnthropic: (raw) => {
+        const doc = parseYaml(raw) as Record<string, unknown>;
+        (doc.pages as Record<string, { read: string }>).pricing!.read = "2026-12-07";
+        return stringify(doc);
+      },
+    });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-07T16:00:00Z") });
+    expect(report.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-07" });
+    expect(meta.provider_docs[0]!.pages.find((p) => p.url.endsWith("/pricing"))).toEqual({
+      url: anthropicFile.pages.pricing!.url,
+      read: "2026-12-07",
+      confirmed: null,
+      status: "unchecked",
+    });
+    // Other pages whose YAML did not change remain confirmed.
+    expect(meta.provider_docs[0]!.pages.find((p) => p.url.endsWith("/effort"))?.status).toBe("confirmed");
+  });
+
+  it("keeps values published on fetch_failed / unreadable and falls back to unchecked on corrupt provider-docs.json", () => {
+    const badJsonDir = smallAnthropicDataDir({ checkFile: "{not json" });
+    const badJsonReport = publish({ dataDir: badJsonDir, rootDir: ROOT, now: () => new Date("2026-12-07T16:00:00Z") });
+    expect(badJsonReport.ok).toBe(true);
+    const badMeta = readPublished(badJsonDir).meta;
+    expect(badMeta.issues.some((i) => i.code === "provider-docs-unreadable" && i.target === "data/sources/provider-docs.json")).toBe(true);
+    expect(badMeta.provider_docs[0]!.pages.every((p) => p.status === "unchecked" && p.confirmed === null)).toBe(true);
+
+    const badSchemaDir = smallAnthropicDataDir({ checkFile: JSON.stringify({ schema: 99, sets: {} }) });
+    const badSchemaReport = publish({ dataDir: badSchemaDir, rootDir: ROOT, now: () => new Date("2026-12-07T16:00:00Z") });
+    expect(badSchemaReport.ok).toBe(true);
+    expect(readPublished(badSchemaDir).meta.issues.some((i) => i.code === "provider-docs-unreadable")).toBe(true);
+
+    const failedPricing: FetchedDocPage = {
+      ok: false,
+      fetchUrl: `${anthropicFile.pages.pricing!.url}.md`,
+      finalUrl: null,
+      redirected: false,
+      httpStatus: 503,
+      contentType: null,
+      error: "HTTP 503",
+    };
+    const setCheck = checkProviderDocsSet({
+      file: anthropicFile,
+      fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, { pricing: failedPricing }),
+      today: "2026-12-07",
+    });
+    setCheck.pages.pricing!.confirmed = "2026-12-05";
+    setCheck.values["claude-opus-5-5"]!.price!.confirmed = "2026-12-05";
+    const failDir = smallAnthropicDataDir({ checkFile: { schema: 1, sets: { "anthropic-docs": setCheck } } });
+    const failReport = publish({ dataDir: failDir, rootDir: ROOT, now: () => new Date("2026-12-07T16:00:00Z") });
+    expect(failReport.ok).toBe(true);
+    const { index, meta } = readPublished(failDir);
+    // Price stands with preserved confirmed date 2026-12-05!
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-05" });
+    expect(meta.issues.some((i) => i.code === "provider-docs-unreadable" && i.target === "anthropic-docs#pricing")).toBe(true);
+    expect(docsMeta(anthropicFile, setCheck).pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ status: "unreadable", confirmed: "2026-12-05" });
+  });
+
+  it("runs via sync --only=docs without failing ok or clobbering existing sync-status.json fields, and emits summary", async () => {
+    const dataDir = smallAnthropicDataDir({ withClaudeCode: true });
+    writeFileSync(
+      join(dataDir, "sync-status.json"),
+      JSON.stringify({ last_attempt_at: "2026-12-06T00:00:00Z", last_attempt_ok: true, upstream: "unchanged", measurements: "unchanged", pi: { last_attempt_at: "2026-12-06T00:00:00Z", status: "unchanged" } }),
+    );
+    const fixtureMap: Record<string, () => Response> = {};
+    for (const [id, page] of Object.entries(anthropicFile.pages)) {
+      const body = readFileSync(join(ANTHROPIC_FIXTURES, `${id}.md`), "utf8");
+      fixtureMap[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+    }
+    for (const [id, page] of Object.entries(claudeCodeFile.pages)) {
+      const body = readFileSync(join(CLAUDE_CODE_FIXTURES, `${id}.md`), "utf8");
+      fixtureMap[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+    }
+    const report = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T15:00:00Z") });
+    expect(report.ok).toBe(true);
+    expect(report.upstream.status).toBe("skipped");
+    expect(report.pi.status).toBe("skipped");
+    expect(report.docs?.status).toBe("updated");
+    expect(existsSync(join(dataDir, "sources/provider-docs.json"))).toBe(true);
+    expect(existsSync(join(dataDir, "sources/provider-docs.meta.json"))).toBe(true);
+    const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(Object.keys(stored.sets).sort()).toEqual(["anthropic-docs", "claude-code-docs"]);
+    const status = JSON.parse(readFileSync(join(dataDir, "sync-status.json"), "utf8"));
+    expect(status).toMatchObject({ last_attempt_ok: true, upstream: "unchanged", pi: { status: "unchanged" }, docs: { status: "updated" } });
+
+    // Second run same day -> unchanged.
+    const second = await sync({ dataDir, fetch: mockFetchFromMap(fixtureMap), only: "docs", now: () => new Date("2026-12-07T18:00:00Z") });
+    expect(second.docs?.status).toBe("unchanged");
+
+    // writeStepOutputs appends docs= only when present and not skipped.
+    const outPath = join(tempDataDir(), "gh-output");
+    writeFileSync(outPath, "");
+    writeStepOutputs(report, outPath);
+    expect(readFileSync(outPath, "utf8")).toBe("docs=updated\npi_revision7=snapshot\n");
+
+    // formatDocsCheckSummary prints a clean markdown table.
+    const summaryMd = formatDocsCheckSummary(stored, "2026-12-07T15:00:00.000Z");
+    expect(summaryMd).toContain("## Provider docs");
+    expect(summaryMd).toContain("`anthropic-docs`");
+    expect(summaryMd).toContain("`claude-code-docs`");
+
+    // Transient 500 across every URL still keeps report.ok === true and preserves prior confirmed dates.
+    const failing = (async () => new Response("down", { status: 500 })) as typeof fetch;
+    const third = await runProviderDocsCheck({ dataDir, fetch: failing, write: true, now: () => new Date("2026-12-08T00:00:00Z") });
+    expect(third.hasDiffers).toBe(false);
+    expect(third.hasUnreadable).toBe(true);
+    expect(third.merged.sets["anthropic-docs"]!.pages.pricing!.confirmed).toBe("2026-12-07");
+    expect(third.merged.sets["anthropic-docs"]!.pages.pricing!.outcome).toBe("fetch_failed");
+  });
+});

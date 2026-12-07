@@ -30,7 +30,7 @@ import { foldIntroductory, introductoryNote, introductoryPrice } from "./introdu
 import { layCounted, layReferences } from "./reference.ts";
 import type { Pricing } from "./policy-contract.ts";
 import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, SAFE_QUANTITIES, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
-import { docsDates, docsEffort, docsEntry, type DocsRecord, type ProviderDocsFile } from "./provider-docs.ts";
+import { activePageCheck, applyDocsCheck, docsDates, docsEffort, docsEntry, type DocsRecord, type ProviderDocsCheckFile, type ProviderDocsFile, type ProviderDocsSetCheck } from "./provider-docs.ts";
 import { defaultOf, effortOf, type StatedEffort } from "./effort.ts";
 import {
   NS,
@@ -91,6 +91,8 @@ export interface ResolveInput {
   retiredObservations?: RetiredObservations;
   /** What the providers' own documentation states (data/authored/provider-docs/, src/core/provider-docs.ts). */
   providerDocs?: readonly ProviderDocsFile[];
+  /** Stored live-page check snapshot (data/sources/provider-docs.json): withdraws contradicted values and updates confirmed dates. */
+  providerDocsCheck?: ProviderDocsCheckFile;
 }
 
 /** One entry as it stood before any exclusion: plain facts for a part of the build that comes after resolve(). */
@@ -1049,26 +1051,63 @@ export function resolve(input: ResolveInput): ResolveResult {
   // states nothing of it: no value, no source, no cache field, no price for the entries that refer to its price. It is
   // decided from the override files as written (`input.overrides`), never from what a merge made of them; a `select`
   // rule names no entry and declares a request control only. The build prints one notice for such an entry instead.
-  interface Documented { file: ProviderDocsFile; record: DocsRecord; entry: JsonObject }
+  interface Documented { file: ProviderDocsFile; modelId: string; authored: DocsRecord; record: DocsRecord; entry: JsonObject; check?: ProviderDocsSetCheck }
   const documentedBy = new Map<string, Documented>();
   const handCorrected = new Set(input.overrides.flatMap((file) => file.rules.flatMap((rule) => (rule.models ?? []).map((modelId) => `${file.provider}/${modelId}`))));
   const notApplied = new Map<string, Documented>();
   for (const file of input.providerDocs ?? []) {
-    for (const [modelId, record] of Object.entries(file.models)) {
-      const compiled = docsEntry(record);
-      if (compiled.error !== null) {
-        issues.push({ level: "error", code: "provider-docs-refused", target: `data/authored/provider-docs (${file.id})#${modelId}`, message: `The price of ${modelId} in ${file.id} cannot be read as a price: ${compiled.error}.` });
-        continue;
-      }
-      for (const provider of file.providers) {
-        const ref = `${provider}/${modelId}`;
-        if (!catalog[provider]?.models[modelId]) issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
-        else (handCorrected.has(ref) ? notApplied : documentedBy).set(ref, { file, record, entry: compiled.entry });
+    const setCheck = input.providerDocsCheck?.sets[file.id];
+    for (const [pageId, page] of Object.entries(file.pages)) {
+      const checked = activePageCheck(file, pageId, setCheck);
+      if (!checked) continue;
+      if (checked.status === "unreadable") {
+        const controls = [...new Set(checked.unreadable.map((item) => item.control).filter((value): value is string => Boolean(value)))];
+        const first = checked.unreadable[0]?.reason ?? (checked.outcome === "fetch_failed" ? "could not be fetched" : "could not be read");
+        const extra = checked.unreadable.length > 1 ? ` (+${checked.unreadable.length - 1} more)` : "";
+        const controlNote = controls.length > 0 ? ` Controls affected: ${controls.join(", ")}.` : "";
+        const label = checked.outcome === "fetch_failed" ? "could not be fetched" : "could not be read without doubt";
+        issues.push({
+          level: "warning",
+          code: "provider-docs-unreadable",
+          target: `${file.id}#${pageId}`,
+          message: `${file.name} page ${page.url} ${label} (${first}${extra}).${controlNote} Existing authored values stand with their last confirmed/read date.`,
+        });
       }
     }
-    for (const provider of file.providers) {
-      for (const modelId of Object.keys(catalog[provider]?.models ?? {}).sort()) {
-        if (!(modelId in file.models)) issues.push({ level: "warning", code: "provider-docs-unrecorded", target: `${provider}/${modelId}`, message: `${provider}/${modelId} is an entry of a provider ${file.id} speaks for, and the file has no record of it. Read its pages into the file.` });
+    const modelEntries = Object.entries(file.models);
+    for (const [modelId, authoredRecord] of modelEntries) {
+      const compiledAuthored = docsEntry(authoredRecord);
+      if (compiledAuthored.error !== null) {
+        issues.push({ level: "error", code: "provider-docs-refused", target: `data/authored/provider-docs (${file.id})#${modelId}`, message: `The price of ${modelId} in ${file.id} cannot be read as a price: ${compiledAuthored.error}.` });
+        continue;
+      }
+      const checked = applyDocsCheck(file, modelId, authoredRecord, setCheck);
+      const compiled = checked.withdrawn.length > 0 ? docsEntry(checked.record) : compiledAuthored;
+      for (const provider of file.providers) {
+        const ref = `${provider}/${modelId}`;
+        if (!catalog[provider]?.models[modelId]) {
+          issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
+        } else if (handCorrected.has(ref)) {
+          notApplied.set(ref, { file, modelId, authored: authoredRecord, record: authoredRecord, entry: compiledAuthored.entry, ...(setCheck ? { check: setCheck } : {}) });
+        } else {
+          documentedBy.set(ref, { file, modelId, authored: authoredRecord, record: checked.record, entry: compiled.entry, ...(setCheck ? { check: setCheck } : {}) });
+          for (const dropped of checked.withdrawn) {
+            issues.push({
+              level: "warning",
+              code: "provider-docs-withdrawn",
+              target: `${ref}#${dropped.quantity}`,
+              message: `${file.name} ${dropped.quantity} for ${ref} was withdrawn because the live page differs (${dropped.detail}; ${dropped.url}). The next source supplies the value until ${file.id} is updated.`,
+            });
+          }
+        }
+      }
+    }
+    // Quote-only sets (e.g. claude-code-docs) guard override sentences and intentionally declare no model records.
+    if (modelEntries.length > 0) {
+      for (const provider of file.providers) {
+        for (const modelId of Object.keys(catalog[provider]?.models ?? {}).sort()) {
+          if (!(modelId in file.models)) issues.push({ level: "warning", code: "provider-docs-unrecorded", target: `${provider}/${modelId}`, message: `${provider}/${modelId} is an entry of a provider ${file.id} speaks for, and the file has no record of it. Read its pages into the file.` });
+        }
       }
     }
   }
@@ -1236,14 +1275,16 @@ export function resolve(input: ResolveInput): ResolveResult {
           });
         }
       }
-      // The documentation's lifetimes and default are checked against the entry's retention control, which stays the
-      // override it is (D5): where the two part, the build fails, naming both.
-      if (docsCache && (docsCache.lifetimes || docsCache.default)) {
+      // The documentation's authored lifetimes and default are checked against the entry's retention control, which stays
+      // the override it is (D5): where the two part, the build fails, naming both. Checked before live-page withdrawal so
+      // a withdrawn lifetime never breaks the deploy.
+      const authoredDocsCache = docsOwn?.authored.cache;
+      if (authoredDocsCache && (authoredDocsCache.lifetimes || authoredDocsCache.default)) {
         for (const control of requestControls.items.filter((item) => item.id === "cache.retention")) {
           const options = (control.options ?? []).map((option) => option.value);
           const parts: string[] = [];
-          if (docsCache.lifetimes && JSON.stringify([...docsCache.lifetimes].sort()) !== JSON.stringify([...options].map(String).sort())) parts.push(`lifetimes ${docsCache.lifetimes.join(", ")} against the options ${options.map(String).join(", ")}`);
-          if (docsCache.default && control.default?.value !== docsCache.default) parts.push(`default ${docsCache.default} against ${String(control.default?.value ?? "none")}`);
+          if (authoredDocsCache.lifetimes && JSON.stringify([...authoredDocsCache.lifetimes].sort()) !== JSON.stringify([...options].map(String).sort())) parts.push(`lifetimes ${authoredDocsCache.lifetimes.join(", ")} against the options ${options.map(String).join(", ")}`);
+          if (authoredDocsCache.default && control.default?.value !== authoredDocsCache.default) parts.push(`default ${authoredDocsCache.default} against ${String(control.default?.value ?? "none")}`);
           if (parts.length > 0) issues.push({ level: "error", code: "provider-docs-control", target: `${ref}#request_controls.cache.retention`, message: `${docsOwn!.file.id} and the cache.retention control of ${ref} part: ${parts.join("; ")}. Correct one of the two.` });
         }
       }
@@ -1326,7 +1367,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       // the price, the record of the entry whose price it is, so a subscription entry has the documented price of the
       // API entry it refers to and no documented limit. An entry with its own price declared gets none.
       const docsPriced = ownerParts && !ownPrice ? documentedBy.get(`${ownerParts.provider}/${ownerParts.model}`) : undefined;
-      const docsPriceAt = docsPriced ? docsDates(docsPriced.file, docsPriced.record).price : null;
+      const docsPriceAt = docsPriced ? docsDates(docsPriced.file, docsPriced.record, docsPriced.check, docsPriced.modelId).price : null;
       const docsPricing = docsPriced && docsPriceAt?.evidence_url && docsPriced.entry.cost !== undefined
         ? pricingOf(docsPriced.entry, extension.access, reference, [{ kind: "documented", url: docsPriceAt.evidence_url, date: docsPriceAt.date, note: docsNote(docsPriced, reference) }])
         : null;
@@ -1342,7 +1383,7 @@ export function resolve(input: ResolveInput): ResolveResult {
             }
           : null;
       const noDate: Dated = { date: null, evidence_url: null };
-      const ownAt = docsOwn ? docsDates(docsOwn.file, docsOwn.record) : null;
+      const ownAt = docsOwn ? docsDates(docsOwn.file, docsOwn.record, docsOwn.check, docsOwn.modelId) : null;
       const documentedAt: Record<SafeQuantity, Dated> = {
         input_window: ownAt?.input_window ?? noDate,
         max_output: ownAt?.max_output ?? noDate,
@@ -1420,7 +1461,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
       // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
       const statedEffort = effortStatements.get(model) ?? null;
-      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record) : null, provider: id, modelId: model.id, stated: statedEffort });
+      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record, docsOwn.check, docsOwn.modelId) : null, provider: id, modelId: model.id, stated: statedEffort });
       const ownDefault = defaultOf(model.capabilities);
       if (statedEffort && ownDefault !== null && ownDefault !== statedEffort.value) issues.push({ level: "warning", code: "effort-statement-differs", target: `${ref}#effort.default`, message: `An override states the default effort ${statedEffort.value} for ${ref}; the entry has ${ownDefault} (capabilities.reasoning.default). The statement is published in effort.default; correct capabilities too, or the statement.` });
       if (effortMade.differs) issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#effort.default`, message: `${docsOwn!.file.name} states the default effort ${effortMade.differs.documented} for ${ref}; the entry has ${effortMade.differs.entry} (capabilities.reasoning.default). The documentation's value is published in effort.default.` });

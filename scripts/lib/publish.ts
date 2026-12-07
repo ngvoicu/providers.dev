@@ -51,7 +51,8 @@ import { blockPairs, piProviders, type PiProvider } from "../../src/core/pi-prov
 import { readingsOf } from "../../src/core/readings.ts";
 import { PromotionNotes } from "../../src/core/introductory.ts";
 import { writeV2Snapshot } from "./publish-v2.ts";
-import { docsMeta, parseDocsYaml, ProviderDocsFile } from "../../src/core/provider-docs.ts";
+import { docsMeta, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../../src/core/provider-docs.ts";
+import { isDocsReason, loadProviderDocsCheck } from "./provider-docs-check.ts";
 
 /**
  * providers.dev evidence (a correction, an evaluation, a measured lifetime) whose date is more than this many days before
@@ -191,6 +192,19 @@ export function publish(input: PublishOptions): PublishReport {
   }
 
 
+  // Stored live-page check snapshot (`data/sources/provider-docs.json`), if present. The build fetches nothing: a
+  // missing file leaves every page `unchecked`, and a corrupt one is left out with a warning (never fails the build).
+  const loadedDocsCheck = loadProviderDocsCheck(dataDir);
+  const providerDocsCheck: ProviderDocsCheckFile | undefined = "data" in loadedDocsCheck ? loadedDocsCheck.data : undefined;
+  const docsCheckUnread: Issue | undefined = "error" in loadedDocsCheck
+    ? {
+        level: "warning",
+        code: "provider-docs-unreadable",
+        target: "data/sources/provider-docs.json",
+        message: `The stored provider-docs check file does not read (${loadedDocsCheck.error}). All documentation pages fall back to unchecked with their read dates.`,
+      }
+    : undefined;
+
   // The dataset, complete without pi: every entry and summary has `pi: null`.
   const { catalog, issues: resolved, exclusions, before, ruledOut } = resolve({
     upstream: upstream.catalog,
@@ -205,6 +219,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(noReference ? { noReference } : {}),
     ...(retiredObservations ? { retiredObservations } : {}),
     providerDocs,
+    ...(providerDocsCheck ? { providerDocsCheck } : {}),
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),
   });
@@ -278,6 +293,12 @@ export function publish(input: PublishOptions): PublishReport {
     const model = upstream.catalog[ref.slice(0, slash)]?.models[ref.slice(slash + 1)];
     return model ? [{ ref, model: model as unknown as PublishedModel }] : [];
   });
+  if (docsCheckUnread) issues.push(docsCheckUnread);
+  const docsSyncRecord = ListedSyncRecord.safeParse((status as { docs?: unknown } | undefined)?.docs);
+  const docsSyncError = docsSyncRecord.success && docsSyncRecord.data.status === "failed" ? (isDocsReason(docsSyncRecord.data.error) ? docsSyncRecord.data.error : "provider-docs: check snapshot could not be written") : null;
+  if (docsSyncError !== null) {
+    issues.push({ level: "warning", code: "provider-docs-unreadable", target: "data/sources/provider-docs.json", message: `The last attempt to check provider documentation failed (${docsSyncError}). The last stored check snapshot is used${providerDocsCheck ? "" : "; there is none"}.` });
+  }
   // groundtruth's discovery file, read before resolve(): a file that does not read is left out with this warning.
   if (listedUnread) issues.push(listedUnread);
   const listedRecord = ListedSyncRecord.safeParse((status as { listed?: unknown } | undefined)?.listed);
@@ -405,7 +426,7 @@ export function publish(input: PublishOptions): PublishReport {
       pi_notice: "The Pi block of an entry (providers_dev.pi) is imported from https://pi.dev/api/models. providers.dev is not affiliated with or endorsed by Pi.",
     },
     pi: pi.meta,
-    provider_docs: providerDocs.map(docsMeta),
+    provider_docs: providerDocs.map((file) => docsMeta(file, providerDocsCheck?.sets[file.id])),
     listings: {
       count: listings.length,
       models: listings.reduce((sum, listing) => sum + listing.model_count, 0),

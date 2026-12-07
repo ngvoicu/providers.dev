@@ -1,0 +1,86 @@
+# What Claude Code's documentation states for `claude-subscription` overrides (docs/design/provider-docs-source.md,
+# task A3). Quote-only set: publishes no values of its own (`models: {}`), guarding the sentences cited in
+# `data/authored/overrides/claude-subscription.yaml` for `request_controls.cache.retention`, `client_defaults`, and
+# `effort.default`. A reworded or missing sentence marks the page `unreadable` with a warning naming the control.
+#
+# When a page changes: read it again, update the override if behavior changed, update the quotes and `read` date here,
+# and replace the saved copy in tests/fixtures/provider-docs/claude-code/.
+id: claude-code-docs
+name: Claude Code's documentation
+providers: [claude-subscription]
+pages:
+  prompt-caching:
+    url: https://code.claude.com/docs/en/prompt-caching
+    read: "2026-12-07"
+  model-config:
+    url: https://code.claude.com/docs/en/model-config
+    read: "2026-12-07"
+  llm-gateway-protocol:
+    url: https://code.claude.com/docs/en/llm-gateway-protocol
+    read: "2026-12-07"
+models: {}
+quotes:
+  - page: prompt-caching
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "The API offers two: a five-minute TTL, and a one-hour TTL"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: >-
+      Unless you choose a TTL yourself, Claude Code requests the one-hour TTL only on a Claude subscription within your
+      plan's included usage.
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "| Request bucket | Claude subscription, within plan usage | Usage credits, API key, or cloud provider |"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "| Main conversation | One hour | Five minutes |"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "| Everything else | Five minutes, except the server-controlled helper requests, which get one hour | Five minutes |"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: >-
+      Once you go over your plan's usage limit and Claude Code draws on usage credits, you are billed for that usage, so
+      Claude Code drops the main conversation to the five-minute TTL, which charges a lower rate for cache writes.
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: >-
+      Subagents fall outside the main-conversation TTL bucket, so they get five minutes even on a subscription until you
+      choose a longer one.
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "You can set a TTL for either bucket. Each control takes `5m` or `1h`, and Claude Code ignores any other value."
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "Main conversation: the `promptCacheTtl` setting, or the `CLAUDE_CODE_PROMPT_CACHE_TTL` environment variable"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "Everything else: the `subagentPromptCacheTtl` setting, or the `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` environment variable"
+  - page: prompt-caching
+    states: client_defaults
+    control: request_controls.cache.retention#client_defaults
+    text: "Both settings and both environment variables require Claude Code v2.1.242 or later."
+  - page: model-config
+    states: default_effort
+    control: effort.default
+    text: >-
+      When Claude Code sends no effort level to a supported model, the API's default applies instead of Claude Code's.
+  - page: llm-gateway-protocol
+    states: cache_control
+    control: request_controls.cache.retention
+    text: >-
+      Requested through the `ttl` field plus an `extended-cache-ttl` value in `anthropic-beta`, which you must forward
+  - page: llm-gateway-protocol
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "Requested through the `ttl` field, with no beta value."

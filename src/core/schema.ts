@@ -1092,7 +1092,9 @@ export interface Issue {
     | "effort-statement-differs"
     | "provider-docs-unrecorded"
     | "provider-docs-orphan"
-    | "provider-docs-not-applied";
+    | "provider-docs-not-applied"
+    | "provider-docs-withdrawn"
+    | "provider-docs-unreadable";
   target: string;
   message: string;
 }

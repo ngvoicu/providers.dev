@@ -10,6 +10,7 @@ import { storedListed } from "../../src/core/listings.ts";
 import { WORKDAY_URL, WorkdayFile, workdayProblems } from "../../src/core/workday.ts";
 import { pretty, readJson, readJsonIfExists, sha256, swapDir, writeFileAtomic } from "./files.ts";
 import { piOfSync } from "./pi-fence.ts";
+import { DOCS_REASONS, runProviderDocsCheck } from "./provider-docs-check.ts";
 
 // models.dev hides `openai-codex` (a ChatGPT subscription login) unless a client asks for it (models.dev f648ddb,
 // 2026-11-17). providers.dev lists it as a subscription, so it asks. The README says more, under Syncing.
@@ -37,8 +38,8 @@ export interface SyncOptions {
   log?: (line: string) => void;
   /** Ignore the stored ETag and download again. Applies to every part that runs. */
   force?: boolean;
-  /** Run the pi part alone: models.dev and the measurements are not requested and their status is left as it was. */
-  only?: "pi";
+  /** Run one part alone (`pi` or `docs`): other parts are not requested and their status is left as it was. */
+  only?: "pi" | "docs";
 }
 
 export interface PartReport {
@@ -58,6 +59,8 @@ export interface SyncReport {
   listed: PartReport;
   /** groundtruth's working-day benchmark file. Never changes `ok`, as the discovery file. */
   workday: PartReport;
+  /** Provider documentation live-page check (`data/sources/provider-docs.json`). Outside `ok`: never fails sync or deploy. */
+  docs?: PartReport;
   /** For the commit message: 7 hexadecimal characters of the stored pi snapshot's revision, else "snapshot". */
   piRevision7: string;
 }
@@ -80,6 +83,8 @@ export interface SyncStatus {
   listed?: ListedSyncRecord;
   /** The last attempt to fetch groundtruth's working-day benchmark file (same shape). */
   workday?: ListedSyncRecord;
+  /** The last attempt to check authored provider documentation pages (same shape). */
+  docs?: ListedSyncRecord;
 }
 
 export class SyncBusyError extends Error {}
@@ -474,12 +479,45 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     let measurements: PartReport = { status: "skipped" };
     let listed: PartReport = { status: "skipped" };
     let workday: PartReport = { status: "skipped" };
+    let docs: PartReport = { status: "skipped" };
     // The record of the discovery file: this attempt's, or the one in the file where the part does not run.
     let listedRecord: ListedSyncRecord | undefined;
-    // The same for the benchmark file.
+    // The same for the benchmark file and provider-docs check.
     let workdayRecord: ListedSyncRecord | undefined;
+    let docsRecord: ListedSyncRecord | undefined;
+    let keptPiRecord: PiSyncRecord | undefined;
     let ok = true;
-    if (options.only === "pi") {
+
+    const runDocsPart = async (): Promise<void> => {
+      try {
+        const checked = await runProviderDocsCheck({
+          dataDir: options.dataDir,
+          fetch: options.fetch,
+          now: options.now,
+          write: true,
+          ...(options.force !== undefined ? { force: options.force } : {}),
+          ...(options.log ? { log: options.log } : {}),
+          env: process.env,
+        });
+        if (checked.loadErrors.length > 0 && checked.checkedSets === 0) {
+          docs = { status: "failed", error: DOCS_REASONS.authored };
+          docsRecord = { last_attempt_at: options.now().toISOString(), status: "failed", error: DOCS_REASONS.authored };
+          return;
+        }
+        if (checked.checkedSets === 0) {
+          docs = { status: "skipped" };
+          return;
+        }
+        const status: StoredStatus = checked.changed ? "updated" : "unchanged";
+        docs = { status, summary: checked.summary };
+        docsRecord = { last_attempt_at: options.now().toISOString(), status };
+      } catch {
+        docs = { status: "failed", error: DOCS_REASONS.keep };
+        docsRecord = { last_attempt_at: options.now().toISOString(), status: "failed", error: DOCS_REASONS.keep };
+      }
+    };
+
+    if (options.only === "pi" || options.only === "docs") {
       // The five fields of models.dev and the measurements, and nothing else, are kept from the file as it was
       // (absent where there were none). A file that does not parse counts as absent here.
       five = {};
@@ -490,8 +528,25 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
         if (record.success) listedRecord = record.data;
         const keptWorkday = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { workday?: unknown }).workday : undefined);
         if (keptWorkday.success) workdayRecord = keptWorkday.data;
+        const keptDocs = ListedSyncRecord.safeParse(typeof kept === "object" && kept !== null ? (kept as { docs?: unknown }).docs : undefined);
+        if (keptDocs.success) docsRecord = keptDocs.data;
+        if (options.only === "docs" && typeof kept === "object" && kept !== null && "pi" in kept) {
+          const piVal = (kept as { pi?: unknown }).pi;
+          if (piVal && typeof piVal === "object" && !Array.isArray(piVal)) keptPiRecord = piVal as PiSyncRecord;
+        }
       } catch (error) {
         options.log?.(`${statusPath} does not parse (${error instanceof Error ? error.message : String(error)}): it counts as absent, and its five fields are not kept.`);
+      }
+      if (options.only === "docs") {
+        await runDocsPart();
+        const withOptional = {
+          ...(listedRecord ? { listed: listedRecord } : {}),
+          ...(workdayRecord ? { workday: workdayRecord } : {}),
+          ...(docsRecord ? { docs: docsRecord } : {}),
+          ...(keptPiRecord ? { pi: keptPiRecord } : {}),
+        };
+        writeFileAtomic(statusPath, pretty({ ...five, ...withOptional }));
+        return { ok: true, upstream, measurements, pi: { status: "skipped" }, listed, workday, docs, piRevision7: "snapshot" };
       }
     } else {
       const ranUpstream = await part(() => syncUpstream(options));
@@ -522,6 +577,8 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
       });
       workday = ranWorkday;
       workdayRecord = { last_attempt_at: options.now().toISOString(), status: workdayAbsent ? "absent" : ranWorkday.status, ...(ranWorkday.error ? { error: ranWorkday.error } : {}) };
+      // Provider documentation live-page check: after the benchmark file, and outside `ok` as well.
+      await runDocsPart();
       ok = ranUpstream.status !== "failed" && ranMeasurements.status !== "failed";
       const errors = [ranUpstream, ranMeasurements].map((item) => item.error).filter(Boolean);
       five = {
@@ -534,13 +591,17 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
     }
     // Written before the pi part: models.dev's five fields never wait on pi, and a process that dies inside the pi part
     // leaves a record that says the attempt did not finish, never the previous attempt's success.
-    const withListed = { ...(listedRecord ? { listed: listedRecord } : {}), ...(workdayRecord ? { workday: workdayRecord } : {}) };
+    const withListed = {
+      ...(listedRecord ? { listed: listedRecord } : {}),
+      ...(workdayRecord ? { workday: workdayRecord } : {}),
+      ...(docsRecord ? { docs: docsRecord } : {}),
+    };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: { last_attempt_at: options.now().toISOString(), status: "failed", error: "The pi part did not finish." } }));
     const pi = await piOfSync(options);
     // And after it: a literal of three checked strings; no pi code and no schema runs between the part and the file.
     const record: PiSyncRecord = { last_attempt_at: options.now().toISOString(), status: pi.report.status, ...(pi.report.error ? { error: pi.report.error } : {}) };
     writeFileAtomic(statusPath, pretty({ ...five, ...withListed, pi: record }));
-    return { ok, upstream, measurements, pi: pi.report, listed, workday, piRevision7: pi.revision7 };
+    return { ok, upstream, measurements, pi: pi.report, listed, workday, ...(docs.status !== "skipped" ? { docs } : {}), piRevision7: pi.revision7 };
   } finally {
     release();
   }
@@ -562,7 +623,14 @@ function fiveFieldsOf(previous: unknown): FiveFields {
  * (`--only=pi`) gets no line.
  */
 export function writeStepOutputs(report: SyncReport, path: string): void {
-  const parts: [string, PartReport][] = [["upstream", report.upstream], ["measurements", report.measurements], ["pi", report.pi], ["listed", report.listed], ["workday", report.workday]];
+  const parts: [string, PartReport][] = [
+    ["upstream", report.upstream],
+    ["measurements", report.measurements],
+    ["pi", report.pi],
+    ["listed", report.listed],
+    ["workday", report.workday],
+    ...(report.docs ? ([["docs", report.docs]] as [string, PartReport][]) : []),
+  ];
   const lines = parts.flatMap(([name, part]) => (part.status === "skipped" ? [] : [`${name}=${part.status}\n`]));
   // The pi part always runs: the seven characters of the stored snapshot's revision, for the commit message.
   lines.push(`pi_revision7=${report.piRevision7}\n`);
