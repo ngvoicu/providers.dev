@@ -240,8 +240,8 @@
    },
    "compat": {
     "supportsStrictTools": true,
-    "forceAdaptiveThinking": true,
     "supportsTemperature": false,
+    "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true
@@ -293,8 +293,8 @@
    },
    "compat": {
     "supportsStrictTools": true,
-    "forceAdaptiveThinking": true,
     "supportsTemperature": false,
+    "forceAdaptiveThinking": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true
    },
@@ -355,8 +355,8 @@
    },
    "compat": {
     "supportsStrictTools": true,
-    "forceAdaptiveThinking": true,
     "supportsTemperature": false,
+    "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true
@@ -453,8 +453,8 @@
    },
    "compat": {
     "supportsStrictTools": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -503,8 +503,8 @@
    },
    "compat": {
     "supportsStrictTools": true,
-    "forceAdaptiveThinking": true,
     "supportsTemperature": false,
+    "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true
@@ -812,6 +812,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -863,6 +864,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "thinkingLevelMap": {
@@ -922,6 +924,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true
@@ -983,6 +986,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true
@@ -1044,6 +1048,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1106,6 +1111,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1168,6 +1174,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1230,6 +1237,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1292,6 +1300,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1354,6 +1363,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,
@@ -1416,6 +1426,7 @@
    },
    "compat": {
     "supportsStrictMode": true,
+    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true,
     "supportsOpenAIGrammarTools": true,

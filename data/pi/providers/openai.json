@@ -282,6 +282,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -328,6 +329,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -374,6 +376,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -420,6 +423,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -466,6 +470,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -512,6 +517,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -558,6 +564,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -604,6 +611,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -659,6 +667,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsMidConvoSystemMessages": true
@@ -706,6 +715,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsMidConvoSystemMessages": true
@@ -753,6 +763,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -808,6 +819,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsMidConvoSystemMessages": true
@@ -864,6 +876,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsMidConvoSystemMessages": true
@@ -920,6 +933,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -966,6 +980,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsExplicitPromptCacheMode": true
@@ -1022,6 +1037,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1081,6 +1097,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1140,6 +1157,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1199,6 +1217,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1259,6 +1278,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -1314,6 +1334,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsExplicitPromptCacheMode": true
@@ -1370,6 +1391,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1430,6 +1452,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1490,6 +1513,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1550,6 +1574,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true
    },
@@ -1605,6 +1630,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1665,6 +1691,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1725,6 +1752,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsExplicitPromptCacheMode": true
@@ -1781,6 +1809,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsAdditionalTools": true,
@@ -1841,6 +1870,7 @@
     "max": "max"
    },
    "compat": {
+    "supportsTemperature": "effort-none",
     "supportsStrictMode": true,
     "supportsOpenAIGrammarTools": true,
     "supportsExplicitPromptCacheMode": true
@@ -1989,6 +2019,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true
    },
    "inputLimits": {
@@ -2034,6 +2065,7 @@
     "max": null
    },
    "compat": {
+    "supportsTemperature": false,
     "supportsStrictMode": true
    },
    "inputLimits": {

@@ -1292,8 +1292,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 0.1,
@@ -1341,8 +1341,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 0.05,
@@ -1534,8 +1534,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 5,
@@ -1574,8 +1574,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2.5,
@@ -1614,8 +1614,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 5,
@@ -1654,8 +1654,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2.5,
@@ -1694,8 +1694,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 10,
@@ -1734,8 +1734,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 5,
@@ -1774,8 +1774,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2.5,
@@ -1814,8 +1814,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 10,
@@ -1854,8 +1854,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 4,
@@ -1895,8 +1895,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2,
@@ -1936,8 +1936,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 8,
@@ -2096,8 +2096,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2,
@@ -2136,8 +2136,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 1,
@@ -2176,8 +2176,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 2,
@@ -2217,8 +2217,8 @@
    ],
    "compat": {
     "allowEmptySignature": true,
-    "forceAdaptiveThinking": true,
-    "supportsTemperature": false
+    "supportsTemperature": false,
+    "forceAdaptiveThinking": true
    },
    "cost": {
     "input": 1,
@@ -5767,7 +5767,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -5801,7 +5802,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.625,
@@ -5835,7 +5837,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -5869,7 +5872,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2.5,
@@ -5903,7 +5907,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.25,
@@ -5937,7 +5942,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.125,
@@ -5971,7 +5977,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.45,
@@ -6005,7 +6012,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.05,
@@ -6039,7 +6047,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.025,
@@ -6073,7 +6082,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 15,
@@ -6107,7 +6117,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 7.5,
@@ -6141,7 +6152,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -6175,7 +6187,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -6209,7 +6222,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.25,
@@ -6243,7 +6257,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -6277,7 +6292,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2.5,
@@ -6311,7 +6327,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.75,
@@ -6348,7 +6365,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.875,
@@ -6385,7 +6403,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.75,
@@ -6422,7 +6441,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 3.5,
@@ -6459,7 +6479,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 21,
@@ -6496,7 +6517,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.75,
@@ -6533,7 +6555,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 3.5,
@@ -6570,7 +6593,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2.5,
@@ -6616,7 +6640,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.25,
@@ -6662,7 +6687,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 5,
@@ -6699,7 +6725,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.75,
@@ -6736,7 +6763,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.375,
@@ -6773,7 +6801,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.5,
@@ -6810,7 +6839,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.2,
@@ -6847,7 +6877,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.1,
@@ -6884,7 +6915,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 30,
@@ -6930,7 +6962,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 5,
@@ -6976,7 +7009,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2.5,
@@ -7022,7 +7056,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 12.5,
@@ -7059,7 +7094,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 30,
@@ -7108,7 +7144,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 15,
@@ -7154,7 +7191,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.2,
@@ -7200,7 +7238,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.1,
@@ -7246,7 +7285,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.4,
@@ -7292,7 +7332,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 4,
@@ -7338,7 +7379,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -7384,7 +7426,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 8,
@@ -7430,7 +7473,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -7476,7 +7520,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1,
@@ -7522,7 +7567,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 4,
@@ -7568,7 +7614,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 10,
@@ -7614,7 +7661,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 5,
@@ -7660,7 +7708,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 20,
@@ -7706,7 +7755,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.1,
@@ -7752,7 +7802,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.05,
@@ -7798,7 +7849,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 0.2,
@@ -7844,7 +7896,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -7890,7 +7943,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1,
@@ -7936,7 +7990,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 4,
@@ -7982,7 +8037,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -8028,7 +8084,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1,
@@ -8074,7 +8131,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 4,
@@ -8120,7 +8178,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1,
@@ -8166,7 +8225,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -8212,7 +8272,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 8,
@@ -8258,7 +8319,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 16,
@@ -8304,7 +8366,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -8350,7 +8413,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 4,
@@ -8488,7 +8552,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 15,
@@ -8522,7 +8587,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 2,
@@ -8556,7 +8622,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 3.5,
@@ -8589,7 +8656,8 @@
     "text"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.1,
@@ -8613,7 +8681,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 20,
@@ -8647,7 +8716,8 @@
     "image"
    ],
    "compat": {
-    "allowEmptySignature": true
+    "allowEmptySignature": true,
+    "supportsTemperature": false
    },
    "cost": {
     "input": 1.1,
