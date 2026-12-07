@@ -816,6 +816,24 @@ describe("resolve: measurements", () => {
     expect(issues).toContainEqual(expect.objectContaining({ code: "orphan-observation", target: "lab/model-a" }));
   });
 
+  it("suppresses orphan-observation only for acknowledged retired targets and resumes publishing if one returns", () => {
+    const retiredObservations = {
+      entries: [{ entry: "lab/model-a", delisted: "2026-12-01", reason: "Delisted upstream; historical run retained." }],
+    };
+    const withTypo: ObservedFile = {
+      ...observed,
+      cache: [...observed.cache, observedRun({ ...RUN_1, id: "runs/typo", model: "model-typo", models_dev: "lab/model-typo" })],
+    };
+    const gone = upstream();
+    delete gone.lab!.models["model-a"];
+    const suppressed = resolve({ ...input([], { observed: withTypo, routes, labels: directLabel, additions: [login] }), upstream: gone, retiredObservations });
+    expect(suppressed.issues.filter((issue) => issue.code === "orphan-observation").map((issue) => issue.target)).toEqual(["lab/model-typo"]);
+    // When the retired target returns upstream, its measurement publishes normally again.
+    const returned = resolve({ ...input([], { observed, routes, labels: directLabel, additions: [login] }), retiredObservations });
+    expect(ext(returned.catalog.lab!.models["model-a"]!).cache.evaluations).toHaveLength(1);
+    expect(returned.issues.filter((issue) => issue.code === "orphan-observation")).toEqual([]);
+  });
+
   describe("the input window", () => {
     const listed: Evidence = { kind: "listed", url: "https://example.com/models", date: "2026-11-07" };
     const windowUpstream = (): UpstreamCatalog => {

@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
@@ -10,7 +12,7 @@ import { priceParts, pricingOf } from "../src/core/policies.ts";
 import { heldOf, readFromReadings, type Route } from "../src/core/reading.ts";
 import type { ProviderReadings } from "../src/core/readings.ts";
 import { splitRef } from "../src/core/resolve.ts";
-import type { Catalog, Issue, ModelExtension, PublishedModel, ProviderExtension } from "../src/core/schema.ts";
+import { RetiredObservations, type Catalog, type Issue, type ModelExtension, type PublishedModel, type ProviderExtension } from "../src/core/schema.ts";
 import { depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const limitFields = ["context", "input", "output"] as const;
@@ -144,10 +146,13 @@ describe("the published catalog's data hygiene", () => {
     }
   });
 
-  it("has no stale introductory rules, redundant overrides, or unused unknown reasons in meta", async () => {
+  it("has no stale introductory rules, redundant overrides, unused unknown reasons, or acknowledged retired orphans in meta", async () => {
     const { data: meta } = await get<{ data: { issues: Issue[] } }>("/api/v1/meta");
     const stale = new Set(["introductory-price-unmatched", "redundant-override", "unknown-reason-unused"]);
     expect(meta.issues.filter(({ code }) => stale.has(code))).toEqual([]);
+    const retired = RetiredObservations.parse(parseYaml(readFileSync(join(ROOT, "data", "authored", "retired-observations.yaml"), "utf8")));
+    const retiredTargets = new Set(retired.entries.map((item) => item.entry));
+    expect(meta.issues.filter(({ code, target }) => code === "orphan-observation" && retiredTargets.has(target))).toEqual([]);
   });
 
   it("publishes Fable 5.2's five-minute write rate without an unconditional one-hour reading on Vercel", async () => {

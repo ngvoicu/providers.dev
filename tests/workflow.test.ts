@@ -107,6 +107,24 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: measurements");
   });
 
+  it("includes measurements (with short sha when available) alongside models.dev and pi", () => {
+    const dir = checkout(true);
+    write(dir, "data/upstream/providers/a.json", '{"changed":true}\n');
+    write(dir, "data/pi/providers/p.json", '{"changed":true}\n');
+    write(dir, "data/sources/observed.json", '{"changed":true}\n');
+    write(dir, "data/sources/observed.meta.json", JSON.stringify({ sha256: "74bf8af5bb3c8e53" }));
+    const combined = runKeep(dir, "dd93eb2");
+    expect(combined.status, combined.stderr).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: models.dev e06a33e, pi dd93eb2, measurements 74bf8af");
+
+    const plain = checkout(false);
+    write(plain, "data/upstream/providers/a.json", '{"changed":true}\n');
+    write(plain, "data/sources/observed.json", '{"changed":true}\n');
+    const withoutMeta = runKeep(plain);
+    expect(withoutMeta.status, withoutMeta.stderr).toBe(0);
+    expect(git(plain, "log", "-1", "--format=%s").trim()).toBe("sync: models.dev e06a33e, measurements");
+  });
+
   it("commits nothing when only a time moved", () => {
     const dir = checkout(false);
     write(dir, "data/upstream/meta.json", JSON.stringify({ commit: "e06a33eb4d", checked_at: "later" }));
@@ -201,7 +219,8 @@ describe("the schedule", () => {
   });
 
   it("checks out main as it is when the run starts, and deploys only as the gate says, naming the commit it built", () => {
-    expect(steps[0]).toMatchObject({ uses: "actions/checkout@v4", with: { ref: "${{ github.ref }}" } });
+    expect(steps[0]).toMatchObject({ uses: "actions/checkout@v7", with: { ref: "${{ github.ref }}" } });
+    expect(steps[1]).toMatchObject({ uses: "actions/setup-node@v7" });
     const deploy = steps.find((step) => step.name === "Deploy to Cloudflare")!;
     expect(deploy.if).toBe("steps.gate.outputs.deploy == 'true'");
     expect(deploy.run).toContain('npx wrangler deploy --message "commit $BUILT"');
@@ -241,7 +260,9 @@ describe("the file count", () => {
     expect((parse(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")) as { jobs: { publish: { "timeout-minutes": number } } }).jobs.publish["timeout-minutes"]).toBe(30);
   });
 
-  it("runs in Check's build step too", () => {
+  it("runs in Check's build step too, on Node-24-compatible actions", () => {
+    expect(check[0]).toMatchObject({ uses: "actions/checkout@v7" });
+    expect(check[1]).toMatchObject({ uses: "actions/setup-node@v7" });
     const build = check.findIndex((step) => step.name === "Build the dataset and the site");
     expect(check[build]!.run).toBe("npm run build");
     expect(check[build]).not.toHaveProperty("continue-on-error");

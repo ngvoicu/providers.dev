@@ -26,6 +26,7 @@ const apiCopy = document.getElementById("api-copy") as HTMLButtonElement;
 // these always match the rows' publication.
 const today: Today = {
   date: new Date(table.dataset.now ?? Date.now()),
+  ...(table.dataset.publication ? { generated_at: table.dataset.publication } : {}),
   stale_after_days: Number(table.dataset.staleAfterDays),
   docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [],
 };

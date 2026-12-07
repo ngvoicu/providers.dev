@@ -1,0 +1,41 @@
+# Known delisted catalog targets whose historical measurements remain in groundtruth's observed.json.
+# Suppresses `orphan-observation` warnings only for these exact refs when absent from the upstream catalog.
+# Unknown or mistyped refs, and newly disappeared models, still emit `orphan-observation`.
+# If a listed model returns upstream, its historical measurements publish automatically again.
+entries:
+  - entry: openrouter/moondream/moondream3-preview
+    delisted: "2026-12-01"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit 742075b); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/moondream/moondream3.1-9b-a2b
+    delisted: "2026-12-01"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit 742075b); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/nex-agi/nex-n2.5-mini
+    delisted: "2026-12-01"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit 742075b); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/nex-agi/nex-n2.5-pro
+    delisted: "2026-12-01"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit 742075b); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/nex-agi/nex-n2.6
+    delisted: "2026-12-01"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit 742075b); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/recursive/flint-v1.0:free
+    delisted: "2026-12-04"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit e6be5ba); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/stepfun/step-5-preview
+    delisted: "2026-12-04"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit e6be5ba); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/unbiased/pareto-26.9
+    delisted: "2026-11-25"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit c2b10ec); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/unbiased/pareto-26.10
+    delisted: "2026-11-25"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit c2b10ec); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/unbiased/pareto-26.10-preview
+    delisted: "2026-11-25"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit c2b10ec); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/upstage/solar-mini4
+    delisted: "2026-12-04"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit e6be5ba); 2026-11-18 probe run retained in groundtruth.
+  - entry: openrouter/~unbiased/pareto-latest
+    delisted: "2026-11-25"
+    reason: Removed from upstream models.dev OpenRouter snapshot (commit c2b10ec); 2026-11-18 probe run retained in groundtruth.

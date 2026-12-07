@@ -534,5 +534,19 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       const exactSingle = await open("?provider=devin&q=claude-fable-5-2");
       expect(exactSingle.count).toBe("1 entry");
     }
+
+    // Confirm /api/v2/meta evaluated_entries matches /api/v2/entries?evaluated=true and /_catalog/entries?evaluated=true.
+    const [metaRes, v2EvalRes, catEvalRes] = await Promise.all([
+      ask("/api/v2/meta"),
+      ask("/api/v2/entries?evaluated=true&limit=1"),
+      ask("/_catalog/entries?evaluated=true&limit=1"),
+    ]);
+    const metaBody = await metaRes.json() as { counts: { evaluated_entries: number } };
+    const v2EvalBody = await v2EvalRes.json() as { total: number };
+    const catEvalBody = await catEvalRes.json() as { total: number };
+    expect(metaBody.counts.evaluated_entries).toBe(v2EvalBody.total);
+    expect(catEvalBody.total).toBe(v2EvalBody.total);
+    // Confirm explorer.ts forwards table.dataset.publication to Today.generated_at for intraday dated price terms.
+    expect(readFileSync(join(ROOT, "src/client/explorer.ts"), "utf8")).toContain("generated_at: table.dataset.publication");
   }, 120_000);
 });

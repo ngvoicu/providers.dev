@@ -27,10 +27,10 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
   for (const part of ["entries", "evidence", "evaluations", "readings"]) mkdirSync(join(directory, part), { recursive: true });
   const providers = Object.values(catalog).map(providerHeader);
   const entries = [];
-  const direct = buildMeta(meta, Object.keys(catalog), listings, pi);
+  const providerIds = [...new Set([...Object.keys(catalog), ...listings.map(({ provider }) => provider)])].sort();
   const readings: ProviderReading[] = [];
   const piRefs = new Map<ModelReading, string>();
-  for (const id of direct.directory.providers) {
+  for (const id of providerIds) {
     const provider = catalog[id];
     const listing = listingsByProvider.get(id);
     const models = Object.values(provider?.models ?? {});
@@ -70,6 +70,7 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
   addPiPairs(readings, pi, piRefs);
   const response = One(ProviderReadings);
   for (const data of readings) write(["readings", `${data.provider}.json`], response.parse({ meta: snapshot, data }));
+  const direct = buildMeta(meta, Object.keys(catalog), listings, pi, entries.filter((entry) => entry.evaluation_count > 0).length);
   write(["meta.json"], direct);
   write(["promotion-notes.json"], promotionNotes);
   writeFileSync(join(directory, "openapi.json"), openapiBytes());

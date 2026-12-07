@@ -52,6 +52,32 @@ export function contract2Rows(data: Dataset, entries: EntriesAnswer, ref: string
  */
 export const UNNAMED_TYPES: ReadonlySet<string> = new Set(["speech", "audio", "image"]);
 
+/** Summary of gateway account rows that report `adds: null` (unknown rewrite reach). */
+export interface AddsNullSummary {
+  rows: number;
+  total_rows: number;
+  sample: string[];
+}
+
+/** Count and sample every gateway model/account row where `adds === null` so unknown rewrites are never silently skipped. */
+export function addsNullRows(entries: EntriesAnswer, maxSample = 10): AddsNullSummary {
+  let rows = 0;
+  let total_rows = 0;
+  const sample: string[] = [];
+  for (const model of entries.data) {
+    for (const account of model.accounts ?? []) {
+      total_rows += 1;
+      if (account.adds !== null) continue;
+      rows += 1;
+      if (sample.length < maxSample) {
+        const label = account.account ? `${account.provider}:${account.kind}:${account.account}` : `${account.provider}:${account.kind}`;
+        sample.push(`${model.id} (${label})`);
+      }
+    }
+  }
+  return { rows, total_rows, sample };
+}
+
 /** A difference of the contract-2 column, before the route's group and id are put on it. */
 export interface Contract2Difference { kind: Exclude<Kind, "not held" | typeof NOT_LISTED>; case: string; field: Field; expected: Cell; got: Cell }
 

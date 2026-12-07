@@ -350,6 +350,23 @@ export type AccessRules = z.infer<typeof AccessRules>;
 export const RouteMap = z.record(z.string(), z.strictObject({ provider: z.string().regex(PROVIDER_ID) }));
 export type RouteMap = z.infer<typeof RouteMap>;
 
+// ---- authored: known delisted catalog targets with archived measurements (data/authored/retired-observations.yaml)
+export const RetiredObservation = z.strictObject({
+  entry: z.string().regex(/^[a-z0-9][a-z0-9._-]*\/.+$/),
+  delisted: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  reason: z.string().min(1),
+});
+export const RetiredObservations = z
+  .strictObject({ entries: z.array(RetiredObservation).default([]) })
+  .superRefine((file, ctx) => {
+    const seen = new Set<string>();
+    file.entries.forEach((item, index) => {
+      if (seen.has(item.entry)) ctx.addIssue({ code: "custom", path: ["entries", index, "entry"], message: `Duplicate retired observation target ${item.entry}.` });
+      seen.add(item.entry);
+    });
+  });
+export type RetiredObservations = z.infer<typeof RetiredObservations>;
+
 // ---- authored: data/authored/pi-aliases.yaml (design/pi-source.md, section c)
 const PiModelLine = z.strictObject({
   /** The model id of the entry, at the catalog's provider, that is this pi model under another spelling. */

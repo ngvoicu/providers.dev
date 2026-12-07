@@ -1,44 +1,256 @@
-// npm run compare:readings: the readings beside the reference reader over the live dataset (docs/design/
-// api-answers-first.md, section 2; scripts/lib/readings-compare.ts). It reads providers.dev's answers as a client does
-// (the summaries, the listings, Pi's providers) and Pi's catalog, and the readings: by default every
-// provider's /api/v1/readings/{provider} as the site serves it; with --built, made here from those answers with the
-// build's own function, for a dataset whose site does not serve them yet. Every reading must give, read by the guide's
-// lines, the values the reference reader gives: it prints the counts and every difference, and fails on one.
-// It sends no model request and reads no credential.
+// npm run compare:readings: verify /api/v2/readings/{provider} against /api/v2/entries, /api/v2/examples.json,
+// `adds: null` (unknownRewrite) semantics, and optionally a local built `data/published/v2` snapshot.
+// Sends no model request, reads no credentials, uses Cache-Control: no-cache and zero unknown query params.
 //
-//   npm run compare:readings -- [--built] [--json <file>]
+//   npm run compare:readings -- [--api <url>] [--dir <v2-dir> | --built] [--against <v2-dir>] [--json <file>]
 import { writeFileSync } from "node:fs";
-import { parseArgs } from "node:util";
-import type { ProviderReadings } from "../src/core/readings.ts";
-import { fetchAnswers, fetchReadings, readingsMadeFrom } from "./lib/clients-check/answers.ts";
-import { compareReadings } from "./lib/readings-compare.ts";
+import { dirname, join, resolve } from "node:path";
+import { isDeepStrictEqual, parseArgs } from "node:util";
+import type { z } from "zod";
+import { forecastClaudeBlock, observeClaudeAnswer, settleClaudeWrite } from "../src/core/v2/claude.ts";
+import { AnsweredAttempt, type ExampleCase, type ReadingJSON } from "../src/core/v2/contract.ts";
+import { evaluateReading, type ModelReading } from "../src/core/v2/readings.ts";
+import { normalizeFacts } from "../src/core/v2/rules.ts";
+import { observeCacheBody } from "../src/core/v2/wire-facts.ts";
+import { fetchV2Answers, loadV2Published, type V2Answers } from "./lib/clients-check/answers.ts";
 
-const { values: args } = parseArgs({ options: { built: { type: "boolean", default: false }, json: { type: "string" } } });
+const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
+const { values: args } = parseArgs({
+  options: {
+    api: { type: "string" },
+    dir: { type: "string" },
+    built: { type: "boolean", default: false },
+    against: { type: "string" },
+    json: { type: "string" },
+  },
+});
 const log = (line: string) => process.stderr.write(`${line}\n`);
 
-async function main(): Promise<number> {
-  const answers = await fetchAnswers();
-  const meta = answers.dataset.meta as { dataset_version: string; generated_at: string };
-  log(`providers.dev: dataset ${meta.dataset_version} of ${meta.generated_at}, ${answers.dataset.summaries.length} entries, ${answers.dataset.listings.length} listings`);
-  let readings: ProviderReadings[];
-  if (args.built) {
-    readings = readingsMadeFrom(answers);
-    log(`readings made here from those answers: ${readings.length} providers`);
-  } else {
-    const served = await fetchReadings(answers);
-    readings = served.readings;
-    log(`readings as served: ${readings.length} providers, ${served.bytes} bytes`);
-  }
-  const result = compareReadings(answers.dataset, readings, answers.piModels);
-  if (args.json) writeFileSync(args.json, `${JSON.stringify(result, null, 2)}\n`);
-  console.log(`dataset ${result.dataset}: ${result.readings.entries} readings of entries, ${result.readings.listed} of listed models (${result.readings.with_pi} reached by Pi, ${result.readings.periods_beyond_one} with more than one price period)`);
-  for (const [kind, counts] of Object.entries(result.by_kind)) console.log(`  ${kind}: ${counts.routes} routes, ${counts.cases} cases, ${counts.differences} differences`);
-  console.log(`${result.routes} routes, ${result.cases} cases, ${result.differences} differences`);
-  for (const one of result.first) console.log(`difference: ${one.route} ${JSON.stringify(one.situation)} client ${one.client}\n  reference ${JSON.stringify(one.reference)}\n  readings  ${JSON.stringify(one.readings)}`);
-  return result.differences === 0 ? 0 : 1;
+interface Difference {
+  scope: "examples" | "entries" | "adds_null" | "against";
+  target: string;
+  field: string;
+  expected: unknown;
+  got: unknown;
 }
 
-main().then((code) => (process.exitCode = code), (error: unknown) => {
-  log(`compare:readings: ${error instanceof Error ? error.message : String(error)}`);
-  process.exitCode = 2;
-});
+function matchesSubset(actual: unknown, expected: unknown): boolean {
+  if (expected === null || typeof expected !== "object") return isDeepStrictEqual(actual, expected);
+  if (Array.isArray(expected)) {
+    return Array.isArray(actual) && actual.length === expected.length && expected.every((item, i) => matchesSubset(actual[i], item));
+  }
+  if (actual === null || typeof actual !== "object" || Array.isArray(actual)) return false;
+  const record = actual as Record<string, unknown>;
+  return Object.entries(expected).every(([key, value]) => Object.hasOwn(record, key) && matchesSubset(record[key], value));
+}
+
+function verifyExamples(answers: V2Answers, push: (diff: Difference) => void): number {
+  const fixture = answers.examples;
+  const byProvider = new Map(fixture.providers.map(({ provider, readings }) => [provider, new Map(readings.map((row) => [row.model, row]))]));
+  const byId = new Map(fixture.cases.map((vector) => [vector.id, vector]));
+  const findReading = (vector: (typeof fixture.cases)[number]): { generatedAt: string; reading: ModelReading } | null => {
+    const { provider, model } = vector.route;
+    const alternate = vector.snapshot ?? (vector.snapshot_case ? byId.get(vector.snapshot_case)?.snapshot : undefined);
+    const reading = alternate ? alternate.data.readings.find((row) => row.model === model) : byProvider.get(provider)?.get(model);
+    if (!reading) return null;
+    return { reading, generatedAt: alternate?.meta.generated_at ?? fixture.generated_at };
+  };
+  for (const vector of fixture.cases as z.infer<typeof ExampleCase>[]) {
+    const found = findReading(vector);
+    if (!found) {
+      push({ scope: "examples", target: vector.id, field: "route", expected: `${vector.route.provider}/${vector.route.model}`, got: null });
+      continue;
+    }
+    const { reading, generatedAt } = found;
+    const facts = normalizeFacts(vector.facts);
+    if (vector.body) {
+      const observed = observeCacheBody(reading, facts, vector.body, vector.block);
+      if (!matchesSubset(facts, observed)) {
+        push({ scope: "examples", target: vector.id, field: "body", expected: observed, got: facts });
+      }
+    }
+    if (vector.observation && vector.observed_attempt && vector.answer) {
+      const attempt = AnsweredAttempt.parse(observeClaudeAnswer(vector.observed_attempt, vector.observation));
+      const settled = settleClaudeWrite(reading, facts, generatedAt, vector.answer, attempt, vector.total ?? null);
+      if (!matchesSubset(settled, vector.expect)) {
+        push({ scope: "examples", target: vector.id, field: "settle", expected: vector.expect, got: settled });
+      }
+      continue;
+    }
+    let unknown = false;
+    if (vector.forecast && vector.forecast_block) {
+      const forecast = forecastClaudeBlock(vector.forecast, vector.forecast_block);
+      unknown = forecast.unknown_rewrite;
+      if (!unknown && forecast.cache_hint !== facts.cache_hint) {
+        push({ scope: "examples", target: vector.id, field: "forecast.cache_hint", expected: facts.cache_hint, got: forecast.cache_hint });
+      }
+    }
+    const result = evaluateReading(reading, facts, generatedAt, vector.client ?? null, unknown);
+    const [input, output, cache_read, cache_write] = result.price;
+    const actual = { ...result, input, output, cache_read, cache_write };
+    if (!matchesSubset(actual, vector.expect)) {
+      push({ scope: "examples", target: vector.id, field: "evaluate", expected: vector.expect, got: actual });
+    }
+  }
+  return fixture.cases.length;
+}
+
+function compareAgainst(served: readonly ReadingJSON[], baseline: readonly ReadingJSON[], push: (diff: Difference) => void): number {
+  const byProvider = new Map(baseline.map((item) => [item.provider, item]));
+  const servedMap = new Map(served.map((item) => [item.provider, item]));
+  const ids = [...new Set([...byProvider.keys(), ...servedMap.keys()])].sort();
+  for (const id of ids) {
+    const a = servedMap.get(id);
+    const b = byProvider.get(id);
+    if (!a || !b) {
+      push({ scope: "against", target: id, field: "provider", expected: Boolean(b), got: Boolean(a) });
+      continue;
+    }
+    if (!isDeepStrictEqual(a, b)) {
+      push({ scope: "against", target: id, field: "readings", expected: `${b.readings.length} rows`, got: `${a.readings.length} rows (content differs)` });
+    }
+  }
+  return ids.length;
+}
+
+async function main(): Promise<number> {
+  const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v2") : undefined;
+  const answers = sourceDir
+    ? loadV2Published(sourceDir)
+    : await fetchV2Answers({ ...(args.api ? { baseUrl: args.api } : {}) });
+
+  log(
+    `providers.dev API v${answers.api_version} (contract ${answers.meta.contract_version}): dataset ${answers.meta.dataset_version} of ${answers.meta.generated_at}, ${answers.readings.length} providers (${answers.readings_bytes} bytes), examples sha256 ${answers.examples_sha256.slice(0, 12)}`,
+  );
+
+  const differences: Difference[] = [];
+  const counts = { examples: 0, entries: 0, adds_null: 0, against: 0 };
+  const push = (diff: Difference) => {
+    counts[diff.scope] += 1;
+    if (differences.length < 50) differences.push(diff);
+  };
+
+  const exampleCases = verifyExamples(answers, push);
+
+  const entryReadings = new Map<string, ModelReading>();
+  let listedCount = 0;
+  let withPiCount = 0;
+  for (const provider of answers.readings) {
+    for (const reading of provider.readings) {
+      if (reading.pi.length > 0) withPiCount += 1;
+      if (reading.entry) entryReadings.set(`${reading.provider}/${reading.model}`, reading);
+      else listedCount += 1;
+    }
+  }
+
+  let addsNullChecked = 0;
+  const seenEntries = new Set<string>();
+  for (const summary of answers.entries) {
+    const ref = `${summary.provider}/${summary.model}`;
+    seenEntries.add(ref);
+    const reading = entryReadings.get(ref);
+    if (!reading) {
+      push({ scope: "entries", target: ref, field: "reading", expected: "present", got: null });
+      continue;
+    }
+    const facts = {
+      at: answers.meta.generated_at,
+      api: summary.recommended_api ?? undefined,
+      service_tier: "standard",
+      batch: false,
+      input_tokens: 0,
+      region: "global",
+      cache_hint: "none",
+      billing_mode: summary.access === "subscription" ? "included" : undefined,
+      ...(summary.provider === "alibaba" || summary.provider === "alibaba-cn" ? { request_option: "cache:implicit" } : {}),
+    };
+    const evaluated = evaluateReading(reading, facts, answers.meta.generated_at);
+    const [input, output] = evaluated.price;
+    const basis = input === null && output === null ? null : evaluated.billing === "included" ? "reference" : evaluated.billing;
+    const checks: Array<[string, unknown, unknown]> = [
+      ["access", summary.access, evaluated.access],
+      ["recommended_api", summary.recommended_api, evaluated.recommended_api],
+      ["cache", summary.cache, reading.cache.support],
+      ["limits", summary.limits, evaluated.limits],
+      ["price.input", summary.price.input, input],
+      ["price.output", summary.price.output, output],
+      ["price.basis", summary.price.basis, basis],
+      ["source_conflicts", summary.source_conflicts, reading.source_conflicts],
+      ["client_drift", summary.client_drift, reading.client_drift],
+    ];
+    for (const [field, expected, got] of checks) {
+      if (!isDeepStrictEqual(expected, got)) push({ scope: "entries", target: ref, field, expected, got });
+    }
+    if (reading.controls["cache.retention"].support === "supported") {
+      addsNullChecked += 1;
+      const unknownRewrite = evaluateReading(reading, facts, answers.meta.generated_at, null, true);
+      if (unknownRewrite.retention_s !== null || unknownRewrite.rely_on_s !== null || unknownRewrite.price[3] !== null) {
+        push({
+          scope: "adds_null",
+          target: ref,
+          field: "unknownRewrite",
+          expected: { retention_s: null, rely_on_s: null, cache_write: null },
+          got: { retention_s: unknownRewrite.retention_s, rely_on_s: unknownRewrite.rely_on_s, cache_write: unknownRewrite.price[3] },
+        });
+      }
+    }
+  }
+  for (const ref of entryReadings.keys()) {
+    if (!seenEntries.has(ref)) push({ scope: "entries", target: ref, field: "summary", expected: "present", got: null });
+  }
+
+  let againstProviders = 0;
+  if (args.against) {
+    const baseline = loadV2Published(resolve(args.against));
+    againstProviders = compareAgainst(answers.readings, baseline.readings, push);
+  }
+
+  const totalDifferences = counts.examples + counts.entries + counts.adds_null + counts.against;
+  const report = {
+    api_version: answers.api_version,
+    contract_version: answers.meta.contract_version,
+    dataset: answers.meta.dataset_version,
+    generated_at: answers.meta.generated_at,
+    examples_sha256: answers.examples_sha256,
+    readings: {
+      providers: answers.readings.length,
+      entries: entryReadings.size,
+      listed: listedCount,
+      with_pi: withPiCount,
+      bytes: answers.readings_bytes,
+    },
+    cases: {
+      examples: exampleCases,
+      entries: answers.entries.length,
+      adds_null: addsNullChecked,
+      against_providers: againstProviders,
+    },
+    differences: totalDifferences,
+    by_scope: counts,
+    first: differences,
+  };
+
+  if (args.json) writeFileSync(resolve(args.json), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(
+    `API v${report.api_version} dataset ${report.dataset} (examples ${report.examples_sha256.slice(0, 12)}): ${report.readings.providers} providers, ${report.readings.entries} entry readings, ${report.readings.listed} listed (${report.readings.with_pi} with Pi pairs)`,
+  );
+  console.log(`  examples: ${exampleCases} cases, ${counts.examples} differences`);
+  console.log(`  entries:  ${answers.entries.length} summaries vs readings, ${counts.entries} differences`);
+  console.log(`  adds:null ${addsNullChecked} retention-controlled entries checked, ${counts.adds_null} differences`);
+  if (args.against) console.log(`  against:  ${againstProviders} providers compared, ${counts.against} differences`);
+  console.log(`total differences: ${totalDifferences}`);
+  for (const one of differences) {
+    console.log(`difference [${one.scope}] ${one.target} · ${one.field}: expected ${JSON.stringify(one.expected)}, got ${JSON.stringify(one.got)}`);
+  }
+  return totalDifferences === 0 ? 0 : 1;
+}
+
+main().then(
+  (code) => {
+    process.exitCode = code;
+  },
+  (error: unknown) => {
+    log(`compare:readings: ${error instanceof Error ? error.message : String(error)}`);
+    process.exitCode = 2;
+  },
+);

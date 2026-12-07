@@ -30,6 +30,7 @@ import {
   OverrideFile,
   PiAliases,
   PiProvidersFile,
+  RetiredObservations,
   RouteMap,
   UPSTREAM_SCHEMA,
   type Catalog,
@@ -146,6 +147,9 @@ export function publish(input: PublishOptions): PublishReport {
   // Why a subscription entry has no reference price, where the catalog cannot say it (src/core/reference.ts). May be absent.
   const noReferencePath = join(authored, "no-reference.yaml");
   const noReference = existsSync(noReferencePath) ? loadYaml(noReferencePath, NoReference, errors) : undefined;
+  // Known delisted catalog targets whose historical measurements remain in observed.json. May be absent.
+  const retiredPath = join(authored, "retired-observations.yaml");
+  const retiredObservations = existsSync(retiredPath) ? loadYaml(retiredPath, RetiredObservations, errors) : undefined;
   // What the providers' own documentation states, one file per set of pages (src/core/provider-docs.ts). May be absent.
   const docsDir = join(authored, "provider-docs");
   const providerDocs: ProviderDocsFile[] = [];
@@ -199,6 +203,7 @@ export function publish(input: PublishOptions): PublishReport {
     ...(catalogRules ? { catalogRules } : {}),
     ...(introductory ? { introductory } : {}),
     ...(noReference ? { noReference } : {}),
+    ...(retiredObservations ? { retiredObservations } : {}),
     providerDocs,
     ...(observed ? { observed } : {}),
     ...(listed ? { listed: Object.fromEntries(Object.entries(listed.providers).map(([id, part]) => [id, part.models.map((model) => model.id)])) } : {}),

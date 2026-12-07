@@ -52,12 +52,12 @@ jobs:
     # The build writes every page (docs/design/static-at-deploy.md): a day's first deploy with new data uploads them all.
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # main as it is now: a run queued behind another starts from that run's snapshot, not from the commit it was
           # queued on.
           ref: ${{ github.ref }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -106,19 +106,34 @@ jobs:
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
           if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/pi/providers)" ]; then
-            # The message names what changed: models.dev <commit7>, pi <revision7>, both, the measurements, the
-            # discovery file, or the benchmark file.
+            # The message names every primary source that changed: models.dev <commit7>, pi <revision7>, and
+            # measurements [<sha7>] (falling back to listed or workday when only those changed).
             upstream="$(git status --porcelain data/upstream/providers)"
             pi="$(git status --porcelain data/pi/providers)"
-            if [ -n "$upstream" ]; then commit7="$(node -p "require('./data/upstream/meta.json').commit?.slice(0,7) ?? 'snapshot'")"; fi
+            observed="$(git status --porcelain data/sources/observed.json)"
             revision7="${PI_REVISION7:-snapshot}"
-            if [ -n "$upstream" ] && [ -n "$pi" ]; then message="sync: models.dev $commit7, pi $revision7"
-            elif [ -n "$upstream" ]; then message="sync: models.dev $commit7"
-            elif [ -n "$pi" ]; then message="sync: pi $revision7"
-            elif [ -n "$(git status --porcelain data/sources/observed.json)" ]; then message="sync: measurements"
-            elif [ -n "$(git status --porcelain data/sources/listed.json)" ]; then message="sync: listed"
-            else message="sync: workday"
+            parts=()
+            if [ -n "$upstream" ]; then
+              commit7="$(node -p "require('./data/upstream/meta.json').commit?.slice(0,7) ?? 'snapshot'")"
+              parts+=("models.dev $commit7")
             fi
+            if [ -n "$pi" ]; then
+              parts+=("pi $revision7")
+            fi
+            if [ -n "$observed" ]; then
+              obs7="$(node -p "try { require('./data/sources/observed.meta.json').sha256?.slice(0,7) ?? '' } catch { '' }")"
+              if [ -n "$obs7" ]; then parts+=("measurements $obs7"); else parts+=("measurements"); fi
+            fi
+            if [ "${#parts[@]}" -eq 0 ]; then
+              if [ -n "$(git status --porcelain data/sources/listed.json)" ]; then parts+=("listed")
+              else parts+=("workday")
+              fi
+            fi
+            joined=""
+            for part in "${parts[@]}"; do
+              joined="${joined:+$joined, }$part"
+            done
+            message="sync: $joined"
             git config user.name "providers.dev sync"
             git config user.email "actions@users.noreply.github.com"
             git add data/upstream data/sources data/sync-status.json

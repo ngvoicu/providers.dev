@@ -60,6 +60,7 @@ import {
   type PublishedEvidence,
   type PublishedModel,
   type PublishedProvider,
+  type RetiredObservations,
   type RouteMap,
   type UpstreamCatalog,
   OTHER_CLIENT,
@@ -86,6 +87,8 @@ export interface ResolveInput {
   listed?: Record<string, readonly string[]>;
   /** Why a subscription entry has no reference price, where the catalog cannot say it (data/authored/no-reference.yaml). */
   noReference?: NoReference;
+  /** Known delisted catalog targets whose historical measurements remain in observed.json (data/authored/retired-observations.yaml). */
+  retiredObservations?: RetiredObservations;
   /** What the providers' own documentation states (data/authored/provider-docs/, src/core/provider-docs.ts). */
   providerDocs?: readonly ProviderDocsFile[];
 }
@@ -791,6 +794,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       return { ref, model: lookup(ref) };
     };
     const orphaned = new Set<string>();
+    const retiredTargets = new Set((input.retiredObservations?.entries ?? []).map((item) => item.entry));
     const orphan = (ref: string, route: string): void => {
       if (unmapped.has(route) || orphaned.has(ref)) return;
       orphaned.add(ref);
@@ -804,6 +808,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         });
         return;
       }
+      if (retiredTargets.has(ref)) return;
       issues.push({
         level: "warning",
         code: "orphan-observation",

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { durationSeconds, type RetentionProfile } from "../cache.ts";
+import { durationSeconds, type CacheEvaluation, type CacheLifetimeItem, type RetentionProfile } from "../cache.ts";
 import type { Json } from "../merge.ts";
 import type { RequestControl } from "../policy-contract.ts";
 import type { ModelExtension } from "../schema.ts";
@@ -51,10 +51,43 @@ export function projectControl(control: RequestControl | undefined, apis: readon
 
 export const isVercelFable = (provider: string, model: string): boolean => provider === "vercel" && model === "anthropic/claude-fable-5.2";
 
+const STALE_PROOF_PREFIXES = ["stale:", "before_2026-11-24:", "old_gateway:"] as const;
+
+/**
+ * Narrow one client's standing measured items for a profile before taking the conservative minimum:
+ * drop explicitly superseded items when another standing item exists, then prefer individually qualifying
+ * runs (no proof defect beyond `client_missing:`), then non-stale runs. Without proof metadata, keep all items.
+ */
+function activeClientItems(
+  clientItems: readonly CacheLifetimeItem[],
+  evalById: ReadonlyMap<string, CacheEvaluation>,
+): readonly CacheLifetimeItem[] {
+  if (clientItems.length <= 1) return clientItems;
+  const proofsOf = (item: CacheLifetimeItem) =>
+    item.evaluation_ids.flatMap((id) => {
+      const proof = evalById.get(id)?.proof;
+      return proof ? [proof] : [];
+    });
+  const unreplaced = clientItems.filter((item) => {
+    const proofs = proofsOf(item);
+    return proofs.length === 0 || !proofs.every((proof) => proof.reasons.some((reason) => reason.startsWith("stale:") && reason.includes("replaces it")));
+  });
+  const pool = unreplaced.length > 0 ? unreplaced : clientItems;
+  const qualifying = pool.filter((item) =>
+    proofsOf(item).some((proof) => proof.met || (proof.reasons.length > 0 && proof.reasons.every((reason) => reason.startsWith("client_missing:")))),
+  );
+  if (qualifying.length > 0) return qualifying;
+  const fresh = pool.filter((item) =>
+    proofsOf(item).some((proof) => !proof.reasons.some((reason) => STALE_PROOF_PREFIXES.some((prefix) => reason.startsWith(prefix)))),
+  );
+  return fresh.length > 0 ? fresh : pool;
+}
+
 export function cacheOf(provider: string, model: string, x: ModelExtension, apis: readonly string[], generatedAt: string) {
   const original = x.request_controls.items.find((item) => item.id === "cache.retention");
   const controls = projectControl(original, apis, generatedAt);
   const { lifetime, documented, evaluations } = x.cache;
+  const evalById = new Map(evaluations.map((run) => [run.id, run]));
   const noCache = documented.support === "unsupported";
   const vercel = isVercelFable(provider, model);
   const profiles: CacheJSON["profiles"] = {};
@@ -93,7 +126,7 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
     const runs = evaluations.filter((run) => run.retention_profile === kind &&
       (run.value ? hintId(run.value) === id || (id === long_profile && !kinds.has(hintId(run.value))) : id === (kind === "short" ? defaultId : long_profile)));
     const through: ProfileJSON["through"] = Object.fromEntries([...new Set(items.flatMap(({ client }) => client ? [client] : []))].map((client) => {
-      const best = items.filter((item) => item.client === client)
+      const best = [...activeClientItems(items.filter((item) => item.client === client), evalById)]
         .sort((a, b) => a.lifetime_s - b.lifetime_s || (b.date ?? "").localeCompare(a.date ?? ""))[0]!;
       return [client, best.lifetime_s];
     }));

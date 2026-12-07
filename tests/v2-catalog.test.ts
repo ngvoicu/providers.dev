@@ -10,6 +10,7 @@ import {
   Cache, Controls, Entry, EntrySummary, Evidence, Evaluations, Meta, One, Page, Pricing,
   ProviderDetail, ProviderHeader, ProviderReadings, Reading, Snapshot, When,
 } from "../src/core/v2/contract.ts";
+import { cacheOf } from "../src/core/v2/cache.ts";
 import { entryBuilder, expandEntry, offerOf, parseExpand, piInput, registration } from "../src/core/v2/entries.ts";
 import type { RawPrice } from "../src/core/v2/pricing.ts";
 import { writePrice } from "../src/core/v2/pricing.ts";
@@ -69,6 +70,7 @@ describe("v2 snapshot schemas", () => {
     const direct = Meta.parse(read("v2/meta.json"));
     expect(direct).toMatchObject(meta);
     expect(direct.counts.entries).toBe(index.entries.length);
+    expect(direct.counts.evaluated_entries).toBe(index.entries.filter(({ evaluation_count }) => evaluation_count > 0).length);
     expect(direct).not.toHaveProperty("api_version");
     expect(direct).not.toHaveProperty("upstream_schema");
     expect(direct).not.toHaveProperty("meta");
@@ -390,7 +392,65 @@ describe("v2 claims and catalog coverage", () => {
       });
     }
     expect(quote(model, { api: "messages", cache_hint: "claude:subagent-default", billing_mode: null }).rates).toEqual([8, 40, 0.2, 10]);
-    expect(model.cache.profiles["1h"]?.through["agent+cliproxyapi"]).toBe(3300);
+    expect(model.cache.profiles["1h"]?.through["agent+cliproxyapi"]).toBe(3600);
+    expect(model.cache.profiles["1h"]?.rely_on_s).toBe(3600);
+  });
+
+  it("prefers non-superseded, qualifying, or non-stale runs per client in through while keeping conservative minimums within a tier", () => {
+    const base = structuredClone(ext(catalog["claude-subscription"]!.models["claude-fable-5-2"]!));
+    const hour = (patch: (x: typeof base) => void) => {
+      const clone = structuredClone(base);
+      patch(clone);
+      return cacheOf("claude-subscription", "claude-fable-5-2", clone, ["messages"], meta.generated_at).cache.profiles["1h"]!.through["agent+cliproxyapi"];
+    };
+    const gwItem = (id: string, date: string, lifetime_s: number, proof: { met: boolean; reasons: string[] } | null) => {
+      const templateItem = base.cache.lifetime.lifetimes.find((item) => item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")!;
+      const templateRun = base.cache.evaluations.find((run) => run.id === templateItem.evaluation_ids[0])!;
+      return {
+        item: { ...structuredClone(templateItem), date, lifetime_s, setting_id: `setting-${id}`, evaluation_ids: [id] },
+        run: { ...structuredClone(templateRun), id, date, lifetime_s, setting_id: `setting-${id}`, proof },
+      };
+    };
+    const withGw = (pairs: ReturnType<typeof gwItem>[]) => hour((x) => {
+      x.cache.lifetime.lifetimes = [
+        ...x.cache.lifetime.lifetimes.filter((item) => !(item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")),
+        ...pairs.map((pair) => pair.item),
+      ];
+      x.cache.evaluations = [
+        ...x.cache.evaluations.filter((run) => !(run.retention_profile === "long" && run.client === "agent+cliproxyapi")),
+        ...pairs.map((pair) => pair.run),
+      ];
+    });
+    // Newer qualifying run supersedes an older stale/old-gateway run across distinct settings.
+    expect(withGw([
+      gwItem("old", "2026-11-27", 3300, { met: false, reasons: ["old_gateway: old", "size_below_realistic: 7k"] }),
+      gwItem("new", "2026-12-05", 3600, { met: true, reasons: [] }),
+    ])).toBe(3600);
+    // Individually qualifying run (only client_missing) supersedes an older replaced run.
+    expect(withGw([
+      gwItem("old", "2026-11-11", 300, { met: false, reasons: ["stale: old; new replaces it", "before_2026-11-24: old"] }),
+      gwItem("new", "2026-12-02", 600, { met: false, reasons: ["client_missing: other client"] }),
+    ])).toBe(600);
+    // Non-stale run supersedes a stale run even when both miss the full bar.
+    expect(withGw([
+      gwItem("old", "2026-11-10", 300, { met: false, reasons: ["before_2026-11-24: old"] }),
+      gwItem("new", "2026-12-03", 900, { met: false, reasons: ["size_above_realistic: 35k"] }),
+    ])).toBe(900);
+    // Two stale runs keep the conservative minimum (never bump old investigation runs like devin/nemotron-3-5-super).
+    expect(withGw([
+      gwItem("old", "2026-11-09", 0, { met: false, reasons: ["before_2026-11-24: old"] }),
+      gwItem("newer-stale", "2026-11-23", 43200, { met: false, reasons: ["before_2026-11-24: old"] }),
+    ])).toBe(0);
+    // Two qualifying runs keep the conservative minimum.
+    expect(withGw([
+      gwItem("a", "2026-12-04", 1800, { met: true, reasons: [] }),
+      gwItem("b", "2026-12-05", 3600, { met: true, reasons: [] }),
+    ])).toBe(1800);
+    // Without proof metadata, keep the conservative minimum unchanged.
+    expect(withGw([
+      gwItem("a", "2026-11-27", 3300, null),
+      gwItem("b", "2026-12-05", 3600, null),
+    ])).toBe(3300);
   });
 
   it("falls back to the exact listing for the 37 models without an API map", () => {
