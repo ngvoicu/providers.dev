@@ -13,7 +13,7 @@ import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
-import { packOf, packPath, readTwin, TWIN_PACKS } from "../src/core/twin-packs.ts";
+import { isPacked, packOf, packPath, readTwin, TWIN_PACKS } from "../src/core/twin-packs.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -124,15 +124,31 @@ describe("the built site", () => {
     ]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
-  it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
+  it("answers every page and twin at its address with its file or packed bytes, as Cloudflare serves the site, and has as many as the publication counts", async () => {
     const { pages, taken } = sitePages(index);
     expect(pages.length).toBe(FIXED_PAGES.length + meta.counts.providers + meta.counts.models + meta.counts.entries - taken.filter((item) => item.kind === "page").length);
     const served = edge(site);
+    const generation = v2Generation(meta);
+    const packCache = new Map<number, Uint8Array>();
+    const loadPack = (n: number): Uint8Array => {
+      let bytes = packCache.get(n);
+      if (!bytes) {
+        bytes = readFileSync(join(site, packPath(generation, n)));
+        packCache.set(n, bytes);
+      }
+      return bytes;
+    };
     const differ: string[] = [];
     for (const page of pages) {
-      for (const file of page.twin ? [page, page.twin] : [page]) {
-        const answer = await served.fetch(new Request(`https://providers.dev${file.address}`));
-        if (answer.status !== 200 || await answer.text() !== readFileSync(join(site, file.file), "utf8")) differ.push(`${file.address}: ${answer.status}`);
+      const answer = await served.fetch(new Request(`https://providers.dev${page.address}`));
+      if (answer.status !== 200 || await answer.text() !== readFileSync(join(site, page.file), "utf8")) differ.push(`${page.address}: ${answer.status}`);
+      if (page.twin) {
+        const twinAnswer = await served.fetch(new Request(`https://providers.dev${page.twin.address}`));
+        const expected = isPacked(page.twin.address)
+          ? Buffer.from(readTwin(loadPack(packOf(page.twin.address)), page.twin.address)!.markdown).toString("utf8")
+          : readFileSync(join(site, page.twin.file), "utf8");
+        if (isPacked(page.twin.address) && existsSync(join(site, page.twin.file))) differ.push(`${page.twin.address}: packed twin also written as file`);
+        if (twinAnswer.status !== 200 || await twinAnswer.text() !== expected) differ.push(`${page.twin.address}: ${twinAnswer.status}`);
       }
     }
     expect(differ).toEqual([]);
@@ -160,9 +176,10 @@ describe("the built site", () => {
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
   // one day gives the same files; only the home page and its twin differ, which name the publication.
-  it("gives every file byte-equal when the same data is built at another instant, but the home page's and v2's timestamped folder", async () => {
+  it("gives every file byte-equal when the same data is built at another instant, including twin pack contents, except the home page", async () => {
+    const secondPub = await published(SECOND);
     const again = tempDataDir();
-    await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
+    await buildSite(secondPub, again, { now: () => new Date(SECOND) });
     const stable = (dir: string) => files(dir).filter((file) => !file.startsWith("data/v2/"));
     const ours = stable(site);
     expect(stable(again).sort()).toEqual([...ours].sort());
@@ -170,15 +187,25 @@ describe("the built site", () => {
     // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v2/meta, and data/v2/<generation>/.
     expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks/working-day.json"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
+    // The 128 twin packs carry identical bytes across instants even under a new v2 generation folder.
+    const secondMeta = JSON.parse(readFileSync(join(secondPub, "site", "data", "meta.json"), "utf8")) as Meta;
+    const genA = v2Generation(meta);
+    const genB = v2Generation(secondMeta);
+    for (let n = 0; n < TWIN_PACKS; n++) {
+      expect(readFileSync(join(site, packPath(genA, n))).equals(readFileSync(join(again, packPath(genB, n)))), `pack ${n}`).toBe(true);
+    }
   }, 120_000);
 
-  it("writes 128 packs with empty indexes for unused buckets and matches loose twin files byte-for-byte when packing is enabled", async () => {
+  it("writes 128 packs with empty indexes for unused buckets and matches loose twin files byte-for-byte across all three families", async () => {
     const pub = await published(FIRST);
+    const looseDir = tempDataDir();
+    await buildSite(pub, looseDir, { now: () => new Date(FIRST), packedTwins: [] });
     const packedDir = tempDataDir();
-    const report = await buildSite(pub, packedDir, { now: () => new Date(FIRST), packedTwins: ["/providers/", "/models/"] });
+    const allFamilies = ["/entries/", "/providers/", "/models/"];
+    const report = await buildSite(pub, packedDir, { now: () => new Date(FIRST), packedTwins: allFamilies });
     const { pages } = sitePages(index);
-    const expectedPacked = pages.filter((page) => page.twin && (page.twin.address.startsWith("/providers/") || page.twin.address.startsWith("/models/")));
-    const expectedFiles = pages.filter((page) => page.twin && !page.twin.address.startsWith("/providers/") && !page.twin.address.startsWith("/models/"));
+    const expectedPacked = pages.filter((page) => page.twin && isPacked(page.twin.address, allFamilies));
+    const expectedFiles = pages.filter((page) => page.twin && !isPacked(page.twin.address, allFamilies));
     expect(report.packed).toBe(expectedPacked.length);
     expect(report.twins).toBe(expectedFiles.length);
     expect(report.largest_pack).toBeGreaterThan(0);
@@ -192,8 +219,14 @@ describe("the built site", () => {
       const pack = readFileSync(join(packedDir, packPath(generation, packOf(page.twin!.address))));
       const found = readTwin(pack, page.twin!.address);
       expect(found, page.twin!.address).not.toBeNull();
-      expect(Buffer.compare(found!.markdown, readFileSync(join(site, page.twin!.file)))).toBe(0);
+      expect(Buffer.compare(found!.markdown, readFileSync(join(looseDir, page.twin!.file)))).toBe(0);
     }
+    // Taken twin (/entries/provider-00/lab/model-0.md) is owned by another entry's HTML page and never enters a pack.
+    const takenAddr = "/entries/provider-00/lab/model-0.md";
+    expect(readTwin(readFileSync(join(packedDir, packPath(generation, packOf(takenAddr)))), takenAddr)).toBeNull();
+    // That entry's own twin (.md.md) IS in its pack.
+    const ownTwin = "/entries/provider-00/lab/model-0.md.md";
+    expect(readTwin(readFileSync(join(packedDir, packPath(generation, packOf(ownTwin)))), ownTwin)).not.toBeNull();
     for (const page of expectedFiles) {
       expect(existsSync(join(packedDir, page.twin!.file)), page.twin!.file).toBe(true);
     }

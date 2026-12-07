@@ -6,7 +6,7 @@
 // from a file: they are in the bundle.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
@@ -17,6 +17,7 @@ import { MAX_LIMIT } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import type { Catalog } from "../src/core/schema.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
+import { isPacked, TWIN_PACK_STOP, TWIN_PACKS } from "../src/core/twin-packs.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 type ReadingDirectory = ReturnType<typeof readingDirectory>;
 import { V2_PATHS, v2Generation } from "../src/core/v2/routes.ts";
@@ -30,16 +31,18 @@ import { buildSite, depsFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir
 const READS = 45;
 /** The most bytes of files one request may parse. */
 const PARSED = 512 * 1024;
+/** The most JSON index bytes a packed twin lookup may parse (guard against whole-pack parsing or HTML conversion). */
+const TWIN_INDEX_PARSED = 64 * 1024;
 /** Provimux's two sets (its modellists package): the entries' providers and the listings' providers. */
 const PROVIMUX_FIGURES = ["anthropic", "antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-vertex", "meta-subscription", "openai", "openai-codex", "openrouter", "xai"];
 const PROVIMUX_LISTINGS = ["antigravity", "claude-subscription", "devin", "github-copilot", "google", "google-vertex", "kimi-code-plan-global", "meta-subscription", "openai-codex", "xai"];
 
-/** What one request did: the files it read, the bytes it parsed, the bytes it passed through unparsed. */
-interface Work { status: number; reads: string[]; parsed: Record<string, number>; passed: number; ms: number }
+/** What one request did: the files it read, the bytes it parsed as text/JSON, the binary bytes read, the bytes passed through unparsed. */
+interface Work { status: number; reads: string[]; parsed: Record<string, number>; binary: Record<string, number>; passed: number; jsonParsed: number; ms: number }
 
-/** ASSETS over a built folder, every read counted, and each file's bytes counted as parsed or as passed through. */
-function counting(root: string): { assets: AssetBinding; work: Omit<Work, "status" | "ms"> } {
-  const work = { reads: [] as string[], parsed: {} as Record<string, number>, passed: 0 };
+/** ASSETS over a built folder, every read counted, and each file's bytes counted as parsed, binary-sliced or passed through. */
+function counting(root: string): { assets: AssetBinding; work: Omit<Work, "status" | "ms" | "jsonParsed"> } {
+  const work = { reads: [] as string[], parsed: {} as Record<string, number>, binary: {} as Record<string, number>, passed: 0 };
   const assets: AssetBinding = {
     async fetch(request) {
       const path = decodeURIComponent(new URL(typeof request === "string" ? request : request.url).pathname);
@@ -48,9 +51,14 @@ function counting(root: string): { assets: AssetBinding; work: Omit<Work, "statu
       if (!existsSync(file) || !statSync(file).isFile()) return new Response(null, { status: 404 });
       const bytes = readFileSync(file);
       const response = new Response(bytes);
-      // Read whole as text or JSON: parsed. Read as a stream: passed through.
+      // Read whole as text or JSON: parsed. Read as arrayBuffer: binary slice (e.g. twin packs). Read as a stream: passed through.
       const parse = (): void => { work.parsed[path] = bytes.length; };
-      const { json, text } = { json: response.json.bind(response), text: response.text.bind(response) };
+      const binary = (): void => { work.binary[path] = bytes.length; };
+      const { json, text, arrayBuffer } = {
+        json: response.json.bind(response),
+        text: response.text.bind(response),
+        arrayBuffer: response.arrayBuffer.bind(response),
+      };
       let stream: ReadableStream<Uint8Array> | null = null;
       Object.defineProperty(response, "body", {
         get: () => {
@@ -61,7 +69,11 @@ function counting(root: string): { assets: AssetBinding; work: Omit<Work, "statu
           return stream;
         },
       });
-      return Object.assign(response, { json: () => (parse(), json()), text: () => (parse(), text()) });
+      return Object.assign(response, {
+        json: () => (parse(), json()),
+        text: () => (parse(), text()),
+        arrayBuffer: () => (binary(), arrayBuffer()),
+      });
     },
   };
   return { assets, work };
@@ -78,10 +90,20 @@ function directoryOf(publishedDir: string): ReadingDirectory {
 /** One request through the Worker, over a bundle, v2 directory and built folder: its status and its work. */
 async function ask(root: string, bundle: BundleData, directory: ReadingDirectory, path: string, headers: Record<string, string> = {}): Promise<Work> {
   const { assets, work } = counting(root);
-  const started = performance.now();
-  const response = await siteWorker(() => bundle, directory).fetch(new Request(`https://providers.dev${path}`, { headers }), { ASSETS: assets });
-  await response.arrayBuffer();
-  return { status: response.status, ...work, ms: performance.now() - started };
+  let jsonParsed = 0;
+  const origParse = JSON.parse;
+  const spy = vi.spyOn(JSON, "parse").mockImplementation((text, reviver) => {
+    jsonParsed += Buffer.byteLength(String(text), "utf8");
+    return origParse(text, reviver);
+  });
+  try {
+    const started = performance.now();
+    const response = await siteWorker(() => bundle, directory).fetch(new Request(`https://providers.dev${path}`, { headers }), { ASSETS: assets });
+    await response.arrayBuffer();
+    return { status: response.status, ...work, jsonParsed, ms: performance.now() - started };
+  } finally {
+    spy.mockRestore();
+  }
 }
 
 const parsedBytes = (work: Work): number => Object.values(work.parsed).reduce((sum, bytes) => sum + bytes, 0);
@@ -234,6 +256,32 @@ describe("the work of every route", () => {
       expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
     }
   });
+
+  it("answers a packed twin by reading one pack <= TWIN_PACK_STOP and parsing only its index (< 64 KiB, zero HTML read)", async () => {
+    const generation = v2Generation(deps.meta);
+    const packPattern = new RegExp(`^/data/v2/${generation.replace(/[.+?^${}()|[\]\\]/g, "\\$&")}/twins/(0|[1-9][0-9]{0,2})\\.pack$`);
+    const provider = deps.index.providers[0]!.id;
+    const model = deps.index.entries.find((e) => e.canonical_id)?.canonical_id;
+    const entry = deps.index.entries[0]!;
+    const candidates = [
+      "/providers/index.html.md",
+      `/providers/${encodeURIComponent(provider)}/index.html.md`,
+      "/models/index.html.md",
+      ...(model ? [`/models/${model.split("/").map(encodeURIComponent).join("/")}/index.html.md`] : []),
+      `/entries/${entry.ref.split("/").map(encodeURIComponent).join("/")}.md`,
+    ].filter((path) => isPacked(path));
+    expect(candidates.length).toBeGreaterThan(0);
+    for (const path of candidates) {
+      const done = await ask(root, deps, directory, path);
+      expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
+      const match = packPattern.exec(done.reads[0]!);
+      expect(match, done.reads[0]).not.toBeNull();
+      expect(Number(match![1])).toBeLessThan(TWIN_PACKS);
+      expect(done.binary[done.reads[0]!]!).toBeLessThanOrEqual(TWIN_PACK_STOP);
+      expect(done.jsonParsed, path).toBeGreaterThan(0);
+      expect(done.jsonParsed, path).toBeLessThan(TWIN_INDEX_PARSED);
+    }
+  });
 });
 
 describe("the product hosts", () => {
@@ -332,5 +380,25 @@ describe.skipIf(!existsSync(join(built, "data", "v2")) || !existsSync(join(publi
       expect([provider, done.status, done.reads.length, done.parsed]).toEqual([provider, 200, 1, {}]);
     }
     for (const offset of ["0", "200"]) expect(work.get(`/api/v2/entries?${goQuery({ provider: PROVIMUX_FIGURES.join(","), limit: "200", offset })}`)!.reads).toEqual([]);
+    // Guard against adding on-request HTML->markdown conversion or whole-pack parsing on real packed twins (including openrouter, 211 KiB).
+    const generation = v2Generation(bundle.meta);
+    const packPattern = new RegExp(`^/data/v2/${generation.replace(/[.+?^${}()|[\]\\]/g, "\\$&")}/twins/(0|[1-9][0-9]{0,2})\\.pack$`);
+    const sampleModel = index.entries.find((e) => e.canonical_id)?.canonical_id;
+    const twinRoutes = [
+      "/providers/index.html.md",
+      "/providers/openrouter/index.html.md",
+      "/models/index.html.md",
+      ...(sampleModel ? [`/models/${sampleModel.split("/").map(encodeURIComponent).join("/")}/index.html.md`] : []),
+      "/entries/openai/chat-latest.md",
+    ].filter((path) => isPacked(path));
+    for (const path of twinRoutes) {
+      const done = await ask(built, bundle, liveDirectory, path);
+      expect([path, done.status, done.reads.length, done.parsed]).toEqual([path, 200, 1, {}]);
+      const match = packPattern.exec(done.reads[0]!);
+      expect(match, done.reads[0]).not.toBeNull();
+      expect(Number(match![1])).toBeLessThan(TWIN_PACKS);
+      expect(done.binary[done.reads[0]!]!).toBeLessThanOrEqual(TWIN_PACK_STOP);
+      expect(done.jsonParsed, path).toBeLessThan(TWIN_INDEX_PARSED);
+    }
   }, 300_000);
 });

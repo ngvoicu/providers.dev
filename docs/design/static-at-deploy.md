@@ -2,6 +2,7 @@
 
 Status: built. Designed 2026-11-28 against `main` at `bca7339`; tasks 1 to 6 (section 7) live on 2026-11-29. The README
 says how the site is built and served now.
+Updated by `docs/design/dynamic-markdown-twins.md`: dataset markdown twins move into 128 private packs under `/data/v2/<generation>/twins/`, and `wrangler.jsonc` uses a positive-only `run_worker_first` list with `not_found_handling: "none"`.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
 

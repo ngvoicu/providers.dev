@@ -12,7 +12,9 @@ import { entryHref, modelHref, providerHref } from "../src/core/format.ts";
 import { htmlToMarkdown, pictureWords } from "../src/core/markdown.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import { WORKER_PAGES } from "../src/core/served-pages.ts";
-import { pageFiles, sitePages } from "../src/core/site-files.ts";
+import { pageFiles, sitePages, type SiteFile } from "../src/core/site-files.ts";
+import { isPacked, packOf, packPath, readTwin } from "../src/core/twin-packs.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
 import { FIXED_PAGES } from "../src/core/crawl.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild } from "./helpers.ts";
@@ -307,9 +309,52 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
       const response = await ask(from!, { "X-Forwarded-Proto": from!.startsWith("https") ? "https" : "http" });
       expect([from, response.status, response.headers.get("Location")]).toEqual([from, 301, to]);
     }
-    // An entry, provider or model page and its markdown are files on every host: 200, canonical to providers.dev (D4).
+    // Unpacked entry twin is served as a file on every host (200); when packed, Worker redirects www/http -> https apex (301).
     const twin = await ask("http://www.providers.dev/entries/provider-01/lab/model-2.md", { "X-Forwarded-Proto": "http" });
-    expect([twin.status, twin.headers.get("Link")]).toEqual([200, `<${SITE}/entries/provider-01/lab/model-2>; rel="canonical"`]);
+    if (isPacked("/entries/provider-01/lab/model-2.md")) {
+      expect([twin.status, twin.headers.get("Location")]).toEqual([301, `${SITE}/entries/provider-01/lab/model-2.md`]);
+    } else {
+      expect([twin.status, twin.headers.get("Link")]).toEqual([200, `<${SITE}/entries/provider-01/lab/model-2>; rel="canonical"`]);
+    }
+    // A packed provider twin hits the Worker: www redirects 301 to apex, and exact headers match section 6.
+    const packedProv = await ask("/providers/provider-00/index.html.md");
+    expect([
+      packedProv.status,
+      packedProv.headers.get("Content-Type"),
+      packedProv.headers.get("Cache-Control"),
+      packedProv.headers.get("Link"),
+      packedProv.headers.get("Content-Signal"),
+      packedProv.headers.get("X-Content-Type-Options"),
+      packedProv.headers.get("Vary"),
+      packedProv.headers.get("X-Robots-Tag"),
+      packedProv.headers.get("X-Dataset-Generated-At"),
+      packedProv.headers.get("Access-Control-Allow-Origin"),
+    ]).toEqual([
+      200,
+      MARKDOWN,
+      "public, max-age=300, stale-while-revalidate=3600",
+      `<${SITE}/providers/provider-00/>; rel="canonical"`,
+      "search=yes, ai-input=yes, ai-train=yes",
+      "nosniff",
+      null,
+      null,
+      null,
+      null,
+    ]);
+    const packedBytes = new Uint8Array(await packedProv.arrayBuffer());
+    expect(packedProv.headers.get("Content-Length")).toBe(String(packedBytes.byteLength));
+    const packedTag = packedProv.headers.get("ETag")!;
+    expect(packedTag).toMatch(/^"[0-9a-f]{32}"$/);
+    expect((await ask("/providers/provider-00/index.html.md", { "If-None-Match": `W/${packedTag}` })).status).toBe(304);
+    expect((await ask("/providers/provider-00/index.html.md", { "If-None-Match": "*" })).status).toBe(304);
+    expect((await ask("/providers/provider-00/index.html.md", { Range: "bytes=0-15" })).status).toBe(200);
+    const badMethod = await ask("/providers/provider-00/index.html.md", {}, "POST");
+    expect([badMethod.status, badMethod.headers.get("Allow")]).toEqual([405, "GET, HEAD"]);
+    const wwwProv = await ask("https://www.providers.dev/providers/provider-00/index.html.md", { "X-Forwarded-Proto": "https" });
+    expect([wwwProv.status, wwwProv.headers.get("Location")]).toEqual([301, `${SITE}/providers/provider-00/index.html.md`]);
+    const evilHost = await ask("https://evil.example/providers/provider-00/index.html.md");
+    expect([evilHost.status, evilHost.headers.get("Link")]).toEqual([200, `<${SITE}/providers/provider-00/>; rel="canonical"`]);
+    for (const [, value] of evilHost.headers) expect(value).not.toContain("evil.example");
     // A page without its final slash goes to it (307, the file layer's); its markdown address is not redirected.
     const bare = await ask("/providers/provider-00");
     expect([bare.status, bare.headers.get("Location")]).toEqual([307, "/providers/provider-00/"]);
@@ -383,9 +428,25 @@ describe("pages, their markdown, llms.txt and the API catalogue, on the fixture"
 describe("the build in dist/", () => {
   const built = join(ROOT, "dist");
   const ready = existsSync(join(built, "data", "v2")) && existsSync(join(ROOT, "data", "published", "bundle")) && existsSync(join(built, "index.html.md"));
+  const twinReader = (generation: string) => {
+    const cache = new Map<number, Uint8Array>();
+    return (twin: SiteFile): string => {
+      if (!isPacked(twin.address)) return readFileSync(join(built, twin.file), "utf8");
+      const n = packOf(twin.address);
+      let bytes = cache.get(n);
+      if (!bytes) {
+        bytes = readFileSync(join(built, packPath(generation, n)));
+        cache.set(n, bytes);
+      }
+      const found = readTwin(bytes, twin.address);
+      if (!found) throw new Error(`Missing packed twin ${twin.address} in pack ${n}.`);
+      return Buffer.from(found.markdown).toString("utf8");
+    };
+  };
 
-  it.skipIf(!ready)("gives every page a markdown file that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
+  it.skipIf(!ready)("gives every page a markdown twin that says what the page's file says: every entry, provider and model, the lists and the docs", { timeout: 600_000 }, async () => {
     const index = indexOfBuild(built);
+    const readBuiltTwin = twinReader(v2Generation(index));
     const { pages } = sitePages(index);
     // The build's own pages, all of them: as many as it has entries, providers and models, whatever an import brought.
     expect(index.entries.length).toBeGreaterThan(0);
@@ -393,7 +454,7 @@ describe("the build in dist/", () => {
     const found: string[] = [];
     for (const page of pages) {
       if (!page.twin) continue;
-      const problem = difference(htmlText(readFileSync(join(built, page.file), "utf8")), markdownText(readFileSync(join(built, page.twin.file), "utf8")));
+      const problem = difference(htmlText(readFileSync(join(built, page.file), "utf8")), markdownText(readBuiltTwin(page.twin)));
       if (problem) found.push(`${page.address}: ${problem}`);
       if (found.length >= 5) break;
     }
@@ -401,32 +462,34 @@ describe("the build in dist/", () => {
     // A provider's markdown links an entry only where the entry exists (Anthropic lists models it has no entry for).
     const refs = new Set(index.entries.map((summary) => entryHref(summary.ref)));
     for (const provider of index.providers) {
-      const markdown = readFileSync(join(built, pageFiles(providerHref(provider.id)).twin.file), "utf8");
+      const markdown = readBuiltTwin(pageFiles(providerHref(provider.id)).twin);
       for (const [, path] of markdown.matchAll(/\]\(https:\/\/providers\.dev(\/entries\/[^)#?]+)/g)) expect([provider.id, refs.has(path!)]).toEqual([provider.id, true]);
     }
   });
 
   it.skipIf(!ready)("puts no bare None, null or undefined in a cell of any page or its markdown", { timeout: 600_000 }, () => {
     const index = indexOfBuild(built);
+    const readBuiltTwin = twinReader(v2Generation(index));
     const { pages } = sitePages(index);
     const found: string[] = [];
     for (const page of pages) {
       for (const cell of bareCells(readFileSync(join(built, page.file), "utf8"))) found.push(`${page.address}: ${cell}`);
-      if (page.twin) for (const cell of bareMarkdownCells(readFileSync(join(built, page.twin.file), "utf8"))) found.push(`${page.twin.address}: ${cell}`);
+      if (page.twin) for (const cell of bareMarkdownCells(readBuiltTwin(page.twin))) found.push(`${page.twin.address}: ${cell}`);
       if (found.length >= 5) break;
     }
     expect(found).toEqual([]);
   });
 
-  it.skipIf(!ready)("has written the pages the Worker answers, byte for byte: each family, and a sample of the entries", { timeout: 600_000 }, async () => {
+  it.skipIf(!ready)("has written the pages and twins, byte for byte: each family, and a sample of the entries", { timeout: 600_000 }, async () => {
     const ask = asker(built);
     const index = indexOfBuild(built);
+    const readBuiltTwin = twinReader(v2Generation(index));
     const { pages } = sitePages(index);
     const sample = pages.filter((page, at) => !page.address.startsWith("/entries/") || at % 97 === 0);
     expect(sample.length).toBeGreaterThan(9);
     for (const page of sample) {
       expect(await (await ask(page.address)).text(), page.address).toBe(readFileSync(join(built, page.file), "utf8"));
-      if (page.twin) expect(await (await ask(page.twin.address)).text(), page.twin.address).toBe(readFileSync(join(built, page.twin.file), "utf8"));
+      if (page.twin) expect(await (await ask(page.twin.address)).text(), page.twin.address).toBe(readBuiltTwin(page.twin));
     }
   });
 

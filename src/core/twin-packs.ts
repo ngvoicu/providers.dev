@@ -8,11 +8,12 @@ export const TWIN_PACKS = 128;
 export const TWIN_PACK_WARN = 1024 * 1024;
 export const TWIN_PACK_STOP = 2 * 1024 * 1024;
 /**
- * The folders whose twins are in packs and not files. Empty: every twin is a file, as before this design.
- * Step 1: `["/providers/", "/models/"]` (providers, models and the two lists: 872 twins).
- * Step 2: `["/entries/", "/providers/", "/models/"]` (all 7,697 dataset twins).
+ * The folders whose twins are in packs and not files. Single toggle for staged rollout and rollback:
+ * - Rollback (all twins as files): `[]`
+ * - Step 1 (providers, models and the two lists: 872 twins): `["/providers/", "/models/"]`
+ * - Step 2 (all 7,697 dataset twins): `["/entries/", "/providers/", "/models/"]`
  */
-export const PACKED_TWINS: readonly string[] = [];
+export const PACKED_TWINS: readonly string[] = ["/providers/", "/models/"];
 
 const MAX_TWIN_PATH = 1024;
 const ETAG_HEX = /^[0-9a-f]{32}$/;

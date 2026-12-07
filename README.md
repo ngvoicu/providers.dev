@@ -62,9 +62,12 @@ The repository already holds an imported snapshot, so `npm run build` works with
 If there is no snapshot, the build stops and says so; it never falls back to sample data.
 
 The last step of `npm run build` is the file count (`scripts/count-files.ts`): the number of files a deploy would
-upload, in parts, and the size of the Worker's bundle, in the log and in the summary of a run on GitHub. Cloudflare's
-Free plan takes 20,000 files per deploy. From 18,000 the build writes a warning; at 19,500 it fails, before any test
-or deploy, and the owner decides what to do (`docs/design/static-at-deploy.md`, "The file count").
+upload, in parts, the largest twin pack (warning from 1 MiB, stopping at 2 MiB), and the size of the Worker's bundle,
+in the log and in the summary of a run on GitHub, plus the worker-first routing gate (`scripts/lib/worker-first.ts`).
+Cloudflare's Free plan takes 20,000 files per deploy and 64 MiB uncompressed per Worker bundle. From 18,000 files (and
+from 56 MiB / 57,344 KiB of Worker bundle) the build writes a warning; at 19,500 files (or if any file outside
+`FILES_FIRST` lacks a `WORKER_FIRST` pattern) it fails, before any test or deploy (`docs/design/static-at-deploy.md`,
+`docs/design/dynamic-markdown-twins.md`).
 
 ## How the data is put together
 
@@ -1586,8 +1589,8 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    entry whose id ends in `.md` or `.html`, or two ids that differ only in case) stop the one that came second, not the
    build: the page keeps its address, the other file is left out, and `/api/v1/meta` lists a `page-address-taken`
    warning.
-4. `node scripts/count-files.ts`: the file count (see [Run it](#run-it)) and the size of the Worker's bundle against
-   Cloudflare's 64 MiB.
+4. `node scripts/count-files.ts`: the file count, largest twin pack, worker-first routing gate (see [Run it](#run-it))
+   and the size of the Worker's bundle against Cloudflare's 64 MiB (warning from 56 MiB / 57,344 KiB).
 
 To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 
@@ -1603,24 +1606,29 @@ first scheduled run of a UTC day even when it found nothing new (see [Syncing](#
 
 ### How the site is served
 
-`wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "404-page"`,
-`html_handling: "auto-trailing-slash"` and `run_worker_first: ["/*", "!/entries/*", "!/providers/*", "!/models/*",
-"!/articles/*", "!/benchmarks/*", "!/_astro/*"]`:
+`wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "none"`,
+`html_handling: "auto-trailing-slash"` and a positive-only 42-pattern `run_worker_first` list matching `WORKER_FIRST`
+in `src/core/served-pages.ts` (`docs/design/dynamic-markdown-twins.md`, section 5):
 
-- **Cloudflare's file layer, without the Worker:** the pages of entries, providers and models, the lists
-  `/providers/` and `/models/`, the articles (`/articles/`, each article, the feed and an article's pictures), the
-  working-day benchmark's pages (`/benchmarks/working-day/`, its runs and its methodology), their markdown twins, and
-  `/_astro/`. A missing address there gets `404.html` with
-  status 404, the other form of a final slash a 307, a method other than GET and HEAD a 405. These files are served on
-  every host (`www`, plain http, the product sites) and each names `https://providers.dev/…` as its canonical address.
-  A product site must therefore never have a page under `/entries/`, `/providers/`, `/models/`, `/articles/` or
-  `/benchmarks/` (`tests/served.test.ts` holds the routing to `wrangler.jsonc`).
-- **The Worker** (`worker/index.ts`, `worker/app.ts`) answers everything else: `www` and plain http, the product
-  sites, the addresses that moved to a product site and `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`;
-  the pages whose address another host also has, the home page, `/evidence/`, `/calculator/` and `/docs/…` (`WORKER_PAGES` in
+- **Cloudflare's file layer, without the Worker:** existing files under the six `FILES_FIRST` folders — the pages of
+  entries, providers and models, the lists `/providers/` and `/models/`, the articles (`/articles/`, each article, the
+  feed and an article's pictures), the working-day benchmark's pages (`/benchmarks/working-day/`, its runs and its
+  methodology), any twin still written as a file, and `/_astro/`. The other form of a final slash gets a 307, a method
+  other than GET and HEAD gets a 405. These files are served on every host (`www`, plain http, the product sites) and
+  each names `https://providers.dev/…` as its canonical address. A product site must therefore never have a page under
+  `/entries/`, `/providers/`, `/models/`, `/articles/` or `/benchmarks/` (`tests/served.test.ts` holds `wrangler.jsonc`
+  to `WORKER_FIRST`, and `scripts/lib/worker-first.ts` fails the build if any file outside `FILES_FIRST` is uncovered).
+- **The Worker** (`worker/index.ts`, `worker/app.ts`) answers every `WORKER_FIRST` address and every missing address
+  under the six folders: `www` and plain http, the product sites, the addresses that moved to a product site and
+  `/entry?ref=…` (each a 301); the API, `/api.json` and `/data/…`; packed markdown twins for the families in
+  `PACKED_TWINS` (`src/core/twin-packs.ts` — Step 1 `["/providers/", "/models/"]`, Step 2 adds `"/entries/"`), sliced
+  byte-for-byte out of 128 private shard files under `/data/v2/<generation>/twins/{0..127}.pack` with build-hash strong
+  `ETag`s (`304` on `If-None-Match`), `HEAD`, `405` with `Allow`, and `503` if a pack cannot be read; the pages whose
+  address another host also has, the home page, `/evidence/`, `/calculator/` and `/docs/…` (`WORKER_PAGES` in
   `src/core/served-pages.ts`), each its built file passed through, in markdown too for `?format=markdown` and an
   `Accept` header that asks for it; the sitemaps and `/llms.txt`, built files passed through with the publication's
-  headers; `/.well-known/api-catalog`; and a 404 for anything else. It renders no page.
+  headers; `/.well-known/api-catalog`; and `404.html` (`no-store`, `X-Robots-Tag: noindex`) for anything else. It renders
+  no page.
 - **The API** answers from the bundle, loaded when the isolate starts: a query runs over the rows, and an answer
   copies the summaries it gives as bytes. The rest is a file of the build read through `ASSETS`: an entry in full
   (from its shard of at most 40 entries), the listings, the full view of a provider, the evaluations, the corrections

@@ -10,6 +10,7 @@ import { renderPage } from "../src/core/pages.ts";
 import { ext, type Catalog } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 import { Entry, EntrySummary, One, Page } from "../src/core/v2/contract.ts";
+import { TWIN_PACKS } from "../src/core/twin-packs.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
 import { siteWorker } from "../worker/app.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
@@ -130,4 +131,84 @@ it("partitions the entire v2 catalog by source conflicts", async () => {
     expect(count).toBeGreaterThan(0);
   }
   expect(found.size).toBe(entryCount);
+});
+
+it("keeps /data/v2/<generation>/twins/*.pack private, restricts ASSETS reads on hostile twin paths, and returns 503 on missing packs", async () => {
+  const bundle = bundleData(published);
+  const read = (file: string) => readFileSync(join(published, "v2", file), "utf8");
+  const worker = siteWorker(() => bundle, readingDirectory(read("meta.json"), read("index.json")));
+  const gen = v2Generation(bundle.meta);
+  const reads: string[] = [];
+  const packRe = new RegExp(`^/data/v2/${gen.replace(/[.+?^${}()|[\]\\]/g, "\\$&")}/twins/(0|[1-9][0-9]{0,2})\\.pack$`);
+  const env = {
+    ASSETS: {
+      async fetch(input: Request | string) {
+        const { pathname } = new URL(input instanceof Request ? input.url : input);
+        reads.push(pathname);
+        if (pathname === "/404") return new Response("<h1>Not found</h1>", { status: 200 });
+        if (packRe.test(pathname)) return new Response('{"v":1,"twins":{}}\n', { status: 200 });
+        return new Response(null, { status: 404 });
+      },
+    },
+  };
+
+  // Private twin pack paths under every traversal/encoding/case trick return 404 with zero ASSETS reads.
+  const privatePaths = [
+    `/data/v2/${gen}/twins/0.pack`,
+    `/DATA/v2/${gen}/twins/0.pack`,
+    `/data/v2/${gen}/twins/0.pack/`,
+    `/data/v2/${gen}/twins/0.pack%00`,
+    `/data/v2/${gen}/twins/0.pack%3f`,
+    `/%64ata/v2/${gen}/twins/0.pack`,
+    `/data%2fv2/${gen}/twins/0.pack`,
+    `//data/v2/${gen}/twins/0.pack`,
+    `/entries/../data/v2/${gen}/twins/0.pack`,
+    `/entries/%2e%2e/data/v2/${gen}/twins/0.pack`,
+    `/entries/..%2fdata/v2/${gen}/twins/0.pack`,
+    `/entries/..%2f..%2fdata/v2/${gen}/twins/0.pack`,
+    `/entries/%2e%2e%2fdata/v2/${gen}/twins/0.pack`,
+    `/entries/%252e%252e/data/v2/${gen}/twins/0.pack`,
+    `/entries/%25252e%25252e/data/v2/${gen}/twins/0.pack`,
+    `/entries/..\\data/v2/${gen}/twins/0.pack`,
+    `/entries/..%5cdata/v2/${gen}/twins/0.pack`,
+  ];
+  for (const path of privatePaths) {
+    const res = await worker.fetch(new Request(`https://providers.dev${path}`), env);
+    expect([path, res.status]).toEqual([path, 404]);
+  }
+  expect(reads).toEqual([]);
+
+  // Hostile twin-like paths may ONLY ever ask ASSETS for a validated pack path (0..127) or /404.
+  const hostile = [
+    "/providers/__proto__/index.html.md",
+    "/providers/constructor/index.html.md",
+    "/providers/%252e%252e/index.html.md",
+    "/providers/a%00b/index.html.md",
+    "/providers/a%0ab/index.html.md",
+    "/providers/a%2fb/index.html.md",
+    "/providers/a%5cb/index.html.md",
+    "/models/__proto__/constructor/index.html.md",
+    `/providers/${"x".repeat(2000)}/index.html.md`,
+    "/entries/__proto__/constructor.md",
+    "/entries/openai/chat-latest%00.md",
+    "/entries/openai/%2e%2e.md",
+    "/entries/openai%2fchat-latest.md",
+    `/entries/${"y".repeat(2000)}.md`,
+  ];
+  for (const path of hostile) {
+    const res = await worker.fetch(new Request(`https://providers.dev${path}`), env);
+    expect([path, res.status]).toEqual([path, 404]);
+  }
+  for (const readPath of reads) {
+    if (readPath === "/404") continue;
+    const match = packRe.exec(readPath);
+    expect(match, readPath).not.toBeNull();
+    expect(Number(match![1])).toBeLessThan(TWIN_PACKS);
+  }
+
+  // An unreadable or missing pack for a packed family answers 503 with Retry-After and no-store.
+  const missingPackRes = await worker.fetch(new Request("https://providers.dev/providers/openrouter/index.html.md"), {
+    ASSETS: { async fetch() { return new Response(null, { status: 404 }); } },
+  });
+  expect([missingPackRes.status, missingPackRes.headers.get("Retry-After"), missingPackRes.headers.get("Cache-Control")]).toEqual([503, "300", "no-store"]);
 });

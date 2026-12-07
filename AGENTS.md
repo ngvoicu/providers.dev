@@ -11,11 +11,15 @@ The baseline is imported from models.dev; our additions, corrections and measure
   TypeScript in `src/client/`.
 - Zod for every input. YAML for authored data.
 - Cloudflare Worker with static assets (`wrangler.jsonc`), on Workers Free. Every page is a file the build makes from
-  the API's answers (`scripts/build-pages.ts`); Cloudflare serves the pages of entries, providers and models, the
-  articles and the working-day benchmark's pages, without the Worker. The Worker answers the API from the index in its own bundle (`worker/generated/`, written by
-  `npm run data`) and the build's files at `/data/`, the redirects, the product sites and the few pages it passes
-  through (`src/core/served-pages.ts`). It renders no page. A deploy puts the Worker, its bundle and the files live
-  together (README, "Deploying to Cloudflare").
+  the API's answers (`scripts/build-pages.ts`); Cloudflare serves existing files under the six file-first folders
+  (entries, providers, models, articles, working-day benchmark, `/_astro/`) without the Worker (`run_worker_first`
+  lists the 42 positive `WORKER_FIRST` patterns in `src/core/served-pages.ts`, with `not_found_handling: "none"`).
+  Dataset markdown twins in `PACKED_TWINS` (`src/core/twin-packs.ts`: Step 1 `["/providers/", "/models/"]`, Step 2 adds
+  `"/entries/"`) are packed into 128 private shard files under `/data/v2/<generation>/twins/` and sliced out by the
+  Worker (`docs/design/dynamic-markdown-twins.md`). The Worker answers the API from the index in its own bundle
+  (`worker/generated/`, written by `npm run data`) and the build's files at `/data/`, packed twins, missing paths,
+  redirects, the product sites and the few pages it passes through (`src/core/served-pages.ts`). It renders no page. A
+  deploy puts the Worker, its bundle and the files live together (README, "Deploying to Cloudflare").
 - Vitest, ESLint, `tsc`, `astro check`.
 
 ## Layout
@@ -356,7 +360,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ```
 npm run sync        # import models.dev and the measurements (network)
 npm run data        # resolve into data/published/
-npm run build       # data + the check of Devin's models page (warns only) + Worker bundle, template build, every page and twin -> dist/, then the file count (fails at 19,500 files)
+npm run build       # data + the check of Devin's models page (warns only) + Worker bundle, template build, every page and twin (or twin packs) -> dist/, then the file count, 56 MiB bundle warning and worker-first gate (fails at 19,500 files or uncovered files)
 npm run build:site  # templates and product sites only; the pages are not made again
 npm run build:drafts # the same build with the drafts of the articles in it: for this computer only, never deployed
 npm run dev         # build:drafts + wrangler dev
