@@ -5,6 +5,7 @@ import {
   lifetimeSettingPath,
   RETENTION_PROFILES,
   settingsText,
+  staleReplacement,
   toolsText,
   type CacheDocumentation,
   type CacheEvaluation,
@@ -957,7 +958,7 @@ export function runReasons(reasons: readonly string[]): string[] {
         say(9, words ? reasonAges(words.replace(/\s*\(.*\)\s*$/, "")) : "a documented lifetime not checked with the age after it");
         break;
       case "stale": {
-        const by = /;\s*(\S+) replaces it\s*$/.exec(words)?.[1];
+        const by = staleReplacement([reason]);
         say(11, by ? `replaced by the newer run ${by}` : "replaced by a newer run");
         break;
       }

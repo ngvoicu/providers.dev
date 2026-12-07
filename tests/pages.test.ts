@@ -383,7 +383,7 @@ describe("API response boundary", () => {
 
   it("showcases API v2 on /docs/api/ with a retirement note for /api/v1/ and no live v1 links", async () => {
     const html = await (await page("/docs/api/")).text();
-    expect(html).toContain("Version 2.0.0 ·");
+    expect(html).toContain("Version 2.1.0 ·");
     expect(html).toContain('href="/api/v2/openapi.json"');
     expect(html).toContain('href="/api/v2/docs/api"');
     for (const id of ["quickstart", "browsing", "pricing-rules", "cache", "unknown", "reading", "legacy-v1", "working-day", "endpoints", "fields"]) {

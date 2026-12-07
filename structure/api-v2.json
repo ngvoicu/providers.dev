@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "paths": {
     "/api/v2/meta": {
       "parameters": [
@@ -4234,12 +4234,19 @@
             "items": {
               "$ref": "#/components/schemas/CacheSelection"
             }
+          },
+          "cache_proofs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LifetimeProof"
+            }
           }
         },
         "required": [
           "cache",
           "limits",
-          "cache_selections"
+          "cache_selections",
+          "cache_proofs"
         ],
         "additionalProperties": false
       },
@@ -4297,6 +4304,145 @@
           "lifetime_s",
           "safe_s",
           "basis"
+        ],
+        "additionalProperties": false
+      },
+      "LifetimeProof": {
+        "type": "object",
+        "properties": {
+          "retention_profile": {
+            "type": "string",
+            "enum": [
+              "short",
+              "long"
+            ]
+          },
+          "route": {
+            "type": "string"
+          },
+          "route_label": {
+            "type": "string"
+          },
+          "parameter": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "met": {
+            "type": "boolean"
+          },
+          "met_by": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "clients_present": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client": {
+                  "type": "string"
+                },
+                "client_label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "client",
+                "client_label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "clients_missing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client": {
+                  "type": "string"
+                },
+                "client_label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "client",
+                "client_label"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "not_applicable": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "client": {
+                  "type": "string"
+                },
+                "client_label": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "client",
+                "client_label",
+                "why"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "evaluation_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "retention_profile",
+          "route",
+          "route_label",
+          "parameter",
+          "value",
+          "met",
+          "met_by",
+          "clients_present",
+          "clients_missing",
+          "not_applicable",
+          "evaluation_ids"
+        ],
+        "additionalProperties": false
+      },
+      "EvaluationProof": {
+        "type": "object",
+        "properties": {
+          "met": {
+            "type": "boolean"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "met",
+          "reasons"
         ],
         "additionalProperties": false
       },
@@ -5571,23 +5717,18 @@
           "proof": {
             "anyOf": [
               {
-                "type": "object",
-                "properties": {
-                  "met": {
-                    "type": "boolean"
-                  },
-                  "reasons": {
-                    "type": "array",
-                    "items": {
-                      "type": "string"
-                    }
-                  }
-                },
-                "required": [
-                  "met",
-                  "reasons"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/EvaluationProof"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replaced_by": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
               },
               {
                 "type": "null"
@@ -5625,7 +5766,8 @@
           "stands",
           "added_by_proxy",
           "prompt_tokens",
-          "proof"
+          "proof",
+          "replaced_by"
         ],
         "additionalProperties": false
       },

@@ -589,7 +589,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       prompt size not established, replaced by a newer run, and so on). A run can meet the individual requirements and still not meet the bar, when another required
       client still lacks a qualifying run; its row says so ("This run meets the individual requirements. Another required client still lacks a qualifying run."), and the
       line above names the client. The results repository decides this for every run and value, and the site shows it as
-      given; the API publishes it as <code>proofs</code> in the lifetime record of every entry and as <code>proof</code> on each of its evaluations. Each evaluation's row
+      given; on an entry requested with <code>?expand=evaluations</code>, the API publishes it as <code>evaluations.cache_proofs</code> (one item per access method and lifetime asked) and as <code>proof</code> (with <code>prompt_tokens</code> and <code>replaced_by</code>) on each item of <code>evaluations.cache</code>. Measured limits carry no proof. Each evaluation's row
       also gives the size of the prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown
       through every client this way.
     </p>

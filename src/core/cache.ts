@@ -737,6 +737,17 @@ export function cacheLifetime(
   return { short: safe("short"), long: safe("long"), lifetimes, proofs: lifetimeProofs(evaluations, proofOf) };
 }
 
+/** Extract the superseding run id from a groundtruth `stale:` proof reason (`...; <id> replaces it`). */
+export function staleReplacement(reasons: readonly string[] | undefined): string | null {
+  for (const reason of reasons ?? []) {
+    const at = reason.indexOf(":");
+    if ((at < 0 ? reason : reason.slice(0, at)) !== "stale") continue;
+    const by = /;\s*(\S+) replaces it\s*$/.exec(at < 0 ? "" : reason.slice(at + 1).trim())?.[1];
+    if (by) return by;
+  }
+  return null;
+}
+
 /**
  * The proof of each value measured on an entry, from its evaluations' proofs (groundtruth's: one value is a route, a
  * model and the lifetime asked, and every run of it carries the same clients present and missing). A value meets the

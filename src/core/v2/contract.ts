@@ -1,6 +1,6 @@
 import { z } from "zod"
 import { MetaSchema as OldMeta, EvidenceSchema, ProvenanceSchema, CacheEvaluationSchema,
-  MeasuredLimitSchema, ListingModelSchema, PiValueSchema, SourceValueSchema,
+  LifetimeProofSchema, MeasuredLimitSchema, ListingModelSchema, PiValueSchema, SourceValueSchema,
   PriceStatementSchema } from "../contract.ts"
 
 export const O = z.strictObject
@@ -116,8 +116,16 @@ export const Evidence = O({ sources: z.array(O({ path:z.string(), when:When, cit
   pi_values: z.array(PiValueSchema) })
 export const CacheSelection = O({ retention_profile:z.enum(["short","long"]), evaluation_ids:z.array(S).nonempty(),
   chosen:z.boolean(), lifetime_s:N, safe_s:Num, basis:z.enum(["measured","documented","none"]) })
-export const Evaluations = O({ cache: z.array(CacheEvaluationSchema), limits: z.array(MeasuredLimitSchema),
-  cache_selections:z.array(CacheSelection) })
+export const CacheEvaluation = O({
+  ...CacheEvaluationSchema.shape,
+  replaced_by: Str.describe("Since 2.1.0. The id of the newer current evaluation that replaces this stale one (groundtruth's replaced_by). Null when not replaced."),
+}).describe("One cache evaluation: a fresh prompt cached once, then sent again at once and at set ages.")
+export const Evaluations = O({
+  cache: z.array(CacheEvaluation),
+  limits: z.array(MeasuredLimitSchema),
+  cache_selections: z.array(CacheSelection),
+  cache_proofs: z.array(LifetimeProofSchema).describe("Since 2.1.0. Proof status of each measured cache lifetime on the entry, one item per access method and lifetime asked (short first, then default before explicit lifetimes by duration). Empty when nothing is measured or no proof is recorded. Measured limits carry no proof."),
+})
 export const Entry = Model.extend({ description: Str, status: Str, origin: EntrySummary.shape.origin,
   verified: Day.nullable(), evaluation_count: N, evidence: Evidence.optional(), evaluations: Evaluations.optional() })
 export const Offer = ListingModelSchema.pick({ id:true, entry:true, name:true, owner:true, canonical:true, released:true,

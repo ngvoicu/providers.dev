@@ -1,4 +1,5 @@
 import type { z } from "zod";
+import { staleReplacement } from "../cache.ts";
 import { CapabilitiesSchema } from "../metadata-contract.ts";
 import { pricingCitationView, type PromotionNote } from "../introductory.ts";
 import { kinds, type ListingModel } from "../listings.ts";
@@ -269,10 +270,15 @@ export function evidenceOf(x: ModelExtension, raw: RawPrice[], generatedAt: stri
   return Evidence.parse({ sources: [...sources.values()], statements, changes, raw_prices, pi_values: x.pi?.values ?? [] });
 }
 
-export function evaluationsOf(x: ModelExtension): z.infer<typeof Evaluations> {
-  const { evaluations: cache, lifetime } = x.cache;
+export function evaluationsOf(x: ModelExtension, replacedBy?: ReadonlyMap<string, string>): z.infer<typeof Evaluations> {
+  const { evaluations, lifetime } = x.cache;
+  const cache = evaluations.map((run) => ({
+    ...run,
+    replaced_by: replacedBy?.get(run.id) ?? staleReplacement(run.proof?.reasons),
+  }));
   return Evaluations.parse({
-    cache, limits: x.limits.measured,
+    cache,
+    limits: x.limits.measured,
     cache_selections: lifetime.lifetimes.filter((item) => item.basis === "measured" && item.evaluation_ids.length > 0).map((item) => {
       const safe = lifetime[item.retention_profile];
       return {
@@ -280,14 +286,15 @@ export function evaluationsOf(x: ModelExtension): z.infer<typeof Evaluations> {
         lifetime_s: item.lifetime_s, safe_s: safe.safe_s, basis: safe.basis,
       };
     }),
+    cache_proofs: lifetime.proofs,
   });
 }
 
-export function expandEntry(entry: EntryJSON, x: ModelExtension, raw: RawPrice[], generatedAt: string, expansions: readonly Expansion[]): EntryJSON {
+export function expandEntry(entry: EntryJSON, x: ModelExtension, raw: RawPrice[], generatedAt: string, expansions: readonly Expansion[], replacedBy?: ReadonlyMap<string, string>): EntryJSON {
   return {
     ...entry,
     ...(expansions.includes("evidence") ? { evidence: evidenceOf(x, raw, generatedAt) } : {}),
-    ...(expansions.includes("evaluations") ? { evaluations: evaluationsOf(x) } : {}),
+    ...(expansions.includes("evaluations") ? { evaluations: evaluationsOf(x, replacedBy) } : {}),
   };
 }
 

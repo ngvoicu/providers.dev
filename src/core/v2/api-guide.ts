@@ -34,7 +34,7 @@ code { overflow-wrap: anywhere; }
 <li><code>${V2_PATHS.entry}</code> gives one entry. Encode the provider and model identifiers separately. A model identifier can contain slashes.</li>
 </ul>
 <p>Lists default to 50 rows and allow up to 200. Follow <code>next_offset</code> until it is <code>null</code>. The <code>total</code> counts all matches before paging.</p>
-<p>Entry detail includes current limits, prices, and controls. Add <code>?expand=evidence</code> for citations and source history or <code>?expand=evaluations</code> for run results and cache selections. To get both, use <code>?expand=evidence,evaluations</code>. Each requested field is present, even when its arrays are empty.</p>
+<p>Entry detail includes current limits, prices, and controls. Add <code>?expand=evidence</code> for citations and source history or <code>?expand=evaluations</code> for run results, cache selections and cache proofs. To get both, use <code>?expand=evidence,evaluations</code>. Each requested field is present, even when its arrays are empty.</p>
 <h2>Read a provider in one request</h2>
 <p><a href="${V2_PATHS.readings.replace("{provider}", "openai")}"><code>${V2_PATHS.readings}</code></a> gives one provider's complete client contract. Rows with <code>entry: false</code> describe listing-only models. Check the listing and offer positions when reproducing a vendor's own listing order.</p>
 <p>Evaluate the published decision tables against the request's actual facts. Read rows in order and use the first applicable value. If an unknown fact can change the winning value, treat the result as unknown. Use explicit request settings before eligible defaults. Price each observed cache-write bucket at the rate for that retention.</p>

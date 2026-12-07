@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { CacheEvaluationSchema, ErrorSchema, EvidenceSchema, MeasuredLimitSchema, PiValueSchema, PriceStatementSchema, ProvenanceSchema, SourceValueSchema } from "../contract.ts";
+import { ErrorSchema, EvaluationProofSchema, EvidenceSchema, LifetimeProofSchema, MeasuredLimitSchema, PiValueSchema, PriceStatementSchema, ProvenanceSchema, SourceValueSchema } from "../contract.ts";
 import { SITE } from "../crawl.ts";
 import { queryParameters } from "../openapi.ts";
 import { PARAMS, PROVIDER_PARAMS } from "../query.ts";
 import {
-  AccountForecast, Api, Cache, CacheSelection, Card, Check, Comparison, Control, Controls, DateRange,
+  AccountForecast, Api, Cache, CacheEvaluation, CacheSelection, Card, Check, Comparison, Control, Controls, DateRange,
   Directory, Entry, EntrySummary, Evaluations, Evidence, ExampleCase, Examples, LimitNote, LimitNotes,
   Meta, Meter, Mode, Offer, One, Option, Page, Pair, PiWay, Pricing, Profile, ProviderDetail, ProviderHeader,
   ProviderReadingResponse, ProviderReadings, Rates, Reading, Reference, Setting, Snapshot, Stamp,
@@ -17,8 +17,9 @@ export const OPENAPI_BUDGET = 200_000;
 const COMPONENTS = {
   Snapshot, When, DateRange, UtcWindow, Card, Meter, Withheld, Rates, Reference, Pricing, Stamp, LimitNote, LimitNotes,
   Cache, Profile, Comparison, Check, Mode, Api, Setting, Option, Control, Controls, EntrySummary, Entry, Reading, Offer,
-  Pair, ProviderReadings, Evidence, Evaluations, CacheSelection, ProviderHeader, ProviderDetail, PiWay, Directory, Meta,
-  Citation: EvidenceSchema, Provenance: ProvenanceSchema, CacheEvaluation: CacheEvaluationSchema, MeasuredLimit: MeasuredLimitSchema,
+  Pair, ProviderReadings, Evidence, Evaluations, CacheSelection, LifetimeProof: LifetimeProofSchema,
+  EvaluationProof: EvaluationProofSchema, ProviderHeader, ProviderDetail, PiWay, Directory, Meta,
+  Citation: EvidenceSchema, Provenance: ProvenanceSchema, CacheEvaluation, MeasuredLimit: MeasuredLimitSchema,
   PiValue: PiValueSchema, SourceValue: SourceValueSchema, PriceStatement: PriceStatementSchema, Error: ErrorSchema,
   EntryPage: Page(EntrySummary), ProviderPage: Page(ProviderHeader), EntryResponse: One(Entry),
   ProviderResponse: One(ProviderDetail), ProviderReadingResponse, AccountForecast, ExampleCase, Examples,

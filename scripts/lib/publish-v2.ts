@@ -18,7 +18,7 @@ interface EntryAssets {
   evaluations: [string, ReturnType<typeof evaluationsOf>][];
 }
 
-export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog, promotionNotes: readonly PromotionNote[] = []): void {
+export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog, promotionNotes: readonly PromotionNote[] = [], replacedBy?: ReadonlyMap<string, string>): void {
   const snapshot = { contract_version: 2 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
   const publish = entryBuilder(catalog, snapshot, upstream);
   const shardsByRef = new Map(index.entries.map(({ ref, shard }) => [ref, shard]));
@@ -51,7 +51,7 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
       const assets = shards.get(shard)!;
       assets.entries.push([model.id, data]);
       assets.evidence.push([model.id, evidenceOf(extension, raw, snapshot.generated_at, promotionNotes)]);
-      assets.evaluations.push([model.id, evaluationsOf(extension)]);
+      assets.evaluations.push([model.id, evaluationsOf(extension, replacedBy)]);
       entries.push(summarizeEntry(data, snapshot.generated_at));
     }
     const reading = buildReadings(id, built, listing, offers);
