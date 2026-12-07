@@ -21,7 +21,18 @@ import {
   supportsProviderDocsSet,
   type FetchedDocPage,
 } from "../../src/core/provider-docs/anthropic.ts";
+import { checkOpenAiDocsSet, supportsOpenAiDocsSet } from "../../src/core/provider-docs/openai.ts";
 import { pretty, sha256, writeFileAtomic } from "./files.ts";
+
+const isSupportedDocsSet = (file: ProviderDocsFile): boolean =>
+  supportsProviderDocsSet(file) || supportsOpenAiDocsSet(file);
+
+const checkDocsSet = (input: {
+  file: ProviderDocsFile;
+  fetched: Readonly<Record<string, FetchedDocPage>>;
+  today: string;
+}): ProviderDocsSetCheck =>
+  supportsOpenAiDocsSet(input.file) ? checkOpenAiDocsSet(input) : checkProviderDocsSet(input);
 
 /** Refuse doc responses above 4 MB (prompt-caching.md is ~156 KB). */
 export const DOCS_MAX_BYTES = 4 * 1024 * 1024;
@@ -586,7 +597,7 @@ export async function runProviderDocsCheck(
 
   const targets = loaded.files.filter((file) => {
     if (options.onlySet && file.id !== options.onlySet) return false;
-    return supportsProviderDocsSet(file);
+    return isSupportedDocsSet(file);
   });
 
   const freshSets: Record<string, ProviderDocsSetCheck> = {};
@@ -602,7 +613,7 @@ export async function runProviderDocsCheck(
         ...(options.userAgent !== undefined ? { userAgent: options.userAgent } : {}),
       });
     }
-    freshSets[file.id] = checkProviderDocsSet({ file, fetched, today });
+    freshSets[file.id] = checkDocsSet({ file, fetched, today });
     if (options.captureBodies) bodies[file.id] = fetched;
   }
 
@@ -624,7 +635,7 @@ export async function runProviderDocsCheck(
     }
     if (!options.onlySet) {
       for (const file of loaded.files) {
-        if (!supportsProviderDocsSet(file) && Object.hasOwn(previous.sets, file.id)) {
+        if (!isSupportedDocsSet(file) && Object.hasOwn(previous.sets, file.id)) {
           preserveSets.add(file.id);
         }
       }

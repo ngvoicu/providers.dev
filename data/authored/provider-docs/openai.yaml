@@ -1,0 +1,512 @@
+# What OpenAI's own documentation states for the OpenAI API entries (docs/design/provider-docs-source.md).
+# A person reads each page into this file, in the pages' own rows, and gives the day it was read (`read`). The file is
+# what is published, as the source `provider-docs`: it ranks below a measurement and a providers.dev correction, and
+# above models.dev. It speaks for the providers in `providers` only, never for a reseller.
+#
+# Rules: every value names its page; a value the page says in a sentence has its `quotes` item, word for word (a link
+# as its text, without bold marks); a value the page prints as "-" or does not state is left out, never 0 or null.
+# Entries named by a hand override in data/authored/overrides/openai.yaml are left untouched by the build (one notice
+# per entry, `provider-docs-not-applied`), while still checked against the live pages here.
+#
+# Multimodal/audio/image/live/realtime/transcription entries are left unrecorded for now (not text-only token tables).
+# When a page changes: read it again, change the values and its `read`, and replace its copy in
+# tests/fixtures/provider-docs/openai/, which tests/provider-docs-openai.test.ts checks the file against.
+id: openai-docs
+name: OpenAI's documentation
+providers: [openai]
+pages:
+  pricing:
+    url: https://developers.openai.com/api/docs/pricing
+    read: "2026-12-07"
+  prompt-caching:
+    url: https://developers.openai.com/api/docs/guides/prompt-caching
+    read: "2026-12-07"
+  reasoning:
+    url: https://developers.openai.com/api/docs/guides/reasoning
+    read: "2026-12-07"
+  gpt-6-2-astra:
+    url: https://developers.openai.com/api/docs/models/gpt-6.2-astra
+    read: "2026-12-07"
+  gpt-6-2-sol:
+    url: https://developers.openai.com/api/docs/models/gpt-6.2-sol
+    read: "2026-12-07"
+  gpt-6-astra:
+    url: https://developers.openai.com/api/docs/models/gpt-6-astra
+    read: "2026-12-07"
+  gpt-6-1-sol:
+    url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+    read: "2026-12-07"
+  gpt-6-1-terra:
+    url: https://developers.openai.com/api/docs/models/gpt-6.1-terra
+    read: "2026-12-07"
+  gpt-6-luna:
+    url: https://developers.openai.com/api/docs/models/gpt-6-luna
+    read: "2026-12-07"
+  gpt-6-sol:
+    url: https://developers.openai.com/api/docs/models/gpt-6-sol
+    read: "2026-12-07"
+  chat-latest:
+    url: https://developers.openai.com/api/docs/models/chat-latest
+    read: "2026-12-07"
+models:
+  gpt-6.2-astra:
+    row: gpt-6.2-astra
+    limits:
+      page: gpt-6-2-astra
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 8.00, output: 40.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - { prompt_over: 272000, input: 16.00, output: 60.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+      service_tiers:
+        # "Priority processing was renamed Fast mode on July 30, 2026." (API service_tier remains "priority".)
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 16.00, output: 80.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+            - { prompt_over: 272000, input: 32.00, output: 120.00, cache_read: 1.60, cache_write: { 30m: 40.00, 12h: 80.00 } }
+        # Promotion 3x through February 28, 2027, list 6x starting March 1, 2027 (Pacific time on page; plain date matches models.dev).
+        - tier: ultrafast
+          label: promotion
+          before: "2027-03-01"
+          rows:
+            - { prompt_up_to: 272000, input: 24.00, output: 120.00, cache_read: 1.20, cache_write: { 30m: 30.00, 12h: 60.00 } }
+            - { prompt_over: 272000, input: 48.00, output: 180.00, cache_read: 2.40, cache_write: { 30m: 60.00, 12h: 120.00 } }
+        - tier: ultrafast
+          label: list
+          from: "2027-03-01"
+          rows:
+            - { prompt_up_to: 272000, input: 48.00, output: 240.00, cache_read: 2.40, cache_write: { 30m: 60.00, 12h: 120.00 } }
+            - { prompt_over: 272000, input: 96.00, output: 360.00, cache_read: 4.80, cache_write: { 30m: 120.00, 12h: 240.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+        - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+
+  gpt-6.2-sol:
+    row: gpt-6.2-sol
+    limits:
+      page: gpt-6-2-sol
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+        - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+            - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - tier: ultrafast
+          label: promotion
+          before: "2027-03-01"
+          rows:
+            - { prompt_up_to: 272000, input: 6.00, output: 30.00, cache_read: 0.30, cache_write: { 30m: 7.50, 12h: 15.00 } }
+            - { prompt_over: 272000, input: 12.00, output: 45.00, cache_read: 0.60, cache_write: { 30m: 15.00, 12h: 30.00 } }
+        - tier: ultrafast
+          label: list
+          from: "2027-03-01"
+          rows:
+            - { prompt_up_to: 272000, input: 12.00, output: 60.00, cache_read: 0.60, cache_write: { 30m: 15.00, 12h: 30.00 } }
+            - { prompt_over: 272000, input: 24.00, output: 90.00, cache_read: 1.20, cache_write: { 30m: 30.00, 12h: 60.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+        - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+
+  gpt-6-astra:
+    row: gpt-6-astra
+    limits:
+      page: gpt-6-astra
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 10.00, output: 50.00, cache_read: 1.00, cache_write: { 30m: 12.50, 12h: 25.00 } }
+        - { prompt_over: 272000, input: 20.00, output: 75.00, cache_read: 2.00, cache_write: { 30m: 25.00, 12h: 50.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 20.00, output: 100.00, cache_read: 2.00, cache_write: { 30m: 25.00, 12h: 50.00 } }
+            - { prompt_over: 272000, input: 40.00, output: 150.00, cache_read: 4.00, cache_write: { 30m: 50.00, 12h: 100.00 } }
+        - tier: ultrafast
+          rows:
+            - { prompt_up_to: 272000, input: 60.00, output: 300.00, cache_read: 6.00, cache_write: { 30m: 75.00, 12h: 150.00 } }
+            - { prompt_over: 272000, input: 120.00, output: 450.00, cache_read: 12.00, cache_write: { 30m: 150.00, 12h: 300.00 } }
+        - tier: flex
+          rows:
+            - { prompt_up_to: 272000, input: 5.00, output: 25.00, cache_read: 0.50, cache_write: { 30m: 6.25, 12h: 12.50 } }
+            - { prompt_over: 272000, input: 10.00, output: 37.50, cache_read: 1.00, cache_write: { 30m: 12.50, 12h: 25.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 5.00, output: 25.00, cache_read: 0.50, cache_write: { 30m: 6.25, 12h: 12.50 } }
+        - { prompt_over: 272000, input: 10.00, output: 37.50, cache_read: 1.00, cache_write: { 30m: 12.50, 12h: 25.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+
+  gpt-6.1-sol:
+    row: gpt-6.1-sol
+    limits:
+      page: gpt-6-1-sol
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+        - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+            - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - tier: ultrafast
+          rows:
+            - { prompt_up_to: 272000, input: 12.00, output: 60.00, cache_read: 0.60, cache_write: { 30m: 15.00, 12h: 30.00 } }
+            - { prompt_over: 272000, input: 24.00, output: 90.00, cache_read: 1.20, cache_write: { 30m: 30.00, 12h: 60.00 } }
+        - tier: flex
+          rows:
+            - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+            - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+        - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+    effort:
+      page: gpt-6-1-sol
+      default: medium
+
+  gpt-6.1-terra:
+    row: gpt-6.1-terra
+    limits:
+      page: gpt-6-1-terra
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+        - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+            - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+        - tier: flex
+          rows:
+            - { prompt_up_to: 272000, input: 0.50, output: 2.50, cache_read: 0.025, cache_write: { 30m: 0.625, 12h: 1.25 } }
+            - { prompt_over: 272000, input: 1.00, output: 3.75, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+      batch:
+        - { prompt_up_to: 272000, input: 0.50, output: 2.50, cache_read: 0.025, cache_write: { 30m: 0.625, 12h: 1.25 } }
+        - { prompt_over: 272000, input: 1.00, output: 3.75, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+    effort:
+      page: gpt-6-1-terra
+      default: medium
+
+  gpt-6-luna:
+    row: gpt-6-luna
+    limits:
+      page: gpt-6-luna
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 0.10, output: 0.50, cache_read: 0.01, cache_write: { 30m: 0.125, 12h: 0.25 } }
+        - { prompt_over: 272000, input: 0.20, output: 0.75, cache_read: 0.02, cache_write: { 30m: 0.25, 12h: 0.50 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 0.20, output: 1.00, cache_read: 0.02, cache_write: { 30m: 0.25, 12h: 0.50 } }
+            - { prompt_over: 272000, input: 0.40, output: 1.50, cache_read: 0.04, cache_write: { 30m: 0.50, 12h: 1.00 } }
+        - tier: flex
+          rows:
+            - { prompt_up_to: 272000, input: 0.05, output: 0.25, cache_read: 0.005, cache_write: { 30m: 0.0625, 12h: 0.125 } }
+            - { prompt_over: 272000, input: 0.10, output: 0.375, cache_read: 0.01, cache_write: { 30m: 0.125, 12h: 0.25 } }
+      batch:
+        - { prompt_up_to: 272000, input: 0.05, output: 0.25, cache_read: 0.005, cache_write: { 30m: 0.0625, 12h: 0.125 } }
+        - { prompt_over: 272000, input: 0.10, output: 0.375, cache_read: 0.01, cache_write: { 30m: 0.125, 12h: 0.25 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+    effort:
+      page: gpt-6-luna
+      default: medium
+
+  gpt-6-sol:
+    row: gpt-6-sol
+    limits:
+      page: gpt-6-sol
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.20, cache_write: { 30m: 2.50, 12h: 5.00 } }
+        - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.40, cache_write: { 30m: 5.00, 12h: 10.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.40, cache_write: { 30m: 5.00, 12h: 10.00 } }
+            - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.80, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - tier: flex
+          rows:
+            - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.10, cache_write: { 30m: 1.25, 12h: 2.50 } }
+            - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.20, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.10, cache_write: { 30m: 1.25, 12h: 2.50 } }
+        - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.20, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+    effort:
+      page: gpt-6-sol
+      default: medium
+
+  # Specialized models (pricing page): ChatGPT rolling alias. Table prints "-" for 30m and 12h write; omitted (never 0).
+  chat-latest:
+    row: chat-latest
+    limits:
+      page: chat-latest
+      context_window: 400000
+      max_input: 272000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { input: 5.00, output: 30.00, cache_read: 0.50 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  # Healthcare model configurations (silenced by hand override `price_conditions` under PDS-03; live-checked against pricing).
+  gpt-6.2-astra-healthcare:
+    row: gpt-6.2-astra-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 8.00, output: 40.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - { prompt_over: 272000, input: 16.00, output: 60.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 16.00, output: 80.00, cache_read: 0.80 }
+            - { prompt_over: 272000, input: 32.00, output: 120.00, cache_read: 1.60 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  gpt-6.2-sol-healthcare:
+    row: gpt-6.2-sol-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+        - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20 }
+            - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  # Table prints "-" for both 30m and 12h write columns on gpt-6-astra-healthcare and gpt-6.1-sol-healthcare; omitted (never 0).
+  gpt-6-astra-healthcare:
+    row: gpt-6-astra-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 10.00, output: 50.00, cache_read: 1.00 }
+        - { prompt_over: 272000, input: 20.00, output: 75.00, cache_read: 2.00 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 20.00, output: 100.00, cache_read: 2.00 }
+            - { prompt_over: 272000, input: 40.00, output: 150.00, cache_read: 4.00 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  gpt-6.1-sol-healthcare:
+    row: gpt-6.1-sol-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10 }
+        - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20 }
+            - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+quotes:
+  - page: pricing
+    states: context_tier
+    text: "Short context: ≤272K input tokens. Long context: >272K input tokens."
+  - page: pricing
+    states: tier_schedule
+    text: >-
+      For GPT-6.2 Astra and GPT-6.2 Sol, Ultrafast costs 3 times the Standard rate through February 28, 2027, and 6
+      times the Standard rate starting March 1, 2027 (Pacific time).
+  - page: pricing
+    states: regional
+    text: >-
+      Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5,
+      2026. FedRAMP endpoints are also charged a 10% uplift. Priority processing was renamed Fast mode on July 30, 2026.
+  - page: pricing
+    states: web_search_per_1000
+    text: "| Web search | Web search (incl. images) | $10.00 / 1k calls + Search content tokens billed at model rates. |"
+  - page: pricing
+    states: background_discount
+    text: >-
+      For GPT‑6.2 Astra, GPT‑6.2 Sol, GPT‑6.1 Terra, and GPT‑6 Luna, model token rates for eligible background requests
+      are 30% below Standard for the 2‑hour completion window and 40% below Standard for the 8‑hour completion window.
+  - page: prompt-caching
+    states: min_tokens
+    text: >-
+      The minimum cacheable prompt length is 1,024 tokens for GPT-5.6 and later and varies by request settings for
+      earlier models.
+  - page: prompt-caching
+    states: max_breakpoints
+    text: Each request can create up to four cache writes.
+  - page: prompt-caching
+    states: lifetimes
+    text: >-
+      For GPT-5.6 and later, cache writes cost 1.25× the standard, uncached input-token rate for the default 30-minute
+      lifetime. In the Responses API, you can choose a 12-hour minimum lifetime at a write rate of 2.5× ordinary input.
+  - page: prompt-caching
+    states: default
+    control: request_controls.cache.retention
+    text: 'Omitting both settings preserves the default `"30m"` behavior.'
+  - page: prompt-caching
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "In the Responses API, set `prompt_cache_options.ttl` to choose the minimum cache lifetime:"
+  - page: prompt-caching
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "Set `prompt_cache_breakpoint.ttl` to override it for an individual explicit breakpoint."
+  - page: reasoning
+    states: default_effort
+    control: effort.default
+    text: >-
+      If you omit `reasoning.effort`, GPT-5.6 defaults to `medium` in both modes. GPT-6.1 Sol, GPT-6 Sol, and GPT-6
+      Luna also default to `medium` reasoning effort.
+  - page: gpt-6-1-sol
+    states: default_effort
+    control: effort.default
+    text: "`reasoning.effort` supports `low`, `medium` (default), `high`, `xhigh`, and `max`."
+  - page: gpt-6-1-terra
+    states: default_effort
+    control: effort.default
+    text: "`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."
+  - page: gpt-6-luna
+    states: default_effort
+    control: effort.default
+    text: "`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."
+  - page: gpt-6-sol
+    states: default_effort
+    control: effort.default
+    text: "`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."
+
+not_taken:
+  - rows:
+      - gpt-5.6-sol
+      - gpt-5.6-terra
+      - gpt-5.6-luna
+      - gpt-5.5
+      - gpt-5.5-pro
+      - gpt-5.4
+      - gpt-5.4-pro
+      - gpt-5.4-mini
+      - gpt-5.4-nano
+      - gpt-5.2
+      - gpt-5.2-pro
+      - gpt-5.1
+      - gpt-5
+      - gpt-5-mini
+      - gpt-5-nano
+      - gpt-5-pro
+      - gpt-4.1
+      - gpt-4.1-mini
+      - gpt-4o
+      - gpt-4o-mini
+      - o3-pro
+      - o3
+      - gpt-5.3-codex
+      - gpt-5-search-api
+    reason: Earlier model families or snapshots left out of the published catalog by data/authored/catalog-rules.yaml; no entry.
+  - rows:
+      - gpt-6-cyber
+      - gpt-5.6-cyber
+      - gpt-5.5-cyber-preview
+      - gpt-6-rosalind
+      - gpt-rosalind-research
+      - gpt-rosalind-discovery
+    reason: Gated trusted-access models (Daybreak / Rosalind); excluded by data/authored/overrides/openai.yaml or absent from catalog.
+  - rows:
+      - gpt-6.2-astra-law
+      - gpt-6-astra-law
+    reason: Legal model configurations with no entry in the imported models.dev catalog.
+  - rows:
+      - text-embedding-3-small
+      - text-embedding-3-large
+      - text-embedding-ada-002
+      - omni-moderation-latest
+    reason: Embedding and moderation models outside the published chat catalog.

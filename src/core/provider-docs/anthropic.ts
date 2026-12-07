@@ -748,10 +748,12 @@ export function checkAnthropicPage(input: {
           }
           const cells = matches[0]!;
           const prefix = price.rows.length > 1 ? `rows[${bandIndex}].` : "";
+          const w5 = band.cache_write_5m ?? band.cache_write?.["5m"];
+          const w1 = band.cache_write_1h ?? band.cache_write?.["1h"];
           checkDollarCell("Model pricing", `${prefix}input`, cells[1]!, band.input);
-          checkDollarCell("Model pricing", `${prefix}cache_write_5m`, cells[2]!, band.cache_write_5m);
-          checkDollarCell("Model pricing", `${prefix}cache_write_1h`, cells[3]!, band.cache_write_1h);
-          checkDollarCell("Model pricing", `${prefix}cache_read`, cells[4]!, band.cache_read);
+          if (w5 !== undefined) checkDollarCell("Model pricing", `${prefix}cache_write_5m`, cells[2]!, w5);
+          if (w1 !== undefined) checkDollarCell("Model pricing", `${prefix}cache_write_1h`, cells[3]!, w1);
+          if (band.cache_read !== undefined) checkDollarCell("Model pricing", `${prefix}cache_read`, cells[4]!, band.cache_read);
           checkDollarCell("Model pricing", `${prefix}output`, cells[5]!, band.output);
         }
       }
@@ -963,12 +965,14 @@ export function checkAnthropicPage(input: {
       const single = record.price.rows[0]!;
       const modelPriceTable = extractTable(body, "Pricing");
       if (!("error" in modelPriceTable) && sameHeader(modelPriceTable.header, CAPABILITIES_HEADER)) {
+        const w5 = single.cache_write_5m ?? single.cache_write?.["5m"];
+        const w1 = single.cache_write_1h ?? single.cache_write?.["1h"];
         const pairs: [string, string][] = [
           ["Input", single.input],
           ["Output", single.output],
-          ["5m cache write", single.cache_write_5m],
-          ["1h cache write", single.cache_write_1h],
-          ["Cache read", single.cache_read],
+          ...(w5 !== undefined ? ([["5m cache write", w5]] as [string, string][]) : []),
+          ...(w1 !== undefined ? ([["1h cache write", w1]] as [string, string][]) : []),
+          ...(single.cache_read !== undefined ? ([["Cache read", single.cache_read]] as [string, string][]) : []),
         ];
         for (const [feature, authoredDecimal] of pairs) {
           const found = modelPriceTable.rows.filter((row) => rowLabel(row[0]!) === feature);

@@ -6,11 +6,16 @@
 // network, no clock.
 import { isMap, isScalar, isSeq, parseDocument } from "yaml";
 import { z } from "zod";
+import { durationSeconds } from "./cache.ts";
 import type { Json, JsonObject } from "./merge.ts";
 import { product } from "./policies.ts";
 import type { Dated, SafeQuantity } from "./safe.ts";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-02");
+const isoDateOrInstant = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/, "Use a date like 2027-03-01 or a UTC instant like 2027-03-01T08:00:00Z");
+const ttlKey = z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h, 30m, 12h");
 /**
  * A price as written in the file: a plain decimal of US dollars with at most six places, the precision the site
  * publishes. It is read from its text (`parseDocsYaml`), never from the float a YAML parser makes of it, so a price with
@@ -25,21 +30,64 @@ const pageId = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, "A page id is lower case
 const size = z.int().positive();
 
 /** One row of the page's table of model prices, US dollars per million tokens. */
-const PriceRow = z.strictObject({
-  prompt_up_to: size.optional(),
-  prompt_over: size.optional(),
-  input: price,
-  output: price,
-  cache_write_5m: price,
-  cache_write_1h: price,
-  cache_read: price,
+const PriceRow = z
+  .strictObject({
+    prompt_up_to: size.optional(),
+    prompt_over: size.optional(),
+    input: price,
+    output: price,
+    cache_write_5m: price.optional(),
+    cache_write_1h: price.optional(),
+    cache_write: z.record(ttlKey, price).optional(),
+    cache_read: price.optional(),
+  })
+  .superRefine((row, ctx) => {
+    const hasLegacy = row.cache_write_5m !== undefined || row.cache_write_1h !== undefined;
+    if (hasLegacy && row.cache_write !== undefined) {
+      ctx.addIssue({ code: "custom", path: ["cache_write"], message: "Use either cache_write_5m/cache_write_1h or cache_write, not both." });
+    }
+    if ((row.cache_write_5m !== undefined) !== (row.cache_write_1h !== undefined)) {
+      ctx.addIssue({ code: "custom", message: "cache_write_5m and cache_write_1h must both be given when used." });
+    }
+    if (row.cache_write !== undefined && Object.keys(row.cache_write).length === 0) {
+      ctx.addIssue({ code: "custom", path: ["cache_write"], message: "cache_write must name at least one lifetime (omit when the page prints none)." });
+    }
+  });
+const TierPriceRow = z
+  .strictObject({
+    prompt_up_to: size.optional(),
+    prompt_over: size.optional(),
+    input: price,
+    output: price,
+    cache_read: price.optional(),
+    cache_write: z.record(ttlKey, price).optional(),
+  })
+  .superRefine((row, ctx) => {
+    if (row.cache_write !== undefined && Object.keys(row.cache_write).length === 0) {
+      ctx.addIssue({ code: "custom", path: ["cache_write"], message: "cache_write must name at least one lifetime (omit when the page prints none)." });
+    }
+  });
+const BatchRow = TierPriceRow;
+const ServiceTier = z.strictObject({
+  /** The service tier as a request names it (`request.service_tier`): priority, ultrafast, flex, fast. */
+  tier: z.string().regex(/^[a-z0-9][a-z0-9_-]*$/, "A service tier id is lower case, digits, hyphens and underscores"),
+  /** Optional table qualifier when a page separates two tables for the same tier (e.g. "promotion", "list"). */
+  label: z.string().min(1).optional(),
+  /** Exclusive upper date/instant bound (`request.date < before`). */
+  before: isoDateOrInstant.optional(),
+  /** Inclusive lower date/instant bound (`request.date >= from`). */
+  from: isoDateOrInstant.optional(),
+  rows: z.array(TierPriceRow).min(1),
 });
-const BatchRow = z.strictObject({ prompt_up_to: size.optional(), prompt_over: size.optional(), input: price, output: price });
 
 /** The values a page states in a sentence and not in a table: each needs its quote. */
 export const QUOTED = [
   "us_only",
+  "regional",
   "web_search_per_1000",
+  "context_tier",
+  "tier_schedule",
+  "background_discount",
   "min_tokens",
   "max_breakpoints",
   "default",
@@ -54,15 +102,22 @@ const DocsRecord = z.strictObject({
   /** The model's name in the pages' tables. */
   row: z.string().min(1),
   limits: z
-    .strictObject({ page: pageId, context_window: z.int().positive().optional(), max_output: z.int().positive().optional() })
+    .strictObject({
+      page: pageId,
+      context_window: z.int().positive().optional(),
+      max_input: z.int().positive().optional(),
+      max_output: z.int().positive().optional(),
+    })
     .optional(),
   price: z
     .strictObject({
       page: pageId,
       rows: z.array(PriceRow).min(1),
       fast: z.strictObject({ input: price, output: price }).optional(),
+      service_tiers: z.array(ServiceTier).min(1).optional(),
       batch: z.array(BatchRow).min(1).optional(),
       us_only: price.refine((text) => Number(text) > 0, "the US-only factor is above 0").optional(),
+      regional: price.refine((text) => Number(text) > 0, "the regional factor is above 0").optional(),
       web_search_per_1000: price.optional(),
     })
     .optional(),
@@ -71,8 +126,8 @@ const DocsRecord = z.strictObject({
       page: pageId,
       min_tokens: z.int().positive().optional(),
       max_breakpoints: z.int().positive().optional(),
-      lifetimes: z.array(z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h")).min(1).optional(),
-      default: z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h").optional(),
+      lifetimes: z.array(ttlKey).min(1).optional(),
+      default: ttlKey.optional(),
     })
     .optional(),
   /**
@@ -128,14 +183,21 @@ export const ProviderDocsFile = z
       if (record.price) {
         page(record.price.page, at("price", "page"));
         needs(record.price.us_only, "us_only", record.price.page, at("price", "us_only"));
+        needs(record.price.regional, "regional", record.price.page, at("price", "regional"));
         needs(record.price.web_search_per_1000, "web_search_per_1000", record.price.page, at("price", "web_search_per_1000"));
+        if (record.price.service_tiers?.some((tier) => tier.before !== undefined || tier.from !== undefined)) {
+          needs(true, "tier_schedule", record.price.page, at("price", "service_tiers"));
+        }
+        if (record.price.fast && record.price.service_tiers?.some((tier) => tier.tier === "fast")) {
+          ctx.addIssue({ code: "custom", path: at("price", "service_tiers"), message: 'Use either price.fast or a service_tiers entry with tier "fast", not both.' });
+        }
       }
     }
   });
 export type ProviderDocsFile = z.infer<typeof ProviderDocsFile>;
 
-/** The keys under a record's `price` that hold no price: the page, and the prompt sizes of a band. */
-const NOT_PRICES = new Set(["page", "prompt_up_to", "prompt_over"]);
+/** The keys under a record's `price` that hold no price: the page, prompt sizes, and service-tier metadata. */
+const NOT_PRICES = new Set(["page", "prompt_up_to", "prompt_over", "tier", "label", "before", "from"]);
 
 /**
  * A provider-docs file's YAML, with every price under a record's `price` kept as the text it is written as (the
@@ -217,13 +279,61 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (row.prompt_over !== undefined && row.prompt_up_to !== undefined && row.prompt_up_to <= row.prompt_over) return { error: `price row ${index + 1} is for prompts over ${row.prompt_over} and up to ${row.prompt_up_to}: its upper size must be above its lower one` };
     if (index === rows.length - 1 && row.prompt_up_to !== undefined) return { error: "the last price row has an upper size" };
   }
+  const writeMap = (row: (typeof rows)[number]): Record<string, string> | undefined => {
+    if (row.cache_write) return row.cache_write;
+    if (row.cache_write_5m !== undefined && row.cache_write_1h !== undefined) {
+      return { "5m": row.cache_write_5m, "1h": row.cache_write_1h };
+    }
+    return undefined;
+  };
+  const cacheObj = (row: (typeof rows)[number]): JsonObject | undefined => {
+    const writes = writeMap(row);
+    const out: JsonObject = {};
+    if (row.cache_read !== undefined) out.read = n(row.cache_read);
+    if (writes !== undefined) {
+      const numeric: JsonObject = {};
+      for (const [ttl, amount] of Object.entries(writes)) numeric[ttl] = n(amount);
+      out.write = numeric;
+    }
+    return Object.keys(out).length > 0 ? out : undefined;
+  };
+  const tierPairs = (
+    tierRows: readonly z.infer<typeof TierPriceRow>[],
+    label: string,
+  ): { pairs: { base: string; price: string }[] } | { error: string } => {
+    if (tierRows.length !== rows.length || tierRows.some((row, index) => row.prompt_up_to !== rows[index]!.prompt_up_to || row.prompt_over !== rows[index]!.prompt_over)) {
+      return { error: `the ${label} rows are not the price's rows, size for size` };
+    }
+    const pairs: { base: string; price: string }[] = [];
+    for (let index = 0; index < tierRows.length; index += 1) {
+      const baseRow = rows[index]!;
+      const tierRow = tierRows[index]!;
+      pairs.push({ base: baseRow.input, price: tierRow.input }, { base: baseRow.output, price: tierRow.output });
+      if (tierRow.cache_read !== undefined) {
+        if (baseRow.cache_read === undefined) return { error: `the ${label} row ${index + 1} states cache_read with no base cache_read` };
+        pairs.push({ base: baseRow.cache_read, price: tierRow.cache_read });
+      }
+      if (tierRow.cache_write !== undefined) {
+        const baseWrites = writeMap(baseRow);
+        for (const [ttl, amount] of Object.entries(tierRow.cache_write)) {
+          const baseWrite = baseWrites?.[ttl];
+          if (baseWrite === undefined) return { error: `the ${label} row ${index + 1} states cache_write.${ttl} with no base cache_write.${ttl}` };
+          pairs.push({ base: baseWrite, price: amount });
+        }
+      }
+    }
+    return { pairs };
+  };
   const base = rows[0]!;
-  const write = (row: (typeof rows)[number]): JsonObject => ({ "5m": n(row.cache_write_5m), "1h": n(row.cache_write_1h) });
   const larger = rows.slice(1);
-  const input: JsonObject = { price: n(base.input), cache: { read: n(base.cache_read), write: write(base) } };
+  const baseCache = cacheObj(base);
+  const input: JsonObject = { price: n(base.input), ...(baseCache ? { cache: baseCache } : {}) };
   const output: JsonObject = { price: n(base.output) };
   if (larger.length > 0) {
-    input.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: n(row.input), cache: { read: n(row.cache_read), write: write(row) } }));
+    input.overrides = larger.map((row) => {
+      const rowCache = cacheObj(row);
+      return { when: { context: { gt: row.prompt_over! } }, price: n(row.input), ...(rowCache ? { cache: rowCache } : {}) };
+    });
     output.overrides = larger.map((row) => ({ when: { context: { gt: row.prompt_over! } }, price: n(row.output) }));
   }
   const multipliers: Json[] = [];
@@ -233,12 +343,29 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (factor === null) return { error: `the fast price (${price.fast.input} / ${price.fast.output}) is not one factor of the base price (${base.input} / ${base.output})` };
     multipliers.push({ when: { service_tier: { equals: "fast" } }, factor: { text: factor } });
   }
-  if (price.us_only !== undefined) multipliers.push({ when: { region: { equals: "us" } }, factor: { text: n(price.us_only) } });
-  if (price.batch) {
-    if (price.batch.length !== rows.length || price.batch.some((row, index) => row.prompt_up_to !== rows[index]!.prompt_up_to || row.prompt_over !== rows[index]!.prompt_over)) {
-      return { error: "the batch rows are not the price's rows, size for size" };
+  for (const st of price.service_tiers ?? []) {
+    const collected = tierPairs(st.rows, st.label ? `${st.tier} (${st.label})` : st.tier);
+    if ("error" in collected) return collected;
+    const factor = exactFactor(collected.pairs);
+    if (factor === null) {
+      const name = st.label ? `${st.tier} (${st.label})` : st.tier;
+      return { error: `the ${name} prices (${st.rows.map((row) => `${row.input} / ${row.output}`).join(", ")}) are not one factor of the base prices` };
     }
-    const factor = exactFactor(price.batch.flatMap((row, index) => [{ base: rows[index]!.input, price: row.input }, { base: rows[index]!.output, price: row.output }]));
+    const when: JsonObject = { service_tier: { equals: st.tier } };
+    if (st.before !== undefined || st.from !== undefined) {
+      const date: JsonObject = {};
+      if (st.before !== undefined) date.lt = st.before;
+      if (st.from !== undefined) date.gte = st.from;
+      when.date = date;
+    }
+    multipliers.push({ when, factor: { text: factor } });
+  }
+  if (price.us_only !== undefined) multipliers.push({ when: { region: { equals: "us" } }, factor: { text: n(price.us_only) } });
+  if (price.regional !== undefined) multipliers.push({ when: { not: { region: { equals: "global" } } }, factor: { text: n(price.regional) } });
+  if (price.batch) {
+    const collected = tierPairs(price.batch, "batch");
+    if ("error" in collected) return collected;
+    const factor = exactFactor(collected.pairs);
     if (factor === null) return { error: `the batch prices (${price.batch.map((row) => `${row.input} / ${row.output}`).join(", ")}) are not one factor of the base prices` };
     multipliers.push({ when: { batch: { equals: true } }, factor: { text: factor } });
   }
@@ -258,6 +385,7 @@ export function docsEntry(record: DocsRecord): { entry: JsonObject; error: strin
   const entry: JsonObject = {};
   const limit: JsonObject = {};
   if (record.limits?.context_window !== undefined) limit.context = record.limits.context_window;
+  if (record.limits?.max_input !== undefined) limit.input = record.limits.max_input;
   if (record.limits?.max_output !== undefined) limit.output = record.limits.max_output;
   if (Object.keys(limit).length > 0) entry.limit = limit;
   if (record.cache) {
@@ -540,11 +668,14 @@ export function applyDocsCheck(
 
   if (record.limits) {
     let limits = record.limits;
-    const dropWindow = record.limits.context_window !== undefined ? isDiffers("input_window", record.limits.page) : null;
+    const dropWindow =
+      record.limits.context_window !== undefined || record.limits.max_input !== undefined
+        ? isDiffers("input_window", record.limits.page)
+        : null;
     const dropOutput = record.limits.max_output !== undefined ? isDiffers("max_output", record.limits.page) : null;
     if (dropWindow) {
       note("input_window", record.limits.page, dropWindow);
-      const { context_window: _w, ...rest } = limits;
+      const { context_window: _w, max_input: _i, ...rest } = limits;
       limits = rest;
     }
     if (dropOutput) {
@@ -554,7 +685,7 @@ export function applyDocsCheck(
     }
     if (limits !== record.limits) {
       next = clone();
-      if (limits.context_window === undefined && limits.max_output === undefined) delete next.limits;
+      if (limits.context_window === undefined && limits.max_input === undefined && limits.max_output === undefined) delete next.limits;
       else next.limits = limits;
     }
   }
@@ -572,8 +703,11 @@ export function applyDocsCheck(
     let cache = record.cache;
     const dropMin = record.cache.min_tokens !== undefined ? isDiffers("min_tokens", record.cache.page) : null;
     const dropBp = record.cache.max_breakpoints !== undefined ? isDiffers("max_breakpoints", record.cache.page) : null;
-    const dropShort = record.cache.lifetimes?.includes("5m") ? isDiffers("cache_short", record.cache.page) : null;
-    const dropLong = record.cache.lifetimes?.includes("1h") ? isDiffers("cache_long", record.cache.page) : null;
+    const sortedTtls = [...(record.cache.lifetimes ?? [])].sort((a, b) => (durationSeconds(a) ?? 0) - (durationSeconds(b) ?? 0));
+    const shortTtl = sortedTtls[0];
+    const longTtl = sortedTtls.length > 1 ? sortedTtls.at(-1) : undefined;
+    const dropShort = shortTtl ? isDiffers("cache_short", record.cache.page) : null;
+    const dropLong = longTtl ? isDiffers("cache_long", record.cache.page) : null;
     if (dropMin) {
       note("min_tokens", record.cache.page, dropMin);
       const { min_tokens: _m, ...rest } = cache;
@@ -587,7 +721,7 @@ export function applyDocsCheck(
     if (dropShort || dropLong) {
       if (dropShort) note("cache_short", record.cache.page, dropShort);
       if (dropLong) note("cache_long", record.cache.page, dropLong);
-      const remaining = (cache.lifetimes ?? []).filter((ttl) => !((dropShort && ttl === "5m") || (dropLong && ttl === "1h")));
+      const remaining = (cache.lifetimes ?? []).filter((ttl) => !((dropShort && ttl === shortTtl) || (dropLong && ttl === longTtl)));
       const { lifetimes: _l, ...rest } = cache;
       cache = remaining.length > 0 ? { ...rest, lifetimes: remaining } : rest;
     }
