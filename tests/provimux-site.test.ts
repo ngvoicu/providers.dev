@@ -408,25 +408,12 @@ describe("Provimux's pages", () => {
       ["T3", /\bpools?\b/i],
       ["T4", /\balias(es)?\b/i],
     ];
-    // Exact quoted pre-rename labels kept solely in alt attributes of the three console screenshot sets not yet
-    // recaptured after Provimux 8.1.15-pmx.2 (provimux-ui v1.29.5-pmx.2), so screen-reader alt text stays honest.
-    const unretakenShotAlts = [
-      { match: /^const models = shot\("models", /, literal: "Under Your names:" },
-      { match: /^ {2}alt: "A name on the console's Models page: /, literal: "opus, Your name, 4 accounts." },
-      { match: /^ {2}alt: "The Serve only my names card /, literal: "The Serve only my names card" },
-    ] as const;
-
-    const findRetiredTerms = (label: string, content: string, allowPreRenameAlts = false): string[] => {
+    const findRetiredTerms = (label: string, content: string): string[] => {
       const hits: string[] = [];
       for (const [index, rawLine] of content.split("\n").entries()) {
         for (const [rule, pattern] of retired) {
           let line = rawLine;
           if (rule === "T4") line = line.replaceAll("<code>alias</code>", "");
-          if (rule === "T2" && allowPreRenameAlts) {
-            for (const entry of unretakenShotAlts) {
-              if (entry.match.test(rawLine)) line = line.replace(entry.literal, "");
-            }
-          }
           if (pattern.test(line)) hits.push(`${rule} ${label}:${index + 1}: ${rawLine.trim()}`);
         }
       }
@@ -476,7 +463,7 @@ describe("Provimux's pages", () => {
     const hits: string[] = [];
     for (const file of pageFiles) {
       const rel = file.slice(ROOT.length + 1);
-      hits.push(...findRetiredTerms(rel, readFileSync(file, "utf8"), rel === "src/pages/provimux/index.astro"));
+      hits.push(...findRetiredTerms(rel, readFileSync(file, "utf8")));
     }
     hits.push(...findRetiredTerms("src/layouts/Provimux.astro", layout));
     hits.push(...findRetiredTerms("src/styles/provimux.css", source("src", "styles", "provimux.css")));

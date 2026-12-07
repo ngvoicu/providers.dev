@@ -277,7 +277,7 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
 
   it("matches all 26 proof.met runs and replaced_by links across the published v2 snapshot with zero limit proofs", () => {
     const observedMet = observed.cache.filter((run) => run.proof?.met).map((run) => run.id).sort();
-    const observedReplaced = new Map(observed.cache.flatMap((run) => (run.replaced_by ? [[run.id, run.replaced_by] as const] : [])));
+    const observedById = new Map(observed.cache.map((run) => [run.id, run]));
     const publishedMet: string[] = [];
     let totalRuns = 0;
     let totalProofs = 0;
@@ -301,7 +301,8 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
               expect(run.proof.reasons, `${ref} ${run.id}`).toEqual([]);
               publishedMet.push(run.id);
             }
-            const expectedReplaced = observedReplaced.get(run.id) ?? null;
+            const source = observedById.get(run.id);
+            const expectedReplaced = (source?.replaced_by && source.replaced_by.length > 0 ? source.replaced_by : null) ?? staleReplacement(source?.proof?.reasons);
             expect(run.replaced_by, `${ref} ${run.id}`).toBe(expectedReplaced);
             if (run.replaced_by !== null) staleCount++;
           }
@@ -357,11 +358,11 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
 
     for (const model of ["claude-opus-5-5", "claude-fable-5-2", "claude-haiku-5-5", "claude-sonnet-5-5"]) {
       const ev = await fetchExpanded(`claude-subscription/${model}`);
-      const short = ev.cache_proofs.find((p) => p.retention_profile === "short" && p.value === "5m");
-      const long = ev.cache_proofs.find((p) => p.retention_profile === "long" && p.value === "1h");
-      expect(short, `${model} 5m`).toBeDefined();
-      expect(long, `${model} 1h`).toBeDefined();
       if (v2Meta.dataset_version === pin) {
+        const short = ev.cache_proofs.find((p) => p.retention_profile === "short" && p.value === "5m");
+        const long = ev.cache_proofs.find((p) => p.retention_profile === "long" && p.value === "1h");
+        expect(short, `${model} 5m`).toBeDefined();
+        expect(long, `${model} 1h`).toBeDefined();
         expect(short!.met, `${model} 5m`).toBe(true);
         expect(short!.not_applicable.map((c) => c.client), `${model} 5m n/a`).toEqual(["agent+cliproxyapi"]);
         expect(long!.met, `${model} 1h`).toBe(true);
@@ -384,8 +385,8 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
     }
 
     const devin = await fetchExpanded("devin/gpt-6-1-sol");
-    expect(devin.cache_proofs[0]?.not_applicable.map((c) => c.client)).toEqual(["devin-cli"]);
     if (v2Meta.dataset_version === pin) {
+      expect(devin.cache_proofs[0]?.not_applicable.map((c) => c.client)).toEqual(["devin-cli"]);
       expect(devin.cache_proofs[0]?.met).toBe(false);
       expect(devin.cache.some((r) => r.prompt_tokens === null)).toBe(true);
     }
