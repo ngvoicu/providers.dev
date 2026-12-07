@@ -189,14 +189,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.741,
+      "price": 1.083,
       "cache": {
        "read": 0.16,
        "write": 0
       }
      },
      "output": {
-      "price": 3.6
+      "price": 4.8
      }
     }
    },

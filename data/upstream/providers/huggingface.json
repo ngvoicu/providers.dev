@@ -3701,13 +3701,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.5,
       "cache": {
-       "read": 0.025
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.5
+      "price": 1
      }
     }
    },
@@ -4168,6 +4168,89 @@
    },
    "open_weights": true,
    "last_updated": "2024-12-26",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-ai/DeepSeek-V3-0324": {
+   "id": "deepseek-ai/DeepSeek-V3-0324",
+   "name": "DeepSeek V3 0324",
+   "description": "March 2025 checkpoint of DeepSeek-V3 with improved reasoning and coding",
+   "type": "chat",
+   "family": "deepseek",
+   "canonical_id": "deepseek/deepseek-v3-0324",
+   "release_date": "2025-03-24",
+   "limit": {
+    "context": 131072,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 2.625
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-03-24",
    "recommended_api": "chat-completions"
   },
   "deepseek-ai/DeepSeek-V3.1": {
@@ -5398,13 +5481,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0675,
+      "price": 0.07,
       "cache": {
-       "read": 0.0375
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.24
      }
     }
    },
@@ -5832,13 +5915,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.12,
       "cache": {
-       "read": 0.012
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.36
      }
     }
    },
@@ -7294,13 +7377,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.253,
+      "price": 1.34,
       "cache": {
-       "read": 0.18
+       "read": 0.134
       }
      },
      "output": {
-      "price": 8.1
+      "price": 6.7
      }
     }
    },
@@ -7819,7 +7902,7 @@
      "input": {
       "price": 0.03,
       "cache": {
-       "read": 0.015
+       "read": 0.03
       }
      },
      "output": {
@@ -9289,13 +9372,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0356,
+      "price": 0.0375,
       "cache": {
-       "read": 0.03
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.0815
+      "price": 0.125
      }
     }
    },

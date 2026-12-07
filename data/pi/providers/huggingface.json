@@ -12,9 +12,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.9,
-    "output": 2.7,
-    "cacheRead": 0.027,
+    "input": 0.8,
+    "output": 2.5,
+    "cacheRead": 0.03,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -85,6 +85,29 @@
    },
    "contextWindow": 128000,
    "maxTokens": 128000,
+   "compat": {
+    "supportsStrictMode": true
+   },
+   "type": "chat"
+  },
+  "LiquidAI/LFM3-1.7B": {
+   "id": "LiquidAI/LFM3-1.7B",
+   "name": "LFM3-1.7B",
+   "api": "openai-completions",
+   "provider": "huggingface",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "reasoning": true,
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0.08,
+    "output": 0.2,
+    "cacheRead": 0.02,
+    "cacheWrite": 0
+   },
+   "contextWindow": 262144,
+   "maxTokens": 8192,
    "compat": {
     "supportsStrictMode": true
    },
@@ -870,7 +893,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": "low",
     "medium": "medium",
@@ -933,6 +956,49 @@
    },
    "type": "chat"
   },
+  "Qwen/Qwen4-35B-A3B": {
+   "id": "Qwen/Qwen4-35B-A3B",
+   "name": "Qwen4 35B-A3B",
+   "api": "openai-completions",
+   "provider": "huggingface",
+   "baseUrl": "https://router.huggingface.co/v1",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.04,
+    "output": 0.3,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "compat": {
+    "supportsStrictMode": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": null
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "RadixArk/DaisyRose-27B": {
    "id": "RadixArk/DaisyRose-27B",
    "name": "DaisyRose-27B",
@@ -956,7 +1022,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": "low",
     "medium": "medium",
@@ -1241,6 +1307,15 @@
    "compat": {
     "supportsStrictMode": true
    },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": null,
+    "medium": null,
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": null
+   },
    "type": "chat"
   },
   "deepseek-ai/DeepSeek-V4-Flash-0731": {
@@ -1254,9 +1329,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.07,
-    "output": 0.14,
-    "cacheRead": 0.014,
+    "input": 0.06,
+    "output": 0.18,
+    "cacheRead": 0.015,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1265,9 +1340,9 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
-    "low": null,
+    "low": "low",
     "medium": null,
     "high": "high",
     "xhigh": null,
@@ -1298,7 +1373,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -1340,12 +1415,12 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": null,
     "medium": null,
     "high": "high",
-    "xhigh": null,
+    "xhigh": "xhigh",
     "max": null
    },
    "type": "chat"
@@ -1372,7 +1447,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -1394,7 +1469,7 @@
     "image"
    ],
    "cost": {
-    "input": 0.0505,
+    "input": 0.0503,
     "output": 0.48,
     "cacheRead": 0.018,
     "cacheWrite": 0
@@ -1410,7 +1485,7 @@
     "low": "low",
     "medium": null,
     "high": "high",
-    "xhigh": "xhigh",
+    "xhigh": null,
     "max": "max"
    },
    "inputLimits": {
@@ -1437,9 +1512,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.02,
-    "output": 0.2,
-    "cacheRead": 0.001,
+    "input": 0.051,
+    "output": 0.25,
+    "cacheRead": 0.0021,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -1448,7 +1523,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
+    "off": "none",
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -1582,9 +1657,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.066,
-    "output": 0.238,
-    "cacheRead": 0.033,
+    "input": 0.0675,
+    "output": 0.225,
+    "cacheRead": 0.0375,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -2207,9 +2282,9 @@
     "image"
    ],
    "cost": {
-    "input": 1.34,
-    "output": 6.7,
-    "cacheRead": 0.134,
+    "input": 0.253,
+    "output": 8.1,
+    "cacheRead": 0.18,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2619,13 +2694,13 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": null,
-    "minimal": null,
+    "off": "none",
+    "minimal": "minimal",
     "low": "low",
     "medium": "medium",
     "high": "high",
     "xhigh": null,
-    "max": null
+    "max": "max"
    },
    "inputLimits": {
     "images": {
@@ -2705,7 +2780,7 @@
     "supportsStrictMode": true
    },
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "minimal": "minimal",
     "low": "low",
     "medium": "medium",
@@ -2746,6 +2821,15 @@
    "maxTokens": 524288,
    "compat": {
     "supportsStrictMode": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": "minimal",
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
    },
    "inputLimits": {
     "images": {
@@ -2862,15 +2946,24 @@
     "text"
    ],
    "cost": {
-    "input": 0.0069,
-    "output": 2.61,
-    "cacheRead": 0,
+    "input": 0.5625,
+    "output": 1.8,
+    "cacheRead": 0.105,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
    "maxTokens": 131072,
    "compat": {
     "supportsStrictMode": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": null,
+    "medium": null,
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": null
    },
    "type": "chat"
   },

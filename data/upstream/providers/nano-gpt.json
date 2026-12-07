@@ -4424,6 +4424,75 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "TEE/qwen4-35b-a3b-uncensored": {
+   "id": "TEE/qwen4-35b-a3b-uncensored",
+   "name": "Qwen4 35B A3B Uncensored TEE",
+   "description": "Qwen4 35B A3B Uncensored TEE is Phala's uncensored LoRA for Qwen4 35B A3B (PhalaCloud/Qwen4-35B-A3B-Uncensored-LoRA), running inside a TEE (Trusted Execution Environment) with provider attestation and signed completion receipts. It is a separate model from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored Fast by Heabsy, with different weights. Supports text, image, and video input, tool calling, structured output, toggleable reasoning (on by default), and a 1M-token context window with up to 131,072 output tokens.",
+   "type": "chat",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-07",
+   "recommended_api": "chat-completions"
+  },
   "TheDrummer/artemis-31b-v1.2": {
    "id": "TheDrummer/artemis-31b-v1.2",
    "name": "Artemis 31B v1.2",
@@ -5390,6 +5459,80 @@
    "open_weights": true,
    "knowledge": "2026-06-18",
    "last_updated": "2026-10-03",
+   "recommended_api": "chat-completions"
+  },
+  "alibaba/qwen-flash": {
+   "id": "alibaba/qwen-flash",
+   "name": "Qwen Flash",
+   "description": "Efficient Qwen model for fast chat, extraction, and high-volume workloads",
+   "type": "chat",
+   "family": "qwen-flash",
+   "canonical_id": "alibaba/qwen-flash",
+   "release_date": "2025-07-28",
+   "limit": {
+    "context": 995904,
+    "input": 995904,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05,
+      "cache": {
+       "read": 0.01,
+       "write": 0.063
+      }
+     },
+     "output": {
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-04",
+   "last_updated": "2025-07-28",
    "recommended_api": "chat-completions"
   },
   "amazon/ergo-1.0": {
@@ -8786,118 +8929,6 @@
    "last_updated": "2026-03-01",
    "recommended_api": "chat-completions"
   },
-  "arnict/sillying-beta": {
-   "id": "arnict/sillying-beta",
-   "name": "Sillying Beta",
-   "description": "Arnict retains prompts, thinking traces and outputs for failure analysis and to improve future versions; they are not used for training. You earn $0.09 per million uncached input tokens, $0.0225 per million cached input tokens and $0.45 per million output tokens, credited to your balance immediately after each completed reply; using it costs nothing. Choose this model only for content you are willing to share with Arnict. Not available with zero-data-retention settings or Private Mode. Sillying Beta is an early roleplay fine-tune of Inkling-2-Mini (26.4B total / 5.4B active MoE, MXFP8), with a 131,072-token context and up to 16,384 output tokens. Long chats may repeat. A shared $1,000 weekly payout limit applies, starting Monday 00:00 UTC. If the next payout would exceed it, payouts pause until manually resumed; requests while paused are not paid automatically. Using the model remains free.",
-   "type": "chat",
-   "release_date": "2026-12-04",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0,
-      "cache": {
-       "read": 0
-      }
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-04",
-   "recommended_api": "chat-completions"
-  },
-  "arnict/sillying-beta:thinking": {
-   "id": "arnict/sillying-beta:thinking",
-   "name": "Sillying Beta Thinking",
-   "description": "Arnict retains prompts, thinking traces and outputs for failure analysis and to improve future versions; they are not used for training. You earn $0.09 per million uncached input tokens, $0.0225 per million cached input tokens and $0.45 per million output tokens, credited to your balance immediately after each completed reply; using it costs nothing. Choose this model only for content you are willing to share with Arnict. Not available with zero-data-retention settings or Private Mode. Sillying Beta is an early roleplay fine-tune of Inkling-2-Mini (26.4B total / 5.4B active MoE, MXFP8), with a 131,072-token context and up to 16,384 output tokens. Long chats may repeat. A shared $1,000 weekly payout limit applies, starting Monday 00:00 UTC. If the next payout would exceed it, payouts pause until manually resumed; requests while paused are not paid automatically. Using the model remains free.",
-   "type": "chat",
-   "release_date": "2026-12-04",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0,
-      "cache": {
-       "read": 0
-      }
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-04",
-   "recommended_api": "chat-completions"
-  },
   "astorias/kimi-k3.1-pro-uncensored": {
    "id": "astorias/kimi-k3.1-pro-uncensored",
    "name": "Kimi K3.1 Pro Uncensored (Astorias)",
@@ -11007,13 +11038,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.06,
       "cache": {
-       "read": 0.013
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.18
      }
     }
    },
@@ -11080,13 +11111,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.06,
       "cache": {
-       "read": 0.013
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.18
      }
     }
    },
@@ -12136,7 +12167,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.011
+       "read": 0.046
       }
      },
      "output": {
@@ -12418,7 +12449,7 @@
      "input": {
       "price": 0.33,
       "cache": {
-       "read": 0.009
+       "read": 0.046
       }
      },
      "output": {
@@ -16796,13 +16827,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0675,
+      "price": 0.07,
       "cache": {
-       "read": 0.0375
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.225
+      "price": 0.24
      }
     }
    },
@@ -17172,6 +17203,72 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-16",
+   "recommended_api": "chat-completions"
+  },
+  "heabsy/qwen4-35b-a3b-unc-fast": {
+   "id": "heabsy/qwen4-35b-a3b-unc-fast",
+   "name": "Qwen4 35B A3B Uncensored Fast by Heabsy",
+   "description": "Heabsy's NVFP4 uncensored build of Qwen4 35B A3B (heabsy/Qwen4-35B-A3B-Uncensored), hosted in the US. Supports text and image input, tool calling, JSON output, optional toggleable reasoning (off by default), and a 1M-token context window with up to 131,072 output tokens. This named build is separate from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored TEE.",
+   "type": "chat",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.181,
+      "cache": {
+       "read": 0.0181
+      }
+     },
+     "output": {
+      "price": 1.0952
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
    "recommended_api": "chat-completions"
   },
   "hemmingway/hemmingway-1": {
@@ -22824,7 +22921,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -22857,6 +22954,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -29105,13 +29207,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.018,
+      "price": 0.03,
       "cache": {
-       "read": 0.009
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.09
+      "price": 0.14
      }
     }
    },
@@ -32775,7 +32877,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -32814,6 +32916,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -34072,8 +34179,8 @@
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
    "release_date": "2026-04-17",
    "limit": {
-    "context": 1048576,
-    "input": 1048576,
+    "context": 262144,
+    "input": 262144,
     "output": 65536
    },
    "capabilities": {
@@ -34150,8 +34257,8 @@
    "canonical_id": "alibaba/qwen3.6-35b-a3b",
    "release_date": "2026-04-17",
    "limit": {
-    "context": 1048576,
-    "input": 1048576,
+    "context": 262144,
+    "input": 262144,
     "output": 65536
    },
    "capabilities": {
@@ -37161,6 +37268,252 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-04",
+   "recommended_api": "chat-completions"
+  },
+  "routerhub/gemma-4-26b-uncensored": {
+   "id": "routerhub/gemma-4-26b-uncensored",
+   "name": "Gemma 4 26B Uncensored (RouterHub)",
+   "description": "RouterHub's uncensored Gemma 4 26B A4B variant for text-only chat, creative writing, and long-context roleplay with a 262K-token context window.",
+   "type": "chat",
+   "family": "gemma",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 262144,
+    "input": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.19,
+      "cache": {
+       "read": 0.19
+      }
+     },
+     "output": {
+      "price": 0.88
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "chat-completions"
+  },
+  "routerhub/glm-5.3-flash-uncensored-roleplay": {
+   "id": "routerhub/glm-5.3-flash-uncensored-roleplay",
+   "name": "GLM 5.3 Flash Uncensored Roleplay (RouterHub)",
+   "description": "RouterHub's uncensored GLM 5.3 Flash variant tuned for text roleplay, character dialogue, and creative writing. It always reasons, supports low, high, or max effort, and supports tool calling with a 524K-token context window.",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 524288,
+    "input": 524288,
+    "output": 128000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.12
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "chat-completions"
+  },
+  "routerhub/qwen4-abliterated": {
+   "id": "routerhub/qwen4-abliterated",
+   "name": "Qwen4 Abliterated (RouterHub)",
+   "description": "RouterHub's abliterated Qwen4 variant with a 1M-token context window, 128K output limit, default reasoning (can be disabled), tool calling, and structured output.",
+   "type": "chat",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "chat-completions"
+  },
+  "routerhub/qwen4-uncensored-roleplay": {
+   "id": "routerhub/qwen4-uncensored-roleplay",
+   "name": "Qwen4 Uncensored Roleplay (RouterHub)",
+   "description": "RouterHub's uncensored Qwen4 35B A3B roleplay variant for character dialogue, creative writing, and long-context text workflows with optional reasoning, tool calling, and structured output.",
+   "type": "chat",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.025
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
    "recommended_api": "chat-completions"
   },
   "sakana/fugu-max": {

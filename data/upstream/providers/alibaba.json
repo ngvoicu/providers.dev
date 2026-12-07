@@ -778,13 +778,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.283,
       "cache": {
        "read": 0.006
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.131
      }
     },
     "multipliers": [
@@ -8726,20 +8726,20 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.5,
+      "price": 1.413,
       "cache": {
-       "read": 0.075,
+       "read": 0.071,
        "explicit": {
-        "read": 0.075,
+        "read": 0.071,
         "write": {
-         "5m": 1.875,
-         "1h": 3
+         "5m": 1.767,
+         "1h": 2.827
         }
        }
       }
      },
      "output": {
-      "price": 4.5
+      "price": 4.24
      }
     },
     "web_search": {
