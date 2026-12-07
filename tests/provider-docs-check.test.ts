@@ -501,6 +501,160 @@ describe("fetchDocPage: HTTP errors, timeouts, bot challenges, and HTML fallback
     if (!rBig.ok) expect(rBig.error).toContain("exceeds");
   });
 
+  it("cancels an unbounded chunked stream without Content-Length (or with a lying header) as soon as bytes exceed maxBytes", async () => {
+    let pulls = 0;
+    let cancelled = false;
+    const encoder = new TextEncoder();
+    const makeStreamResponse = (headers?: HeadersInit) =>
+      new Response(
+        new ReadableStream<Uint8Array>(
+          {
+            pull(controller) {
+              pulls += 1;
+              controller.enqueue(encoder.encode("a".repeat(40)));
+            },
+            cancel() {
+              cancelled = true;
+            },
+          },
+          { highWaterMark: 0 },
+        ),
+        { status: 200, headers },
+      );
+
+    const res = await fetchDocPage(url, mockFetchFromMap({ [`${url}.md`]: () => makeStreamResponse({ "content-type": "text/markdown" }) }), { maxBytes: 100 });
+    expect(res.ok).toBe(false);
+    if (!res.ok) expect(res.error).toContain("exceeds");
+    expect(cancelled).toBe(true);
+    expect(pulls).toBe(3);
+
+    // Lying small Content-Length header is still cut off mid-stream.
+    pulls = 0;
+    cancelled = false;
+    const lying = await fetchDocPage(
+      url,
+      mockFetchFromMap({ [`${url}.md`]: () => makeStreamResponse({ "content-type": "text/markdown", "content-length": "10" }) }),
+      { maxBytes: 100 },
+    );
+    expect(lying.ok).toBe(false);
+    expect(cancelled).toBe(true);
+    expect(pulls).toBe(3);
+
+    // Exact byte boundary and a 4-byte UTF-8 sequence split across chunks decode cleanly.
+    const rocket = encoder.encode("hi 🚀");
+    const splitStream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(rocket.slice(0, 5));
+        controller.enqueue(rocket.slice(5));
+        controller.close();
+      },
+    });
+    const exact = await fetchDocPage(
+      url,
+      mockFetchFromMap({ [`${url}.md`]: () => new Response(splitStream, { status: 200, headers: { "content-type": "text/markdown" } }) }),
+      { maxBytes: rocket.byteLength },
+    );
+    expect(exact).toMatchObject({ ok: true, body: "hi 🚀" });
+  });
+
+  it("rejects non-https initial URLs (http, file, ftp, javascript) without invoking fetch", async () => {
+    const seen: string[] = [];
+    const fetcher = (async (input: RequestInfo | URL) => {
+      seen.push(String(input));
+      return new Response("should not be called", { status: 200 });
+    }) as typeof fetch;
+    for (const bad of [
+      "http://platform.claude.com/docs/en/about-claude/pricing",
+      "file:///etc/passwd",
+      "ftp://example.com/pricing.md",
+      "javascript:alert(1)",
+    ]) {
+      const res = await fetchDocPage(bad, fetcher);
+      expect(res.ok, bad).toBe(false);
+      if (!res.ok) {
+        expect(res.httpStatus, bad).toBeNull();
+        expect(res.error, bad).toMatch(/unsupported URL protocol/);
+      }
+    }
+    expect(seen).toEqual([]);
+  });
+
+  it("follows valid https redirects with redirect=manual and blocks non-https hops, loops, missing Location, and excess hops", async () => {
+    const moved = "https://platform.claude.com/docs/en/models/opus-5-5/specs.md";
+    const seen: { url: string; redirect: RequestRedirect | undefined }[] = [];
+    const okRedirectFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      const target = String(input);
+      seen.push({ url: target, redirect: init?.redirect });
+      if (target === `${url}.md`) {
+        return new Response(null, { status: 301, headers: { location: "/docs/en/models/opus-5-5/specs.md" } });
+      }
+      return new Response("# Specs", { status: 200, headers: { "content-type": "text/markdown" } });
+    }) as typeof fetch;
+    const followed = await fetchDocPage(url, okRedirectFetch);
+    expect(followed).toMatchObject({ ok: true, fetchUrl: `${url}.md`, finalUrl: moved, redirected: true, body: "# Specs" });
+    expect(seen).toEqual([
+      { url: `${url}.md`, redirect: "manual" },
+      { url: moved, redirect: "manual" },
+    ]);
+
+    // Refuse non-https redirect targets without calling fetch on them.
+    for (const badTarget of [
+      "http://platform.claude.com/docs/en/models/opus-5-5/overview.md",
+      "file:///etc/passwd",
+      "ftp://example.com/doc.md",
+      "javascript:alert(1)",
+    ]) {
+      const calls: string[] = [];
+      const downgradeFetch = (async (input: RequestInfo | URL) => {
+        calls.push(String(input));
+        return new Response(null, { status: 302, headers: { location: badTarget } });
+      }) as typeof fetch;
+      const refused = await fetchDocPage(url, downgradeFetch);
+      expect(refused.ok, badTarget).toBe(false);
+      if (!refused.ok) {
+        expect(refused.httpStatus, badTarget).toBe(302);
+        expect(refused.finalUrl, badTarget).toBeNull();
+        expect(refused.error, badTarget).toMatch(/refused redirect to unsupported protocol/);
+      }
+      expect(calls, badTarget).toEqual([`${url}.md`]);
+    }
+
+    // Redirect loop stops immediately on revisiting a URL.
+    const loopCalls: string[] = [];
+    const loopFetch = (async (input: RequestInfo | URL) => {
+      const target = String(input);
+      loopCalls.push(target);
+      return new Response(null, { status: 302, headers: { location: target === `${url}.md` ? moved : `${url}.md` } });
+    }) as typeof fetch;
+    const looped = await fetchDocPage(url, loopFetch);
+    expect(looped).toMatchObject({ ok: false, httpStatus: 302, redirected: true, error: "redirect loop detected" });
+    expect(loopCalls).toEqual([`${url}.md`, moved]);
+
+    // Exceeding maxRedirects is refused cleanly.
+    let hop = 0;
+    const chainFetch = (async () => {
+      hop += 1;
+      return new Response(null, { status: 307, headers: { location: `https://platform.claude.com/hop-${hop}.md` } });
+    }) as typeof fetch;
+    const tooMany = await fetchDocPage(url, chainFetch, { maxRedirects: 2 });
+    expect(tooMany).toMatchObject({ ok: false, httpStatus: 307, redirected: true, error: "too many redirects (limit 2)" });
+    expect(hop).toBe(3);
+
+    // Missing Location header fails cleanly without throwing.
+    const noLoc = await fetchDocPage(url, (async () => new Response(null, { status: 302 })) as typeof fetch);
+    expect(noLoc).toMatchObject({ ok: false, httpStatus: 302, error: "HTTP 302 (redirect missing Location header)" });
+
+    // Stubbed response whose final response.url is http: is also refused.
+    const sneakyFetch = (async () => {
+      const res = new Response("# sneaky", { status: 200, headers: { "content-type": "text/markdown" } });
+      Object.defineProperty(res, "url", { value: "http://platform.claude.com/downgraded.md" });
+      return res;
+    }) as typeof fetch;
+    const sneaky = await fetchDocPage(url, sneakyFetch);
+    expect(sneaky.ok).toBe(false);
+    if (!sneaky.ok) expect(sneaky.error).toMatch(/refused redirect to unsupported protocol \(http:\)/);
+  });
+
   it("falls back once to HTML when .md returns 404 or 406, and confirms a valid HTML page", async () => {
     const html = `<!doctype html><html><head><link rel="canonical" href="${url}"></head><body>
       <h3>Model IDs</h3><table><tr><th>Platform</th><th>Model ID</th></tr><tr><td>Claude API</td><td><code>claude-opus-5-5</code></td></tr></table>
@@ -578,6 +732,49 @@ describe("mergeDocsCheckFile: last-confirmed preservation and 7-day cadence", ()
 
     const day2 = mergeDocsCheckFile(day1.file, { schema: 1, sets: { "anthropic-docs": failSet("2026-12-09") } }, "2026-12-09");
     expect(day2.changed).toBe(false);
+  });
+
+  it("keeps preserved sets byte-identical without re-dating confirmed dates after 7 days or with force", () => {
+    const ccSet = (today: string) =>
+      checkProviderDocsSet({ file: claudeCodeFile, fetched: allFixturePages(claudeCodeFile, CLAUDE_CODE_FIXTURES), today });
+    const day0 = mergeDocsCheckFile(
+      undefined,
+      { schema: 1, sets: { "anthropic-docs": confirmedSet("2026-12-06"), "claude-code-docs": ccSet("2026-12-06") } },
+      "2026-12-06",
+    );
+    const originalAnthropicJson = JSON.stringify(day0.file.sets["anthropic-docs"]);
+
+    // Day +9 (>= 7 days): only claude-code-docs is checked; anthropic-docs stays byte-identical at 2026-12-06.
+    const day9 = mergeDocsCheckFile(
+      day0.file,
+      { schema: 1, sets: { "claude-code-docs": ccSet("2026-12-15") } },
+      "2026-12-15",
+      { preserveSets: ["anthropic-docs"] },
+    );
+    expect(day9.changed).toBe(true);
+    expect(JSON.stringify(day9.file.sets["anthropic-docs"])).toBe(originalAnthropicJson);
+    expect(day9.file.sets["claude-code-docs"]!.pages["prompt-caching"]!.confirmed).toBe("2026-12-15");
+
+    // Same with force: true and even when caller also passes the preserved set inside next.sets.
+    const forced = mergeDocsCheckFile(
+      day0.file,
+      { schema: 1, sets: { "anthropic-docs": day0.file.sets["anthropic-docs"]!, "claude-code-docs": ccSet("2026-12-07") } },
+      "2026-12-07",
+      { force: true, preserveSets: ["anthropic-docs"] },
+    );
+    expect(forced.changed).toBe(true);
+    expect(JSON.stringify(forced.file.sets["anthropic-docs"])).toBe(originalAnthropicJson);
+    expect(forced.file.sets["claude-code-docs"]!.pages["prompt-caching"]!.confirmed).toBe("2026-12-07");
+
+    // Within 7 days and unchanged: changed stays false even if preserved set is >7 days old.
+    const day16Unchanged = mergeDocsCheckFile(
+      day9.file,
+      { schema: 1, sets: { "claude-code-docs": ccSet("2026-12-16") } },
+      "2026-12-16",
+      { preserveSets: ["anthropic-docs"] },
+    );
+    expect(day16Unchanged.changed).toBe(false);
+    expect(JSON.stringify(day16Unchanged.file.sets["anthropic-docs"])).toBe(originalAnthropicJson);
   });
 });
 
@@ -980,5 +1177,131 @@ describe("D7 withdrawal stickiness across inconclusive re-checks", () => {
     expect(m2.file.sets["anthropic-docs"]!.pages["opus-5-5"]!.status).toBe("differs");
     expect(m2.file.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.max_output?.status).toBe("differs");
     expect(m2.file.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.input_window?.status).toBe("confirmed");
+  });
+
+  it("runProviderDocsCheck --set=<one> leaves other stored sets byte-identical after 7 days and with force", async () => {
+    const dataDir = smallAnthropicDataDir({ withClaudeCode: true });
+    const fixtureMap: Record<string, () => Response> = {};
+    for (const [id, page] of Object.entries(anthropicFile.pages)) {
+      const body = readFileSync(join(ANTHROPIC_FIXTURES, `${id}.md`), "utf8");
+      fixtureMap[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+    }
+    for (const [id, page] of Object.entries(claudeCodeFile.pages)) {
+      const body = readFileSync(join(CLAUDE_CODE_FIXTURES, `${id}.md`), "utf8");
+      fixtureMap[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+    }
+    await runProviderDocsCheck({ dataDir, fetch: mockFetchFromMap(fixtureMap), write: true, now: () => new Date("2026-12-06T12:00:00Z") });
+    const before = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    const beforeAnthropicJson = JSON.stringify(before.sets["anthropic-docs"]);
+
+    // Day +9 with onlySet="claude-code-docs": anthropic URLs are not fetched and its snapshot entry is byte-identical.
+    const fetchedDay9: string[] = [];
+    const trackingFetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+      fetchedDay9.push(String(input));
+      return mockFetchFromMap(fixtureMap)(input, init);
+    }) as typeof fetch;
+    const rDay9 = await runProviderDocsCheck({
+      dataDir,
+      fetch: trackingFetch,
+      write: true,
+      onlySet: "claude-code-docs",
+      now: () => new Date("2026-12-15T12:00:00Z"),
+    });
+    expect(rDay9.changed).toBe(true);
+    expect(fetchedDay9.every((u) => u.startsWith("https://code.claude.com/"))).toBe(true);
+    const afterDay9 = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(JSON.stringify(afterDay9.sets["anthropic-docs"])).toBe(beforeAnthropicJson);
+    for (const page of Object.values(afterDay9.sets["anthropic-docs"]!.pages)) {
+      expect(page.confirmed).toBe("2026-12-06");
+      expect(page.checked).toBe("2026-12-06");
+    }
+    expect(afterDay9.sets["claude-code-docs"]!.pages["prompt-caching"]!.confirmed).toBe("2026-12-15");
+
+    // Forced single-set run also keeps anthropic-docs untouched.
+    const rForce = await runProviderDocsCheck({
+      dataDir,
+      fetch: mockFetchFromMap(fixtureMap),
+      write: true,
+      force: true,
+      onlySet: "claude-code-docs",
+      now: () => new Date("2026-12-16T12:00:00Z"),
+    });
+    expect(rForce.changed).toBe(true);
+    const afterForce = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(JSON.stringify(afterForce.sets["anthropic-docs"])).toBe(beforeAnthropicJson);
+    expect(afterForce.sets["claude-code-docs"]!.pages["prompt-caching"]!.confirmed).toBe("2026-12-16");
+  });
+
+  it("preserves stored set and active differs withdrawals when its authored YAML fails to parse, fails schema, or has wrong id", async () => {
+    const dataDir = smallAnthropicDataDir({ withClaudeCode: true });
+    const fullMap = (pricingHandler: () => Response): typeof fetch => {
+      const map: Record<string, () => Response> = {};
+      for (const [id, page] of Object.entries(anthropicFile.pages)) {
+        const body = readFileSync(join(ANTHROPIC_FIXTURES, `${id}.md`), "utf8");
+        map[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+      }
+      for (const [id, page] of Object.entries(claudeCodeFile.pages)) {
+        const body = readFileSync(join(CLAUDE_CODE_FIXTURES, `${id}.md`), "utf8");
+        map[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+      }
+      map[pricingUrl] = pricingHandler;
+      return mockFetchFromMap(map);
+    };
+
+    // Day 0: Haiku contradicts ($0.12 vs authored $0.10) -> differs recorded alongside claude-code-docs.
+    await sync({ dataDir, fetch: fullMap(mdOk(haikuDiffPricing)), only: "docs", now: () => new Date("2026-12-06T12:00:00Z") });
+    const before = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    const beforeAnthropicJson = JSON.stringify(before.sets["anthropic-docs"]);
+    const anthropicPath = join(dataDir, "authored/provider-docs/anthropic.yaml");
+    const goodYaml = readFileSync(anthropicPath, "utf8");
+
+    // Break anthropic.yaml in all three failure modes while claude-code.yaml stays valid and forces a snapshot write.
+    for (const [label, brokenContent, day] of [
+      ["syntax error", "id: [unterminated\n", "2026-12-15T12:00:00Z"],
+      ["schema error", "id: anthropic-docs\nunknown_key: true\n", "2026-12-16T12:00:00Z"],
+      ["wrong id", goodYaml.replace("id: anthropic-docs", "id: other-docs"), "2026-12-17T12:00:00Z"],
+    ] as const) {
+      writeFileSync(anthropicPath, brokenContent);
+      const logs: string[] = [];
+      const res = await sync({
+        dataDir,
+        fetch: fullMap(mdOk(basePricing)),
+        only: "docs",
+        force: true,
+        log: (line) => logs.push(line),
+        now: () => new Date(day),
+      });
+      expect(res.ok, label).toBe(true);
+      expect(res.docs?.status, label).toBe("failed");
+      expect(res.docs?.error, label).toContain("authored YAML could not be read");
+      expect(logs.some((line) => line.includes("anthropic.yaml")), label).toBe(true);
+
+      const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+      expect(Object.keys(stored.sets).sort(), label).toEqual(["anthropic-docs", "claude-code-docs"]);
+      expect(JSON.stringify(stored.sets["anthropic-docs"]), label).toBe(beforeAnthropicJson);
+      expect(stored.sets["claude-code-docs"]!.pages["prompt-caching"]!.confirmed, label).toBe(day.slice(0, 10));
+    }
+
+    // Restore anthropic.yaml unchanged; publish surfaces provider-docs-unreadable from sync-status AND keeps Haiku withdrawn.
+    writeFileSync(anthropicPath, goodYaml);
+    const pubBeforeRetry = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-17T12:05:00Z") });
+    expect(pubBeforeRetry.ok).toBe(true);
+    const metaBeforeRetry = readPublished(dataDir).meta;
+    expect(metaBeforeRetry.issues.some((i) => i.code === "provider-docs-unreadable" && i.message.includes("authored YAML could not be read"))).toBe(true);
+    expect(metaBeforeRetry.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-haiku-5-5#price"]);
+
+    // Next sync hits HTTP 403 on pricing: preserved differs stays sticky and Haiku stays withdrawn!
+    const afterRestore403 = await sync({
+      dataDir,
+      fetch: fullMap(() => new Response("forbidden", { status: 403 })),
+      only: "docs",
+      now: () => new Date("2026-12-18T12:00:00Z"),
+    });
+    expect(afterRestore403.ok).toBe(true);
+    const pubAfter403 = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-18T12:05:00Z") });
+    expect(pubAfter403.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price.source).toBe("models.dev");
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-haiku-5-5#price"]);
   });
 });

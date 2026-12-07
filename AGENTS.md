@@ -238,8 +238,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   `provider-docs-differs`; the documentation's value is still the safe value. A value a page does not state is left
   out, never `null`. Every value and quote is checked against the saved copies of the pages in
   `tests/fixtures/provider-docs/` (`tests/provider-docs.test.ts`): read a changed page again, change the value and its
-  `read`, and replace the copy, in one commit. The check of the live pages (which withdraws a value the live page
-  contradicts and never publishes one) is not built yet.
+  `read`, and replace the copy, in one commit. The check of the live pages (`npm run check:docs`, `sync --only=docs`)
+  compares each set against its live URLs into `data/sources/provider-docs.json`, withdraws any value the live page
+  contradicts (without publishing scraped values), and degrades cleanly on transient errors.
 - The effort of an entry (API 1.28.0, `src/core/effort.ts`) is worked out once into `providers_dev.effort` (the
   summary's `effort`, the readings' `effort_updates`, `default_effort` and `effort_by_api`). Whether the effort may
   change mid-conversation is the entry's `effort_updates` as published (models.dev's, or a correction's with the

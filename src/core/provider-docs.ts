@@ -626,6 +626,9 @@ export function daysBetween(earlier: string, later: string): number {
  *   a clean fresh read (`confirmed`, or a new `differs`) or an authored edit (`authored_sha256` change) clears it.
  * - Preserves the last `confirmed` day on `unreadable` (including `fetch_failed`) and `differs` so transient errors
  *   never wipe out the prior confirmation date.
+ * - Keeps any set named in `options.preserveSets` verbatim from `previous` (never re-dating `confirmed` or clearing
+ *   `differs`, even after `intervalDays` or with `force: true`), so partial runs (`--set=<id>`), unsupported sets,
+ *   and unparseable authored YAML files never mutate or drop unread sets.
  * - Keeps the previous page entry untouched when status/diagnostics/authored fingerprint are unchanged and (for
  *   `confirmed`) the stored `confirmed` day is less than 7 days old — unless `force` is true — so daily "still the
  *   same" sync runs do not produce empty commits.
@@ -634,16 +637,27 @@ export function mergeDocsCheckFile(
   previous: ProviderDocsCheckFile | undefined,
   next: ProviderDocsCheckFile,
   today: string,
-  options: { force?: boolean; intervalDays?: number } = {},
+  options: { force?: boolean; intervalDays?: number; preserveSets?: readonly string[] | ReadonlySet<string> } = {},
 ): { file: ProviderDocsCheckFile; changed: boolean } {
   const force = options.force === true;
   const intervalDays = options.intervalDays ?? DOCS_CONFIRM_INTERVAL_DAYS;
+  const preserved = new Set(options.preserveSets ?? []);
   const sets: Record<string, ProviderDocsSetCheck> = {};
   const isInconclusive = (status: PageStatus): boolean => status === "unreadable" || status === "unchecked";
+  const setIds = new Set(Object.keys(next.sets));
+  if (previous) {
+    for (const setId of preserved) {
+      if (Object.hasOwn(previous.sets, setId)) setIds.add(setId);
+    }
+  }
 
-  for (const setId of Object.keys(next.sets).sort()) {
-    const nextSet = next.sets[setId]!;
+  for (const setId of [...setIds].sort()) {
     const prevSet = previous?.sets[setId];
+    if (preserved.has(setId) && prevSet !== undefined) {
+      sets[setId] = prevSet;
+      continue;
+    }
+    const nextSet = next.sets[setId]!;
     const pages: Record<string, ProviderDocsPageCheck> = {};
     const keptPages = new Set<string>();
     const stuckPages = new Set<string>();

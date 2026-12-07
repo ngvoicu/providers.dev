@@ -499,8 +499,8 @@ export async function sync(input: SyncOptions): Promise<SyncReport> {
           ...(options.log ? { log: options.log } : {}),
           env: process.env,
         });
-        if (checked.loadErrors.length > 0 && checked.checkedSets === 0) {
-          docs = { status: "failed", error: DOCS_REASONS.authored };
+        if (checked.loadErrors.length > 0) {
+          docs = { status: "failed", error: DOCS_REASONS.authored, ...(checked.summary.length > 0 ? { summary: checked.summary } : {}) };
           docsRecord = { last_attempt_at: options.now().toISOString(), status: "failed", error: DOCS_REASONS.authored };
           return;
         }

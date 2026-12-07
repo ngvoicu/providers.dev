@@ -25,6 +25,8 @@ import { pretty, sha256, writeFileAtomic } from "./files.ts";
 
 /** Refuse doc responses above 4 MB (prompt-caching.md is ~156 KB). */
 export const DOCS_MAX_BYTES = 4 * 1024 * 1024;
+/** Maximum `https:` redirects followed manually per request. */
+export const DOCS_MAX_REDIRECTS = 5;
 /** Request + body read timeout per page. */
 export const DOCS_TIMEOUT_MS = 20_000;
 /** Polite, honest User-Agent (never spoofs a browser). */
@@ -65,6 +67,7 @@ export interface ProviderDocsMetaFile {
 export interface FetchDocOptions {
   timeoutMs?: number;
   maxBytes?: number;
+  maxRedirects?: number;
   userAgent?: string;
   preferMarkdown?: boolean;
 }
@@ -84,45 +87,202 @@ const shortContentType = (raw: string | null): string | null => {
   return trimmed.length > 120 ? trimmed.slice(0, 120) : trimmed;
 };
 
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+async function cancelBody(response: Response): Promise<void> {
+  try {
+    await response.body?.cancel();
+  } catch {
+    // Ignore stream cancel errors on rejected or redirected responses.
+  }
+}
+
+async function readBodyCapped(
+  response: Response,
+  maxBytes: number,
+): Promise<{ ok: true; body: string } | { ok: false; kind: "oversize"; bytes: number } | { ok: false; kind: "error"; message: string }> {
+  if (!response.body) return { ok: true, body: "" };
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder("utf-8");
+  let totalBytes = 0;
+  let body = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value || value.byteLength === 0) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        try {
+          await reader.cancel();
+        } catch {
+          // Ignore cancel errors once the byte cap is enforced.
+        }
+        return { ok: false, kind: "oversize", bytes: totalBytes };
+      }
+      body += decoder.decode(value, { stream: true });
+    }
+    body += decoder.decode();
+    return { ok: true, body };
+  } catch (error) {
+    try {
+      await reader.cancel();
+    } catch {
+      // Ignore cancel errors after a read failure.
+    }
+    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+    return { ok: false, kind: "error", message };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function readOnce(
   requestUrl: string,
   expectedFormat: "markdown" | "html",
   fetcher: typeof fetch,
   timeoutMs: number,
   maxBytes: number,
+  maxRedirects: number,
   userAgent: string,
 ): Promise<FetchedDocPage> {
   const accept =
     expectedFormat === "markdown"
       ? "text/markdown, text/plain;q=0.9, */*;q=0.1"
       : "text/html, text/markdown;q=0.9, */*;q=0.1";
+  const signal = AbortSignal.timeout(timeoutMs);
+  const visited = new Set<string>([requestUrl]);
+  let currentUrl = requestUrl;
+  let hopCount = 0;
+  let redirected = false;
   let response: Response;
-  let body: string;
+
+  for (;;) {
+    try {
+      response = await fetcher(currentUrl, {
+        headers: { Accept: accept, "User-Agent": userAgent },
+        redirect: "manual",
+        signal,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+      const isTimeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: redirected ? currentUrl : null,
+        redirected,
+        httpStatus: null,
+        contentType: null,
+        error: isTimeout ? `request timed out after ${timeoutMs} ms` : `fetch error (${message.slice(0, 180)})`,
+      };
+    }
+
+    if (!REDIRECT_STATUSES.has(response.status)) break;
+
+    const contentType = shortContentType(response.headers.get("content-type"));
+    const location = response.headers.get("location");
+    await cancelBody(response);
+    if (!location) {
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: currentUrl,
+        redirected,
+        httpStatus: response.status,
+        contentType,
+        error: `HTTP ${response.status} (redirect missing Location header)`,
+      };
+    }
+    let nextParsed: URL;
+    try {
+      nextParsed = new URL(location, currentUrl);
+    } catch {
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: currentUrl,
+        redirected,
+        httpStatus: response.status,
+        contentType,
+        error: "invalid redirect URL",
+      };
+    }
+    if (nextParsed.protocol !== "https:") {
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: redirected ? currentUrl : null,
+        redirected,
+        httpStatus: response.status,
+        contentType,
+        error: `refused redirect to unsupported protocol (${nextParsed.protocol})`,
+      };
+    }
+    nextParsed.hash = "";
+    const nextUrl = nextParsed.toString();
+    if (visited.has(nextUrl)) {
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: currentUrl,
+        redirected: true,
+        httpStatus: response.status,
+        contentType,
+        error: "redirect loop detected",
+      };
+    }
+    if (hopCount >= maxRedirects) {
+      return {
+        ok: false,
+        fetchUrl: requestUrl,
+        finalUrl: currentUrl,
+        redirected: true,
+        httpStatus: response.status,
+        contentType,
+        error: `too many redirects (limit ${maxRedirects})`,
+      };
+    }
+    visited.add(nextUrl);
+    currentUrl = nextUrl;
+    hopCount += 1;
+    redirected = true;
+  }
+
+  const contentType = shortContentType(response.headers.get("content-type"));
+  const reportedUrl = response.url || currentUrl;
+  let finalUrlParsed: URL;
   try {
-    response = await fetcher(requestUrl, {
-      headers: { Accept: accept, "User-Agent": userAgent },
-      redirect: "follow",
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (error) {
-    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
-    const isTimeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    finalUrlParsed = new URL(reportedUrl);
+  } catch {
+    await cancelBody(response);
     return {
       ok: false,
       fetchUrl: requestUrl,
-      finalUrl: null,
-      redirected: false,
-      httpStatus: null,
-      contentType: null,
-      error: isTimeout ? `request timed out after ${timeoutMs} ms` : `fetch error (${message.slice(0, 180)})`,
+      finalUrl: redirected ? currentUrl : null,
+      redirected,
+      httpStatus: response.status,
+      contentType,
+      error: "invalid final response URL",
     };
   }
-
-  const finalUrl = response.url || requestUrl;
-  const redirected = response.redirected || canonicalDocUrl(finalUrl) !== canonicalDocUrl(requestUrl);
-  const contentType = shortContentType(response.headers.get("content-type"));
+  if (finalUrlParsed.protocol !== "https:") {
+    await cancelBody(response);
+    return {
+      ok: false,
+      fetchUrl: requestUrl,
+      finalUrl: redirected ? currentUrl : null,
+      redirected,
+      httpStatus: response.status,
+      contentType,
+      error: `refused redirect to unsupported protocol (${finalUrlParsed.protocol})`,
+    };
+  }
+  const finalUrl = reportedUrl;
+  redirected = redirected || response.redirected || canonicalDocUrl(finalUrl) !== canonicalDocUrl(requestUrl);
   const declaredLen = Number(response.headers.get("content-length") ?? "0");
   if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    await cancelBody(response);
     return {
       ok: false,
       fetchUrl: requestUrl,
@@ -134,10 +294,8 @@ async function readOnce(
     };
   }
 
-  try {
-    body = await response.text();
-  } catch (error) {
-    const message = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  const read = await readBodyCapped(response, maxBytes);
+  if (!read.ok) {
     return {
       ok: false,
       fetchUrl: requestUrl,
@@ -145,22 +303,13 @@ async function readOnce(
       redirected,
       httpStatus: response.status,
       contentType,
-      error: `body read failed (${message.slice(0, 180)})`,
+      error:
+        read.kind === "oversize"
+          ? `response exceeds ${Math.round(maxBytes / (1024 * 1024))} MB limit (${read.bytes} bytes)`
+          : `body read failed (${read.message.slice(0, 180)})`,
     };
   }
-
-  const byteLen = Buffer.byteLength(body, "utf8");
-  if (byteLen > maxBytes) {
-    return {
-      ok: false,
-      fetchUrl: requestUrl,
-      finalUrl,
-      redirected,
-      httpStatus: response.status,
-      contentType,
-      error: `response exceeds ${Math.round(maxBytes / (1024 * 1024))} MB limit (${byteLen} bytes)`,
-    };
-  }
+  const body = read.body;
 
   const challenge = detectBotChallenge(body, response.headers);
   if (!response.ok) {
@@ -206,8 +355,9 @@ async function readOnce(
 }
 
 /**
- * Fetch one documented page politely. Tries `<url>.md` first; falls back once to `<url>` (HTML) ONLY if `.md`
- * answered HTTP 404 or 406 (no markdown endpoint). Never retries or bypasses 403/429/503 or bot challenges.
+ * Fetch one documented page politely over `https:` only (including every redirect hop). Tries `<url>.md` first; falls
+ * back once to `<url>` (HTML) ONLY if `.md` answered HTTP 404 or 406 (no markdown endpoint). Never retries or bypasses
+ * 403/429/503 or bot challenges.
  */
 export async function fetchDocPage(url: string, fetcher: typeof fetch, options: FetchDocOptions = {}): Promise<FetchedDocPage> {
   let parsed: URL;
@@ -216,55 +366,60 @@ export async function fetchDocPage(url: string, fetcher: typeof fetch, options: 
   } catch {
     return { ok: false, fetchUrl: url, finalUrl: null, redirected: false, httpStatus: null, contentType: null, error: "invalid URL" };
   }
-  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+  if (parsed.protocol !== "https:") {
     return { ok: false, fetchUrl: url, finalUrl: null, redirected: false, httpStatus: null, contentType: null, error: `unsupported URL protocol (${parsed.protocol})` };
   }
   const timeoutMs = options.timeoutMs ?? DOCS_TIMEOUT_MS;
   const maxBytes = options.maxBytes ?? DOCS_MAX_BYTES;
+  const maxRedirects = options.maxRedirects ?? DOCS_MAX_REDIRECTS;
   const userAgent = options.userAgent ?? DOCS_USER_AGENT;
   const preferMarkdown = options.preferMarkdown !== false;
 
   if (preferMarkdown) {
     const mdUrl = markdownUrlOf(url);
-    const mdResult = await readOnce(mdUrl, "markdown", fetcher, timeoutMs, maxBytes, userAgent);
+    const mdResult = await readOnce(mdUrl, "markdown", fetcher, timeoutMs, maxBytes, maxRedirects, userAgent);
     if (mdResult.ok) return mdResult;
     if (mdResult.botBlocked) return mdResult;
     if ((mdResult.httpStatus === 404 || mdResult.httpStatus === 406) && mdUrl !== url) {
-      return readOnce(url, "html", fetcher, timeoutMs, maxBytes, userAgent);
+      return readOnce(url, "html", fetcher, timeoutMs, maxBytes, maxRedirects, userAgent);
     }
     return mdResult;
   }
-  return readOnce(url, "html", fetcher, timeoutMs, maxBytes, userAgent);
+  return readOnce(url, "html", fetcher, timeoutMs, maxBytes, maxRedirects, userAgent);
 }
 
 /** Load and validate every `*.yaml` set under `<dataDir>/authored/provider-docs/`. */
-export function loadProviderDocsFiles(dataDir: string): { files: ProviderDocsFile[]; errors: string[] } {
+export function loadProviderDocsFiles(dataDir: string): { files: ProviderDocsFile[]; failedIds: string[]; errors: string[] } {
   const dir = join(dataDir, "authored", "provider-docs");
-  if (!existsSync(dir)) return { files: [], errors: [] };
+  if (!existsSync(dir)) return { files: [], failedIds: [], errors: [] };
   const files: ProviderDocsFile[] = [];
+  const failedIds: string[] = [];
   const errors: string[] = [];
   for (const name of readdirSync(dir).sort()) {
     if (!name.endsWith(".yaml")) continue;
+    const expectedId = `${name.replace(/\.yaml$/, "")}-docs`;
     const full = join(dir, name);
     try {
       const parsed = parseDocsYaml(readFileSync(full, "utf8"));
       const checked = ProviderDocsFile.safeParse(parsed);
       if (!checked.success) {
         const first = checked.error.issues[0];
+        failedIds.push(expectedId);
         errors.push(`${name}: ${first ? `${first.path.join(".")}: ${first.message}` : "invalid schema"}`);
         continue;
       }
-      const expectedId = `${name.replace(/\.yaml$/, "")}-docs`;
       if (checked.data.id !== expectedId) {
+        failedIds.push(expectedId);
         errors.push(`${name}: id must be "${expectedId}"`);
         continue;
       }
       files.push(checked.data);
     } catch (error) {
+      failedIds.push(expectedId);
       errors.push(`${name}: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
-  return { files, errors };
+  return { files, failedIds, errors };
 }
 
 /** Safely load and validate `<dataDir>/sources/provider-docs.json` (absent = `{ absent: true }`). */
@@ -453,19 +608,32 @@ export async function runProviderDocsCheck(
 
   const fresh: ProviderDocsCheckFile = { schema: 1, sets: freshSets };
 
-  // When running with `--set=<id>`, keep other sets from the stored snapshot untouched.
-  const candidateSets: Record<string, ProviderDocsSetCheck> = { ...(options.onlySet && previous ? previous.sets : {}), ...freshSets };
-  // Also preserve stored sets that are authored in data/authored/provider-docs/ even if unsupported by this reader.
-  if (!options.onlySet && previous) {
-    for (const file of loaded.files) {
-      if (!supportsProviderDocsSet(file) && previous.sets[file.id]) {
-        candidateSets[file.id] = previous.sets[file.id]!;
+  // Preserve unread stored sets verbatim (never re-dating confirmed dates or dropping active `differs` withdrawals):
+  // - other sets when running with `--set=<id>`
+  // - authored sets whose YAML failed to parse/validate
+  // - authored sets unsupported by this reader
+  const preserveSets = new Set<string>();
+  if (previous) {
+    if (options.onlySet) {
+      for (const setId of Object.keys(previous.sets)) {
+        if (setId !== options.onlySet) preserveSets.add(setId);
+      }
+    }
+    for (const failedId of loaded.failedIds) {
+      if (Object.hasOwn(previous.sets, failedId)) preserveSets.add(failedId);
+    }
+    if (!options.onlySet) {
+      for (const file of loaded.files) {
+        if (!supportsProviderDocsSet(file) && Object.hasOwn(previous.sets, file.id)) {
+          preserveSets.add(file.id);
+        }
       }
     }
   }
 
-  const { file: merged, changed } = mergeDocsCheckFile(previous, { schema: 1, sets: candidateSets }, today, {
+  const { file: merged, changed } = mergeDocsCheckFile(previous, fresh, today, {
     ...(options.force !== undefined ? { force: options.force } : {}),
+    ...(preserveSets.size > 0 ? { preserveSets } : {}),
   });
   const meta = buildMetaFile(fresh, checkedAt, prevMeta);
 
@@ -479,9 +647,10 @@ export async function runProviderDocsCheck(
 
   const allPages: ProviderDocsPageCheck[] = Object.values(fresh.sets).flatMap((set) => Object.values(set.pages));
   const hasDiffers = allPages.some((p) => p.status === "differs");
-  const hasUnreadable = allPages.some((p) => p.status === "unreadable");
+  const hasUnreadable = allPages.some((p) => p.status === "unreadable") || loaded.errors.length > 0;
   const summary = Object.values(fresh.sets).map(summarizeSet);
-  const warnings = docsCheckWarnings(fresh);
+  const loadWarnings = loaded.errors.map((err) => `authored YAML [unreadable]: ${err}`);
+  const warnings = [...loadWarnings, ...docsCheckWarnings(fresh)];
 
   const env = options.env ?? {};
   if (options.log) {
