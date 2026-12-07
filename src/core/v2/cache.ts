@@ -51,36 +51,66 @@ export function projectControl(control: RequestControl | undefined, apis: readon
 
 export const isVercelFable = (provider: string, model: string): boolean => provider === "vercel" && model === "anthropic/claude-fable-5.2";
 
-const STALE_PROOF_PREFIXES = ["stale:", "before_2026-11-24:", "old_gateway:"] as const;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Validated `YYYY-MM-DD` calendar day, or `null` when absent or unparseable. */
+function isoDay(value: string | null): string | null {
+  if (value === null || !ISO_DAY.test(value)) return null;
+  const parsed = Date.parse(`${value}T00:00:00Z`);
+  return Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== value ? null : value;
+}
+
+const isQualifyingProof = (proof: NonNullable<CacheEvaluation["proof"]>): boolean =>
+  proof.met || (proof.reasons.length > 0 && proof.reasons.every((reason) => reason.startsWith("client_missing:")));
+
+const noMissAtOrBelow = (evaluation: CacheEvaluation, itemLifetimeS: number, targetS: number): boolean =>
+  evaluation.first_miss_s !== null
+    ? evaluation.first_miss_s > targetS
+    : itemLifetimeS > 0 && evaluation.lifetime_s !== null && evaluation.lifetime_s > 0;
 
 /**
- * Narrow one client's standing measured items for a profile before taking the conservative minimum:
- * drop explicitly superseded items when another standing item exists, then prefer individually qualifying
- * runs (no proof defect beyond `client_missing:`), then non-stale runs. Without proof metadata, keep all items.
+ * Filter one client's standing measured items for a profile before taking `Math.min`.
+ *
+ * Every standing item is kept except when an item `d` is strictly superseded by another standing
+ * item `q` of the same `(profile, client)` satisfying all four conditions:
+ * 1. `q` individually qualifies (at least one resolved evaluation, every evaluation has non-null
+ *    `proof` with `proof.met` or non-empty `proof.reasons` containing only `client_missing:`).
+ * 2. `d` does not individually qualify (none of its evaluations qualifies), and every evaluation
+ *    of `d` resolves with non-null `proof` metadata (unlabelled `proof: null` items are kept).
+ * 3. Both `d.date` and `q.date` are valid ISO `YYYY-MM-DD` dates with `d.date < q.date`.
+ * 4. `d` has at least one evaluation, and every evaluation of `d` recorded no miss at or below
+ *    `q.lifetime_s` (`first_miss_s > q.lifetime_s`, or `first_miss_s === null` with `lifetime_s > 0`).
+ *
+ * Because every qualifying `q` is retained, the resulting minimum never exceeds `q.lifetime_s` and
+ * therefore never rises to or past any miss recorded by a dropped item.
  */
 function activeClientItems(
   clientItems: readonly CacheLifetimeItem[],
   evalById: ReadonlyMap<string, CacheEvaluation>,
 ): readonly CacheLifetimeItem[] {
   if (clientItems.length <= 1) return clientItems;
-  const proofsOf = (item: CacheLifetimeItem) =>
-    item.evaluation_ids.flatMap((id) => {
-      const proof = evalById.get(id)?.proof;
-      return proof ? [proof] : [];
-    });
-  const unreplaced = clientItems.filter((item) => {
-    const proofs = proofsOf(item);
-    return proofs.length === 0 || !proofs.every((proof) => proof.reasons.some((reason) => reason.startsWith("stale:") && reason.includes("replaces it")));
+  const inspected = clientItems.map((item) => {
+    const day = isoDay(item.date);
+    const resolved = item.evaluation_ids.map((id) => evalById.get(id));
+    const complete = resolved.length > 0 && resolved.every((ev): ev is CacheEvaluation => ev !== undefined && ev.proof !== null);
+    const evals = complete ? resolved : null;
+    const qualifies = evals !== null && evals.every((ev) => isQualifyingProof(ev.proof!));
+    const hasAnyQualifying = evals !== null && evals.some((ev) => isQualifyingProof(ev.proof!));
+    return { item, day, evals, qualifies, hasAnyQualifying };
   });
-  const pool = unreplaced.length > 0 ? unreplaced : clientItems;
-  const qualifying = pool.filter((item) =>
-    proofsOf(item).some((proof) => proof.met || (proof.reasons.length > 0 && proof.reasons.every((reason) => reason.startsWith("client_missing:")))),
-  );
-  if (qualifying.length > 0) return qualifying;
-  const fresh = pool.filter((item) =>
-    proofsOf(item).some((proof) => !proof.reasons.some((reason) => STALE_PROOF_PREFIXES.some((prefix) => reason.startsWith(prefix)))),
-  );
-  return fresh.length > 0 ? fresh : pool;
+  const qualifiers = inspected.filter((entry) => entry.qualifies && entry.day !== null);
+  if (qualifiers.length === 0) return clientItems;
+  return inspected
+    .filter((d) => {
+      if (d.hasAnyQualifying || d.evals === null || d.day === null) return true;
+      const superseded = qualifiers.some((q) =>
+        q.item !== d.item &&
+        d.day! < q.day! &&
+        d.evals!.every((ev) => noMissAtOrBelow(ev, d.item.lifetime_s, q.item.lifetime_s)),
+      );
+      return !superseded;
+    })
+    .map((entry) => entry.item);
 }
 
 export function cacheOf(provider: string, model: string, x: ModelExtension, apis: readonly string[], generatedAt: string) {

@@ -396,19 +396,25 @@ describe("v2 claims and catalog coverage", () => {
     expect(model.cache.profiles["1h"]?.rely_on_s).toBe(3600);
   });
 
-  it("prefers non-superseded, qualifying, or non-stale runs per client in through while keeping conservative minimums within a tier", () => {
+  it("drops an older non-qualifying item in through only when a strictly newer qualifying item has no contradicting miss", () => {
     const base = structuredClone(ext(catalog["claude-subscription"]!.models["claude-fable-5-2"]!));
     const hour = (patch: (x: typeof base) => void) => {
       const clone = structuredClone(base);
       patch(clone);
       return cacheOf("claude-subscription", "claude-fable-5-2", clone, ["messages"], meta.generated_at).cache.profiles["1h"]!.through["agent+cliproxyapi"];
     };
-    const gwItem = (id: string, date: string, lifetime_s: number, proof: { met: boolean; reasons: string[] } | null) => {
+    const gwItem = (
+      id: string,
+      date: string | null,
+      lifetime_s: number,
+      first_miss_s: number | null,
+      proof: { met: boolean; reasons: string[] } | null,
+    ) => {
       const templateItem = base.cache.lifetime.lifetimes.find((item) => item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")!;
       const templateRun = base.cache.evaluations.find((run) => run.id === templateItem.evaluation_ids[0])!;
       return {
-        item: { ...structuredClone(templateItem), date, lifetime_s, setting_id: `setting-${id}`, evaluation_ids: [id] },
-        run: { ...structuredClone(templateRun), id, date, lifetime_s, setting_id: `setting-${id}`, proof },
+        item: { ...structuredClone(templateItem), date, lifetime_s, first_miss_s, setting_id: `setting-${id}`, evaluation_ids: [id] },
+        run: { ...structuredClone(templateRun), id, date: date ?? "", lifetime_s, first_miss_s, setting_id: `setting-${id}`, proof },
       };
     };
     const withGw = (pairs: ReturnType<typeof gwItem>[]) => hour((x) => {
@@ -421,36 +427,84 @@ describe("v2 claims and catalog coverage", () => {
         ...pairs.map((pair) => pair.run),
       ];
     });
-    // Newer qualifying run supersedes an older stale/old-gateway run across distinct settings.
+    // Fable 1h: older non-qualifying 3300s (first_miss_s 3900 > 3600) + newer met 3600s -> 3600.
     expect(withGw([
-      gwItem("old", "2026-11-27", 3300, { met: false, reasons: ["old_gateway: old", "size_below_realistic: 7k"] }),
-      gwItem("new", "2026-12-05", 3600, { met: true, reasons: [] }),
+      gwItem("old", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old", "size_below_realistic: 7k", "documented_age_unchecked: 1h"] }),
+      gwItem("new", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
     ])).toBe(3600);
-    // Individually qualifying run (only client_missing) supersedes an older replaced run.
+    // Individually qualifying (client_missing only) supersedes older non-qualifying item with positive lifetime and no miss.
     expect(withGw([
-      gwItem("old", "2026-11-11", 300, { met: false, reasons: ["stale: old; new replaces it", "before_2026-11-24: old"] }),
-      gwItem("new", "2026-12-02", 600, { met: false, reasons: ["client_missing: other client"] }),
-    ])).toBe(600);
-    // Non-stale run supersedes a stale run even when both miss the full bar.
+      gwItem("old", "2026-11-18", 600, null, { met: false, reasons: ["before_2026-11-24: old"] }),
+      gwItem("new", "2026-12-05", 3600, 3900, { met: false, reasons: ["client_missing: other client"] }),
+    ])).toBe(3600);
+    // Case A: older met 3600s + newer non-qualifying 300s (miss at 600s) -> 300.
     expect(withGw([
-      gwItem("old", "2026-11-10", 300, { met: false, reasons: ["before_2026-11-24: old"] }),
-      gwItem("new", "2026-12-03", 900, { met: false, reasons: ["size_above_realistic: 35k"] }),
-    ])).toBe(900);
-    // Two stale runs keep the conservative minimum (never bump old investigation runs like devin/nemotron-3-5-super).
+      gwItem("older-met", "2026-11-27", 3600, 3900, { met: true, reasons: [] }),
+      gwItem("newer-miss", "2026-12-05", 300, 600, { met: false, reasons: ["size_above_realistic: 35k"] }),
+    ])).toBe(300);
+    // Case B: 300s marked `stale: ... replaces it` whose replacer does not stand + other old-gateway 3600s -> 300.
     expect(withGw([
-      gwItem("old", "2026-11-09", 0, { met: false, reasons: ["before_2026-11-24: old"] }),
-      gwItem("newer-stale", "2026-11-23", 43200, { met: false, reasons: ["before_2026-11-24: old"] }),
+      gwItem("replaced-orphan", "2026-11-11", 300, 3900, { met: false, reasons: ["stale: old; missing-run replaces it", "before_2026-11-24: old"] }),
+      gwItem("other-old-gw", "2026-11-27", 3600, 3900, { met: false, reasons: ["old_gateway: old"] }),
+    ])).toBe(300);
+    // Case C: met 3600s + proof: null 300s -> 300 (never silently drop unlabelled proof: null runs).
+    expect(withGw([
+      gwItem("unlabelled", "2026-11-27", 300, 3900, null),
+      gwItem("newer-met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(300);
+    // Case D: stale 0s control miss + newer non-stale, non-qualifying 43200s -> 0.
+    expect(withGw([
+      gwItem("cold-control", "2026-11-09", 0, 0, { met: false, reasons: ["before_2026-11-24: old"] }),
+      gwItem("newer-nonqual", "2026-12-03", 43200, null, { met: false, reasons: ["size_above_realistic: 35k"] }),
     ])).toBe(0);
-    // Two qualifying runs keep the conservative minimum.
+    // Case E: two met runs (3300s and 3600s) -> 3300.
     expect(withGw([
-      gwItem("a", "2026-12-04", 1800, { met: true, reasons: [] }),
-      gwItem("b", "2026-12-05", 3600, { met: true, reasons: [] }),
-    ])).toBe(1800);
-    // Without proof metadata, keep the conservative minimum unchanged.
-    expect(withGw([
-      gwItem("a", "2026-11-27", 3300, null),
-      gwItem("b", "2026-12-05", 3600, null),
+      gwItem("met-a", "2026-11-27", 3300, 3900, { met: true, reasons: [] }),
+      gwItem("met-b", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
     ])).toBe(3300);
+    // Equal-date tie: keep conservative minimum.
+    expect(withGw([
+      gwItem("same-day-old", "2026-12-05", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("same-day-met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(3300);
+    // Missing or invalid ISO dates: never drop; keep conservative minimum.
+    expect(withGw([
+      gwItem("no-date", null, 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(3300);
+    expect(withGw([
+      gwItem("bad-date", "2026-02-30", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(3300);
+    expect(withGw([
+      gwItem("old", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("met-no-date", null, 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(3300);
+    // 0s item with null first_miss_s: never drop; keep 0.
+    expect(withGw([
+      gwItem("zero-null-miss", "2026-11-27", 0, null, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(0);
+    // Older non-qualifying item with a miss at or below q.lifetime_s (3600 <= 3600): keep conservative minimum.
+    expect(withGw([
+      gwItem("miss-at-3600", "2026-11-27", 3300, 3600, { met: false, reasons: ["old_gateway: old"] }),
+      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
+    ])).toBe(3300);
+    // Older non-qualifying item with no recorded evaluations: keep conservative minimum.
+    expect(hour((x) => {
+      const older = gwItem("empty-evals", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old"] });
+      older.item.evaluation_ids = [];
+      const newer = gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] });
+      x.cache.lifetime.lifetimes = [
+        ...x.cache.lifetime.lifetimes.filter((item) => !(item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")),
+        older.item,
+        newer.item,
+      ];
+      x.cache.evaluations = [
+        ...x.cache.evaluations.filter((run) => !(run.retention_profile === "long" && run.client === "agent+cliproxyapi")),
+        newer.run,
+      ];
+    })).toBe(3300);
   });
 
   it("falls back to the exact listing for the 37 models without an API map", () => {
