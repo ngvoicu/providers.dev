@@ -621,6 +621,9 @@ export function daysBetween(earlier: string, later: string): number {
 
 /**
  * Merge a freshly computed check snapshot with the previous stored snapshot (design section 4):
+ * - Preserves an active `differs` withdrawal across `unreadable` (including `fetch_failed`) and `unchecked` re-checks
+ *   while the authored page (`url` + `authored_sha256`) is unchanged, both at page level and per model/quantity. Only
+ *   a clean fresh read (`confirmed`, or a new `differs`) or an authored edit (`authored_sha256` change) clears it.
  * - Preserves the last `confirmed` day on `unreadable` (including `fetch_failed`) and `differs` so transient errors
  *   never wipe out the prior confirmation date.
  * - Keeps the previous page entry untouched when status/diagnostics/authored fingerprint are unchanged and (for
@@ -636,45 +639,98 @@ export function mergeDocsCheckFile(
   const force = options.force === true;
   const intervalDays = options.intervalDays ?? DOCS_CONFIRM_INTERVAL_DAYS;
   const sets: Record<string, ProviderDocsSetCheck> = {};
+  const isInconclusive = (status: PageStatus): boolean => status === "unreadable" || status === "unchecked";
 
   for (const setId of Object.keys(next.sets).sort()) {
     const nextSet = next.sets[setId]!;
     const prevSet = previous?.sets[setId];
     const pages: Record<string, ProviderDocsPageCheck> = {};
     const keptPages = new Set<string>();
+    const stuckPages = new Set<string>();
+    const sameAuthoredPage = new Map<string, boolean>();
 
     for (const pid of Object.keys(nextSet.pages).sort()) {
       const fresh = nextSet.pages[pid]!;
       const prev = prevSet?.pages[pid];
       const sameAuthored = prev !== undefined && prev.url === fresh.url && prev.authored_sha256 === fresh.authored_sha256;
+      sameAuthoredPage.set(pid, sameAuthored);
+      // D7 withdrawal stickiness: never let a failed/unreadable re-check clear an active page-level `differs`.
+      if (sameAuthored && prev.status === "differs" && isInconclusive(fresh.status)) {
+        pages[pid] = prev;
+        keptPages.add(pid);
+        stuckPages.add(pid);
+      }
+    }
+
+    // Detect per-model/per-quantity `differs` values that became unreadable/absent on a readable re-check.
+    const stickyDiffTargets = new Map<string, Set<string>>();
+    const modelIds = [...new Set([...Object.keys(nextSet.values), ...Object.keys(prevSet?.values ?? {})])].sort();
+    for (const modelId of modelIds) {
+      const nextModel = nextSet.values[modelId];
+      const prevModel = prevSet?.values[modelId];
+      if (!prevModel) continue;
+      for (const quantity of CHECK_QUANTITIES) {
+        const prev = prevModel[quantity];
+        if (!prev || prev.status !== "differs") continue;
+        if (stuckPages.has(prev.page) || !sameAuthoredPage.get(prev.page)) continue;
+        const fresh = nextModel?.[quantity];
+        if (fresh === undefined || (fresh.page === prev.page && isInconclusive(fresh.status))) {
+          let targets = stickyDiffTargets.get(prev.page);
+          if (!targets) {
+            targets = new Set();
+            stickyDiffTargets.set(prev.page, targets);
+          }
+          targets.add(`${modelId}#${quantity}`);
+        }
+      }
+    }
+
+    for (const pid of Object.keys(nextSet.pages).sort()) {
+      if (stuckPages.has(pid)) continue;
+      const fresh = nextSet.pages[pid]!;
+      const prev = prevSet?.pages[pid];
+      const sameAuthored = sameAuthoredPage.get(pid) === true;
+      const stickyTargets = stickyDiffTargets.get(pid);
+      let candidate = fresh;
+      if (sameAuthored && prev && stickyTargets && stickyTargets.size > 0) {
+        const existingKeys = new Set(fresh.differences.map((d) => canonicalJson(d)));
+        const carriedDiffs = prev.differences.filter((d) => stickyTargets.has(d.target) && !existingKeys.has(canonicalJson(d)));
+        candidate = {
+          ...fresh,
+          status: "differs",
+          outcome: "changed",
+          confirmed: prev.confirmed,
+          differences: [...fresh.differences, ...carriedDiffs],
+        };
+      }
       const carried: ProviderDocsPageCheck =
-        fresh.status === "confirmed"
-          ? { ...fresh, confirmed: today }
-          : { ...fresh, confirmed: sameAuthored ? prev.confirmed : fresh.confirmed };
+        candidate.status === "confirmed"
+          ? { ...candidate, confirmed: today }
+          : { ...candidate, confirmed: sameAuthored ? prev!.confirmed : candidate.confirmed };
       const sameOutcome =
         sameAuthored &&
-        prev.status === carried.status &&
-        prev.outcome === carried.outcome &&
-        prev.final_url === carried.final_url &&
-        prev.redirected === carried.redirected &&
-        prev.matched_facts === carried.matched_facts &&
-        prev.total_facts === carried.total_facts &&
-        prev.http_status === carried.http_status &&
-        prev.format === carried.format &&
-        canonicalJson(prev.differences) === canonicalJson(carried.differences) &&
-        canonicalJson(prev.unreadable) === canonicalJson(carried.unreadable) &&
-        canonicalJson(prev.warnings) === canonicalJson(carried.warnings);
+        prev!.status === carried.status &&
+        prev!.outcome === carried.outcome &&
+        prev!.final_url === carried.final_url &&
+        prev!.redirected === carried.redirected &&
+        prev!.matched_facts === carried.matched_facts &&
+        prev!.total_facts === carried.total_facts &&
+        prev!.http_status === carried.http_status &&
+        prev!.format === carried.format &&
+        canonicalJson(prev!.differences) === canonicalJson(carried.differences) &&
+        canonicalJson(prev!.unreadable) === canonicalJson(carried.unreadable) &&
+        canonicalJson(prev!.warnings) === canonicalJson(carried.warnings);
 
       if (!force && sameOutcome) {
-        if (carried.status === "confirmed" && prev.confirmed !== null) {
-          const age = daysBetween(prev.confirmed, today);
+        if (carried.status === "confirmed" && prev!.confirmed !== null) {
+          const age = daysBetween(prev!.confirmed, today);
           if (age >= 0 && age < intervalDays) {
-            pages[pid] = prev;
+            pages[pid] = prev!;
             keptPages.add(pid);
             continue;
           }
         } else if (carried.status !== "confirmed") {
-          pages[pid] = prev;
+          pages[pid] = prev!;
           keptPages.add(pid);
           continue;
         }
@@ -683,18 +739,23 @@ export function mergeDocsCheckFile(
     }
 
     const values: ProviderDocsSetCheck["values"] = {};
-    for (const modelId of Object.keys(nextSet.values).sort()) {
-      const nextModel = nextSet.values[modelId]!;
+    for (const modelId of modelIds) {
+      const nextModel = nextSet.values[modelId];
       const prevModel = prevSet?.values[modelId];
       const mergedModel: Partial<Record<CheckQuantity, ProviderDocsValueCheck>> = {};
       for (const quantity of CHECK_QUANTITIES) {
-        const fresh = nextModel[quantity];
-        if (!fresh) continue;
+        const fresh = nextModel?.[quantity];
         const prev = prevModel?.[quantity];
-        const prevPage = prevSet?.pages[fresh.page];
-        const nextPage = nextSet.pages[fresh.page];
-        const sameAuthored = prev !== undefined && prevPage !== undefined && nextPage !== undefined && prev.page === fresh.page && prevPage.url === nextPage.url && prevPage.authored_sha256 === nextPage.authored_sha256;
-        if (keptPages.has(fresh.page) && sameAuthored && prev.status === fresh.status && prev.detail === fresh.detail) {
+        const pageId = fresh?.page ?? prev?.page;
+        if (!pageId || !Object.hasOwn(nextSet.pages, pageId)) continue;
+        const sameAuthored = prev !== undefined && prev.page === pageId && sameAuthoredPage.get(pageId) === true;
+        if (stuckPages.has(pageId) && sameAuthored) {
+          mergedModel[quantity] = prev;
+        } else if (sameAuthored && prev.status === "differs" && (fresh === undefined || isInconclusive(fresh.status))) {
+          mergedModel[quantity] = prev;
+        } else if (!fresh) {
+          continue;
+        } else if (keptPages.has(fresh.page) && sameAuthored && prev.status === fresh.status && prev.detail === fresh.detail) {
           mergedModel[quantity] = prev;
         } else if (fresh.status === "confirmed") {
           mergedModel[quantity] = { ...fresh, confirmed: today };

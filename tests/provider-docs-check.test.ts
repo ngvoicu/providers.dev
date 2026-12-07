@@ -751,3 +751,234 @@ describe("end-to-end publish() and sync() integration", () => {
     expect(third.merged.sets["anthropic-docs"]!.pages.pricing!.outcome).toBe("fetch_failed");
   });
 });
+
+describe("D7 withdrawal stickiness across inconclusive re-checks", () => {
+  const pricingUrl = `${anthropicFile.pages.pricing!.url}.md`;
+  const basePricing = readFileSync(join(ANTHROPIC_FIXTURES, "pricing.md"), "utf8");
+  const haikuDiffPricing = basePricing.replace(
+    "| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok |",
+    "| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.12 / MTok |",
+  );
+
+  function fixtureFetch(pricingHandler: () => Response | Promise<Response>): typeof fetch {
+    const map: Record<string, () => Response | Promise<Response>> = {};
+    for (const [id, page] of Object.entries(anthropicFile.pages)) {
+      const body = readFileSync(join(ANTHROPIC_FIXTURES, `${id}.md`), "utf8");
+      map[`${page.url}.md`] = () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+    }
+    map[pricingUrl] = pricingHandler;
+    return mockFetchFromMap(map);
+  }
+
+  const mdOk = (body: string) => () => new Response(body, { status: 200, headers: { "content-type": "text/markdown; charset=utf-8" } });
+
+  it("keeps Haiku $0.12 differs withdrawn across HTTP 403 (even with force) via sync --only=docs + publish, without churning snapshot", async () => {
+    const dataDir = smallAnthropicDataDir();
+    // Day 0: clean confirmed read establishes prior confirmed date.
+    await sync({ dataDir, fetch: fixtureFetch(mdOk(basePricing)), only: "docs", now: () => new Date("2026-12-06T12:00:00Z") });
+
+    // Day 1: live page contradicts Haiku base input ($0.12 vs authored $0.10) -> differs & withdrawn.
+    const rDiff = await sync({ dataDir, fetch: fixtureFetch(mdOk(haikuDiffPricing)), only: "docs", now: () => new Date("2026-12-07T12:00:00Z") });
+    expect(rDiff.ok).toBe(true);
+    expect(rDiff.docs?.status).toBe("updated");
+    const snapshotAfterDiff = readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8");
+
+    // Day 2: pricing returns HTTP 403 (bot block / fetch_failed) -> must STAY differs and withdrawn!
+    const r403 = await sync({
+      dataDir,
+      fetch: fixtureFetch(() => new Response("<html><title>Just a moment...</title></html>", { status: 403, headers: { "cf-mitigated": "challenge", "content-type": "text/html" } })),
+      only: "docs",
+      now: () => new Date("2026-12-08T12:00:00Z"),
+    });
+    expect(r403.ok).toBe(true);
+    expect(r403.docs?.status).toBe("unchanged");
+    expect(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")).toBe(snapshotAfterDiff);
+
+    // Latest run metadata still exposes the fresh HTTP 403 fetch_failed for operator visibility.
+    const metaFile = JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.meta.json"), "utf8")) as {
+      sets: { "anthropic-docs": { pages: { pricing: { http_status: number; status: string; outcome: string } } } };
+    };
+    expect(metaFile.sets["anthropic-docs"].pages.pricing).toMatchObject({ http_status: 403, status: "unreadable", outcome: "fetch_failed" });
+
+    // Forced re-check hitting HTTP 403 also keeps the withdrawal intact.
+    const r403Force = await sync({
+      dataDir,
+      fetch: fixtureFetch(() => new Response("forbidden", { status: 403 })),
+      only: "docs",
+      force: true,
+      now: () => new Date("2026-12-08T18:00:00Z"),
+    });
+    expect(r403Force.ok).toBe(true);
+    const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(stored.sets["anthropic-docs"]!.pages.pricing).toMatchObject({ status: "differs", outcome: "changed", confirmed: "2026-12-06" });
+    expect(stored.sets["anthropic-docs"]!.pages.pricing!.differences).toHaveLength(1);
+    expect(stored.sets["anthropic-docs"]!.values["claude-haiku-5-5"]?.price?.status).toBe("differs");
+
+    // Published catalog still withdraws Haiku's price to models.dev with provider-docs-withdrawn.
+    const pub = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-08T18:05:00Z") });
+    expect(pub.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price.source).toBe("models.dev");
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price.source).toBe("provider-docs");
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-haiku-5-5#price"]);
+    expect(meta.provider_docs[0]!.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ status: "differs", confirmed: "2026-12-06" });
+  });
+
+  it("keeps differs withdrawn across request timeouts and unparseable tables", async () => {
+    const dataDir = smallAnthropicDataDir();
+    await sync({ dataDir, fetch: fixtureFetch(mdOk(haikuDiffPricing)), only: "docs", now: () => new Date("2026-12-07T12:00:00Z") });
+    const snapshotAfterDiff = readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8");
+
+    // Timeout
+    const rTimeout = await sync({
+      dataDir,
+      fetch: fixtureFetch(() => {
+        const err = new Error("signal timed out");
+        err.name = "TimeoutError";
+        return Promise.reject(err);
+      }),
+      only: "docs",
+      now: () => new Date("2026-12-08T12:00:00Z"),
+    });
+    expect(rTimeout.ok).toBe(true);
+    expect(rTimeout.docs?.status).toBe("unchanged");
+    expect(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")).toBe(snapshotAfterDiff);
+
+    // Unparseable / broken table header
+    const brokenTable = basePricing.replace("Base input tokens", "Renamed column");
+    const rBroken = await sync({ dataDir, fetch: fixtureFetch(mdOk(brokenTable)), only: "docs", now: () => new Date("2026-12-09T12:00:00Z") });
+    expect(rBroken.ok).toBe(true);
+    expect(rBroken.docs?.status).toBe("unchanged");
+    expect(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")).toBe(snapshotAfterDiff);
+
+    const pub = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-09T12:05:00Z") });
+    expect(pub.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price.source).toBe("models.dev");
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-haiku-5-5#price"]);
+  });
+
+  it("clears a stuck differs withdrawal cleanly on a subsequent confirmed read ($0.10)", async () => {
+    const dataDir = smallAnthropicDataDir();
+    await sync({ dataDir, fetch: fixtureFetch(mdOk(haikuDiffPricing)), only: "docs", now: () => new Date("2026-12-07T12:00:00Z") });
+    await sync({ dataDir, fetch: fixtureFetch(() => new Response("forbidden", { status: 403 })), only: "docs", now: () => new Date("2026-12-08T12:00:00Z") });
+
+    const rConfirmed = await sync({ dataDir, fetch: fixtureFetch(mdOk(basePricing)), only: "docs", now: () => new Date("2026-12-09T12:00:00Z") });
+    expect(rConfirmed.ok).toBe(true);
+    expect(rConfirmed.docs?.status).toBe("updated");
+
+    const pub = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-09T12:05:00Z") });
+    expect(pub.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-09" });
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn")).toEqual([]);
+    expect(meta.provider_docs[0]!.pages.find((p) => p.url.endsWith("/pricing"))).toMatchObject({ status: "confirmed", confirmed: "2026-12-09" });
+  });
+
+  it("does NOT stick old differs across an authored YAML edit followed by HTTP 403", async () => {
+    const dataDir = smallAnthropicDataDir();
+    await sync({ dataDir, fetch: fixtureFetch(mdOk(haikuDiffPricing)), only: "docs", now: () => new Date("2026-12-07T12:00:00Z") });
+
+    // Owner updates anthropic.yaml to match $0.12 (with 0.5x batch $0.06) and bumps pricing read date.
+    const yamlPath = join(dataDir, "authored/provider-docs/anthropic.yaml");
+    const edited = readFileSync(yamlPath, "utf8")
+      .replace('pricing:\n    url: https://platform.claude.com/docs/en/about-claude/pricing\n    read: "2026-12-02"', 'pricing:\n    url: https://platform.claude.com/docs/en/about-claude/pricing\n    read: "2026-12-08"')
+      .replace("prompt_up_to: 100000, input: 0.10,", "prompt_up_to: 100000, input: 0.12,")
+      .replace("prompt_up_to: 100000, input: 0.05,", "prompt_up_to: 100000, input: 0.06,");
+    writeFileSync(yamlPath, edited);
+
+    // Next sync encounters HTTP 403: authored_sha256 changed, so old differs MUST be superseded (not sticky).
+    const r403 = await sync({ dataDir, fetch: fixtureFetch(() => new Response("forbidden", { status: 403 })), only: "docs", now: () => new Date("2026-12-08T12:00:00Z") });
+    expect(r403.ok).toBe(true);
+    expect(r403.docs?.status).toBe("updated");
+    const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(stored.sets["anthropic-docs"]!.pages.pricing).toMatchObject({ status: "unreadable", outcome: "fetch_failed", confirmed: null, differences: [] });
+    expect(stored.sets["anthropic-docs"]!.values["claude-haiku-5-5"]?.price?.status).toBe("unreadable");
+
+    const pub = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-08T12:05:00Z") });
+    expect(pub.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-08" });
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn")).toEqual([]);
+  });
+
+  it("keeps a single previously-differs quantity withdrawn when its row becomes unreadable on an otherwise readable differs page", async () => {
+    const dataDir = smallAnthropicDataDir();
+    // Run 1: both Opus ($3 vs $4) and Haiku ($0.12 vs $0.10) differ.
+    const bothDiff = haikuDiffPricing.replace("| Claude Opus 5.5 | $4 / MTok |", "| Claude Opus 5.5 | $3 / MTok |");
+    await sync({ dataDir, fetch: fixtureFetch(mdOk(bothDiff)), only: "docs", now: () => new Date("2026-12-07T12:00:00Z") });
+
+    // Run 2: page stays readable overall (status: differs via Opus $3), while Haiku's input cell becomes unreadable ("TBD").
+    const opusDiffHaikuUnreadable = basePricing
+      .replace("| Claude Opus 5.5 | $4 / MTok |", "| Claude Opus 5.5 | $3 / MTok |")
+      .replace("| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | $0.10 / MTok |", "| Claude Haiku 5.5 (for prompts up to 100,000 tokens) | TBD |");
+    const r2 = await sync({ dataDir, fetch: fixtureFetch(mdOk(opusDiffHaikuUnreadable)), only: "docs", now: () => new Date("2026-12-08T12:00:00Z") });
+    expect(r2.ok).toBe(true);
+    expect(r2.docs?.status).toBe("updated");
+    const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
+    expect(stored.sets["anthropic-docs"]!.pages.pricing!.status).toBe("differs");
+    expect(stored.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.price?.status).toBe("differs");
+    expect(stored.sets["anthropic-docs"]!.values["claude-haiku-5-5"]?.price?.status).toBe("differs");
+    expect(stored.sets["anthropic-docs"]!.values["claude-haiku-5-5"]?.price?.detail).toContain("authored $0.10, live $0.12");
+    expect(stored.sets["anthropic-docs"]!.values["claude-sonnet-5-5"]?.price?.status).toBe("confirmed");
+    expect(stored.sets["anthropic-docs"]!.pages.pricing!.differences.map((d) => d.target).sort()).toEqual([
+      "claude-haiku-5-5#price",
+      "claude-opus-5-5#price",
+    ]);
+
+    // Repeating Run 2 on a later day does not churn provider-docs.json.
+    const r3 = await sync({ dataDir, fetch: fixtureFetch(mdOk(opusDiffHaikuUnreadable)), only: "docs", now: () => new Date("2026-12-09T12:00:00Z") });
+    expect(r3.docs?.status).toBe("unchanged");
+
+    // Both Opus and Haiku remain withdrawn in publish().
+    const pub = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-09T12:05:00Z") });
+    expect(pub.ok).toBe(true);
+    const { index, meta } = readPublished(dataDir);
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-opus-5-5")!.safe.price.source).toBe("models.dev");
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price.source).toBe("models.dev");
+    expect(index.entries.find((e) => e.ref === "anthropic/claude-sonnet-5-5")!.safe.price.source).toBe("provider-docs");
+    expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target).sort()).toEqual([
+      "anthropic/claude-haiku-5-5#price",
+      "anthropic/claude-opus-5-5#price",
+    ]);
+
+    // Also verify model overview page: max_output differs -> max_output becomes "varies" (unreadable) while input_window stays confirmed.
+    const opusMd = readFileSync(join(ANTHROPIC_FIXTURES, "opus-5-5.md"), "utf8");
+    const m1 = mergeDocsCheckFile(
+      undefined,
+      {
+        schema: 1,
+        sets: {
+          "anthropic-docs": checkProviderDocsSet({
+            file: anthropicFile,
+            fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, {
+              "opus-5-5": okMd(anthropicFile.pages["opus-5-5"]!.url, opusMd.replace("| Max output | 128K tokens |", "| Max output | 256K tokens |")),
+            }),
+            today: "2026-12-07",
+          }),
+        },
+      },
+      "2026-12-07",
+    );
+    const m2 = mergeDocsCheckFile(
+      m1.file,
+      {
+        schema: 1,
+        sets: {
+          "anthropic-docs": checkProviderDocsSet({
+            file: anthropicFile,
+            fetched: allFixturePages(anthropicFile, ANTHROPIC_FIXTURES, {
+              "opus-5-5": okMd(anthropicFile.pages["opus-5-5"]!.url, opusMd.replace("| Max output | 128K tokens |", "| Max output | varies |")),
+            }),
+            today: "2026-12-08",
+          }),
+        },
+      },
+      "2026-12-08",
+    );
+    expect(m2.changed).toBe(false);
+    expect(m2.file.sets["anthropic-docs"]!.pages["opus-5-5"]!.status).toBe("differs");
+    expect(m2.file.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.max_output?.status).toBe("differs");
+    expect(m2.file.sets["anthropic-docs"]!.values["claude-opus-5-5"]?.input_window?.status).toBe("confirmed");
+  });
+});
