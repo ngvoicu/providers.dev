@@ -7,7 +7,7 @@ import { appendFileSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { countFiles, countLine, countSummary, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
+import { BUNDLE_WARN, bundleSaid, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
 import { ROOT } from "./lib/files.ts";
 
 const at = process.argv.indexOf("--dist");
@@ -36,6 +36,10 @@ const count = countFiles(dist);
 const size = verdictOf(count.total) === "stop" ? "not measured: the build stops" : bundle();
 console.log(countLine(count, size));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size));
+if (typeof size !== "string" && bundleVerdictOf(size.bytes) === "warn") {
+  console.log(bundleWarningCommand(size));
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> Warning: the Worker's bundle is ${bundleSaid(size)} (warning from ${(BUNDLE_WARN / 1024).toLocaleString("en-US")} KiB).\n`);
+}
 const verdict = verdictOf(count.total);
 if (verdict === "warn") console.log(warningCommand(count.total));
 if (verdict === "stop") {

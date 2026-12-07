@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, stopMessage, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
+import { BUNDLE_LIMIT, BUNDLE_WARN, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, stopMessage, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const write = (dir: string, path: string, content = "x") => {
@@ -107,5 +107,18 @@ describe("the file count", () => {
     expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
     expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
     expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
+  });
+
+  it("warns when the uncompressed Worker bundle reaches 56 MiB (57,344 KiB) without failing", () => {
+    expect([BUNDLE_WARN, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024]);
+    expect(BUNDLE_WARN / 1024).toBe(57_344);
+    expect(bundleVerdictOf(48_625 * 1024)).toBe("ok");
+    expect(bundleVerdictOf(BUNDLE_WARN - 1)).toBe("ok");
+    expect(bundleVerdictOf(BUNDLE_WARN)).toBe("warn");
+    expect(bundleVerdictOf(BUNDLE_WARN + 1)).toBe("warn");
+    expect(bundleVerdictOf(BUNDLE_LIMIT)).toBe("warn");
+    expect(bundleWarningCommand({ bytes: BUNDLE_WARN, gzip: 2_048 * 1024 })).toBe(
+      "::warning title=Worker bundle::57,344 KiB of 65,536 KiB (2,048 KiB gzipped). Warning from 57,344 KiB.",
+    );
   });
 });

@@ -80,9 +80,18 @@ const n = (value: number): string => value.toLocaleString("en-US");
 export interface BundleSize { bytes: number; gzip: number }
 /** Cloudflare's limit of a Worker's size, uncompressed, on Free and Paid alike (docs/design/static-at-deploy.md, section 3). */
 export const BUNDLE_LIMIT = 64 * 1024 * 1024;
+/** Warning threshold for the uncompressed Worker bundle: 56 MiB (57,344 KiB), before Cloudflare's 64 MiB ceiling. */
+export const BUNDLE_WARN = 56 * 1024 * 1024;
 const kib = (bytes: number): string => `${n(Math.round(bytes / 1024))} KiB`;
 export function bundleSaid(bundle: BundleSize | string): string {
   return typeof bundle === "string" ? `not measured (${bundle})` : `${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} (${kib(bundle.gzip)} gzipped)`;
+}
+export function bundleVerdictOf(bytes: number): "ok" | "warn" {
+  return bytes >= BUNDLE_WARN ? "warn" : "ok";
+}
+/** The warning from BUNDLE_WARN, as a GitHub workflow command. */
+export function bundleWarningCommand(bundle: BundleSize): string {
+  return `::warning title=Worker bundle::${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} KiB (${kib(bundle.gzip)} gzipped). Warning from ${n(BUNDLE_WARN / 1024)} KiB.`;
 }
 
 /** The line every run writes. */
