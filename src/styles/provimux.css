@@ -665,60 +665,60 @@
     }
   }
 
-  /* Pools: the text beside one name's card from the console, and the answer that names its account. Stacked, the
+  /* Virtual models: the text beside one virtual model's card from the console, and the answer that names its account. Stacked, the
      picture comes right after the lead; side by side from 1100px, the text on the left. */
-  .pmx-pool {
+  .pmx-virtual {
     display: grid;
     gap: 1.5rem;
   }
-  .pmx-pool-text,
-  .pmx-pool-shots {
+  .pmx-virtual-text,
+  .pmx-virtual-shots {
     display: contents;
   }
-  .pmx-pool-head {
+  .pmx-virtual-head {
     order: 1;
   }
-  .pmx-pool-shot {
+  .pmx-virtual-shot {
     order: 2;
   }
-  .pmx-pool-points {
+  .pmx-virtual-points {
     order: 3;
     margin-top: 0;
   }
-  .pmx-pool-points,
-  .pmx-pool-note {
+  .pmx-virtual-points,
+  .pmx-virtual-note {
     max-width: 48rem;
   }
-  .pmx-pool-answer {
+  .pmx-virtual-answer {
     order: 4;
   }
-  .pmx-pool-note {
+  .pmx-virtual-note {
     order: 5;
   }
-  .pmx-pool-head > p {
+  .pmx-virtual-head > p {
     margin-top: 0.75rem;
     max-width: 44rem;
     color: var(--fg-soft);
   }
   /* A model's name is read whole: it never breaks at its hyphens */
-  .pmx-pool-text code {
+  .pmx-virtual-text code {
     white-space: nowrap;
   }
   /* The card is shown at its own size or smaller: 744px wide beside the text, the console's phone layout (424px) on a phone */
-  .pmx-pool-shot,
-  .pmx-pool-answer {
+  .pmx-virtual-shot,
+  .pmx-virtual-answer {
     max-width: 746px;
   }
   .pmx-frame-crop picture {
     display: block;
   }
   @media (max-width: 460px) {
-    .pmx-pool-answer pre {
+    .pmx-virtual-answer pre {
       font-size: 0.7rem;
     }
   }
   @media (max-width: 639px) {
-    .pmx-pool-shot {
+    .pmx-virtual-shot {
       max-width: 426px;
     }
   }
@@ -734,31 +734,31 @@
     }
   }
   @media (min-width: 1100px) {
-    .pmx-pool {
+    .pmx-virtual {
       grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
       column-gap: 3rem;
       align-items: start;
     }
-    .pmx-pool-text,
-    .pmx-pool-shots {
+    .pmx-virtual-text,
+    .pmx-virtual-shots {
       display: grid;
       align-content: start;
     }
     /* The picture stays in view while the text beside it is read */
-    .pmx-pool-shots {
+    .pmx-virtual-shots {
       gap: 1rem;
       position: sticky;
       top: 5rem;
     }
-    .pmx-pool-points {
+    .pmx-virtual-points {
       margin-top: 1.4rem;
     }
-    .pmx-pool-note {
+    .pmx-virtual-note {
       margin-top: 1.25rem;
     }
   }
 
-  /* Your names, served only: the switch's card as it is from 900px (1154px wide), the console's phone layout below */
+  /* Serve only virtual models: the switch's card as it is from 900px (1154px wide), the console's phone layout below */
   .pmx-names-shot {
     max-width: 1156px;
   }

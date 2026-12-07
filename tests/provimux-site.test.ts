@@ -163,7 +163,7 @@ describe("Provimux's pages", () => {
 
   it("shows the console with example data, in both themes and two sizes", () => {
     const media = readdirSync(join(ROOT, "public", "provimux", "media")).sort();
-    expect(media).toEqual(["accounts", "models", "names-narrow", "names-wide", "pool-narrow", "pool-wide", "savings-narrow", "savings-wide"].flatMap((page) => ["dark", "light"].flatMap((scheme) => [`console-${page}-${scheme}-2x.webp`, `console-${page}-${scheme}.webp`])).sort());
+    expect(media).toEqual(["accounts", "models", "only-virtual-models-narrow", "only-virtual-models-wide", "savings-narrow", "savings-wide", "virtual-model-narrow", "virtual-model-wide"].flatMap((page) => ["dark", "light"].flatMap((scheme) => [`console-${page}-${scheme}-2x.webp`, `console-${page}-${scheme}.webp`])).sort());
     expect(home.match(/Example data\./g)).toHaveLength(5);
     expect(home).toContain("alex@example.com");
   });
@@ -285,7 +285,7 @@ describe("Provimux's pages", () => {
     // What you get, in the order the page then tells it: the endpoint, fallbacks, the cache, the cost, the models, a key per person.
     expect(flat).toContain('<h2 id="get-title">What you get with your API keys</h2>');
     expect([...home.matchAll(/^ {4}label: "([^"]+)",$/gm)].map((match) => match[1])).toEqual(["One endpoint", "Fallbacks", "Prompt cache", "Cost", "Models", "Team"]);
-    expect([...home.matchAll(/^ {2}<section id="([^"]+)"/gm)].map((match) => match[1])).toEqual(["get", "install", "pools", "savings", "only-your-names", "console", "adds", "pi", "cache-keeper", "support", "built-on"]);
+    expect([...home.matchAll(/^ {2}<section id="([^"]+)"/gm)].map((match) => match[1])).toEqual(["get", "install", "virtual-models", "savings", "only-virtual-models", "console", "adds", "pi", "cache-keeper", "support", "built-on"]);
     for (const [, href] of home.matchAll(/^ {4}href: "#([^"]+)",$/gm)) expect(home, href).toMatch(new RegExp(`id="${href}"|id: "${href}"`));
     for (const words of [
       "<h3 id=\"your-accounts\">Your API keys</h3>", "<topic>Model lists for API keys", "<code>fixed-models: true</code> keeps a key to its rows.",
@@ -399,5 +399,108 @@ describe("Provimux's pages", () => {
     for (const words of ["whether it works now", "matches the release's <code>checksums.txt</code>.", "Provimux's own table for models it lacks;", "discussions", "from another machine, use the server's address"]) {
       expect([shown, body].join(" "), words).not.toContain(words);
     }
+  });
+
+  it("uses the virtual-models terminology across Provimux's pages, layout, stylesheet and media names (T1–T4)", () => {
+    const retired: readonly [string, RegExp][] = [
+      ["T1", /only-my-names|only_my_names|onlymynames|\/provimux\/names\b|provimuxNames\b/i],
+      ["T2", /\b(my|your) names?\b|\bnames? you (made|chose)\b|\bnames? its owner set\b|\bnames? of your own\b|\bonly (my|the) names\b/i],
+      ["T3", /\bpools?\b/i],
+      ["T4", /\balias(es)?\b/i],
+    ];
+    // Exact quoted pre-rename labels kept solely in alt attributes of the three console screenshot sets not yet
+    // recaptured after Provimux 8.1.15-pmx.2 (provimux-ui v1.29.5-pmx.2), so screen-reader alt text stays honest.
+    const unretakenShotAlts = [
+      { match: /^const models = shot\("models", /, literal: "Under Your names:" },
+      { match: /^ {2}alt: "A name on the console's Models page: /, literal: "opus, Your name, 4 accounts." },
+      { match: /^ {2}alt: "The Serve only my names card /, literal: "The Serve only my names card" },
+    ] as const;
+
+    const findRetiredTerms = (label: string, content: string, allowPreRenameAlts = false): string[] => {
+      const hits: string[] = [];
+      for (const [index, rawLine] of content.split("\n").entries()) {
+        for (const [rule, pattern] of retired) {
+          let line = rawLine;
+          if (rule === "T4") line = line.replaceAll("<code>alias</code>", "");
+          if (rule === "T2" && allowPreRenameAlts) {
+            for (const entry of unretakenShotAlts) {
+              if (entry.match.test(rawLine)) line = line.replace(entry.literal, "");
+            }
+          }
+          if (pattern.test(line)) hits.push(`${rule} ${label}:${index + 1}: ${rawLine.trim()}`);
+        }
+      }
+      return hits;
+    };
+
+    // Self-test: a fixture for every pattern class fails, while allowed phrasing passes.
+    for (const [rule, sample] of [
+      ["T1", "models.only-my-names"],
+      ["T1", "only_my_names"],
+      ["T1", "onlymynames"],
+      ["T1", "OnlyMyNames"],
+      ["T1", "GET /v8/management/provimux/names"],
+      ["T1", "operationId: provimuxNames"],
+      ["T2", "Serve only my names"],
+      ["T2", "Under Your names"],
+      ["T2", "opus, Your name"],
+      ["T2", "only the names you chose"],
+      ["T2", "names you made"],
+      ["T2", "names its owner set"],
+      ["T2", "a name of your own"],
+      ["T3", "Make a pool in one save"],
+      ["T3", "Pools"],
+      ["T3", ".pmx-pool { display: grid; }"],
+      ["T3", "console-pool-wide-light.webp"],
+      ["T4", "An alias changes the model"],
+      ["T4", "your aliases"],
+    ] as const) {
+      expect(findRetiredTerms("fixture", sample).some((hit) => hit.startsWith(`${rule} `)), `${rule}: ${sample}`).toBe(true);
+    }
+    for (const ok of [
+      "kept under its own name",
+      "the model's own name",
+      "a model name you set",
+      "CLIProxyAPI calls the name an <code>alias</code>; Provimux calls it a virtual model.",
+    ]) {
+      expect(findRetiredTerms("fixture", ok), ok).toEqual([]);
+    }
+
+    // Scoped strictly to Provimux's own files; providers.dev's own pages (where "alias" means e.g. claude-opus-latest) are untouched.
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+        const full = join(dir, entry.name);
+        return entry.isDirectory() ? walk(full) : [full];
+      });
+    const pageFiles = walk(join(ROOT, "src", "pages", "provimux")).sort();
+    const hits: string[] = [];
+    for (const file of pageFiles) {
+      const rel = file.slice(ROOT.length + 1);
+      hits.push(...findRetiredTerms(rel, readFileSync(file, "utf8"), rel === "src/pages/provimux/index.astro"));
+    }
+    hits.push(...findRetiredTerms("src/layouts/Provimux.astro", layout));
+    hits.push(...findRetiredTerms("src/styles/provimux.css", source("src", "styles", "provimux.css")));
+    for (const name of readdirSync(join(ROOT, "public", "provimux", "media")).sort()) {
+      hits.push(...findRetiredTerms(`public/provimux/media/${name}`, name));
+    }
+    expect(hits).toEqual([]);
+
+    // Pinned virtual-models nav, anchors, config key, shipped rename version, and README anchor.
+    const flat = home.replace(/\s+/g, " ");
+    expect(layout).toContain('["/#virtual-models", "Virtual models"]');
+    for (const words of [
+      'href: "#virtual-models"',
+      'more: "Virtual models"',
+      'href: "#only-virtual-models"',
+      'more: "Model lists and virtual models"',
+      '<p class="pmx-kicker">Virtual models</p>',
+      "<strong>Made on the console's Models page:</strong> New virtual model, a model from each key, save.",
+      "CLIProxyAPI calls the name an <code>alias</code>; Provimux calls it a virtual model",
+      "<strong>Serve only virtual models.</strong>",
+      "<code>models.only-virtual-models</code> (renamed in <span class=\"whitespace-nowrap\">Provimux 8.1.15-pmx.2</span>)",
+      "href={`${github}#serve-only-virtual-models`}",
+      "<li><strong>Virtual models.</strong> A short name for one model, or one name served by several keys. Saved in one action. <a href=\"#virtual-models\">More above</a>.</li>",
+    ]) expect(flat, words).toContain(words);
+    expect(home).not.toContain("8.1.8-pmx.5");
   });
 });

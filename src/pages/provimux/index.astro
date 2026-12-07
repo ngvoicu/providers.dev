@@ -1,8 +1,9 @@
 ---
 // provimux.providers.dev/ (served at the subdomain's root; see src/core/provimux-site.ts). Every statement here is
-// taken from Provimux's README (.github/README.md), pi-provimux's README or the provimux-ui release notes; the pools
-// section also from the console's own words (provimux-ui's Models page) and the routing it describes; "Your names"
-// (#only-your-names) from the README's "Serve only my names" and the Models page's switch; Savings from the README and
+// taken from Provimux's README (.github/README.md), pi-provimux's README or the provimux-ui release notes; the virtual
+// models section also from the console's own words (provimux-ui's Models page) and the routing it describes; "Serve only
+// virtual models" (#only-virtual-models, renamed in Provimux 8.1.15-pmx.2) from the README's "Serve only virtual models"
+// and the Models page's switch; Savings from the README and
 // the console's Savings page; pi-cache-keeper from its README and its site (src/pages/pi-cache-keeper). The account
 // marker (X-Provimux-Account) and the restart wait from the README of v8.1.7-pmx.3 ("Which account answered",
 // "Restarts and upgrades") and that release's notes; CLIProxyAPI's side of the restart row from the same release's
@@ -84,9 +85,9 @@ const gains: { label: string; title: string; text: string; href: string; more: s
   {
     label: "Fallbacks",
     title: "A provider's bad minute does not stop your work.",
-    text: "Put several keys under one name, such as <code>opus</code>. A key cooling down after a refused request is skipped, and the next one answers. An overloaded Anthropic or OpenAI key gets one more try first, and a conversation that fell back can go back by itself.",
-    href: "#pools",
-    more: "Pools",
+    text: "Put several keys behind one virtual model, such as <code>opus</code>. A key cooling down after a refused request is skipped, and the next one answers. An overloaded Anthropic or OpenAI key gets one more try first, and a conversation that fell back can go back by itself.",
+    href: "#virtual-models",
+    more: "Virtual models",
   },
   {
     label: "Prompt cache",
@@ -104,10 +105,10 @@ const gains: { label: string; title: string; text: string; href: string; more: s
   },
   {
     label: "Models",
-    title: "New models on refresh, and only the names you chose.",
-    text: "OpenRouter and other OpenAI-compatible entries can discover new models on refresh. Claude, OpenAI, xAI, Meta and Gemini keys with configured model rows can do this too. Vertex and Interactions keys are excluded. One switch serves only the names you chose, so a new model stays out until you name it.",
-    href: "#only-your-names",
-    more: "Model lists and your names",
+    title: "New models on refresh, and only your virtual models.",
+    text: "OpenRouter and other OpenAI-compatible entries can discover new models on refresh. Claude, OpenAI, xAI, Meta and Gemini keys with configured model rows can do this too. Vertex and Interactions keys are excluded. One switch serves only your virtual models, so a new model stays out until you set it.",
+    href: "#only-virtual-models",
+    more: "Model lists and virtual models",
   },
   {
     label: "Team",
@@ -178,7 +179,7 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       },
       {
         topic: "Which model answered",
-        cpa: "A client sees the name it asked for. An alias, a rule or a fallback to another account can change the model on the way, so the client cannot know the price or the cache lifetime of what answered.",
+        cpa: "A client sees the name it asked for. A virtual model (CLIProxyAPI's <code>alias</code>), a rule or a fallback to another account can change the model on the way, so the client cannot know the price or the cache lifetime of what answered.",
         pmx: "When Provimux can map the request it sent, the answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>, so your tools can know the price and the cache lifetime of what really answered. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
       },
       {
@@ -193,8 +194,8 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       },
       {
         topic: "Limits of the models you configure",
-        cpa: "An alias of <code>claude-opus-5-5</code> on a Claude API key reports a 500,000 context window and no output limit (CLIProxyAPI 8.0.77, Codex-format model list).",
-        pmx: "The same alias reports 1,000,000 and 128,000: the limits of the catalog's model it points to.",
+        cpa: "A virtual model for <code>claude-opus-5-5</code> on a Claude API key reports a 500,000 context window and no output limit (CLIProxyAPI 8.0.77, Codex-format model list).",
+        pmx: "The same virtual model reports 1,000,000 and 128,000: the limits of the catalog's model it points to.",
       },
       {
         topic: "The console",
@@ -225,16 +226,19 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
 /** The console screenshots: made with example data (accounts at example.com, made-up keys). */
 const shot = (page: string, alt: string) => ({ page, alt });
 const accounts = shot("accounts", "The console's Accounts page. Chips read 10 accounts, 7 working, 1 signed out, 1 cooling down, 1 off. A Claude card lists a subscription, alex@example.com, Working, priority 10, and an API key at api.anthropic.com, Working, priority 0. A ChatGPT · OpenAI card lists a subscription that is signed out, with a Sign in again button; a second subscription, team@example.com, Working, 1 model cooling down; and an API key at api.openai.com. A Gemini API key is off.");
+// Captured before the rename to virtual models in Provimux 8.1.15-pmx.2 (provimux-ui v1.29.5-pmx.2): the Models page
+// image still visually shows the earlier console labels, so its alt text states what the image shows until recaptured.
 const models = shot("models", "The console's Models page. Chips read 13 names, 2 of yours, 7 served by more than one account, 3 cooling down. Under Your names: opus with 4 accounts (a Claude subscription, cooling down, 46 min left (quota), priority 10; a Devin subscription, priority 5; a Claude API key at api.anthropic.com and an OpenRouter API key at openrouter.ai, both priority 0), then qwen-coder, served by an OpenRouter API key. Under Used in the last 30 days: claude-opus-5-5 with 2 accounts and 1508 requests, its subscription cooling down; gpt-6.1-terra with 3 accounts and 767 requests, one of them a subscription cooling down, 18 min left (quota); claude-sonnet-5-5 with 2 accounts.");
 
 /**
  * A part of a console page, cropped: a wide crop from `from` pixels of the window up, and the console's own phone
- * layout below that. One picture per theme. Request counts in the pictures are by upstream model, as the gateway
- * records them, so a name of your own shows its accounts and no count.
+ * layout below that. One picture per theme. Request counts in the pictures are by provider model, as the gateway
+ * records them, so a virtual model shows its accounts and no count.
  */
 interface Crop { name: string; alt: string; from: number; wide: { width: number; height: number }; narrow: { width: number; height: number } }
-const pool: Crop = {
-  name: "pool",
+/** Virtual model card on Models (captured before the Provimux 8.1.15-pmx.2 rename; alt text states what the image shows). */
+const virtualModel: Crop = {
+  name: "virtual-model",
   alt: "A name on the console's Models page: opus, Your name, 4 accounts. 1: a Claude subscription, alex@example.com, sends claude-opus-5-5, cooling down, 46 min left (quota), priority 10. 2: a Devin subscription, alex@example.com, sends devin/claude-opus-5-5, priority 5. 3, shared: a Claude API key at api.anthropic.com sends claude-opus-5-5, priority 0, and an OpenRouter API key at openrouter.ai sends anthropic/claude-opus-5.5, priority 0.",
   from: 640,
   wide: { width: 744, height: 318 },
@@ -247,9 +251,9 @@ const savings: Crop = {
   wide: { width: 1162, height: 733 },
   narrow: { width: 424, height: 620 },
 };
-/** "Serve only my names" switched but not on yet (provimux-ui v1.29.2-pmx.6, gateway v8.1.3-pmx.2's names and usage). */
-const names: Crop = {
-  name: "names",
+/** "Serve only virtual models" switch preview, switched but not on yet (captured on provimux-ui v1.29.2-pmx.6, gateway v8.1.3-pmx.2, before the Provimux 8.1.15-pmx.2 rename; alt text states what the image shows). */
+const onlyVirtualModels: Crop = {
+  name: "only-virtual-models",
   alt: "The Serve only my names card on the console's Models page, switched but not on yet. 10 names will stop being served. 2 of them were used in the last 30 days. Stay served, 3: claude-opus-5-5, with a button to stop keeping it, opus and qwen-coder. Used in the last 30 days, 2, with a Keep all 2 button: gpt-6.1-terra, 767 requests in 30 days, served by a Codex subscription ×2 and a Codex API key, paid per token, and claude-sonnet-5-5, 348 requests in 30 days, served by a Claude subscription and a Claude API key, paid per token, each with Keep. Not used in 30 days, 8, folded. At the bottom: 2 names your tools used are not kept: a tool that asks for one will get an error. Buttons: Cancel, and Turn on: 2 used names will be refused.",
   from: 900,
   wide: { width: 1154, height: 574 },
@@ -267,8 +271,8 @@ const cropPictures = (crop: Crop) => cropPicture(crop, "light") + cropPicture(cr
  * "→ ", the current model's "✓ ", the id, the name in brackets, the provider): the name is the model's display name in
  * Provimux's model list, " · ", and where it comes from, as pi-provimux's sourceLabel (extensions/sources.ts) says it
  * for these accounts: the ones at the highest priority, joined by "or", then "fallback" and the others, highest first.
- * The pool's display name is the one its rows set (README: set display-name on each alias row of a shared name).
- * The accounts here are API keys: an Anthropic key at the higher priority and an OpenRouter key behind the pool, an
+ * The virtual model's display name is the one its rows set (README: set display-name on each row of a shared name).
+ * The accounts here are API keys: an Anthropic key at the higher priority and an OpenRouter key behind the virtual model, an
  * Anthropic and an OpenAI key under their own model names, and OpenRouter's own id.
  */
 const piRows: { id: string; name: string; source: string; current?: boolean }[] = [
@@ -456,21 +460,21 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
     </div>
   </section>
 
-  <section id="pools" class="pmx-section" aria-labelledby="pools-title">
-    <div class="pmx-page pmx-pool">
-      <div class="pmx-pool-text">
-        <header class="pmx-pool-head">
-          <p class="pmx-kicker">Pools</p>
-          <h2 id="pools-title">One name, several keys behind it.</h2>
+  <section id="virtual-models" class="pmx-section" aria-labelledby="virtual-models-title">
+    <div class="pmx-page pmx-virtual">
+      <div class="pmx-virtual-text">
+        <header class="pmx-virtual-head">
+          <p class="pmx-kicker">Virtual models</p>
+          <h2 id="virtual-models-title">One name, several keys behind it.</h2>
           <p>
-            Give a name of your own, such as <code>opus</code>, and put a model from each of several keys under it: your Anthropic key, your OpenRouter key, a key
-            of any other service that has the model. Your tools ask for that one name. Provimux sends each request to one of the keys behind it, in your order, and
+            Make a virtual model, such as <code>opus</code>: a name you set, with a model from each of several keys behind it (your Anthropic key, your OpenRouter key,
+            a key of any other service that has the model). Your tools ask for that one name. Provimux sends each request to one of the keys behind it, in your order, and
             tells your tool which one answered. The console calls each key an account.
           </p>
         </header>
-        <ul class="pmx-list pmx-pool-points">
+        <ul class="pmx-list pmx-virtual-points">
           <li>
-            <strong>Made on the console's Models page:</strong> New name, a model from each key, save.
+            <strong>Made on the console's Models page:</strong> New virtual model, a model from each key, save.
             Until then <code>claude-opus-5-5</code> on an Anthropic key and <code>anthropic/claude-opus-5.5</code> on OpenRouter are two names, and a request
             for one never reaches the key behind the other.
           </li>
@@ -488,22 +492,23 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
             <strong>The answer identifies its account</strong> in its headers, also after a retry on another key, and <span class="whitespace-nowrap">pi-provimux</span> shows the service that answered in Pi's footer.
           </li>
         </ul>
-        <p class="hint pmx-pool-note">
-          The routing is CLIProxyAPI's: one name on several accounts, tried by priority. Provimux adds the page that makes a pool in one save, and the headers
-          that name the account. In the console, pools are among <em>Your names</em>, which also holds short names for a single model.
+        <p class="hint pmx-virtual-note">
+          The routing is CLIProxyAPI's: one name on several accounts, tried by priority. CLIProxyAPI calls the name an <code>alias</code>; Provimux calls it a
+          virtual model, and adds the page that makes one in one save, and the headers that name the account. A virtual model can also be a short name for a
+          single model.
         </p>
       </div>
-      <div class="pmx-pool-shots">
-        <figure class="pmx-shot pmx-pool-shot">
+      <div class="pmx-virtual-shots">
+        <figure class="pmx-shot pmx-virtual-shot">
           <div class="pmx-frame pmx-frame-crop">
-            <Fragment set:html={cropPictures(pool)} />
+            <Fragment set:html={cropPictures(virtualModel)} />
           </div>
           <figcaption>
             <strong>opus</strong> on the Models page, with what serves it in the order Provimux tries. The first is cooling down, so the next request goes to
             the second; the Anthropic key and the OpenRouter key share third place. Example data.
           </figcaption>
         </figure>
-        <figure class="pmx-term pmx-pool-answer" aria-label="Example: the answer to a request for opus identifies the account that gave it">
+        <figure class="pmx-term pmx-virtual-answer" aria-label="Example: the answer to a request for opus identifies the account that gave it">
           <div class="pmx-term-bar" aria-hidden="true"><span></span><span></span><span></span><em>a request for opus</em></div>
           <pre><code><span class="pmx-t-dim">→ POST /v1/chat/completions</span>  <span class="pmx-t-dim">model:</span> <span class="pmx-t-sel">opus</span>
 <span class="pmx-t-dim">← 200 OK</span>
@@ -564,11 +569,11 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
     </div>
   </section>
 
-  <section id="only-your-names" class="pmx-section" aria-labelledby="names-title">
+  <section id="only-virtual-models" class="pmx-section" aria-labelledby="only-virtual-models-title">
     <div class="pmx-page pmx-names">
       <header class="pmx-head">
         <p class="pmx-kicker">Models</p>
-        <h2 id="names-title">New models on refresh, and you choose what is served.</h2>
+        <h2 id="only-virtual-models-title">New models on refresh, and you choose what is served.</h2>
         <p>
           <strong>A key can discover new models.</strong> OpenRouter and other OpenAI-compatible entries can discover new models on refresh. Claude, OpenAI,
           xAI, Meta and Gemini keys with configured model rows can do this too. Vertex and Interactions keys are excluded. A refresh runs at startup, every 3 hours,
@@ -576,25 +581,25 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           to <code>config.yaml</code>; <code>excluded-models</code> hides what you do not want, and <code>fixed-models: true</code> keeps a key to its rows.
         </p>
         <p>
-          <strong>Serve only the names you chose.</strong> Between them, your keys can then offer hundreds of model names, and your tools' model lists show every
-          one. One switch, off by default, makes Provimux list and serve only the names you set: your <a href="#pools">pools</a> and short names, and the models you
+          <strong>Serve only virtual models.</strong> Between them, your keys can then offer hundreds of model names, and your tools' model lists show every
+          one. One switch, off by default, makes Provimux list and serve only your <a href="#virtual-models">virtual models</a>: the names you set, and the models you
           keep under their own name, such as <code>claude-opus-5-5</code>. Any other name is refused with a message that says why, and a model a provider adds
-          tomorrow stays out until you name it.
+          tomorrow stays out until you set it.
         </p>
       </header>
       <figure class="pmx-shot pmx-shot-wide pmx-names-shot">
         <div class="pmx-frame pmx-frame-crop">
-          <Fragment set:html={cropPictures(names)} />
+          <Fragment set:html={cropPictures(onlyVirtualModels)} />
         </div>
         <figcaption>
-          The switch on the console's <strong>Models</strong> page, before it goes on. The pool <code>opus</code>, the short name <code>qwen-coder</code> and the
+          The switch on the console's <strong>Models</strong> page, before it goes on. The virtual models <code>opus</code>, <code>qwen-coder</code> and the
           kept <code>claude-opus-5-5</code> stay served; of the 10 names that would stop, your tools used 2 in the last 30 days, each with Keep. Example data.
         </figcaption>
       </figure>
       <p class="hint pmx-names-note">
-        In <code>config.yaml</code> the switch is <code>models.only-my-names</code>, applied without a restart. A pool still reaches every key behind it. Turning
+        In <code>config.yaml</code> the switch is <code>models.only-virtual-models</code> (renamed in <span class="whitespace-nowrap">Provimux 8.1.15-pmx.2</span>), applied without a restart. A virtual model still reaches every key behind it. Turning
         the switch off serves every name again, and the names you kept stay kept for next time. Realtime and live connections name no model, so they are
-        served whatever the switch says; <a href={`${github}#serve-only-my-names`}>the README</a> lists the other cases.
+        served whatever the switch says; <a href={`${github}#serve-only-virtual-models`}>the README</a> lists the other cases.
       </p>
     </div>
   </section>
@@ -611,7 +616,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
       <ul class="pmx-list pmx-console-list">
         <li><strong>Accounts.</strong> Every API key on one page, one card per service, each with its state in one word (Working, Cooling down, Off; Working means on, with no cooldown or refusal recorded, not that a call to it succeeded), its priority, and the fix where one is needed. A key is added, changed and turned off there.</li>
         <li><strong>Models.</strong> Every model name your tools can send, and the keys that serve it, in the order Provimux tries: the key, the model sent, its priority, a recorded cooldown, and a mark on a model a key learned from its service.</li>
-        <li><strong>Your names.</strong> Short names, and <a href="#pools">pools</a>: one name served by several keys. Saved in one action.</li>
+        <li><strong>Virtual models.</strong> A short name for one model, or one name served by several keys. Saved in one action. <a href="#virtual-models">More above</a>.</li>
         <li><strong>Savings.</strong> Daily usage totals kept across restarts and estimated at public list prices: cost estimates by model and by client key, and what prompt caching was worth. <a href="#savings">More above</a>.</li>
         <li><strong>Restarts.</strong> What a stop, a restart or an upgrade does to the answers in flight and the conversations under way; there you set how long a stop waits and whether conversations keep their account.</li>
         <li><strong>Back to the first account.</strong> A card on the Routing page, under Session affinity: after how long a conversation that fell back to a lower-priority account goes back to a higher one at its next message, or off, and whether the gateway has it in effect and, if not, why. It needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
