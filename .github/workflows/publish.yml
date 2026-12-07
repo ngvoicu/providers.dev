@@ -81,6 +81,10 @@ jobs:
         if: steps.sync.outputs.workday == 'failed'
         run: echo "::warning title=The benchmark file could not be read::groundtruth's workday.json was not taken; the working-day benchmark is built from the last good copy. /api/v2/meta lists the reason under issues (workday-sync-failed)."
 
+      - name: Warn about a failed provider-docs check
+        if: steps.sync.outputs.docs == 'failed'
+        run: echo "::warning title=Provider docs check failed::The provider documentation check could not be saved; the last stored check snapshot is used. /api/v2/meta lists the reason under issues (provider-docs-unreadable)."
+
       # The build also checks providers.dev's Devin prices against Devin's models page (scripts/devin-check.ts): each
       # difference is a warning and a line of the job summary's "Devin page" section; it never fails the build.
       - name: Build the dataset and the site
@@ -105,9 +109,9 @@ jobs:
           PI_REVISION7: ${{ steps.sync.outputs.pi_revision7 }}
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
-          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/pi/providers)" ]; then
+          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/pi/providers)" ]; then
             # The message names every primary source that changed: models.dev <commit7>, pi <revision7>, and
-            # measurements [<sha7>] (falling back to listed or workday when only those changed).
+            # measurements [<sha7>] (falling back to listed, workday, or provider-docs when only those changed).
             upstream="$(git status --porcelain data/upstream/providers)"
             pi="$(git status --porcelain data/pi/providers)"
             observed="$(git status --porcelain data/sources/observed.json)"
@@ -126,7 +130,8 @@ jobs:
             fi
             if [ "${#parts[@]}" -eq 0 ]; then
               if [ -n "$(git status --porcelain data/sources/listed.json)" ]; then parts+=("listed")
-              else parts+=("workday")
+              elif [ -n "$(git status --porcelain data/sources/workday.json)" ]; then parts+=("workday")
+              else parts+=("provider-docs")
               fi
             fi
             joined=""

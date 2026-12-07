@@ -125,6 +125,24 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(git(plain, "log", "-1", "--format=%s").trim()).toBe("sync: models.dev e06a33e, measurements");
   });
 
+  it("commits a new or changed provider-docs check snapshot as sync: provider-docs, ignores meta-only updates, and keeps sync: workday", () => {
+    const dir = checkout(false);
+    write(dir, "data/sources/provider-docs.meta.json", '{"checked_at":"now"}\n');
+    expect(runKeep(dir).status).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("start");
+    write(dir, "data/sources/provider-docs.json", '{"schema":1}\n');
+    const docsOnly = runKeep(dir);
+    expect(docsOnly.status, docsOnly.stderr).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: provider-docs");
+    expect(git(dir, "status", "--porcelain")).toBe("");
+    write(dir, "data/sources/workday.json", '{"schema":1}\n');
+    write(dir, "data/sources/provider-docs.json", '{"schema":1,"changed":true}\n');
+    const withWorkday = runKeep(dir);
+    expect(withWorkday.status, withWorkday.stderr).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: workday");
+    expect(git(dir, "status", "--porcelain")).toBe("");
+  });
+
   it("commits nothing when only a time moved", () => {
     const dir = checkout(false);
     write(dir, "data/upstream/meta.json", JSON.stringify({ commit: "e06a33eb4d", checked_at: "later" }));
@@ -138,6 +156,18 @@ describe("the warning about an unreadable discovery file", () => {
     const step = steps.find((item) => item.name === "Warn about an unreadable discovery file")!;
     expect(step.if).toBe("steps.sync.outputs.listed == 'failed'");
     expect(step.run).toMatch(/^echo "::warning title=The discovery file could not be read::[^"$`]*"$/);
+  });
+});
+
+describe("the warning about a failed provider-docs check", () => {
+  it("follows the benchmark warning with fixed text and stays out of the deploy gate", () => {
+    const benchmark = steps.findIndex((item) => item.name === "Warn about an unreadable benchmark file");
+    const step = steps[benchmark + 1]!;
+    expect(step.name).toBe("Warn about a failed provider-docs check");
+    expect(step.if).toBe("steps.sync.outputs.docs == 'failed'");
+    expect(step.run).toMatch(/^echo "::warning title=Provider docs check failed::[^"$`]*"$/);
+    const gate = steps.find((item) => item.name === "Decide whether to deploy")!;
+    expect(gate.env).not.toHaveProperty("PART_DOCS");
   });
 });
 
