@@ -16376,7 +16376,7 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 991808,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {
@@ -16405,10 +16405,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06
+      "price": 0.05,
+      "cache": {
+       "read": 0.005
+      }
      },
      "output": {
-      "price": 0.36
+      "price": 0.3
      }
     }
    },

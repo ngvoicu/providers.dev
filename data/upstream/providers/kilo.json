@@ -3507,8 +3507,8 @@
    "canonical_id": "deepseek/deepseek-chat",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 128000,
-    "output": 16000
+    "context": 163840,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -3527,10 +3527,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2574
+      "price": 0.32
      },
      "output": {
-      "price": 1.0287
+      "price": 0.89
      }
     }
    },
@@ -4428,9 +4428,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1307,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {
@@ -7928,7 +7928,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 117964
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -23831,10 +23831,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.195
+      "price": 0.18,
+      "cache": {
+       "read": 0.018
+      }
      },
      "output": {
-      "price": 1.56
+      "price": 1.5
      }
     }
    },
@@ -24072,13 +24075,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.039,
+      "price": 0.0425,
       "cache": {
-       "read": 0.035
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.057
+      "price": 0.0625
      }
     }
    },
@@ -25169,13 +25172,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.039,
+      "price": 0.035,
       "cache": {
-       "read": 0.0039
+       "read": 0.0175
       }
      },
      "output": {
-      "price": 1.25
+      "price": 1.5
      }
     }
    },
@@ -27521,13 +27524,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0,
       "cache": {
-       "read": 0.01
+       "read": 0
       }
      },
      "output": {
-      "price": 0.5,
+      "price": 0,
       "reasoning": 0
      }
     }
@@ -31212,7 +31215,7 @@
    "release_date": "2026-08-26",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -32208,9 +32211,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1307,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {

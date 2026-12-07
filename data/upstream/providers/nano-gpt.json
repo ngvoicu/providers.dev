@@ -32983,13 +32983,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.18,
       "cache": {
-       "read": 0.02
+       "read": 0.018
       }
      },
      "output": {
-      "price": 1.75
+      "price": 1.5
      }
     }
    },
@@ -33061,13 +33061,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.18,
       "cache": {
-       "read": 0.02
+       "read": 0.018
       }
      },
      "output": {
-      "price": 1.75
+      "price": 1.5
      }
     }
    },
@@ -34937,13 +34937,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0234,
+      "price": 0.15,
       "cache": {
-       "read": 0.00234
+       "read": 0.04
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.7
      }
     }
    },
@@ -35852,13 +35852,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0234,
+      "price": 0.15,
       "cache": {
-       "read": 0.00234
+       "read": 0.04
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.7
      }
     }
    },

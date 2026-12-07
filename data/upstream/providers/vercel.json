@@ -44668,13 +44668,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
+      "price": 0
      },
      "output": {
-      "price": 0.5
+      "price": 0
      }
     }
    },
