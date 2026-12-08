@@ -113,11 +113,19 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     const opened = evaluate(noRead, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(noRead), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
     expect(opened.strategies.filter((strategy) => strategy.state === "known").map((strategy) => [strategy.id, strategy.counts?.hits])).toEqual([["none", 0], ["cache:5m", 0]]);
     expect(pricesCacheStrategy(noRead, at)).toBe(false);
-    // A lifetime of 0 s has no hit at any gap and needs no read price: its cache strategy is priced whole, and linked.
+    // An entry with 0 < cache_write < input (storage surcharge excluding base input) is withheld, so it is NOT linked.
     const carbon = fixture("openrouter/google/gemini-4-carbon");
     const zero = evaluate(carbon.data, carbon.at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(carbon.data), {}).chosen, basis: DEFAULT_BASIS, through: null, at: carbon.at });
-    expect(zero.strategies.filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => [strategy.id, strategy.lifetime?.seconds, strategy.counts?.hits])).toEqual([["cache:5m", 0, 0]]);
-    expect(pricesCacheStrategy(carbon.data, carbon.at)).toBe(true);
+    expect(zero.best).toEqual(["none"]);
+    expect(zero.strategies.find((strategy) => strategy.id === "cache:5m")).toMatchObject({ state: "unknown", total: null });
+    expect(pricesCacheStrategy(carbon.data, carbon.at)).toBe(false);
+    // A lifetime of 0 s with valid cache_write >= input has no hit at any gap and is priced whole without a read price.
+    const validZero = structuredClone(data);
+    validZero.cache.profiles["5m"]!.rely_on_s = 0;
+    validZero.cache.profiles["1h"]!.rely_on_s = 0;
+    const zeroOk = evaluate(validZero, at, { workload: DEFAULT_WORKLOAD, chosen: resolveChosen(frame(validZero), {}).chosen, basis: DEFAULT_BASIS, through: null, at });
+    expect(zeroOk.strategies.filter((strategy) => strategy.id !== "none" && strategy.state === "known").map((strategy) => [strategy.id, strategy.lifetime?.seconds, strategy.counts?.hits])).toEqual([["cache:5m", 0, 0], ["cache:1h", 0, 0]]);
+    expect(pricesCacheStrategy(validZero, at)).toBe(true);
   });
 
   it("asks the search twice, the words and the first word as a provider, and lists the nearest match first", () => {
@@ -129,7 +137,12 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     // The id typed whole asks the same: a `/` parts words as a space does.
     expect(searchPaths("openai/gpt-6.2-sol")).toEqual(searchPaths("openai gpt-6.2-sol"));
     expect(searchPaths("OpenRouter/google/gemini-3.8-flash")[1]).toBe(`/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openrouter&q=google%20gemini-3.8-flash`);
-    expect(searchPaths("opus")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=opus`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=opus`]);
+    // Single model words send one request instead of firing a wasted ?provider= lookup.
+    for (const word of ["claude", "opus", "sonnet", "gpt-6"]) {
+      expect(searchPaths(word), word).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=${encodeURIComponent(word)}`]);
+    }
+    // Crowded single-word providers still issue the parallel provider request.
+    expect(searchPaths("openai")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=openai`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openai`]);
     // A first word that can be no provider id is asked as words only, and what is typed is encoded.
     expect(searchPaths("gpt&x=1 <b>")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=gpt%26x%3D1%20%3Cb%3E`]);
     expect(SEARCH_LIMIT).toBeLessThanOrEqual(200);
@@ -187,7 +200,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
         dispatch: (type: string, event: unknown = {}) => {
           for (const fn of listeners.get(type) ?? []) fn(event);
         },
-        setAttribute: () => undefined,
+        setAttribute: (_k: string, _v: string): void => undefined,
         querySelectorAll: () => [],
         focus: () => undefined,
         closest: () => makeEl(),
@@ -213,9 +226,25 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
 
     const fetched: string[] = [];
     let responder: (path: string) => Promise<Response> = async () => new Response(null, { status: 500 });
+    const keyListeners = new Map<string, Listener[]>();
+    const docListeners = new Map<string, Listener[]>();
+    const fieldset = {
+      addEventListener: (type: string, fn: Listener) => {
+        keyListeners.set(type, [...(keyListeners.get(type) ?? []), fn]);
+      },
+    };
+    byId("calc-q").closest = () => fieldset as unknown as ReturnType<typeof makeEl>;
+    const attrs = new Map<string, string>();
+    const burstField = namedItem("burst");
+    burstField.setAttribute = (k: string, v: string) => { attrs.set(k, v); };
 
     vi.useFakeTimers();
-    vi.stubGlobal("document", { getElementById: byId, addEventListener: () => undefined });
+    vi.stubGlobal("document", {
+      getElementById: byId,
+      addEventListener: (type: string, fn: Listener) => {
+        docListeners.set(type, [...(docListeners.get(type) ?? []), fn]);
+      },
+    });
     vi.stubGlobal("location", { search: "", pathname: "/calculator/", origin: "https://providers.dev" });
     vi.stubGlobal("history", { replaceState: () => undefined });
     vi.stubGlobal("fetch", (path: string) => {
@@ -232,10 +261,10 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       const typeAndFlush = async (value: string) => {
         q.value = value;
         q.dispatch("input");
-        await vi.advanceTimersByTimeAsync(160);
+        await vi.advanceTimersByTimeAsync(360);
       };
 
-      // Slash-only input clears the list without issuing requests or reporting an error.
+      // Slash-only and 1-char-plus-slash inputs clear the list without issuing requests.
       matches.innerHTML = "<ul><li>stale</li></ul>";
       count.textContent = "1 match";
       await typeAndFlush("//");
@@ -246,6 +275,23 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       await typeAndFlush(" / / ");
       expect(fetched).toEqual([]);
       expect(count.textContent).toBe("");
+
+      await typeAndFlush("a/");
+      await typeAndFlush("/a");
+      expect(fetched).toEqual([]);
+
+      // Debounce is 350 ms: nothing fires at 200 ms.
+      q.value = "claude";
+      q.dispatch("input");
+      await vi.advanceTimersByTimeAsync(200);
+      expect(fetched).toEqual([]);
+      responder = async () => new Response(JSON.stringify({ data: [sample("anthropic", "claude-opus-5-5")], total: 1 }), { status: 200 });
+      await vi.advanceTimersByTimeAsync(160);
+      expect(fetched).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=claude`]);
+      // Normalized cache key deduplicates spacing/casing variants.
+      fetched.length = 0;
+      await typeAndFlush("  CLAUDE  ");
+      expect(fetched).toEqual([]);
 
       // Partial failure: provider query fails (503), words query succeeds -> renders words results, does not poison cache.
       const reseller = sample("openrouter", "openai/gpt-6.2-sol");
@@ -275,6 +321,36 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       await typeAndFlush("anthropic opus");
       expect(matches.innerHTML).toBe("");
       expect(count.textContent).toBe("The search could not be loaded.");
+      // Selecting via Enter cancels pending debounce timer so no stale search request fires after choose().
+      fetched.length = 0;
+      responder = async () => new Response(JSON.stringify({ meta: { contract_version: 2, generated_at: "2026-12-08T00:00:00Z" }, data: fixture("openai/gpt-6.2-sol").data }), { status: 200 });
+      q.value = "openai/gpt-6.2-sol";
+      q.dispatch("input");
+      for (const fn of keyListeners.get("keydown") ?? []) fn({ key: "Enter", target: q, preventDefault: () => undefined });
+      await vi.advanceTimersByTimeAsync(400);
+      expect(fetched).toEqual(["/api/v2/entries/openai/gpt-6.2-sol"]);
+
+      // Invalid #calc-burst clears on switching to "even" and on #calc-reset.
+      namedItem("pattern").value = "bursts";
+      burstField.value = "999";
+      form.dispatch("input", { target: burstField });
+      expect(attrs.get("aria-invalid")).toBe("true");
+      expect(byId("calc-burst-error").hidden).toBe(false);
+      namedItem("pattern").value = "even";
+      form.dispatch("input", { target: namedItem("pattern") });
+      expect(burstField.value).toBe("1");
+      expect(attrs.get("aria-invalid")).toBe("false");
+      expect(byId("calc-burst-error").hidden).toBe(true);
+
+      namedItem("pattern").value = "bursts";
+      burstField.value = "999";
+      form.dispatch("input", { target: burstField });
+      expect(attrs.get("aria-invalid")).toBe("true");
+      const resetBtn = { id: "calc-reset", dataset: {} };
+      for (const fn of docListeners.get("click") ?? []) fn({ target: { closest: () => resetBtn } });
+      expect(burstField.value).toBe("1");
+      expect(attrs.get("aria-invalid")).toBe("false");
+      expect(byId("calc-burst-error").hidden).toBe(true);
     } finally {
       vi.useRealTimers();
       vi.unstubAllGlobals();

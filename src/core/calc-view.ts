@@ -40,6 +40,7 @@ const WHY: Record<UnknownCode, string> = {
   output_price_unknown: noPrice("output"),
   cache_read_price_unknown: noPrice("cache read"),
   cache_write_price_unknown: `${noPrice("cache write")} for $`,
+  cache_write_below_input: "cache write price for $ is below input (likely a storage surcharge excluding base input, not a total write price)",
   no_cache_profile: NO_LIFE,
   profile_not_requestable: "no published request setting gives this lifetime",
   lifetime_unknown: NO_LIFE,
@@ -64,6 +65,8 @@ export interface EvaluatedEntry {
   /** Without an evaluation: still loading, not in the publication (404), or the request failed. */
   state?: "loading" | "missing" | "failed";
   entry?: EntryJSON; evaluation?: Evaluation;
+  /** The instant this entry was evaluated at (clamped to meta.generated_at when behind). */
+  at?: string;
   /** The same scenario on the other basis, where the entry's measured lifetime is below the documented one. */
   alternate?: Evaluation | null;
   /** The reader's settings this entry's tables do not name, as `parameter=value`. */
@@ -163,7 +166,7 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
 
   const kn = strategies.filter((s) => s.state === "known").length, up = unpriced.length;
   const none = strategies.find((s) => s.id === "none"), top = strategies.find((s) => s.id === best[0]);
-  const less = top?.total && none?.total && !best.includes("none") ? subtractUsd(none.total, top.total) : null;
+  const less = top?.total && none?.total && !best.includes("none") && top.lifetime?.seconds !== 0 ? subtractUsd(none.total, top.total) : null;
   const tail = [...(less ? [`${e(shown(less))} less than no cache`] : []), ...(up ? [`${exact(up)} could not be priced`] : [])].join("; ");
   out.push(pEl("calc-answer", !top?.total ? `<strong>No strategy could be priced</strong>`
     : `<span>${up ? `Cheapest of ${exact(kn)} priced` : "Cheapest"}</span> <strong>${e(best.map(sLabel).join(" / "))}</strong> <b>${usdEl(top.total)}</b>${tail ? ` <span>${tail}</span>` : ""}`));
@@ -175,7 +178,7 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
     ...(it.unused?.length ? [`Not used for ${e(id)}: ${e(it.unused.join(", "))}.`] : []),
     ...(min !== null && st.workload.prompt < min ? [`The prefix is under the ${e(exact(min))} tokens it caches at least.`] : []),
     ...(has(ev, "source_conflict") ? [`Its sources disagree on the ${e([...new Set(caveats.flatMap((c) => c.code === "source_conflict" && c.field ? [CONFLICT[c.field] ?? c.field] : []))].join(", the "))}. The estimate uses the published value; <a href="${e(entryHref(id))}">its page</a> has the warning.`] : []),
-    ...(has(ev, "time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(st.at)}.`] : []),
+    ...(has(ev, "time_dependent_rates") ? [`Rates depend on the hour or the date: priced as of ${e(it.at ?? st.at)}.`] : []),
     ...(has(ev, "implicit_cache") ? ["It caches without being asked: no cache is a comparison, not a setting."] : []),
     ...caveats.flatMap((c) => c.code === "price_conditions" && c.text ? [`A price condition, not applied: ${e(c.text)}`] : []),
   ];
@@ -199,8 +202,8 @@ function entryBlock(it: EvaluatedEntry, st: ResultsViewState): string {
   })));
 
   const w = st.workload, gap = w.turns > w.burst ? w.gap_s : null;
-  // With one strategy priced there is nothing to change at any gap.
-  if (kn > 1 && ev.map.length) {
+  // With one strategy priced or zero inter-burst idle gaps there is nothing to change at any gap.
+  if (kn > 1 && ev.map.length && gap !== null) {
     const runs = stretches(ev);
     out.push(`<h4>Cheapest by idle gap</h4>${bar(ev, runs, gap)}`, tbl(`Cheapest strategy by idle gap for ${id}`, "stack-phone", ["Idle gap", "Cheapest", `${hd}#`], runs.map(([f, t, b, lo, hi]) => [
       e(f ? `${duration(f)} to ${duration(t)}` : `up to ${duration(t)}`) + (gap !== null && (gap || 1) > f && gap <= t ? badge("your gap") : ""),

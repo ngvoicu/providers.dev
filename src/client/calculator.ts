@@ -34,16 +34,24 @@ const int = (raw: string): number | null => {
   return /^(0|[1-9]\d{0,7})$/.test(s) ? +s : null;
 };
 
+/** Clear validation error markup on a numeric or time field. */
+function clearErr(name: string): void {
+  field(name).setAttribute("aria-invalid", "false");
+  el(`calc-${name}-error`).hidden = true;
+}
+
 /** The form as the state has it. */
 function fill(): void {
   const w = sc.workload;
-  for (const [name, key] of NUMS) field(name).value = exact(w[key]);
+  for (const [name, key] of NUMS) { field(name).value = exact(w[key]); clearErr(name); }
   for (const [name, key] of TIMES) {
     const unit = field(`${name}-unit`), size = w[key] ? [86400, 3600, 60, 1].find((u) => w[key] % u === 0)! : +unit.value;
     unit.value = String(size);
     field(name).value = exact(w[key] / size);
+    clearErr(name);
   }
-  if (w.burst > 1) field("burst").value = exact(w.burst);
+  field("burst").value = exact(w.burst);
+  clearErr("burst");
   field("pattern").value = w.burst > 1 ? "bursts" : "even";
   field("growth").value = w.growth;
   field("basis").value = sc.basis;
@@ -64,11 +72,12 @@ function read(): void {
   for (const [name, key] of NUMS) w[key] = check(name, int(field(name).value), BOUNDS[key][0], BOUNDS[key][1]) ?? w[key];
   const bursts = field("pattern").value === "bursts";
   for (const [name, key] of TIMES) {
-    if (name === "within" && !bursts) continue;
+    if (name === "within" && !bursts) { clearErr(name); continue; }
     const n = int(field(name).value);
     w[key] = check(name, n === null ? null : n * +field(`${name}-unit`).value, 0, BOUNDS[key][1]) ?? w[key];
   }
-  w.burst = bursts ? check("burst", int(field("burst").value), 1, w.turns) ?? w.burst : 1;
+  if (bursts) w.burst = check("burst", int(field("burst").value), 1, w.turns) ?? w.burst;
+  else { w.burst = 1; field("burst").value = "1"; clearErr("burst"); }
   w.growth = field("growth").value as Workload["growth"];
   stale = !ok;
   if (ok) sc.workload = w;
@@ -91,7 +100,7 @@ function items(): EvaluatedEntry[] {
     const at = { ...sc, chosen: mine, at: rec.at }, evaluation = evaluateResponse(rec.env, at, ref);
     return {
       // An answer the model cannot read is shown as that: nothing else of it is printed.
-      id, evaluation, ...(evaluation.unknown.some((u) => u.code === "unreadable_data") ? {} : { entry: rec.env.data }),
+      id, at: rec.at, evaluation, ...(evaluation.unknown.some((u) => u.code === "unreadable_data") ? {} : { entry: rec.env.data }),
       alternate: evaluation.caveats.some((c) => c.code === "measured_below_documented") ? evaluateResponse(rec.env, { ...at, basis: at.basis === "measured" ? "documented" : "measured" }, ref) : null,
       unused: [
         ...SETTINGS.flatMap(([name, key]) => unused.includes(key) && !(["standard", "global", false] as unknown[]).includes(sc.chosen[key]) ? [`${name}=${text(sc.chosen[key]!)}`] : []),
@@ -105,7 +114,8 @@ let later: ReturnType<typeof setTimeout> | undefined;
 /** The results, the link to copy and, a moment after the last change, the address and the status line. */
 function render(): void {
   const its = items(), open = [...out.querySelectorAll("details")].map((d) => d.open);
-  out.innerHTML = resultsHtml(its, { basis: sc.basis, at: now, workload: sc.workload, notices, stale });
+  const displayAt = its.reduce((best, it) => it.at && Date.parse(it.at) > Date.parse(best) ? it.at : best, now);
+  out.innerHTML = resultsHtml(its, { basis: sc.basis, at: displayAt, workload: sc.workload, notices, stale });
   out.querySelectorAll("details").forEach((d, i) => { d.open = !!open[i]; });
   const query = toQuery(state), address = location.pathname + (query ? `?${query}` : "");
   el("calc-copy").dataset.copy = location.origin + address;
@@ -190,10 +200,11 @@ function search(): void {
   clearTimeout(typing);
   asking?.abort();
   const words = q.value.trim();
+  const parts = searchWords(words), key = parts.join(" ");
   const paths = searchPaths(words);
-  if (words.length < 2 || paths.length === 0) return list(null);
+  if (parts.join("").length < 2 || paths.length === 0) return list(null);
   typing = setTimeout(async () => {
-    let hit = found.get(words);
+    let hit = found.get(key);
     if (!hit) {
       const request = asking = new AbortController();
       const settled = await Promise.allSettled(paths.map(async (path) => {
@@ -209,14 +220,16 @@ function search(): void {
       }
       const primary = settled[0]?.status === "fulfilled" ? settled[0].value : pages[0]!;
       hit = { data: rankMatches(words, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT), total: primary.total };
-      if (pages.length === paths.length) found.set(words, hit);
+      if (pages.length === paths.length) found.set(key, hit);
     }
-    if (q.value.trim() === words) list(hit);
-  }, 150);
+    if (searchWords(q.value).join(" ") === key) list(hit);
+  }, 350);
 }
 
 /** An entry chosen from the matches or typed whole: three at most (the list offers none once three are chosen, searchHtml). */
 function choose(id: string): void {
+  clearTimeout(typing);
+  asking?.abort();
   if (state.entries.length < 3 && !state.entries.includes(id) && parseEntryId(id)) { state.entries.push(id); void load(id); }
   q.value = "";
   list(null);

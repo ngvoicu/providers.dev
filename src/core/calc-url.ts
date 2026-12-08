@@ -40,17 +40,25 @@ export const searchWords = (text: string): string[] => text.toLowerCase().split(
 /** The most matches the page lists, and the most one request asks for. */
 export const SEARCH_LIMIT = 50;
 
+/** Single-word provider ids whose own entries are crowded past page 1 of `q=<id>` by resellers. */
+const CROWDED_PROVIDERS = new Set([
+  "anthropic", "deepseek", "google", "meta", "minimax", "moonshotai", "nan",
+  "nvidia", "openai", "thinkingmachines", "xai", "xiaomi", "zai", "zhipuai",
+]);
+
 /**
  * The requests of one search. The API lists entries in the order of their provider ids, and one page of the words'
  * matches can end before the provider the reader named (`openai gpt-6.2-sol` matches every reseller of the model, by
- * its canonical id). So the first word is also asked as a provider id, with the other words: that page holds the
- * provider's own entries, whatever the first page holds.
+ * its canonical id). So the first word is also asked as a provider id when another word follows (or when the lone word
+ * is a provider crowded out by resellers); single model words like `claude` or `opus` send one request.
  */
 export function searchPaths(text: string): string[] {
   const [first, ...rest] = searchWords(text), base = `/api/v2/entries?limit=${SEARCH_LIMIT}`;
-  return first === undefined ? [] : [
+  if (first === undefined) return [];
+  const byProvider = PROV.test(first) && (rest.length > 0 || CROWDED_PROVIDERS.has(first));
+  return [
     `${base}&q=${encodeURIComponent([first, ...rest].join(" "))}`,
-    ...(PROV.test(first) ? [`${base}&provider=${first}${rest.length ? `&q=${encodeURIComponent(rest.join(" "))}` : ""}`] : []),
+    ...(byProvider ? [`${base}&provider=${first}${rest.length ? `&q=${encodeURIComponent(rest.join(" "))}` : ""}`] : []),
   ];
 }
 

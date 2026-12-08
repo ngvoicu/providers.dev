@@ -623,11 +623,11 @@
       "basis": "measured",
       "through": null,
       "expect": {
-        "best": ["cache:5m"],
-        "unpriced": [],
+        "best": ["none"],
+        "unpriced": ["cache:5m"],
         "strategies": {
           "none": { "state": "known", "total": "2.568" },
-          "cache:5m": { "state": "known", "total": "0.393", "counts": { "misses": 6, "hits": 0, "pings": 0 } },
+          "cache:5m": { "state": "unknown", "total": null, "codes": ["cache_write_below_input"], "lifetime_s": 0 },
           "keepwarm:5m": { "state": "not_applicable", "total": null, "codes": ["keepwarm_interval_too_short"], "lifetime_s": 0 }
         }
       }

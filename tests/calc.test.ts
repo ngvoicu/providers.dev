@@ -481,15 +481,17 @@ describe("4. closed-form break-even formulas agree with the exact map", () => {
     expect(freePing.map[freePing.map.length - 1]!.best).toEqual(["keepwarm:5m"]);
 
     // Exact integer ratio missExtra / pingCost = 2 -> strict `<` gives pings_that_pay = 1 (n=2 ties)
-    const exactTie = runCard({ input: 4, output: 0, cache_read: 1, cache_write: { "5m": 3, "1h": 5 } });
+    const exactTie = runCard({ input: 3, output: 0, cache_read: 1, cache_write: { "5m": 3, "1h": 5 } });
     // missExtra = P * (3 - 1) = 2P, pingCost = P * 1 + 0 = P -> maxN = 1, gap = 2 * 270 = 540
     expect(exactTie.closed.profiles[0]!.pings_that_pay).toBe(1);
     expect(exactTie.closed.profiles[0]!.gap_that_pays_s).toBe(540);
 
-    // w <= r -> keep-warm never beats rewrite
-    const writeLow = runCard({ input: 4, output: 20, cache_read: 2, cache_write: { "5m": 1, "1h": 1 } });
-    expect(writeLow.closed.profiles[0]!.pings_that_pay).toBeNull();
-    expect(writeLow.closed.profiles[0]!.turns_to_repay).toBe("-0.5");
+    // 0 < w < in -> withheld as cache_write_below_input; published w = 0 <= r -> keep-warm never beats rewrite
+    const writeSurcharge = runCard({ input: 4, output: 20, cache_read: 2, cache_write: { "5m": 1, "1h": 1 } });
+    expect(writeSurcharge.closed.profiles[0]).toMatchObject({ turns_to_repay: null, pings_that_pay: null, gap_that_pays_s: null, reason: "cache_write_below_input" });
+    const writeFree = runCard({ input: 4, output: 20, cache_read: 2, cache_write: { "5m": 0, "1h": 0 } });
+    expect(writeFree.closed.profiles[0]!.pings_that_pay).toBeNull();
+    expect(writeFree.closed.profiles[0]!.turns_to_repay).toBe("-1");
 
     // P == 0 -> nothing to cache
     const zeroP = runCard({ input: 4, output: 20, cache_read: 0.2, cache_write: { "5m": 5, "1h": 8 } }, 0);
@@ -688,20 +690,61 @@ describe("5. unknown is never a number (all 16 truth-table rows, 14 reason codes
       { code: "no_documented_lifetime", field: "1h", text: null },
     ]);
 
-    // Row 15: lifetime 0 -> cache known (all misses) + lifetime_zero caveat, keepwarm not_applicable
+    // Row 15: lifetime 0 + 0 < cache_write < input -> cache withheld (`cache_write_below_input`), keepwarm not_applicable, none wins
     const gemEnv = load("openrouter/google/gemini-4-carbon");
     const evZero = evaluate(gemEnv.data, gemEnv.meta.generated_at, {
       workload: baseWorkload, chosen: { batch: false }, basis: "measured", through: null, at: gemEnv.meta.generated_at,
     });
     const gemCache = evZero.strategies.find((s) => s.id === "cache:5m")!;
     const gemKw = evZero.strategies.find((s) => s.id === "keepwarm:5m")!;
-    expect(gemCache.state).toBe("known");
-    expect(gemCache.counts).toEqual({ misses: 6, hits: 0, pings: 0 });
+    expect(gemCache.state).toBe("unknown");
+    expect(gemCache.total).toBeNull();
+    expect(gemCache.unknown).toEqual([{ code: "cache_write_below_input", field: "text.cache_write", text: "5m" }]);
     expect(gemCache.caveats.some((c) => c.code === "lifetime_zero")).toBe(true);
     expect(gemCache.caveats.some((c) => c.code === "write_below_input")).toBe(true);
     expect(gemKw.state).toBe("not_applicable");
     expect(gemKw.total).toBeNull();
-    expect(evZero.best).not.toContain("keepwarm:5m");
+    expect(evZero.best).toEqual(["none"]);
+
+    // Row 15b: lifetime 0 with valid cache_write >= input -> cache known (all misses), never beats none
+    const zeroValid = cloneEntry("anthropic/claude-opus-5-5");
+    zeroValid.entry.cache.profiles["5m"]!.rely_on_s = 0;
+    zeroValid.entry.cache.profiles["1h"]!.rely_on_s = 0;
+    const evZeroValid = evaluate(zeroValid.entry, gen, {
+      workload: baseWorkload, chosen: baseChosen, basis: "measured", through: null, at: gen,
+    });
+    const zvCache = evZeroValid.strategies.find((s) => s.id === "cache:5m")!;
+    expect(zvCache.state).toBe("known");
+    expect(zvCache.counts).toEqual({ misses: 6, hits: 0, pings: 0 });
+    expect(zvCache.caveats.some((c) => c.code === "lifetime_zero")).toBe(true);
+    expect(evZeroValid.best).toEqual(["none"]);
+
+    // Row 15c: lifetime 0 even with free cache_write (0) never beats none in best or map
+    const zeroFree = cloneEntry("anthropic/claude-opus-5-5");
+    zeroFree.entry.cache.profiles["5m"]!.rely_on_s = 0;
+    zeroFree.entry.cache.profiles["1h"]!.rely_on_s = 0;
+    zeroFree.entry.pricing.rates.text = [{ when: {}, value: { input: 4, output: 20, cache_read: 0.2, cache_write: { "5m": 0, "1h": 0 } } }];
+    const evZeroFree = evaluate(zeroFree.entry, gen, {
+      workload: baseWorkload, chosen: {}, basis: "measured", through: null, at: gen,
+    });
+    expect(evZeroFree.best).toEqual(["none"]);
+    expect(evZeroFree.map.every((span) => span.best.length === 1 && span.best[0] === "none")).toBe(true);
+
+    // Row 15d: surcharge-style 0 < cache_write < input on gemini-2.5-flash-image pricing (0.083333 < 0.30) is withheld
+    const imgModel = cloneEntry("openrouter/google/gemini-4-carbon");
+    imgModel.entry.model = "google/gemini-2.5-flash-image";
+    imgModel.entry.cache.profiles["5m"]!.rely_on_s = 300;
+    imgModel.entry.pricing.rates.text = [{ when: {}, value: { input: 0.3, output: 2.5, cache_read: 0.03, cache_write: { "*": 0.083333 } } }];
+    const evImg = evaluate(imgModel.entry, gen, {
+      workload: baseWorkload, chosen: {}, basis: "measured", through: null, at: gen,
+    });
+    expect(evImg.best).toEqual(["none"]);
+    expect(evImg.strategies.find((s) => s.id === "cache:5m")).toMatchObject({
+      state: "unknown",
+      total: null,
+      unknown: [{ code: "cache_write_below_input", field: "text.cache_write", text: "5m" }],
+    });
+    expect(evImg.closed.profiles[0]).toMatchObject({ profile: "5m", turns_to_repay: null, pings_that_pay: null, gap_that_pays_s: null, reason: "cache_write_below_input" });
 
     // Row 16: 0 < lifetime < 40 -> cache known, keepwarm not_applicable (`keepwarm_interval_too_short`)
     const shortLife = cloneEntry("anthropic/claude-opus-5-5");

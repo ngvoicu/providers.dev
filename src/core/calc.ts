@@ -33,7 +33,7 @@ export interface Scenario { workload: Workload; chosen: Chosen; basis: Basis; th
 export type StrategyId = "none" | `cache:${string}` | `keepwarm:${string}`;
 export type UnknownCode =
   | "unreadable_data" | "no_text_rates" | "fact_needed" | "no_rate_for_request" | "rate_withheld"
-  | "input_price_unknown" | "output_price_unknown" | "cache_read_price_unknown" | "cache_write_price_unknown"
+  | "input_price_unknown" | "output_price_unknown" | "cache_read_price_unknown" | "cache_write_price_unknown" | "cache_write_below_input"
   | "no_cache_profile" | "profile_not_requestable" | "lifetime_unknown" | "no_documented_lifetime"
   | "keepwarm_interval_too_short";
 export type CaveatCode =
@@ -272,10 +272,13 @@ function buildMap(rows: readonly MapRow[]): Span[] {
     }
   }
   const xs = [...pts].sort((a, b) => a - b), out: Span[] = [];
+  const hasNone = rows.some((r) => !r[1] && r[6] !== null);
   for (let i = 0; i + 1 < xs.length; i++) {
     const from_s = xs[i]!, to_s = xs[i + 1]!;
     let min: bigint | null = null, best: StrategyId[] = [];
     for (const [id, k, L, I, inter, noP, base, hit, miss, ping] of rows) {
+      // A 0 s lifetime never produces a cache hit at any gap and cannot beat no cache.
+      if (hasNone && k && !L) continue;
       const n = k === 2 && I && !noP ? pingsInGap(to_s, I) : 0;
       const c = base === null ? null : !k || !inter ? base
         : k === 1 ? addO(base, L > 0 && to_s <= L ? hit : miss)
@@ -387,6 +390,13 @@ export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenar
       else { if (!v) cav?.("zero_price", `text.${METERS[j]!}`); out[j] = BigInt(cnt[j]!) * v; }
     }
     if (!ok) return null;
+    // A positive cache_write strictly below input is typically a storage surcharge excluding base input tokens
+    // or an unscaled tier rate, not a total per-write price: withhold honestly rather than billing below input.
+    if (cnt[3] && sl[0]![1] !== null && sl[3]![1] !== null && sl[3]![1] > 0n && sl[3]![1] < sl[0]![1]) {
+      unk?.("cache_write_below_input", "text.cache_write", pid);
+      if (pid) cav?.("write_below_input", pid);
+      return null;
+    }
     if (cav && pid && sl[0]![1] !== null) {
       if (cnt[3] && sl[3]![1] !== null && sl[3]![1] < sl[0]![1]) cav("write_below_input", pid);
       if (sl[2]![1] !== null && sl[2]![1] >= sl[0]![1]) cav("read_not_below_input", pid);
@@ -484,8 +494,11 @@ export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenar
   pMeta.forEach((p) => run(1, p));
   pMeta.forEach((p) => run(2, p));
 
+  const zeroLife = new Set(strategies.filter((s) => s.id !== "none" && s.lifetime?.seconds === 0).map((s) => s.id));
+  const hasNone = totals.has("none");
   let min: bigint | null = null, best: StrategyId[] = [];
   for (const [id, t] of totals) {
+    if (hasNone && zeroLife.has(id)) continue;
     if (min === null || t < min) { min = t; best = [id]; } else if (t === min) best.push(id);
   }
 
@@ -505,18 +518,19 @@ export function evaluate(entry: EntryJSON, generatedAt: string, scenario: Scenar
       if (noText || !reg) { profiles.push({ profile: id, turns_to_repay: null, pings_that_pay: null, gap_that_pays_s: null, reason: noText ? "no_text_rates" : "profile_not_requestable" }); continue; }
       const b = res(tn), [pin, pout, pr, pw] = b[2].map((x) => x[1]) as [bigint | null, bigint | null, bigint | null, bigint | null];
       const L = life?.seconds ?? null, I = life?.ping_every_s ?? null;
+      const lowWrite = pin !== null && pw !== null && pw > 0n && pw < pin;
       let reason: UnknownCode | "read_not_below_input" | null = L === null ? (isDoc ? "no_documented_lifetime" : "lifetime_unknown")
-        : pin === null ? code(b, 0, id) : pw === null ? code(b, 3, id) : pr === null ? code(b, 2, id) : null;
+        : pin === null ? code(b, 0, id) : pw === null ? code(b, 3, id) : lowWrite ? "cache_write_below_input" : pr === null ? code(b, 2, id) : null;
       let turns: string | null = null;
       if (!reason && L! > 0 && P > 0) { if (pr! >= pin!) reason = "read_not_below_input"; else turns = fractionDecimal(pw! - pr!, pin! - pr!); }
       let pings: number | null = null, gapS: number | null = null;
       if (L !== null && I === null) reason ??= "keepwarm_interval_too_short";
-      else if (L !== null && I !== null && P > 0 && pw !== null && pr !== null && pout !== null) {
+      else if (L !== null && I !== null && !lowWrite && P > 0 && pw !== null && pr !== null && pout !== null) {
         pings = maxLT(pb * (pw - pr), pb * pr + pout);
         if (pings && BigInt(pings + 1) * BigInt(I) <= MAX_I) gapS = (pings + 1) * I;
-      } else if (L !== null && I !== null && pout === null) reason ??= code(b, 1, id);
+      } else if (L !== null && I !== null && !lowWrite && pout === null) reason ??= code(b, 1, id);
       profiles.push({ profile: id, turns_to_repay: turns, pings_that_pay: pings, gap_that_pays_s: gapS, reason });
-      if (L !== null && pw !== null && pr !== null) priced.push({ id, L, I, r: pr, w: pw, out: pout });
+      if (L !== null && !lowWrite && pw !== null && pr !== null) priced.push({ id, L, I, r: pr, w: pw, out: pout });
     }
     for (let i = 0; i < priced.length; i++) for (let j = i + 1; j < priced.length; j++) {
       const [s, l] = priced[i]!.L <= priced[j]!.L ? [priced[i]!, priced[j]!] : [priced[j]!, priced[i]!];

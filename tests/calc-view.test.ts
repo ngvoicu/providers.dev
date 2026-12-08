@@ -264,12 +264,30 @@ describe("9. the view (src/core/calc-view.ts)", () => {
     const asPublished = closedOf((rate) => ({ "5m": rate.input * 1.25, "1h": rate.input * 2 }));
     expect(asPublished).not.toContain("Its sources disagree");
     expect(asPublished).toMatch(/Cache \(5m\) repays its write after [0-9.]+ turns\./);
-    // A write at the read price (the quotient is 0), under it (negative) and between the read and the input price (under 1).
+    // A positive write strictly below input is withheld as unknown (likely a surcharge, not a total write price).
     for (const text of [closedOf((rate) => ({ "5m": rate.cache_read, "1h": rate.cache_read / 2 })), closedOf((rate) => ({ "5m": (rate.cache_read + rate.input) / 2, "1h": rate.cache_read }))]) {
-      expect(text).toContain("Cache (5m) saves from turn 1: its write costs less than plain input.");
-      expect(text).toContain("Cache (1h) saves from turn 1: its write costs less than plain input.");
+      expect(text).toContain("cache write price for 5m is below input");
+      expect(text).not.toContain("saves from turn 1");
       expect(text).not.toMatch(/after -?[0-9.]+ turns/);
     }
+    // A published zero write price is used as zero and saves from turn 1.
+    const freeWrite = closedOf(() => ({ "5m": 0, "1h": 0 }));
+    expect(freeWrite).toContain("Cache (5m) saves from turn 1: its write costs less than plain input.");
+    expect(freeWrite).not.toMatch(/after -?[0-9.]+ turns/);
+    // When turns <= burst there are zero inter-burst idle gaps, so Cheapest by idle gap is omitted.
+    const singleBurst = session({ turns: 5, burst: 5 });
+    const evSingleBurst = evaluate(opus.data, opus.generatedAt, { workload: singleBurst, chosen, basis: "measured", through: null, at: opus.generatedAt });
+    const singleBurstHtml = resultsHtml([{ id: "anthropic/claude-opus-5-5", entry: opus.data, evaluation: evSingleBurst }], state(singleBurst, opus.generatedAt));
+    expect(singleBurstHtml).not.toContain("Cheapest by idle gap");
+    // Per-entry clamped evaluation instant overrides an older browser clock in time-dependent notes.
+    const timed = loadFixture("aimlapi/deepseek/deepseek-v4-flash");
+    const evTimed = evaluate(timed.data, timed.generatedAt, { workload, chosen: {}, basis: "measured", through: null, at: timed.generatedAt });
+    const timedHtml = resultsHtml(
+      [{ id: "aimlapi/deepseek/deepseek-v4-flash", at: timed.generatedAt, entry: timed.data, evaluation: evTimed }],
+      state(workload, "2020-01-01T00:00:00.000Z"),
+    );
+    expect(timedHtml).toContain(`priced as of ${timed.generatedAt}.`);
+    expect(timedHtml).not.toContain("2020-01-01T00:00:00.000Z");
     // A write at the input price: the first turn costs the same, the second is ahead.
     const level = closedOf((rate) => ({ "5m": rate.input, "1h": rate.input }));
     expect(level).toContain("Cache (5m) has no write surcharge: its write costs what plain input costs, and it saves from turn 2.");

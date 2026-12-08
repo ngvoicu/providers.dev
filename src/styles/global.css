@@ -4355,6 +4355,11 @@
     gap: 0.75rem 0.6rem;
     align-items: start;
   }
+  @media (max-width: 420px) {
+    .calc-pair {
+      grid-template-columns: 1fr;
+    }
+  }
   .calc-time {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
@@ -4698,27 +4703,34 @@
     margin-top: 0.6rem;
   }
   /* A strategy's colour, in its key and on the bar: grey without a cache, one hue per lifetime, and the hue's tint
-     where the cache is kept warm. Always beside the strategy's name. */
+     with a full-strength boundary where the cache is kept warm (>= 3:1 against --bg in both modes). */
   .s-n {
-    --s: var(--line-strong);
+    --s: var(--muted);
+    --s-edge: var(--muted);
   }
   .s-c0 {
     --s: var(--wd-2);
+    --s-edge: var(--wd-2);
   }
   .s-k0 {
     --s: color-mix(in srgb, var(--wd-2) 42%, var(--bg));
+    --s-edge: var(--wd-2);
   }
   .s-c1 {
     --s: var(--wd-3);
+    --s-edge: var(--wd-3);
   }
   .s-k1 {
     --s: color-mix(in srgb, var(--wd-3) 42%, var(--bg));
+    --s-edge: var(--wd-3);
   }
   .s-c2 {
     --s: var(--wd-4);
+    --s-edge: var(--wd-4);
   }
   .s-k2 {
     --s: color-mix(in srgb, var(--wd-4) 42%, var(--bg));
+    --s-edge: var(--wd-4);
   }
   .calc-key {
     display: inline-block;
@@ -4727,6 +4739,8 @@
     margin-right: 0.45rem;
     border-radius: 2px;
     background: var(--s);
+    border: 1.5px solid var(--s-edge, var(--s));
+    box-sizing: border-box;
   }
   /* The cheapest strategy by idle gap, as a bar: 10 seconds to 7 days on a logarithmic line, the session's own gap a
      mark across it. The table under it has the same in words. */
@@ -4741,6 +4755,12 @@
     fill: var(--s, transparent);
     stroke: var(--bg);
     stroke-width: 1px;
+  }
+  .calc-bar rect.s-k0,
+  .calc-bar rect.s-k1,
+  .calc-bar rect.s-k2 {
+    stroke: var(--s-edge);
+    stroke-width: 1.5px;
   }
   .calc-bar .s-u {
     stroke: var(--line-strong);

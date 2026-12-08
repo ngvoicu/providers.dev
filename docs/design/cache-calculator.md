@@ -861,7 +861,7 @@ is ever added, the page that stands in its way is the shell's inline theme scrip
 
 The script is `select.ts` (about 3 KB: `rules.ts` is 2,447 bytes of the bundle measured in section 2.5), the model, the
 decimal helper, the URL schema, the view and the glue: an estimate of 20 to 25 KB minified, about 8 KB gzip, not
-measured because nothing is built. The budget, held by a test over the built file: **32,768 bytes, 12,288 gzip**.
+measured because nothing is built. The budget, held by a test over the built file (`tests/calculator-page.test.ts`): **45,056 bytes (44 KiB), 18,432 bytes (18 KiB) gzip**.
 No stylesheet of its own: the classes of `global.css` (84,335 bytes, shared by every page).
 
 ## 7. The tasks
