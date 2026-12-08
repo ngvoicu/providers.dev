@@ -33,7 +33,7 @@ describe("the file count", () => {
     expect([FILES_WARN, FILES_STOP, FILES_LIMIT]).toEqual([18_000, 19_500, 20_000]);
   });
 
-  it("counts what a deploy uploads: not _headers, _redirects, .assetsignore or what it names, no folder and no link", () => {
+  it("counts what a deploy uploads: not _headers, _redirects, .assetsignore or what it names, and no folder", () => {
     const dir = join(tempDataDir(), "dist");
     write(dir, "_headers");
     write(dir, "_redirects");
@@ -55,9 +55,21 @@ describe("the file count", () => {
     write(dir, "teamvssolo/llms.txt");
     write(dir, "pi-cache-keeper/sitemap.xml");
     write(dir, "robots.txt");
-    symlinkSync(join(dir, "robots.txt"), join(dir, "link.txt"));
     mkdirSync(join(dir, "empty"));
     expect(countFiles(dir)).toEqual({ total: 13, parts: { pages: 2, twins: 2, data: 3, "product sites": 4, other: 2 } });
+  });
+
+  it("refuses any file or directory symlink under dist/", () => {
+    const fileDir = join(tempDataDir(), "dist");
+    write(fileDir, "robots.txt");
+    symlinkSync(join(fileDir, "robots.txt"), join(fileDir, "link.txt"));
+    expect(() => countFiles(fileDir)).toThrow(/Symlink.*link\.txt/);
+
+    const dirLink = join(tempDataDir(), "dist");
+    write(dirLink, "data/secret.json");
+    symlinkSync(join(dirLink, "data"), join(dirLink, "leak"), "dir");
+    expect(() => countFiles(dirLink)).toThrow(/Symlink.*leak/);
+    expect(run(dirLink).status).toBe(1);
   });
 
   it("reads .assetsignore as Wrangler does: a name at any depth, a path from the top, a folder with what it holds", () => {

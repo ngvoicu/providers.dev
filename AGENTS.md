@@ -13,7 +13,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 - Cloudflare Worker with static assets (`wrangler.jsonc`), on Workers Free. Every page is a file the build makes from
   the API's answers (`scripts/build-pages.ts`); Cloudflare serves existing files under the six file-first folders
   (entries, providers, models, articles, working-day benchmark, `/_astro/`) without the Worker (`run_worker_first`
-  lists the 42 positive `WORKER_FIRST` patterns in `src/core/served-pages.ts`, with `not_found_handling: "none"`).
+  lists the 44 positive `WORKER_FIRST` patterns in `src/core/served-pages.ts`, with `not_found_handling: "none"`).
   Dataset markdown twins in `PACKED_TWINS` (`src/core/twin-packs.ts`: Step 1 `["/providers/", "/models/"]`, Step 2 adds
   `"/entries/"`) are packed into 128 private shard files under `/data/v2/<generation>/twins/` and sliced out by the
   Worker (`docs/design/dynamic-markdown-twins.md`). The Worker answers the API from the index in its own bundle

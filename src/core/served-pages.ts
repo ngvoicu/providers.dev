@@ -38,7 +38,7 @@ export const WORKER_FIRST: readonly string[] = [
   "/reading-examples.json", "/current.json",
   "/providers", "/models", "/articles", "/entries", "/entry",
   "/api/*", "/_catalog/*", "/.well-known/*",
-  "/data", "/data/*", "/docs", "/docs/*", "/evidence", "/evidence/*",
+  "/data", "/data/*", "/docs", "/docs/*", "/evidence", "/evidence/*", "/calculator", "/calculator/*",
   "/site-shell", "/site-shell/*", "/reference-content", "/reference-content/*", "/snapshots", "/snapshots/*",
   "/provimux", "/provimux/*", "/pi-cache-keeper", "/pi-cache-keeper/*", "/teamvssolo", "/teamvssolo/*",
   "/support", "/support/*",

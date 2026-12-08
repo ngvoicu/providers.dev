@@ -27,7 +27,7 @@ describe("what reaches the Worker", () => {
     const config = readFileSync(join(ROOT, "wrangler.jsonc"), "utf8").replace(/^\s*\/\/.*$/gm, "");
     const assets = (JSON.parse(config) as { assets: { run_worker_first: string[]; html_handling: string; not_found_handling: string } }).assets;
     expect(assets.run_worker_first).toEqual(WORKER_FIRST);
-    expect(WORKER_FIRST.length).toBe(42);
+    expect(WORKER_FIRST.length).toBe(44);
     expect(WORKER_FIRST.length).toBeLessThanOrEqual(100);
     expect(WORKER_FIRST.some((pattern) => pattern.startsWith("!"))).toBe(false);
     expect([assets.html_handling, assets.not_found_handling]).toEqual(["auto-trailing-slash", "none"]);
@@ -36,7 +36,7 @@ describe("what reaches the Worker", () => {
       expect([path, workerFirst(path)]).toEqual([path, false]);
     }
     // Worker-first addresses always invoke the Worker before any file lookup.
-    for (const path of ["/", "/index.html", "/index.html.md", "/404", "/404.html", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence", "/evidence/", "/docs", "/docs/api/", "/api/v2/meta", "/api/v1/meta", "/_catalog/entries", "/.well-known/api-catalog", "/data", "/data/index.json", "/data/v2/gen/twins/0.pack", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-entries-1.xml", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/og.png", "/reading-examples.json", "/current.json", "/site-shell", "/site-shell/index.html", "/reference-content", "/reference-content/docs/api.json", "/snapshots", "/snapshots/x", "/provimux", "/provimux/", "/pi-cache-keeper", "/pi-cache-keeper/", "/teamvssolo", "/teamvssolo/", "/support", "/support/"]) {
+    for (const path of ["/", "/index.html", "/index.html.md", "/404", "/404.html", "/providers", "/models", "/articles", "/entries", "/entry", "/evidence", "/evidence/", "/calculator", "/calculator/", "/calculator/index.html.md", "/docs", "/docs/api/", "/api/v2/meta", "/api/v1/meta", "/_catalog/entries", "/.well-known/api-catalog", "/data", "/data/index.json", "/data/v2/gen/twins/0.pack", "/llms.txt", "/robots.txt", "/sitemap.xml", "/sitemap-entries-1.xml", "/favicon.ico", "/favicon.svg", "/apple-touch-icon.png", "/og.png", "/reading-examples.json", "/current.json", "/site-shell", "/site-shell/index.html", "/reference-content", "/reference-content/docs/api.json", "/snapshots", "/snapshots/x", "/provimux", "/provimux/", "/pi-cache-keeper", "/pi-cache-keeper/", "/teamvssolo", "/teamvssolo/", "/support", "/support/"]) {
       expect([path, workerFirst(path)]).toEqual([path, true]);
     }
     // Patterns without `*` match exact paths only; `*` spans slashes.
@@ -129,7 +129,7 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
   if (robots.status !== 200 || !rules.includes("User-agent: *\n") || !rules.includes("Allow: /\n") || /Disallow:\s*\//.test(rules) || !rules.includes(`Sitemap: ${SITE}/sitemap.xml`)) problems.push(`/robots.txt: ${robots.status}, ${JSON.stringify(rules.slice(0, 200))}`);
 
   // A missing address: 404, never to be indexed, answered by the Worker everywhere (not_found_handling: "none").
-  for (const path of ["/entries/nobody/nothing", "/entries/nobody/nothing.md", "/providers/nobody/", "/models/nobody/nothing/", "/nothing", "/evidence/nothing", "/docs/nothing/"]) {
+  for (const path of ["/entries/nobody/nothing", "/entries/nobody/nothing.md", "/providers/nobody/", "/models/nobody/nothing/", "/nothing", "/evidence/nothing", "/calculator/nothing", "/docs/nothing/"]) {
     const response = await get(path);
     const html = await response.text();
     const noindex = /<meta name="robots" content="noindex">/.test(html) && response.headers.get("X-Robots-Tag") === "noindex";

@@ -21,7 +21,7 @@ describe("worker-first routing gate", () => {
     expect(fileAddresses("data/v2/gen/twins/0.pack")).toEqual(["/data/v2/gen/twins/0.pack"]);
   });
 
-  it("passes when every file outside FILES_FIRST is covered by WORKER_FIRST and ignores _headers/.assetsignore/symlinks", () => {
+  it("passes when every file outside FILES_FIRST is covered by WORKER_FIRST and ignores _headers/.assetsignore", () => {
     const dir = join(tempDataDir(), "dist");
     write(dir, "_headers");
     write(dir, "_redirects");
@@ -36,6 +36,8 @@ describe("worker-first routing gate", () => {
     write(dir, "sitemap-entries-1.xml");
     write(dir, "docs/api/index.html");
     write(dir, "evidence/index.html");
+    write(dir, "calculator/index.html");
+    write(dir, "calculator/index.html.md");
     write(dir, "data/v2/gen/twins/0.pack");
     write(dir, "provimux/index.html");
     write(dir, "site-shell/index.html");
@@ -47,8 +49,21 @@ describe("worker-first routing gate", () => {
     write(dir, "articles/index.html");
     write(dir, "benchmarks/working-day/index.html");
     write(dir, "_astro/app.12345678.css");
-    symlinkSync(join(dir, "robots.txt"), join(dir, "uncovered-link.txt"));
     expect(uncoveredFiles(dir)).toEqual([]);
+  });
+
+  it("rejects any symlink under dist/ and fails count-files.ts", () => {
+    const dir = join(tempDataDir(), "dist");
+    write(dir, "robots.txt");
+    symlinkSync(join(dir, "robots.txt"), join(dir, "uncovered-link.txt"));
+    expect(() => uncoveredFiles(dir)).toThrow(/Symlink.*uncovered-link\.txt/);
+
+    const run = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir, "--no-bundle"], {
+      encoding: "utf8",
+      env: { ...process.env, GITHUB_ACTIONS: "true" },
+    });
+    expect(run.status).toBe(1);
+    expect(run.stderr).toContain("uncovered-link.txt");
   });
 
   it("reports any uploaded file outside FILES_FIRST that WORKER_FIRST does not cover and fails count-files.ts", () => {

@@ -53,7 +53,7 @@ export function partOf(path: string): Part {
   return "other";
 }
 
-/** The relative POSIX paths under `dist` that a deploy would upload. Links are not followed, as Wrangler does. */
+/** The relative POSIX paths under `dist` that a deploy would upload. Rejects any symlink, because Wrangler follows symlinks via fs.stat. */
 export function uploadedFiles(dist: string): string[] {
   const ignoreFile = join(dist, ".assetsignore");
   const patterns = [...NEVER_UPLOADED, ...(existsSync(ignoreFile) ? ignorePatterns(readFileSync(ignoreFile, "utf8")) : [])];
@@ -61,6 +61,7 @@ export function uploadedFiles(dist: string): string[] {
   for (const name of readdirSync(dist, { recursive: true, encoding: "utf8" })) {
     const path = name.split("\\").join("/");
     const stat = lstatSync(join(dist, name));
+    if (stat.isSymbolicLink()) throw new Error(`Symlink is not allowed in dist/: ${path} (Wrangler follows symlinks during asset upload).`);
     if (!stat.isFile()) continue;
     if (patterns.some((pattern) => ignoredBy(pattern, path))) continue;
     files.push(path);
@@ -68,7 +69,7 @@ export function uploadedFiles(dist: string): string[] {
   return files;
 }
 
-/** The files under `dist` that a deploy would upload, in parts. Links are not followed and not counted, as Wrangler does. */
+/** The files under `dist` that a deploy would upload, in parts. Rejects any symlink under `dist`. */
 export function countFiles(dist: string): FileCount {
   const parts = Object.fromEntries(PARTS.map((part) => [part, 0])) as Record<Part, number>;
   let total = 0;

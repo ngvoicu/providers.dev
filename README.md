@@ -1607,7 +1607,7 @@ first scheduled run of a UTC day even when it found nothing new (see [Syncing](#
 ### How the site is served
 
 `wrangler.jsonc` gives the Worker the folder `dist/` as its files (`ASSETS`), with `not_found_handling: "none"`,
-`html_handling: "auto-trailing-slash"` and a positive-only 42-pattern `run_worker_first` list matching `WORKER_FIRST`
+`html_handling: "auto-trailing-slash"` and a positive-only 44-pattern `run_worker_first` list matching `WORKER_FIRST`
 in `src/core/served-pages.ts` (`docs/design/dynamic-markdown-twins.md`, section 5):
 
 - **Cloudflare's file layer, without the Worker:** existing files under the six `FILES_FIRST` folders — the pages of
