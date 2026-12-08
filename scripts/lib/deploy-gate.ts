@@ -14,7 +14,7 @@ export interface GateInput {
   event: string;
   /** The outcome of the import step: success, failure or skipped. */
   syncOutcome: string;
-  /** The import step's outputs per part (upstream, measurements, pi, listed, workday): updated, unchanged or failed. */
+  /** The import step's outputs per part (upstream, measurements, pi, listed, workday, docs): updated, unchanged or failed. */
   parts: Record<string, string>;
   /** The run committed a snapshot. */
   committed: boolean;
@@ -23,7 +23,7 @@ export interface GateInput {
   /** The commit the live Worker version was deployed from (its message `commit <sha>`); null = not known. */
   liveCommit: string | null;
   /** What /api/v2/meta of the live site says of the last imports; null = not read. */
-  liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null } | null;
+  liveImports: { models: boolean | null; pi: boolean | null; listed: boolean | null; workday?: boolean | null; docs?: boolean | null } | null;
   /** dataset_version of this run's build (data/published/v2/meta.json); null = not read. */
   builtDataset: string | null;
   /** dataset_version of the live /api/v2/meta; null = not read. */
@@ -58,7 +58,7 @@ export function deployDecision(input: GateInput): GateDecision {
   if (input.liveCommit !== input.built) return { deploy: true, reason: `the live site was built from ${input.liveCommit.slice(0, 7)}, not from ${input.built.slice(0, 7)}` };
   const live = input.liveImports;
   if (live === null) return { deploy: true, reason: "the live /api/v2/meta could not be read" };
-  if (live.models !== true || live.pi === false || live.listed === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
+  if (live.models !== true || live.pi === false || live.listed === false || live.workday === false || live.docs === false) return { deploy: true, reason: "the live site reports a failed import that this run no longer has" };
   if (input.builtDataset === null || input.liveDataset === null) return { deploy: true, reason: "the dataset version of the build or of the live site is not known" };
   if (input.builtDataset !== input.liveDataset) return { deploy: true, reason: `the build's dataset ${input.builtDataset} is not the live ${input.liveDataset} (a price that changes on a date, or another change of the data)` };
   if (input.liveGeneratedAt === null) return { deploy: true, reason: "the publication time of the live site is not known" };
@@ -109,7 +109,7 @@ export function generatedAtOf(body: unknown): string | null {
   return typeof value === "string" && /^\d{4}-\d\d-\d\dT/.test(value) ? value : null;
 }
 
-/** The three import records of /api/v2/meta, as the gate reads them. Null where the answer is not the expected shape. */
+/** The import records (and workday/docs sync-failure issues) of /api/v2/meta, as the gate reads them. Null where the answer is not the expected shape. */
 export function liveImportsOf(body: unknown): GateInput["liveImports"] {
   const data = metaRecord(body);
   if (!data || !data.sync || typeof data.sync !== "object" || Array.isArray(data.sync)) return null;
@@ -117,5 +117,16 @@ export function liveImportsOf(body: unknown): GateInput["liveImports"] {
     const value = (record as { sync?: { last_attempt_ok?: unknown } } | undefined)?.sync?.last_attempt_ok;
     return typeof value === "boolean" ? value : null;
   };
-  return { models: ok(data), pi: ok(data.pi), listed: ok(data.listings) };
+  const issues = Array.isArray(data.issues) ? data.issues : [];
+  const hasIssue = (code: string, target?: string): boolean => issues.some((item) =>
+    typeof item === "object" && item !== null &&
+    (item as { code?: unknown }).code === code &&
+    (target === undefined || (item as { target?: unknown }).target === target));
+  return {
+    models: ok(data),
+    pi: ok(data.pi),
+    listed: ok(data.listings),
+    ...(hasIssue("workday-sync-failed") ? { workday: false } : {}),
+    ...(hasIssue("provider-docs-unreadable", "data/sources/provider-docs.json") ? { docs: false } : {}),
+  };
 }

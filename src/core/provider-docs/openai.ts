@@ -15,6 +15,7 @@ import {
   pureSha256,
   type CheckQuantity,
   type DocsDifference,
+  type DocsRecord,
   type DocsUnreadable,
   type PageOutcome,
   type PageStatus,
@@ -25,6 +26,7 @@ import {
 } from "../provider-docs.ts";
 import {
   canonicalDocUrl,
+  detectBotChallenge,
   htmlToMarkdown,
   looksLikeHtml,
   type FetchedDocPage,
@@ -320,6 +322,95 @@ function flagshipTierHeading(tier: string, label?: string): string | null {
   return null;
 }
 
+const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"] as const;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function ttlPattern(ttl: string): RegExp {
+  const match = /^(\d+)([mh])$/.exec(ttl);
+  if (!match) return new RegExp(`\\b${escapeRegExp(ttl)}\\b`, "i");
+  const count = match[1]!;
+  const unit = match[2] === "m" ? "minute" : "hour";
+  return new RegExp(`(?:["'\`]${escapeRegExp(ttl)}["'\`]|\\b${escapeRegExp(ttl)}\\b|\\b${escapeRegExp(count)}[-\\s]${unit}s?\\b)`, "i");
+}
+
+function quoteMatchesAuthored(pageId: string, quote: ProviderDocsFile["quotes"][number], pageModels: readonly [string, DocsRecord][]): string | null {
+  const normalized = quote.text.replace(/\s+/g, " ").trim();
+  if (quote.states === "regional") {
+    for (const [modelId, record] of pageModels) {
+      if (record.price?.page === pageId && record.price.regional !== undefined) {
+        const upliftPct = Number(((Number(record.price.regional) - 1) * 100).toPrecision(12));
+        const pctMatch = upliftPct > 0 && new RegExp(`\\b${escapeRegExp(String(upliftPct))}%\\s+uplift\\b`, "i").test(normalized);
+        const factorMatch = new RegExp(`\\b${escapeRegExp(record.price.regional)}[x×]`, "i").test(normalized);
+        if (!pctMatch && !factorMatch) {
+          return `quote for regional does not match ${record.price.regional}x (${upliftPct}% uplift) (${modelId})`;
+        }
+      }
+    }
+  } else if (quote.states === "web_search_per_1000") {
+    const match = /\$([0-9]+(?:\.[0-9]+)?)\s*(?:\/\s*1k\b|(?:USD\s+)?per\s+1,000\b)/i.exec(normalized);
+    for (const [modelId, record] of pageModels) {
+      if (record.price?.page === pageId && record.price.web_search_per_1000 !== undefined) {
+        if (!match || !sameDollars(match[1]!, record.price.web_search_per_1000)) {
+          return `quote for web_search_per_1000 does not match $${record.price.web_search_per_1000} per 1,000 calls (${modelId})`;
+        }
+      }
+    }
+  } else if (quote.states === "min_tokens") {
+    for (const [modelId, record] of pageModels) {
+      if (record.cache?.page === pageId && record.cache.min_tokens !== undefined) {
+        const n = record.cache.min_tokens;
+        const grouped = n.toLocaleString("en-US");
+        if (!new RegExp(`\\b(?:${escapeRegExp(String(n))}|${escapeRegExp(grouped)})\\s+tokens\\b`, "i").test(normalized)) {
+          return `quote for min_tokens does not state ${grouped} tokens (${modelId})`;
+        }
+      }
+    }
+  } else if (quote.states === "max_breakpoints") {
+    for (const [modelId, record] of pageModels) {
+      if (record.cache?.page === pageId && record.cache.max_breakpoints !== undefined) {
+        const n = record.cache.max_breakpoints;
+        const word = NUMBER_WORDS[n];
+        const token = word ? `(?:${n}|${word})` : String(n);
+        if (!new RegExp(`\\bup to ${token} cache (?:writes|breakpoints)\\b`, "i").test(normalized)) {
+          return `quote for max_breakpoints does not state up to ${n} cache writes/breakpoints (${modelId})`;
+        }
+      }
+    }
+  } else if (quote.states === "default") {
+    for (const [modelId, record] of pageModels) {
+      if (record.cache?.page === pageId && record.cache.default !== undefined) {
+        if (!/\bdefault\b/i.test(normalized) || !ttlPattern(record.cache.default).test(normalized)) {
+          return `quote for default cache lifetime does not state ${record.cache.default} (${modelId})`;
+        }
+      }
+    }
+  } else if (quote.states === "lifetimes") {
+    for (const [modelId, record] of pageModels) {
+      if (record.cache?.page === pageId && record.cache.lifetimes !== undefined) {
+        for (const ttl of record.cache.lifetimes) {
+          if (!ttlPattern(ttl).test(normalized)) {
+            return `quote for lifetimes does not state ${ttl} (${modelId})`;
+          }
+        }
+      }
+    }
+  } else if (quote.states === "default_effort") {
+    for (const [modelId, record] of pageModels) {
+      if (record.effort?.page === pageId) {
+        const effort = escapeRegExp(record.effort.default);
+        const matches = new RegExp(`(?:defaults?\\s+to\\s+[\`"']?${effort}[\`"']?\\b|[\`"']?${effort}[\`"']?\\s*\\(default\\))`, "i").test(normalized);
+        if (!matches) {
+          return `quote for default_effort does not state default ${record.effort.default} (${modelId})`;
+        }
+      }
+    }
+  }
+  return null;
+}
+
 function checkOpenAiPage(input: {
   file: ProviderDocsFile;
   pageId: string;
@@ -365,6 +456,12 @@ function checkOpenAiPage(input: {
   const expectedCanon = canonicalDocUrl(authored.url);
   const finalCanon = canonicalDocUrl(fetched.finalUrl);
   const redirected = fetched.redirected || finalCanon !== expectedCanon;
+  const bot = detectBotChallenge(fetched.body);
+  if (bot) {
+    const reason = `blocked by ${bot}`;
+    markPageModelsUnreadable(file, pageId, values, today, reason);
+    return pageFail(authored, fetched, redirected, today, contentSha256, authoredHash, [{ target: `${file.id}#${pageId}`, reason }], warnings);
+  }
   if (finalCanon !== expectedCanon) {
     warnings.push(`moved to ${cleanText(finalCanon, 140)}`);
   }
@@ -404,16 +501,15 @@ function checkOpenAiPage(input: {
   let matchedFacts = 0;
 
   // 1. Verbatim quotes anchored on this page.
+  const allModels = Object.entries(file.models);
   const pageQuotes = file.quotes.filter((quote) => quote.page === pageId);
   const quoteMatched = new Map<number, boolean>();
   for (const [idx, quote] of pageQuotes.entries()) {
     totalFacts += 1;
     const needle = quote.text.replace(/\s+/g, " ").trim();
     const ok = normalizedWords.includes(needle);
-    quoteMatched.set(idx, ok);
-    if (ok) {
-      matchedFacts += 1;
-    } else {
+    if (!ok) {
+      quoteMatched.set(idx, false);
       const preview = cleanText(needle, 90);
       unreadable.push({
         target: `${pageId}#quote.${quote.states}`,
@@ -423,7 +519,23 @@ function checkOpenAiPage(input: {
       if (quote.control) {
         warnings.push(`quote missing or reworded for ${quote.states} (check ${quote.control})`);
       }
+      continue;
     }
+    const authoredMismatch = quoteMatchesAuthored(pageId, quote, allModels);
+    if (authoredMismatch) {
+      quoteMatched.set(idx, false);
+      unreadable.push({
+        target: `${pageId}#quote.${quote.states}`,
+        reason: authoredMismatch,
+        ...(quote.control ? { control: quote.control } : {}),
+      });
+      if (quote.control) {
+        warnings.push(`${authoredMismatch} (check ${quote.control})`);
+      }
+      continue;
+    }
+    quoteMatched.set(idx, true);
+    matchedFacts += 1;
   }
   const quotesOkForState = (state: ProviderDocsFile["quotes"][number]["states"]): boolean | null => {
     const indices = pageQuotes.map((q, idx) => (q.states === state ? idx : -1)).filter((idx) => idx >= 0);

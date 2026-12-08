@@ -9,7 +9,7 @@ import { commitOfMessage, datasetOf, deployDecision, generatedAtOf, liveImportsO
 
 const env = process.env;
 const parts: Record<string, string> = {};
-for (const part of ["upstream", "measurements", "pi", "listed", "workday"]) {
+for (const part of ["upstream", "measurements", "pi", "listed", "workday", "docs"]) {
   const value = env[`PART_${part.toUpperCase()}`];
   if (value) parts[part] = value;
 }

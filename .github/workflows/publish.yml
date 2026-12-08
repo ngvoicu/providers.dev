@@ -172,6 +172,7 @@ jobs:
           PART_PI: ${{ steps.sync.outputs.pi }}
           PART_LISTED: ${{ steps.sync.outputs.listed }}
           PART_WORKDAY: ${{ steps.sync.outputs.workday }}
+          PART_DOCS: ${{ steps.sync.outputs.docs }}
           COMMITTED: ${{ steps.keep.outputs.committed }}
           BUILT: ${{ steps.keep.outputs.built }}
         run: node scripts/deploy-gate.ts

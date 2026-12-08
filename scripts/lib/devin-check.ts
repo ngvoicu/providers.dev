@@ -9,9 +9,12 @@ import { parse as parseYaml } from "yaml";
 import { z } from "zod";
 import { checkDevin, devinCheckSummary, devinCheckWarnings, DevinCheckFile, PublishedDevinEntry, type DevinCheckResult } from "../../src/core/devin-check.ts";
 import { DEVIN_PAGE_URL, DevinPageError, parseDevinPage, type DevinPage } from "../../src/core/devin-page.ts";
+import { cancelBody, readBodyCapped, REDIRECT_STATUSES } from "./provider-docs-check.ts";
 
 /** A page larger than this is not read (the page is about 0.7 MB). */
 export const DEVIN_MAX_BYTES = 8 * 1024 * 1024;
+/** Maximum number of HTTPS redirects followed manually. */
+export const DEVIN_MAX_REDIRECTS = 5;
 /** The request and the whole body must be done within this. */
 export const DEVIN_TIMEOUT_MS = 30_000;
 /** What the check knows beyond what is published. */
@@ -19,20 +22,84 @@ export const DEVIN_CHECK_FILE = join("authored", "devin-page-check.yaml");
 /** The Devin entries as built by `npm run data`. */
 export const DEVIN_BUILT = join("published", "site", "data", "provider-models", "devin.json");
 
-/** The page, fetched and read; or why not, in one line. */
-export async function readDevinPage(fetcher: typeof fetch, timeoutMs = DEVIN_TIMEOUT_MS): Promise<{ page: DevinPage } | { error: string }> {
-  let body: string;
+/** True when the caller opted out of the live Devin page check (e.g. offline/PR builds). */
+export function shouldSkipDevinCheck(env: NodeJS.ProcessEnv = process.env, argv: readonly string[] = []): boolean {
+  const flag = (env.SKIP_DEVIN_CHECK ?? "").trim().toLowerCase();
+  return argv.includes("--skip-devin-check") || flag === "1" || flag === "true" || flag === "yes";
+}
+
+const sizeError = (maxBytes: number): string =>
+  `the page is larger than ${maxBytes % (1024 * 1024) === 0 ? `${maxBytes / (1024 * 1024)} MB` : `${maxBytes} bytes`}`;
+
+/** The page, fetched with manual HTTPS-only redirects and a streaming byte cap; or why not, in one line. */
+export async function readDevinPage(
+  fetcher: typeof fetch,
+  timeoutMs = DEVIN_TIMEOUT_MS,
+  maxBytes = DEVIN_MAX_BYTES,
+  maxRedirects = DEVIN_MAX_REDIRECTS,
+): Promise<{ page: DevinPage } | { error: string }> {
+  const signal = AbortSignal.timeout(timeoutMs);
+  const visited = new Set<string>([DEVIN_PAGE_URL]);
+  let currentUrl = DEVIN_PAGE_URL;
+  let hops = 0;
+  let response: Response;
   try {
-    const response = await fetcher(DEVIN_PAGE_URL, { headers: { Accept: "text/html", "User-Agent": "providers.dev build" }, signal: AbortSignal.timeout(timeoutMs) });
-    if (!response.ok) return { error: `the page answered HTTP ${response.status}` };
-    if (Number(response.headers.get("content-length") ?? "0") > DEVIN_MAX_BYTES) return { error: `the page is larger than ${DEVIN_MAX_BYTES / 1024 / 1024} MB` };
-    body = await response.text();
+    for (;;) {
+      response = await fetcher(currentUrl, {
+        headers: { Accept: "text/html", "User-Agent": "providers.dev build" },
+        redirect: "manual",
+        signal,
+      });
+      if (!REDIRECT_STATUSES.has(response.status)) break;
+      const location = response.headers.get("location");
+      await cancelBody(response);
+      if (!location) return { error: `the page answered HTTP ${response.status} without a Location header` };
+      let next: URL;
+      try {
+        next = new URL(location, currentUrl);
+      } catch {
+        return { error: "the page returned an invalid redirect URL" };
+      }
+      if (next.protocol !== "https:") {
+        return { error: `refused redirect to unsupported protocol (${next.protocol})` };
+      }
+      next.hash = "";
+      const nextUrl = next.toString();
+      if (visited.has(nextUrl)) return { error: "redirect loop detected" };
+      if (hops >= maxRedirects) return { error: `too many redirects (limit ${maxRedirects})` };
+      visited.add(nextUrl);
+      currentUrl = nextUrl;
+      hops += 1;
+    }
   } catch (error) {
     return { error: `the page could not be fetched (${error instanceof Error ? error.message : String(error)})`.slice(0, 300) };
   }
-  if (body.length > DEVIN_MAX_BYTES) return { error: `the page is larger than ${DEVIN_MAX_BYTES / 1024 / 1024} MB` };
+  const reportedUrl = response.url || currentUrl;
   try {
-    return { page: parseDevinPage(body) };
+    const parsedFinal = new URL(reportedUrl);
+    if (parsedFinal.protocol !== "https:") {
+      await cancelBody(response);
+      return { error: `refused redirect to unsupported protocol (${parsedFinal.protocol})` };
+    }
+  } catch {
+    await cancelBody(response);
+    return { error: "the page returned an invalid final URL" };
+  }
+  if (!response.ok) {
+    await cancelBody(response);
+    return { error: `the page answered HTTP ${response.status}` };
+  }
+  const declaredLen = Number(response.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLen) && declaredLen > maxBytes) {
+    await cancelBody(response);
+    return { error: sizeError(maxBytes) };
+  }
+  const read = await readBodyCapped(response, maxBytes);
+  if (!read.ok) {
+    return { error: read.kind === "oversize" ? sizeError(maxBytes) : `the page could not be fetched (${read.message})`.slice(0, 300) };
+  }
+  try {
+    return { page: parseDevinPage(read.body) };
   } catch (error) {
     if (error instanceof DevinPageError) return { error: error.message };
     return { error: `the page could not be read (${error instanceof Error ? error.message : String(error)})`.slice(0, 300) };

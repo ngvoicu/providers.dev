@@ -98,9 +98,9 @@ const shortContentType = (raw: string | null): string | null => {
   return trimmed.length > 120 ? trimmed.slice(0, 120) : trimmed;
 };
 
-const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+export const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-async function cancelBody(response: Response): Promise<void> {
+export async function cancelBody(response: Response): Promise<void> {
   try {
     await response.body?.cancel();
   } catch {
@@ -108,7 +108,7 @@ async function cancelBody(response: Response): Promise<void> {
   }
 }
 
-async function readBodyCapped(
+export async function readBodyCapped(
   response: Response,
   maxBytes: number,
 ): Promise<{ ok: true; body: string } | { ok: false; kind: "oversize"; bytes: number } | { ok: false; kind: "error"; message: string }> {

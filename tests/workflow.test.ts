@@ -160,14 +160,14 @@ describe("the warning about an unreadable discovery file", () => {
 });
 
 describe("the warning about a failed provider-docs check", () => {
-  it("follows the benchmark warning with fixed text and stays out of the deploy gate", () => {
+  it("follows the benchmark warning with fixed text and feeds PART_DOCS into the deploy gate", () => {
     const benchmark = steps.findIndex((item) => item.name === "Warn about an unreadable benchmark file");
     const step = steps[benchmark + 1]!;
     expect(step.name).toBe("Warn about a failed provider-docs check");
     expect(step.if).toBe("steps.sync.outputs.docs == 'failed'");
     expect(step.run).toMatch(/^echo "::warning title=Provider docs check failed::[^"$`]*"$/);
     const gate = steps.find((item) => item.name === "Decide whether to deploy")!;
-    expect(gate.env).not.toHaveProperty("PART_DOCS");
+    expect(gate.env?.PART_DOCS).toBe("${{ steps.sync.outputs.docs }}");
   });
 });
 

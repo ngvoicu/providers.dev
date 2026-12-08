@@ -973,7 +973,16 @@ export function mergeDocsCheckFile(
           mergedModel[quantity] = prev;
         } else if (!fresh) {
           continue;
-        } else if (keptPages.has(fresh.page) && sameAuthored && prev.status === fresh.status && prev.detail === fresh.detail) {
+        } else if (
+          keptPages.has(fresh.page) &&
+          sameAuthored &&
+          prev.status === fresh.status &&
+          prev.detail === fresh.detail &&
+          (fresh.status !== "confirmed" ||
+            (prev.confirmed !== null &&
+              daysBetween(prev.confirmed, today) >= 0 &&
+              daysBetween(prev.confirmed, today) < intervalDays))
+        ) {
           mergedModel[quantity] = prev;
         } else if (fresh.status === "confirmed") {
           mergedModel[quantity] = { ...fresh, confirmed: today };

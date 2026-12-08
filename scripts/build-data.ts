@@ -12,7 +12,15 @@ await validateV2Openapi(openapi());
 const report = publish({ dataDir: DATA, rootDir: ROOT, v2: true });
 // For the Publish workflow: whether pi's data is in this dataset (its warning step reads it).
 if (process.env.GITHUB_OUTPUT) writeBuildOutputs(report, process.env.GITHUB_OUTPUT);
-for (const issue of report.issues) console.log(`${issue.level}: [${issue.code}] ${issue.message}`);
+const escapeWorkflowData = (text: string): string => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+const escapeWorkflowProp = (text: string): string => escapeWorkflowData(text).replace(/:/g, "%3A").replace(/,/g, "%2C");
+
+for (const issue of report.issues) {
+  console.log(`${issue.level}: [${issue.code}] ${issue.message}`);
+  if (issue.level === "warning" && process.env.GITHUB_ACTIONS === "true") {
+    console.log(`::warning title=${escapeWorkflowProp(issue.code)}::${escapeWorkflowData(issue.message)}`);
+  }
+}
 if (!report.ok || !report.meta) {
   for (const error of report.errors) console.error(`error: ${error}`);
   console.error("Nothing was published. data/published/ still holds the last good snapshot.");

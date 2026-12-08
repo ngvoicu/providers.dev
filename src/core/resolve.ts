@@ -1051,7 +1051,7 @@ export function resolve(input: ResolveInput): ResolveResult {
   // states nothing of it: no value, no source, no cache field, no price for the entries that refer to its price. It is
   // decided from the override files as written (`input.overrides`), never from what a merge made of them; a `select`
   // rule names no entry and declares a request control only. The build prints one notice for such an entry instead.
-  interface Documented { file: ProviderDocsFile; modelId: string; authored: DocsRecord; record: DocsRecord; entry: JsonObject; check?: ProviderDocsSetCheck }
+  interface Documented { file: ProviderDocsFile; modelId: string; authored: DocsRecord; record: DocsRecord; entry: JsonObject; check?: ProviderDocsSetCheck; withdrawn?: ReturnType<typeof applyDocsCheck>["withdrawn"] }
   const documentedBy = new Map<string, Documented>();
   const handCorrected = new Set(input.overrides.flatMap((file) => file.rules.flatMap((rule) => (rule.models ?? []).map((modelId) => `${file.provider}/${modelId}`))));
   const notApplied = new Map<string, Documented>();
@@ -1088,7 +1088,15 @@ export function resolve(input: ResolveInput): ResolveResult {
         if (!catalog[provider]?.models[modelId]) {
           issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
         } else if (handCorrected.has(ref)) {
-          notApplied.set(ref, { file, modelId, authored: authoredRecord, record: authoredRecord, entry: compiledAuthored.entry, ...(setCheck ? { check: setCheck } : {}) });
+          notApplied.set(ref, { file, modelId, authored: authoredRecord, record: authoredRecord, entry: compiledAuthored.entry, withdrawn: checked.withdrawn, ...(setCheck ? { check: setCheck } : {}) });
+          for (const dropped of checked.withdrawn) {
+            issues.push({
+              level: "warning",
+              code: "provider-docs-withdrawn",
+              target: `${ref}#${dropped.quantity}`,
+              message: `${file.name} ${dropped.quantity} for ${ref} differs on the live page (${dropped.detail}; ${dropped.url}). A hand override governs the published entry; review both the override and ${file.id}.`,
+            });
+          }
         } else {
           documentedBy.set(ref, { file, modelId, authored: authoredRecord, record: checked.record, entry: compiled.entry, ...(setCheck ? { check: setCheck } : {}) });
           for (const dropped of checked.withdrawn) {
@@ -1433,11 +1441,17 @@ export function resolve(input: ResolveInput): ResolveResult {
           const entryHas = documented.modes.explicit[key];
           if (stated !== undefined && stated !== entryHas) values.push(`${key}: the documentation ${stated}, the entry ${entryHas ?? "unknown"}`);
         }
+        const withdrawnDetails = (silenced.withdrawn ?? []).map((dropped) => `${dropped.quantity} (${dropped.detail})`);
+        const comparison = values.length > 0
+          ? `Where ${silenced.file.name} and the published entry differ: ${values.join("; ")}.${withdrawnDetails.length > 0 ? ` The live page also differs from ${silenced.file.id} on ${withdrawnDetails.join("; ")}.` : ""}`
+          : withdrawnDetails.length > 0
+            ? `The authored record in ${silenced.file.id} matches the published entry, but the live page differs on ${withdrawnDetails.join("; ")}.`
+            : `${silenced.file.name} and the published entry state the same values.`;
         issues.push({
           level: "notice",
           code: "provider-docs-not-applied",
           target: ref,
-          message: `provider-docs not applied to ${ref}: it has a hand override. ${values.length > 0 ? `Where ${silenced.file.name} and the published entry differ: ${values.join("; ")}.` : `${silenced.file.name} and the published entry state the same values.`}`,
+          message: `provider-docs not applied to ${ref}: it has a hand override. ${comparison}`,
         });
       }
       const safe = safeValues({
