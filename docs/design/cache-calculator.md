@@ -42,7 +42,8 @@ served only under `?expand=evaluations`, and the model needs neither.
 
 - **A static page and one small script.** `/calculator/` is built like `/evidence/`: one page, its markdown twin,
   one hashed script. Three new files. No new endpoint, no new data file, no data in the Worker's bundle.
-- **It reads two existing endpoints.** `GET /api/v2/entries?q=…&limit=20` to find an entry, then
+- **It reads two existing endpoints.** `GET /api/v2/entries` to find an entry (two parallel `limit=50` requests when
+  the first word is a valid provider id: `q={words}` plus `provider={first}&q={rest}`, merged with `rankMatches`), then
   `GET /api/v2/entries/{provider}/{model}` for each entry chosen (at most three). Every number after that is
   computed in the browser; changing a token count or a gap makes no request.
 - **One evaluator.** The page picks rates and cache profiles with the same `match`/`select`/`price` the API uses,
@@ -61,10 +62,15 @@ served only under `?expand=evaluations`, and the model needs neither.
 
 ### 2.1 Finding an entry
 
-`GET /api/v2/entries?q={words}&limit=20`. `q` matches every word against the provider id, model id, name, family
-and canonical id. A row is an `EntrySummary`: `provider`, `model`, `name`, `canonical_id`, `access`, `cache`
-(`yes`/`no`/`unknown`), `price.input`, `price.output`, `status` and ten more fields. `q=opus&limit=20` is 10,693
-bytes (834 gzip) for 87 matches. The answer carries `total`, so the list can say "20 of 87".
+`GET /api/v2/entries?limit=50&q={words}`, paired in parallel with `GET /api/v2/entries?limit=50&provider={first}&q={rest}`
+whenever the first typed word (split on whitespace or `/`) matches a valid provider id (`searchPaths` / `SEARCH_LIMIT = 50`
+in `src/core/calc-url.ts`). `q` matches every word against the provider id, model id, name, family and canonical id; the
+second request keeps a provider's own entries reachable even when alphabetical reseller matches exceed one page, and
+results are settled independently (`Promise.allSettled`) so a transient failure on one request still shows the other's
+valid matches, ranked with `rankMatches` and capped at 50 rows. A row is an `EntrySummary`: `provider`, `model`, `name`,
+`canonical_id`, `access`, `cache` (`yes`/`no`/`unknown`), `price.input`, `price.output`, `status` and ten more fields.
+(In the original 2026-12-07 single-request design, `q=opus&limit=20` was 10,693 bytes / 834 gzip for 87 matches.) The
+primary answer carries `total`, so the list can say "50 of 87".
 
 Not `/_catalog/entries`: it is the catalog page's private feed (`X-Robots-Tag: noindex`, "never listed publicly"),
 and the same query there is 197,853 bytes. Not `/api/v2/providers/{provider}`: 218,983 bytes for OpenRouter.
@@ -113,11 +119,13 @@ tables of this publication: `context_tokens_gt` 727 entries, `service_tier` 466,
   tables (section 6.1). `PCAL-03` measures the bundle before and after with `scripts/count-files.ts` and reports
   the difference; more than 16 KiB means page text reached the Worker and is a fault to fix.
 - **Requests are not free.** Every API answer is a Worker request (the Worker runs first on `/api/*`), and
-  Workers Free stops at 100,000 a day. One use of the calculator is the page (1, see D1), one search request per
-  pause in typing (the browser keeps each answer 300 s), and one request per entry chosen: about 5 to 15. A
-  thousand uses a day is 5 to 15% of the day's allowance. The page makes none on a change of numbers, none on a
+  Workers Free stops at 100,000 a day. One use of the calculator is the page (1, see D1), one or two parallel search
+  requests per pause in typing (`q={words}` plus `provider={first}` when the first word can be a provider id; the browser
+  keeps each answer 300 s), and one request per entry chosen: about 5 to 20. A
+  thousand uses a day is 5 to 20% of the day's allowance. The page makes none on a change of numbers, none on a
   timer, cancels a search the next keystroke overtakes (`AbortController`, as `src/client/explorer.ts`), waits
-  150 ms after the last keystroke, asks nothing under 2 characters, and keeps the answers of the session in a map.
+  150 ms after the last keystroke, asks nothing under 2 characters or with no non-slash words, and keeps full search
+  answers of the session in a map.
 - **CPU: unchanged.** Both endpoints exist and are used today; no new work per request.
 
 ### 2.5 The evaluator in the browser

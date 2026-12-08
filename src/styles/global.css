@@ -2724,8 +2724,8 @@
       text-align: center;
     }
     /* Eight links in four columns are a few pixels wider than the narrowest phone: less room beside each name */
-    @media (max-width: 339.98px) {
-      .nav a {
+    @media (max-width: 341.98px) {
+      .page > .nav a {
         padding-inline: 0.2rem;
       }
     }
@@ -4438,12 +4438,14 @@
   }
   /* The entries a search found: a list of buttons, the name over the id, whether it caches at the end of the line */
   .calc-matches:empty,
-  .calc-count:empty,
   .calc-chosen:empty {
     display: none;
   }
   .calc-count {
     margin: 0.3rem 0 0;
+  }
+  .calc-count:empty {
+    margin: 0;
   }
   .calc-matches ul {
     max-height: 19rem;

@@ -190,22 +190,26 @@ function search(): void {
   clearTimeout(typing);
   asking?.abort();
   const words = q.value.trim();
-  if (words.length < 2) return list(null);
+  const paths = searchPaths(words);
+  if (words.length < 2 || paths.length === 0) return list(null);
   typing = setTimeout(async () => {
     let hit = found.get(words);
     if (!hit) {
       const request = asking = new AbortController();
-      try {
-        const pages = await Promise.all(searchPaths(words).map(async (path) => {
-          const response = await fetch(path, { signal: request.signal });
-          if (!response.ok) throw response;
-          return await response.json() as { data: SummaryJSON[]; total: number };
-        }));
-        found.set(words, hit = { data: rankMatches(words, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT), total: pages[0]!.total });
-      } catch {
-        if (!request.signal.aborted) list(null, "The search could not be loaded.");
+      const settled = await Promise.allSettled(paths.map(async (path) => {
+        const response = await fetch(path, { signal: request.signal });
+        if (!response.ok) throw response;
+        return await response.json() as { data: SummaryJSON[]; total: number };
+      }));
+      if (request.signal.aborted) return;
+      const pages = settled.flatMap((result) => result.status === "fulfilled" ? [result.value] : []);
+      if (pages.length === 0) {
+        list(null, "The search could not be loaded.");
         return;
       }
+      const primary = settled[0]?.status === "fulfilled" ? settled[0].value : pages[0]!;
+      hit = { data: rankMatches(words, pages.map((page) => page.data)).slice(0, SEARCH_LIMIT), total: primary.total };
+      if (pages.length === paths.length) found.set(words, hit);
     }
     if (q.value.trim() === words) list(hit);
   }, 150);

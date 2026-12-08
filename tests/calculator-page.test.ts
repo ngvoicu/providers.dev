@@ -3,7 +3,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { SUBSCRIPTION_DISCLAIMER, evaluate, frame, resolveChosen } from "../src/core/calc.ts";
 import { DEFAULT_BASIS, DEFAULT_WORKLOAD, PRESETS, SEARCH_LIMIT, rankMatches, searchPaths, searchWords } from "../src/core/calc-url.ts";
 import { CALCULATOR, CALCULATOR_DESCRIPTION, CALCULATOR_TITLE, calculatorPage, pricesCacheStrategy } from "../src/core/calculator-page.ts";
@@ -15,7 +15,7 @@ import { pageRoute, WORKER_PAGES } from "../src/core/served-pages.ts";
 import type { EntryJSON, SummaryJSON } from "../src/core/v2/contract.ts";
 import { ROOT, askApi, depsFrom } from "./helpers.ts";
 
-/** The script's budget: 40 KiB as served without compression, 16 KiB gzipped. */
+/** The script's budget: 44 KiB (45,056 B) as served without compression, 18 KiB (18,432 B) gzipped. */
 const BUDGET = { raw: 45_056, gzip: 18_432 };
 
 function fixture(ref: string): { at: string; data: EntryJSON } {
@@ -123,6 +123,8 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
   it("asks the search twice, the words and the first word as a provider, and lists the nearest match first", () => {
     expect(searchWords("  OpenAI/GPT-6.2-Sol  x ")).toEqual(["openai", "gpt-6.2-sol", "x"]);
     expect(searchPaths("")).toEqual([]);
+    expect(searchPaths("//")).toEqual([]);
+    expect(searchPaths(" / / ")).toEqual([]);
     expect(searchPaths("openai gpt-6.2-sol")).toEqual([`/api/v2/entries?limit=${SEARCH_LIMIT}&q=openai%20gpt-6.2-sol`, `/api/v2/entries?limit=${SEARCH_LIMIT}&provider=openai&q=gpt-6.2-sol`]);
     // The id typed whole asks the same: a `/` parts words as a space does.
     expect(searchPaths("openai/gpt-6.2-sol")).toEqual(searchPaths("openai gpt-6.2-sol"));
@@ -145,6 +147,138 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
     expect(rankMatches("", [[], []])).toEqual([]);
     // An answer the model cannot read is no reason for a build to fail: no link.
     expect(pricesCacheStrategy({} as EntryJSON, "2026-12-07T00:00:00Z")).toBe(false);
+  });
+
+  it("handles slash-only search input as empty and tolerates single-request failures via Promise.allSettled", async () => {
+    const sample = (provider: string, model: string): SummaryJSON => ({
+      provider,
+      model,
+      name: `${provider} ${model}`,
+      canonical_id: `openai/${model}`,
+      type: "chat",
+      release_date: "2026-12-01",
+      access: "api",
+      family: "gpt",
+      status: null,
+      origin: "upstream",
+      limits: { context: 1_050_000, input_cap: 922_000, input_window: 922_000, max_output: 128_000 },
+      cache: "yes",
+      recommended_api: "responses",
+      price: { input: 2, output: 10, basis: "per_use", conditional: false },
+      evaluation_count: 0,
+      verified: null,
+      source_conflicts: [],
+      client_drift: [],
+    });
+
+    type Listener = (event: unknown) => void;
+    const makeEl = () => {
+      const listeners = new Map<string, Listener[]>();
+      const node = {
+        value: "",
+        innerHTML: "",
+        textContent: "",
+        hidden: false,
+        dataset: {} as Record<string, string>,
+        parentElement: { hidden: false },
+        addEventListener: (type: string, fn: Listener) => {
+          listeners.set(type, [...(listeners.get(type) ?? []), fn]);
+        },
+        dispatch: (type: string, event: unknown = {}) => {
+          for (const fn of listeners.get(type) ?? []) fn(event);
+        },
+        setAttribute: () => undefined,
+        querySelectorAll: () => [],
+        focus: () => undefined,
+        closest: () => makeEl(),
+        contains: () => false,
+      };
+      return node;
+    };
+
+    const byIdMap = new Map<string, ReturnType<typeof makeEl>>();
+    const byId = (id: string) => byIdMap.get(id) ?? byIdMap.set(id, makeEl()).get(id)!;
+    const fields = new Map<string, ReturnType<typeof makeEl>>();
+    const namedItem = (name: string) => {
+      let f = fields.get(name);
+      if (!f) {
+        f = makeEl();
+        if (name.endsWith("-unit")) f.value = "1";
+        fields.set(name, f);
+      }
+      return f;
+    };
+    const form = Object.assign(byId("calculator"), { elements: { namedItem } });
+    byIdMap.set("calculator", form);
+
+    const fetched: string[] = [];
+    let responder: (path: string) => Promise<Response> = async () => new Response(null, { status: 500 });
+
+    vi.useFakeTimers();
+    vi.stubGlobal("document", { getElementById: byId, addEventListener: () => undefined });
+    vi.stubGlobal("location", { search: "", pathname: "/calculator/", origin: "https://providers.dev" });
+    vi.stubGlobal("history", { replaceState: () => undefined });
+    vi.stubGlobal("fetch", (path: string) => {
+      fetched.push(path);
+      return responder(path);
+    });
+    vi.resetModules();
+    try {
+      await import("../src/client/calculator.ts");
+      const q = byId("calc-q");
+      const count = byId("calc-count");
+      const matches = byId("calc-matches");
+
+      const typeAndFlush = async (value: string) => {
+        q.value = value;
+        q.dispatch("input");
+        await vi.advanceTimersByTimeAsync(160);
+      };
+
+      // Slash-only input clears the list without issuing requests or reporting an error.
+      matches.innerHTML = "<ul><li>stale</li></ul>";
+      count.textContent = "1 match";
+      await typeAndFlush("//");
+      expect(fetched).toEqual([]);
+      expect(matches.innerHTML).toBe("");
+      expect(count.textContent).toBe("");
+
+      await typeAndFlush(" / / ");
+      expect(fetched).toEqual([]);
+      expect(count.textContent).toBe("");
+
+      // Partial failure: provider query fails (503), words query succeeds -> renders words results, does not poison cache.
+      const reseller = sample("openrouter", "openai/gpt-6.2-sol");
+      const own = sample("openai", "gpt-6.2-sol");
+      responder = async (path) =>
+        path.includes("provider=openai")
+          ? new Response(null, { status: 503 })
+          : new Response(JSON.stringify({ data: [reseller], total: 12 }), { status: 200 });
+      await typeAndFlush("openai gpt-6.2-sol");
+      expect(fetched).toHaveLength(2);
+      expect(matches.innerHTML).toContain("openrouter/openai/gpt-6.2-sol");
+      expect(count.textContent).not.toContain("could not be loaded");
+
+      // Re-querying after partial failure retries because incomplete results are not cached.
+      fetched.length = 0;
+      responder = async (path) =>
+        path.includes("provider=openai")
+          ? new Response(JSON.stringify({ data: [own], total: 1 }), { status: 200 })
+          : Promise.reject(new Error("network blip"));
+      await typeAndFlush("openai gpt-6.2-sol");
+      expect(fetched).toHaveLength(2);
+      expect(matches.innerHTML).toContain("openai/gpt-6.2-sol");
+      expect(count.textContent).not.toContain("could not be loaded");
+
+      // Total failure: every issued request fails -> displays the error line.
+      responder = async () => new Response(null, { status: 503 });
+      await typeAndFlush("anthropic opus");
+      expect(matches.innerHTML).toBe("");
+      expect(count.textContent).toBe("The search could not be loaded.");
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
   });
 });
 
