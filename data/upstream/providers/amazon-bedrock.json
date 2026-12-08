@@ -13175,6 +13175,107 @@
    "last_updated": "2026-03-13",
    "recommended_api": "converse"
   },
+  "jp.anthropic.claude-sonnet-5-5": {
+   "id": "jp.anthropic.claude-sonnet-5-5",
+   "name": "Claude Sonnet 5.5 (JP)",
+   "description": "Fast Claude model for everyday coding, agents, and knowledge work",
+   "type": "chat",
+   "family": "claude-sonnet",
+   "canonical_id": "anthropic/claude-sonnet-5-5",
+   "release_date": "2026-09-28",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": {
+      "ttl": [
+       "5m",
+       "1h"
+      ],
+      "min_tokens": 512,
+      "max_breakpoints": 4,
+      "targets": [
+       "tools",
+       "system",
+       "messages"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.2,
+      "cache": {
+       "read": 0.11,
+       "write": {
+        "5m": 2.75,
+        "1h": 4.4
+       }
+      }
+     },
+     "output": {
+      "price": 11
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto"
+       ],
+       "strict": true,
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-09-28",
+   "recommended_api": "converse"
+  },
   "luma.ray-v2:0": {
    "id": "luma.ray-v2:0",
    "name": "Ray2",

@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-08T00:04:19.560Z",
+ "checked_at": "2026-12-08T05:17:44.157Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-08T00:04:19.560Z",
+   "checked_at": "2026-12-08T05:17:44.157Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-08T00:04:19.560Z",
+   "checked_at": "2026-12-08T05:17:44.157Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -116,7 +116,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "cd45264f75b77c2eb7cdf6b504e35b12d3d354a33351c2d292b35dcb9e48f60a",
+     "content_sha256": "3db2671fb77eb18b5dd40b6bf3b60346349b6bfb2a3c795ae7747b681bfe06ff",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 2,

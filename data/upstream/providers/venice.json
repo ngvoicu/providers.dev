@@ -5593,7 +5593,6 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "minimal",
       "low",
       "medium",

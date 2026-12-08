@@ -6111,13 +6111,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1886,
+      "price": 0.0943,
       "cache": {
-       "read": 0.0383
+       "read": 0.0191
       }
      },
      "output": {
-      "price": 0.9714
+      "price": 0.4857
      }
     }
    },

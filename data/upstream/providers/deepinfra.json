@@ -5201,6 +5201,80 @@
    "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
+  "inclusionAI/Ling-3.2-flash": {
+   "id": "inclusionAI/Ling-3.2-flash",
+   "name": "Ling 3.2 Flash",
+   "description": "Native multimodal MoE model with 560B total and 25B active parameters for complex visual understanding, multimodal agents, 3D interaction, and medical imaging",
+   "type": "chat",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.2-flash",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-05",
+   "recommended_api": "chat-completions"
+  },
   "inclusionAI/LingSante-3.1-air-VL": {
    "id": "inclusionAI/LingSante-3.1-air-VL",
    "name": "LingSante 3.1 Air VL",

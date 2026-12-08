@@ -2185,13 +2185,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.5,
       "cache": {
-       "read": 0.059
+       "read": 0.1
       }
      },
      "output": {
-      "price": 1.96
+      "price": 3
      }
     }
    },

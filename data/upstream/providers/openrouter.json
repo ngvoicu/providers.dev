@@ -758,6 +758,218 @@
    "last_updated": "2026-06-16",
    "recommended_api": "videos"
   },
+  "alibaba/happywan": {
+   "id": "alibaba/happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.05,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.2
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.05,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.2
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
+  "alibaba/happywan-prime": {
+   "id": "alibaba/happywan-prime",
+   "name": "HappyWan Prime",
+   "description": "Faster HappyWan for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan-prime",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.0408,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.084
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.168
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.068,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.28
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
   "alibaba/wan-3.0": {
    "id": "alibaba/wan-3.0",
    "name": "Wan 3.0",
@@ -4222,15 +4434,20 @@
   },
   "assemblyai/assemblyai-tts-1": {
    "id": "assemblyai/assemblyai-tts-1",
-   "name": "TTS 1",
-   "description": "Text-to-speech model",
+   "name": "AssemblyAI-TTS-1",
+   "description": "Streaming text-to-speech model for voice agents in six languages",
    "type": "speech",
-   "release_date": "2026-10-28",
+   "family": "assemblyai-tts",
+   "canonical_id": "assemblyai/assemblyai-tts-1",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 0,
     "output": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4267,7 +4484,62 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-28",
+   "last_updated": "2026-10-27",
+   "recommended_api": "speech"
+  },
+  "assemblyai/assemblyai-tts-1-1": {
+   "id": "assemblyai/assemblyai-tts-1-1",
+   "name": "AssemblyAI-TTS-1.1",
+   "description": "Streaming text-to-speech model for voice agents in 25 languages, with better prosody than TTS 1",
+   "type": "speech",
+   "family": "assemblyai-tts",
+   "canonical_id": "assemblyai/assemblyai-tts-1-1",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
    "recommended_api": "speech"
   },
   "assemblyai/universal-3-5-pro": {
@@ -10012,13 +10284,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.74712,
+      "price": 0.89,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5146
+      "price": 1.5069
      }
     }
    },
@@ -10129,9 +10401,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {
@@ -16853,7 +17125,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -16872,10 +17144,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05
+      "price": 0.04,
+      "cache": {
+       "read": 0.02
+      }
      },
      "output": {
-      "price": 0.1
+      "price": 0.05
      }
     }
    },
@@ -16950,13 +17225,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.04455,
       "cache": {
-       "read": 0.045
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.16335
      }
     }
    },
@@ -17082,6 +17357,116 @@
      "video/mpeg",
      "video/mov",
      "video/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "google/gemma-4-26b-a4b-it:tee": {
+   "id": "google/gemma-4-26b-a4b-it:tee",
+   "name": "Gemma 4 26B A4B  (TEE)",
+   "description": "Open Gemma instruction model for efficient chat and self-hosted deployments",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-26b-a4b-it",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.045,
+      "cache": {
+       "read": 0.0045
+      }
+     },
+     "output": {
+      "price": 0.165
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image",
+     "text",
+     "video"
     ],
     "output": [
      "text"
@@ -20058,6 +20443,7 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "liquid",
+   "status": "deprecated",
    "release_date": "2026-11-16",
    "limit": {
     "context": 65536
@@ -22328,9 +22714,6 @@
      "output": {
       "price": 20
      }
-    },
-    "web_search": {
-     "price": 2.5
     }
    },
    "modalities": {
@@ -24433,6 +24816,7 @@
    "type": "chat",
    "family": "codestral",
    "canonical_id": "mistral/codestral-2508",
+   "status": "deprecated",
    "release_date": "2025-07-30",
    "limit": {
     "context": 256000,
@@ -25793,7 +26177,7 @@
    "canonical_id": "mistral/mistral-small-3.2-24b-instruct",
    "release_date": "2025-06-20",
    "limit": {
-    "context": 256000,
+    "context": 131072,
     "output": 16384
    },
    "capabilities": {
@@ -28696,13 +29080,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.25,
       "cache": {
        "read": 0.1
       }
      },
      "output": {
-      "price": 2.15
+      "price": 2
      }
     }
    },
@@ -30190,6 +30574,7 @@
    "type": "chat",
    "family": "gpt",
    "canonical_id": "openai/gpt-4o-2024-05-13",
+   "status": "deprecated",
    "release_date": "2024-05-13",
    "limit": {
     "context": 128000,
@@ -41063,6 +41448,146 @@
    "last_updated": "2026-07",
    "recommended_api": "speech"
   },
+  "qwen/qwen-audio-3.1-asr-flash": {
+   "id": "qwen/qwen-audio-3.1-asr-flash",
+   "name": "Qwen-Audio-3.1-ASR Flash",
+   "description": "Hosted speech recognition model with dialect support, text polishing and speaker diarization for audio up to 5 minutes",
+   "type": "transcription",
+   "family": "qwen-asr-flash",
+   "canonical_id": "alibaba/qwen-audio-3.1-asr-flash",
+   "release_date": "2026-09-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0.47
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-21",
+   "recommended_api": "transcriptions"
+  },
+  "qwen/qwen-audio-3.1-asr-flash-filetrans": {
+   "id": "qwen/qwen-audio-3.1-asr-flash-filetrans",
+   "name": "Qwen-Audio-3.1-ASR Flash Filetrans",
+   "description": "Async speech recognition model for long recordings up to 12 hours, with dialect support and speaker diarization",
+   "type": "transcription",
+   "family": "qwen-asr-flash",
+   "canonical_id": "alibaba/qwen-audio-3.1-asr-flash-filetrans",
+   "release_date": "2026-09-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0.47
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-21",
+   "recommended_api": "transcriptions"
+  },
   "qwen/qwen-audio-3.1-tts-flash": {
    "id": "qwen/qwen-audio-3.1-tts-flash",
    "name": "Qwen-Audio-3.1-TTS Flash",
@@ -41120,6 +41645,65 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-12",
+   "recommended_api": "speech"
+  },
+  "qwen/qwen-audio-3.1-tts-next": {
+   "id": "qwen/qwen-audio-3.1-tts-next",
+   "name": "Qwen-Audio-3.1-TTS Next",
+   "description": "Audio generation model producing speech, dialogue, sound effects and ambience from text and reference audio",
+   "type": "speech",
+   "family": "qwen-tts",
+   "canonical_id": "alibaba/qwen-audio-3.1-tts-next",
+   "release_date": "2026-10-22",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.93
+     }
+    },
+    "audio": {
+     "output": {
+      "price": 1.87
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-22",
    "recommended_api": "speech"
   },
   "qwen/qwen-audio-3.1-tts-plus": {
@@ -43987,13 +44571,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -44603,13 +45187,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.111,
+      "price": 0.12,
       "cache": {
-       "read": 0.1
+       "read": 0.108
       }
      },
      "output": {
-      "price": 0.835
+      "price": 0.9
      }
     }
    },
@@ -46168,6 +46752,131 @@
      },
      "output": {
       "price": 0.36
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen4-35b-a3b:tee": {
+   "id": "qwen/qwen4-35b-a3b:tee",
+   "name": "Qwen4 35B A3B (TEE)",
+   "description": "Qwen vision-language model for visual reasoning, documents, and agent tasks",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.039,
+      "cache": {
+       "read": 0.002925
+      }
+     },
+     "output": {
+      "price": 0.29
      }
     }
    },
@@ -49964,6 +50673,7 @@
    "name": "Tinsel Alpha",
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
+   "status": "deprecated",
    "release_date": "2026-12-04",
    "limit": {
     "context": 1048576,
@@ -51684,13 +52394,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.02475,
       "cache": {
-       "read": 0.012
+       "read": 0.01176
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.099
      }
     }
    },
@@ -51723,6 +52433,122 @@
      },
      "compatibility": {
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "thinkingmachines/inkling-2-mini:tee": {
+   "id": "thinkingmachines/inkling-2-mini:tee",
+   "name": "Inkling 2 Mini (TEE)",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.025,
+      "cache": {
+       "read": 0.0025
+      }
+     },
+     "output": {
+      "price": 0.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
      }
     },
     "responses": {
@@ -52036,7 +52862,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -54260,7 +55086,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -55723,6 +56549,118 @@
    "last_updated": "2026-04-07",
    "recommended_api": "chat-completions"
   },
+  "z-ai/glm-5.1:tee": {
+   "id": "z-ai/glm-5.1:tee",
+   "name": "GLM 5.1 (TEE)",
+   "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.1",
+   "release_date": "2026-04-07",
+   "limit": {
+    "context": 202752,
+    "output": 65535
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.85,
+      "cache": {
+       "read": 0.085
+      }
+     },
+     "output": {
+      "price": 2.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-04-07",
+   "recommended_api": "chat-completions"
+  },
   "z-ai/glm-5.2": {
    "id": "z-ai/glm-5.2",
    "name": "GLM-5.2",
@@ -55784,6 +56722,121 @@
      },
      "capabilities": {
       "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-13",
+   "recommended_api": "chat-completions"
+  },
+  "z-ai/glm-5.2:tee": {
+   "id": "z-ai/glm-5.2:tee",
+   "name": "GLM 5.2 (TEE)",
+   "description": "Flagship GLM model for hybrid reasoning, coding, and agentic engineering",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "release_date": "2026-06-13",
+   "limit": {
+    "context": 1048576,
+    "output": 65535
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.55,
+      "cache": {
+       "read": 0.055
+      }
+     },
+     "output": {
+      "price": 1.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
       "tools": {
        "choice": [
         "auto",
@@ -55987,7 +57040,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0356,
+      "price": 0.0399,
       "cache": {
        "read": 0.03
       }
@@ -56006,7 +57059,7 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.64607,
+         "price": 0.57644,
          "cache": {
           "read": 0.3
          }
@@ -57597,9 +58650,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {
@@ -59984,7 +61037,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0356,
+      "price": 0.0399,
       "cache": {
        "read": 0.03
       }
