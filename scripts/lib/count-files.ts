@@ -90,18 +90,14 @@ const n = (value: number): string => value.toLocaleString("en-US");
 
 /** The size of the Worker's bundle, as Wrangler would upload it: bytes, single-stream gzip, code, data, and any node_modules inputs. */
 export interface BundleSize { bytes: number; gzip: number; code: number; data: number; foreign: readonly string[] }
-/** Cloudflare's limit of a Worker's size, uncompressed, on Free and Paid alike (docs/design/static-at-deploy.md, section 3). */
+/** Cloudflare's sole binding Worker size limit, uncompressed, on Free and Paid alike (verified 2026-12-08; 3 MiB compressed limit retired). */
 export const BUNDLE_LIMIT = 64 * 1024 * 1024;
-/** Warning threshold for the uncompressed Worker bundle: 32 MiB (32,768 KiB), lowered after index unification. */
-export const BUNDLE_WARN = 32 * 1024 * 1024;
-/** Stop threshold for the uncompressed Worker bundle: 48 MiB (49,152 KiB; docs/design/worker-bundle-reduction.md, section 8). */
-export const BUNDLE_STOP = 48 * 1024 * 1024;
-/** Treated compressed limit on Workers Free: 3 MiB gzipped (docs/design/worker-bundle-reduction.md, section 3). */
-export const BUNDLE_GZIP_LIMIT = 3 * 1024 * 1024;
-/** Warning threshold for the single-stream gzipped Worker bundle: 1,536 KiB. */
+/** Warning threshold for the uncompressed Worker bundle: 56 MiB (57,344 KiB), before Cloudflare's 64 MiB ceiling. */
+export const BUNDLE_WARN = 56 * 1024 * 1024;
+/** Stop threshold for the uncompressed Worker bundle: 64 MiB (65,536 KiB; Cloudflare's sole binding upload limit). */
+export const BUNDLE_STOP = 64 * 1024 * 1024;
+/** Soft observability warning threshold for single-stream gzipped size: 1,536 KiB (never stops the build; Cloudflare retired the 3 MiB compressed limit). */
 export const BUNDLE_GZIP_WARN = 1_536 * 1024;
-/** Stop threshold for the single-stream gzipped Worker bundle: 2,304 KiB. */
-export const BUNDLE_GZIP_STOP = 2_304 * 1024;
 /** Warning threshold for the Worker's bundled JS code (index.js): 96 KiB. */
 export const BUNDLE_CODE_WARN = 96 * 1024;
 /** Stop threshold for the Worker's bundled JS code (index.js): 128 KiB. */
@@ -110,8 +106,8 @@ export type BundleLevel = "ok" | "warn" | "stop";
 export interface BundleLimits {
   warn: number;
   stop: number;
-  gzipWarn: number;
-  gzipStop: number;
+  gzipWarn?: number;
+  gzipStop?: number;
   codeWarn?: number;
   codeStop?: number;
   allowForeign?: boolean;
@@ -120,7 +116,6 @@ export const BUNDLE_LIMITS: BundleLimits = {
   warn: BUNDLE_WARN,
   stop: BUNDLE_STOP,
   gzipWarn: BUNDLE_GZIP_WARN,
-  gzipStop: BUNDLE_GZIP_STOP,
   codeWarn: BUNDLE_CODE_WARN,
   codeStop: BUNDLE_CODE_STOP,
   allowForeign: false,
@@ -162,7 +157,7 @@ export function measureBundleDir(outDir: string, metafilePath?: string): BundleS
 export function bundleSaid(bundle: BundleSize | string): string {
   return typeof bundle === "string"
     ? `not measured (${bundle})`
-    : `${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} (${kib(bundle.gzip)} of ${n(BUNDLE_GZIP_LIMIT / 1024)} gzipped, ${kib(bundle.code)} code)`;
+    : `${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} (${kib(bundle.gzip)} gzipped, ${kib(bundle.code)} code)`;
 }
 
 /** Evaluate every active Worker bundle gate, returning warnings, stops (each stating the owner decides), and overall level. */
@@ -170,14 +165,14 @@ export function bundleCheck(size: BundleSize, _entries = 0, limits: BundleLimits
   const warnings: string[] = [];
   const stops: string[] = [];
   if (size.bytes >= limits.stop) {
-    stops.push(`This build's Worker bundle is ${kib(size.bytes)} uncompressed (stop at ${kib(limits.stop)}; Cloudflare's limit is ${kib(BUNDLE_LIMIT)}). Nothing was deployed: the owner must decide whether to trim the bundle or move data out ${DESIGN_REF}.`);
+    stops.push(`This build's Worker bundle is ${kib(size.bytes)} uncompressed (stop at ${kib(limits.stop)}; Cloudflare's limit is ${kib(BUNDLE_LIMIT)} across Free and Paid). Nothing was deployed: the owner must decide whether to trim the bundle or move data out ${DESIGN_REF}.`);
   } else if (size.bytes >= limits.warn) {
     warnings.push(`${kib(size.bytes)} of ${kib(BUNDLE_LIMIT)} uncompressed (warning from ${kib(limits.warn)}; build stops at ${kib(limits.stop)}). The owner must decide how to keep room ${DESIGN_REF}.`);
   }
-  if (size.gzip >= limits.gzipStop) {
-    stops.push(`This build's Worker bundle is ${kib(size.gzip)} gzipped in one stream (stop at ${kib(limits.gzipStop)}; treated Free limit is ${kib(BUNDLE_GZIP_LIMIT)}). Nothing was deployed: the owner must decide whether to shrink the bundle or revisit the compressed limit ${DESIGN_REF}.`);
-  } else if (size.gzip >= limits.gzipWarn) {
-    warnings.push(`${kib(size.gzip)} of ${kib(BUNDLE_GZIP_LIMIT)} gzipped in one stream (warning from ${kib(limits.gzipWarn)}; build stops at ${kib(limits.gzipStop)}). The owner must decide how to keep room ${DESIGN_REF}.`);
+  if (limits.gzipStop !== undefined && size.gzip >= limits.gzipStop) {
+    stops.push(`This build's Worker bundle is ${kib(size.gzip)} gzipped in one stream (internal cap at ${kib(limits.gzipStop)}; Cloudflare retired the 3 MiB compressed limit, so only ${kib(BUNDLE_LIMIT)} uncompressed is enforced at upload). Nothing was deployed: the owner must decide whether to shrink the bundle or adjust the internal cap ${DESIGN_REF}.`);
+  } else if (limits.gzipWarn !== undefined && size.gzip >= limits.gzipWarn) {
+    warnings.push(`${kib(size.gzip)} gzipped in one stream (soft observability warning from ${kib(limits.gzipWarn)}; Cloudflare retired the 3 MiB compressed limit — only ${kib(BUNDLE_LIMIT)} uncompressed is enforced at upload). The owner decides whether to investigate growth ${DESIGN_REF}.`);
   }
   if (limits.codeStop !== undefined && size.code >= limits.codeStop) {
     stops.push(`This build's Worker code (index.js) is ${kib(size.code)} (stop at ${kib(limits.codeStop)}). Nothing was deployed: remove unused imports or have the owner raise the code gate ${DESIGN_REF}.`);

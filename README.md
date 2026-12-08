@@ -1591,11 +1591,12 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    warning.
 4. `node scripts/count-files.ts`: the file count, largest twin pack, worker-first routing gate (see [Run it](#run-it))
    and the size of the Worker's bundle measured from Wrangler's dry run (`--outdir` and `--metafile`): uncompressed
-   (warning from 32 MiB / 32,768 KiB, stop at 48 MiB against Cloudflare's 64 MiB ceiling), single-stream gzipped
-   (warning from 1,536 KiB, stop at 2,304 KiB against 3,072 KiB), `index.js` code (warning from 96 KiB, stop at
-   128 KiB), and zero `node_modules/` inputs in the metafile (`docs/design/worker-bundle-reduction.md`, section 8).
-   `node scripts/compare-api.ts` records and checks every Worker answer over one publication (`record` / `check`) so
-   bundle changes prove zero diff on `/api/v2/*`.
+   (warning from 56 MiB / 57,344 KiB, stop at 64 MiB / 65,536 KiB — Cloudflare's sole binding Workers size limit across
+   Free and Paid, verified 2026-12-08; Cloudflare retired the old 3 MiB compressed limit), single-stream gzipped
+   reported for observability (soft warning only from 1,536 KiB, never stops the build), `index.js` code (warning from
+   96 KiB, stop at 128 KiB), and zero `node_modules/` inputs in the metafile (`docs/design/worker-bundle-reduction.md`,
+   section 8). `node scripts/compare-api.ts` records and checks every Worker answer over one publication (`record` /
+   `check`) so bundle changes prove zero diff on `/api/v2/*`.
 
 To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 

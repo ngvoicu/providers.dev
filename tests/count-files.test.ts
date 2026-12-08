@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  BUNDLE_CODE_STOP, BUNDLE_CODE_WARN, BUNDLE_GZIP_LIMIT, BUNDLE_GZIP_STOP, BUNDLE_GZIP_WARN,
+  BUNDLE_CODE_STOP, BUNDLE_CODE_WARN, BUNDLE_GZIP_WARN,
   BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN, bundleCheck, bundleLevel, bundleVerdictOf,
   bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN,
   foreignInputs, gzipOfModules, ignoredBy, largestTwinPack, measureBundleDir, stopMessage,
@@ -121,32 +121,33 @@ describe("the file count", () => {
   it("says the same in the log and the summary, the bundle included", () => {
     const count = { total: 1549, parts: { pages: 1, twins: 0, data: 1450, "product sites": 70, other: 28 } };
     const bundle: BundleSize = { bytes: 1_215_713, gzip: 231_150, code: 61_440, data: 1_154_273, foreign: [] };
-    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB of 3,072 gzipped, 60 KiB code).");
+    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB gzipped, 60 KiB code).");
     expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
     expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
     expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
   });
 
-  it("gates uncompressed and single-stream gzip Worker bundle sizes at every edge", () => {
-    expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([32 * 1024 * 1024, 48 * 1024 * 1024, 64 * 1024 * 1024]);
-    expect([BUNDLE_GZIP_WARN, BUNDLE_GZIP_STOP, BUNDLE_GZIP_LIMIT]).toEqual([1_536 * 1024, 2_304 * 1024, 3 * 1024 * 1024]);
+  it("gates uncompressed (56/64 MiB), code (96/128 KiB), and node_modules, with soft-only gzip observability warnings", () => {
+    expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024, 64 * 1024 * 1024]);
+    expect(BUNDLE_GZIP_WARN).toBe(1_536 * 1024);
     expect([BUNDLE_CODE_WARN, BUNDLE_CODE_STOP]).toEqual([96 * 1024, 128 * 1024]);
-    expect(BUNDLE_WARN / 1024).toBe(32_768);
+    expect(BUNDLE_WARN / 1024).toBe(57_344);
     expect(bundleVerdictOf(BUNDLE_WARN - 1)).toBe("ok");
     expect(bundleVerdictOf(BUNDLE_WARN)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP - 1)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP)).toBe("stop");
 
-    const ok: BundleSize = { bytes: 27_000 * 1024, gzip: 920 * 1024, code: 64 * 1024, data: 26_936 * 1024, foreign: [] };
+    const ok: BundleSize = { bytes: 27_000 * 1024, gzip: 980 * 1024, code: 71 * 1024, data: 26_929 * 1024, foreign: [] };
     expect(bundleLevel(ok, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN - 1 }, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_STOP - 1 }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_STOP }, 7041)).toBe("stop");
+    // Single-stream gzip is observability/soft-warning only (Cloudflare retired the 3 MiB compressed limit).
     expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_WARN - 1 }, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_WARN }, 7041)).toBe("warn");
-    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP - 1 }, 7041)).toBe("warn");
-    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041)).toBe("stop");
+    expect(bundleLevel({ ...ok, gzip: 3 * 1024 * 1024 }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, gzip: 10 * 1024 * 1024 }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, code: BUNDLE_CODE_WARN - 1 }, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, code: BUNDLE_CODE_WARN }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, code: BUNDLE_CODE_STOP - 1 }, 7041)).toBe("warn");
@@ -154,13 +155,19 @@ describe("the file count", () => {
     expect(bundleLevel({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041)).toBe("stop");
 
     const warnCheck = bundleCheck({ ...ok, bytes: BUNDLE_WARN }, 7041);
-    expect(warnCheck.warnings[0]).toContain("32,768 KiB");
+    expect(warnCheck.warnings[0]).toContain("57,344 KiB");
     expect(warnCheck.warnings[0]).toContain("owner must decide");
-    expect(bundleWarningCommand(warnCheck.warnings[0]!)).toMatch(/^::warning title=Worker bundle::32,768 KiB/);
+    expect(bundleWarningCommand(warnCheck.warnings[0]!)).toMatch(/^::warning title=Worker bundle::57,344 KiB/);
 
-    const stopCheck = bundleCheck({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041);
-    expect(stopCheck.stops[0]).toContain("2,304 KiB");
+    const stopCheck = bundleCheck({ ...ok, bytes: BUNDLE_STOP }, 7041);
+    expect(stopCheck.stops[0]).toContain("65,536 KiB");
     expect(stopCheck.stops[0]).toContain("owner must decide");
+
+    const gzipWarn = bundleCheck({ ...ok, gzip: 3 * 1024 * 1024 }, 7041);
+    expect(gzipWarn.level).toBe("warn");
+    expect(gzipWarn.stops).toEqual([]);
+    expect(gzipWarn.warnings[0]).toContain("retired the 3 MiB compressed limit");
+    expect(gzipWarn.warnings[0]).toContain("65,536 KiB uncompressed");
 
     const foreignCheck = bundleCheck({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041);
     expect(foreignCheck.stops[0]).toContain("node_modules/zod/v4/index.js");
