@@ -282,6 +282,26 @@ describe("the schema of a set", () => {
     expect(withTiers([{ tier: "ultrafast", before: "2027-03-01", rows: [tierRow] }, { tier: "ultrafast", from: "2027-03-01", rows: [tierRow] }]).success).toBe(true);
     expect(withTiers([{ tier: "priority", rows: [tierRow] }, { tier: "ultrafast", rows: [tierRow] }], []).success).toBe(true);
   });
+
+  it("rejects non-existent calendar dates in service_tiers bounds without Date rollover", () => {
+    const tierRow = { input: "16", output: "80" };
+    const datedQuotes = [{ page: "p", states: "tier_schedule" as const, text: "Schedule quote." }];
+    const withBound = (bound: { from?: string; before?: string }) =>
+      ProviderDocsFile.safeParse({
+        ...minimal,
+        quotes: datedQuotes,
+        models: { m: { row: "M", price: { page: "p", rows: base().rows, service_tiers: [{ tier: "ultrafast", ...bound, rows: [tierRow] }] } } },
+      });
+
+    for (const valid of ["2027-03-01", "2028-02-29", "2028-02-29T23:59:59Z", "2027-04-30"]) {
+      expect(withBound({ from: valid }).success, `from=${valid}`).toBe(true);
+      expect(withBound({ before: valid }).success, `before=${valid}`).toBe(true);
+    }
+    for (const invalid of ["2027-02-29", "2027-02-30", "2027-02-30T12:00:00Z", "2027-04-31", "2027-13-01"]) {
+      expect(withBound({ from: invalid }).success, `from=${invalid}`).toBe(false);
+      expect(withBound({ before: invalid }).success, `before=${invalid}`).toBe(false);
+    }
+  });
 });
 
 describe("the source provider-docs in the safe values", () => {
