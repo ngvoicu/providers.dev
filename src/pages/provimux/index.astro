@@ -687,24 +687,26 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         <p class="pmx-kicker">For <a href="https://pi.dev">Pi</a></p>
         <h2 id="pi-title">pi-provimux</h2>
         <p>
-          Provimux's extension for Pi. It adds Provimux as a provider in Pi, <code>provimux</code>, and works the same with plain CLIProxyAPI: every model your server
-          serves appears in <code>/model</code>, with the context window and reasoning levels your server gives for it, and its price
-          from <a href="https://providers.dev">providers.dev</a>.
+          Provimux's extension for Pi. It adds Provimux as a provider in Pi, <code>provimux</code>: every model your server serves appears in <code>/model</code>. With
+          Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer (such as <span class="whitespace-nowrap">8.1.17-pmx.1</span>), Protocol 3 names the accounts
+          behind each model and pairs them with limits, reasoning levels and prices from <a href="https://providers.dev">providers.dev</a>. On plain CLIProxyAPI (or older
+          Provimux) there is no Protocol 3 negotiation: limits and prices register as 0 (unknown), Provimux-only footers stay quiet, and <code>/provimux-route</code> is
+          unavailable.
         </p>
         <p class="hint pmx-pi-prices">
-          Since pi-provimux 105.0.11 every price Pi counts with is providers.dev's: from the figures Provimux gives for the entry that answered, or
-          from providers.dev's API where the server gives none. A model providers.dev has no price for counts as 0.{" "}
-          <a href="https://github.com/ngvoicu/pi-provimux#prices-in-pi-from-providersdev">Prices in Pi, in full</a>
+          Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev's <code>/api/v2/readings/{"{provider}"}</code> API,
+          matched to the entry Provimux's Protocol 3 forecast or turn receipt names (never guessed from the model name). A model providers.dev has no price for counts as 0.{" "}
+          <a href="https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv2-readings--pricing-work">Prices in Pi, in full</a>
         </p>
         <ul class="pmx-list">
           <li><strong>Where each model comes from, in its name:</strong> <code>Claude Opus 5.5 · Anthropic api, fallback OpenRouter api</code>. <code>api</code> is an API key. Keys of the same priority are joined by <code>or</code>, and the others follow <code>fallback</code>, highest priority first.</li>
           <li><strong>Which service answered, in the footer,</strong> after each answer: <code>answered: OpenRouter api</code>. This needs Provimux 8.1.1-pmx.1 or newer.</li>
-          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, its footer (0.10.9 or newer) shows them for the account that answered, instead of unknown. pi-provimux reads the providers.dev entry an answer names, when it names one, and the server's prices and cache lifetimes for it, and hands them on; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.5</span> or newer.</li>
+          <li><strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong> after a fallback, pi-cache-keeper (0.13.0 or newer) shares the same <code>providers.dev</code> v2 readings catalog and post-completion turn outcomes over <code>provimux:bridge:v3</code>, so its footer shows the answering account's published values instead of unknown. pi-provimux takes the <code>providers.dev</code> entry from the Protocol 3 receipt and looks up its published price and cache lifetimes; an answer with no entry has none, never a guess. This needs Provimux <span class="whitespace-nowrap">8.1.15-pmx.2</span> or newer.</li>
           <li><strong>Back to your first account:</strong> <code>/provimux-route</code> shows which of your accounts this conversation is on, whether that is a fallback, and whether a higher-priority account is free again; the check sends nothing to a model and costs nothing. <code>/provimux-route release</code> moves the conversation back: it first says what the move may cost (the next message may read the whole conversation once without cache) and asks. This needs Provimux <span class="whitespace-nowrap">8.1.7-pmx.4</span> or newer, with session affinity on.</li>
           <li><strong>Claude models in Claude's own format</strong> (<code>/v1/messages</code>) where it is safe: with Pi's long cache retention, that brings Anthropic's 1-hour prompt cache.</li>
           <li><strong>Pi waits while you change the server:</strong> <code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.</li>
-          <li><strong>Quicker answers when you want them:</strong> <code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off for the models whose server entry lists one, and say what they turned on or off and which tier they ask for. A faster tier can cost more.</li>
-          <li><strong>A model added on the server, in Pi without a restart:</strong> <code>/provimux-refresh</code> reloads the model list, with the accounts behind each model where the server lists them, and the prices and cache lifetimes the server gives for what they answered. <a href="https://github.com/ngvoicu/pi-provimux#commands">Every command, explained</a></li>
+          <li><strong>Quicker answers when you want them:</strong> <code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off for Codex-format models whose <code>providers.dev</code> entry offers it across candidate accounts, and say what they turned on or off and which tier they ask for. A faster tier can cost more.</li>
+          <li><strong>Updated models and readings staged for next start:</strong> <code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v2 readings, saves them for the next Pi start and reports what changed without mutating the running session's models. <a href="https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers">Every command, explained</a></li>
         </ul>
         <div class="pmx-code">
           <pre><code>pi install npm:pi-provimux</code></pre>
@@ -712,7 +714,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         </div>
         <p>
           Then, in Pi, run <code>/login Provimux</code> and enter your server's address (for example <code>http://127.0.0.1:8317</code>) and your client key. It needs
-          Pi 1.6.0 or newer.
+          Pi 1.8.0 or newer.
         </p>
         <p class="pmx-links">
           <a class="button" href="https://www.npmjs.com/package/pi-provimux">pi-provimux on npm</a>
@@ -786,7 +788,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
         </p>
       </div>
       <p class="hint pmx-keeper-note">
-        Then run <code>/reload</code> in Pi; it needs Pi 1.6.0 or newer. Based on Nico Bailon's <a href="https://github.com/nicobailon/pi-cached-compaction">pi-cached-compaction</a> (MIT).
+        Then run <code>/reload</code> in Pi; it needs Pi 1.8.0 or newer. Based on Nico Bailon's <a href="https://github.com/nicobailon/pi-cached-compaction">pi-cached-compaction</a> (MIT).
       </p>
     </div>
   </section>

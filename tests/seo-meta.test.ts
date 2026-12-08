@@ -454,7 +454,7 @@ describe("structured data", () => {
       expect(html).toContain(`href="${credited.codeRepository as string}"`);
       if (application!.softwareRequirements) expect(html).toContain(application!.softwareRequirements as string);
       if (application!.operatingSystem) for (const system of (application!.operatingSystem as string).split(", ")) expect(html).toContain(system);
-      expect(application!.softwareRequirements ?? "Pi 1.6.0 or newer").toBe("Pi 1.6.0 or newer");
+      expect(application!.softwareRequirements ?? "Pi 1.8.0 or newer").toBe("Pi 1.8.0 or newer");
       expect(application![role]).toEqual(OWNER);
       claimsNothingElse(result.graph, persons, [role]);
       for (const person of persons) expect(html).toContain(person);

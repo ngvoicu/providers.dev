@@ -172,7 +172,7 @@ describe("Provimux's pages", () => {
     for (const words of [
       "brew install ngvoicu/tap/provimux", "brew services start provimux", "ghcr.io/ngvoicu/provimux",
       "pi install npm:pi-provimux", "https://www.npmjs.com/package/pi-provimux", "https://github.com/ngvoicu/pi-provimux",
-      "It needs Pi 1.6.0 or newer.", "This needs Provimux 8.1.1-pmx.1 or newer.",
+      "It needs Pi 1.8.0 or newer.", "This needs Provimux 8.1.1-pmx.1 or newer.",
       "https://github.com/ngvoicu/provimux", "https://providers.dev", 'href="/support/"',
     ]) expect(text, words).toContain(words);
   });
@@ -237,8 +237,9 @@ describe("Provimux's pages", () => {
       "<code>/provimux-route release</code> moves the conversation back: it first says what the move may cost",
       "with session affinity on.</li>",
       "<strong>The price and cache lifetimes of what really answered, for pi-cache-keeper:</strong>",
+      "over <code>provimux:bridge:v3</code>",
       "an answer with no entry has none, never a guess.",
-      "and the prices and cache lifetimes the server gives for what they answered.",
+      "saves them for the next Pi start and reports what changed without mutating the running session's models.",
       "which one answered, and the price and cache lifetimes of what answered.",
       "After a fallback, pi-cache-keeper can show the answering service's published cache lifetimes and price in its footer.",
       "pi's /model list with pi-provimux 105.0.9",
@@ -249,7 +250,7 @@ describe("Provimux's pages", () => {
     for (const words of [
       "<code>/pause</code> holds each new request Pi sends, in every Pi window with pi-provimux, until <code>/continue</code>, and the footer says <code>paused · /continue</code> meanwhile.",
       "<code>/fast</code> and <code>/ultrafast</code> turn a faster service tier on or off", "and say what they turned on or off and which tier they ask for.",
-      "<code>/provimux-refresh</code> reloads the model list", "https://github.com/ngvoicu/pi-provimux#commands",
+      "<code>/provimux-refresh</code> fetches the live model list, Protocol 3 accounts and <code>providers.dev</code> v2 readings", "https://github.com/ngvoicu/pi-provimux#slash-commands--ui-footers",
       "such as <code>⚠ answered by anthropic (API key)</code>",
     ]) expect(text, words).toContain(words);
     expect(text).not.toContain("answered by an API key");
@@ -316,8 +317,13 @@ describe("Provimux's pages", () => {
     const flat = home.replace(/\s+/g, " ");
     // pi-provimux 105.0.11: every price is providers.dev's, never models.dev's. Only the comment on the page's sources names it.
     expect(home.split("\n").filter((line) => !/^\s*\/\//.test(line)).join("\n")).not.toContain("models.dev");
-    expect(flat).toContain('and its price from <a href="https://providers.dev">providers.dev</a>.');
-    expect(flat).toContain("Since pi-provimux 105.0.11 every price Pi counts with is providers.dev's: from the figures Provimux gives for the entry that answered, or from providers.dev's API where the server gives none. A model providers.dev has no price for counts as 0.");
+    expect(flat).toContain('and prices from <a href="https://providers.dev">providers.dev</a>.');
+    expect(flat).toContain("On plain CLIProxyAPI (or older Provimux) there is no Protocol 3 negotiation: limits and prices register as 0 (unknown), Provimux-only footers stay quiet, and <code>/provimux-route</code> is unavailable.");
+    expect(flat).toContain('Every limit, service tier, cache lifetime and price Pi counts with comes directly from providers.dev\'s <code>/api/v2/readings/{"{provider}"}</code> API');
+    expect(flat).toContain("https://github.com/ngvoicu/pi-provimux#how-providersdev-apiv2-readings--pricing-work");
+    for (const stale of ["works the same with plain CLIProxyAPI", "from the figures Provimux gives", "the server's prices and cache lifetimes", "pi-provimux#prices-in-pi-from-providersdev", "pi-provimux#commands", "Pi 1.6.0 or newer"]) {
+      expect(flat, stale).not.toContain(stale);
+    }
     // v8.1.8-pmx.2: an OpenAI API key carries the client's identity, not Codex's, unless its own entry opts in.
     expect(flat).not.toContain("same client version");
     for (const words of [

@@ -100,7 +100,7 @@ export const WORKS_WITH: WorksWith = {
       more: null,
       note: "41 of Pi's 42 providers that take an API key, by providers.dev's match. Where two are named for one key, the values they share, or the smaller, are used. Not on providers.dev: Pi's radius.",
       link: {
-        href: "https://github.com/ngvoicu/pi-cache-keeper#works-with",
+        href: "https://github.com/ngvoicu/pi-cache-keeper#provider-support",
         label: "Each Pi provider and its match"
       }
     },

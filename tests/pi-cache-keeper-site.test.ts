@@ -151,7 +151,7 @@ describe("pi-cache-keeper's page", () => {
 
   it("says how to install it and what it needs, and links npm, GitHub and providers.dev", () => {
     for (const words of [
-      "pi install npm:pi-cache-keeper", "/reload", "It needs Pi 1.6.0 or newer, and works as soon as it loads.", "Pi 1.6.0 or newer.", "pi update --extensions",
+      "pi install npm:pi-cache-keeper", "/reload", "It needs Pi 1.8.0 or newer, and works as soon as it loads.", "Pi 1.8.0 or newer.", "pi update --extensions",
       "https://www.npmjs.com/package/pi-cache-keeper", "https://github.com/ngvoicu/pi-cache-keeper", "https://providers.dev",
     ]) expect(text, words).toContain(words);
     // The install line can be copied at the top and at the end.
@@ -250,10 +250,10 @@ describe("pi-cache-keeper's page", () => {
     for (const words of ["are those of the access you use", "not as the API", '"Yes, 30 minutes"']) expect([text, works].join(" "), words).not.toContain(words);
     // The "in full" links go to the matching docs page, not to the README's short tables.
     for (const words of [
-      "const docs = `${github}/blob/main/docs`;", "<a href={`${docs}/commands.md`}>Every command in full</a>", "<a href={`${docs}/settings.md`}>Every setting in full</a>",
-      "<a href={`${docs}/providers.md`}>Each provider in detail</a>",
+      "const docs = `${github}/blob/main/docs`;", "<a href={`${docs}/reference.md#commands`}>Every command in full</a>", "<a href={`${docs}/reference.md#settings--retention`}>Every setting in full</a>",
+      "<a href={`${docs}/reference.md#providers`}>Each provider in detail</a>",
     ]) expect(text, words).toContain(words);
-    for (const words of ["#commands`}", "#settings`}", "#providers`}"]) expect(home, words).not.toContain(words);
+    for (const words of ["${github}#commands`}", "${github}#settings`}", "${github}#providers`}", "/commands.md", "/settings.md", "/providers.md", "Pi 1.6.0 or newer"]) expect(home, words).not.toContain(words);
   });
 
   it("lists what it works with from one file, generated from providers.dev's match of Pi's providers", () => {
@@ -263,7 +263,7 @@ describe("pi-cache-keeper's page", () => {
     expect(WORKS_WITH.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(WORKS_WITH.groups.map((group) => [group.id, group.title, group.footer, group.more, group.link?.href ?? null])).toEqual([
       ["logins", "Subscription logins", "sub", null, null],
-      ["api-keys", "API keys", "api", null, "https://github.com/ngvoicu/pi-cache-keeper#works-with"],
+      ["api-keys", "API keys", "api", null, "https://github.com/ngvoicu/pi-cache-keeper#provider-support"],
       ["gateway", "Through Provimux", null, null, "https://provimux.providers.dev/"],
     ]);
     const items = (id: string) => WORKS_WITH.groups.find((group) => group.id === id)?.items ?? [];
@@ -297,11 +297,11 @@ describe("pi-cache-keeper's page", () => {
       "Adds a configurable after-turn threshold (90% by default) and a token cap", "Adds countdowns for further models by looking up lifetimes on providers.dev",
       "Optional cache warming", "A settings menu", "Model data from providers.dev",
       "A footer line that says what it means for cost", "Compacting before expiry, tried again",
-      "<a href={`${github}#added-to-pi-cached-compaction`}>the README has the full comparison</a>",
+      "<a href={`${github}#compared-with-pi-cached-compaction-020`}>the README has the full comparison</a>",
       "<a href={`${original}#readme`}>Watch Nico Bailon's demo in the original README.</a>",
       // What the original does better is said too, and what a user of it has to do.
       "One thing is easier in the original: its <code>cache-flag</code> command",
-      "<strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.6.0 or newer and displays its own compaction cards. Earlier cards from the original stay in the session file but no longer appear.",
+      "<strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.8.0 or newer and displays its own compaction cards. Earlier cards from the original stay in the session file but no longer appear.",
     ]) expect(text, words).toContain(words);
     for (const words of ["Compacting when the context is full", "gives a countdown to models Pi declares no lifetime for", "user-attachments"]) expect(text, words).not.toContain(words);
     expect(layout.replace(/\s+/g, " ")).toContain("It is based on <a href=\"https://github.com/nicobailon/pi-cached-compaction\" class=\"underline\">pi-cached-compaction</a> by Nico Bailon.");

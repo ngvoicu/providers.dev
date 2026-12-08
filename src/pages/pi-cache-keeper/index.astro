@@ -25,7 +25,7 @@ const install = "pi install npm:pi-cache-keeper";
 const title = "pi-cache-keeper · Summarize long Pi chats for less";
 const description =
   "Pi can summarize long chats for less by reusing the conversation your provider saved. This fork of pi-cached-compaction adds early summaries and optional cache warming during breaks.";
-// The structured data says what the page says: a free MIT extension for Pi 1.6.0 or newer, based on Nico Bailon's
+// The structured data says what the page says: a free MIT extension for Pi 1.8.0 or newer, based on Nico Bailon's
 // pi-cached-compaction (credited as #added credits it), published to npm. No offer, rating or review.
 const jsonLd = productGraph({
   site: PI_CACHE_KEEPER_SITE,
@@ -35,7 +35,7 @@ const jsonLd = productGraph({
   repository: github,
   basedOn: { name: "pi-cached-compaction", repository: original, author: { "@type": "Person", name: "Nico Bailon", url: author } },
   owner: "author",
-  more: { applicationSubCategory: "Pi extension", softwareRequirements: "Pi 1.6.0 or newer", downloadUrl: npm },
+  more: { applicationSubCategory: "Pi extension", softwareRequirements: "Pi 1.8.0 or newer", downloadUrl: npm },
 });
 
 /**
@@ -152,7 +152,7 @@ const settings: { name: string; value: string; text: string }[] = [
   { name: "modelData", value: "true", text: "Look up each matching model's available input limit, cache lifetimes and prices on providers.dev and put them into Pi's <code>models.json</code>; <code>false</code> takes them out again. The same for every session." },
 ];
 
-/** Where it works, from the package's docs/providers.md. Three questions a row answers apart: cached compaction, the countdown and its clock, compacting before expiry. */
+/** Where it works, from the package's docs/reference.md#providers. Three questions a row answers apart: cached compaction, the countdown and its clock, compacting before expiry. */
 const providers: { name: string; cached: string; countdown: string; early: string }[] = [
   { name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, on Pi's own adapter, where the answer agrees with the cache's lifetime" },
   { name: "Claude on opencode-go", cached: "Yes", countdown: "1 hour", early: "Yes, on Pi's own adapter, where the answer agrees with the cache's lifetime" },
@@ -189,7 +189,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
             </div>
             <a class="button" href="#what">What you get</a>
           </div>
-          <p class="hint pck-cta-note">Then run <code>/reload</code> in Pi. It needs Pi 1.6.0 or newer, and works as soon as it loads.</p>
+          <p class="hint pck-cta-note">Then run <code>/reload</code> in Pi. It needs Pi 1.8.0 or newer, and works as soon as it loads.</p>
         </div>
 
         <figure class="pck-proof" aria-labelledby="proof-title">
@@ -390,11 +390,11 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         </section>
       </div>
       <p class="hint pck-added-note">
-        These are the highlights; <a href={`${github}#added-to-pi-cached-compaction`}>the README has the full comparison</a>. One thing is easier in the original:
+        These are the highlights; <a href={`${github}#compared-with-pi-cached-compaction-020`}>the README has the full comparison</a>. One thing is easier in the original:
         its <code>cache-flag</code> command sets the flag GPT models on opencode-go need. Here you set it by hand in <code>models.json</code>.
       </p>
       <p class="pck-fair">
-        <strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.6.0 or newer and displays its
+        <strong>When switching.</strong> Copy any settings you want from <code>cachedCompaction</code> to <code>cacheKeeper</code>. This fork uses Pi 1.8.0 or newer and displays its
         own compaction cards. Earlier cards from the original stay in the session file but no longer appear.
       </p>
     </div>
@@ -540,7 +540,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
               </div>
             ))}
           </dl>
-          <p class="hint pck-commands-more"><a href={`${docs}/commands.md`}>Every command in full</a>, with an example of each.</p>
+          <p class="hint pck-commands-more"><a href={`${docs}/reference.md#commands`}>Every command in full</a>, with an example of each.</p>
         </div>
         <div class="pck-status">
         <figure class="pck-term" role="img" aria-label="The start of /cache-keeper's output for a sample session on Claude Sonnet 4.6, a few seconds after an answer: the cache has 4 minutes left of its 5; the next compaction can read the cache as far as can be told now. One line each follows for compacting when full, keep-warm, compacting before expiry, the cache retention, the model data, the settings and the log file. Then this session's latest log entry: a refresh kept the cache warm after 4 idle minutes for an estimated $0.036, 1 of the 11 refreshes the $0.41 of one cache miss pays for.">
@@ -589,7 +589,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         </table>
       </div>
       <p class="hint pck-settings-more">
-        <code>cacheRetention</code> and <code>modelData</code> are the same for every session; a session can set the other six. <a href={`${docs}/settings.md`}>Every setting in full</a>
+        <code>cacheRetention</code> and <code>modelData</code> are the same for every session; a session can set the other five. <a href={`${docs}/reference.md#settings--retention`}>Every setting in full</a>
       </p>
     </div>
   </section>
@@ -639,7 +639,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         <section class="pck-card" aria-labelledby="needs-title">
           <h3 id="needs-title">Requirements</h3>
           <ul>
-            <li><strong>Pi 1.6.0 or newer.</strong></li>
+            <li><strong>Pi 1.8.0 or newer.</strong></li>
             <li>No runtime dependencies and no install scripts.</li>
             <li>Published to npm by GitHub Actions, with provenance.</li>
           </ul>
@@ -665,7 +665,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
         </table>
       </div>
       <p class="hint pck-providers-note">
-        <a href={`${docs}/providers.md`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Through a gateway, the figures shown for the last answer can
+        <a href={`${docs}/reference.md#providers`}>Each provider in detail</a>, with the flag opencode-go's GPT models need. Through a gateway, the figures shown for the last answer can
         differ from the countdown, which follows the configured model. Whose model data is looked up is under <a href="#works-with">Works with</a>.
       </p>
     </div>

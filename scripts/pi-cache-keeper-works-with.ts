@@ -122,7 +122,7 @@ const data = {
       items: keyItems,
       more: null,
       note: `${coveredKeys.length} of Pi's ${keys.length} providers that take an API key, by providers.dev's match. Where two are named for one key, the values they share, or the smaller, are used.${keysAbsent.length > 0 ? ` Not on providers.dev: ${said(keysAbsent)}.` : ""}`,
-      link: { href: "https://github.com/ngvoicu/pi-cache-keeper#works-with", label: "Each Pi provider and its match" },
+      link: { href: "https://github.com/ngvoicu/pi-cache-keeper#provider-support", label: "Each Pi provider and its match" },
     },
     {
       id: "gateway",
