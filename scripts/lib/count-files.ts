@@ -92,16 +92,16 @@ const n = (value: number): string => value.toLocaleString("en-US");
 export interface BundleSize { bytes: number; gzip: number; code: number; data: number; foreign: readonly string[] }
 /** Cloudflare's limit of a Worker's size, uncompressed, on Free and Paid alike (docs/design/static-at-deploy.md, section 3). */
 export const BUNDLE_LIMIT = 64 * 1024 * 1024;
-/** Warning threshold for the uncompressed Worker bundle: 56 MiB (57,344 KiB), before Cloudflare's 64 MiB ceiling. */
-export const BUNDLE_WARN = 56 * 1024 * 1024;
-/** Stop threshold for the uncompressed Worker bundle (docs/design/worker-bundle-reduction.md, section 8). */
-export const BUNDLE_STOP = 64 * 1024 * 1024;
+/** Warning threshold for the uncompressed Worker bundle: 32 MiB (32,768 KiB), lowered after index unification. */
+export const BUNDLE_WARN = 32 * 1024 * 1024;
+/** Stop threshold for the uncompressed Worker bundle: 48 MiB (49,152 KiB; docs/design/worker-bundle-reduction.md, section 8). */
+export const BUNDLE_STOP = 48 * 1024 * 1024;
 /** Treated compressed limit on Workers Free: 3 MiB gzipped (docs/design/worker-bundle-reduction.md, section 3). */
 export const BUNDLE_GZIP_LIMIT = 3 * 1024 * 1024;
-/** Warning threshold for the single-stream gzipped Worker bundle: 2,560 KiB. */
-export const BUNDLE_GZIP_WARN = 2_560 * 1024;
-/** Stop threshold for the single-stream gzipped Worker bundle: 3,072 KiB (3 MiB). */
-export const BUNDLE_GZIP_STOP = 3_072 * 1024;
+/** Warning threshold for the single-stream gzipped Worker bundle: 1,536 KiB. */
+export const BUNDLE_GZIP_WARN = 1_536 * 1024;
+/** Stop threshold for the single-stream gzipped Worker bundle: 2,304 KiB. */
+export const BUNDLE_GZIP_STOP = 2_304 * 1024;
 /** Warning threshold for the Worker's bundled JS code (index.js): 96 KiB. */
 export const BUNDLE_CODE_WARN = 96 * 1024;
 /** Stop threshold for the Worker's bundled JS code (index.js): 128 KiB. */

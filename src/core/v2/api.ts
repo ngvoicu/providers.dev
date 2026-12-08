@@ -4,10 +4,11 @@ import type { BundleData } from "../bundle.ts";
 import { apiHeaders, etagMatches, representationTag, type ApiData } from "../http.ts";
 import { noticeText } from "../notice.ts";
 import { page } from "../page.ts";
-import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday, type QueryRow } from "../query.ts";
+import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
-import type { EntryJSON, Meta, ProviderHeader, Snapshot, SummaryJSON } from "./contract.ts";
+import type { EntryJSON, Meta, SummaryJSON } from "./contract.ts";
 import { API_VERSION, INTERNAL_CATALOG_ENTRIES, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
+import { decodeWorkerIndex, isWorkerIndex, type BrowseRow, type Catalog, type PublishedSnapshot, type V2Index, type WorkerIndex } from "./worker-index.ts";
 
 export const isV2 = (path: string): boolean => path === V2_BASE || path.startsWith(`${V2_BASE}/`);
 
@@ -58,32 +59,27 @@ export async function handlePublicData(request: Request, data: ApiData): Promise
 }
 const providerId = /^[a-z0-9][a-z0-9._-]*$/;
 
-type PublishedSnapshot = z.infer<typeof Snapshot>;
-type Header = z.infer<typeof ProviderHeader>;
-interface V2Index { meta: PublishedSnapshot; providers: Header[]; entries: SummaryJSON[] }
-interface BrowseRow extends QueryRow { summary: SummaryJSON; bundleRow: QueryRow }
-
 const sameSnapshot = (a: PublishedSnapshot, b: PublishedSnapshot): boolean =>
   a.contract_version === b.contract_version && a.generated_at === b.generated_at && a.dataset_version === b.dataset_version;
 
-/** Compile the compact v2 index once per isolate, on the first catalog request. */
+/** Compile the v2 index once per isolate (either unified `WorkerIndex` or raw published `V2Index`). */
 export function readingDirectory(bytes: string, indexText?: string) {
   const meta = JSON.parse(bytes) as z.infer<typeof Meta>;
   const snapshot = { contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
-  let catalog: ReturnType<typeof browseIndex> | undefined;
+  let catalog: Catalog | undefined;
   return {
     bytes, snapshot, providers: new Set(meta.directory.providers),
-    catalog(data: BundleData) {
+    catalog(data: BundleData): Catalog | null {
       if (catalog) return catalog;
       if (indexText === undefined) return null;
-      const index = JSON.parse(indexText) as V2Index;
-      if (!sameSnapshot(index.meta, snapshot)) return null;
-      return catalog = browseIndex(index, data);
+      const parsed = JSON.parse(indexText) as WorkerIndex | V2Index;
+      if (!sameSnapshot(parsed.meta, snapshot)) return null;
+      return catalog = isWorkerIndex(parsed) ? decodeWorkerIndex(parsed) : browseIndex(parsed, data);
     },
   };
 }
 
-function browseIndex(index: V2Index, data: BundleData) {
+function browseIndex(index: V2Index, data: BundleData): Catalog {
   const summaries = new Map(index.entries.map((row) => [`${row.provider}/${row.model}`, row]));
   const headers = new Map(index.providers.map((header) => [header.id, header]));
   const providers = data.providers.map((provider) => {

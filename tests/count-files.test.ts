@@ -128,16 +128,16 @@ describe("the file count", () => {
   });
 
   it("gates uncompressed and single-stream gzip Worker bundle sizes at every edge", () => {
-    expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024, 64 * 1024 * 1024]);
-    expect([BUNDLE_GZIP_WARN, BUNDLE_GZIP_STOP, BUNDLE_GZIP_LIMIT]).toEqual([2_560 * 1024, 3_072 * 1024, 3 * 1024 * 1024]);
+    expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([32 * 1024 * 1024, 48 * 1024 * 1024, 64 * 1024 * 1024]);
+    expect([BUNDLE_GZIP_WARN, BUNDLE_GZIP_STOP, BUNDLE_GZIP_LIMIT]).toEqual([1_536 * 1024, 2_304 * 1024, 3 * 1024 * 1024]);
     expect([BUNDLE_CODE_WARN, BUNDLE_CODE_STOP]).toEqual([96 * 1024, 128 * 1024]);
-    expect(BUNDLE_WARN / 1024).toBe(57_344);
+    expect(BUNDLE_WARN / 1024).toBe(32_768);
     expect(bundleVerdictOf(BUNDLE_WARN - 1)).toBe("ok");
     expect(bundleVerdictOf(BUNDLE_WARN)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP - 1)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP)).toBe("stop");
 
-    const ok: BundleSize = { bytes: 31_000 * 1024, gzip: 1_200 * 1024, code: 60 * 1024, data: 30_940 * 1024, foreign: [] };
+    const ok: BundleSize = { bytes: 27_000 * 1024, gzip: 920 * 1024, code: 64 * 1024, data: 26_936 * 1024, foreign: [] };
     expect(bundleLevel(ok, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN - 1 }, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN }, 7041)).toBe("warn");
@@ -154,12 +154,12 @@ describe("the file count", () => {
     expect(bundleLevel({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041)).toBe("stop");
 
     const warnCheck = bundleCheck({ ...ok, bytes: BUNDLE_WARN }, 7041);
-    expect(warnCheck.warnings[0]).toContain("57,344 KiB");
+    expect(warnCheck.warnings[0]).toContain("32,768 KiB");
     expect(warnCheck.warnings[0]).toContain("owner must decide");
-    expect(bundleWarningCommand(warnCheck.warnings[0]!)).toMatch(/^::warning title=Worker bundle::57,344 KiB/);
+    expect(bundleWarningCommand(warnCheck.warnings[0]!)).toMatch(/^::warning title=Worker bundle::32,768 KiB/);
 
     const stopCheck = bundleCheck({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041);
-    expect(stopCheck.stops[0]).toContain("3,072 KiB");
+    expect(stopCheck.stops[0]).toContain("2,304 KiB");
     expect(stopCheck.stops[0]).toContain("owner must decide");
 
     const foreignCheck = bundleCheck({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041);

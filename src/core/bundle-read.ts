@@ -52,3 +52,19 @@ export function fromBundle(parts: BundleParts): BundleData {
     exports: Object.fromEntries(Object.entries(JSON.parse(parts.exports) as Record<string, { prefix: number[]; trailer: number[] }>).map(([path, frame]) => [path, { prefix: Uint8Array.from(frame.prefix), trailer: Uint8Array.from(frame.trailer) }])),
   };
 }
+
+/**
+ * The Worker's minimal bundle once rows and providers live in `worker/generated/index.txt`:
+ * only `meta.txt` and the unparsed `summaries.bin` byte slab.
+ */
+export function fromWorkerBundle(parts: { meta: string; summaries: Uint8Array }): BundleData {
+  const { summaries } = parts;
+  return {
+    meta: JSON.parse(parts.meta) as Meta,
+    rows: [],
+    summary: (row) => summaries.subarray((row as BundleRow).at, (row as BundleRow).at + (row as BundleRow).bytes),
+    providers: [],
+    models: [],
+    exports: {},
+  };
+}

@@ -10,14 +10,14 @@
 //   (src/core/gzip-export.ts). Each parsed once.
 //
 // The build, the tests and the Worker read the same parts by the same code (fromBundle).
-import { BUNDLE_FILES, fromBundle, type BundleData, type BundleModel, type BundleParts, type BundleRow } from "./bundle-read.ts";
+import { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleModel, type BundleParts, type BundleRow } from "./bundle-read.ts";
 import type { Index, Summary } from "./entries.ts";
 import { queryRow } from "./query.ts";
 import { canonicalModels, withoutEntries } from "./resources.ts";
 import type { ExportFrame } from "./gzip-export.ts";
 import type { Meta } from "./schema.ts";
 
-export { BUNDLE_FILES, fromBundle, type BundleData, type BundleModel, type BundleParts, type BundleRow };
+export { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleModel, type BundleParts, type BundleRow };
 
 const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 

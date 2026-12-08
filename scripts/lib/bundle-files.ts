@@ -5,11 +5,12 @@ import { constants, crc32, deflateRawSync } from "node:zlib";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiData } from "../../src/core/api.ts";
-import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
+import { BUNDLE_FILES, fromBundle, fromWorkerBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
 import { catalogRow } from "../../src/core/catalog-row.ts";
-import type { Summary } from "../../src/core/entries.ts";
+import type { ProviderSummary, Summary } from "../../src/core/entries.ts";
 import { exportFrame, type ExportFrame } from "../../src/core/gzip-export.ts";
 import { readingDirectory } from "../../src/core/v2/api.ts";
+import { WORKER_INDEX_FILE, writeWorkerIndex, type V2Index } from "../../src/core/v2/worker-index.ts";
 
 /**
  * An export's stored file and its frame (src/core/gzip-export.ts): the deflate data of the text after `head`, ending
@@ -84,31 +85,28 @@ export function placeBundle(published: string, generated: string): void {
   mkdirSync(next, { recursive: true });
   const dir = bundleDir(published);
   copyFileSync(join(dir, BUNDLE_FILES.meta), join(next, BUNDLE_FILES.meta));
-  copyFileSync(join(dir, BUNDLE_FILES.providers), join(next, BUNDLE_FILES.providers));
+  copyFileSync(join(published, "v2/meta.json"), join(next, "v2-meta.txt"));
   const rawRows = JSON.parse(readFileSync(join(dir, BUNDLE_FILES.rows), "utf8")) as BundleRow[];
+  const rawProviders = JSON.parse(readFileSync(join(dir, BUNDLE_FILES.providers), "utf8")) as ProviderSummary[];
   const rawSummaries = readFileSync(join(dir, BUNDLE_FILES.summaries));
+  const v2Index = JSON.parse(readFileSync(join(published, "v2/index.json"), "utf8")) as V2Index;
   const trimmed = trimSummariesSlab(rawRows, new Uint8Array(rawSummaries.buffer, rawSummaries.byteOffset, rawSummaries.byteLength));
-  writeFileSync(join(next, BUNDLE_FILES.rows), JSON.stringify(trimmed.rows), "utf8");
+  writeFileSync(join(next, WORKER_INDEX_FILE), writeWorkerIndex(v2Index, trimmed.rows, rawProviders), "utf8");
   writeFileSync(join(next, BUNDLE_FILES.summaries), trimmed.summaries);
-  for (const part of ["meta", "index"]) copyFileSync(join(published, `v2/${part}.json`), join(next, `v2-${part}.txt`));
   rmSync(generated, { recursive: true, force: true });
   renameSync(next, generated);
 }
 
-/** Load the Worker's bundle and v2 directory directly from a placed `worker/generated/` folder. */
+/** Load the Worker's bundle and unified v2 directory directly from a placed `worker/generated/` folder. */
 export function loadWorkerBundle(generated: string): { bundle: BundleData; directory: ReturnType<typeof readingDirectory> } {
   const summaries = readFileSync(join(generated, BUNDLE_FILES.summaries));
-  const bundle = fromBundle({
+  const bundle = fromWorkerBundle({
     meta: readFileSync(join(generated, BUNDLE_FILES.meta), "utf8"),
-    rows: readFileSync(join(generated, BUNDLE_FILES.rows), "utf8"),
-    providers: readFileSync(join(generated, BUNDLE_FILES.providers), "utf8"),
-    models: "[]",
-    exports: "{}",
     summaries: new Uint8Array(summaries.buffer, summaries.byteOffset, summaries.byteLength),
   });
   const directory = readingDirectory(
     readFileSync(join(generated, "v2-meta.txt"), "utf8"),
-    readFileSync(join(generated, "v2-index.txt"), "utf8"),
+    readFileSync(join(generated, WORKER_INDEX_FILE), "utf8"),
   );
   return { bundle, directory };
 }

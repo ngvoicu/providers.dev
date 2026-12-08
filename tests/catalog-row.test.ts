@@ -54,15 +54,16 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
 
     const full = fromBundle(readBundle(published));
     const summaries = summariesOf(full);
-    const { bundle: placed } = loadWorkerBundle(generated);
+    const { bundle: placed, directory } = loadWorkerBundle(generated);
+    const catalog = directory.catalog(placed)!;
     const decoder = new TextDecoder();
     const options = rowOptionsFor(published);
 
-    expect(placed.rows).toHaveLength(summaries.length);
+    expect(catalog.rows).toHaveLength(summaries.length);
     for (let i = 0; i < summaries.length; i++) {
       const whole = summaries[i]!;
       const direct = catalogRow(whole);
-      const fromSlab = JSON.parse(decoder.decode(placed.summary(placed.rows[i]!))) as CatalogRow;
+      const fromSlab = JSON.parse(decoder.decode(placed.summary(catalog.rows[i]!.bundleRow))) as CatalogRow;
       expect(fromSlab).toEqual(direct);
       expect(Object.keys(fromSlab).every((key) => allowedFields.has(key)), whole.ref).toBe(true);
       expect(Object.keys(fromSlab)).toHaveLength(16);
@@ -79,15 +80,16 @@ describe("catalogRow and trimmed Worker summaries.bin", () => {
       const summaries = summariesOf(full);
       const generated = join(tempDataDir(), "generated");
       placeBundle(livePublished, generated);
-      const { bundle: placed } = loadWorkerBundle(generated);
+      const { bundle: placed, directory } = loadWorkerBundle(generated);
+      const catalog = directory.catalog(placed)!;
       const decoder = new TextDecoder();
       const options = rowOptionsFor(livePublished);
 
-      expect(placed.rows).toHaveLength(summaries.length);
+      expect(catalog.rows).toHaveLength(summaries.length);
       let mismatches = 0;
       for (let i = 0; i < summaries.length; i++) {
         const whole = summaries[i]!;
-        const trimmed = JSON.parse(decoder.decode(placed.summary(placed.rows[i]!))) as CatalogRow;
+        const trimmed = JSON.parse(decoder.decode(placed.summary(catalog.rows[i]!.bundleRow))) as CatalogRow;
         expect(Object.keys(trimmed).length, whole.ref).toBe(16);
         if (rowHtml(trimmed, options) !== rowHtml(whole, options)) mismatches++;
       }
