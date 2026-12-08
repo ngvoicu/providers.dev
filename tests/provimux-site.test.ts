@@ -177,9 +177,10 @@ describe("Provimux's pages", () => {
     ]) expect(text, words).toContain(words);
   });
 
-  it("says what v8.1.7-pmx.3 added: the account marker on every answer, and a restart that lets answers finish", () => {
+  it("describes account attribution via Protocol 3 receipts and graceful restarts", () => {
     for (const words of [
-      "<code>X-Provimux-Account</code>", "<code>models.answered-by: false</code> turns it off", "Nothing is sent in Home mode.",
+      "<code>X-Provimux-Protocol: 3</code>", "<code>X-Provimux-Request-Id</code>", "<code>provimux.answered_attempt</code>",
+      "<code>models.answered-by: false</code> turns it off", "Nothing is sent in Home mode.",
       "<code>server.restart-drain-seconds</code> (0 to 30)", "for up to 25 seconds", "The Homebrew service allows 40 seconds to stop",
       "<code>stop_grace_period: 40s</code>",
     ]) expect(text, words).toContain(words);
@@ -203,13 +204,14 @@ describe("Provimux's pages", () => {
     expect(home).not.toContain("console-restarts");
   });
 
-  it("says what v8.1.7-pmx.5 and provimux-ui v1.29.2-pmx.8 added: the entry that answered, the figures in the model list, the way back by itself", () => {
+  it("describes Protocol 3 entry receipts, accounts[].forecast, providers.dev v2 savings, and automatic return", () => {
     for (const words of [
-      // Clarity: the entry on each answer, and the figures for it.
-      "When Provimux can map the request it sent, the answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>, so your tools can know the price and the cache lifetime of what really answered.",
+      // Clarity: Protocol 3 receipt on each answer, and forecast entries in GET /v1/models.
+      "When Provimux can map the request it sent, a negotiated <code>X-Provimux-Protocol: 3</code> answer pairs <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt whose <code>entry</code> names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, so your tools can know the price and the cache lifetime of what really answered.",
       "where it cannot map the request, the answer names its account and no entry.",
       "never guesses from the name you called",
-      "<code>/v1/models?include=figures</code> adds providers.dev's published prices",
+      "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>",
+      "OpenRouter's public model list is no longer downloaded.",
       "A client that does not ask gets the list as before.",
       "<code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       // Cache: back by itself, off until set, and the console's card.
@@ -219,6 +221,9 @@ describe("Provimux's pages", () => {
       "It needs Provimux <span class=\"whitespace-nowrap\">8.1.7-pmx.5</span> or newer.",
       "<code>v8.1.7-pmx.5</code> is CLIProxyAPI 8.1.7 with Provimux build 5.",
     ]) expect(text, words).toContain(words);
+    for (const retired of ["?include=accounts", "?include=figures", "X-Provimux-Entry", "downloads OpenRouter's public model list"]) {
+      expect(home, retired).not.toContain(retired);
+    }
     // What is not released: nothing in Provimux's rows counts a cache down or keeps it warm by these figures.
     const rows = home.slice(home.indexOf("const groups"), home.indexOf("/** The console screenshots")).toLowerCase();
     for (const words of ["countdown", "keep warm", "keeps warm", "warm", "expires"]) expect(rows, words).not.toContain(words);
@@ -321,7 +326,7 @@ describe("Provimux's pages", () => {
       "A key whose own entry says <code>disable-codex-cloaking: false</code> is still sent as Codex, and so are Codex logins.",
       "Known limit: <code>/v1/alpha/search</code> on such a key still sends Codex's <code>Originator</code>.",
     ]) expect(flat, words).toContain(words);
-    // pi-cache-keeper: its one measured session, as its docs/live-tests.md states it, and no figure for every chat.
+    // pi-cache-keeper: its one measured session, as its docs/reference.md#measured-costs states it, and no figure for every chat.
     for (const words of ["about 99%", "sees all the tool output", "stops once refreshing has cost as much as one cache miss"]) expect(flat, words).not.toContain(words);
     for (const words of [
       "In our one measured session (642k tokens on Claude Opus 5.5, pi-cache-keeper 0.11.1, at Anthropic's list prices) the summary read 99.7% of its prompt from the cache and cost $0.224, against $0.796 for Pi's own compaction: 72% less.",

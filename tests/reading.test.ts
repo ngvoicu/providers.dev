@@ -22,7 +22,7 @@ interface ExamplesFile {
   examples: Example[];
 }
 
-const EXAMPLES = join(ROOT, "public", "reading-examples.json");
+const EXAMPLES = join(ROOT, "tests", "fixtures", "reading-examples-v4.json");
 const file = JSON.parse(readFileSync(EXAMPLES, "utf8")) as ExamplesFile;
 const v1 = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "reading-examples-v1.json"), "utf8")) as { version: number; examples: Array<{ id: string; values: Values }> };
 const held = heldOf(file.dataset.meta.generated_at, file.dataset.readings, file.dataset.pi_providers);

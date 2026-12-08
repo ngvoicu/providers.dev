@@ -23,9 +23,9 @@ const ownLicense = readFileSync(join(process.cwd(), "LICENSE"), "utf8");
   <div class="prose">
     <h2 id="attribution">Attribution</h2>
     <ul>
-      <li>Every provider and entry whose <code>providers_dev.origin</code> is <code>upstream</code> comes from <a href="https://models.dev">models.dev</a> (<a href="https://github.com/anomalyco/models.dev">source</a>), except the fields listed in its <code>providers_dev.provenance</code>.</li>
-      <li>Every <code>providers_dev.pi</code> block of an entry comes from the model catalog of <a href="https://pi.dev/models">Pi</a> (<a href="https://github.com/earendil-works/pi">source</a>), imported from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>.</li>
-      <li>Everything else under a <code>providers_dev</code> key, every entry whose origin is <code>added</code>, and every field listed in a <code>provenance</code> array is by providers.dev.</li>
+      <li>Every entry whose <code>origin</code> is <code>upstream</code> comes from <a href="https://models.dev">models.dev</a> (<a href="https://github.com/anomalyco/models.dev">source</a>); on a <code>modified</code> entry, fields not listed in <code>evidence.changes</code> (<code>?expand=evidence</code>) come from models.dev.</li>
+      <li>Every entry's <code>evidence.pi_values</code> list (<code>?expand=evidence</code>) comes from the model catalog of <a href="https://pi.dev/models">Pi</a> (<a href="https://github.com/earendil-works/pi">source</a>), imported from <a href="https://pi.dev/api/models"><code>pi.dev/api/models</code></a>.</li>
+      <li>Everything else in a response (including evaluations, readings, and compiled tables), every entry whose <code>origin</code> is <code>added</code>, and every change listed in <code>evidence.changes</code> is by providers.dev.</li>
     </ul>
     <p>This marking is kept through every response of <code>/api/v2/</code>, so a consumer can always tell the two apart.</p>
 

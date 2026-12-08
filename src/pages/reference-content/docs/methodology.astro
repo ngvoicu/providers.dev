@@ -61,8 +61,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h2 id="safe-values">One value per quantity</h2>
     <p>
       Five quantities have one value on every entry, its safe value: the context window, the maximum output, the short and the long cache lifetime, and the price. Each is worked
-      out once, when the data is built, and published in the API (<code>providers_dev.safe</code> of an entry, <code>safe</code> of a summary) with what every source states
-      beside it. The pages print it, compare nothing and work nothing out.
+      out once, when the data is built, and published in the API (<code>limits</code>, <code>cache.profiles</code> and <code>pricing.rates</code> on an entry, with each source's statement in <code>evidence.statements</code> via <code>?expand=evidence</code>). The pages print it, compare nothing and work nothing out.
     </p>
     <p><strong>The order.</strong> The value is the statement of the first of these sources that states one:</p>
     <ol>
@@ -141,8 +140,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       A source that states nothing does not disagree, and prices agree only when exactly equal. The sign opens, for each source that states the value, what it states and its
       date; a measurement with its client and raw result, a correction with its evidence. The value on the page stays the first source's. On the price table the sign is on the
       row of each part that differs, and on the conditional rates for the tiers and the other rates; in the lists and the tiles, on the price as a whole. The sign opens with a
-      click, a tap, or Enter, and closes with Escape. In the API a warning is <code>agreement: "differ"</code>, and <code>safe.differing</code> lists the quantities that carry
-      one; the catalog's <em>Warning</em> filter is the parameter <code>disagree</code>.
+      click, a tap, or Enter, and closes with Escape. In the API, <code>source_conflicts</code> lists primary-source disagreements and <code>client_drift</code> lists disagreements with Pi's catalog (per-source statements live in <code>evidence.statements</code>); the catalog's <em>Warning</em> filter is the parameter <code>disagree</code>.
     </p>
 
     <h2 id="unknown">Unknown values</h2>
@@ -156,7 +154,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         things: <em>Unknown</em> (no source gives the value), <em>Unsupported</em> (a source says the entry cannot do it), <em>Not evaluated</em> (providers.dev has not measured it) or{" "}
         <em>Not applicable</em> (the field has no meaning for this entry). A subscription entry with no API price to refer to says <em>In plan</em>: there is no price per token.
         A list with nothing in it says so in words, such as <em>No corrections</em> or <em>No evidence</em>.
-        Where providers.dev knows why a context window, maximum output or cache lifetime is unknown (the provider publishes none, it has not been measured yet, or a request for it was refused), the page says so under the value, with evidence in the API (<code>unknown_reason</code>). Where the request for a lifetime was refused, the page shows <em>Not supported</em>.
+        Where providers.dev knows why a context window, maximum output or cache lifetime is unknown (the provider publishes none, it has not been measured yet, or a request for it was refused), the page says so under the value, with the reason in the API (<code>limit_notes.*.reason</code>). Where the request for a lifetime was refused, the page shows <em>Not supported</em>.
       </li>
       <li>
         The API follows the same rule. Every object providers.dev publishes has all of its fields on every entry: an unknown value is <code>null</code>, never a missing field
@@ -168,9 +166,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>
         <strong>Context window</strong>: the most input one request can carry on this provider and access method, in tokens as the provider counts them, its safe value
-        (<code>safe.input_window</code>; see <a href="#input-window">Context window</a>).
+        (<code>limits.input_window</code>; see <a href="#input-window">Context window</a>).
       </li>
-      <li><strong>Maximum output</strong> (<code>safe.max_output</code>): the most one response can hold. It is not the default a provider applies when none is requested.</li>
+      <li><strong>Maximum output</strong> (<code>limits.max_output</code>): the most one response can hold. It is not the default a provider applies when none is requested.</li>
       <li>
         <strong>Usable context</strong>: the window minus the system prompt and tool definitions of the client in use. That overhead varies, so no usable figure is published. The context
         window is not that: it is what the route accepts, the client's own prompt and tools included, not what is left after them.
@@ -187,17 +185,16 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <p>
       On every page, <em>Context window</em> is the input window: the most input one request can carry on that provider and access method, in tokens as the provider counts
       them, the client's own system prompt and tool definitions included. It is the most a conversation can be. In the API its name stays <code>input_window</code>:{" "}
-      <code>safe.input_window</code>, the same value in <code>providers_dev.limits.input_window</code> and <code>input_window</code> of a summary.
+      <code>limits.input_window</code> on both entries and summaries (with source, date and bound in <code>limit_notes.input_window</code>).
     </p>
     <ul>
       <li>
-        A source states it as <code>limit.input</code>, a cap on the input alone, or else as <code>limit.context</code>, a window the response is counted against too. A
+        A source states it as an input cap (<code>limits.input_cap</code>), or else as a total window (<code>limits.context</code>) that the response is counted against too. A
         window written onto an added entry from a measurement is a measurement. Nothing is taken from another entry, not even from the API entry of the same model.
       </li>
       <li>
         Where the entry states a larger window that the response shares, a short note under the value says so ("1,050,000 including the response"): the API publishes that
-        window as <code>safe.input_window.window_tokens</code>, and the note is there exactly where it does. <code>limit.context</code> and <code>limit.input</code> stay in the
-        entry as imported and corrected, and the warning shows them where the sources disagree.
+        window as <code>limits.context</code> alongside <code>limits.input_cap</code> and <code>limits.input_window</code>, and the warning shows the differing statements where the sources disagree.
       </li>
       <li>A model's page gives the smallest and the largest context window among its entries, with ≥ where it is a lower bound, and the one of the lab's own entry.</li>
     </ul>
@@ -236,7 +233,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         every rule that depends on the date alone and has taken effect: a price that changes on a date shows the new price from the first publication after it (four a day). The
         price tile of an entry and its description say the same, and so does the first line under Price on its page, which also says until when that price holds, where a dated change
         is still to come, and whose price it is; under it stand the rates from that change on. The charges follow, each at its rate in effect when the data was published; where a dated
-        rate applies, the base rate it replaced stands beside it. The API gives all of this as <code>price_at_publication</code>. The conditional rates are on the entry page, one row
+        rate applies, the base rate it replaced stands beside it. The API gives all of this as <code>pricing.rates</code> (and the active headline text rate on a summary as <code>price.input</code> and <code>price.output</code>). The conditional rates are on the entry page, one row
         per condition with the price of each charge: a context size ("Context above 272,000 tokens"), a service tier, a region, a date from which a price changes, marked{" "}
         <em>Applies now</em>, <em>Replaced</em> (a later dated price took its place) or <em>Next</em>, or the time of day.
       </li>
@@ -250,28 +247,28 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         applies, the page shows the price it makes of each base price and the factor. It does not combine several conditions into one bill.
       </li>
       <li>
-        A cache write price that differs by lifetime is shown with each lifetime. The API gives the same prices in each source's statement of the price, as{" "}
-        <code>cache_write_lifetimes</code> of <code>safe.price.sources</code>.
+        A cache write price that differs by lifetime is shown with each lifetime. The API gives the same prices under{" "}
+        <code>cache_write</code> (keyed by lifetime) in <code>pricing.rates.text</code>, and per-source statements in <code>evidence.statements</code>.
       </li>
       <li>
         <strong>Introductory prices.</strong> Where a source gives an entry an introductory price, the entry shows the list price that follows it, not the introductory price, and
         says from which day: "List price from 1 Jan 2027" beside the price in the catalog, the price tile and the description, and under Price on the entry page, with the introductory
         price and its last day on one line under it. That list price is providers.dev's: a page names providers.dev as its source, not models.dev, which states the introductory price.
         Each introductory price is named in <code>data/authored/introductory-prices.yaml</code>, never guessed from the shape of a rule; a price that rises on a date for another reason
-        stays a dated change. The API gives the day and the introductory price as <code>pricing.introductory</code>.
+        stays a dated change. The API publishes the introductory and list periods as dated <code>date_range</code> rows in <code>pricing.rates</code>.
       </li>
       <li>A price of 0 is shown as <code>$0</code>. It can mean free of charge, or paid for another way (a plan or a seat): the page does not decide.</li>
       <li>
         <strong>Subscriptions.</strong> A subscription is not billed per token within its plan's included usage. A subscription entry carries the reference price of the same model's API entry
-        (<code>billing: "reference"</code>, with <code>price_from</code> naming that entry), unless its vendor publishes its own per-use price for the entry, as Devin does
-        (<code>billing: "per_use"</code>, no <code>price_from</code>). The API entry is the one a providers.dev entry was added from, or else the lab's own entry for the same canonical
+        (<code>pricing.billing</code> with value <code>"included"</code>, and <code>pricing.reference.ref</code> naming that entry), unless its vendor publishes its own per-use price for the entry, as Devin does
+        (<code>pricing.billing</code> with value <code>"per_use"</code>, no <code>pricing.reference</code>). The API entry is the one a providers.dev entry was added from, or else the lab's own entry for the same canonical
         model. A reference price is marked <em>API price</em> and is never what the plan itself costs; where the plan's own pages say when its tokens are billed at that price (the Claude subscription: on usage credits, at Anthropic's standard API rates), the entry says it beside the price, from <code>pricing.conditions</code>; a vendor's own price is marked <em>Provider's price</em>, a rate of 0 as{" "}
         <em>Free</em>. Where there is neither, the entry says <em>In plan</em>, has no price and says why, also where the source lists a figure for it, which stays in the entry's data as
         imported. Plan prices are not listed.
       </li>
       <li>
-        A client reads the entry's own price fields, as on any entry: <code>price_in</code>, <code>price_out</code>, <code>price_at_publication</code> and{" "}
-        <code>safe.price</code>, with <code>price_from</code> naming whose price it is (null for the entry's own). The fields are described in the API guide, under{" "}
+        A client reads the entry's own price fields, as on any entry: <code>pricing.rates</code> and <code>pricing.stamp</code> (and <code>price.input</code>, <code>price.output</code>,{" "}
+        <code>price.basis</code> on summaries), with <code>pricing.reference</code> naming whose price it is (null for an API entry's own). The fields are described in the API guide, under{" "}
         <a href="/docs/api/#pricing-rules">Pricing and request controls</a>.
       </li>
       <li>
@@ -327,7 +324,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>Additions</strong>: providers and entries that models.dev does not have.</li>
       <li><strong>Corrections</strong>: single fields set on upstream entries. They take precedence.</li>
     </ol>
-    <p>Pi's catalog is a fourth input that sets no field of an entry and stands last: what it states is published under <code>providers_dev.pi</code>, and its limits, prices and lifetimes are the last source of the safe values (see <a href="#pi">Pi's catalog</a>).</p>
+    <p>Pi's catalog is a fourth input that sets no field of an entry and stands last: what it states is published under <code>evidence.pi_values</code> (with <code>?expand=evidence</code>), and its limits, prices and lifetimes are the last source of the safe values (see <a href="#pi">Pi's catalog</a>).</p>
     <p>A correction is a patch applied field by field:</p>
   </div>
   <div class="scroll max-w-[62rem]">
@@ -382,7 +379,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     </p>
     <p>
       A context window of Pi's can be the window Pi's own client works with rather than what the route accepts, and Pi's price for a subscription entry is a list price too: Pi
-      states no price there. Where Pi stands beside each field of the entry is published as well, in the entry's Pi block (<code>providers_dev.pi.values</code>); the pages do not
+      states no price there. Where Pi stands beside each field of the entry is published as well, in the entry's Pi values (<code>evidence.pi_values</code> via <code>?expand=evidence</code>); the pages do not
       print it.
     </p>
     <p>
@@ -448,7 +445,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
       <li>An entry can have both: it caches by itself, and a request can also mark parts. Then each has its own line.</li>
     </ul>
-    <p>The pages render <code>providers_dev.cache.documented</code>. An omitted mode remains unknown; only an explicit negative makes it unsupported.</p>
+    <p>In the API, documented caching lives under <code>apis.*.cache</code> and <code>cache.profiles</code>. An omitted mode remains unknown; only an explicit negative makes it unsupported.</p>
 
     <h2 id="evaluations">Cache evaluations</h2>
     <p>

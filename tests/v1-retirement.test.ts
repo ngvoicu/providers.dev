@@ -127,6 +127,15 @@ describe("retired API v1 and legacy /data/* routes", () => {
     expect(preflight.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(preflight.headers.get("Access-Control-Max-Age")).toBe("86400");
     expect(await preflight.text()).toBe("");
+
+    // Retired v1 worked examples fixture is deleted from public/ and answers 410 with successor-version Link.
+    expect(existsSync(join(ROOT, "public", "reading-examples.json"))).toBe(false);
+    const retiredExamples = await worker.fetch(new Request(`${SITE}/reading-examples.json`), { ASSETS: assets });
+    expect(retiredExamples.status).toBe(410);
+    expect(retiredExamples.headers.get("Link")).toBe(`<${SITE}/api/v2/examples.json>; rel="successor-version", <${SITE}/api/v2/openapi.json>; rel="describedby"`);
+    expect(await retiredExamples.text()).toBe(RETIRED_V1_BODY);
+    const retiredExamplesHead = await worker.fetch(new Request(`${SITE}/reading-examples.json`, { method: "HEAD" }), { ASSETS: assets });
+    expect([retiredExamplesHead.status, await retiredExamplesHead.text()]).toEqual([410, ""]);
     expect(reads).toEqual([]);
   });
 
@@ -220,6 +229,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
   }
 
   it("blocks double/triple-encoded traversal, query smuggling, backslashes, and encoded internal paths with 404 and zero asset reads", async () => {
+    expect(existsSync(join(dist, "reading-examples.json"))).toBe(false);
     const { bundle, ask, reads } = liveWorker();
     const generation = v2Generation(bundle.meta);
     const attacks = [

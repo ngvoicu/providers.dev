@@ -19,7 +19,7 @@
 // pi-cache-keeper 0.10.9. Where Pi's prices come from, from pi-provimux 105.0.11's changelog and README ("Prices in
 // Pi, from providers.dev"): providers.dev only, never models.dev. The identity of an OpenAI API key's request from the
 // notes of v8.1.8-pmx.2 and its README ("Requests to providers", "Versions and releases"). pi-cache-keeper's figures
-// are its own measured session (its docs/live-tests.md, "Measured by us") and nothing else; what keep-warm's limit of
+// are its own measured session (its docs/reference.md#measured-costs) and nothing else; what keep-warm's limit of
 // one cache miss holds to and what it does not, from its docs/keep-warm.md ("The budget", "The worst case"). The page
 // calls it the cost of one cache miss, never a budget: Provimux itself has none, and the word here would promise one.
 //
@@ -175,17 +175,17 @@ const groups: { id: string; title: string; promise: string; rows: Row[] }[] = [
       {
         topic: "Which account answered",
         cpa: "A client behind the proxy sees one list of models and cannot tell which account it is using.",
-        pmx: "The model list names the accounts behind each model, highest priority first (<code>/v1/models?include=accounts</code>), and a response served by an account names the one that answered (<code>X-CPA-AUTH-KIND</code>, <code>X-CPA-AUTH-PROVIDER</code>, <code>X-CPA-AUTH-HOST</code>). Each response also carries a marker of its account (<code>X-Provimux-Account</code>), the same as that account's marker in the list, so even two accounts of the same kind are told apart; no e-mail, key or file name can be read from it. On by default; <code>models.answered-by: false</code> turns it off. Nothing is sent in Home mode.",
+        pmx: "The model list names the accounts behind each model, highest priority first, when you send <code>X-Provimux-Protocol: 3</code> on <code>GET /v1/models</code> (<code>gateway_protocol: 3</code>, with each account's marker in <code>accounts[].forecast</code>). A response served by an account names the one that answered (<code>X-CPA-AUTH-KIND</code>, <code>X-CPA-AUTH-PROVIDER</code>, <code>X-CPA-AUTH-HOST</code>), and negotiated protocol 3 inference requests carry <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt holding the account marker so even two accounts of the same kind are told apart; no e-mail, key or file name can be read from it. On by default; <code>models.answered-by: false</code> turns it off. Nothing is sent in Home mode.",
       },
       {
         topic: "Which model answered",
         cpa: "A client sees the name it asked for. A virtual model (CLIProxyAPI's <code>alias</code>), a rule or a fallback to another account can change the model on the way, so the client cannot know the price or the cache lifetime of what answered.",
-        pmx: "When Provimux can map the request it sent, the answer names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, in <code>X-Provimux-Entry</code>, so your tools can know the price and the cache lifetime of what really answered. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
+        pmx: "When Provimux can map the request it sent, a negotiated <code>X-Provimux-Protocol: 3</code> answer pairs <code>X-Provimux-Request-Id</code> with a terminal <code>provimux.answered_attempt</code> receipt whose <code>entry</code> names the providers.dev entry of the model its account received, for example <code>anthropic/claude-opus-5-5</code>, so your tools can know the price and the cache lifetime of what really answered. Provimux reads it from the request it sent and never guesses from the name you called; where it cannot map the request, the answer names its account and no entry. <code>models.answered-by: false</code> turns it off with the account marker.",
       },
       {
         topic: "Prices and cache lifetimes",
         cpa: "A cost meter or a cache keeper has to know each provider's prices and cache lifetimes itself.",
-        pmx: "Your tools get the figures from the model list: <code>/v1/models?include=figures</code> adds providers.dev's published prices (per million tokens, cache reads and writes included) and cache lifetimes, with their dates, for the entries your own answers named. An entry providers.dev has no figures for gets none, never a guess. A client that does not ask gets the list as before. Provimux fetches the figures from providers.dev at startup and every 6 hours, sending nothing about your accounts or requests, and keeps them on disk; <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
+        pmx: "<code>GET /v1/models</code> with header <code>X-Provimux-Protocol: 3</code> returns <code>gateway_protocol: 3</code> and, per model and account under <code>accounts[].forecast</code>, the providers.dev entries your own answers named (<code>answered</code>), the one Provimux expects (<code>expected</code>), what cache default it adds (<code>adds</code>), and <code>billing_mode</code>. Your tool reads published prices, cache lifetimes and limits from providers.dev's v2 readings itself; no price or lifetime is inline in the list, and an unmapped entry gets <code>null</code>, never a guess. A client that does not ask gets the list as before. Provimux keeps its own copy of providers.dev v2 readings on disk (sending nothing about your accounts or requests); <code>models.published-lists: false</code> stops it contacting providers.dev at all.",
       },
       {
         topic: "Model lists for API keys",
@@ -545,8 +545,8 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
       </figure>
       <ul class="pmx-list pmx-savings-list">
         <li>
-          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices of the day each request was recorded: OpenRouter's public list. Provimux also reads a
-          table of its own for models OpenRouter lacks, but the one it ships is empty, so such a model has no price. Long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
+          <strong>Estimates, said to be estimates.</strong> Valued at the base list prices published in providers.dev v2 readings for the entry each answer named
+          (at the API list price providers.dev publishes for it, with cache writes at the lifetime the usage reports). A request whose answer named no entry, or whose entry has no published price, is counted and left out of the amounts. Long-context tiers are not applied. The worth of caching is net of what writing the cache cost, so it can
           be negative.
         </li>
         <li>
@@ -561,8 +561,8 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           share: <em>Prompt caching through Provimux was worth $972 this month at base API list prices.</em>
         </li>
         <li>
-          <strong>One request out.</strong> To have prices, Provimux downloads OpenRouter's public model list, at most every 3 hours and only while it records
-          requests. No key and nothing about your installation is sent.
+          <strong>No extra request.</strong> Prices come from the providers.dev v2 readings Provimux already holds (<code>models.published-lists</code>). OpenRouter's public model list is no longer downloaded.
+          No key and nothing about your installation or requests is sent.
         </li>
       </ul>
     </div>
@@ -762,7 +762,7 @@ const piList = `<span class="pmx-t-row pmx-t-dim">/model</span>` + piRows
           <strong>Compacts from the warm cache.</strong> In our one measured session (642k tokens on Claude Opus 5.5, pi-cache-keeper 0.11.1, at Anthropic's list
           prices) the summary read 99.7% of its prompt from the cache and cost $0.224, against $0.796 for Pi's own compaction: 72% less. It read the tool output
           as the conversation held it; Pi's own compaction showed its summarizer 21% of that output. One session, not a figure for every chat.{" "}
-          <a href={`${keeper}/blob/main/docs/live-tests.md#measured-by-us`}>The measurement</a>
+          <a href={`${keeper}/blob/main/docs/reference.md#measured-costs`}>The measurement</a>
         </li>
         <li><strong>Compacts when the context is full,</strong> and just before the cache expires when you step away, so your next message doesn't pay to write the whole session again.</li>
         <li>

@@ -119,7 +119,7 @@ export function isRetiredV1(path: string): boolean {
   if (path === "/api/v1" || path.startsWith("/api/v1/")) return true;
   const normalized = normalizeAssetPath(path);
   if (normalized === null) return false;
-  if (normalized === "/api/v1" || normalized.startsWith("/api/v1/") || normalized === "/api.json") return true;
+  if (normalized === "/api/v1" || normalized.startsWith("/api/v1/") || normalized === "/api.json" || normalized === "/reading-examples.json") return true;
   if (RETIRED_DATA_FILES.has(normalized)) return true;
   return RETIRED_DATA_DIRS.some((dir) => normalized === dir || normalized.startsWith(`${dir}/`));
 }

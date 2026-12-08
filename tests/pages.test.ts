@@ -206,7 +206,7 @@ describe("API response boundary", () => {
   it("says in the methodology how one value per quantity is chosen, when sources disagree, and what the context window is", () => {
     const source = readFileSync(join(ROOT, "src", "pages", "reference-content", "docs", "methodology.astro"), "utf8").replace(/\s+/g, " ");
     for (const words of [
-      '{ id: "safe-values", label: "One value per quantity" }', '<h2 id="safe-values">One value per quantity</h2>', "<code>providers_dev.safe</code>",
+      '{ id: "safe-values", label: "One value per quantity" }', '<h2 id="safe-values">One value per quantity</h2>', "<code>evidence.statements</code>",
       '{ id: "input-window", label: "Context window" }', '<h2 id="input-window">Context window</h2>', "In the API its name stays <code>input_window</code>",
       "the client's own system prompt and tool definitions included", "it is what the route accepts, the client's own prompt and tools included, not what is left after them",
       "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>", "<strong>pi.dev</strong>",
@@ -214,7 +214,7 @@ describe("API response boundary", () => {
       "says first, for each retention profile whose value is measured, what that value rests on", "<em>Sets the value</em>", "<em>Counts too</em>", "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations", "reported no cached token on any reply measured nothing: it is no evaluation", "Devin serves the 5-minute cache on its Claude models",
       "A price is taken whole from one source, never mixed", "Pi's 0 states nothing", "the cap is the value",
       "at or below 99 %", "at or above 101 %", "A source that states nothing does not disagree", "prices agree only when exactly equal",
-      "<code>agreement: \"differ\"</code>", "<code>disagree</code>", "<code>safe.input_window.window_tokens</code>", "rounded down, never up",
+      "<code>source_conflicts</code>", "<code>disagree</code>", "<code>limits.input_window</code>", "rounded down, never up",
       "One account per route.", "goes stale as all providers.dev evidence does", "A refused size is the probe's count, not the provider's.",
       "A window a route names is its total.", "become the value of an entry only where no other source states one",
     ]) expect(source, words).toContain(words);

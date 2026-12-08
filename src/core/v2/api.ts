@@ -8,7 +8,7 @@ import { prepare, runPrepared } from "../prepared-query.ts";
 import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, serializeQuery, utcToday } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
 import type { EntryJSON, Meta, SummaryJSON } from "./contract.ts";
-import { API_VERSION, INTERNAL_CATALOG_ENTRIES, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
+import { API_VERSION, INTERNAL_CATALOG_ENTRIES, normalizeAssetPath, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
 import { decodeWorkerIndex, isWorkerIndex, type BrowseRow, type Catalog, type PublishedSnapshot, type V2Index, type WorkerIndex } from "./worker-index.ts";
 
 export const isV2 = (path: string): boolean => path === V2_BASE || path.startsWith(`${V2_BASE}/`);
@@ -20,12 +20,16 @@ export const RETIRED_V1_BODY = JSON.stringify({
   },
 });
 
-/** Answer retired public /api/v1/**, /api.json and legacy /data/* requests with HTTP 410 Gone. */
+/** Answer retired public /api/v1/**, /api.json, /reading-examples.json and legacy /data/* requests with HTTP 410 Gone. */
 export function retiredV1Response(request: Request): Response {
+  const normalized = normalizeAssetPath(new URL(request.url).pathname);
+  const links = normalized === "/reading-examples.json"
+    ? [{ href: V2_PATHS.examples, rel: "successor-version" }, { href: V2_PATHS.openapi, rel: "describedby" }]
+    : [{ href: V2_PATHS.openapi, rel: "describedby" }];
   const headers = new Headers({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "public, max-age=3600",
-    Link: linkHeader(SITE, [{ href: V2_PATHS.openapi, rel: "describedby" }]),
+    Link: linkHeader(SITE, links),
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, If-None-Match",

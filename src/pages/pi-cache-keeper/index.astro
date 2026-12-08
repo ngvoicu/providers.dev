@@ -1,7 +1,7 @@
 ---
 // pi-cache-keeper.providers.dev/ (served at the subdomain's root; see src/core/pi-cache-keeper-site.ts). The page says
 // what the extension does for a Pi user on its own, in the words of the package's README and docs. The hero's figure
-// is our own run of pi-cache-keeper 0.11.1 (docs/live-tests.md#measured-by-us): one 642k-token Opus 5.5 session at
+// is our own run of pi-cache-keeper 0.11.1 (docs/reference.md#measured-costs): one 642k-token Opus 5.5 session at
 // Anthropic's list prices. The table's dollar figures are Nico Bailon's, from his runs for pi-cached-compaction
 // (2026-10-21), and are said to be his: the 667k chat was replayed on a Claude subscription, so its dollars are its
 // recorded token use at Anthropic API rates, and Pi's side is his estimate. The card in the hero is drawn from our run,
@@ -65,7 +65,7 @@ const lead: { name: string; marker: string | null; text: string; condition: stri
     name: "Paid requests only on known values",
     marker: null,
     text: "pi-cache-keeper sends a refresh or a summary only when every price and limit it needs is published by providers.dev, and checks them again at the moment the request leaves. Otherwise compaction and warming are Pi's own.",
-    condition: "Codex and Claude through pi-claude-bridge are left to Pi. Through Provimux, paid requests need pi-provimux 105.0.13 or later; until then its routes are left to Pi.",
+    condition: "Codex and Claude through pi-claude-bridge are left to Pi. Through Provimux, paid requests need pi-provimux 105.1.2 or later (with Provimux 8.1.17-pmx.1 or later); until then its routes are left to Pi.",
     see: null,
     line: null,
     link: null,
@@ -83,7 +83,7 @@ const lead: { name: string; marker: string | null; text: string; condition: stri
 
 /** The others, in the README's order and words. `see` is the README's "See it". HTML. */
 const rest: { name: string; text: string; see: string | null }[] = [
-  { name: "More of your tool output reaches the summarizer", text: "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. Through pi-claude-bridge, Claude Code keeps a tool result over about 50 KB as a 2 KB preview, so the summary sees that preview.", see: `<a href="${docs}/live-tests.md#how-much-tool-output-pis-compaction-shows">Nico Bailon's tool-output comparison</a>` },
+  { name: "More of your tool output reaches the summarizer", text: "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. Through pi-claude-bridge, Claude Code keeps a tool result over about 50 KB as a 2 KB preview, so the summary sees that preview.", see: `<a href="${docs}/reference.md#measured-costs">Nico Bailon's tool-output comparison</a>` },
   { name: "A card with the cost of each summary", text: "A cached summary sends the conversation exactly as it was, plus one instruction, so the provider can read it at its cache-read price instead of the full input price. After a cached summary, the card compares its cost with an estimate for Pi's compaction. If price data is missing, it compares token counts.", see: null },
   { name: "Model data from providers.dev", text: `For matching models, the extension looks up available cache lifetimes, input limits and prices on <a href="https://providers.dev">providers.dev</a>. Some input limits are the largest size tested. Missing figures stay unknown. The lookup sends only the names of the providers you have credentials for, nothing about your sessions.`, see: "the footer, e.g. <code>long 1h (in use) · api $3/$15 per M</code>" },
   { name: "A countdown in the footer", text: "Where the cache lifetime is known, the footer shows how long the cache stays warm: <code>cache warm · 59m left</code>, then <code>cache cold · next message full price</code>.", see: null },
@@ -162,7 +162,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
   { name: "Kimi K3 on <code>moonshotai</code> and <code>moonshotai-cn</code>", cached: "Yes, not tested live yet", countdown: "5 minutes or 1 hour", early: "Pi's own" },
   { name: "Other Responses and Chat Completions APIs", cached: "Yes", countdown: "With a lifetime from providers.dev", early: "Pi's own" },
   { name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "No, Pi's own: its adapter tries a WebSocket first, where the extension can't check a request at the moment it is sent", countdown: "With the lifetime providers.dev has for the model", early: "Pi's own" },
-  { name: "Through Provimux", cached: "With pi-provimux 105.0.13 or later; until then Pi's own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.0.13 or later, on an Anthropic-format route" },
+  { name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi's own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later), on an Anthropic-format route" },
   { name: "Google and others", cached: "No, Pi's usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi's own" },
 ];
 ---
@@ -214,7 +214,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
             <li><strong>21%</strong> of the tool output reached Pi's summarizer. It wrote "about 50 failures"; ours recorded "438 of 488 pass and 50 fail".</li>
           </ul>
           <figcaption>
-            One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/live-tests.md#measured-by-us`}>Our live test</a>{" "}<a href="#numbers">The numbers</a>
+            One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/reference.md#measured-costs`}>Our live test</a>{" "}<a href="#numbers">The numbers</a>
           </figcaption>
         </figure>
       </div>
@@ -325,7 +325,7 @@ const providers: { name: string; cached: string; countdown: string; early: strin
       </div>
       <p class="hint pck-numbers-more">
         The six rows are <a href={nicoCosts}>Nico's cost table</a>; the runs are in <a href={nicoTests}>Nico's live tests</a>. The $5.33 for a cold restart of the 667k chat is his
-        calculation at the one-hour write price. Our run, with its raw usage: <a href={`${docs}/live-tests.md#measured-by-us`}>Measured by us</a>.
+        calculation at the one-hour write price. Our run, with its raw usage: <a href={`${docs}/reference.md#measured-costs`}>Measured by us</a>.
       </p>
     </div>
   </section>

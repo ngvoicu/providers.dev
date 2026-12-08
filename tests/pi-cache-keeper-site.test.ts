@@ -168,7 +168,7 @@ describe("pi-cache-keeper's page", () => {
       '["/#what", "What you get"]', '["/#numbers", "Numbers"]', '["/#works-with", "Works with"]', '["/#added", "What\'s added"]',
       // More tool output, not a better summary: what goes in was counted, the summaries were not compared.
       "Cached compaction uses the text already in the conversation, including the part past Pi's usual 2,000-character cut. That can include failures at the bottom of a log. Through pi-claude-bridge, Claude Code keeps a tool result over about 50 KB as a 2 KB preview, so the summary sees that preview.",
-      '<a href="${docs}/live-tests.md#how-much-tool-output-pis-compaction-shows">Nico Bailon\'s tool-output comparison</a>',
+      '<a href="${docs}/reference.md#measured-costs">Nico Bailon\'s tool-output comparison</a>',
       // The cache-read price is the provider's, not a tenth; 99% stays with the run it was recorded in.
       "at its cache-read price", "Read from the cache, at your provider's cache-read price", "99.7% in our 642k run, from 76% in Nico's smaller ones",
     ]) expect(text, words).toContain(words);
@@ -186,10 +186,10 @@ describe("pi-cache-keeper's page", () => {
     // Provimux is one link, in the group of what it serves under "Works with". The page names it only where 0.12 needs a
     // version of pi-provimux for paid requests through it: the lead's condition and the providers table's row. Nothing else
     // of a proxy is here: no state or command of one.
-    expect(home.match(/provimux/gi)).toHaveLength(5);
-    for (const words of ["Through Provimux, paid requests need pi-provimux 105.0.13 or later; until then its routes are left to Pi.", '{ name: "Through Provimux", cached: "With pi-provimux 105.0.13 or later; until then Pi\'s own"']) expect(home, words).toContain(words);
+    expect(home.match(/provimux/gi)).toHaveLength(8);
+    for (const words of ["Through Provimux, paid requests need pi-provimux 105.1.2 or later (with Provimux 8.1.17-pmx.1 or later); until then its routes are left to Pi.", '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own"']) expect(home, words).toContain(words);
     expect(works.match(/https:\/\/provimux\.providers\.dev\//g)).toHaveLength(1);
-    for (const words of ["answered by", "-pmx", "105.0.9", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
+    for (const words of ["answered by", "105.0.9", "105.0.13", "/provimux-refresh", "Works well with"]) expect([text, works].join(" "), words).not.toContain(words);
     // The site's footer lists providers.dev's other product, as every product site's footer does.
     expect(layout).toContain('<li><a href="https://provimux.providers.dev/">Provimux</a></li>');
     // GitHub Sponsors is one line in the footer.
@@ -238,7 +238,7 @@ describe("pi-cache-keeper's page", () => {
       '{ name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, on Pi\'s own adapter, where the answer agrees with the cache\'s lifetime" }',
       '{ name: "Claude via pi-claude-bridge", cached: "No, Pi\'s own: the extension can\'t check a request there at the moment it is sent", countdown: "1 hour", early: "Pi\'s own" }',
       '{ name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "No, Pi\'s own: its adapter tries a WebSocket first, where the extension can\'t check a request at the moment it is sent"',
-      '{ name: "Through Provimux", cached: "With pi-provimux 105.0.13 or later; until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.0.13 or later, on an Anthropic-format route" }',
+      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later), on an Anthropic-format route" }',
       '{ name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go"',
       '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi\'s own" }',
       "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
@@ -310,17 +310,17 @@ describe("pi-cache-keeper's page", () => {
   it("leads with our measured run, and gives Nico Bailon's figures as his: re-priced at API rates, against his estimate", () => {
     for (const words of [
       // The hero: our own run of 0.11.1, one session at list prices, linked to its live test.
-      "is our own run of pi-cache-keeper 0.11.1 (docs/live-tests.md#measured-by-us): one 642k-token Opus 5.5 session at",
+      "is our own run of pi-cache-keeper 0.11.1 (docs/reference.md#measured-costs): one 642k-token Opus 5.5 session at",
       "Our run · pi-cache-keeper 0.11.1",
       "<strong>$0.224</strong>{\" \"}<span>to compact a 642k-token session 19 s before the cache expired, against $0.796 for Pi's own compaction</span>",
       "<dt>Pi's own compaction</dt>", "<dt>pi-cache-keeper</dt>", '<span style="width: 28.2%"></span>',
       "One real 642k-token session on Claude Opus 5.5, at Anthropic's list prices. pi-cache-keeper read 99.7% of it from the cache and cost 72% less than Pi's own compaction of the same session.",
       "<strong>84% less</strong> for the next message after an idle hour: $0.53 with the compaction, against $3.21 with plain Pi (its default 5-minute cache; computed from the measured tokens), or $5.14 if you ask for the 1-hour cache (90% less).",
       "<strong>21%</strong> of the tool output reached Pi's summarizer. It wrote \"about 50 failures\"; ours recorded \"438 of 488 pass and 50 fail\".",
-      "One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/live-tests.md#measured-by-us`}>Our live test</a>",
+      "One session, run on 2026-11-30. On small chats Pi's own compaction is often cheaper. <a href={`${docs}/reference.md#measured-costs`}>Our live test</a>",
       "Our run of pi-cache-keeper 0.11.1, one 642k-token Opus 5.5 session at Anthropic's list prices: $0.224 to compact, 99.7% from the cache, against $0.796 for Pi's own compaction (72% less); $0.53 to compact and send the next message after an idle hour, against $3.21 with plain Pi's default 5-minute cache (computed from the measured tokens; 84% less), or $5.14 if you ask for the 1-hour cache (90% less). The table is Nico Bailon's:",
       "In our 642k session, Pi's summarizer saw 21% of the tool output. In Nico's 11 chats",
-      "Our run, with its raw usage: <a href={`${docs}/live-tests.md#measured-by-us`}>Measured by us</a>.",
+      "Our run, with its raw usage: <a href={`${docs}/reference.md#measured-costs`}>Measured by us</a>.",
       // His figures, said to be his.
       "The table's dollar figures are Nico Bailon's, from his runs for pi-cached-compaction",
       "The first row is a reconstruction.", "The $0.19 is the recorded token use at Anthropic API rates. Pi's compaction did not run: the ~$1.40 is his estimate.",

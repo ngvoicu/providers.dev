@@ -25,6 +25,12 @@
     width: 15px;
     height: 15px;
   }
+  /* On a phone the header keeps the name, GitHub and the theme on one row; the footer still says "by providers.dev" */
+  @media (max-width: 430px) {
+    .site-header .pmx-by {
+      display: none;
+    }
+  }
 
   /* Inline code in the site's text */
   .pmx :is(p, li, figcaption) > code,
