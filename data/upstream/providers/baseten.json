@@ -380,6 +380,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -464,6 +476,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -557,6 +581,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -658,6 +694,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -747,6 +795,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -847,6 +907,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -931,6 +1003,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -1034,6 +1118,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1129,6 +1225,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1217,6 +1325,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1298,6 +1418,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -1488,6 +1620,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1579,6 +1723,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1664,6 +1820,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -1763,6 +1931,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1850,6 +2030,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {
@@ -1950,6 +2142,18 @@
        "updates": []
       }
      }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -2040,6 +2244,18 @@
      "sdk": {
       "aisdk": "@ai-sdk/anthropic",
       "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://inference.baseten.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
      },
      "capabilities": {
       "tools": {

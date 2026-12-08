@@ -96,6 +96,65 @@
    "last_updated": "2026-02-12",
    "recommended_api": "chat-completions"
   },
+  "decision-model": {
+   "id": "decision-model",
+   "name": "Decision Model",
+   "description": "Alibaba Model Studio decision model that returns probabilities and confidence for typed classification, yes/no and score questions about text and images",
+   "type": "decision",
+   "family": "qwen-decision",
+   "canonical_id": "alibaba/decision-model",
+   "release_date": "2026-11-25",
+   "limit": {
+    "context": 268288
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://token-plan.maas.qianwenaiapi.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     },
+     "compatibility": {
+      "media_input": "root"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-25",
+   "recommended_api": "systemone"
+  },
   "deepseek-v4-flash-0731": {
    "id": "deepseek-v4-flash-0731",
    "name": "DeepSeek V4 Flash 0731",
@@ -1360,6 +1419,72 @@
    },
    "open_weights": false,
    "last_updated": "2026-07-17",
+   "recommended_api": "videos"
+  },
+  "happywan": {
+   "id": "happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://token-plan.maas.qianwenaiapi.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/alibaba"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
    "recommended_api": "videos"
   },
   "kimi-k2.5": {

@@ -1416,7 +1416,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.26
+       "read": 0.3
       }
      },
      "output": {
@@ -1427,12 +1427,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "video/mp4",
-     "video/x-matroska",
-     "video/quicktime",
-     "application/pdf"
+     "image"
     ],
     "output": [
      "text"
@@ -1772,22 +1767,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
+     "image"
     ],
     "output": [
      "text"
@@ -5229,7 +5209,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 229096,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {
@@ -5345,7 +5324,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 229156,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {
@@ -5461,7 +5439,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 229096,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {

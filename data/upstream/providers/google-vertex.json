@@ -6729,6 +6729,138 @@
    "last_updated": "2026-10-06",
    "recommended_api": "images"
   },
+  "gemini-nano-banana-3": {
+   "id": "gemini-nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.15
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": 1.8,
+       "image": 1.8
+      }
+     },
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5
+      }
+     }
+    ],
+    "image": {
+     "output": {
+      "price": 30
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex",
+      "opencodeai": "@opencode/ai/providers/google-vertex/images"
+     }
+    },
+    "generate-content": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex",
+      "opencodeai": "@opencode/ai/providers/google-vertex/gemini"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "images"
+  },
   "gemini-omni-1.2-flash": {
    "id": "gemini-omni-1.2-flash",
    "name": "Gemini Omni 1.2 Flash",

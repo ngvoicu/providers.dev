@@ -56,6 +56,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -151,6 +161,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -229,6 +249,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -343,6 +373,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -448,6 +488,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -544,6 +594,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -643,6 +703,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -738,6 +808,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -837,6 +917,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -932,6 +1022,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -1031,6 +1131,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -1119,6 +1229,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -1198,6 +1318,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -1307,6 +1437,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -1411,6 +1551,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -1518,6 +1668,16 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -1622,6 +1782,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -1895,6 +2065,19 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -2000,6 +2183,19 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -2073,6 +2269,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -2131,6 +2342,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -2192,6 +2418,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -2246,6 +2487,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -2311,7 +2567,22 @@
       },
       "unit": "character"
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2366,7 +2637,19 @@
       "price": 16,
       "unit": "character"
      }
-    }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     }
+    ]
    },
    "modalities": {
     "input": [
@@ -2435,6 +2718,17 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1,
+       "audio": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -2538,6 +2832,17 @@
     "multipliers": [
      {
       "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1,
+       "audio": 1.1
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -2621,6 +2926,21 @@
     }
    },
    "cost": {
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "audio": 1.1
+      }
+     }
+    ],
     "audio": {
      "input": {
       "unit": "minute",
@@ -2707,6 +3027,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -2804,6 +3134,19 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "us"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {
@@ -2906,6 +3249,16 @@
      }
     },
     "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.1
+      }
+     },
      {
       "when": {
        "batch": {

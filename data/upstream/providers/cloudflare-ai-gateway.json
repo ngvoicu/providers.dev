@@ -8,6 +8,158 @@
   "CLOUDFLARE_GATEWAY_ID"
  ],
  "models": {
+  "alibaba/happywan": {
+   "id": "alibaba/happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.05
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.2
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "workers-ai-run"
+  },
+  "alibaba/happywan-prime": {
+   "id": "alibaba/happywan-prime",
+   "name": "HappyWan Prime",
+   "description": "Faster HappyWan for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan-prime",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.28,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.068
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "workers-ai-run"
+  },
   "alibaba/hh1-i2v": {
    "id": "alibaba/hh1-i2v",
    "name": "HappyHorse 1.0 I2V",
@@ -7928,11 +8080,11 @@
     "image": {
      "input": {
       "unit": "image",
-      "price": 0.0015
+      "price": 0.0009
      },
      "output": {
       "unit": "image",
-      "price": 0.0315
+      "price": 0.0189
      }
     }
    },

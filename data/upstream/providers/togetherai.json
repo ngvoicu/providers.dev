@@ -697,7 +697,7 @@
     "top_p": true,
     "structured_output": true,
     "prompt_cache_key": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -745,12 +745,37 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": []
       }
      },
      "compatibility": {
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -1203,7 +1228,7 @@
     "top_p": false,
     "structured_output": true,
     "prompt_cache_key": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1252,6 +1277,7 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [
         "add"
@@ -1260,6 +1286,18 @@
      },
      "compatibility": {
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -1969,6 +2007,18 @@
      "compatibility": {
       "reasoning_field": "reasoning_content"
      }
+    },
+    "responses": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
     }
    },
    "open_weights": true,
@@ -1996,7 +2046,7 @@
     "top_p": true,
     "structured_output": true,
     "prompt_cache_key": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2039,12 +2089,37 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": []
       }
      },
      "compatibility": {
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -2073,7 +2148,7 @@
     "top_p": true,
     "structured_output": true,
     "prompt_cache_key": true,
-    "system_updates": true,
+    "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2120,12 +2195,37 @@
       "opencodeai": "@opencode/ai/providers/togetherai"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": []
       }
      },
      "compatibility": {
       "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://api.together.xyz/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },

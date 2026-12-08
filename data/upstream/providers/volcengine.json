@@ -426,8 +426,9 @@
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
    "release_date": "2026-07-31",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -504,8 +505,9 @@
    "canonical_id": "deepseek/deepseek-v4-pro-0813",
    "release_date": "2026-08-13",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -581,7 +583,7 @@
    "canonical_id": "bytedance-seed/doubao-embedding-vision",
    "release_date": "2024-12-15",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 0
    },
    "capabilities": {
@@ -649,8 +651,8 @@
    "canonical_id": "bytedance-seed/seed-2.0-lite",
    "release_date": "2026-02-14",
    "limit": {
-    "context": 256000,
-    "input": 224000,
+    "context": 262144,
+    "input": 229376,
     "output": 131072
    },
    "capabilities": {
@@ -687,7 +689,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.13359,
@@ -698,7 +700,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 0.26718,
@@ -714,7 +716,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.80154
@@ -722,7 +724,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 1.60308
@@ -740,7 +742,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 2.00386,
@@ -751,7 +753,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 4.00771,
@@ -820,8 +822,8 @@
    "canonical_id": "bytedance-seed/seed-2.0-mini",
    "release_date": "2026-02-14",
    "limit": {
-    "context": 256000,
-    "input": 224000,
+    "context": 262144,
+    "input": 229376,
     "output": 131072
    },
    "capabilities": {
@@ -858,7 +860,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.05937,
@@ -869,7 +871,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 0.11875,
@@ -885,7 +887,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.59374
@@ -893,7 +895,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 1.18747
@@ -911,7 +913,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.8906,
@@ -922,7 +924,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 1.78121,
@@ -992,9 +994,9 @@
    "status": "deprecated",
    "release_date": "2026-02-14",
    "limit": {
-    "context": 256000,
-    "input": 224000,
-    "output": 128000
+    "context": 262144,
+    "input": 229376,
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1030,7 +1032,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 0.71248,
@@ -1041,7 +1043,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 1.42496,
@@ -1057,7 +1059,7 @@
        {
         "when": {
          "context": {
-          "gt": 32000
+          "gt": 32768
          }
         },
         "price": 3.56241
@@ -1065,7 +1067,7 @@
        {
         "when": {
          "context": {
-          "gt": 128000
+          "gt": 131072
          }
         },
         "price": 7.12482
@@ -1426,8 +1428,8 @@
    "canonical_id": "bytedance-seed/seed-2.1-turbo",
    "release_date": "2026-06-23",
    "limit": {
-    "context": 256000,
-    "output": 256000
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -2253,7 +2255,8 @@
    "canonical_id": "zhipuai/glm-5.2",
    "release_date": "2026-06-13",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -2329,7 +2332,8 @@
    "canonical_id": "zhipuai/glm-5.3-flash",
    "release_date": "2026-08-26",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -2411,7 +2415,8 @@
    "canonical_id": "zhipuai/glm-5.4",
    "release_date": "2026-11-23",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {

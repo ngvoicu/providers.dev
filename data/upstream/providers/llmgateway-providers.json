@@ -1327,7 +1327,7 @@
    "canonical_id": "alibaba/qwen-plus",
    "release_date": "2024-01-25",
    "limit": {
-    "context": 131072,
+    "context": 1000000,
     "output": 32000
    },
    "capabilities": {
@@ -13725,6 +13725,68 @@
    "last_updated": "2026-11-09",
    "recommended_api": "chat-completions"
   },
+  "consensusprotocol/dsv41-flash-1017": {
+   "id": "consensusprotocol/dsv41-flash-1017",
+   "name": "DeepSeek V4.1 Flash 1017 (consensusprotocol)",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.005
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "consensusprotocol/gemma-4-31b-it": {
    "id": "consensusprotocol/gemma-4-31b-it",
    "name": "Gemma 4 31B IT (Consensus Protocol)",
@@ -13871,6 +13933,68 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "consensusprotocol/glm-5.3-flash-cybersecurity": {
+   "id": "consensusprotocol/glm-5.3-flash-cybersecurity",
+   "name": "GLM 5.3 Flash Cybersecurity (HeimdaLLM) (consensusprotocol)",
+   "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
+   "type": "chat",
+   "family": "glm",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
+     },
+     "output": {
+      "price": 0.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "consensusprotocol/gpt-oss-20b": {
@@ -15055,78 +15179,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-16",
-   "recommended_api": "chat-completions"
-  },
-  "deepinfra/hy4-preview": {
-   "id": "deepinfra/hy4-preview",
-   "name": "Hy4 Preview (DeepInfra)",
-   "description": "A next-generation productivity model with significantly enhanced Agent and complex task execution capabilities.",
-   "type": "chat",
-   "family": "hy",
-   "canonical_id": "tencent/hy4-preview",
-   "release_date": "2026-08-28",
-   "limit": {
-    "context": 1048576,
-    "input": 983040,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.834,
-      "cache": {
-       "read": 0.042
-      }
-     },
-     "output": {
-      "price": 2.501
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-28",
    "recommended_api": "chat-completions"
   },
   "deepinfra/inkling-2-mini": {
@@ -18252,6 +18304,90 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-19",
+   "recommended_api": "chat-completions"
+  },
+  "flexai/qwen4-35b-a3b": {
+   "id": "flexai/qwen4-35b-a3b",
+   "name": "Qwen4 35B A3B (flexai)",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0582,
+      "cache": {
+       "read": 0.00291
+      }
+     },
+     "output": {
+      "price": 0.3492
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "google-ai-studio/gemini-3-flash-preview": {
@@ -22475,7 +22611,8 @@
       "low",
       "medium",
       "high",
-      "xhigh"
+      "xhigh",
+      "max"
      ]
     }
    },
@@ -23110,7 +23247,7 @@
    "canonical_id": "minimax/MiniMax-M3",
    "release_date": "2026-06-01",
    "limit": {
-    "context": 512000,
+    "context": 1000000,
     "output": 131072
    },
    "capabilities": {
@@ -23139,13 +23276,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6,
+      "price": 0.3,
       "cache": {
-       "read": 0.12
+       "read": 0.06
       }
      },
      "output": {
-      "price": 2.4
+      "price": 1.2
      }
     }
    },
@@ -23874,7 +24011,7 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
      "supported": false
@@ -23908,6 +24045,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -23994,7 +24136,7 @@
    "canonical_id": "mistral/mistral-large-latest",
    "release_date": "2024-11-01",
    "limit": {
-    "context": 128000,
+    "context": 1000000,
     "output": 128000
    },
    "capabilities": {
@@ -24005,25 +24147,34 @@
     "system_updates": false,
     "effort_updates": false,
     "tools": {
-     "supported": false
+     "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 4
+      "price": 0.7
      },
      "output": {
-      "price": 12
+      "price": 2.1
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -24035,6 +24186,11 @@
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
      }
     }
    },
@@ -30637,7 +30793,7 @@
      "input": {
       "price": 1,
       "cache": {
-       "read": 0.1
+       "read": 0.03
       }
      },
      "output": {

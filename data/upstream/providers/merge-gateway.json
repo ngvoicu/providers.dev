@@ -6,6 +6,342 @@
   "MERGE_GATEWAY_API_KEY"
  ],
  "models": {
+  "amazon/ergo-1.0": {
+   "id": "amazon/ergo-1.0",
+   "name": "Amazon Ergo-1.0",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.1,
+      "cache": {
+       "read": 0.033,
+       "write": 1.375
+      }
+     },
+     "output": {
+      "price": 3.3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "amazon/nova-2-lite": {
+   "id": "amazon/nova-2-lite",
+   "name": "Amazon Nova 2 Lite",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "family": "nova-lite",
+   "canonical_id": "amazon/nova-2-lite",
+   "release_date": "2025-12-02",
+   "limit": {
+    "context": 1000000,
+    "output": 64000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03,
+       "write": 0.375
+      }
+     },
+     "output": {
+      "price": 2.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-10",
+   "last_updated": "2025-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "amazon/nova-lite": {
+   "id": "amazon/nova-lite",
+   "name": "Amazon Nova Lite",
+   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "type": "chat",
+   "family": "nova-lite",
+   "canonical_id": "amazon/nova-lite",
+   "release_date": "2024-12-03",
+   "limit": {
+    "context": 300000,
+    "output": 10000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.006,
+       "write": 0.075
+      }
+     },
+     "output": {
+      "price": 0.24
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10",
+   "last_updated": "2024-12-03",
+   "recommended_api": "chat-completions"
+  },
+  "amazon/nova-micro": {
+   "id": "amazon/nova-micro",
+   "name": "Amazon Nova Micro",
+   "description": "Efficient model for low-latency assistance, extraction, and routine automation",
+   "type": "chat",
+   "family": "nova-micro",
+   "canonical_id": "amazon/nova-micro",
+   "release_date": "2024-12-03",
+   "limit": {
+    "context": 128000,
+    "output": 10000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.035,
+      "cache": {
+       "read": 0.0035,
+       "write": 0.04375
+      }
+     },
+     "output": {
+      "price": 0.14
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10",
+   "last_updated": "2024-12-03",
+   "recommended_api": "chat-completions"
+  },
+  "amazon/nova-pro": {
+   "id": "amazon/nova-pro",
+   "name": "Amazon Nova Pro",
+   "description": "Flagship model for demanding analysis, coding, and production agent workflows",
+   "type": "chat",
+   "family": "nova-pro",
+   "canonical_id": "amazon/nova-pro",
+   "release_date": "2024-12-03",
+   "limit": {
+    "context": 300000,
+    "output": 10000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8,
+      "cache": {
+       "read": 0.08,
+       "write": 1
+      }
+     },
+     "output": {
+      "price": 3.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-10",
+   "last_updated": "2024-12-03",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-fable-5": {
    "id": "anthropic/claude-fable-5",
    "name": "Claude Fable 5",
@@ -1571,7 +1907,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 256000,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {
@@ -1629,7 +1964,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 256000,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {
@@ -1687,7 +2021,6 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 256000,
-    "input": 224000,
     "output": 128000
    },
    "capabilities": {

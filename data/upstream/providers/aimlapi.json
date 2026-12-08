@@ -2116,7 +2116,7 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 262144,
-    "input": 224000,
+    "input": 229376,
     "output": 131072
    },
    "capabilities": {
@@ -8160,14 +8160,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 5,
       "cache": {
-       "read": 0.4,
-       "write": 5
+       "read": 0.5,
+       "write": 6.25
       }
      },
      "output": {
-      "price": 20
+      "price": 30
      }
     }
    },

@@ -4429,13 +4429,14 @@
   "amazon/titan-embed-text-v2": {
    "id": "amazon/titan-embed-text-v2",
    "name": "Titan Text Embeddings V2",
-   "description": "Embedding model for semantic search, retrieval, clustering, and ranking pipelines",
+   "description": "Amazon's second-generation text embedding model with selectable output dimensions",
    "type": "embedding",
    "family": "titan-embed",
+   "canonical_id": "amazon/titan-embed-text-v2",
    "release_date": "2024-04-30",
    "limit": {
     "context": 8192,
-    "output": 0
+    "output": 1024
    },
    "capabilities": {
     "temperature": false,
@@ -4475,7 +4476,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2024-04",
+   "last_updated": "2024-04-30",
    "recommended_api": "embeddings"
   },
   "anthropic/claude-fable-5": {
@@ -8495,7 +8496,7 @@
    "release_date": "2026-06-23",
    "limit": {
     "context": 262144,
-    "output": 256000
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -20600,7 +20601,7 @@
   "meta/muse-ember": {
    "id": "meta/muse-ember",
    "name": "Muse Ember",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Ember is Meta's smallest and most efficient reasoning model, built for the work agents repeat all day: tool calls, coding subtasks, routing, extraction, and long-document parsing. It pairs with Muse Wonder or Muse Spark, which plan while Muse Ember handles the volume.",
    "type": "chat",
    "family": "muse-ember",
    "canonical_id": "meta/muse-ember-1.0",
@@ -20717,6 +20718,125 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-09",
+   "recommended_api": "chat-completions"
+  },
+  "meta/muse-ember-1.1": {
+   "id": "meta/muse-ember-1.1",
+   "name": "Muse Ember 1.1",
+   "description": "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0.",
+   "type": "chat",
+   "family": "muse-ember",
+   "canonical_id": "meta/muse-ember-1.1",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    },
+    "web_search": {
+     "price": 2.5
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "meta/muse-glimmer-30b": {
@@ -20901,7 +21021,7 @@
   "meta/muse-spark-1.1": {
    "id": "meta/muse-spark-1.1",
    "name": "Muse Spark 1.1",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
+   "description": "Muse Spark is a natively multimodal reasoning model with support for tool-use, visual chain of thought, and multi-agent orchestration.",
    "type": "chat",
    "family": "muse-spark",
    "canonical_id": "meta/muse-spark-1.1",
@@ -21027,7 +21147,7 @@
   "meta/muse-spark-1.2": {
    "id": "meta/muse-spark-1.2",
    "name": "Muse Spark 1.2",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Spark 1.2 is a coding-focused update to Muse Spark 1.1 with improvements in code generation, complex debugging, codebase understanding, and end-to-end developer workflows.",
    "type": "chat",
    "family": "muse-spark",
    "canonical_id": "meta/muse-spark-1.2",
@@ -21153,7 +21273,7 @@
   "meta/muse-spark-1.2-contributor": {
    "id": "meta/muse-spark-1.2-contributor",
    "name": "Muse Spark 1.2 Contributor",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Spark 1.2 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
    "type": "chat",
    "family": "muse-spark",
    "release_date": "2026-08-05",
@@ -21274,7 +21394,7 @@
   "meta/muse-spark-1.3": {
    "id": "meta/muse-spark-1.3",
    "name": "Muse Spark 1.3",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Spark 1.3 is a multimodal reasoning model from Meta for long-running agentic, multi-agent, and coding workflows. It improves long-horizon agent collaboration, instruction following, and coding efficiency relative to Muse Spark 1.2.",
    "type": "chat",
    "family": "muse-spark",
    "canonical_id": "meta/muse-spark-1.3",
@@ -21401,7 +21521,7 @@
   "meta/muse-spark-1.3-contributor": {
    "id": "meta/muse-spark-1.3-contributor",
    "name": "Muse Spark 1.3 Contributor",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Spark 1.3 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
    "type": "chat",
    "family": "muse-spark",
    "release_date": "2026-09-02",
@@ -21523,7 +21643,7 @@
   "meta/muse-spark-open": {
    "id": "meta/muse-spark-open",
    "name": "Muse Spark Open",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Spark Open is an 816B total / 42B active open-weight multimodal reasoning model from Meta for coding and long-horizon agentic work, with 1M-token context.",
    "type": "chat",
    "family": "muse-spark",
    "canonical_id": "meta/muse-spark-open",
@@ -21645,7 +21765,7 @@
   "meta/muse-wonder-1.0": {
    "id": "meta/muse-wonder-1.0",
    "name": "Muse Wonder",
-   "description": "Open Llama multimodal model for image understanding and text reasoning",
+   "description": "Muse Wonder is a frontier multimodal reasoning model from Meta for personal and professional agents, long-horizon coding, and computer use. It combines Active Memory, which carries relevant context across conversations, with Active Focus, which keeps it working through blockers toward a goal.",
    "type": "chat",
    "family": "muse-wonder",
    "canonical_id": "meta/muse-wonder-1.0",
@@ -44212,109 +44332,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-07",
-   "recommended_api": "chat-completions"
-  },
-  "stealth/tinsel-alpha": {
-   "id": "stealth/tinsel-alpha",
-   "name": "Tinsel Alpha",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "release_date": "2026-12-04",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/gateway",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/open-responses",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://ai-gateway.vercel.sh/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "stepfun/step-3.7-flash": {

@@ -7720,9 +7720,9 @@
    "canonical_id": "bytedance-seed/seed-2.0-pro",
    "release_date": "2026-02-14",
    "limit": {
-    "context": 256000,
-    "input": 224000,
-    "output": 128000
+    "context": 262144,
+    "input": 229376,
+    "output": 131072
    },
    "capabilities": {
     "temperature": false,
@@ -7883,8 +7883,8 @@
    "canonical_id": "bytedance-seed/seed-2.1-turbo",
    "release_date": "2026-06-23",
    "limit": {
-    "context": 256000,
-    "output": 256000
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

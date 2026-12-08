@@ -436,7 +436,7 @@
      "input": {
       "price": 0.85,
       "cache": {
-       "read": 0.042857
+       "read": 0.028475
       }
      },
      "output": {
@@ -477,6 +477,7 @@
    "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
    "type": "chat",
    "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
    "release_date": "2026-12-01",
    "limit": {
     "context": 1048576,
@@ -484,6 +485,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -502,7 +505,7 @@
      "input": {
       "price": 0.85,
       "cache": {
-       "read": 0.030005
+       "read": 0.028475
       }
      },
      "output": {
@@ -532,7 +535,8 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
+   "knowledge": "2026-05",
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
@@ -622,6 +626,7 @@
    "description": "A very low cost multimodal model that is lightning fast for processing image, video, and text inputs.",
    "type": "chat",
    "family": "nova-lite",
+   "canonical_id": "amazon/nova-lite",
    "release_date": "2024-12-03",
    "limit": {
     "context": 300000,
@@ -629,6 +634,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -678,6 +685,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2024-10",
    "last_updated": "2024-12-03",
    "recommended_api": "chat-completions"
   },
@@ -754,6 +762,7 @@
    "description": "A text-only model that delivers the lowest latency responses at very low cost.",
    "type": "chat",
    "family": "nova-micro",
+   "canonical_id": "amazon/nova-micro",
    "release_date": "2024-12-03",
    "limit": {
     "context": 128000,
@@ -761,6 +770,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -808,6 +819,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2024-10",
    "last_updated": "2024-12-03",
    "recommended_api": "chat-completions"
   },
@@ -880,6 +892,7 @@
    "description": "A highly capable multimodal model with the best combination of accuracy, speed, and cost for a wide range of tasks.",
    "type": "chat",
    "family": "nova-pro",
+   "canonical_id": "amazon/nova-pro",
    "release_date": "2024-12-03",
    "limit": {
     "context": 300000,
@@ -887,6 +900,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -936,6 +951,7 @@
     }
    },
    "open_weights": false,
+   "knowledge": "2024-10",
    "last_updated": "2024-12-03",
    "recommended_api": "chat-completions"
   },
@@ -3118,7 +3134,7 @@
    "release_date": "2026-06-23",
    "limit": {
     "context": 262144,
-    "output": 256000
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -3201,7 +3217,7 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 262144,
-    "input": 224000,
+    "input": 229376,
     "output": 131072
    },
    "capabilities": {
@@ -3273,7 +3289,7 @@
    "release_date": "2026-02-14",
    "limit": {
     "context": 262144,
-    "input": 224000,
+    "input": 229376,
     "output": 131072
    },
    "capabilities": {
@@ -4707,13 +4723,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.73698,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5087
      }
     }
    },
@@ -4779,9 +4795,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {
@@ -4850,7 +4866,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0503,
+      "price": 0.05,
       "cache": {
        "read": 0.018
       }
@@ -7939,6 +7955,79 @@
    "last_updated": "2026-10-06",
    "recommended_api": "chat-completions"
   },
+  "google/gemini-nano-banana-3": {
+   "id": "google/gemini-nano-banana-3",
+   "name": "Google: Nano Banana 3",
+   "description": "Nano Banana 3 (Gemini Nano Banana 3) is Google's image generation and editing model, succeeding Nano Banana 2.1. It accepts text and image inputs and returns images with optional text....",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "image",
+     "text",
+     "application/pdf"
+    ],
+    "output": [
+     "text",
+     "image"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "google/gemini-omni-1.1-flash": {
    "id": "google/gemini-omni-1.1-flash",
    "name": "Google: Gemini Omni 1.1 Flash",
@@ -8347,7 +8436,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -8436,13 +8525,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04455,
+      "price": 0.0433,
       "cache": {
-       "read": 0.0125
+       "read": 0.00433
       }
      },
      "output": {
-      "price": 0.16335
+      "price": 0.159
      }
     }
    },
@@ -8511,13 +8600,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
+      "price": 0.0433,
       "cache": {
-       "read": 0.0045
+       "read": 0.00433
       }
      },
      "output": {
-      "price": 0.165
+      "price": 0.159
      }
     }
    },
@@ -11086,6 +11175,163 @@
    "last_updated": "2026-11-09",
    "recommended_api": "chat-completions"
   },
+  "meta/muse-ember-1.1": {
+   "id": "meta/muse-ember-1.1",
+   "name": "Meta: Muse Ember 1.1",
+   "description": "Muse Ember 1.1 is Meta's multimodal language model for conversational, reasoning, and agentic applications, succeeding Muse Ember 1.0. It supports text and image understanding, tool calling, structured outputs, and document input, with a 1,048,576-token context window and six reasoning levels from minimal to max. Implicit prompt caching supports reuse of shared input across requests.",
+   "type": "chat",
+   "family": "muse-ember",
+   "canonical_id": "meta/muse-ember-1.1",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0,
+      "reasoning": 0
+     }
+    },
+    "web_search": {
+     "price": 2.5
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
+  "meta/muse-ember-1.1:free": {
+   "id": "meta/muse-ember-1.1:free",
+   "name": "Meta: Muse Ember 1.1 (free)",
+   "description": "Muse Ember 1.1 is a lightweight execution model from Meta and the successor to [Muse Ember](/meta/muse-ember). It is suited for high-volume coding and agent work, such as coding subtasks, document...",
+   "type": "chat",
+   "family": "muse-ember",
+   "canonical_id": "meta/muse-ember-1.1",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "application/pdf",
+     "audio/mpeg",
+     "audio/wav"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "meta/muse-glimmer-30b": {
    "id": "meta/muse-glimmer-30b",
    "name": "Muse Glimmer 30B",
@@ -12087,13 +12333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1875,
+      "price": 0.15,
       "cache": {
-       "read": 0.01875
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.6
      }
     }
    },
@@ -24512,6 +24758,87 @@
    "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3.5-27b:tee": {
+   "id": "qwen/qwen3.5-27b:tee",
+   "name": "Qwen: Qwen3.5-27B (TEE)",
+   "description": "The Qwen3.5 27B native vision-language Dense model incorporates a linear attention mechanism, delivering fast response times while balancing inference speed and performance. Its overall capabilities are comparable to those of...",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.5-27b",
+   "release_date": "2026-02-23",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.18,
+      "cache": {
+       "read": 0.018
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-23",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3.5-35b-a3b": {
    "id": "qwen/qwen3.5-35b-a3b",
    "name": "Qwen3.5 35B-A3B",
@@ -24708,13 +25035,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.041,
+      "price": 0.0425,
       "cache": {
-       "read": 0.037
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.061
+      "price": 0.0625
      }
     }
    },
@@ -25173,9 +25500,90 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.249,
       "cache": {
-       "read": 0.025
+       "read": 0.0249
+      }
+     },
+     "output": {
+      "price": 2.43
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-04-22",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen3.6-27b:tee": {
+   "id": "qwen/qwen3.6-27b:tee",
+   "name": "Qwen: Qwen3.6 27B (TEE)",
+   "description": "Qwen3.6 27B is a dense 27-billion-parameter language model from the Qwen Team at Alibaba, released in April 2026. It features hybrid multimodal capabilities — accepting text, image, and video inputs...",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.6-27b",
+   "release_date": "2026-04-22",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.249,
+      "cache": {
+       "read": 0.0249
       }
      },
      "output": {
@@ -25781,6 +26189,89 @@
    "limit": {
     "context": 262144,
     "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.034,
+      "cache": {
+       "read": 0.0034
+      }
+     },
+     "output": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen3.8-27b:tee": {
+   "id": "qwen/qwen3.8-27b:tee",
+   "name": "Qwen: Qwen3.8 27B (TEE)",
+   "description": "Qwen3.8 27B is an open-weight dense vision-language model from Qwen. It is suited for coding, professional workflows, research, multimodal interaction, and long-running agent tasks, with flexible thinking that can be...",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,
@@ -27918,71 +28409,6 @@
    "last_updated": "2026-10-07",
    "recommended_api": "chat-completions"
   },
-  "stealth/tinsel-alpha": {
-   "id": "stealth/tinsel-alpha",
-   "name": "Tinsel Alpha",
-   "description": "Tinsel Alpha is a small model for high-volume coding and tool-use tasks. Use it for focused code edits, tool calls, and pulling key information from documents. In a larger workflow,...",
-   "type": "chat",
-   "release_date": "2026-12-04",
-   "limit": {
-    "context": 1048576,
-    "output": 943718
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video",
-     "application/pdf",
-     "audio"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-04",
-   "recommended_api": "chat-completions"
-  },
   "stepfun/step-3.7-flash": {
    "id": "stepfun/step-3.7-flash",
    "name": "Step 3.7 Flash",
@@ -29212,13 +29638,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02475,
+      "price": 0.0241,
       "cache": {
-       "read": 0.01176
+       "read": 0.00241
       }
      },
      "output": {
-      "price": 0.099
+      "price": 0.0965
      }
     }
    },
@@ -29289,13 +29715,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.025,
+      "price": 0.0241,
       "cache": {
-       "read": 0.0025
+       "read": 0.00241
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.0965
      }
     }
    },
@@ -31690,13 +32116,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 0.7644,
       "cache": {
-       "read": 0.26
+       "read": 0.14196
       }
      },
      "output": {
-      "price": 4.4
+      "price": 2.4024
      }
     }
    },
@@ -31759,13 +32185,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 0.765,
       "cache": {
-       "read": 0.085
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 2.75
+      "price": 2.475
      }
     }
    },
@@ -33085,9 +33511,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {

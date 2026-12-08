@@ -2862,6 +2862,218 @@
    "last_updated": "2026-06-16",
    "recommended_api": "videos"
   },
+  "happywan": {
+   "id": "happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.1796,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.0898
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.0449
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.1796,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.0898
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.0449
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://dashscope.aliyuncs.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/alibaba"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
+  "happywan-prime": {
+   "id": "happywan-prime",
+   "name": "HappyWan Prime",
+   "description": "Faster HappyWan for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan-prime",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.1617,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.0808
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.0404
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.2695,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.1347
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.0674
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://dashscope.aliyuncs.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/alibaba"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
   "kimi-k2.5": {
    "id": "kimi-k2.5",
    "name": "Kimi K2.5",

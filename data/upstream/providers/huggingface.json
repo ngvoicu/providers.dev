@@ -2760,13 +2760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083,
+      "price": 0.085,
       "cache": {
-       "read": 0.075
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.122
+      "price": 0.125
      }
     }
    },
@@ -3588,80 +3588,6 @@
    "last_updated": "2024-08-13",
    "recommended_api": "chat-completions"
   },
-  "Undi95/ReMM-SLERP-L2-13B": {
-   "id": "Undi95/ReMM-SLERP-L2-13B",
-   "name": "ReMM SLERP 13B",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "remm",
-   "canonical_id": "undi95/remm-slerp-l2-13b",
-   "release_date": "2023-07-22",
-   "limit": {
-    "context": 6144,
-    "output": 5529
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-06-30",
-   "last_updated": "2023-07-22",
-   "recommended_api": "chat-completions"
-  },
   "XiaomiMiMo/MiMo-V2.6-Flash-MOPD": {
    "id": "XiaomiMiMo/MiMo-V2.6-Flash-MOPD",
    "name": "MiMo-V2.6-Flash-MOPD",
@@ -3934,80 +3860,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-09-22",
-   "recommended_api": "chat-completions"
-  },
-  "anthracite-org/magnum-v4-72b": {
-   "id": "anthracite-org/magnum-v4-72b",
-   "name": "Magnum v4 72B",
-   "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
-   "type": "chat",
-   "family": "magnum",
-   "canonical_id": "anthracite-org/magnum-v4-72b",
-   "release_date": "2024-10-22",
-   "limit": {
-    "context": 32768,
-    "output": 4096
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 2.5
-      }
-     },
-     "output": {
-      "price": 5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://router.huggingface.co/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06-30",
-   "last_updated": "2024-10-22",
    "recommended_api": "chat-completions"
   },
   "deepseek-ai/DeepSeek-R1-0528": {
@@ -4729,13 +4581,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.74712,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5087
      }
     }
    },
@@ -4909,7 +4761,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0503,
+      "price": 0.05,
       "cache": {
        "read": 0.018
       }
@@ -8343,13 +8195,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.05,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.281
+      "price": 0.2
      }
     }
    },
@@ -9372,13 +9224,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0399,
+      "price": 0.045,
       "cache": {
-       "read": 0.03
+       "read": 0.012
       }
      },
      "output": {
-      "price": 0.0784
+      "price": 0.18
      }
     }
    },
