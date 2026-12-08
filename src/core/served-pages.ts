@@ -17,6 +17,7 @@ export const WORKER_PAGES: ReadonlyMap<string, readonly Relation[]> = new Map<st
   ["/docs/methodology/", []],
   ["/docs/licensing/", []],
   ["/docs/contributing/", []],
+  ["/docs/proof/", []],
 ]);
 
 /**

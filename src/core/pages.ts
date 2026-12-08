@@ -9,7 +9,7 @@ import { catalogHtml, modelsHtml, providersHtml, type Envelope, type One } from 
 import { evidenceHtml, modelHtml, providerHtml } from "./detail-view.ts";
 import { markdownHref } from "./agents.ts";
 import { elementHtml, htmlToMarkdown } from "./markdown.ts";
-import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
+import { apiDocsMeta, articleMeta, articlesMeta, calculatorMeta, catalogMeta, documentMeta, entryGroupPath, entryMeta, errorMeta, evidenceMeta, modelGroupPath, modelMeta, modelsMeta, proofMeta, providerLabels, providerMeta, providersMeta, workdayMeta, workdayMethodMeta, workdayRunMeta } from "./page-meta.ts";
 import { articleGraph, articlesGraph, catalogPage, documentGraph, homeGraph, jsonLdScript, webApi, type JsonLd } from "./structured-data.ts";
 import { documentHtml, fillMetaSlots, openapiHtml, type OpenApiDocument } from "./docs-view.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
@@ -18,6 +18,7 @@ import type { Listing } from "./listings.ts";
 import type { PromotionNote } from "./introductory.ts";
 import type { JsonObject } from "./merge.ts";
 import { fillShell, PAGE_SHELL } from "./page-shell.ts";
+import { PROOF, PROOF_DESCRIPTION, PROOF_TITLE, proofHtml } from "./proof-view.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT } from "./query.ts";
 import { entryHtml, piRechecked } from "./render.ts";
 import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, workdayIndexHtml, workdayMethodHtml, workdayRunHref, workdayRunHtml, type WorkdayNames } from "./workday-view.ts";
@@ -26,6 +27,8 @@ import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import type { EntryJSON } from "./v2/contract.ts";
+import { proofDataset } from "./v2/proof-api.ts";
+import { buildProofReport } from "./v2/proof-report.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
 
 export interface PageDeps {
@@ -234,6 +237,11 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const openapi = await read<OpenApiDocument>("/api/v2/openapi.json");
         const about = apiDocsMeta(openapi.info);
         view = { ...about, html: openapiHtml(openapi), canonical: "/docs/api/", ld: documentGraph(absolute("/docs/api/"), about, "API", true, webApi(openapi.info)) };
+      } else if (path === PROOF.slice(0, -1)) {
+        // "How we know": the proof report, built here from the API's answers (src/core/v2/proof-api.ts). It prints the
+        // dataset's version and no publication time, so the file changes only when the data does.
+        const about = proofMeta({ title: PROOF_TITLE, description: PROOF_DESCRIPTION });
+        view = { ...about, html: proofHtml(buildProofReport(await proofDataset(deps.api))), canonical: PROOF, ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).
         // The working-day benchmark's methodology is in the API too; its page is with the benchmark's (WORKDAY_METHOD).
@@ -269,7 +277,7 @@ function inShell(shell: string, { status, meta, view }: Made, path: string, site
   const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/calculator/", "Calculator"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
   return fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,
-    nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),
+    nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing" || path === "/docs/proof") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),
     dataset: meta ? datasetLines(meta, path === "/") : '<li>Metadata unavailable</li>',
   });
 }

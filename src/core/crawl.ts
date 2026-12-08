@@ -17,6 +17,8 @@ export const FIXED_PAGES: readonly string[] = [
   "/", "/providers/", "/models/", "/evidence/", "/calculator/", ARTICLES, "/docs/api/",
   // The support document's page is on provimux.providers.dev; the working-day benchmark's methodology is with the benchmark.
   ...DOCUMENTS.filter((name) => name !== "support" && name !== WORKDAY_DOCUMENT).map((name) => `/docs/${name}/`),
+  // "How we know": the proof report as a page (src/core/proof-view.ts), made from the API like the lists.
+  "/docs/proof/",
   // The working-day benchmark: its index and its methodology, built also while no run is published. A run's page is
   // of the data (`runs` of sitemapFiles, `more` of sitePages). Built always; in a sitemap only once WORKDAY_LISTED.
   WORKDAY, WORKDAY_METHOD,

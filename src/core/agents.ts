@@ -168,6 +168,7 @@ export function llmsTxt(input: LlmsInput): string {
     "## Docs",
     "",
     `- [Methodology](${at("/docs/methodology/index.html.md")}): where each value comes from`,
+    `- [How we know](${at("/docs/proof/index.html.md")}): the proof table, a row per model and route in scope, each value with its status, its source, its date and its evidence`,
     `- [Contributing](${at("/docs/contributing/index.html.md")}): how to propose a correction, a model or a measurement`,
     `- [Licensing and attribution](${at("/docs/licensing/index.html.md")})`,
     "",

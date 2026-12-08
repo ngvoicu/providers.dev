@@ -57,6 +57,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       whatever it shows. A provider can write to <a href="mailto:office@providers.dev">office@providers.dev</a>. How to propose a value, with the evidence it needs, is on the{" "}
       <a href="/docs/contributing/">contributing</a> page.
     </p>
+    <p>
+      Which values are proved today, which are explained and which are known second-hand only is on one page, <a href="/docs/proof/">How we know</a>: a row for each model
+      and route in scope, and each value with its source, its date and a link to the evidence.
+    </p>
 
     <h2 id="safe-values">One value per quantity</h2>
     <p>
@@ -588,7 +592,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       line above names the client. The results repository decides this for every run and value, and the site shows it as
       given; on an entry requested with <code>?expand=evaluations</code>, the API publishes it as <code>evaluations.cache_proofs</code> (one item per access method and lifetime asked) and as <code>proof</code> (with <code>prompt_tokens</code> and <code>replaced_by</code>) on each item of <code>evaluations.cache</code>. Measured limits carry no proof. Each evaluation's row
       also gives the size of the prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown
-      through every client this way.
+      through every client this way. The lifetimes that meet the bar today, and what each of the others still lacks, are listed on <a href="/docs/proof/">How we know</a>.
     </p>
     <p>
       A lifetime has limits. A measurement is a sample: a few requests from one account, on some days. An age between two tested ages is not known: a cache that hit at 30

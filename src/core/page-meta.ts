@@ -370,6 +370,11 @@ export function documentMeta(name: string, document: { title: string; descriptio
   return { title: full(DOCUMENT_TITLES[name] ?? document.title), description: document.description };
 }
 
+/** "How we know" (src/core/proof-view.ts): the same title and description at every build; its numbers are in the page. */
+export function proofMeta(page: { title: string; description: string }): PageMeta {
+  return { title: full(`${page.title}: every value and what it rests on`), description: page.description };
+}
+
 /** The articles' page (src/core/articles.ts). */
 export function articlesMeta(): PageMeta {
   return { title: full("Articles"), description: "Articles by providers.dev on prompt caches, prices and coding agents: what was measured, what it costs, and how it is known. Every number links to where it can be checked." };

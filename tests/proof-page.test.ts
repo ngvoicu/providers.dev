@@ -1,0 +1,307 @@
+// The page at /docs/proof/, "How we know" (RP-06), and its markdown twin: what `npm run build` writes into dist/, held
+// against the report it is made from. Every row, cell, status, date and link on the page is the report's; no status is
+// shown as a better one; the report made from the API's answers is the one made from the published folder; the page
+// says nothing about plan allowances; and nothing of it reaches the Worker.
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { publishedApi } from "../scripts/lib/build-pages.ts";
+import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
+import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
+import { entryHref, escapeHtml } from "../src/core/format.ts";
+import { renderPage } from "../src/core/pages.ts";
+import { PROOF, proofHtml } from "../src/core/proof-view.ts";
+import { WORKER_PAGES } from "../src/core/served-pages.ts";
+import { proofDataset, scopeProviders } from "../src/core/v2/proof-api.ts";
+import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v2/proof-report.ts";
+import { ROOT } from "./helpers.ts";
+import { htmlText, markdownText } from "./page-text.ts";
+
+/** No word about what a plan allows or how much of it is used. */
+const FORBIDDEN_WORDS = /\b(quota|rate[- ]?limit\w*|utili[sz]\w*|exhaust\w*|reset\w*)\b/i;
+
+const dist = join(ROOT, "dist");
+const published = join(ROOT, "data/published");
+const { whole, pinned } = scopeProviders(DEFAULT_PROOF_SCOPE);
+const report = buildProofReport(loadProofDataset(join(published, "v2"), { providers: [...whole, ...pinned.keys()] }), DEFAULT_PROOF_SCOPE);
+const rows = report.groups.flatMap((group) => group.rows);
+const cellsOf = (row: ProofRow): ProofCell[] => PROOF_QUANTITIES.map((quantity) => row.cells[quantity]);
+const cells = rows.flatMap(cellsOf);
+
+const main = (html: string): string => html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
+/** A row of the page, from its `<tr>` to the end of it. */
+const rowHtml = (html: string, ref: string): string => {
+  const from = html.indexOf(`<tr class="proof-row" id="${escapeHtml(ref)}"`);
+  return from === -1 ? "" : html.slice(from, html.indexOf("</tr>", from));
+};
+/** The cells of a row of the page, in the order of the quantities. */
+const cellHtmls = (row: string): string[] => row.split("<td ").slice(1);
+const count = (text: string, part: string): number => text.split(part).length - 1;
+
+describe("the report behind the page", () => {
+  it("is the same made from the API's answers as from the published folder", async () => {
+    const { api } = publishedApi(published, dist);
+    const asked: string[] = [];
+    const viaApi = buildProofReport(await proofDataset((path) => { asked.push(path); return api(path); }), DEFAULT_PROOF_SCOPE);
+    expect(viaApi).toEqual(report);
+    // Public addresses only, each of the API: what a reader can ask for too.
+    expect(asked.every((path) => path.startsWith("/api/v2/"))).toBe(true);
+    expect(asked).toContain("/api/v2/meta");
+    expect(asked).toContain("/api/v2/entries/anthropic/claude-opus-5-5?expand=evidence,evaluations");
+  });
+
+  it("names the entries the publication lacks instead of failing or leaving them out", async () => {
+    // A publication with its meta and nothing else: every pinned entry is a row, none is proved.
+    const { api } = publishedApi(published, dist);
+    const bare = buildProofReport(await proofDataset((path) => (path === "/api/v2/meta" ? api(path) : Promise.resolve(new Response(null, { status: 404 })))), DEFAULT_PROOF_SCOPE);
+    const pins = DEFAULT_PROOF_SCOPE.groups.flatMap((group) => group.entries).length;
+    expect(bare.summary.total_rows).toBe(pins);
+    expect(bare.summary.missing_scope_rows).toBe(pins);
+    expect(bare.summary.cells_by_status.proved).toBe(0);
+    const html = proofHtml(bare);
+    expect(count(html, '<tr class="proof-row"')).toBe(pins);
+    expect(html).not.toContain('data-s="proved"');
+    expect(count(html, "not in the dataset")).toBe(pins);
+  });
+
+  it("stops on an answer that is neither a success nor a missing resource", async () => {
+    await expect(proofDataset(() => Promise.resolve(new Response(null, { status: 500 })))).rejects.toThrow("/api/v2/meta answered 500");
+  });
+});
+
+describe("a status on the page", () => {
+  /** The report with one cell given a status, so that every status is seen on a page whatever the data holds today. */
+  const withStatus = (status: CellStatus): { html: string; ref: string } => {
+    const copy = structuredClone(report) as ProofReport;
+    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.max_output.status === "proved")!;
+    row.cells.max_output.status = status;
+    return { html: proofHtml(copy), ref: row.ref };
+  };
+
+  it.each(CELL_STATUSES.map((status) => [status]))("%s is named and marked as itself", (status) => {
+    const { html, ref } = withStatus(status);
+    const cell = cellHtmls(rowHtml(html, ref))[2]!;
+    expect(cell).toContain(`data-s="${status}"`);
+    expect(count(cell, 'class="pmark ')).toBe(1);
+    expect(cell).toContain(`class="pmark ${status}"`);
+    if (status !== "proved") expect(cell).not.toContain("pmark proved");
+    // The legend explains every status, whether or not a cell has it today.
+    expect(html).toContain(`<dt><span class="pmark ${status}">`);
+  });
+
+  it("shows a warning on a proved cell whose sources differ, and keeps the cell's own status", () => {
+    const copy = structuredClone(report) as ProofReport;
+    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.cache_short.status === "proved")!;
+    row.cells.cache_short.agreement = "differ";
+    row.cells.cache_short.disagreement_note = "Sources disagree: measured: 4 min; providers.dev: 5 min.";
+    row.has_disagreement_warning = true;
+    const cell = cellHtmls(rowHtml(proofHtml(copy), row.ref))[3]!;
+    expect(cell).toContain('data-s="proved" data-conflict');
+    expect(cell).toContain('<p class="pwarn"><strong>Sources differ.</strong> Measured: 4 min; providers.dev: 5 min.</p>');
+  });
+
+  it("is never told by a hardcoded number: the page of another report has that report's counts", () => {
+    const copy = structuredClone(report) as ProofReport;
+    copy.summary.green_rows = 123456;
+    copy.summary.provider_docs_pages.confirmed = 234567;
+    copy.client_consistency.command = "npm run something-else";
+    copy.client_consistency.offline_command = "npm run something-else -- --offline";
+    const html = proofHtml(copy);
+    expect(html.includes("<dd>123,456<small>")).toBe(true);
+    expect(html.includes("<b>234,567</b> of ")).toBe(true);
+    expect(html.includes('data-copy="npm run something-else"')).toBe(true);
+    expect(html.includes('data-copy="npm run something-else -- --offline"')).toBe(true);
+    expect(html.includes("npm run check:clients")).toBe(false);
+  });
+});
+
+describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page built in dist/", () => {
+  const html = existsSync(join(dist, "docs/proof/index.html")) ? readFileSync(join(dist, "docs/proof/index.html"), "utf8") : "";
+  const markdown = existsSync(join(dist, "docs/proof/index.html.md")) ? readFileSync(join(dist, "docs/proof/index.html.md"), "utf8") : "";
+  const page = main(html);
+
+  it("is the page this report makes, and its twin is that page as markdown", async () => {
+    // Compared as a yes or no: a difference in a page this long would print the whole page.
+    expect(page.includes(proofHtml(report))).toBe(true);
+    const { api } = publishedApi(published, dist);
+    const shell = readFileSync(join(dist, "site-shell/index.html"), "utf8");
+    const made = await renderPage(PROOF, { api, shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
+    expect(made.status).toBe(200);
+    expect(made.markdown === markdown).toBe(true);
+    // What the page says, the twin says: the words outside tables, and each table cell by cell.
+    const said = htmlText(html);
+    const twin = markdownText(markdown);
+    expect(twin.tables.length).toBe(said.tables.length);
+    expect(twin.tables).toEqual(said.tables);
+    expect(twin.text).toBe(said.text);
+  });
+
+  it("has a row for every model and route in scope, each with its five cells and a link to its entry", () => {
+    expect(rows.length).toBeGreaterThanOrEqual(60);
+    expect(count(page, '<tr class="proof-row"')).toBe(rows.length);
+    expect(report.summary.total_rows).toBe(rows.length);
+    for (const row of rows) {
+      const built = rowHtml(page, row.ref);
+      expect(built, row.ref).not.toBe("");
+      expect(cellHtmls(built).map((cell) => /data-s="([a-z_]+)"/.exec(cell)?.[1]), row.ref).toEqual(cellsOf(row).map((cell) => cell.status));
+      if (row.present) expect(built, row.ref).toContain(`<a href="${escapeHtml(entryHref(row.ref))}">${escapeHtml(row.name)}</a>`);
+      expect(markdown, row.ref).toContain(`\`${row.ref}\``);
+      if (row.present) expect(markdown, row.ref).toContain(`](${SITE}${entryHref(row.ref)})`);
+    }
+    // The 37 Devin rows are there, under their own headings.
+    const devin = report.groups.find((group) => group.id === "devin")!;
+    expect(devin.rows.length).toBeGreaterThan(0);
+    for (const label of new Set(devin.rows.map((row) => row.subgroup_label))) expect(page).toContain(`<h4>${escapeHtml(label ?? "")} `);
+    for (const group of report.groups) expect(page).toContain(`<section class="proof-group" id="${group.id}"`);
+  });
+
+  it("counts each status as the report does, and never shows more proved cells than it has", () => {
+    for (const status of CELL_STATUSES) expect([status, count(page, `<td data-label="`) && count(page, ` data-s="${status}"`)]).toEqual([status, report.summary.cells_by_status[status]]);
+    expect(count(page, " data-s=")).toBe(report.summary.total_cells);
+    expect(count(page, " data-conflict")).toBe(report.summary.disagreement_warnings);
+    expect(count(page, " data-drift")).toBe(report.summary.client_drift_cells);
+    // The choices that narrow the table say how many rows each leaves.
+    for (const status of CELL_STATUSES) {
+      const left = rows.filter((row) => cellsOf(row).some((cell) => cell.status === status)).length;
+      if (left === 0) expect(page).not.toContain(`id="pf-${status}"`);
+      else expect(page).toMatch(new RegExp(`id="pf-${status}"><span><span class="pmark ${status}">[^<]+</span> <b>${left}</b>`));
+    }
+    expect(page).toContain(`<dt>Rows in scope</dt><dd>${rows.length}<small>`);
+    expect(markdown).toContain(`- Rows in scope: ${rows.length} of them ${report.summary.present_rows} in the dataset, ${report.summary.missing_scope_rows} not found`);
+  });
+
+  it("gives each cell its evidence: the address, the day it was read, confirmed or measured, and the proof of a cache lifetime", () => {
+    let addresses = 0;
+    let confirmed = 0;
+    for (const row of rows) {
+      const built = cellHtmls(rowHtml(page, row.ref));
+      cellsOf(row).forEach((cell, at) => {
+        const where = `${row.ref} ${cell.quantity}`;
+        const shown = built[at]!;
+        if (cell.evidence_url !== null) {
+          addresses += 1;
+          expect(shown, where).toContain(`href="${escapeHtml(cell.evidence_url)}"`);
+          expect(markdown, where).toContain(`](${cell.evidence_url})`);
+        }
+        if (cell.provider_docs_page?.confirmed) {
+          confirmed += 1;
+          expect(shown, where).toContain(`confirmed <span class="date">${cell.provider_docs_page.confirmed}</span>`);
+          expect(shown, where).toContain(`<dt>Read</dt><dd><span class="date">${cell.provider_docs_page.read}</span></dd>`);
+        } else if (cell.date !== null && cell.source !== null) expect(shown, where).toContain(`<span class="date">${cell.date}</span>`);
+        if (cell.quantity === "price" && cell.price_from !== null) expect(shown, where).toContain(`<a href="${escapeHtml(entryHref(cell.price_from))}#price">`);
+        if (cell.disagreement_note !== null) expect(shown, where).toContain('<p class="pwarn"><strong>Sources differ.</strong>');
+        if (cell.client_drift) expect(shown, where).toContain("pi.dev differs");
+        if (cell.pending_note !== null) expect(shown, where).toContain(escapeHtml(cell.pending_note.note));
+        if ((cell.quantity === "cache_short" || cell.quantity === "cache_long") && cell.proof !== null) {
+          for (const url of cell.proof.evidence_urls) expect(shown, where).toContain(`href="${escapeHtml(url)}"`);
+          for (const tokens of cell.proof.prompt_tokens) expect(shown, where).toContain(tokens.toLocaleString("en-US"));
+          for (const client of [...cell.proof.clients_present, ...cell.proof.clients_missing]) expect(shown, where).toContain(escapeHtml(client.label));
+          for (const reason of cell.proof.unmet_reasons) expect(shown.toLowerCase(), where).toContain(escapeHtml(reason).toLowerCase());
+          // A lifetime whose proof is not met is never shown as proved.
+          if (!cell.proof.met) expect(shown, where).not.toContain("pmark proved");
+        }
+      });
+      if (row.override_notice !== null) expect(rowHtml(page, row.ref), row.ref).toContain(escapeHtml(row.override_notice.slice(1)));
+    }
+    expect(addresses).toBeGreaterThan(50);
+    expect(confirmed).toBeGreaterThan(0);
+    // The warning the owner asked to see: a proved lifetime whose measurement and documentation differ.
+    const warned = cells.filter((cell) => cell.status === "proved" && cell.disagreement_note !== null);
+    for (const cell of warned) expect(page).toContain(escapeHtml(cell.disagreement_note!.replace(/^Sources disagree:\s*/, "").slice(1)));
+  });
+
+  it("shows the checks behind the table from the report: the providers' pages, the clients' command, what is postponed", () => {
+    const pages = report.summary.provider_docs_pages;
+    expect(page).toContain(`<b>${pages.confirmed}</b> of ${pages.total} ${pages.total === 1 ? "page" : "pages"} confirmed against the live page`);
+    for (const set of report.provider_docs) {
+      expect(page).toContain(`<code>${set.id}</code>`);
+      for (const docs of set.pages) {
+        expect(page, docs.url).toContain(`href="${escapeHtml(docs.url)}"`);
+        if (docs.confirmed !== null) expect(markdown, docs.url).toContain(`| ${docs.read} | ${docs.confirmed} | Confirmed |`);
+      }
+    }
+    expect(page).toContain(`data-copy="${report.client_consistency.command}"`);
+    expect(page).toContain(`data-copy="${report.client_consistency.offline_command}"`);
+    for (const client of report.client_consistency.clients) expect(page).toContain(`<code>${client}</code>`);
+    expect(report.client_consistency.examples_sha256).not.toBeNull();
+    expect(page).toContain(report.client_consistency.examples_sha256!);
+    expect(page).toContain(`${report.client_consistency.examples_case_count} cases`);
+    expect(report.postponed.length).toBeGreaterThan(0);
+    for (const item of report.postponed) expect(page).toContain(escapeHtml(item.note));
+    for (const note of report.groups.flatMap((group) => group.route_notes)) expect(page).toContain(escapeHtml(note.note));
+  });
+
+  it("prints the dataset's version and no publication time, so that the file changes only with the data", () => {
+    expect(page).toContain(`Dataset <code>${report.dataset_version}</code>`);
+    expect(html).not.toContain(report.generated_at);
+    expect(markdown).not.toContain(report.generated_at);
+    expect(page).toContain(`<a href="${PROOF}index.html.md">This page as markdown</a>`);
+    expect(html).toContain(`<link rel="canonical" href="${SITE}${PROOF}">`);
+    expect(html).toContain(`<link rel="alternate" type="text/markdown" href="${SITE}${PROOF}index.html.md">`);
+    expect(markdown.startsWith("---\ntitle: ")).toBe(true);
+    expect(markdown).toContain(`canonical: ${SITE}${PROOF}`);
+  });
+
+  it("says nothing about what a plan allows, on the page or in its twin", () => {
+    const text = page.replace(/<[^>]+>/g, " ");
+    expect(FORBIDDEN_WORDS.exec(text)?.[0]).toBeUndefined();
+    expect(FORBIDDEN_WORDS.exec(markdown)?.[0]).toBeUndefined();
+    // Attributes are read aloud and copied too.
+    expect(FORBIDDEN_WORDS.exec(page)?.[0]).toBeUndefined();
+  });
+
+  it("is well formed: unique ids, a name on every fold, the filter in a form the twin leaves out, no script of its own", () => {
+    const ids = [...page.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+    expect(ids.length).toBe(new Set(ids).size);
+    expect(count(page, "<details class=\"pev\"><summary aria-label=\"Evidence: ")).toBe(count(page, '<details class="pev">'));
+    expect(count(page, "<form ")).toBe(1);
+    expect(page.slice(page.indexOf("<form "), page.indexOf("</form>"))).toContain('name="proof-show" id="pf-all" checked');
+    expect(markdown).not.toContain("Any status");
+    expect(page).not.toContain("<script");
+    expect(count(page, '<th scope="row">')).toBeGreaterThanOrEqual(rows.length);
+  });
+
+  it("is linked from the methodology, listed for agents and crawlers, and passed through by the Worker", () => {
+    const methodology = readFileSync(join(dist, "docs/methodology/index.html"), "utf8");
+    expect(count(main(methodology), `<a href="${PROOF}">How we know</a>`)).toBe(2);
+    expect(readFileSync(join(dist, "docs/methodology/index.html.md"), "utf8")).toContain(`[How we know](${SITE}${PROOF})`);
+    expect(html).toContain(`<a href="${PROOF}">How we know</a>`);
+    expect(html).toMatch(/<a href="\/docs\/methodology\/" aria-current="page"[^>]*>Methodology<\/a>/);
+    expect(FIXED_PAGES).toContain(PROOF);
+    expect(WORKER_PAGES.has(PROOF)).toBe(true);
+    expect(readFileSync(join(dist, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${PROOF}</loc>`);
+    expect(readFileSync(join(dist, "llms.txt"), "utf8")).toContain(`- [How we know](${SITE}${PROOF}index.html.md): `);
+  });
+});
+
+describe("the Worker", () => {
+  /** Every file a file imports, followed from file to file: the relative imports and re-exports of TypeScript sources. */
+  const reached = (starts: readonly string[]): Set<string> => {
+    const seen = new Set<string>();
+    const walk = (file: string): void => {
+      if (seen.has(file) || !existsSync(file)) return;
+      seen.add(file);
+      const source = readFileSync(file, "utf8");
+      for (const match of source.matchAll(/(?:import|export)\s[^;]*?from\s+["'](\.[^"']+)["']|import\(\s*["'](\.[^"']+)["']\s*\)|import\s+["'](\.[^"']+)["']/g)) {
+        const target = resolve(dirname(file), (match[1] ?? match[2] ?? match[3])!);
+        if (target.endsWith(".ts")) walk(target);
+      }
+    };
+    for (const start of starts) walk(start);
+    return seen;
+  };
+
+  it("bundles nothing of the proof report or its page, through any import", () => {
+    const starts = [
+      ...readdirSync(join(ROOT, "worker")).filter((file) => file.endsWith(".ts")).map((file) => join(ROOT, "worker", file)),
+      join(ROOT, "src/core/v2/api.ts"),
+      join(ROOT, "src/core/v2/routes.ts"),
+      join(ROOT, "src/core/v2/worker-index.ts"),
+    ];
+    const files = [...reached(starts)].map((file) => file.slice(ROOT.length + 1));
+    expect(files).toContain("worker/index.ts");
+    expect(files).toContain("src/core/served-pages.ts");
+    expect(files.filter((file) => /proof-|\/pages\.ts$|scripts\//.test(file))).toEqual([]);
+    for (const start of starts) expect(readFileSync(start, "utf8"), start).not.toMatch(/proof-(report|scope|dataset|api|view)/);
+  });
+});

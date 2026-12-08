@@ -1593,7 +1593,13 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    articles are the one kind of page that is not: authored text that reads no dataset and has no path in the API,
    compiled by step 2 and set into the same shell here (`/articles/`, each `/articles/{slug}/`, their twins and the
    feed `/articles/feed.xml`; `src/core/articles.ts`). The working-day benchmark's pages are made here like every
-   page of the data (`/benchmarks/working-day/`, its methodology, and a page per run of the API's index). The pages
+   page of the data (`/benchmarks/working-day/`, its methodology, and a page per run of the API's index). So is the
+   proof table, `/docs/proof/` ("How we know"): `proofDataset` (`src/core/v2/proof-api.ts`) asks the API for the meta,
+   the providers of the proof scope, their entries with evidence and evaluations, their readings and the worked
+   examples; `buildProofReport` (`src/core/v2/proof-report.ts`) makes the report and `proofHtml`
+   (`src/core/proof-view.ts`) the page, with no number or status of its own; its rows are narrowed by the stylesheet
+   alone (radio buttons and `:has()`), with no script. The page states the dataset version it reports on and no
+   publication time. None of these modules is imported by the Worker (`tests/proof-page.test.ts`). The pages
    and sitemaps of an earlier build go first, so a provider, model or entry that left the data has no file. The step
    states how many pages, how long it took and the most memory it held. Two files that would have one address (an
    entry whose id ends in `.md` or `.html`, or two ids that differ only in case) stop the one that came second, not the
@@ -1766,7 +1772,7 @@ are served on `www` and plain http as they are, each naming `https://providers.d
   `/providers/anthropic/index.html.md`, `/models/openai/gpt-6.1-terra/index.html.md`, `/evidence/index.html.md`,
   `/docs/methodology/index.html.md`), `.md` after an entry's address (`/entries/anthropic/claude-opus-5-5.md`). A
   list's markdown is the whole list, as its page. The pages the Worker answers (`/`, `/evidence/`, `/calculator/`, `/docs/api/`,
-  `/docs/methodology/`, `/docs/licensing/`, `/docs/contributing/`: `WORKER_PAGES` in `src/core/served-pages.ts`) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
+  `/docs/methodology/`, `/docs/licensing/`, `/docs/contributing/`, `/docs/proof/`: `WORKER_PAGES` in `src/core/served-pages.ts`) also answer in markdown at their own address to `?format=markdown` and to an `Accept` header that names
   `text/markdown` with a quality above 0 and not below that of `text/html` (in either order; `*/*` alone, no header,
   or `text/markdown;q=0` get HTML), with `Vary: Accept`. A page of an entry, a provider or a model is a file served
   without the Worker, so it answers in HTML only; its markdown is at its own address, named in the page's head
