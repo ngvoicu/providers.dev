@@ -181,6 +181,34 @@
     "sendSessionAffinityHeaders": true
    }
   },
+  "amazon/ergo-1.0:tee": {
+   "type": "chat",
+   "id": "amazon/ergo-1.0:tee",
+   "name": "Amazon Ergo (TEE)",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null
+   },
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0.765,
+    "output": 2.385,
+    "cacheRead": 0.027004,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 131072,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
+   }
+  },
   "amazon/nova-2-lite-v1": {
    "type": "chat",
    "id": "amazon/nova-2-lite-v1",
@@ -2412,13 +2440,13 @@
     "text"
    ],
    "cost": {
-    "input": 0.06,
-    "output": 0.18,
-    "cacheRead": 0.015,
+    "input": 0.0458,
+    "output": 0.27,
+    "cacheRead": 0.035,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 384000,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -2563,9 +2591,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.3,
+    "input": 0.2696,
     "output": 4.4,
-    "cacheRead": 0.3,
+    "cacheRead": 0.27,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2599,7 +2627,7 @@
     "image"
    ],
    "cost": {
-    "input": 0.0503,
+    "input": 0.05,
     "output": 0.48,
     "cacheRead": 0.018,
     "cacheWrite": 0
@@ -12969,17 +12997,17 @@
     "image"
    ],
    "cost": {
-    "input": 0.32,
-    "output": 1.28,
-    "cacheRead": 0.064,
-    "cacheWrite": 0.4,
+    "input": 0.2208,
+    "output": 0.8808,
+    "cacheRead": 0.0448,
+    "cacheWrite": 0.2752,
     "tiers": [
      {
       "inputTokensAbove": 256000,
-      "input": 0.96,
-      "output": 3.84,
-      "cacheRead": 0.192,
-      "cacheWrite": 1.2
+      "input": 0.6608,
+      "output": 2.6408,
+      "cacheRead": 0.1328,
+      "cacheWrite": 0.8256
      }
     ]
    },
@@ -13174,10 +13202,10 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.47,
-    "cacheRead": 0.016,
-    "cacheWrite": 0
+    "input": 0.113,
+    "output": 0.382,
+    "cacheRead": 0.014,
+    "cacheWrite": 0.177
    },
    "contextWindow": 1000000,
    "maxTokens": 131072,
@@ -15489,40 +15517,6 @@
     "sendSessionAffinityHeaders": true
    }
   },
-  "z-ai/glm-5.2:tee": {
-   "type": "chat",
-   "id": "z-ai/glm-5.2:tee",
-   "name": "Z.ai: GLM 5.2 (TEE)",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": true,
-   "thinkingLevelMap": {
-    "off": "none",
-    "minimal": null,
-    "low": null,
-    "medium": null,
-    "high": "high",
-    "xhigh": "xhigh",
-    "max": null
-   },
-   "input": [
-    "text"
-   ],
-   "cost": {
-    "input": 0.55,
-    "output": 1.75,
-    "cacheRead": 0.055,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 65535,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
-   }
-  },
   "z-ai/glm-5.3": {
    "type": "chat",
    "id": "z-ai/glm-5.3",
@@ -16228,9 +16222,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.3,
-    "output": 4.4,
-    "cacheRead": 0.3,
+    "input": 0.26928,
+    "output": 0.80784,
+    "cacheRead": 0.008568,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,

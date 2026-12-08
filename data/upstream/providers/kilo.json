@@ -471,6 +471,71 @@
    "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
+  "amazon/ergo-1.0:tee": {
+   "id": "amazon/ergo-1.0:tee",
+   "name": "Amazon Ergo (TEE)",
+   "description": "Amazon Ergo is an open-weight agentic reasoning model built for enterprise agent and software development work. It is a mixture-of-experts transformer with 1.1T total and 55B active parameters. The weights...",
+   "type": "chat",
+   "family": "ergo",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.85,
+      "cache": {
+       "read": 0.030005
+      }
+     },
+     "output": {
+      "price": 2.65
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
   "amazon/nova-2-lite-v1": {
    "id": "amazon/nova-2-lite-v1",
    "name": "Amazon: Nova 2 Lite",
@@ -4496,13 +4561,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.0458,
       "cache": {
-       "read": 0.015
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.27
      }
     }
    },
@@ -8282,7 +8347,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -8597,6 +8662,78 @@
      },
      "output": {
       "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image",
+     "text",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-01",
+   "last_updated": "2026-04-02",
+   "recommended_api": "chat-completions"
+  },
+  "google/gemma-4-31b-it:tee": {
+   "id": "google/gemma-4-31b-it:tee",
+   "name": "Google: Gemma 4 31B (TEE)",
+   "description": "Gemma 4 31B Instruct is Google DeepMind's 30.7B dense multimodal model supporting text and image input with text output. Features a 256K token context window, configurable thinking/reasoning mode, native function...",
+   "type": "chat",
+   "family": "gemma",
+   "canonical_id": "google/gemma-4-31b-it",
+   "release_date": "2026-04-02",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.012
+      }
+     },
+     "output": {
+      "price": 0.37
      }
     }
    },
@@ -24571,13 +24708,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0425,
+      "price": 0.041,
       "cache": {
-       "read": 0.03825
+       "read": 0.037
       }
      },
      "output": {
-      "price": 0.0625
+      "price": 0.061
      }
     }
    },
@@ -31800,76 +31937,6 @@
    "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
-  "z-ai/glm-5.2:tee": {
-   "id": "z-ai/glm-5.2:tee",
-   "name": "Z.ai: GLM 5.2 (TEE)",
-   "description": "GLM 5.2 is a large-scale reasoning model from Z.ai. It supports text input and output with a 1M-token context window, and is suited for long-horizon agent workflows, project-level software engineering,...",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
-   "limit": {
-    "context": 1048576,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.55,
-      "cache": {
-       "read": 0.055
-      }
-     },
-     "output": {
-      "price": 1.75
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-13",
-   "recommended_api": "chat-completions"
-  },
   "z-ai/glm-5.3": {
    "id": "z-ai/glm-5.3",
    "name": "GLM-5.3",
@@ -33086,13 +33153,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.0458,
       "cache": {
-       "read": 0.015
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.27
      }
     }
    },

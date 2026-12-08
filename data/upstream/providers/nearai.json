@@ -2242,6 +2242,7 @@
    "type": "decision",
    "family": "levanto-sage",
    "canonical_id": "levanto/levanto-sage-2",
+   "status": "deprecated",
    "release_date": "2026-11-02",
    "limit": {
     "context": 32768
@@ -2266,6 +2267,61 @@
      },
      "output": {
       "price": 2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://cloud-api.near.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-02",
+   "recommended_api": "systemone"
+  },
+  "levanto/sage2": {
+   "id": "levanto/sage2",
+   "name": "Levanto Sage 2",
+   "description": "Decision model that answers typed yes/no, choice, scale, sort and tag questions with calibrated probabilities, with streaming decisions and extraction",
+   "type": "decision",
+   "family": "levanto-sage",
+   "canonical_id": "levanto/levanto-sage-2",
+   "release_date": "2026-11-02",
+   "limit": {
+    "context": 32768
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.1
+     },
+     "output": {
+      "price": 1
      }
     }
    },

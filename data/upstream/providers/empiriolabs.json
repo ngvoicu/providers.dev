@@ -1650,6 +1650,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -1668,7 +1671,7 @@
      "input": {
       "price": 1.9,
       "cache": {
-       "read": 1.9
+       "read": 0.44
       }
      },
      "output": {
@@ -3525,13 +3528,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.4,
       "cache": {
-       "read": 0.8
+       "read": 0.4
       }
      },
      "output": {
-      "price": 4.4
+      "price": 2.2
      }
     }
    },
@@ -3608,13 +3611,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.8,
+      "price": 1.4,
       "cache": {
-       "read": 2.8
+       "read": 1.4
       }
      },
      "output": {
-      "price": 16.6
+      "price": 8.3
      }
     }
    },
@@ -5230,6 +5233,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -5254,7 +5260,7 @@
      "input": {
       "price": 0.27,
       "cache": {
-       "read": 0.27
+       "read": 0.054
       },
       "overrides": [
        {
@@ -5265,7 +5271,7 @@
         },
         "price": 0.54,
         "cache": {
-         "read": 0.54
+         "read": 0.108
         }
        }
       ]
@@ -5343,6 +5349,9 @@
     "output": 128000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
@@ -5367,7 +5376,7 @@
      "input": {
       "price": 0.11,
       "cache": {
-       "read": 0.11
+       "read": 0.022
       },
       "overrides": [
        {
@@ -5378,7 +5387,7 @@
         },
         "price": 0.22,
         "cache": {
-         "read": 0.22
+         "read": 0.044
         }
        }
       ]
