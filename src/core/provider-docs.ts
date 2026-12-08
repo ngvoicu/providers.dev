@@ -16,6 +16,9 @@ const isoDateOrInstant = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z)?$/, "Use a date like 2027-03-01 or a UTC instant like 2027-03-01T08:00:00Z");
 const ttlKey = z.string().regex(/^\d+[mh]$/, "A lifetime as the request control writes it: 5m, 1h, 30m, 12h");
+const nonEmptyModelKey = z.string().refine((text) => text.length > 0 && text === text.trim(), "A model id must be non-empty without leading or trailing whitespace");
+const nonEmptyReason = z.string().refine((text) => text.trim().length > 0, "A reason must be a non-empty string");
+const boundMs = (value: string): number => Date.parse(value.length === 10 ? `${value}T00:00:00Z` : value);
 /**
  * A price as written in the file: a plain decimal of US dollars with at most six places, the precision the site
  * publishes. It is read from its text (`parseDocsYaml`), never from the float a YAML parser makes of it, so a price with
@@ -151,6 +154,8 @@ export const ProviderDocsFile = z
     pages: z.record(pageId, z.strictObject({ url: z.url(), read: isoDate })),
     /** One record per published entry of the set's providers, by its model id. */
     models: z.record(z.string().min(1), DocsRecord).default({}),
+    /** Published entries of the set's providers intentionally left out of `models`, mapped `<model_id> -> reason`. */
+    unrecorded: z.record(nonEmptyModelKey, nonEmptyReason).default({}),
     /** What a page says in a sentence, word for word: a link as its text, no bold marks. Optional `control` names the override/request control guarded by the sentence. */
     quotes: z.array(z.strictObject({ page: pageId, states: z.enum(QUOTED), text: z.string().min(1), control: z.string().min(1).optional() })).default([]),
     /** Rows of the pages' tables that have no record, each with its reason. */
@@ -169,6 +174,11 @@ export const ProviderDocsFile = z
       if (value === undefined) return;
       if (!quoted.get(states)?.has(on)) ctx.addIssue({ code: "custom", path, message: `${states} rests on a sentence of the page "${on}": it needs its quote under quotes.` });
     };
+    for (const id of Object.keys(file.unrecorded)) {
+      if (Object.hasOwn(file.models, id)) {
+        ctx.addIssue({ code: "custom", path: ["unrecorded", id], message: `Model "${id}" cannot appear in both models and unrecorded.` });
+      }
+    }
     for (const [id, record] of Object.entries(file.models)) {
       const at = (...rest: (string | number)[]): (string | number)[] => ["models", id, ...rest];
       if (record.limits) page(record.limits.page, at("limits", "page"));
@@ -190,6 +200,51 @@ export const ProviderDocsFile = z
         }
         if (record.price.fast && record.price.service_tiers?.some((tier) => tier.tier === "fast")) {
           ctx.addIssue({ code: "custom", path: at("price", "service_tiers"), message: 'Use either price.fast or a service_tiers entry with tier "fast", not both.' });
+        }
+        const byTier = new Map<string, { index: number; start: number; end: number }[]>();
+        (record.price.service_tiers ?? []).forEach((tier, index) => {
+          const start = tier.from === undefined ? -Infinity : boundMs(tier.from);
+          const end = tier.before === undefined ? Infinity : boundMs(tier.before);
+          if (Number.isNaN(start)) {
+            ctx.addIssue({ code: "custom", path: at("price", "service_tiers", index, "from"), message: `Invalid date "${tier.from}".` });
+            return;
+          }
+          if (Number.isNaN(end)) {
+            ctx.addIssue({ code: "custom", path: at("price", "service_tiers", index, "before"), message: `Invalid date "${tier.before}".` });
+            return;
+          }
+          if (start >= end) {
+            ctx.addIssue({ code: "custom", path: at("price", "service_tiers", index), message: `service_tiers "${tier.tier}" has from (${tier.from}) on or after before (${tier.before}).` });
+            return;
+          }
+          const seen = byTier.get(tier.tier) ?? [];
+          for (const prev of seen) {
+            if (start < prev.end && prev.start < end) {
+              ctx.addIssue({
+                code: "custom",
+                path: at("price", "service_tiers", index),
+                message: `Overlapping service_tiers entries for "${tier.tier}" (entries ${prev.index + 1} and ${index + 1}) would compound multipliers.`,
+              });
+              break;
+            }
+          }
+          seen.push({ index, start, end });
+          byTier.set(tier.tier, seen);
+        });
+        if (file.id === "anthropic-docs") {
+          record.price.rows.forEach((row, rowIndex) => {
+            const has5m = row.cache_write_5m !== undefined || (row.cache_write !== undefined && Object.hasOwn(row.cache_write, "5m"));
+            const has1h = row.cache_write_1h !== undefined || (row.cache_write !== undefined && Object.hasOwn(row.cache_write, "1h"));
+            if (!has5m) {
+              ctx.addIssue({ code: "custom", path: at("price", "rows", rowIndex, "cache_write_5m"), message: "anthropic-docs price rows must specify 5m cache write (cache_write_5m or cache_write.5m)." });
+            }
+            if (!has1h) {
+              ctx.addIssue({ code: "custom", path: at("price", "rows", rowIndex, "cache_write_1h"), message: "anthropic-docs price rows must specify 1h cache write (cache_write_1h or cache_write.1h)." });
+            }
+            if (row.cache_read === undefined) {
+              ctx.addIssue({ code: "custom", path: at("price", "rows", rowIndex, "cache_read"), message: "anthropic-docs price rows must specify cache_read." });
+            }
+          });
         }
       }
     }

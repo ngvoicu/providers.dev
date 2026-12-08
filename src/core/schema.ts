@@ -1091,6 +1091,7 @@ export interface Issue {
     | "provider-docs-differs"
     | "effort-statement-differs"
     | "provider-docs-unrecorded"
+    | "provider-docs-unrecorded-orphan"
     | "provider-docs-orphan"
     | "provider-docs-not-applied"
     | "provider-docs-withdrawn"

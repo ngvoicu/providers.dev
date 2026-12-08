@@ -8,7 +8,8 @@
 # Entries named by a hand override in data/authored/overrides/openai.yaml are left untouched by the build (one notice
 # per entry, `provider-docs-not-applied`), while still checked against the live pages here.
 #
-# Multimodal/audio/image/live/realtime/transcription entries are left unrecorded for now (not text-only token tables).
+# Multimodal/audio/image/live/realtime/transcription entries are explicitly listed under `unrecorded` (not text-only
+# token tables; published from models.dev) so any new unlisted openai/* entry still raises `provider-docs-unrecorded`.
 # When a page changes: read it again, change the values and its `read`, and replace its copy in
 # tests/fixtures/provider-docs/openai/, which tests/provider-docs-openai.test.ts checks the file against.
 id: openai-docs
@@ -510,3 +511,21 @@ not_taken:
       - text-embedding-ada-002
       - omni-moderation-latest
     reason: Embedding and moderation models outside the published chat catalog.
+
+unrecorded:
+  gpt-audio-1.5: Audio + text grouped pricing table (non-chat); published from models.dev.
+  gpt-image-2: Image + text grouped pricing table (non-chat); published from models.dev.
+  gpt-image-2.5-flare: Image + text grouped pricing table (non-chat); published from models.dev.
+  gpt-image-2.5-sunburst: Image + text grouped pricing table (non-chat); published from models.dev.
+  gpt-image-2.6-flare: Image + text grouped pricing table (non-chat); published from models.dev.
+  gpt-image-2.6-sunburst: Image + text grouped pricing table (non-chat); published from models.dev.
+  gpt-live-1: Live session-minute pricing table (non-chat); published from models.dev.
+  gpt-live-1.1: Live session-minute pricing table (non-chat); published from models.dev.
+  gpt-live-transcribe: Per-minute live transcription grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-1.5: Audio + text + image grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-2: Audio + text + image grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-2.1: Audio + text + image grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-2.1-mini: Audio + text + image grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-translate: Per-minute live translation grouped pricing table (non-chat); published from models.dev.
+  gpt-realtime-whisper: Per-minute live transcription grouped pricing table (non-chat); published from models.dev.
+  gpt-transcribe: Per-minute transcription grouped pricing table (non-chat); published from models.dev.

@@ -1106,7 +1106,17 @@ export function resolve(input: ResolveInput): ResolveResult {
     if (modelEntries.length > 0) {
       for (const provider of file.providers) {
         for (const modelId of Object.keys(catalog[provider]?.models ?? {}).sort()) {
-          if (!(modelId in file.models)) issues.push({ level: "warning", code: "provider-docs-unrecorded", target: `${provider}/${modelId}`, message: `${provider}/${modelId} is an entry of a provider ${file.id} speaks for, and the file has no record of it. Read its pages into the file.` });
+          if (!Object.hasOwn(file.models, modelId) && !Object.hasOwn(file.unrecorded, modelId)) {
+            issues.push({ level: "warning", code: "provider-docs-unrecorded", target: `${provider}/${modelId}`, message: `${provider}/${modelId} is an entry of a provider ${file.id} speaks for, and the file has no record of it. Read its pages into the file.` });
+          }
+        }
+      }
+    }
+    for (const modelId of Object.keys(file.unrecorded).sort()) {
+      for (const provider of file.providers) {
+        const providerModels = catalog[provider]?.models;
+        if (!providerModels || !Object.hasOwn(providerModels, modelId)) {
+          issues.push({ level: "notice", code: "provider-docs-unrecorded-orphan", target: `${provider}/${modelId}`, message: `${file.id} lists ${modelId} under unrecorded, and ${provider} has no such entry. Remove it from unrecorded.` });
         }
       }
     }

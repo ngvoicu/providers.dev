@@ -750,10 +750,21 @@ export function checkAnthropicPage(input: {
           const prefix = price.rows.length > 1 ? `rows[${bandIndex}].` : "";
           const w5 = band.cache_write_5m ?? band.cache_write?.["5m"];
           const w1 = band.cache_write_1h ?? band.cache_write?.["1h"];
+          const checkRequiredDollarCell = (field: string, rawCell: string, authoredDecimal: string | undefined): void => {
+            if (authoredDecimal === undefined) {
+              totalFacts += 1;
+              parts.push("unreadable");
+              const reason = `${modelId} Model pricing ${field}: authored price row omits ${field}`;
+              unreadable.push({ target: `${modelId}#price.${field}`, reason });
+              unreadNotes.push(reason);
+              return;
+            }
+            checkDollarCell("Model pricing", field, rawCell, authoredDecimal);
+          };
           checkDollarCell("Model pricing", `${prefix}input`, cells[1]!, band.input);
-          if (w5 !== undefined) checkDollarCell("Model pricing", `${prefix}cache_write_5m`, cells[2]!, w5);
-          if (w1 !== undefined) checkDollarCell("Model pricing", `${prefix}cache_write_1h`, cells[3]!, w1);
-          if (band.cache_read !== undefined) checkDollarCell("Model pricing", `${prefix}cache_read`, cells[4]!, band.cache_read);
+          checkRequiredDollarCell(`${prefix}cache_write_5m`, cells[2]!, w5);
+          checkRequiredDollarCell(`${prefix}cache_write_1h`, cells[3]!, w1);
+          checkRequiredDollarCell(`${prefix}cache_read`, cells[4]!, band.cache_read);
           checkDollarCell("Model pricing", `${prefix}output`, cells[5]!, band.output);
         }
       }

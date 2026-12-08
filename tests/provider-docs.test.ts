@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { docsCost, parseDocsYaml, ProviderDocsFile, pageText, type DocsRecord } from "../src/core/provider-docs.ts";
+import { checkAnthropicPage } from "../src/core/provider-docs/anthropic.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { ext, type AccessRules, type Catalog, type UpstreamCatalog } from "../src/core/schema.ts";
 import { sourceName } from "../src/core/safe-view.ts";
@@ -187,6 +188,100 @@ describe("the schema of a set", () => {
   function base() {
     return { rows: [{ input: "1", output: "2", cache_write_5m: "1.25", cache_write_1h: "2", cache_read: "0.1" }] };
   }
+
+  it("validates unrecorded keys, non-empty reasons, and disjointness from models", () => {
+    const model = { row: "M", limits: { page: "p", context_window: 1000 } };
+    expect(ProviderDocsFile.safeParse({ ...minimal, models: { m: model }, unrecorded: { "audio-1": "Non-chat audio table." } }).success).toBe(true);
+    // Overlap between models and unrecorded fails schema validation.
+    const overlap = ProviderDocsFile.safeParse({ ...minimal, models: { m: model }, unrecorded: { m: "Duplicate." } });
+    expect(overlap.success).toBe(false);
+    // Empty or whitespace-only reason fails.
+    expect(ProviderDocsFile.safeParse({ ...minimal, unrecorded: { "audio-1": "" } }).success).toBe(false);
+    expect(ProviderDocsFile.safeParse({ ...minimal, unrecorded: { "audio-1": "   " } }).success).toBe(false);
+    // Empty or padded model key fails.
+    expect(ProviderDocsFile.safeParse({ ...minimal, unrecorded: { "": "Empty key." } }).success).toBe(false);
+    expect(ProviderDocsFile.safeParse({ ...minimal, unrecorded: { " audio-1 ": "Padded key." } }).success).toBe(false);
+  });
+
+  it("keeps anthropic-docs PriceRow cache columns required in schema and live-page reader", () => {
+    const anthropicMeta = { id: "anthropic-docs", name: "Anthropic's documentation", providers: ["anthropic"], pages: minimal.pages };
+    expect(
+      ProviderDocsFile.safeParse({
+        ...anthropicMeta,
+        models: { c: { row: "Claude", price: { page: "p", rows: [{ input: "4", output: "20" }] } } },
+      }).success,
+    ).toBe(false);
+    expect(
+      ProviderDocsFile.safeParse({
+        ...anthropicMeta,
+        models: { c: { row: "Claude", price: { page: "p", rows: [{ input: "4", output: "20", cache_write_5m: "5", cache_write_1h: "8" }] } } },
+      }).success,
+    ).toBe(false);
+    expect(
+      ProviderDocsFile.safeParse({
+        ...anthropicMeta,
+        models: { c: { row: "Claude", price: { page: "p", rows: [{ input: "4", output: "20", cache_read: "0.2", cache_write: { "5m": "5", "1h": "8" } }] } } },
+      }).success,
+    ).toBe(true);
+
+    // Direct reader call with an unvalidated row omitting cache columns reports unreadable rather than skipping them.
+    const unvalidated = {
+      ...file,
+      models: {
+        "claude-opus-5-5": {
+          ...file.models["claude-opus-5-5"]!,
+          price: { page: "pricing", rows: [{ input: "4", output: "20" }] },
+        },
+      },
+    };
+    const checked = checkAnthropicPage({
+      file: unvalidated,
+      pageId: "pricing",
+      fetched: {
+        ok: true,
+        fetchUrl: `${file.pages.pricing!.url}.md`,
+        finalUrl: `${file.pages.pricing!.url}.md`,
+        redirected: false,
+        httpStatus: 200,
+        contentType: "text/markdown",
+        format: "markdown",
+        body: page("pricing"),
+      },
+      today: "2026-12-07",
+      values: {},
+    });
+    expect(checked.status).toBe("unreadable");
+    expect(checked.unreadable.map((u) => u.target)).toEqual(
+      expect.arrayContaining([
+        "claude-opus-5-5#price.cache_write_5m",
+        "claude-opus-5-5#price.cache_write_1h",
+        "claude-opus-5-5#price.cache_read",
+      ]),
+    );
+  });
+
+  it("rejects duplicate unbounded, overlapping, or inverted service_tiers date windows for the same tier", () => {
+    const tierRow = { input: "16", output: "80" };
+    const datedQuotes = [{ page: "p", states: "tier_schedule" as const, text: "Schedule quote." }];
+    const withTiers = (service_tiers: unknown[], quotes = datedQuotes) =>
+      ProviderDocsFile.safeParse({
+        ...minimal,
+        quotes,
+        models: { m: { row: "M", price: { page: "p", rows: base().rows, service_tiers } } },
+      });
+
+    // Two unbounded entries for the same tier would compound multipliers.
+    expect(withTiers([{ tier: "ultrafast", rows: [tierRow] }, { tier: "ultrafast", rows: [tierRow] }], []).success).toBe(false);
+    // One unbounded and one bounded entry for the same tier overlap.
+    expect(withTiers([{ tier: "ultrafast", rows: [tierRow] }, { tier: "ultrafast", from: "2027-03-01", rows: [tierRow] }]).success).toBe(false);
+    // Two overlapping dated windows fail.
+    expect(withTiers([{ tier: "ultrafast", before: "2027-03-02", rows: [tierRow] }, { tier: "ultrafast", from: "2027-03-01", rows: [tierRow] }]).success).toBe(false);
+    // Inverted window (from >= before) fails.
+    expect(withTiers([{ tier: "ultrafast", from: "2027-03-01", before: "2027-03-01", rows: [tierRow] }]).success).toBe(false);
+    // Adjacent half-open windows [−∞, 2027-03-01) and [2027-03-01, +∞) pass, as do distinct unbounded tiers.
+    expect(withTiers([{ tier: "ultrafast", before: "2027-03-01", rows: [tierRow] }, { tier: "ultrafast", from: "2027-03-01", rows: [tierRow] }]).success).toBe(true);
+    expect(withTiers([{ tier: "priority", rows: [tierRow] }, { tier: "ultrafast", rows: [tierRow] }], []).success).toBe(true);
+  });
 });
 
 describe("the source provider-docs in the safe values", () => {
@@ -245,6 +340,28 @@ describe("the source provider-docs in the safe values", () => {
       ["provider-docs-differs", "lab/m#safe.input_window"],
       ["provider-docs-differs", "lab/m#safe.price"],
       ["provider-docs-differs", "lab-login/m#safe.price"],
+    ]);
+  });
+
+  it("suppresses provider-docs-unrecorded only for listed unrecorded ids, warns on new unlisted models, and notices stale entries", () => {
+    const imported = upstream();
+    imported.lab!.models.p = { id: "p", name: "P", limit: { context: 100000, output: 8000 }, cost: cost(1, 5) };
+    const withUnrecorded = ProviderDocsFile.parse({
+      ...docs,
+      unrecorded: {
+        n: "Non-chat pricing table; published from models.dev.",
+        gone: "Delisted model no longer in catalog.",
+      },
+    });
+    const made = resolve(input({ upstream: imported, providerDocs: [withUnrecorded] }));
+    expect(made.issues.filter((issue) => issue.code === "provider-docs-unrecorded").map((issue) => issue.target)).toEqual(["lab/p"]);
+    expect(made.issues.filter((issue) => issue.code === "provider-docs-unrecorded-orphan")).toEqual([
+      {
+        level: "notice",
+        code: "provider-docs-unrecorded-orphan",
+        target: "lab/gone",
+        message: "lab-docs lists gone under unrecorded, and lab has no such entry. Remove it from unrecorded.",
+      },
     ]);
   });
 

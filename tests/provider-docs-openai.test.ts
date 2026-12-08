@@ -485,8 +485,29 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       JSON.parse(readFileSync(join(site, "entries/openai/1.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>,
     );
 
-    // Zero disagreements with models.dev!
+    // Zero disagreements, zero unrecorded warnings, and zero warnings overall (only the 9 hand-override notices).
     expect(meta.issues.filter((i) => i.code === "provider-docs-differs")).toEqual([]);
+    expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded")).toEqual([]);
+    expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded-orphan")).toEqual([]);
+    expect(meta.issues.filter((i) => i.level === "warning")).toEqual([]);
+    expect(Object.keys(openaiFile.unrecorded).sort()).toEqual([
+      "gpt-audio-1.5",
+      "gpt-image-2",
+      "gpt-image-2.5-flare",
+      "gpt-image-2.5-sunburst",
+      "gpt-image-2.6-flare",
+      "gpt-image-2.6-sunburst",
+      "gpt-live-1",
+      "gpt-live-1.1",
+      "gpt-live-transcribe",
+      "gpt-realtime-1.5",
+      "gpt-realtime-2",
+      "gpt-realtime-2.1",
+      "gpt-realtime-2.1-mini",
+      "gpt-realtime-translate",
+      "gpt-realtime-whisper",
+      "gpt-transcribe",
+    ]);
 
     // Unoverridden entries receive provider-docs (and Codex reference entries follow).
     for (const ref of ["openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/chat-latest"]) {
@@ -551,6 +572,34 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     const afterTtl = applyDocsCheck(openaiFile, "gpt-6.2-sol", openaiFile.models["gpt-6.2-sol"]!, ttlSet);
     expect(afterTtl.record.cache?.lifetimes).toEqual(["30m"]);
     expect(afterTtl.withdrawn.map((w) => w.quantity)).toEqual(["cache_long"]);
+  });
+
+  it("still warns on a brand-new unlisted OpenAI model and notices a stale unrecorded entry", () => {
+    const dataDir = smallOpenAiDataDir();
+    const upstreamPath = join(dataDir, "upstream/providers/openai.json");
+    const doc = JSON.parse(readFileSync(upstreamPath, "utf8")) as { models: Record<string, Record<string, unknown>> };
+    doc.models["gpt-6.3-test"] = { ...structuredClone(doc.models["gpt-6.2-sol"]!), id: "gpt-6.3-test", name: "GPT-6.3 Test" };
+    writeFileSync(upstreamPath, JSON.stringify(doc));
+
+    const docsPath = join(dataDir, "authored/provider-docs/openai.yaml");
+    writeFileSync(
+      docsPath,
+      `${readFileSync(docsPath, "utf8").trimEnd()}\n  gpt-removed-audio: Stale entry no longer in upstream catalog.\n`,
+    );
+
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-08T12:00:00Z") });
+    expect(report.ok).toBe(true);
+    const rawMeta = JSON.parse(readFileSync(join(dataDir, "published/site/data/meta.json"), "utf8")) as Meta | { data: Meta };
+    const meta = "data" in rawMeta ? rawMeta.data : rawMeta;
+    expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded").map((i) => i.target)).toEqual(["openai/gpt-6.3-test"]);
+    expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded-orphan")).toEqual([
+      {
+        level: "notice",
+        code: "provider-docs-unrecorded-orphan",
+        target: "openai/gpt-removed-audio",
+        message: "openai-docs lists gpt-removed-audio under unrecorded, and openai has no such entry. Remove it from unrecorded.",
+      },
+    ]);
   });
 
   it("runProviderDocsCheck confirms openai-docs via stubbed fetch without re-dating anthropic-docs", async () => {
