@@ -170,7 +170,7 @@ export function bundleCheck(size: BundleSize, _entries = 0, limits: BundleLimits
     warnings.push(`${kib(size.bytes)} of ${kib(BUNDLE_LIMIT)} uncompressed (warning from ${kib(limits.warn)}; build stops at ${kib(limits.stop)}). The owner must decide how to keep room ${DESIGN_REF}.`);
   }
   if (limits.gzipStop !== undefined && size.gzip >= limits.gzipStop) {
-    stops.push(`This build's Worker bundle is ${kib(size.gzip)} gzipped in one stream (internal cap at ${kib(limits.gzipStop)}; Cloudflare retired the 3 MiB compressed limit, so only ${kib(BUNDLE_LIMIT)} uncompressed is enforced at upload). Nothing was deployed: the owner must decide whether to shrink the bundle or adjust the internal cap ${DESIGN_REF}.`);
+    stops.push(`This build's Worker bundle is ${kib(size.gzip)} gzipped in one stream (internal cap at ${kib(limits.gzipStop)}; Cloudflare retired the 3 MiB compressed limit, so only ${kib(BUNDLE_LIMIT)} uncompressed is enforced at upload). Nothing was deployed: the owner must decide whether to reduce the bundle or adjust the internal cap ${DESIGN_REF}.`);
   } else if (limits.gzipWarn !== undefined && size.gzip >= limits.gzipWarn) {
     warnings.push(`${kib(size.gzip)} gzipped in one stream (soft observability warning from ${kib(limits.gzipWarn)}; Cloudflare retired the 3 MiB compressed limit — only ${kib(BUNDLE_LIMIT)} uncompressed is enforced at upload). The owner decides whether to investigate growth ${DESIGN_REF}.`);
   }
