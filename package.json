@@ -16,6 +16,7 @@
     "check:clients": "node scripts/check-clients.ts",
     "check:docs": "node scripts/check-docs.ts",
     "openrouter:check": "node scripts/openrouter-check.ts",
+    "proof:report": "node scripts/proof-report.ts",
     "compare:readings": "node scripts/compare-readings.ts",
     "dev": "npm run build:drafts && CHOKIDAR_USEPOLLING=1 CHOKIDAR_INTERVAL=2000 wrangler dev",
     "build": "npm run data && node scripts/devin-check.ts && npm run build:site && node scripts/build-pages.ts && node scripts/count-files.ts",
