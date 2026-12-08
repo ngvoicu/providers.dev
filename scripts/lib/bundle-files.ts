@@ -2,10 +2,12 @@
 // head that names the publication, src/core/gzip-export.ts) and the parts of its bundle (src/core/bundle.ts),
 // written into data/published/bundle/ and placed in worker/generated/, from where the Worker imports them.
 import { constants, crc32, deflateRawSync } from "node:zlib";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ApiData } from "../../src/core/api.ts";
-import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts } from "../../src/core/bundle.ts";
+import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts, type BundleRow } from "../../src/core/bundle.ts";
+import { catalogRow } from "../../src/core/catalog-row.ts";
+import type { Summary } from "../../src/core/entries.ts";
 import { exportFrame, type ExportFrame } from "../../src/core/gzip-export.ts";
 import { readingDirectory } from "../../src/core/v2/api.ts";
 
@@ -55,15 +57,39 @@ export function publishedData(published: string, files: (path: string) => string
   };
 }
 
-/** The bundle files imported by worker/bundle.ts and worker/index.ts (legacy v1 models/exports are excluded). */
-const WORKER_BUNDLE_FILES = [BUNDLE_FILES.meta, BUNDLE_FILES.rows, BUNDLE_FILES.providers, BUNDLE_FILES.summaries] as const;
+/** Rewrite the Worker's `summaries.bin` slab to keep only `CatalogRow` fields, returning updated row offsets. */
+export function trimSummariesSlab(rows: readonly BundleRow[], summaries: Uint8Array): { rows: BundleRow[]; summaries: Uint8Array } {
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  const slices = rows.map((row) => {
+    const full = JSON.parse(decoder.decode(summaries.subarray(row.at, row.at + row.bytes))) as Summary;
+    return encoder.encode(JSON.stringify(catalogRow(full)));
+  });
+  const trimmed = new Uint8Array(slices.reduce((sum, slice) => sum + slice.byteLength, 0));
+  const nextRows: BundleRow[] = [];
+  let at = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const slice = slices[i]!;
+    trimmed.set(slice, at);
+    nextRows.push({ ...rows[i]!, at, bytes: slice.byteLength });
+    at += slice.byteLength;
+  }
+  return { rows: nextRows, summaries: trimmed };
+}
 
 /** The bundle of a published folder into the Worker's folder of generated modules (worker/generated/), whole or not at all. */
 export function placeBundle(published: string, generated: string): void {
   const next = `${generated}.tmp-${process.pid}`;
   rmSync(next, { recursive: true, force: true });
   mkdirSync(next, { recursive: true });
-  for (const name of WORKER_BUNDLE_FILES) copyFileSync(join(bundleDir(published), name), join(next, name));
+  const dir = bundleDir(published);
+  copyFileSync(join(dir, BUNDLE_FILES.meta), join(next, BUNDLE_FILES.meta));
+  copyFileSync(join(dir, BUNDLE_FILES.providers), join(next, BUNDLE_FILES.providers));
+  const rawRows = JSON.parse(readFileSync(join(dir, BUNDLE_FILES.rows), "utf8")) as BundleRow[];
+  const rawSummaries = readFileSync(join(dir, BUNDLE_FILES.summaries));
+  const trimmed = trimSummariesSlab(rawRows, new Uint8Array(rawSummaries.buffer, rawSummaries.byteOffset, rawSummaries.byteLength));
+  writeFileSync(join(next, BUNDLE_FILES.rows), JSON.stringify(trimmed.rows), "utf8");
+  writeFileSync(join(next, BUNDLE_FILES.summaries), trimmed.summaries);
   for (const part of ["meta", "index"]) copyFileSync(join(published, `v2/${part}.json`), join(next, `v2-${part}.txt`));
   rmSync(generated, { recursive: true, force: true });
   renameSync(next, generated);

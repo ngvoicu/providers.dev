@@ -1,8 +1,8 @@
 // Enhance the server-rendered table. Interactive queries fetch the internal same-origin `/_catalog/entries`
 // endpoint (which shares the exact v2 query index and row order of `/api/v2/entries` while hydrating rich Summary rows);
 // the visible JSON link and copy button always point to public `/api/v2/entries`.
+import type { CatalogRow } from "../core/catalog-row.ts";
 import type { Envelope } from "../core/catalog-view.ts";
-import type { Summary } from "../core/entries.ts";
 import { exact, type Today } from "../core/format.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT, type Query, type SortKey } from "../core/query.ts";
 import { rowHtml, tableHead } from "../core/render.ts";
@@ -141,7 +141,7 @@ async function render(): Promise<void> {
   try {
     const response = await fetch(endpoint, { cache: "no-cache", signal: request.signal });
     if (!response.ok) throw new Error(String(response.status));
-    const result = await response.json() as Envelope<Summary>;
+    const result = await response.json() as Envelope<CatalogRow>;
     if (active !== request) return;
     // Reload the surrounding API-derived counts, filters and footer if publication changed.
     if (result.meta.dataset_version !== table.dataset.version || result.meta.generated_at !== table.dataset.publication) {

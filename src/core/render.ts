@@ -17,6 +17,7 @@ import {
   type ProofClient,
   type RetentionProfile,
 } from "./cache.ts";
+import type { CatalogRow } from "./catalog-row.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import { pricingCitationView, type PromotionNote } from "./introductory.ts";
 import type { InputWindowMeasurement } from "./limits.ts";
@@ -248,7 +249,7 @@ export interface RowListed { note: string; source: string; fill: { input_window:
  * with the list's mark (a provider's page only). The entry's own value always comes first. A measured input window is
  * never displaced: where the entry has one, its safe value is that, and the listing states no window for it (API 1.6.1).
  */
-function limitCell(entry: Summary, quantity: "input_window" | "max_output", href: string, today: Today, listed: RowListed | undefined): string {
+function limitCell(entry: Pick<Summary, "ref" | "safe">, quantity: "input_window" | "max_output", href: string, today: Today, listed: RowListed | undefined): string {
   const fill = listed?.fill[quantity] ?? null;
   if (entry.safe[quantity].value === null && fill !== null) return `<span class="safe-cell listed-fill">${fill}</span>`;
   return listValue(entry, quantity, href, today);
@@ -279,7 +280,7 @@ ${column("verified", COLUMN.source, "Where the entry comes from, with a date per
 </tr>`;
 }
 
-export function rowHtml(entry: Summary, options: RowOptions): string {
+export function rowHtml(entry: CatalogRow, options: RowOptions): string {
   const href = entryHref(entry.ref);
   const provider = options.providerNames?.[entry.provider] ?? entry.provider;
   const access = entry.access === "api" ? "" : ` <span class="badge ${entry.access}" title="Access: ${ACCESS_LABEL[entry.access]}">${ACCESS_LABEL[entry.access]}</span>`;
