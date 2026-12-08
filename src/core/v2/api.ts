@@ -4,7 +4,8 @@ import type { BundleData } from "../bundle.ts";
 import { apiHeaders, etagMatches, representationTag, type ApiData } from "../http.ts";
 import { noticeText } from "../notice.ts";
 import { page } from "../page.ts";
-import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, runQuery, serializeQuery, utcToday } from "../query.ts";
+import { prepare, runPrepared } from "../prepared-query.ts";
+import { DEFAULT_LIMIT, filterProviders, parseParams, parseQuery, PROVIDER_PARAMS, serializeQuery, utcToday } from "../query.ts";
 import { RETRY_AFTER_S, SITE } from "../site.ts";
 import type { EntryJSON, Meta, SummaryJSON } from "./contract.ts";
 import { API_VERSION, INTERNAL_CATALOG_ENTRIES, parseExpand, publicDataAsset, V2_ASSETS, V2_BASE, V2_PATHS, v2Generation } from "./routes.ts";
@@ -106,7 +107,7 @@ function browseIndex(index: V2Index, data: BundleData): Catalog {
     byProvider.get(provider)!.push(summary);
   }
   for (const entries of byProvider.values()) entries.sort((a, b) => a.name.localeCompare(b.name) || a.model.localeCompare(b.model));
-  return { rows, byRef: new Map(rows.map((row) => [row.ref, row])), providers, headers, byProvider };
+  return { rows, prepared: prepare(rows), byRef: new Map(rows.map((row) => [row.ref, row])), providers, headers, byProvider };
 }
 
 export async function handleV2(request: Request, data: ApiData, directory?: ReturnType<typeof readingDirectory>): Promise<Response> {
@@ -197,7 +198,7 @@ export async function handleV2(request: Request, data: ApiData, directory?: Retu
   if (query?.ok) {
     const today = query.query.max_age_months === undefined ? undefined : utcToday();
     return send(`${path}?${serializeQuery(query.query)}:${today ?? ""}`, () => {
-      const { data: rows, ...counts } = runQuery(catalog.rows, query.query, today);
+      const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);
       return JSON.stringify({ meta: snapshot, ...counts, data: rows.map((row) => row.summary) });
     });
   }
@@ -274,7 +275,7 @@ export async function handleCatalogEntries(request: Request, data: ApiData, dire
     return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
   }
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
-  const { data: rows, ...counts } = runQuery(catalog.rows, query.query, today);
+  const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);
   const slices = rows.map((row) => data.summary(row.bundleRow));
   if (slices.some((slice) => slice.byteLength === 0)) {
     return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });

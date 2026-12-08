@@ -14,7 +14,8 @@ import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { brief, handleApi, type ApiData, type AssetBinding } from "../src/core/api.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { SHARD_BYTES, SHARD_SIZE, shardsOf, type Index } from "../src/core/entries.ts";
-import { MAX_LIMIT } from "../src/core/query.ts";
+import { runPrepared } from "../src/core/prepared-query.ts";
+import { MAX_LIMIT, parseQuery } from "../src/core/query.ts";
 import { DOCUMENTS } from "../src/core/resources.ts";
 import type { Catalog } from "../src/core/schema.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
@@ -238,6 +239,55 @@ describe("the work of every route", () => {
     for (const path of ["/data/v2/meta.json", `/data/v2/${generation}/openapi.json`]) {
       const done = await ask(root, deps, directory, path);
       expect([path, done.status, done.reads]).toEqual([path, 404, []]);
+    }
+  });
+
+  it("serves entry queries with zero Array/TypedArray sorts and at most one pass over prepared rows", async () => {
+    const catalog = directory.catalog(deps)!;
+    const arrSort = vi.spyOn(Array.prototype, "sort");
+    const i32Sort = vi.spyOn(Int32Array.prototype, "sort");
+    try {
+      for (const path of [
+        "/api/v2/entries",
+        "/api/v2/entries?q=a&sort=name&limit=200",
+        "/api/v2/entries?sort=release_date&order=desc",
+        "/api/v2/entries?sort=price_in&order=asc&cache=yes",
+        "/api/v2/entries?limit=50&q=provider%20model",
+        "/api/v2/entries?limit=50&provider=provider-01&q=model",
+        "/_catalog/entries?sort=verified&order=desc&limit=50",
+      ]) {
+        const done = await ask(root, deps, directory, path);
+        expect(done.status, path).toBe(200);
+      }
+      expect(arrSort).not.toHaveBeenCalled();
+      expect(i32Sort).not.toHaveBeenCalled();
+    } finally {
+      arrSort.mockRestore();
+      i32Sort.mockRestore();
+    }
+
+    const readsByIndex = new Map<number, number>();
+    let totalReads = 0;
+    const countedRows = new Proxy(catalog.prepared.rows, {
+      get(target, prop, receiver) {
+        if (typeof prop === "string" && /^\d+$/.test(prop)) {
+          const idx = Number(prop);
+          readsByIndex.set(idx, (readsByIndex.get(idx) ?? 0) + 1);
+          totalReads++;
+        }
+        return Reflect.get(target, prop, receiver);
+      },
+    });
+    const counted = { rows: countedRows, haystack: catalog.prepared.haystack, order: catalog.prepared.order };
+    for (const qs of ["", "q=a&sort=name&limit=200", "sort=price_in&order=desc&access=api", "provider=provider-01&min_context=1000"]) {
+      readsByIndex.clear();
+      totalReads = 0;
+      const parsed = parseQuery(new URLSearchParams(qs));
+      expect(parsed.ok, qs).toBe(true);
+      if (!parsed.ok) continue;
+      runPrepared(counted, parsed.query, "2026-11-22");
+      expect(totalReads, qs).toBeLessThanOrEqual(catalog.rows.length);
+      for (const [idx, count] of readsByIndex) expect(count, `${qs}[${idx}]`).toBe(1);
     }
   });
 

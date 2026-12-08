@@ -5,6 +5,7 @@ import type { z } from "zod";
 import type { BundleRow } from "../bundle-read.ts";
 import type { CacheMode } from "../cache.ts";
 import type { ProviderSummary } from "../entries.ts";
+import { prepare, type Prepared } from "../prepared-query.ts";
 import type { QueryRow } from "../query.ts";
 import type { ProviderHeader, Snapshot, SummaryJSON } from "./contract.ts";
 
@@ -38,6 +39,7 @@ export interface BrowseProvider {
 
 export interface Catalog {
   rows: readonly BrowseRow[];
+  prepared: Prepared<BrowseRow>;
   byRef: ReadonlyMap<string, BrowseRow>;
   providers: readonly BrowseProvider[];
   headers: ReadonlyMap<string, ProviderHeaderJSON>;
@@ -234,7 +236,7 @@ export function decodeWorkerIndex(index: WorkerIndex): Catalog {
     byRef.set(ref, row);
   }
 
-  return { rows, byRef, providers, headers, byProvider };
+  return { rows, prepared: prepare(rows), byRef, providers, headers, byProvider };
 }
 
 /** Worker, at start: the catalog `handleV2` reads, built from the single `worker/generated/index.txt`. */

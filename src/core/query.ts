@@ -28,6 +28,7 @@ export function queryRow(summary: Summary): QueryRow {
 
 export const SORT_KEYS = ["provider", "model", "name", "context", "max_output", "price_in", "price_out", "release_date", "verified", "cache_short", "cache_long", "input_window"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
+export type SortOrder = "asc" | "desc";
 
 /** The order the website opens with: entries with providers.dev evidence first, newest first. The API's default is by provider. */
 export const SITE_DEFAULT = "sort=verified&order=desc";
@@ -60,7 +61,7 @@ export interface Query {
   evaluated?: boolean;
   disagree?: boolean;
   sort: SortKey;
-  order: "asc" | "desc";
+  order: SortOrder;
   limit: number;
   offset: number;
 }
