@@ -6,6 +6,214 @@
   "MINIMAX_API_KEY"
  ],
  "models": {
+  "MiniMax-H3": {
+   "id": "MiniMax-H3",
+   "name": "MiniMax H3",
+   "description": "MiniMax general-purpose video model with multimodal references and synchronized stereo audio. Open H3-Base checkpoints; Context-IR and 2K regeneration are not included in the initial weights release.",
+   "type": "video",
+   "family": "minimax-h",
+   "canonical_id": "minimax/MiniMax-H3",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0
+     },
+     "output": {
+      "unit": "second",
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.minimax.io",
+     "path": "/v2/video_generation",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/minimax/videos"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-04",
+   "recommended_api": "videos"
+  },
+  "MiniMax-H3-Image": {
+   "id": "MiniMax-H3-Image",
+   "name": "MiniMax H3 Image",
+   "description": "MiniMax text-to-image and image-editing model",
+   "type": "image",
+   "family": "minimax-h-image",
+   "canonical_id": "minimax/MiniMax-H3-Image",
+   "release_date": "2026-11-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.minimax.io/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-10",
+   "recommended_api": "images"
+  },
+  "MiniMax-H3-Image-Highspeed": {
+   "id": "MiniMax-H3-Image-Highspeed",
+   "name": "MiniMax H3 Image Highspeed",
+   "description": "Faster tier of MiniMax H3 Image for text-to-image and image editing",
+   "type": "image",
+   "family": "minimax-h-image",
+   "canonical_id": "minimax/MiniMax-H3-Image-Highspeed",
+   "release_date": "2026-11-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.minimax.io/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-10",
+   "recommended_api": "images"
+  },
   "MiniMax-M2": {
    "id": "MiniMax-M2",
    "name": "MiniMax-M2",
@@ -1121,6 +1329,63 @@
    "open_weights": false,
    "last_updated": "2026-12-03",
    "recommended_api": "messages"
+  },
+  "speech-2.8-hd": {
+   "id": "speech-2.8-hd",
+   "name": "Speech 2.8 HD",
+   "description": "High-fidelity text-to-speech model with sound tags and voice cloning",
+   "type": "speech",
+   "family": "minimax-speech",
+   "canonical_id": "minimax/speech-2.8-hd",
+   "release_date": "2026-01-23",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm",
+     "audio/flac",
+     "audio/wav",
+     "audio/basic",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://api.minimax.io/v1",
+     "path": "/t2a_v2",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-23",
+   "recommended_api": "speech"
   }
  }
 }

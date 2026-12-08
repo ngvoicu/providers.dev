@@ -455,7 +455,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131000,
-    "output": 131000
+    "output": 65536
    },
    "capabilities": {
     "temperature": true,

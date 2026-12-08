@@ -1,11 +1,67 @@
 {
  "id": "liquid",
- "name": "Liquid Inference",
+ "name": "Architect Inference",
  "doc": "https://liquidinference.ai/docs",
  "env": [
   "LIQUID_API_KEY"
  ],
  "models": {
+  "architect.auto": {
+   "id": "architect.auto",
+   "name": "Architect Auto",
+   "description": "Chooses a model for each request by comparing its published score with the estimated charge on the Architect Inference exchange",
+   "type": "chat",
+   "family": "auto",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "audio/wav",
+     "audio/mpeg",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.inference.ai.exchange/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-20",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4.1-flash": {
    "id": "deepseek-v4.1-flash",
    "name": "DeepSeek V4.1 Flash",
@@ -483,62 +539,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-23",
-   "recommended_api": "chat-completions"
-  },
-  "liquid.auto": {
-   "id": "liquid.auto",
-   "name": "Liquid Auto",
-   "description": "Routes each request to the lowest-priced eligible offer on the Liquid Inference exchange",
-   "type": "chat",
-   "family": "auto",
-   "release_date": "2026-10-20",
-   "limit": {
-    "context": 10000000,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif",
-     "audio/wav",
-     "audio/mpeg",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://router.inference.ai.exchange/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-20",
    "recommended_api": "chat-completions"
   },
   "qwen3.8-27b": {

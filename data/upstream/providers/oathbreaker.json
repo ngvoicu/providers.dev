@@ -15,7 +15,7 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 32768,
+    "context": 65536,
     "output": 32768
    },
    "capabilities": {
@@ -99,7 +99,7 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
    "release_date": "2026-11-16",
    "limit": {
-    "context": 32768,
+    "context": 65536,
     "output": 32768
    },
    "capabilities": {
@@ -357,7 +357,7 @@
    "canonical_id": "moonshotai/kimi-k3.1-pro",
    "release_date": "2026-11-17",
    "limit": {
-    "context": 32768,
+    "context": 524288,
     "output": 24576
    },
    "capabilities": {

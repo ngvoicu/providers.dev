@@ -1542,101 +1542,6 @@
    "last_updated": "2024-12-05",
    "recommended_api": "chat-completions"
   },
-  "amazon/nova-premier-v1": {
-   "id": "amazon/nova-premier-v1",
-   "name": "Nova Premier 1.0",
-   "description": "Flagship model for demanding analysis, coding, and production agent workflows",
-   "type": "chat",
-   "family": "nova-premier",
-   "canonical_id": "amazon/nova-premier",
-   "status": "deprecated",
-   "release_date": "2025-04-30",
-   "limit": {
-    "context": 1000000,
-    "output": 32000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.5,
-      "cache": {
-       "read": 0.625
-      }
-     },
-     "output": {
-      "price": 12.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/gif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-10",
-   "last_updated": "2025-04-30",
-   "recommended_api": "chat-completions"
-  },
   "amazon/nova-pro-v1": {
    "id": "amazon/nova-pro-v1",
    "name": "Nova Pro 1.0",
@@ -5105,16 +5010,19 @@
   },
   "baseten/elephant-1": {
    "id": "baseten/elephant-1",
-   "name": "Elephant 1",
+   "name": "elephant-1",
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "elephant",
-   "release_date": "2026-10-21",
+   "canonical_id": "baseten/elephant-1",
+   "release_date": "2026-10-19",
    "limit": {
     "context": 16384
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -5138,10 +5046,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -5157,7 +5067,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-21",
+   "last_updated": "2026-10-19",
    "recommended_api": "systemone"
   },
   "baseten/groundhog-1": {
@@ -5286,16 +5196,19 @@
   },
   "baseten/mammoth-1": {
    "id": "baseten/mammoth-1",
-   "name": "Mammoth 1",
+   "name": "mammoth-1",
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "mammoth",
-   "release_date": "2026-10-21",
+   "canonical_id": "baseten/mammoth-1",
+   "release_date": "2026-10-19",
    "limit": {
     "context": 16384
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -5319,10 +5232,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -5338,7 +5253,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-21",
+   "last_updated": "2026-10-19",
    "recommended_api": "systemone"
   },
   "black-forest-labs/flux-3-1-image": {
@@ -12005,14 +11920,19 @@
   "fish-audio/s3-pro:free": {
    "id": "fish-audio/s3-pro:free",
    "name": "S3 Pro (free)",
-   "description": "Text-to-speech model",
+   "description": "Multilingual text-to-speech model with bracket directions, scoped tags, and multi-speaker dialogue",
    "type": "speech",
-   "release_date": "2026-11-30",
+   "family": "fish-s-pro",
+   "canonical_id": "fish-audio/s3-pro",
+   "release_date": "2026-12-02",
    "limit": {
     "context": 0,
     "output": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -12049,7 +11969,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-30",
+   "last_updated": "2026-12-02",
    "recommended_api": "speech"
   },
   "fish-audio/transcribe-1": {
@@ -12176,14 +12096,19 @@
   "fish-audio/transcribe-2-pro:free": {
    "id": "fish-audio/transcribe-2-pro:free",
    "name": "Transcribe 2 Pro (free)",
-   "description": "Speech-to-text model",
+   "description": "Speech-to-text model with speaker markers, event cues, written or spoken numbers, and key terms",
    "type": "transcription",
-   "release_date": "2026-12-01",
+   "family": "fish-transcribe-pro",
+   "canonical_id": "fish-audio/transcribe-2-pro",
+   "release_date": "2026-12-02",
    "limit": {
     "context": 0,
     "output": 0
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -12205,11 +12130,13 @@
     "input": [
      "audio/wav",
      "audio/mpeg",
-     "audio/flac",
+     "audio/aac",
      "audio/mp4",
+     "audio/flac",
      "audio/ogg",
      "audio/webm",
-     "audio/aac"
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -12225,7 +12152,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-12-01",
+   "last_updated": "2026-12-02",
    "recommended_api": "transcriptions"
   },
   "google/chirp-3": {
@@ -19062,6 +18989,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.0-flash-vl",
+   "status": "deprecated",
    "release_date": "2026-09-10",
    "limit": {
     "context": 131072,
@@ -21597,12 +21525,16 @@
      "input": {
       "price": 0.1,
       "cache": {
-       "read": 0.004
+       "read": 0.004,
+       "write": 0.125
       }
      },
      "output": {
       "price": 0.5
      }
+    },
+    "web_search": {
+     "price": 2.5
     }
    },
    "modalities": {
@@ -28658,59 +28590,6 @@
    "last_updated": "2025-08-26",
    "recommended_api": "chat-completions"
   },
-  "nvidia/nemotron-3-embed-1b:free": {
-   "id": "nvidia/nemotron-3-embed-1b:free",
-   "name": "Nemotron 3 Embed 1B (free)",
-   "description": "Open text embedding model for retrieval, RAG, and code search",
-   "type": "embedding",
-   "family": "nemotron-embed-free",
-   "canonical_id": "nvidia/nemotron-3-embed-1b",
-   "release_date": "2026-07-16",
-   "limit": {
-    "context": 4096,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "embedding"
-    ]
-   },
-   "api": {
-    "embeddings": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter/embeddings"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-16",
-   "recommended_api": "embeddings"
-  },
   "nvidia/nemotron-3-nano-30b-a3b": {
    "id": "nvidia/nemotron-3-nano-30b-a3b",
    "name": "Nemotron 3 Nano 30B A3B",
@@ -29450,7 +29329,7 @@
    "canonical_id": "nvidia/nemotron-3.5-lightning",
    "release_date": "2026-08-11",
    "limit": {
-    "context": 262144,
+    "context": 1048576,
     "output": 32768
    },
    "capabilities": {
@@ -45187,13 +45066,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.117,
       "cache": {
-       "read": 0.108
+       "read": 0.105
       }
      },
      "output": {
-      "price": 0.9
+      "price": 0.878
      }
     }
    },
@@ -53212,13 +53091,16 @@
    "description": "Efficient model for low-latency assistance, extraction, and routine automation",
    "type": "chat",
    "family": "solar-mini",
-   "release_date": "2026-11-24",
+   "canonical_id": "upstage/solar-mini-4-5",
+   "release_date": "2026-12-03",
    "limit": {
     "context": 524288,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -53316,7 +53198,8 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-24",
+   "knowledge": "2026-08",
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {

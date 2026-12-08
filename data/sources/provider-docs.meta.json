@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-08T05:17:44.157Z",
+ "checked_at": "2026-12-08T07:55:37.414Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-08T05:17:44.157Z",
+   "checked_at": "2026-12-08T07:55:37.414Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-08T05:17:44.157Z",
+   "checked_at": "2026-12-08T07:55:37.414Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",

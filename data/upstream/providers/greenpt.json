@@ -19,6 +19,9 @@
     "output": 384000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -92,6 +95,9 @@
     "output": 384000
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -166,9 +172,12 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1000000,
-    "output": 384000
+    "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -515,6 +524,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -587,6 +599,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -659,6 +674,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -731,6 +749,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -803,6 +824,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -875,6 +899,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -947,6 +974,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1019,6 +1049,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1091,6 +1124,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1163,6 +1199,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1235,6 +1274,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1307,6 +1349,9 @@
     "output": 131072
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1342,7 +1387,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
     ],
     "output": [
      "text"
@@ -1376,7 +1427,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -1409,8 +1460,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image"
+     "text"
     ],
     "output": [
      "text"
@@ -1577,7 +1627,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -1610,8 +1660,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image"
+     "text"
     ],
     "output": [
      "text"
@@ -1646,7 +1695,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -1679,8 +1728,7 @@
    },
    "modalities": {
     "input": [
-     "text",
-     "image"
+     "text"
     ],
     "output": [
      "text"
@@ -1881,6 +1929,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -1922,8 +1973,7 @@
      "image/gif",
      "image/webp",
      "image/bmp",
-     "image/heic",
-     "image/heif"
+     "image/tiff"
     ],
     "output": [
      "text"
@@ -2032,6 +2082,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -2067,7 +2120,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
     ],
     "output": [
      "text"
@@ -2105,6 +2164,9 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
@@ -2146,6 +2208,7 @@
      "image/gif",
      "image/webp",
      "image/bmp",
+     "image/tiff",
      "image/heic",
      "image/heif"
     ],
@@ -2169,6 +2232,87 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-16",
+   "recommended_api": "chat-completions"
+  },
+  "kimi-k3.1-pro": {
+   "id": "kimi-k3.1-pro",
+   "name": "Kimi K3.1 Pro",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.762,
+      "cache": {
+       "read": 0.9405
+      }
+     },
+     "output": {
+      "price": 18.81
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.greenpt.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
   "llama-3.3-70b-instruct": {
@@ -2288,19 +2432,23 @@
   "minimax-m2.5": {
    "id": "minimax-m2.5",
    "name": "MiniMax-M2.5",
-   "description": "Prior MiniMax coding model for agent workflows, office edits, and automation",
+   "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
    "type": "chat",
    "family": "minimax-m",
-   "canonical_id": "minimax/MiniMax-M2.5",
-   "release_date": "2026-02-12",
+   "canonical_id": "minimax/MiniMax-M3",
+   "release_date": "2026-06-01",
    "limit": {
-    "context": 204800,
-    "output": 131072
+    "context": 1048576,
+    "output": 524288
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2332,7 +2480,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
     ],
     "output": [
      "text"
@@ -2353,7 +2507,88 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-02-12",
+   "last_updated": "2026-06-01",
+   "recommended_api": "chat-completions"
+  },
+  "minimax-m3": {
+   "id": "minimax-m3",
+   "name": "MiniMax-M3",
+   "description": "MiniMax multimodal model for long-context coding, perception, and agent planning",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M3",
+   "release_date": "2026-06-01",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.49346,
+      "cache": {
+       "read": 0.123365
+      }
+     },
+     "output": {
+      "price": 2.4673
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.greenpt.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-01",
    "recommended_api": "chat-completions"
   },
   "mistral-medium-3.5-128b": {
@@ -2365,7 +2600,7 @@
    "canonical_id": "mistral/mistral-medium-2604",
    "release_date": "2026-04-28",
    "limit": {
-    "context": 262144,
+    "context": 180000,
     "output": 16384
    },
    "capabilities": {
@@ -2728,7 +2963,13 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/tiff"
     ],
     "output": [
      "text"
@@ -2802,8 +3043,7 @@
      "image/jpeg",
      "image/png",
      "image/tiff",
-     "image/webp",
-     "image/heic"
+     "image/webp"
     ],
     "output": [
      "text"

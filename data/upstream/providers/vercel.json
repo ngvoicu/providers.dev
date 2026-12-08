@@ -7366,11 +7366,15 @@
    "description": "Elephant-1 is a 9B evaluation model from Baseten's Base Labs for classification, routing, and scoring. It evaluates structured context against choice, yes/no, and ordered scoring questions and returns answer probabilities and confidence in a single forward pass, without generating free-form text. Applications can use these probabilities to select answers or set confidence thresholds.",
    "type": "decision",
    "family": "elephant",
-   "release_date": "2026-10-21",
+   "canonical_id": "baseten/elephant-1",
+   "release_date": "2026-10-19",
    "limit": {
     "context": 16384
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -7407,8 +7411,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-21",
+   "open_weights": true,
+   "last_updated": "2026-10-19",
    "recommended_api": "decisions"
   },
   "baseten/groundhog-1": {
@@ -7530,11 +7534,15 @@
    "description": "Mammoth-1 is a 27B evaluation model from Baseten's Base Labs, fine-tuned from Qwen3.5-27B for classification, routing, and scoring. It answers multiple-choice, yes/no, and ordered scoring questions with probabilities over predefined options rather than generated text. Shared-prefix caching reuses context across questions, while per-option probabilities support confidence thresholds and escalation decisions.",
    "type": "decision",
    "family": "mammoth",
-   "release_date": "2026-10-21",
+   "canonical_id": "baseten/mammoth-1",
+   "release_date": "2026-10-19",
    "limit": {
     "context": 16384
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -7571,8 +7579,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-10-21",
+   "open_weights": true,
+   "last_updated": "2026-10-19",
    "recommended_api": "decisions"
   },
   "bfl/flux-2-flex": {
@@ -21819,12 +21827,13 @@
   "microsoft/mai-image-2.6": {
    "id": "microsoft/mai-image-2.6",
    "name": "MAI-Image-2.6",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Image generation and multi-reference editing model with web grounding",
    "type": "image",
    "family": "mai-image",
-   "release_date": "2026-10-13",
+   "canonical_id": "microsoft/mai-image-2.6",
+   "release_date": "2026-08-14",
    "limit": {
-    "context": 0,
+    "context": 32000,
     "output": 0
    },
    "capabilities": {
@@ -21855,7 +21864,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "image/png"
@@ -21871,18 +21881,19 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-13",
+   "last_updated": "2026-08-14",
    "recommended_api": "images"
   },
   "microsoft/mai-image-2.6-flash": {
    "id": "microsoft/mai-image-2.6-flash",
    "name": "MAI-Image-2.6-Flash",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Faster, lower-cost MAI-Image-2.6 for high-throughput generation and editing",
    "type": "image",
    "family": "mai-image-flash",
-   "release_date": "2026-10-13",
+   "canonical_id": "microsoft/mai-image-2.6-flash",
+   "release_date": "2026-09-04",
    "limit": {
-    "context": 0,
+    "context": 32000,
     "output": 0
    },
    "capabilities": {
@@ -21913,7 +21924,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "image/png"
@@ -21929,18 +21941,19 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-10-13",
+   "last_updated": "2026-09-04",
    "recommended_api": "images"
   },
   "microsoft/mai-image-2.7": {
    "id": "microsoft/mai-image-2.7",
    "name": "MAI-Image-2.7",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Image generation and precise multi-reference editing model with transparent backgrounds",
    "type": "image",
    "family": "mai-image",
+   "canonical_id": "microsoft/mai-image-2.7",
    "release_date": "2026-11-17",
    "limit": {
-    "context": 0,
+    "context": 32000,
     "output": 0
    },
    "capabilities": {
@@ -21973,7 +21986,7 @@
      "text"
     ],
     "output": [
-     "image"
+     "image/png"
     ]
    },
    "api": {
@@ -21992,12 +22005,13 @@
   "microsoft/mai-image-2.7-flash": {
    "id": "microsoft/mai-image-2.7-flash",
    "name": "MAI-Image-2.7-Flash",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Faster, lower-cost MAI-Image-2.7 for high-throughput generation and editing",
    "type": "image",
    "family": "mai-image-flash",
+   "canonical_id": "microsoft/mai-image-2.7-flash",
    "release_date": "2026-11-17",
    "limit": {
-    "context": 0,
+    "context": 32000,
     "output": 0
    },
    "capabilities": {
@@ -22030,7 +22044,7 @@
      "text"
     ],
     "output": [
-     "image"
+     "image/png"
     ]
    },
    "api": {
@@ -22049,9 +22063,10 @@
   "microsoft/mai-transcribe-2": {
    "id": "microsoft/mai-transcribe-2",
    "name": "MAI-Transcribe 2",
-   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "description": "Multilingual speech-to-text model across 60 languages with language identification and code switching",
    "type": "transcription",
    "family": "mai-transcribe",
+   "canonical_id": "microsoft/mai-transcribe-2",
    "release_date": "2026-09-03",
    "limit": {
     "context": 0,
@@ -22148,9 +22163,10 @@
   "microsoft/mai-transcribe-2.5": {
    "id": "microsoft/mai-transcribe-2.5",
    "name": "MAI-Transcribe-2.5",
-   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "description": "Multilingual speech-to-text model across 65 languages with diarization, word timestamps and keyword biasing",
    "type": "transcription",
    "family": "mai-transcribe",
+   "canonical_id": "microsoft/mai-transcribe-2.5",
    "release_date": "2026-12-03",
    "limit": {
     "context": 0,
@@ -22179,7 +22195,10 @@
    },
    "modalities": {
     "input": [
-     "audio"
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg"
     ],
     "output": [
      "text"
@@ -22200,9 +22219,10 @@
   "microsoft/mai-voice-2": {
    "id": "microsoft/mai-voice-2",
    "name": "MAI-Voice-2",
-   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "description": "Expressive multilingual text-to-speech model for long-form and conversational voice",
    "type": "speech",
    "family": "mai-voice",
+   "canonical_id": "microsoft/mai-voice-2",
    "release_date": "2026-06-02",
    "limit": {
     "context": 0,
@@ -22253,9 +22273,10 @@
   "microsoft/mai-voice-2-flash": {
    "id": "microsoft/mai-voice-2-flash",
    "name": "MAI-Voice-2-Flash",
-   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "description": "Low-latency MAI-Voice-2 text-to-speech model for voice agents",
    "type": "speech",
    "family": "mai-voice-flash",
+   "canonical_id": "microsoft/mai-voice-2-flash",
    "release_date": "2026-07-23",
    "limit": {
     "context": 0,
@@ -22306,9 +22327,10 @@
   "microsoft/mai-voice-2.1": {
    "id": "microsoft/mai-voice-2.1",
    "name": "MAI-Voice-2.1",
-   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "description": "Highest-fidelity MAI text-to-speech model across 23 languages",
    "type": "speech",
    "family": "mai-voice",
+   "canonical_id": "microsoft/mai-voice-2.1",
    "release_date": "2026-10-01",
    "limit": {
     "context": 0,
@@ -22359,9 +22381,10 @@
   "microsoft/mai-voice-2.1-flash": {
    "id": "microsoft/mai-voice-2.1-flash",
    "name": "MAI-Voice-2.1-Flash",
-   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "description": "Low-latency MAI-Voice-2.1 text-to-speech model",
    "type": "speech",
    "family": "mai-voice-flash",
+   "canonical_id": "microsoft/mai-voice-2.1-flash",
    "release_date": "2026-10-01",
    "limit": {
     "context": 0,

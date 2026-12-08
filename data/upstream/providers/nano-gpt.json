@@ -29100,7 +29100,7 @@
       }
      },
      "output": {
-      "price": 0.15
+      "price": 0.17
      }
     }
    },
@@ -39339,16 +39339,20 @@
   "upstage/solar-mini-4-5": {
    "id": "upstage/solar-mini-4-5",
    "name": "Solar Mini 4.5 Preview",
-   "description": "Preview of Upstage's next compact model: a 35B-parameter mixture-of-experts with 3B active parameters, a 524K context window and an August 2026 training cutoff. A step up from Solar Mini 4 for agentic work, tool use and structured output, in English, Korean and Japanese. Behaviour may change before the final release.",
+   "description": "Upstage's cost-efficient compact model for agentic use",
    "type": "chat",
    "family": "solar-mini",
-   "release_date": "2026-11-25",
+   "canonical_id": "upstage/solar-mini-4-5",
+   "release_date": "2026-12-03",
    "limit": {
     "context": 524288,
     "input": 524288,
     "output": 131072
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -39395,22 +39399,27 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-25",
+   "knowledge": "2026-08",
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-mini-4-5:thinking": {
    "id": "upstage/solar-mini-4-5:thinking",
    "name": "Solar Mini 4.5 Preview Thinking",
-   "description": "Solar Mini 4.5 Preview with reasoning enabled, for agentic tasks and harder analysis across a 524K-token context window.",
+   "description": "Upstage's cost-efficient compact model for agentic use",
    "type": "chat",
    "family": "solar-mini",
-   "release_date": "2026-11-25",
+   "canonical_id": "upstage/solar-mini-4-5",
+   "release_date": "2026-12-03",
    "limit": {
     "context": 524288,
     "input": 524288,
     "output": 131072
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -39463,7 +39472,8 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-25",
+   "knowledge": "2026-08",
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {

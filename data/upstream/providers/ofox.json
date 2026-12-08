@@ -7778,8 +7778,8 @@
    "canonical_id": "bytedance-seed/seed-2.1-pro",
    "release_date": "2026-06-23",
    "limit": {
-    "context": 1024000,
-    "output": 256000
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -7940,9 +7940,9 @@
    "canonical_id": "bytedance-seed/seed-character",
    "release_date": "2026-06-23",
    "limit": {
-    "context": 128000,
-    "input": 128000,
-    "output": 32000
+    "context": 131072,
+    "input": 131072,
+    "output": 32768
    },
    "capabilities": {
     "temperature": true,
@@ -8022,8 +8022,8 @@
    "canonical_id": "bytedance-seed/seed-evolving",
    "release_date": "2026-06-23",
    "limit": {
-    "context": 1024000,
-    "output": 256000
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,

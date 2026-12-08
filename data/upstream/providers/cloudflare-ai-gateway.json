@@ -7928,11 +7928,11 @@
     "image": {
      "input": {
       "unit": "image",
-      "price": 0.003
+      "price": 0.0015
      },
      "output": {
       "unit": "image",
-      "price": 0.063
+      "price": 0.0315
      }
     }
    },

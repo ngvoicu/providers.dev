@@ -5064,6 +5064,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.0-flash",
+   "status": "deprecated",
    "release_date": "2026-07-23",
    "limit": {
     "context": 131072,
@@ -5134,6 +5135,7 @@
    "type": "chat",
    "family": "ling-flash",
    "canonical_id": "inclusionai/ling-3.0-flash-vl",
+   "status": "deprecated",
    "release_date": "2026-09-10",
    "limit": {
     "context": 131072,

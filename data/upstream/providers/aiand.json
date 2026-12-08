@@ -34,7 +34,6 @@
     "reasoning": {
      "supported": true,
      "effort": [
-      "none",
       "max"
      ]
     }
@@ -92,7 +91,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "cache": {
@@ -168,7 +167,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -246,7 +245,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 262144
    },
    "capabilities": {
     "cache": {
@@ -407,7 +406,7 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 1048576
    },
    "capabilities": {
     "cache": {
@@ -488,7 +487,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -638,7 +637,7 @@
    "release_date": "2025-08-05",
    "limit": {
     "context": 131072,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -715,7 +714,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 131072
    },
    "capabilities": {
     "cache": {
