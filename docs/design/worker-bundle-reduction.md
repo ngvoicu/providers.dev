@@ -393,6 +393,13 @@ that catches a new table that grows with entries on the day it is added, not mon
 
 Each gate's sentence says what the owner decides, as the file count's does.
 
+**As built (verified 2026-12-08):** Cloudflare retired the old `3 MiB` compressed Workers limit; `64 MiB` (`65,536 KiB`)
+uncompressed is the sole binding upload limit across Free and Paid. Accordingly, `scripts/lib/count-files.ts` keeps the
+uncompressed gate at `56 MiB` warn / `64 MiB` stop, enforces `index.js` at `96 KiB` warn / `128 KiB` stop and zero
+`node_modules/` inputs in the metafile, and treats `1,536 KiB` single-stream gzip as a soft observability warning only
+(never stops the build). When `wrangler deploy --dry-run` fails or omits its metafile, `scripts/count-files.ts` fails
+closed with a non-zero exit code unless `--no-bundle` is explicitly passed.
+
 ## 9. What must not change, and how it is proved
 
 **Nothing of `/api/v2/*`**: status, body, `ETag`, `Cache-Control`, `Content-Type`, `Vary`, `Link`,

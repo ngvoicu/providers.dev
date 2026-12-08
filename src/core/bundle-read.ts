@@ -39,6 +39,15 @@ export interface BundleData {
   exports: Readonly<Record<string, ExportFrame>>;
 }
 
+const EMPTY_SLICE = new Uint8Array(0);
+
+function summarySlice(summaries: Uint8Array, row: QueryRow): Uint8Array {
+  const { at, bytes } = row as BundleRow;
+  if (!Number.isInteger(at) || !Number.isInteger(bytes) || at < 0 || bytes <= 0) return EMPTY_SLICE;
+  const slice = summaries.subarray(at, at + bytes);
+  return slice.byteLength === bytes ? slice : EMPTY_SLICE;
+}
+
 /** The data of the parts: the summaries kept as bytes, the others parsed. */
 export function fromBundle(parts: BundleParts): BundleData {
   const rows = JSON.parse(parts.rows) as BundleRow[];
@@ -46,7 +55,7 @@ export function fromBundle(parts: BundleParts): BundleData {
   return {
     meta: JSON.parse(parts.meta) as Meta,
     rows,
-    summary: (row) => summaries.subarray((row as BundleRow).at, (row as BundleRow).at + (row as BundleRow).bytes),
+    summary: (row) => summarySlice(summaries, row),
     providers: JSON.parse(parts.providers) as ProviderSummary[],
     models: JSON.parse(parts.models) as BundleModel[],
     exports: Object.fromEntries(Object.entries(JSON.parse(parts.exports) as Record<string, { prefix: number[]; trailer: number[] }>).map(([path, frame]) => [path, { prefix: Uint8Array.from(frame.prefix), trailer: Uint8Array.from(frame.trailer) }])),
@@ -62,7 +71,7 @@ export function fromWorkerBundle(parts: { meta: string; summaries: Uint8Array })
   return {
     meta: JSON.parse(parts.meta) as Meta,
     rows: [],
-    summary: (row) => summaries.subarray((row as BundleRow).at, (row as BundleRow).at + (row as BundleRow).bytes),
+    summary: (row) => summarySlice(summaries, row),
     providers: [],
     models: [],
     exports: {},

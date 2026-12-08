@@ -73,9 +73,20 @@ export function readingDirectory(bytes: string, indexText?: string) {
     catalog(data: BundleData): Catalog | null {
       if (catalog) return catalog;
       if (indexText === undefined) return null;
-      const parsed = JSON.parse(indexText) as WorkerIndex | V2Index;
-      if (!sameSnapshot(parsed.meta, snapshot)) return null;
-      return catalog = isWorkerIndex(parsed) ? decodeWorkerIndex(parsed) : browseIndex(parsed, data);
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(indexText);
+      } catch {
+        return null;
+      }
+      if (typeof parsed !== "object" || parsed === null) return null;
+      const candidate = parsed as Partial<WorkerIndex & V2Index>;
+      if (typeof candidate.meta !== "object" || candidate.meta === null || !sameSnapshot(candidate.meta, snapshot)) return null;
+      if (isWorkerIndex(candidate)) return catalog = decodeWorkerIndex(candidate);
+      if ("v" in candidate) return null;
+      if (data.rows.length === 0 && data.providers.length === 0) return null;
+      if (!Array.isArray(candidate.entries) || !Array.isArray(candidate.providers)) return null;
+      return catalog = browseIndex(candidate as V2Index, data);
     },
   };
 }
@@ -276,8 +287,14 @@ export async function handleCatalogEntries(request: Request, data: ApiData, dire
   }
   const today = query.query.max_age_months === undefined ? undefined : utcToday();
   const { data: rows, ...counts } = runPrepared(catalog.prepared, query.query, today);
-  const slices = rows.map((row) => data.summary(row.bundleRow));
-  if (slices.some((slice) => slice.byteLength === 0)) {
+  const slices = rows.map((row) => {
+    const slice = data.summary(row.bundleRow);
+    const expected = row.bytes;
+    return slice.byteLength === 0 || (expected !== undefined && (!Number.isInteger(expected) || expected <= 0 || slice.byteLength !== expected))
+      ? null
+      : slice;
+  });
+  if (slices.some((slice) => slice === null)) {
     return fail(503, "snapshot_incomplete", "The published snapshot is unavailable. Try again shortly.", { "Retry-After": String(RETRY_AFTER_S) });
   }
   const etag = await representationTag(`${data.meta.dataset_version}:${data.meta.generated_at}:${API_VERSION}:${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(query.query)}:${today ?? ""}`);

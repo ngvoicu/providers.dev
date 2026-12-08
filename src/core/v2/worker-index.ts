@@ -76,7 +76,14 @@ const compareText = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 
 
 /** Whether a parsed JSON index payload is a unified `WorkerIndex` (`v: 1`). */
 export function isWorkerIndex(value: unknown): value is WorkerIndex {
-  return typeof value === "object" && value !== null && (value as { v?: unknown }).v === 1 && Array.isArray((value as { extra?: unknown }).extra);
+  if (typeof value !== "object" || value === null) return false;
+  const candidate = value as { v?: unknown; providers?: unknown; entries?: unknown; extra?: unknown };
+  return (
+    candidate.v === 1 &&
+    Array.isArray(candidate.providers) &&
+    Array.isArray(candidate.entries) &&
+    Array.isArray(candidate.extra)
+  );
 }
 
 /** Build: serialize the unified Worker index from the published v2 index and the bundle's rows and providers. */

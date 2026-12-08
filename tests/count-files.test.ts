@@ -1,12 +1,12 @@
 // The file count of a build (scripts/lib/count-files.ts, scripts/count-files.ts) on made-up folders: what is counted,
 // in which part, and the three ranges: stated only below 18,000, a warning from 18,000, a failed build at 19,500.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   BUNDLE_CODE_STOP, BUNDLE_CODE_WARN, BUNDLE_GZIP_WARN,
-  BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN, bundleCheck, bundleLevel, bundleVerdictOf,
+  BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN, bundleCheck, bundleFailureMessage, bundleLevel, bundleVerdictOf,
   bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN,
   foreignInputs, gzipOfModules, ignoredBy, largestTwinPack, measureBundleDir, stopMessage,
   twinPackWarningCommand, verdictOf, warningCommand, type BundleSize,
@@ -219,5 +219,41 @@ describe("the file count", () => {
     expect(countLine(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
     expect(countSummary(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
     expect(twinPackWarningCommand(1024 * 1024)).toContain("raise TWIN_PACKS");
+  });
+
+  it("fails closed when wrangler deploy --dry-run fails unless --no-bundle is passed", () => {
+    const base = tempDataDir();
+    const dir = join(base, "dist");
+    const bin = join(base, "bin");
+    const summary = join(base, "summary.md");
+    write(dir, "robots.txt", "User-agent: *\n");
+    write(bin, "npx", "#!/bin/sh\necho 'simulated dry-run failure' >&2\nexit 1\n");
+    chmodSync(join(bin, "npx"), 0o755);
+    writeFileSync(summary, "");
+
+    const env = {
+      ...process.env,
+      PATH: `${bin}:${process.env.PATH ?? ""}`,
+      GITHUB_STEP_SUMMARY: summary,
+      GITHUB_ACTIONS: "true",
+    };
+    const failed = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir], { encoding: "utf8", env });
+    const expected = bundleFailureMessage("the dry run of wrangler deploy failed: simulated dry-run failure");
+    expect(failed.status).toBe(1);
+    expect(failed.stdout).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
+    expect(failed.stderr).toContain(expected);
+    expect(failed.stdout).toContain(`::error title=Worker bundle::${expected}`);
+    expect(readFileSync(summary, "utf8")).toContain(`> ${expected}`);
+
+    // Missing --metafile after a zero exit also fails closed so the node_modules gate cannot be bypassed.
+    write(bin, "npx", "#!/bin/sh\nexit 0\n");
+    chmodSync(join(bin, "npx"), 0o755);
+    const noMeta = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir], { encoding: "utf8", env });
+    expect(noMeta.status).toBe(1);
+    expect(noMeta.stderr).toContain("wrangler deploy did not emit a metafile");
+
+    // Explicit --no-bundle skips Wrangler and succeeds for offline file-count checks.
+    const optedOut = spawnSync(process.execPath, [join(ROOT, "scripts", "count-files.ts"), "--dist", dir, "--no-bundle"], { encoding: "utf8", env });
+    expect(optedOut.status).toBe(0);
   });
 });

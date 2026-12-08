@@ -4,9 +4,9 @@ import { describe, expect, it } from "vitest";
 import { bundleData, bundleDir, loadWorkerBundle, placeBundle } from "../scripts/lib/bundle-files.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { BUNDLE_FILES, type BundleRow } from "../src/core/bundle.ts";
+import { BUNDLE_FILES, fromWorkerBundle, type BundleRow } from "../src/core/bundle.ts";
 import type { ProviderSummary } from "../src/core/entries.ts";
-import { readingDirectory } from "../src/core/v2/api.ts";
+import { handleCatalogEntries, handleV2, readingDirectory } from "../src/core/v2/api.ts";
 import { readWorkerIndex, WORKER_INDEX_FILE, writeWorkerIndex, type V2Index, type WorkerIndex } from "../src/core/v2/worker-index.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -105,6 +105,99 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     const v2Meta = readFileSync(join(published, "v2", "meta.json"), "utf8");
     const staleDir = readingDirectory(v2Meta, JSON.stringify(wrongMeta));
     expect(staleDir.catalog(bundleData(published))).toBeNull();
+  }, 60_000);
+
+  it("returns non-cacheable 503 across all catalog endpoints when the Worker index is unrecognised", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
+    const published = join(dataDir, "published");
+    const generated = join(tempDataDir(), "generated");
+    placeBundle(published, generated);
+
+    const { bundle: workerBundle } = loadWorkerBundle(generated);
+    const apiData = { ...workerBundle, asset: async () => null };
+    const v2Meta = readFileSync(join(generated, "v2-meta.txt"), "utf8");
+    const baseIndex = JSON.parse(readFileSync(join(generated, WORKER_INDEX_FILE), "utf8")) as WorkerIndex;
+    const first = baseIndex.entries[0]!;
+    const routes = [
+      "/api/v2/entries",
+      "/api/v2/providers",
+      `/api/v2/entries/${first.provider}/${encodeURIComponent(first.model)}`,
+      "/_catalog/entries",
+      `/api/v2/providers/${first.provider}`,
+    ];
+
+    const v2Future = { ...baseIndex, v: 2 };
+    const { extra: _droppedExtra, ...missingExtra } = baseIndex;
+    const { v: _droppedV, ...missingV } = baseIndex;
+
+    for (const [label, payload] of [
+      ["v: 2", v2Future],
+      ["v: 1 missing extra", missingExtra],
+      ["missing v", missingV],
+    ] as const) {
+      const directory = readingDirectory(v2Meta, JSON.stringify(payload));
+      expect(directory.catalog(workerBundle), label).toBeNull();
+      for (const route of routes) {
+        const request = new Request(`https://providers.dev${route}`);
+        const response = route === "/_catalog/entries"
+          ? await handleCatalogEntries(request, apiData, directory)
+          : await handleV2(request, apiData, directory);
+        expect(response.status, `${label} -> ${route}`).toBe(503);
+        expect(response.headers.get("Cache-Control"), `${label} -> ${route}`).toBe("no-store");
+        expect(await response.json(), `${label} -> ${route}`).toMatchObject({ error: { code: "snapshot_incomplete" } });
+      }
+    }
+
+    // Versioned bad indexes are also rejected even against a legacy populated bundle, while unversioned V2Index keeps working.
+    const legacyBundle = bundleData(published);
+    expect(readingDirectory(v2Meta, JSON.stringify(v2Future)).catalog(legacyBundle)).toBeNull();
+    expect(readingDirectory(v2Meta, JSON.stringify(missingExtra)).catalog(legacyBundle)).toBeNull();
+    const legacyV2Index = readFileSync(join(published, "v2", "index.json"), "utf8");
+    expect(readingDirectory(v2Meta, legacyV2Index).catalog(legacyBundle)?.rows.length).toBe(baseIndex.entries.length);
+  }, 60_000);
+
+  it("returns non-cacheable 503 on /_catalog/entries when a summaries.bin slice is truncated", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-11-22T12:00:00Z"), v2: true }).errors).toEqual([]);
+    const published = join(dataDir, "published");
+    const generated = join(tempDataDir(), "generated");
+    placeBundle(published, generated);
+
+    const metaText = readFileSync(join(generated, BUNDLE_FILES.meta), "utf8");
+    const fullSummaries = readFileSync(join(generated, BUNDLE_FILES.summaries));
+    const v2Meta = readFileSync(join(generated, "v2-meta.txt"), "utf8");
+    const workerIndexText = readFileSync(join(generated, WORKER_INDEX_FILE), "utf8");
+    const directory = readingDirectory(v2Meta, workerIndexText);
+    const full = new Uint8Array(fullSummaries.buffer, fullSummaries.byteOffset, fullSummaries.byteLength);
+
+    // Truncate the slab partway through the first entry so raw subarray() would be non-empty yet incomplete.
+    const firstBytes = (JSON.parse(workerIndexText) as WorkerIndex).extra[0]![8];
+    expect(firstBytes).toBeGreaterThan(5);
+    const truncated = fromWorkerBundle({ meta: metaText, summaries: full.subarray(0, 5) });
+    const row0 = directory.catalog(truncated)!.rows[0]!.bundleRow;
+    expect(truncated.summary(row0).byteLength).toBe(0);
+
+    const fromSlab = await handleCatalogEntries(
+      new Request("https://providers.dev/_catalog/entries?limit=1"),
+      { ...truncated, asset: async () => null },
+      directory,
+    );
+    expect(fromSlab.status).toBe(503);
+    expect(fromSlab.headers.get("Cache-Control")).toBe("no-store");
+
+    // Also guard inside handleCatalogEntries if a custom summary() returns a short non-empty slice.
+    const shortCustom = await handleCatalogEntries(
+      new Request("https://providers.dev/_catalog/entries?limit=1"),
+      { ...truncated, summary: () => full.subarray(0, 5), asset: async () => null },
+      directory,
+    );
+    expect(shortCustom.status).toBe(503);
+    expect(shortCustom.headers.get("Cache-Control")).toBe("no-store");
   }, 60_000);
 
   const livePublished = join(ROOT, "data", "published");

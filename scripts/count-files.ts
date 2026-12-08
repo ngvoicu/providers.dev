@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bundleCheck, bundleWarningCommand, countFiles, countLine, countSummary, largestTwinPack, measureBundleDir, stopMessage, twinPackWarningCommand, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
+import { bundleCheck, bundleFailureMessage, bundleWarningCommand, countFiles, countLine, countSummary, largestTwinPack, measureBundleDir, stopMessage, twinPackWarningCommand, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
 import { ROOT } from "./lib/files.ts";
 import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
 import { TWIN_PACK_WARN } from "../src/core/twin-packs.ts";
@@ -26,12 +26,17 @@ function publishedEntries(): number {
   }
 }
 
+type BundleOutcome =
+  | { ok: true; size: BundleSize }
+  | { ok: false; skipped: true; reason: string }
+  | { ok: false; skipped: false; reason: string; detail?: string };
+
 /**
  * The Worker as Wrangler bundles it for a deploy, measured from a dry run that uploads nothing: its code, its data
  * modules (worker/generated/), single-stream gzip, and esbuild metafile inputs.
  */
-function bundle(): BundleSize | string {
-  if (process.argv.includes("--no-bundle")) return "left out of this run";
+function bundle(): BundleOutcome {
+  if (process.argv.includes("--no-bundle")) return { ok: false, skipped: true, reason: "left out of this run" };
   const work = mkdtempSync(join(tmpdir(), "providers-dev-bundle-"));
   const out = join(work, "out");
   const metafile = join(work, "meta.json");
@@ -42,10 +47,18 @@ function bundle(): BundleSize | string {
       timeout: 120_000,
       env: { ...process.env, WRANGLER_SEND_METRICS: process.env.WRANGLER_SEND_METRICS ?? "false" },
     });
-    if (run.status !== 0) return "the dry run of wrangler deploy failed";
-    return measureBundleDir(out, metafile);
+    if (run.error || run.status !== 0) {
+      const outputLine = `${run.stderr ?? ""}\n${run.stdout ?? ""}`.split(/\r?\n/).map((entry) => entry.trim()).find(Boolean);
+      const detail = run.error?.message ?? outputLine ?? (run.signal ? `signal ${run.signal}` : `exit ${String(run.status)}`);
+      return { ok: false, skipped: false, reason: "the dry run of wrangler deploy failed", detail };
+    }
+    if (!existsSync(metafile)) {
+      return { ok: false, skipped: false, reason: "wrangler deploy did not emit a metafile" };
+    }
+    return { ok: true, size: measureBundleDir(out, metafile) };
   } catch (error) {
-    return error instanceof Error ? error.message.split("\n")[0]! : String(error);
+    const reason = error instanceof Error ? error.message.split("\n")[0]! : String(error);
+    return { ok: false, skipped: false, reason };
   } finally {
     rmSync(work, { recursive: true, force: true });
   }
@@ -53,11 +66,15 @@ function bundle(): BundleSize | string {
 
 const count = countFiles(dist);
 const largestPack = largestTwinPack(dist);
-const size = verdictOf(count.total) === "stop" ? "not measured: the build stops" : bundle();
+const verdict = verdictOf(count.total);
+const measured: BundleOutcome = verdict === "stop"
+  ? { ok: false, skipped: true, reason: "not measured: the build stops" }
+  : bundle();
+const size: BundleSize | string = measured.ok ? measured.size : measured.reason;
 console.log(countLine(count, size, largestPack));
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size, largestPack));
-if (typeof size !== "string") {
-  const check = bundleCheck(size, publishedEntries());
+if (measured.ok) {
+  const check = bundleCheck(measured.size, publishedEntries());
   for (const warning of check.warnings) {
     console.log(bundleWarningCommand(warning));
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> Warning: ${warning}\n`);
@@ -68,9 +85,14 @@ if (typeof size !== "string") {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${stop}\n`);
     process.exitCode = 1;
   }
+} else if (!measured.skipped) {
+  const message = bundleFailureMessage(measured.detail ? `${measured.reason}: ${measured.detail}` : measured.reason);
+  console.error(message);
+  if (process.env.GITHUB_ACTIONS === "true") console.log(`::error title=Worker bundle::${message}`);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
+  process.exitCode = 1;
 }
 if (largestPack !== null && largestPack >= TWIN_PACK_WARN) console.log(twinPackWarningCommand(largestPack));
-const verdict = verdictOf(count.total);
 if (verdict === "warn") console.log(warningCommand(count.total));
 if (verdict === "stop") {
   const message = stopMessage(count.total);

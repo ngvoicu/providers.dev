@@ -1567,10 +1567,13 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
 
 `npm run build` is four steps (`package.json`), the same on a laptop, in `Check` and in `Publish`:
 
-1. `npm run data` (`scripts/build-data.ts`) resolves the dataset into `data/published/` and writes the Worker's bundle
-   of it into `worker/generated/` (`src/core/bundle.ts`): every summary as the JSON text the API sends
-   (`summaries.bin`, never parsed), what a query reads of each entry (`rows.txt`), the providers, the canonical models,
-   `/api/v1/meta` and the frames of the gzip exports. It stops, and publishes nothing, where the data breaks a rule.
+1. `npm run data` (`scripts/build-data.ts`) validates the OpenAPI v2 document, resolves the dataset into `data/published/`
+   (including the full build-time bundle under `data/published/bundle/` for page generation), and places the Worker's four
+   generated modules into `worker/generated/` (`scripts/lib/bundle-files.ts`): `meta.txt` (dataset metadata for headers,
+   `NOTICE.txt` and `llms.txt`), `v2-meta.txt` (`/api/v2/meta`, served as is), `index.txt` (the unified `WorkerIndex`
+   combining provider headers with `origin`, v2 entry summaries in default order, and per-entry query, rank and slab
+   metadata; `src/core/v2/worker-index.ts`), and `summaries.bin` (the trimmed 16-field `CatalogRow` JSON byte slab, never
+   parsed, served on `/_catalog/entries`). It stops, and publishes nothing, where the data breaks a rule.
 2. `npm run build:site`: Astro builds the shell every page is drawn into, the reference documents, the articles and
    the three product sites into `dist/`; `scripts/finalize-site.ts` checks each compiled article and writes the product
    sites' markdown and `llms.txt`. Astro enumerates no entry, provider or model.

@@ -201,6 +201,11 @@ export function bundleWarningCommand(message: string): string {
   return `::warning title=Worker bundle::${message}`;
 }
 
+/** Why the build stops when Wrangler's dry run fails and `--no-bundle` was not passed. */
+export function bundleFailureMessage(reason: string): string {
+  return `The Worker's bundle could not be measured (${reason}). Nothing was deployed: inspect the Wrangler dry-run output or pass --no-bundle only for offline file-count checks ${DESIGN_REF}.`;
+}
+
 const TWIN_PACK_FILE = /^data\/v2\/[^/]+\/twins\/(?:0|[1-9][0-9]*)\.pack$/;
 
 /** The size in bytes of the largest twin pack under `dist`, or null when the build wrote no packs. */
