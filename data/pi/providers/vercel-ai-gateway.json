@@ -526,9 +526,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.06,
-    "output": 1.96,
-    "cacheRead": 0.059,
+    "input": 0.5,
+    "output": 3,
+    "cacheRead": 0.1,
     "cacheWrite": 0
    },
    "contextWindow": 262144,

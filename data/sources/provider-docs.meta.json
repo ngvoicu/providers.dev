@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-08T07:55:37.414Z",
+ "checked_at": "2026-12-08T10:52:31.748Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-08T07:55:37.414Z",
+   "checked_at": "2026-12-08T10:52:31.748Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-08T07:55:37.414Z",
+   "checked_at": "2026-12-08T10:52:31.748Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -149,6 +149,165 @@
      "outcome": "confirmed",
      "matched_facts": 11,
      "total_facts": 11
+    }
+   }
+  },
+  "openai-docs": {
+   "checked_at": "2026-12-08T10:52:31.748Z",
+   "pages": {
+    "chat-latest": {
+     "url": "https://developers.openai.com/api/docs/models/chat-latest",
+     "fetch_url": "https://developers.openai.com/api/docs/models/chat-latest.md",
+     "final_url": "https://developers.openai.com/api/docs/models/chat-latest.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "bbe28f816e28a5cc4542f393e6128ec9338b6c9b4bf580790285467e20ef5a0e",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gpt-6-1-sol": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "02dff9ef937bbc97fb24ba7c936269a549563cfb8a49b91a6ba1c1575d2b77c0",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 5,
+     "total_facts": 5
+    },
+    "gpt-6-1-terra": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "a45d279e6b3cd7855f777030f80f093c9131671a36d682f132fdfff6363c4566",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 5,
+     "total_facts": 5
+    },
+    "gpt-6-2-astra": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "f0f582c96eabcf9a61e25972ef45651ef16eb4b117902436f0ea49fc559fdf8b",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gpt-6-2-sol": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "c23c02dfce6462202760f8438813fccac22171a9cfa22ea9eeaf5238dbebd5a0",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gpt-6-astra": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "31d55873985379d2b4e129fd41f974e8511b9de1a5105dc4e0692b53b504a8cb",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gpt-6-luna": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "b8ae32391b54f60c1c14026959908bcf7ec0776b53d2f9cf6b1cdcb01da85df8",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 5,
+     "total_facts": 5
+    },
+    "gpt-6-sol": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6-sol",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8e3cd3378f0686313dd489ed37347d481d24d4b791e7bd28b1538c4df7762fc4",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 5,
+     "total_facts": 5
+    },
+    "pricing": {
+     "url": "https://developers.openai.com/api/docs/pricing",
+     "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
+     "final_url": "https://developers.openai.com/api/docs/pricing.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "c78ae71a88b175dad7559ac2afe9a6eddf60f3ef320c51db43527d22303a6aca",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 394,
+     "total_facts": 394
+    },
+    "prompt-caching": {
+     "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
+     "fetch_url": "https://developers.openai.com/api/docs/guides/prompt-caching.md",
+     "final_url": "https://developers.openai.com/api/docs/guides/prompt-caching.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "3bf64f39b928469d39b246cf83d87e2e9e7e529712219c562a93a8fbd24f1698",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 6,
+     "total_facts": 6
+    },
+    "reasoning": {
+     "url": "https://developers.openai.com/api/docs/guides/reasoning",
+     "fetch_url": "https://developers.openai.com/api/docs/guides/reasoning.md",
+     "final_url": "https://developers.openai.com/api/docs/guides/reasoning.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "2b8039fe4e89b51fc3c50b411ee50c47855b63940f761cc53f353a28e256d72e",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 1,
+     "total_facts": 1
     }
    }
   }

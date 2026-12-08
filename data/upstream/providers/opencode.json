@@ -5467,7 +5467,8 @@
       "type": "effort",
       "value": "medium"
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -5478,6 +5479,19 @@
       "price": 7.5
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5
+      }
+     }
+    ],
     "image": {
      "output": {
       "price": 30
@@ -9918,7 +9932,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -9929,6 +9944,19 @@
       "price": 30
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5,
+       "image": 0.5
+      }
+     }
+    ],
     "image": {
      "input": {
       "price": 8
