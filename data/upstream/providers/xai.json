@@ -1133,7 +1133,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "image": {
@@ -1195,7 +1196,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "image": {
@@ -1343,7 +1345,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "image": {
@@ -1421,7 +1424,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "image": {
@@ -1503,7 +1507,8 @@
     },
     "reasoning": {
      "supported": false
-    }
+    },
+    "batch": true
    },
    "cost": {
     "image": {

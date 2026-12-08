@@ -326,6 +326,7 @@
    "description": "Fast Claude model for responsive assistance, classification, and lightweight agents",
    "type": "chat",
    "family": "claude-haiku",
+   "status": "deprecated",
    "release_date": "2025-11-18",
    "limit": {
     "context": 200000,
@@ -558,6 +559,7 @@
    "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
    "type": "chat",
    "family": "claude-opus",
+   "status": "deprecated",
    "release_date": "2025-11-24",
    "limit": {
     "context": 200000,
@@ -1662,6 +1664,7 @@
    "description": "Mistral coding model for code completion, generation, and developer workflows",
    "type": "chat",
    "family": "codestral",
+   "status": "deprecated",
    "release_date": "2025-01-01",
    "limit": {
     "context": 256000,
@@ -1721,6 +1724,7 @@
    "description": "Cohere command model for multilingual enterprise agents, tools, and chat",
    "type": "chat",
    "family": "command-a",
+   "status": "deprecated",
    "release_date": "2025-03-13",
    "limit": {
     "context": 131072,
@@ -8955,6 +8959,154 @@
    "last_updated": "2026-09-08",
    "recommended_api": "images"
   },
+  "gpt-image-2.6-flare": {
+   "id": "gpt-image-2.6-flare",
+   "name": "GPT Image 2.6 Flare",
+   "description": "Fast image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-flare",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     }
+    },
+    "image": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 2
+      }
+     },
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.openai.azure.com/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/azure",
+      "opencodeai": "@opencode/ai/providers/azure/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "images"
+  },
+  "gpt-image-2.6-sunburst": {
+   "id": "gpt-image-2.6-sunburst",
+   "name": "GPT Image 2.6 Sunburst",
+   "description": "Detailed image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-sunburst",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     }
+    },
+    "image": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 2
+      }
+     },
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://${AZURE_RESOURCE_NAME}.openai.azure.com/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/azure",
+      "opencodeai": "@opencode/ai/providers/azure/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "images"
+  },
   "gpt-oss-120b": {
    "id": "gpt-oss-120b",
    "name": "GPT OSS 120B",
@@ -10592,6 +10744,7 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4",
+   "status": "deprecated",
    "release_date": "2024-12-12",
    "limit": {
     "context": 16384,
@@ -10649,6 +10802,7 @@
    "type": "chat",
    "family": "phi-mini",
    "canonical_id": "microsoft/phi-4-mini",
+   "status": "deprecated",
    "release_date": "2025-02-26",
    "limit": {
     "context": 131072,
@@ -10706,6 +10860,7 @@
    "type": "chat",
    "family": "phi-mini",
    "canonical_id": "microsoft/phi-4-mini-reasoning",
+   "status": "deprecated",
    "release_date": "2025-04-30",
    "limit": {
     "context": 128000,
@@ -10763,6 +10918,7 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4-multimodal-instruct",
+   "status": "deprecated",
    "release_date": "2025-02-26",
    "limit": {
     "context": 131072,
@@ -10829,6 +10985,7 @@
    "type": "chat",
    "family": "phi",
    "canonical_id": "microsoft/phi-4-reasoning",
+   "status": "deprecated",
    "release_date": "2025-04-30",
    "limit": {
     "context": 32768,

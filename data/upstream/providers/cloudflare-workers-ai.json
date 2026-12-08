@@ -233,6 +233,59 @@
    "last_updated": "2024-01-30",
    "recommended_api": "embeddings"
   },
+  "@cf/baai/bge-reranker-base": {
+   "id": "@cf/baai/bge-reranker-base",
+   "name": "BGE Reranker Base",
+   "description": "Chinese and English cross-encoder that scores query-document relevance",
+   "type": "reranking",
+   "family": "bge-reranker",
+   "canonical_id": "baai/bge-reranker-base",
+   "release_date": "2023-09-12",
+   "limit": {
+    "context": 512,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.00311
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-09-12",
+   "recommended_api": "workers-ai-run"
+  },
   "@cf/baai/bge-small-en-v1.5": {
    "id": "@cf/baai/bge-small-en-v1.5",
    "name": "BGE Small EN v1.5",
@@ -835,6 +888,64 @@
    "open_weights": true,
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
+  },
+  "@cf/deepgram/aura-1": {
+   "id": "@cf/deepgram/aura-1",
+   "name": "Aura-1",
+   "description": "Low-latency text-to-speech model for conversational voice agents",
+   "type": "speech",
+   "family": "aura",
+   "canonical_id": "deepgram/aura-1",
+   "release_date": "2024-03-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/pcm",
+     "audio/basic",
+     "audio/alaw",
+     "audio/mpeg",
+     "audio/opus",
+     "audio/flac",
+     "audio/aac"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-12",
+   "recommended_api": "workers-ai-run"
   },
   "@cf/deepgram/aura-2-en": {
    "id": "@cf/deepgram/aura-2-en",

@@ -10083,7 +10083,7 @@
     "video": {
      "input": {
       "unit": "second",
-      "price": 0.14,
+      "price": 0.2,
       "overrides": [
        {
         "when": {
@@ -10091,7 +10091,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.07
+        "price": 0.1
        },
        {
         "when": {
@@ -10099,13 +10099,13 @@
           "equals": "480P"
          }
         },
-        "price": 0.035
+        "price": 0.05
        }
       ]
      },
      "output": {
       "unit": "second",
-      "price": 0.14,
+      "price": 0.2,
       "overrides": [
        {
         "when": {
@@ -10113,7 +10113,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.07
+        "price": 0.1
        },
        {
         "when": {
@@ -10121,7 +10121,7 @@
           "equals": "480P"
          }
         },
-        "price": 0.035
+        "price": 0.05
        }
       ]
      }

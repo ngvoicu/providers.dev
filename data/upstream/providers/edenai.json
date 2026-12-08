@@ -13877,13 +13877,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.075,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.3
      }
     }
    },
@@ -18161,7 +18161,8 @@
      "input": {
       "price": 1.413,
       "cache": {
-       "read": 0.071
+       "read": 0.071,
+       "write": 1.767
       }
      },
      "output": {

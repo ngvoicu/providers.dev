@@ -8965,6 +8965,62 @@
    "last_updated": "2026-09-28",
    "recommended_api": "converse"
   },
+  "global.cohere.embed-v4:0": {
+   "id": "global.cohere.embed-v4:0",
+   "name": "Embed 4",
+   "description": "Multimodal embedding model for text, images, and mixed text-and-image documents",
+   "type": "embedding",
+   "family": "cohere-embed",
+   "canonical_id": "cohere/embed-v4.0",
+   "release_date": "2025-04-15",
+   "limit": {
+    "context": 128000,
+    "output": 1536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-15",
+   "recommended_api": "invoke-model"
+  },
   "global.moonshotai.kimi-k3": {
    "id": "global.moonshotai.kimi-k3",
    "name": "Kimi K3 (Global)",
@@ -10690,6 +10746,101 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "converse"
+  },
+  "global.zai.glm-5.4": {
+   "id": "global.zai.glm-5.4",
+   "name": "GLM-5.4 (Global)",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.4,
+      "cache": {
+       "read": 0.26,
+       "write": {
+        "30m": 1.75
+       }
+      }
+     },
+     "output": {
+      "price": 4.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "strict": true,
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "converse"
   },
   "google.gemma-3-12b-it": {
@@ -21932,6 +22083,216 @@
    "last_updated": "2026-10-23",
    "recommended_api": "converse"
   },
+  "us.openai.gpt-5.4": {
+   "id": "us.openai.gpt-5.4",
+   "name": "GPT-5.4 (US)",
+   "description": "Agent-ready GPT for coding and computer-use workflows at a lower cost",
+   "type": "chat",
+   "family": "gpt",
+   "canonical_id": "openai/gpt-5.4",
+   "release_date": "2026-03-05",
+   "limit": {
+    "context": 1050000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.75,
+      "cache": {
+       "read": 0.275
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 5.5,
+        "cache": {
+         "read": 0.55
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 16.5,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 24.75
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-08-31",
+   "last_updated": "2026-03-05",
+   "recommended_api": "converse"
+  },
+  "us.openai.gpt-5.5": {
+   "id": "us.openai.gpt-5.5",
+   "name": "GPT-5.5 (US)",
+   "description": "Default frontier GPT for coding, computer use, research, and knowledge work",
+   "type": "chat",
+   "family": "gpt",
+   "canonical_id": "openai/gpt-5.5",
+   "release_date": "2026-04-23",
+   "limit": {
+    "context": 1050000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5.5,
+      "cache": {
+       "read": 0.55
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 11,
+        "cache": {
+         "read": 1.1
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 33,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 49.5
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-12-01",
+   "last_updated": "2026-04-23",
+   "recommended_api": "converse"
+  },
   "us.openai.gpt-5.6-luna": {
    "id": "us.openai.gpt-5.6-luna",
    "name": "GPT-5.6 Luna (US)",
@@ -23632,6 +23993,101 @@
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "converse"
+  },
+  "us.zai.glm-5.4": {
+   "id": "us.zai.glm-5.4",
+   "name": "GLM-5.4 (US)",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "flex",
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.54,
+      "cache": {
+       "read": 0.286,
+       "write": {
+        "30m": 1.925
+       }
+      }
+     },
+     "output": {
+      "price": 4.84
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "converse": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {
+      "aisdk": "@ai-sdk/amazon-bedrock",
+      "opencodeai": "@opencode/ai/providers/amazon-bedrock"
+     },
+     "capabilities": {
+      "tools": {
+       "strict": true,
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "converse"
   },
   "writer.palmyra-vision-7b": {

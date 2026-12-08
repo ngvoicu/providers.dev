@@ -1,0 +1,93 @@
+{
+ "id": "gnani",
+ "name": "Gnani AI",
+ "doc": "https://docs.gnani.ai/api/LLM/overview",
+ "env": [
+  "GNANI_API_KEY"
+ ],
+ "models": {
+  "evon-v3.5": {
+   "id": "evon-v3.5",
+   "name": "Evon v3.5",
+   "description": "Gnani AI's multilingual text model for conversations, reasoning and tool calling in Indian languages and English.",
+   "type": "chat",
+   "family": "evon",
+   "canonical_id": "gnani/evon-v3.5",
+   "release_date": "2026-11",
+   "limit": {
+    "context": 65536,
+    "input": 63488,
+    "output": 16384
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "budget": {
+      "min": 1,
+      "max": 65536
+     },
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15055523,
+      "cache": {
+       "read": 0.04301578
+      }
+     },
+     "output": {
+      "price": 0.59146698
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.vachana.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11",
+   "recommended_api": "chat-completions"
+  }
+ }
+}

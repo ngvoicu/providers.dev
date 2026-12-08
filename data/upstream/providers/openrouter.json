@@ -4771,16 +4771,19 @@
   },
   "baseten/bison-1": {
    "id": "baseten/bison-1",
-   "name": "Bison 1",
+   "name": "bison-1",
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "bison",
+   "canonical_id": "baseten/bison-1",
    "release_date": "2026-11-20",
    "limit": {
     "context": 135168
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -4804,10 +4807,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -4885,16 +4890,19 @@
   },
   "baseten/groundhog-1": {
    "id": "baseten/groundhog-1",
-   "name": "Groundhog 1",
+   "name": "groundhog-1",
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "groundhog",
+   "canonical_id": "baseten/groundhog-1",
    "release_date": "2026-11-20",
    "limit": {
     "context": 16384
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -4918,10 +4926,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -4942,16 +4952,19 @@
   },
   "baseten/joey-1": {
    "id": "baseten/joey-1",
-   "name": "Joey 1",
+   "name": "joey-1",
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "joey",
-   "release_date": "2026-10-29",
+   "canonical_id": "baseten/joey-1",
+   "release_date": "2026-10-27",
    "limit": {
     "context": 16384
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -4975,10 +4988,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
-     "text"
+     "decision"
     ]
    },
    "api": {
@@ -4994,7 +5009,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-29",
+   "last_updated": "2026-10-27",
    "recommended_api": "systemone"
   },
   "baseten/mammoth-1": {
@@ -9997,13 +10012,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.74712,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5146
      }
     }
    },
@@ -10114,9 +10129,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {
@@ -18979,6 +18994,116 @@
    "last_updated": "2026-11-25",
    "recommended_api": "chat-completions"
   },
+  "inclusionai/ling-3.2-flash": {
+   "id": "inclusionai/ling-3.2-flash",
+   "name": "Ling 3.2 Flash",
+   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "type": "chat",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.2-flash",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-05",
+   "recommended_api": "chat-completions"
+  },
   "inclusionai/lingsante-3.1-air-vl": {
    "id": "inclusionai/lingsante-3.1-air-vl",
    "name": "LingSante 3.1 Air VL",
@@ -23121,18 +23246,21 @@
   },
   "microsoft/phi-4": {
    "id": "microsoft/phi-4",
-   "name": "Phi 4",
+   "name": "Phi-4",
    "description": "Open-weight instruction model for adaptable chat and self-hosted production workloads",
    "type": "chat",
    "family": "phi",
+   "canonical_id": "microsoft/phi-4",
    "status": "deprecated",
-   "release_date": "2025-01-10",
+   "release_date": "2024-12-12",
    "limit": {
     "context": 16384,
-    "output": 14745
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -23185,8 +23313,8 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2024-06-30",
-   "last_updated": "2025-01-10",
+   "knowledge": "2024-06",
+   "last_updated": "2024-12-12",
    "recommended_api": "chat-completions"
   },
   "minimax/hailuo-2.3": {
@@ -29423,14 +29551,19 @@
   "nvidia/nemotron-3.5-transcribe": {
    "id": "nvidia/nemotron-3.5-transcribe",
    "name": "Nemotron 3.5 Transcribe",
-   "description": "Speech-to-text model",
+   "description": "Open speech LLM for transcription, translation, speaker labels and audio Q&A in 40 languages",
    "type": "transcription",
-   "release_date": "2026-10-29",
+   "family": "nemotron-asr",
+   "canonical_id": "nvidia/nemotron-3.5-transcribe-30b-a4b",
+   "release_date": "2026-10-28",
    "limit": {
-    "context": 0,
+    "context": 65536,
     "output": 0
    },
    "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -29450,13 +29583,11 @@
    },
    "modalities": {
     "input": [
+     "text",
      "audio/wav",
-     "audio/mpeg",
      "audio/flac",
-     "audio/mp4",
-     "audio/ogg",
-     "audio/webm",
-     "audio/aac"
+     "audio/mpeg",
+     "audio/ogg"
     ],
     "output": [
      "text"
@@ -29472,7 +29603,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-10-29",
+   "last_updated": "2026-10-28",
    "recommended_api": "transcriptions"
   },
   "nvidia/parakeet-tdt-0.6b-v3": {
@@ -44358,7 +44489,7 @@
       }
      },
      "output": {
-      "price": 2
+      "price": 2.43
      }
     }
    },
@@ -44472,13 +44603,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.111,
       "cache": {
-       "read": 0.108
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.9
+      "price": 0.835
      }
     }
    },
@@ -46239,17 +46370,20 @@
   },
   "radixark/daisyrose-27b": {
    "id": "radixark/daisyrose-27b",
-   "name": "DaisyRose 27B",
+   "name": "DaisyRose-27B",
    "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
    "type": "chat",
    "family": "daisyrose",
-   "release_date": "2026-11-21",
+   "canonical_id": "radixark/daisyrose-27b",
+   "release_date": "2026-11-18",
    "limit": {
     "context": 262144,
-    "output": 235929
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -46345,7 +46479,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-21",
+   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "recraft/recraft-v2": {
@@ -48127,13 +48261,16 @@
    "name": "Ripple 65B Preview",
    "description": "Preview model for early access evaluation, prototyping, and compatibility testing",
    "type": "chat",
+   "canonical_id": "ricursiveai/ripple-65b-preview",
    "release_date": "2026-11-04",
    "limit": {
     "context": 131072,
-    "output": 117964
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -52804,16 +52941,19 @@
    "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
    "type": "chat",
    "family": "grok",
-   "release_date": "2026-03-31",
+   "canonical_id": "xai/grok-4.20-multi-agent-0309",
+   "release_date": "2026-03-09",
    "limit": {
     "context": 2000000,
-    "output": 1800000
+    "output": 30000
    },
    "capabilities": {
     "cache": {
      "implicit": true
     },
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -52909,8 +53049,7 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2025-09-01",
-   "last_updated": "2026-03-31",
+   "last_updated": "2026-03-09",
    "recommended_api": "chat-completions"
   },
   "x-ai/grok-4.3": {
@@ -55854,7 +55993,7 @@
       }
      },
      "output": {
-      "price": 0.0815
+      "price": 0.0784
      }
     },
     "multipliers": [
@@ -55872,7 +56011,7 @@
           "read": 0.3
          }
         },
-        "output": 0.83436
+        "output": 0.86735
        }
       }
      }
@@ -57458,9 +57597,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {
@@ -57658,6 +57797,15 @@
     "output": 943718
    },
    "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "5m"
+      ],
+      "max_breakpoints": 1
+     }
+    },
     "temperature": true,
     "structured_output": true,
     "system_updates": false,
@@ -57943,6 +58091,15 @@
     "output": 943718
    },
    "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "5m"
+      ],
+      "max_breakpoints": 1
+     }
+    },
     "temperature": true,
     "structured_output": true,
     "system_updates": false,
@@ -58075,6 +58232,15 @@
     "output": 65536
    },
    "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "5m"
+      ],
+      "max_breakpoints": 1
+     }
+    },
     "temperature": true,
     "structured_output": true,
     "system_updates": false,
@@ -59824,7 +59990,7 @@
       }
      },
      "output": {
-      "price": 0.0815
+      "price": 0.0784
      }
     }
    },

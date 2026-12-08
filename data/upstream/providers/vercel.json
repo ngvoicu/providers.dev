@@ -2926,6 +2926,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -2973,6 +2974,7 @@
       "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

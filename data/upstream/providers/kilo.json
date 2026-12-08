@@ -434,13 +434,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.85,
       "cache": {
-       "read": 0.03
+       "read": 0.042857
       }
      },
      "output": {
-      "price": 2.5
+      "price": 2.65
      }
     }
    },
@@ -1233,6 +1233,96 @@
      },
      "output": {
       "price": 40
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-11-09",
+   "recommended_api": "chat-completions"
+  },
+  "anthropic/claude-fable-5.2-fast": {
+   "id": "anthropic/claude-fable-5.2-fast",
+   "name": "Anthropic: Claude Fable 5.2 (Fast)",
+   "description": "Claude Fable 5.2 supports agentic coding, knowledge work, and research with always-on adaptive thinking and adjustable reasoning effort from low through max.",
+   "type": "chat",
+   "family": "claude-fable",
+   "canonical_id": "anthropic/claude-fable-5-2",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 16,
+      "cache": {
+       "read": 0.4,
+       "write": 20
+      }
+     },
+     "output": {
+      "price": 80,
+      "reasoning": 0
      }
     },
     "web_search": {
@@ -2107,6 +2197,93 @@
    "last_updated": "2026-05-28",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-opus-4.8-fast": {
+   "id": "anthropic/claude-opus-4.8-fast",
+   "name": "Anthropic: Claude Opus 4.8 (Fast)",
+   "description": "Opus 4.8 is a focused upgrade to Opus 4.7 and is Anthropic's best generally available model for coding, agentic tasks, and enterprise workflows. It builds on the strengths of previous Opus models with stronger performance on complex, multi-step coding tasks. Anthropic recommends using it on long-horizon coding and agentic tasks. It is also stronger on professional work, including document drafting, data analysis, and presentations.",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-4-8",
+   "release_date": "2026-05-28",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 10,
+      "cache": {
+       "read": 1,
+       "write": 12.5
+      }
+     },
+     "output": {
+      "price": 50,
+      "reasoning": 0
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-01",
+   "last_updated": "2026-05-28",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-opus-5": {
    "id": "anthropic/claude-opus-5",
    "name": "Claude Opus 5",
@@ -2193,6 +2370,93 @@
    "last_updated": "2026-07-24",
    "recommended_api": "chat-completions"
   },
+  "anthropic/claude-opus-5-fast": {
+   "id": "anthropic/claude-opus-5-fast",
+   "name": "Anthropic: Claude Opus 5 (Fast)",
+   "description": "Claude Opus 5 is the latest model in Anthropic's Opus family and a step-change improvement over Opus 4.8. It delivers major gains over Opus 4.8 in agentic coding, professional knowledge work, and long-horizon reasoning, and it is stronger per token across effort levels.",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5",
+   "release_date": "2026-07-24",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 10,
+      "cache": {
+       "read": 1,
+       "write": 12.5
+      }
+     },
+     "output": {
+      "price": 50,
+      "reasoning": 0
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05",
+   "last_updated": "2026-07-24",
+   "recommended_api": "chat-completions"
+  },
   "anthropic/claude-opus-5.5": {
    "id": "anthropic/claude-opus-5.5",
    "name": "Claude Opus 5.5",
@@ -2240,6 +2504,96 @@
      },
      "output": {
       "price": 20
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06",
+   "last_updated": "2026-09-22",
+   "recommended_api": "chat-completions"
+  },
+  "anthropic/claude-opus-5.5-fast": {
+   "id": "anthropic/claude-opus-5.5-fast",
+   "name": "Anthropic: Claude Opus 5.5 (Fast)",
+   "description": "Claude Opus 5.5 is a step-change improvement over Opus 5 for agentic coding, long-running agentic tasks, knowledge work, communication, and vision. It is more token-efficient per completed task and reports progress, findings, and next steps in clear language.",
+   "type": "chat",
+   "family": "claude-opus",
+   "canonical_id": "anthropic/claude-opus-5-5",
+   "release_date": "2026-09-22",
+   "limit": {
+    "context": 1000000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      }
+     },
+     "output": {
+      "price": 40,
+      "reasoning": 0
      }
     },
     "web_search": {
@@ -4359,13 +4713,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.74712,
       "cache": {
-       "read": 0.2
+       "read": 0.21
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5146
      }
     }
    },
@@ -4431,9 +4785,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {
@@ -8088,13 +8442,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
+      "price": 0.045,
       "cache": {
-       "read": 0.004
+       "read": 0.0045
       }
      },
      "output": {
-      "price": 0.15
+      "price": 0.165
      }
     }
    },
@@ -9011,6 +9365,76 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-25",
+   "recommended_api": "chat-completions"
+  },
+  "inclusionai/ling-3.2-flash": {
+   "id": "inclusionai/ling-3.2-flash",
+   "name": "inclusionAI: Ling 3.2 Flash",
+   "description": "Ling 3.2 Flash is a hybrid reasoning model from inclusionAI that accepts text and image input, with a 1M-token context window and up to 200 images per request. Thinking can...",
+   "type": "chat",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.2-flash",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 235929
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
   "inclusionai/lingsante-3.1-air-vl": {
@@ -11457,13 +11881,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.15,
       "cache": {
-       "read": 0.0135
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.6
      }
     }
    },
@@ -24549,7 +24973,7 @@
       }
      },
      "output": {
-      "price": 2
+      "price": 2.43
      }
     }
    },
@@ -25175,13 +25599,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.034,
       "cache": {
-       "read": 0.0175
+       "read": 0.0034
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.25
      }
     }
    },
@@ -25810,13 +26234,16 @@
    "description": "DaisyRose 27B is an open-weight multimodal reasoning model from RadixArk, trained from [Qwen3.8 27B](https://openrouter.ai/qwen/qwen3.8-27b) using reinforcement learning only on long-horizon agent tasks, with no supervised fine-tuning or distillation. It is...",
    "type": "chat",
    "family": "daisyrose",
-   "release_date": "2026-11-21",
+   "canonical_id": "radixark/daisyrose-27b",
+   "release_date": "2026-11-18",
    "limit": {
     "context": 262144,
     "output": 235929
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -25869,8 +26296,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-11-21",
+   "open_weights": true,
+   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "recursive/flint-v1.1": {
@@ -26388,6 +26815,7 @@
    "name": "Ricursive: Ripple 65B Preview",
    "description": "Ripple-65B-Preview by ricursiveAI, a 65B model with native tool calling, served in BF16.",
    "type": "chat",
+   "canonical_id": "ricursiveai/ripple-65b-preview",
    "release_date": "2026-11-04",
    "limit": {
     "context": 131072,
@@ -26395,6 +26823,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -26439,7 +26869,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-04",
    "recommended_api": "chat-completions"
   },
@@ -27502,6 +27932,7 @@
    "description": "SubQ Savant 1.4 is Subquadratic's long-context reasoning model. It reads up to 4,194,304 tokens in one request, always reasons before it answers, and supports tool calling, JSON schema structured outputs, and image and PDF input.",
    "type": "chat",
    "family": "subq-savant",
+   "canonical_id": "subquadratic/subq-savant-1.4",
    "release_date": "2026-12-02",
    "limit": {
     "context": 4194304,
@@ -27509,6 +27940,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -27541,7 +27974,9 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -29098,13 +29533,16 @@
    "description": "Grok model for agentic tool use, reasoning, coding, and live assistance",
    "type": "chat",
    "family": "grok",
-   "release_date": "2026-03-31",
+   "canonical_id": "xai/grok-4.20-multi-agent-0309",
+   "release_date": "2026-03-09",
    "limit": {
     "context": 2000000,
     "output": 1800000
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -29142,6 +29580,7 @@
      "text",
      "image/jpeg",
      "image/png",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -29158,7 +29597,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-03-31",
+   "last_updated": "2026-03-09",
    "recommended_api": "chat-completions"
   },
   "x-ai/grok-4.20-multi-agent-beta": {
@@ -30958,13 +31397,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.007,
+      "price": 1.4,
       "cache": {
-       "read": 0.006
+       "read": 0.26
       }
      },
      "output": {
-      "price": 5.8
+      "price": 4.4
      }
     }
    },
@@ -31102,7 +31541,7 @@
      "input": {
       "price": 1.4,
       "cache": {
-       "read": 0.14
+       "read": 0.26
       }
      },
      "output": {
@@ -32214,9 +32653,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.1259,
       "cache": {
-       "read": 0.3
+       "read": 0.13
       }
      },
      "output": {

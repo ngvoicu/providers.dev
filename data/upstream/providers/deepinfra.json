@@ -743,6 +743,63 @@
    "last_updated": "2026-06-01",
    "recommended_api": "chat-completions"
   },
+  "PrunaAI/p-image-Edit": {
+   "id": "PrunaAI/p-image-Edit",
+   "name": "P-Image-Edit",
+   "description": "Pruna's sub-second image editing model that edits and composes 1-5 reference images from text instructions",
+   "type": "image",
+   "family": "p-image-edit",
+   "canonical_id": "pruna/p-image-edit",
+   "release_date": "2025-12-01",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/deepinfra",
+      "opencodeai": "@opencode/ai/providers/deepinfra/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-01",
+   "recommended_api": "images"
+  },
   "Qwen/Qwen2.5-72B-Instruct": {
    "id": "Qwen/Qwen2.5-72B-Instruct",
    "name": "Qwen2.5 72B Instruct",
@@ -7042,6 +7099,63 @@
    "open_weights": true,
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
+  },
+  "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B": {
+   "id": "nvidia/NVIDIA-Nemotron-3.5-Transcribe-30B-A4B",
+   "name": "Nemotron 3.5 Transcribe",
+   "description": "Open speech LLM for transcription, translation, speaker labels and audio Q&A in 40 languages",
+   "type": "transcription",
+   "family": "nemotron-asr",
+   "canonical_id": "nvidia/nemotron-3.5-transcribe-30b-a4b",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 65536,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.002
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/mpeg",
+     "audio/wav",
+     "audio/flac"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.deepinfra.com/v1/openai",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-28",
+   "recommended_api": "transcriptions"
   },
   "nvidia/Nemotron-3-Embed-1B-BF16": {
    "id": "nvidia/Nemotron-3-Embed-1B-BF16",

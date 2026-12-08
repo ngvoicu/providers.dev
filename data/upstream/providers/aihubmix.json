@@ -86,7 +86,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -181,7 +181,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -280,7 +280,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -373,7 +373,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -495,7 +495,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -591,7 +591,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -687,7 +687,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -785,7 +785,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -883,7 +883,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -982,7 +982,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1078,7 +1078,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1176,7 +1176,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1271,7 +1271,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1369,7 +1369,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1463,7 +1463,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1584,7 +1584,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1701,7 +1701,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1798,7 +1798,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1895,7 +1895,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -1993,7 +1993,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2086,7 +2086,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2159,7 +2159,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2224,7 +2224,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2292,7 +2292,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2367,7 +2367,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2436,7 +2436,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2500,7 +2500,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2564,7 +2564,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2628,7 +2628,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2704,7 +2704,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2781,7 +2781,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -2900,7 +2900,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3012,7 +3012,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3129,7 +3129,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3264,7 +3264,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3426,7 +3426,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3588,7 +3588,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3723,7 +3723,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -3805,7 +3805,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      }
@@ -3813,7 +3813,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -3934,7 +3934,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4046,7 +4046,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4123,7 +4123,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      }
@@ -4131,7 +4131,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -4212,7 +4212,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      }
@@ -4220,7 +4220,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -4329,7 +4329,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4424,7 +4424,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4437,7 +4437,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      },
      "capabilities": {
@@ -4563,7 +4563,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4690,7 +4690,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4804,7 +4804,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -4918,7 +4918,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5032,7 +5032,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5146,7 +5146,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5259,7 +5259,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5369,7 +5369,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5480,7 +5480,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5592,7 +5592,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5704,7 +5704,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5771,7 +5771,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5840,7 +5840,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -5931,7 +5931,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6025,7 +6025,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6125,7 +6125,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6216,7 +6216,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6281,7 +6281,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6356,7 +6356,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6431,7 +6431,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6511,7 +6511,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6611,7 +6611,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6688,7 +6688,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6757,7 +6757,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6831,7 +6831,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6900,7 +6900,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -6981,7 +6981,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7063,7 +7063,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7143,7 +7143,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7223,7 +7223,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7306,7 +7306,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7388,7 +7388,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7470,7 +7470,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7586,7 +7586,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7688,7 +7688,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7780,7 +7780,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7896,7 +7896,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -7999,7 +7999,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8107,7 +8107,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8215,7 +8215,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8323,7 +8323,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8431,7 +8431,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8540,7 +8540,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8649,7 +8649,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8757,7 +8757,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8866,7 +8866,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -8973,7 +8973,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9080,7 +9080,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9159,7 +9159,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9233,7 +9233,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9307,7 +9307,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9381,7 +9381,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9457,7 +9457,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9533,7 +9533,7 @@
     "images": {
      "base_url": "https://aihubmix.com/v1",
      "sdk": {
-      "aisdk": "@aihubmix/ai-sdk-provider",
+      "aisdk": "@ai-sdk/openai-compatible",
       "opencodeai": "@opencode/ai/providers/openai-compatible/images"
      }
     }
@@ -9625,7 +9625,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9724,7 +9724,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9823,7 +9823,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9923,7 +9923,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -9996,7 +9996,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10069,7 +10069,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10145,7 +10145,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10232,7 +10232,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10320,7 +10320,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10408,7 +10408,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10496,7 +10496,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10589,7 +10589,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10653,7 +10653,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10720,7 +10720,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10804,7 +10804,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10888,7 +10888,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -10972,7 +10972,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11043,7 +11043,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11116,7 +11116,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11194,7 +11194,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11270,7 +11270,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11352,7 +11352,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11418,7 +11418,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11482,7 +11482,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11546,7 +11546,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11612,7 +11612,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11695,7 +11695,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11775,7 +11775,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11872,7 +11872,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -11988,7 +11988,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12083,7 +12083,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12181,7 +12181,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12279,7 +12279,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12377,7 +12377,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12506,7 +12506,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12634,7 +12634,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12712,7 +12712,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12820,7 +12820,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -12928,7 +12928,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13059,7 +13059,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13134,7 +13134,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13245,7 +13245,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13320,7 +13320,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13410,7 +13410,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13492,7 +13492,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13581,7 +13581,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13664,7 +13664,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13758,7 +13758,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13840,7 +13840,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },
@@ -13924,7 +13924,7 @@
    },
    "api": {
     "chat-completions": {
-     "base_url": "https://aihubmix.com/v1",
+     "base_url": "https://aihubmix.com",
      "sdk": {
       "aisdk": "@aihubmix/ai-sdk-provider"
      },

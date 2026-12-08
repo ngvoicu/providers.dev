@@ -6510,6 +6510,221 @@
    "last_updated": "2026-09-22",
    "recommended_api": "chat-completions"
   },
+  "qwen3.5-omni-flash": {
+   "id": "qwen3.5-omni-flash",
+   "name": "Qwen3.5 Omni Flash",
+   "description": "Faster, lower-cost Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
+   "type": "chat",
+   "family": "qwen-omni-flash",
+   "canonical_id": "alibaba/qwen3.5-omni-flash",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 262144,
+    "input": 196608,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.32931
+     },
+     "output": {
+      "price": 1.99083
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.32931
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 2.694357
+     },
+     "output": {
+      "price": 10.777427
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.32931
+     }
+    },
+    "web_search": {
+     "price": 0.573411
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.5-omni-plus": {
+   "id": "qwen3.5-omni-plus",
+   "name": "Qwen3.5 Omni Plus",
+   "description": "Qwen3.5 omni model for text, image, audio and video understanding with text and speech output",
+   "type": "chat",
+   "family": "qwen-omni",
+   "canonical_id": "alibaba/qwen3.5-omni-plus",
+   "release_date": "2026-03-30",
+   "limit": {
+    "context": 262144,
+    "input": 196608,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.047805
+     },
+     "output": {
+      "price": 5.987459
+     }
+    },
+    "image": {
+     "input": {
+      "price": 1.047805
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 7.933384
+     },
+     "output": {
+      "price": 31.883221
+     }
+    },
+    "video": {
+     "input": {
+      "price": 1.047805
+     }
+    },
+    "web_search": {
+     "price": 0.573411
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-03-30",
+   "recommended_api": "chat-completions"
+  },
   "qwen3.5-plus": {
    "id": "qwen3.5-plus",
    "name": "Qwen3.5 Plus",
@@ -9925,6 +10140,269 @@
    "last_updated": "2024-01",
    "recommended_api": "chat-completions"
   },
+  "vanchin/deepseek-v4-pro": {
+   "id": "vanchin/deepseek-v4-pro",
+   "name": "vanchin/deepseek-v4-pro",
+   "description": "Open MoE flagship with million-token context for coding and long agent runs",
+   "type": "chat",
+   "family": "deepseek-pro",
+   "canonical_id": "deepseek/deepseek-v4-pro",
+   "release_date": "2026-04-24",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.796238,
+      "cache": {
+       "read": 0.149686
+      }
+     },
+     "output": {
+      "price": 3.592476
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-04-24",
+   "recommended_api": "chat-completions"
+  },
+  "vanchin/deepseek-v4-pro-0813": {
+   "id": "vanchin/deepseek-v4-pro-0813",
+   "name": "vanchin/deepseek-v4-pro-0813",
+   "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
+   "type": "chat",
+   "family": "deepseek-pro",
+   "canonical_id": "deepseek/deepseek-v4-pro-0813",
+   "release_date": "2026-08-13",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.347178
+     },
+     "output": {
+      "price": 4.041535
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-22",
+   "recommended_api": "chat-completions"
+  },
+  "vanchin/deepseek-v4.1-flash": {
+   "id": "vanchin/deepseek-v4.1-flash",
+   "name": "vanchin/deepseek-v4.1-flash",
+   "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash",
+   "release_date": "2026-09-10",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.299373,
+      "cache": {
+       "read": 0.005987
+      }
+     },
+     "output": {
+      "price": 1.197492
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens",
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-09-10",
+   "recommended_api": "chat-completions"
+  },
   "wan2.6-i2v": {
    "id": "wan2.6-i2v",
    "name": "Wan2.6 Image-to-Video",
@@ -10817,7 +11295,7 @@
     "video": {
      "input": {
       "unit": "second",
-      "price": 0.1261,
+      "price": 0.1801,
       "overrides": [
        {
         "when": {
@@ -10825,7 +11303,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.063
+        "price": 0.09
        },
        {
         "when": {
@@ -10833,13 +11311,13 @@
           "equals": "480P"
          }
         },
-        "price": 0.0315
+        "price": 0.045
        }
       ]
      },
      "output": {
       "unit": "second",
-      "price": 0.1261,
+      "price": 0.1801,
       "overrides": [
        {
         "when": {
@@ -10847,7 +11325,7 @@
           "equals": "720P"
          }
         },
-        "price": 0.063
+        "price": 0.09
        },
        {
         "when": {
@@ -10855,7 +11333,7 @@
           "equals": "480P"
          }
         },
-        "price": 0.0315
+        "price": 0.045
        }
       ]
      }

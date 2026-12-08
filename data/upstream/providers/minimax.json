@@ -50,6 +50,14 @@
          }
         },
         "price": 0.08
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.038
        }
       ]
      },
@@ -64,6 +72,14 @@
          }
         },
         "price": 0.08
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.038
        }
       ]
      }
@@ -440,6 +456,94 @@
    "last_updated": "2026-07-31",
    "recommended_api": "videos"
   },
+  "MiniMax-H3-MG": {
+   "id": "MiniMax-H3-MG",
+   "name": "MiniMax H3 (MachGen)",
+   "description": "MiniMax general-purpose video model with multimodal references and synchronized stereo audio. Open H3-Base checkpoints; Context-IR and 2K regeneration are not included in the initial weights release.",
+   "type": "video",
+   "family": "minimax-h",
+   "canonical_id": "minimax/MiniMax-H3",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.12,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "768P"
+         }
+        },
+        "price": 0.06
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.1,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "768P"
+         }
+        },
+        "price": 0.04
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.minimax.io",
+     "path": "/v2/video_generation",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/minimax/videos"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-04",
+   "recommended_api": "videos"
+  },
   "MiniMax-H3-Max": {
    "id": "MiniMax-H3-Max",
    "name": "MiniMax H3 Max",
@@ -531,6 +635,203 @@
    },
    "open_weights": false,
    "last_updated": "2026-08-26",
+   "recommended_api": "videos"
+  },
+  "MiniMax-H3-Max-Turbo": {
+   "id": "MiniMax-H3-Max-Turbo",
+   "name": "MiniMax H3 Max Turbo",
+   "description": "Faster, lower-cost version of MiniMax H3 Max, post-trained by fal.ai on MiniMax H3, at 480p and 768p",
+   "type": "video",
+   "family": "minimax-h-max",
+   "canonical_id": "minimax/MiniMax-H3-Max-Turbo",
+   "release_date": "2026-09-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0.06
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.12,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.04
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.04,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.025
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.minimax.io",
+     "path": "/v2/video_generation",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/minimax/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-02",
+   "recommended_api": "videos"
+  },
+  "MiniMax-H3-NC": {
+   "id": "MiniMax-H3-NC",
+   "name": "MiniMax H3 Fast (Nunchux AI)",
+   "description": "MiniMax general-purpose video model with multimodal references and synchronized stereo audio. Open H3-Base checkpoints; Context-IR and 2K regeneration are not included in the initial weights release.",
+   "type": "video",
+   "family": "minimax-h",
+   "canonical_id": "minimax/MiniMax-H3",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "input": {
+      "unit": "image",
+      "price": 0.015,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.011
+       }
+      ]
+     }
+    },
+    "video": {
+     "input": {
+      "unit": "second",
+      "price": 0.03,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.022
+       }
+      ]
+     },
+     "output": {
+      "unit": "second",
+      "price": 0.03,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480P"
+         }
+        },
+        "price": 0.022
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.minimax.io",
+     "path": "/v2/video_generation",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/minimax/videos"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-04",
    "recommended_api": "videos"
   },
   "MiniMax-Hailuo-02": {

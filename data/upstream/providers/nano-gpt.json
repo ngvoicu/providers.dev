@@ -3743,69 +3743,6 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
-  "TEE/inkling-2-mini-uncensored": {
-   "id": "TEE/inkling-2-mini-uncensored",
-   "name": "Inkling 2 Mini Uncensored TEE",
-   "description": "Inkling 2 Mini Uncensored by OpenUncensored, a lower-refusal finetune of Thinking Machines Lab's open-weight Inkling 2 Mini mixture-of-experts model (26.4B total, 3.4B active parameters), with image input, tool calling, structured output, optional reasoning and a 262,144-token context. Runs inside a TEE (Trusted Execution Environment): each request is encrypted to an enclave instance whose attestation and measurements are verified first, and the model is unavailable while no measurement review covers its instances.",
-   "type": "chat",
-   "family": "inkling",
-   "release_date": "2026-12-01",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-01",
-   "recommended_api": "chat-completions"
-  },
   "TEE/inkling-2-small": {
    "id": "TEE/inkling-2-small",
    "name": "Inkling 2 Small TEE",
@@ -11537,13 +11474,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.86979,
+      "price": 1.3,
       "cache": {
-       "read": 0.08873
+       "read": 0.1
       }
      },
      "output": {
-      "price": 1.77565
+      "price": 2.6
      }
     }
    },
@@ -11604,13 +11541,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.95124,
+      "price": 1.3,
       "cache": {
-       "read": 0.17925
+       "read": 0.1
       }
      },
      "output": {
-      "price": 1.79607
+      "price": 2.6
      }
     }
    },
@@ -15922,33 +15859,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
+     "image",
      "application/pdf"
     ],
     "output": [
@@ -16407,33 +16318,8 @@
    "modalities": {
     "input": [
      "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
+     "image",
+     "video",
      "application/pdf"
     ],
     "output": [
@@ -34044,13 +33930,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.203,
       "cache": {
-       "read": 0.025
+       "read": 0.1015
       }
      },
      "output": {
-      "price": 2
+      "price": 2.24
      }
     }
    },
@@ -34122,13 +34008,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.203,
       "cache": {
-       "read": 0.025
+       "read": 0.1015
       }
      },
      "output": {
-      "price": 2
+      "price": 2.24
      }
     }
    },

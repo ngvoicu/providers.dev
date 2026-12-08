@@ -186,6 +186,98 @@
    "last_updated": "2026-03-26",
    "recommended_api": "transcriptions"
   },
+  "cohere-transcribe-2.0": {
+   "id": "cohere-transcribe-2.0",
+   "name": "Cohere Transcribe 2",
+   "description": "Open 2B speech recognition model with word timestamps and language detection across 14 languages",
+   "type": "transcription",
+   "family": "cohere-transcribe",
+   "canonical_id": "cohere/cohere-transcribe-2.0",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/wav"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.cohere.com/v2",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-07",
+   "recommended_api": "transcriptions"
+  },
+  "cohere-transcribe-2.0-nano": {
+   "id": "cohere-transcribe-2.0-nano",
+   "name": "Cohere Transcribe 2 Nano",
+   "description": "Small 450M Transcribe 2 model with word timestamps for edge devices and high-volume transcription",
+   "type": "transcription",
+   "family": "cohere-transcribe-nano",
+   "canonical_id": "cohere/cohere-transcribe-2.0-nano",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/wav"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://api.cohere.com/v2",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-07",
+   "recommended_api": "transcriptions"
+  },
   "cohere-transcribe-arabic-07-2026": {
    "id": "cohere-transcribe-arabic-07-2026",
    "name": "Cohere Transcribe Arabic",

@@ -1853,6 +1853,80 @@
    "last_updated": "2026-09-02",
    "recommended_api": "chat-completions"
   },
+  "bytedance/seedance-2.5-flash": {
+   "id": "bytedance/seedance-2.5-flash",
+   "name": "Seedance 2.5 Flash",
+   "description": "Faster, lower-cost Seedance 2.5 variant for up to 30-second video generation, editing and extension from text, image, video and audio references.",
+   "type": "video",
+   "family": "seedance-flash",
+   "canonical_id": "bytedance-seed/seedance-2.5-flash",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "price": 7,
+      "overrides": [
+       {
+        "when": {
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 4.3
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-12",
+   "recommended_api": "videos"
+  },
   "deepseek/deepseek-v4-flash-0423": {
    "id": "deepseek/deepseek-v4-flash-0423",
    "name": "DeepSeek V4 Flash 0423",
@@ -6423,6 +6497,160 @@
    "last_updated": "2026-11-17",
    "recommended_api": "responses"
   },
+  "openai/gpt-image-2.6-flare": {
+   "id": "openai/gpt-image-2.6-flare",
+   "name": "GPT Image 2.6 Flare",
+   "description": "Fast image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-flare",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     }
+    },
+    "image": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 2
+      }
+     },
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "images"
+  },
+  "openai/gpt-image-2.6-sunburst": {
+   "id": "openai/gpt-image-2.6-sunburst",
+   "name": "GPT Image 2.6 Sunburst",
+   "description": "Detailed image generation and editing with complexity control, markup-guided edits, SVG and animated GIF output",
+   "type": "image",
+   "family": "gpt-image",
+   "canonical_id": "openai/gpt-image-2.6-sunburst",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 5,
+      "cache": {
+       "read": 1.25
+      }
+     }
+    },
+    "image": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 2
+      }
+     },
+     "output": {
+      "price": 30
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/svg+xml",
+     "image/gif"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "images"
+  },
   "qwen/qwen-flash": {
    "id": "qwen/qwen-flash",
    "name": "Qwen Flash",
@@ -7322,6 +7550,62 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
+  "qwen/text-embedding-v4": {
+   "id": "qwen/text-embedding-v4",
+   "name": "Text Embedding v4",
+   "description": "Multilingual Qwen3-based text embedding model with 64 to 2,048 dimensions",
+   "type": "embedding",
+   "family": "qwen-embedding",
+   "canonical_id": "alibaba/text-embedding-v4",
+   "release_date": "2025-06-05",
+   "limit": {
+    "context": 8192,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.072
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/embeddings"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-06-05",
+   "recommended_api": "embeddings"
+  },
   "volcengine/doubao-seed-2.0-code": {
    "id": "volcengine/doubao-seed-2.0-code",
    "name": "Seed 2.0 Code",
@@ -7809,6 +8093,69 @@
    "open_weights": false,
    "last_updated": "2026-06-23",
    "recommended_api": "chat-completions"
+  },
+  "volcengine/doubao-seedream-5.5": {
+   "id": "volcengine/doubao-seedream-5.5",
+   "name": "Seedream 5.5",
+   "description": "Image generation and multi-turn editing model with native RGBA output and layer decomposition",
+   "type": "image",
+   "family": "seedream",
+   "canonical_id": "bytedance-seed/seedream-5.5",
+   "release_date": "2026-11-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.05
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-09",
+   "recommended_api": "images"
   },
   "x-ai/grok-4.1-fast": {
    "id": "x-ai/grok-4.1-fast",

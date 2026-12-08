@@ -2353,6 +2353,144 @@
    "last_updated": "2026-07",
    "recommended_api": "embeddings"
   },
+  "kinfra-vl-embedding-2b": {
+   "id": "kinfra-vl-embedding-2b",
+   "name": "Kinfra VL Embedding 2B",
+   "description": "Lightweight Tencent multimodal embedding model for text, image, and video input, producing 2,048-dimensional vectors for fast multimodal and video retrieval",
+   "type": "embedding",
+   "family": "kinfra-embedding",
+   "canonical_id": "tencent/kinfra-vl-embedding-2b",
+   "release_date": "2026-07",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.07
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.098
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.21
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://tokenhub.tencentmaas.com/v1",
+     "path": "/embeddings/multimodal",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07",
+   "recommended_api": "embeddings"
+  },
+  "kinfra-vl-embedding-8b": {
+   "id": "kinfra-vl-embedding-8b",
+   "name": "Kinfra VL Embedding 8B",
+   "description": "High-accuracy Tencent multimodal embedding model for text, image, and video input, producing 4,096-dimensional vectors for precision multimodal retrieval",
+   "type": "embedding",
+   "family": "kinfra-embedding",
+   "canonical_id": "tencent/kinfra-vl-embedding-8b",
+   "release_date": "2026-07",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.084
+     }
+    },
+    "image": {
+     "input": {
+      "price": 0.126
+     }
+    },
+    "video": {
+     "input": {
+      "price": 0.252
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://tokenhub.tencentmaas.com/v1",
+     "path": "/embeddings/multimodal",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07",
+   "recommended_api": "embeddings"
+  },
   "mimo-v2.5-pro": {
    "id": "mimo-v2.5-pro",
    "name": "MiMo-V2.5-Pro",

@@ -7016,6 +7016,7 @@
    "description": "Open multimodal Llama model for strong reasoning and fast responses",
    "type": "chat",
    "family": "llama",
+   "canonical_id": "meta/llama-4-maverick-17b-instruct",
    "release_date": "2025-04-29",
    "limit": {
     "context": 524288,
@@ -7023,6 +7024,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
