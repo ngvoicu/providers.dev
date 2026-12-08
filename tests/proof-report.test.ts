@@ -276,12 +276,17 @@ describe("PDS-03c generic URL normalization and provider-docs matching", () => {
       page_status: "confirmed",
     });
     expect(matchProviderDocsPage("HTTPS://DOCS.ACME.EXAMPLE/pricing/#tokens", sets)?.set_id).toBe("acme-docs");
-    expect(matchProviderDocsPage("https://docs.acme.example/pricing?utm_source=ref#top", sets)?.page_status).toBe("confirmed");
+    // Pass 3 (path-only fallback) requires matching provider ownership AND a unique path candidate.
+    expect(matchProviderDocsPage("https://docs.acme.example/pricing?utm_source=ref#top", sets, "acme")?.page_status).toBe("confirmed");
+    expect(matchProviderDocsPage("https://docs.acme.example/pricing?utm_source=ref#top", sets)).toBeNull();
+    expect(matchProviderDocsPage("https://docs.acme.example/pricing?utm_source=ref#top", sets, "other")).toBeNull();
+    // Ambiguous multi-query collision on /models (?tier=pro vs ?tier=std) must be refused in Pass 3.
+    expect(matchProviderDocsPage("https://docs.acme.example/models?tier=other", sets, "acme")).toBeNull();
     // Query-exact pass beats path-only fallback when multiple pages share a pathname.
     expect(matchProviderDocsPage("https://docs.acme.example/models?tier=std#limits", sets)?.page_status).toBe("unreadable");
     expect(matchProviderDocsPage("https://docs.acme.example/models?tier=pro", sets)?.page_status).toBe("unchecked");
-    expect(matchProviderDocsPage("https://other.example/pricing", sets)).toBeNull();
-    expect(matchProviderDocsPage(null, sets)).toBeNull();
+    expect(matchProviderDocsPage("https://other.example/pricing", sets, "acme")).toBeNull();
+    expect(matchProviderDocsPage(null, sets, "acme")).toBeNull();
   });
 
   it("maps confirmed, unchecked, unreadable, differs, and withdrawn fallback without provider branching", () => {
@@ -587,13 +592,16 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     });
     expect(byRef.get("openai-codex/gpt-6.2-sol")?.summary).toContain("Reference API list price (openai/gpt-6.2-sol)");
 
-    // Devin has its own per-use price even when api_reference is known.
+    // Devin has its own per-use price even when api_reference is known; hand-cited without automated check -> explained.
     expect(byRef.get("devin/gpt-6-1-sol")).toMatchObject({
-      status: "proved",
+      status: "explained",
       basis: "per_use",
       price_from: null,
       api_reference: "openai/gpt-6.1-sol",
     });
+    expect(byRef.get("devin/gpt-6-1-sol")?.summary).toBe(
+      "Hand-cited from provider pricing page; not yet confirmed by an automated provider_docs check.",
+    );
 
     expect(byRef.get("plan-co/exclusive-1")).toMatchObject({
       status: "explained",
@@ -765,13 +773,299 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     expect(row.cells.cache_short.proof?.clients_present.map((c) => c.client)).toEqual(["pi", "agent+cliproxyapi"]);
     expect(row.cells.cache_short.summary).not.toContain("Pending scheduled measurement");
 
-    // Unmet proof stays `explained`, keeps pending note, cites exact missing client, ignores stale replaced run's reasons.
+    // Unmet proof stays `explained`, auto-retires pending note once any measurement exists, cites exact missing client, ignores stale replaced run's reasons.
     expect(row.cells.cache_long.status).toBe("explained");
-    expect(row.cells.cache_long.pending_note).toEqual({ note: "Pending scheduled measurement.", scheduled_for: "2026-12-15" });
+    expect(row.cells.cache_long.pending_note).toBeNull();
     expect(row.cells.cache_long.proof?.met).toBe(false);
     expect(row.cells.cache_long.proof?.raw_reasons).toEqual(["client_missing: no run through pi+cliproxyapi meets the bar"]);
     expect(row.cells.cache_long.proof?.unmet_reasons).toEqual(["missing qualifying run through Pi via Provimux"]);
     expect(row.cells.cache_long.proof?.prompt_tokens).toEqual([24000]);
+  });
+
+  it("enforces stale_after_days freshness, live-check gating for providers.dev prices, and probe-measured limits as explained", () => {
+    const meta = makeMeta({
+      generated_at: "2026-12-08T12:00:00.000Z",
+      stale_after_days: 90,
+      provider_docs: [
+        {
+          id: "acme-docs",
+          name: "Acme's documentation",
+          providers: ["acme"],
+          pages: [
+            { url: "https://acme.example/fresh", read: "2026-12-01", confirmed: "2026-12-07", status: "confirmed" },
+            { url: "https://acme.example/stale", read: "2026-08-01", confirmed: "2026-09-08", status: "confirmed" },
+            { url: "https://acme.example/differs", read: "2026-12-01", confirmed: "2026-12-07", status: "differs" },
+          ],
+        },
+      ],
+    });
+
+    const staleDocs = makeEntry(
+      "acme",
+      "stale-docs",
+      {
+        pricing: {
+          rates: { text: [{ when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }], other: [], withheld: [] },
+          billing: [{ when: {}, value: "per_use" }],
+          reference: null,
+          stamp: { source: "provider-docs", date: "2026-08-01" },
+          conditions: [],
+        },
+        limit_notes: {
+          input_window: { source: "provider-docs", date: "2026-08-01", at_least: false, reason: null },
+          max_output: { source: "measured", date: "2026-12-02", at_least: true, reason: null },
+        },
+      },
+      {
+        statements: [
+          {
+            quantity: "price",
+            when: {},
+            statement: { source: "provider-docs", withheld: false, input: 1, output: 2, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], date: "2026-08-01", evidence_url: "https://acme.example/stale" },
+          },
+          {
+            quantity: "input_window",
+            when: {},
+            statement: { source: "provider-docs", value: 200000, withheld: false, at_least: false, below: null, scope: "window", date: "2026-08-01", evidence_url: "https://acme.example/stale", client: null, client_label: null, client_kind: null, evaluation_id: null },
+          },
+          {
+            quantity: "max_output",
+            when: {},
+            statement: { source: "measured", value: 64000, withheld: false, at_least: true, below: null, scope: null, date: "2026-12-02", evidence_url: "https://example.com/max-out.jsonl", client: "direct", client_label: "Probe", client_kind: "direct", evaluation_id: null },
+          },
+        ],
+      },
+    );
+
+    const pdevFresh = makeEntry(
+      "acme",
+      "pdev-fresh",
+      {
+        pricing: {
+          rates: { text: [{ when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }], other: [], withheld: [] },
+          billing: [{ when: {}, value: "per_use" }],
+          reference: null,
+          stamp: { source: "providers.dev", date: "2026-12-01" },
+          conditions: [],
+        },
+      },
+      {
+        statements: [
+          {
+            quantity: "price",
+            when: {},
+            statement: { source: "providers.dev", withheld: false, input: 1, output: 2, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], date: "2026-12-01", evidence_url: "https://acme.example/fresh" },
+          },
+        ],
+      },
+    );
+
+    const pdevDiffers = makeEntry(
+      "acme",
+      "pdev-differs",
+      {
+        pricing: {
+          rates: { text: [{ when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }], other: [], withheld: [] },
+          billing: [{ when: {}, value: "per_use" }],
+          reference: null,
+          stamp: { source: "providers.dev", date: "2026-12-01" },
+          conditions: [],
+        },
+      },
+      {
+        statements: [
+          {
+            quantity: "price",
+            when: {},
+            statement: { source: "providers.dev", withheld: false, input: 1, output: 2, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], date: "2026-12-01", evidence_url: "https://acme.example/differs" },
+          },
+        ],
+      },
+    );
+
+    const pdevStale = makeEntry(
+      "acme",
+      "pdev-stale",
+      {
+        pricing: {
+          rates: { text: [{ when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }], other: [], withheld: [] },
+          billing: [{ when: {}, value: "per_use" }],
+          reference: null,
+          stamp: { source: "providers.dev", date: "2026-08-01" },
+          conditions: [],
+        },
+      },
+      {
+        statements: [
+          {
+            quantity: "price",
+            when: {},
+            statement: { source: "providers.dev", withheld: false, input: 1, output: 2, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], date: "2026-08-01", evidence_url: "https://acme.example/stale" },
+          },
+        ],
+      },
+    );
+
+    const scope = ProofScopeSchema.parse({
+      groups: [
+        {
+          id: "acme",
+          title: "Acme",
+          entries: [
+            { ref: "acme/stale-docs" },
+            { ref: "acme/pdev-fresh" },
+            { ref: "acme/pdev-differs" },
+            { ref: "acme/pdev-stale" },
+          ],
+        },
+      ],
+    });
+    const report = buildProofReport({ meta, entries: [staleDocs, pdevFresh, pdevDiffers, pdevStale] }, scope);
+    const byModel = new Map(report.groups[0]!.rows.map((r) => [r.model, r]));
+
+    expect(byModel.get("stale-docs")?.cells.price.status).toBe("documented_unchecked");
+    expect(byModel.get("stale-docs")?.cells.price.summary).toContain("older than 90 days");
+    expect(byModel.get("stale-docs")?.cells.input_window.status).toBe("documented_unchecked");
+    expect(byModel.get("stale-docs")?.cells.input_window.summary).toContain("older than 90 days");
+    expect(byModel.get("stale-docs")?.cells.max_output.status).toBe("explained");
+    expect(byModel.get("stale-docs")?.cells.max_output.summary).toContain("≥ 64,000 tokens (lower bound)");
+    expect(byModel.get("stale-docs")?.cells.max_output.summary).toContain("2026-12-02");
+    expect(byModel.get("stale-docs")?.cells.max_output.summary).toContain("Measured by probe; formal limit proof criteria are separate (see Methodology).");
+
+    expect(byModel.get("pdev-fresh")?.cells.price.status).toBe("proved");
+    expect(byModel.get("pdev-differs")?.cells.price.status).toBe("disagrees");
+    expect(byModel.get("pdev-differs")?.cells.price.disagreement_note).toContain("differs");
+    expect(byModel.get("pdev-stale")?.cells.price.status).toBe("explained");
+    expect(byModel.get("pdev-stale")?.cells.price.summary).toContain("older than 90 days");
+  });
+
+  it("keeps models.dev cache cells secondary with pending note attached, supports explicit refs, and auto-retires on negative measurement", () => {
+    const meta = makeMeta({
+      provider_docs: [
+        {
+          id: "acme-docs",
+          name: "Acme's documentation",
+          providers: ["acme"],
+          pages: [{ url: "https://acme.example/cache", read: "2026-12-07", confirmed: "2026-12-08", status: "confirmed" }],
+        },
+      ],
+    });
+
+    const secPending = makeEntry(
+      "acme",
+      "core-sec",
+      {
+        cache: {
+          support: "yes",
+          short_profile: "30m",
+          long_profile: null,
+          profiles: {
+            "30m": { retention_s: 1800, rely_on_s: 1800, evaluation_count: 0, stamp: { source: "models.dev", date: "2026-12-08" }, documented: { documented: 1800, status: null, pi: null, pi_standing: "silent" }, measured_with: [], through: {}, checks: [] },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "models.dev", value: 1800, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-08", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null } },
+        ],
+      },
+    );
+
+    const docPending = makeEntry(
+      "acme",
+      "core-doc",
+      {
+        cache: {
+          support: "yes",
+          short_profile: "30m",
+          long_profile: null,
+          profiles: {
+            "30m": { retention_s: 1800, rely_on_s: 1800, evaluation_count: 0, stamp: { source: "provider-docs", date: "2026-12-07" }, documented: { documented: 1800, status: null, pi: null, pi_standing: "silent" }, measured_with: [], through: {}, checks: [] },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "provider-docs", value: 1800, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-07", evidence_url: "https://acme.example/cache", client: null, client_label: null, client_kind: null, evaluation_id: null } },
+        ],
+      },
+    );
+
+    const negativeRun = makeCacheRun("batch/neg-0-54", { retention_profile: "short", lifetime_s: 0, counts: false, stands: false, proof: { met: false, reasons: ["no_hits"] } });
+    const negMeasured = makeEntry(
+      "acme",
+      "core-neg",
+      { cache: { support: "yes", short_profile: null, long_profile: null, profiles: {}, regimes: [] } },
+      {},
+      { cache: [negativeRun] },
+    );
+
+    const unlistedFromPending = makeEntry(
+      "acme",
+      "healthcare-variant",
+      {
+        cache: {
+          support: "yes",
+          short_profile: "30m",
+          long_profile: null,
+          profiles: {
+            "30m": { retention_s: 1800, rely_on_s: 1800, evaluation_count: 0, stamp: { source: "models.dev", date: "2026-12-08" }, documented: { documented: 1800, status: null, pi: null, pi_standing: "silent" }, measured_with: [], through: {}, checks: [] },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "models.dev", value: 1800, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-08", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null } },
+        ],
+      },
+    );
+
+    const scope = ProofScopeSchema.parse({
+      groups: [
+        {
+          id: "acme",
+          title: "Acme",
+          entries: [
+            { ref: "acme/core-sec" },
+            { ref: "acme/core-doc" },
+            { ref: "acme/core-neg" },
+            { ref: "acme/healthcare-variant" },
+          ],
+        },
+      ],
+      pending_notes: [
+        {
+          refs: ["acme/core-sec", "acme/core-doc", "acme/core-neg"],
+          quantities: ["cache_short"],
+          scheduled_for: null,
+          note: "Not measured yet on a paid API key; the documented value is shown.",
+        },
+      ],
+    });
+
+    const report = buildProofReport({ meta, entries: [secPending, docPending, negMeasured, unlistedFromPending] }, scope);
+    const byModel = new Map(report.groups[0]!.rows.map((r) => [r.model, r.cells.cache_short]));
+
+    expect(byModel.get("core-sec")?.status).toBe("secondary");
+    expect(byModel.get("core-sec")?.pending_note?.note).toBe("Not measured yet on a paid API key; the documented value is shown.");
+    expect(byModel.get("core-doc")?.status).toBe("explained");
+    expect(byModel.get("core-doc")?.pending_note?.note).toBe("Not measured yet on a paid API key; the documented value is shown.");
+    expect(byModel.get("core-neg")?.status).toBe("explained");
+    expect(byModel.get("core-neg")?.pending_note).toBeNull();
+    expect(byModel.get("healthcare-variant")?.status).toBe("secondary");
+    expect(byModel.get("healthcare-variant")?.pending_note).toBeNull();
+
+    // Verify DEFAULT_PROOF_SCOPE pending_notes use explicit refs only, zero hardcoded dates, zero "credits".
+    for (const note of DEFAULT_PROOF_SCOPE.pending_notes) {
+      expect(note.provider).toBeUndefined();
+      expect(note.refs?.length ?? 0).toBeGreaterThan(0);
+      expect(note.scheduled_for).toBeNull();
+      expect(note.note).not.toMatch(/\bcredits\b/i);
+      expect(note.note).not.toMatch(/2026-12-1[03]/);
+    }
   });
 
   it("handles source_conflicts (disagrees vs proved cache with warning) separately from pi.dev client_drift", () => {
@@ -1009,6 +1303,8 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     const older = makeEntry("openai", "old-oct", { release_date: "2026-10-31" });
     const unwatched = makeEntry("other-lab", "new-unwatched", { release_date: "2026-12-05" });
     const removed = makeEntry("openai", "removed-nov", { release_date: "2026-11-25" });
+    const deprecated = makeEntry("openai", "deprecated-nov", { release_date: "2026-11-26", status: "deprecated" });
+    const retired = makeEntry("anthropic", "retired-dec", { release_date: "2026-12-02", status: "retired" });
 
     const readings: ReadingJSON[] = [
       {
@@ -1072,7 +1368,7 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     });
 
     const report = buildProofReport(
-      { meta: makeMeta(), entries: [core, recentNew, recentNewer, older, unwatched, removed], readings },
+      { meta: makeMeta(), entries: [core, recentNew, recentNewer, older, unwatched, removed, deprecated, retired], readings },
       scope,
     );
 
@@ -1279,11 +1575,75 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     expect(r1!.cells.cache_long.status).toBe("explained");
     expect(r1!.cells.cache_long.proof?.met).toBe(false);
     expect(r1!.cells.cache_long.proof?.all_proofs).toHaveLength(2);
+    expect(r1!.cells.cache_long.proof?.clients_missing).toEqual([
+      { client: "agent+cliproxyapi", label: "Pi via Provimux" },
+    ]);
     expect(r1!.cells.cache_long.proof?.unmet_reasons.some((reason) => reason.includes("[24h]"))).toBe(true);
 
     expect(r2!.cells.cache_short.status).toBe("documented_unchecked");
-    expect(r2!.cells.cache_long.status).toBe("not_applicable");
+    expect(r2!.cells.cache_long.status).toBe("explained");
+    expect(r2!.cells.cache_long.display_value).toBe("None documented");
     expect(r2!.cells.cache_long.long_option_state).toBe("none_documented");
+
+    // Unsupported cache.retention stays `not_applicable`; proved cache keeps date and evidence_url paired to the same measuredStmt.
+    const olderRun = makeCacheRun("batch/run-a", { date: "2026-12-05", client: "pi" });
+    const newerRun = makeCacheRun("batch/run-b", { date: "2026-12-07", client: "agent+cliproxyapi", client_label: "Pi via Provimux" });
+    const pairedEntry = makeEntry(
+      "acme",
+      "paired-cache",
+      {
+        controls: {
+          "cache.retention": { support: "unsupported", default: [], options: null },
+          service_tier: { support: "unknown", default: [], options: null },
+        },
+        cache: {
+          support: "yes",
+          short_profile: "5m",
+          long_profile: null,
+          profiles: {
+            "5m": { retention_s: 300, rely_on_s: 300, evaluation_count: 2, stamp: { source: "measured", date: "2026-12-07" }, documented: { documented: 300, status: "not_contradicted", pi: null, pi_standing: "silent" }, measured_with: [], through: { pi: 300, "agent+cliproxyapi": 300 }, checks: [] },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "measured", value: 300, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-05", evidence_url: olderRun.source, client: "pi", client_label: "Pi", client_kind: "direct", evaluation_id: "batch/run-a" } },
+        ],
+      },
+      {
+        cache: [olderRun, newerRun],
+        cache_proofs: [
+          {
+            retention_profile: "short",
+            route: "acme-api",
+            route_label: "Acme API",
+            parameter: null,
+            value: null,
+            met: true,
+            met_by: ["batch/run-a", "batch/run-b"],
+            clients_present: [
+              { client: "pi", client_label: "Pi" },
+              { client: "agent+cliproxyapi", client_label: "Pi via Provimux" },
+            ],
+            clients_missing: [],
+            not_applicable: [],
+            evaluation_ids: ["batch/run-a", "batch/run-b"],
+          },
+        ],
+      },
+    );
+    const pairedReport = buildProofReport(
+      { meta, entries: [pairedEntry] },
+      ProofScopeSchema.parse({ groups: [{ id: "acme", title: "Acme", entries: [{ ref: "acme/paired-cache" }] }] }),
+    );
+    const pr = pairedReport.groups[0]!.rows[0]!;
+    expect(pr.cells.cache_long.status).toBe("not_applicable");
+    expect(pr.cells.cache_long.long_option_state).toBe("unsupported");
+    expect(pr.cells.cache_short.status).toBe("proved");
+    expect(pr.cells.cache_short.date).toBe("2026-12-05");
+    expect(pr.cells.cache_short.evidence_url).toBe(olderRun.source);
+    expect(pr.cells.cache_short.proof?.evidence_urls).toEqual([olderRun.source, newerRun.source]);
     assertSummaryInvariants(report);
   });
 
@@ -1324,23 +1684,61 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
         ],
       },
     );
-    const dataset: ProofDataset = {
-      meta: makeMeta({ dataset_version: 'ver"1' }),
+    const dataset1: ProofDataset = {
+      meta: makeMeta({ dataset_version: 'ver"1', generated_at: "2026-12-08T01:00:00.000Z" }),
+      entries: [weird],
+    };
+    const dataset2: ProofDataset = {
+      meta: makeMeta({ dataset_version: 'ver"1', generated_at: "2026-12-08T23:59:59.000Z" }),
       entries: [weird],
     };
     const scope = ProofScopeSchema.parse({
       groups: [{ id: "g", title: "Group | <One>", entries: [{ ref: "acme/m-escape" }] }],
     });
-    const report = buildProofReport(dataset, scope);
-    const md1 = renderProofReportMarkdown(report);
-    const md2 = renderProofReportMarkdown(report);
+    const md1 = renderProofReportMarkdown(buildProofReport(dataset1, scope));
+    const md2 = renderProofReportMarkdown(buildProofReport(dataset2, scope));
 
     expect(md1).toBe(md2);
+    expect(md1).not.toContain("generated_at:");
+    expect(md1).not.toContain("Generated at:");
+    expect(md1).toContain('title: "How we know"');
+    expect(md1).toContain("# How we know");
+    expect(md1).toContain("Documented, unchecked");
+    expect(md1).toContain("Not applicable");
+    expect(md1).toContain("Context window");
     expect(md1).toContain('dataset_version: "ver\\"1"');
     expect(md1).toContain("Model [v1] \\| Alpha Beta &lt;tag&gt; `code`");
     expect(md1).toContain("https://acme.example/docs/model%28v1%29%20%7C%20page");
     expect(md1).not.toContain("<tag>");
     expect(md1).not.toMatch(FORBIDDEN_WORDS);
+
+    // Non-HTTP(S) URLs render as backticked plain text, never clickable markdown links.
+    const unsafeEntry = makeEntry(
+      "acme",
+      "m-unsafe",
+      {
+        pricing: {
+          rates: { text: [{ when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }], other: [], withheld: [] },
+          billing: [{ when: {}, value: "per_use" }],
+          reference: null,
+          stamp: { source: "providers.dev", date: "2026-12-01" },
+          conditions: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "price", when: {}, statement: { source: "providers.dev", withheld: false, input: 1, output: 2, cache_read: null, cache_write: null, cache_write_lifetimes: [], tiers: [], date: "2026-12-01", evidence_url: "javascript:alert(1)" } },
+        ],
+      },
+    );
+    const unsafeMd = renderProofReportMarkdown(
+      buildProofReport(
+        { meta: makeMeta(), entries: [unsafeEntry] },
+        ProofScopeSchema.parse({ groups: [{ id: "g", title: "G", entries: [{ ref: "acme/m-unsafe" }] }] }),
+      ),
+    );
+    expect(unsafeMd).not.toContain("](javascript:");
+    expect(unsafeMd).toContain("`javascript:alert(1)`");
   });
 });
 
@@ -1438,14 +1836,37 @@ describe("integration against locally built data/published/v2 dataset", () => {
         set_id: "openai-docs",
         page_status: "confirmed",
       });
-      expect(row.cells.input_window.status).toBe("proved");
+      expect(row.cells.input_window.status).toBe("explained");
       expect(row.cells.input_window.scope).toBe("accepted_input");
+      expect(row.cells.input_window.summary).toContain("Measured by probe; formal limit proof criteria are separate (see Methodology).");
       expect(row.cells.input_window.documented_evidence?.provider_docs_page).toMatchObject({
         set_id: "openai-docs",
         page_status: "confirmed",
       });
       expect(row.cells.cache_short.status).toBe("proved");
       expect(row.cells.cache_short.pending_note).toBeNull();
+    }
+    // Healthcare recent rows stay `secondary` with no pending_note attached.
+    for (const model of ["gpt-6-astra-healthcare", "gpt-6.1-sol-healthcare", "gpt-6.2-astra-healthcare", "gpt-6.2-sol-healthcare"]) {
+      const row = byRef.get(`openai/${model}`);
+      if (!row) continue;
+      expect(row.cells.cache_short.status, `${model}.cache_short`).toBe("secondary");
+      expect(row.cells.cache_short.pending_note, `${model}.cache_short`).toBeNull();
+      expect(row.cells.cache_long.status, `${model}.cache_long`).toBe("secondary");
+      expect(row.cells.cache_long.pending_note, `${model}.cache_long`).toBeNull();
+    }
+    // Hand-cited Devin prices stay `explained` until backed by an automated live check.
+    const devinPrices = allRows.filter((r) => r.provider === "devin" && r.cells.price.source === "providers.dev");
+    expect(devinPrices).toHaveLength(36);
+    for (const row of devinPrices) {
+      expect(row.cells.price.status, row.ref).toBe("explained");
+    }
+    // `none_documented` long-cache rows stay `explained` (never `not_applicable`).
+    const noneDoc = allRows.filter((r) => r.cells.cache_long.long_option_state === "none_documented");
+    expect(noneDoc).toHaveLength(38);
+    for (const row of noneDoc) {
+      expect(row.cells.cache_long.status, row.ref).toBe("explained");
+      expect(row.cells.cache_long.display_value, row.ref).toBe("None documented");
     }
   });
 
@@ -1454,6 +1875,8 @@ describe("integration against locally built data/published/v2 dataset", () => {
     const md2 = renderProofReportMarkdown(report);
     expect(md1).toBe(md2);
     expect(md1).not.toMatch(FORBIDDEN_WORDS);
+    expect(md1).not.toMatch(/\bcredits\b/i);
+    expect(md1).not.toContain(report.generated_at);
     expect(md1).toContain(`dataset_version: "${report.dataset_version}"`);
     expect(md1).toContain("## Postponed routes");
     expect(md1).toContain("## Provider documentation page checks");

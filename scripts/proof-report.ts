@@ -47,7 +47,10 @@ function compactCell(cell: ProofCell): string {
   const drift = cell.client_drift ? "*" : "";
   const tag = `${SHORT_CODE[cell.status]}${warn}${drift}`;
   if (cell.status === "not_applicable") {
-    return cell.display_value === "None documented" ? "N/A(none)" : "N/A";
+    return "N/A";
+  }
+  if (cell.status === "explained" && cell.display_value === "None documented") {
+    return "EXPL(none)";
   }
   const src =
     cell.source === "provider-docs"

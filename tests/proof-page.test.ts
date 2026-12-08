@@ -113,6 +113,34 @@ describe("a status on the page", () => {
     expect(html.includes('data-copy="npm run something-else -- --offline"')).toBe(true);
     expect(html.includes("npm run check:clients")).toBe(false);
   });
+
+  it("renders non-HTTP(S) URLs as inline code instead of links across cell evidence and provider-docs checks", () => {
+    const copy = structuredClone(report) as ProofReport;
+    const priceRow = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.price.provider_docs_page !== null)!;
+    priceRow.cells.price.evidence_url = "javascript:alert(1)";
+    priceRow.cells.price.provider_docs_page!.url = "data:text/html,<script>x</script>";
+    const cacheRow = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.cache_short.proof !== null)!;
+    cacheRow.cells.cache_short.evidence_url = "vbscript:msgbox(1)";
+    cacheRow.cells.cache_short.proof!.evidence_urls = ["file:///etc/passwd"];
+    copy.provider_docs[0]!.pages[0]!.url = "javascript:void(0)";
+    const html = proofHtml(copy);
+    expect(html).not.toMatch(/href="(?:javascript|data|vbscript|file):/i);
+    expect(html).toContain("<code>javascript:alert(1)</code>");
+    expect(html).toContain("<code>data:text/html,&lt;script&gt;x&lt;/script&gt;</code>");
+    expect(html).toContain("<code>vbscript:msgbox(1)</code>");
+    expect(html).toContain("<code>file:///etc/passwd</code>");
+    expect(html).toContain("<code>javascript:void(0)</code>");
+  });
+
+  it("shows a pending note alongside a secondary cell without upgrading its badge", () => {
+    const copy = structuredClone(report) as ProofReport;
+    const row = copy.groups.flatMap((group) => group.rows).find((candidate) => candidate.cells.cache_short.status === "secondary")!;
+    row.cells.cache_short.pending_note = { note: "Not measured yet on a paid API key; the documented value is shown.", scheduled_for: null };
+    const cell = cellHtmls(rowHtml(proofHtml(copy), row.ref))[3]!;
+    expect(cell).toContain('data-s="secondary"');
+    expect(cell).toContain('<span class="pmark secondary">Secondary</span>');
+    expect(cell).toContain('<p class="pwhy">Not measured yet on a paid API key; the documented value is shown.</p>');
+  });
 });
 
 describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page built in dist/", () => {
@@ -248,6 +276,26 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
     expect(FORBIDDEN_WORDS.exec(markdown)?.[0]).toBeUndefined();
     // Attributes are read aloud and copied too.
     expect(FORBIDDEN_WORDS.exec(page)?.[0]).toBeUndefined();
+    expect(page).not.toMatch(/\bcredits\b/i);
+    expect(markdown).not.toMatch(/\bcredits\b/i);
+  });
+
+  it("loads its standalone hashed proof.css after global.css without bloating other pages, keeping mobile context readable and :target rows visible", () => {
+    const globalMatch = /href="(\/_astro\/global\.[\w-]{8}\.css)"/.exec(html);
+    const proofMatch = /href="(\/_astro\/proof\.[\w-]{8}\.css)"/.exec(html);
+    expect(globalMatch).not.toBeNull();
+    expect(proofMatch).not.toBeNull();
+    expect(html.indexOf(proofMatch![0])).toBeGreaterThan(html.indexOf(globalMatch![0]));
+    expect(existsSync(join(dist, proofMatch![1]!))).toBe(true);
+    expect(readFileSync(join(dist, "site-shell/index.html"), "utf8")).not.toContain(proofMatch![1]!);
+    expect(readFileSync(join(dist, "index.html"), "utf8")).not.toContain(proofMatch![1]!);
+    const globalCss = readFileSync(join(dist, globalMatch![1]!), "utf8");
+    expect(globalCss).not.toContain(".proof-table");
+    expect(globalCss).not.toContain(".proof-filter");
+    const proofCss = readFileSync(join(dist, proofMatch![1]!), "utf8");
+    expect(proofCss).toContain(".proof-row:target");
+    expect(proofCss).not.toMatch(/details\.pev:not\(\[open\]\)[^>]*\.pbasis/);
+    expect(proofCss).not.toMatch(/details\.pev:not\(\[open\]\)[^>]*\.pwhy/);
   });
 
   it("is well formed: unique ids, a name on every fold, the filter in a form the twin leaves out, no script of its own", () => {

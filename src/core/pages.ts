@@ -43,6 +43,8 @@ export interface PageDeps {
   now(): Date;
   /** Whether the working-day benchmark's pages may be indexed: WORKDAY_LISTED of src/core/crawl.ts, unless a test says. */
   workdayListed?: boolean;
+  /** Optional hashed stylesheet path (e.g. `/_astro/proof.<hash>.css`) loaded only by `/docs/proof/`. */
+  proofStylesheet?: string;
 }
 /**
  * A page: its title, description and body, its canonical address (built from the ids the API returns, never from the
@@ -52,6 +54,8 @@ interface View {
   title: string; description: string; html: string; canonical: string; ld?: JsonLd[];
   /** What the page adds to its head beyond what every page has (an article: the feed, its dates). */
   head?: string;
+  /** Optional page-only stylesheet appended after global.css (right before `</head>`). */
+  stylesheet?: string;
   /** `article` on an article's page; any other page is `website` to a link preview. */
   type?: "article";
   /** True where the page is built and not to be indexed (a draft). */
@@ -241,7 +245,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // "How we know": the proof report, built here from the API's answers (src/core/v2/proof-api.ts). It prints the
         // dataset's version and no publication time, so the file changes only when the data does.
         const about = proofMeta({ title: PROOF_TITLE, description: PROOF_DESCRIPTION });
-        view = { ...about, html: proofHtml(buildProofReport(await proofDataset(deps.api))), canonical: PROOF, ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
+        view = { ...about, html: proofHtml(buildProofReport(await proofDataset(deps.api))), canonical: PROOF, ...(deps.proofStylesheet ? { stylesheet: deps.proofStylesheet } : {}), ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).
         // The working-day benchmark's methodology is in the API too; its page is with the benchmark's (WORKDAY_METHOD).
@@ -275,11 +279,12 @@ function inShell(shell: string, { status, meta, view }: Made, path: string, site
   const llms = absolute("/llms.txt");
   const head = `<meta property="og:type" content="${view.type ?? "website"}">${canonical ? `<link rel="canonical" href="${canonical}"><meta property="og:url" content="${canonical}">` : ""}${robots ? `<meta name="robots" content="${robots}">` : ""}${alternate ? `<link rel="alternate" type="text/markdown" href="${e(alternate)}">` : ""}${status === 200 ? `<link rel="describedby" href="${e(llms)}">` : ""}${status === 200 ? view.head ?? "" : ""}${status === 200 && view.ld ? jsonLdScript(view.ld) : ""}`;
   const nav = [["/", "Catalog"], ["/providers/", "Providers"], ["/models/", "Models"], ["/evidence/", "Evidence"], ["/calculator/", "Calculator"], ["/articles/", "Articles"], ["/docs/api/", "API"], ["/docs/methodology/", "Methodology"]];
-  return fillShell(shell, {
+  const filled = fillShell(shell, {
     title: e(view.title), description: e(view.description), head, html: view.html,
     nav: nav.map(([href, label]) => `<a href="${href}"${href === "/" ? path === "/" || path.startsWith("/entr") ? ' aria-current="page"' : "" : `${path}/`.startsWith(href!) || ((path === "/docs/licensing" || path === "/docs/contributing" || path === "/docs/proof") && label === "Methodology") ? ' aria-current="page"' : ""}>${label}</a>`).join(""),
     dataset: meta ? datasetLines(meta, path === "/") : '<li>Metadata unavailable</li>',
   });
+  return status === 200 && view.stylesheet ? filled.replace("</head>", `<link rel="stylesheet" href="${e(view.stylesheet)}"></head>`) : filled;
 }
 
 /** A page as the build writes it: its HTML and its markdown, made once. No request, no response. */

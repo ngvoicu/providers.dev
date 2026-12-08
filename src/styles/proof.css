@@ -1,0 +1,813 @@
+/* /docs/proof/ ("How we know"): standalone stylesheet using tokens and base table components from global.css.
+   Loaded only by /docs/proof/ via /_astro/proof.<hash>.css. */
+
+@layer components {
+  /* How we know (/docs/proof/, src/core/proof-view.ts): the proof report as a page. One table per group and subgroup,
+     a row per model on a route, a cell per quantity. A status is always a word beside a mark whose shape differs from
+     status to status, so that nothing is told by colour alone: proved is the only green on the page. */
+  .proof > section {
+    margin-top: 2.75rem;
+  }
+  .proof > section > h2 {
+    margin-top: 0;
+  }
+  .pmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.73rem;
+    font-weight: 560;
+    line-height: 1.6;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    white-space: nowrap;
+    color: var(--fg-soft);
+  }
+  .pmark::before {
+    content: "";
+    flex: none;
+    box-sizing: border-box;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  .pmark.proved {
+    color: var(--measured);
+    background: var(--measured-bg);
+  }
+  .pmark.explained {
+    color: var(--brand);
+    background: var(--brand-bg);
+  }
+  .pmark.explained::before {
+    width: 0.44rem;
+    height: 0.44rem;
+    border-radius: 1px;
+    transform: rotate(45deg);
+  }
+  .pmark.documented,
+  .pmark.documented_unchecked {
+    color: var(--documented);
+    background: var(--documented-bg);
+  }
+  .pmark.documented::before,
+  .pmark.documented_unchecked::before {
+    border-radius: 1px;
+  }
+  .pmark.documented_unchecked {
+    background: none;
+    border-color: currentColor;
+    border-style: dashed;
+  }
+  .pmark.documented_unchecked::before,
+  .pmark.secondary::before,
+  .pmark.missing::before {
+    background: none;
+    border: 1.5px solid currentColor;
+  }
+  .pmark.secondary {
+    color: var(--fg-soft);
+    background: var(--panel);
+  }
+  .pmark.disagrees {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-color: currentColor;
+  }
+  .pmark.disagrees::before {
+    border-radius: 0;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+  .pmark.missing {
+    color: var(--fg);
+    border-color: var(--fg-soft);
+    border-style: dashed;
+  }
+  .pmark.missing::before {
+    border-style: dashed;
+  }
+  .pmark.not_applicable {
+    color: var(--muted);
+    padding-inline: 0;
+  }
+  .pmark.not_applicable::before {
+    height: 1.5px;
+    border-radius: 0;
+  }
+  .pchip {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.73rem;
+    font-weight: 500;
+    line-height: 1.6;
+    padding: 0 0.5rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pchip.warn {
+    color: var(--warn);
+    background: var(--warn-bg);
+    border-color: currentColor;
+  }
+
+  /* Cells by status as one bar: a stretch per status, as long as its count. */
+  .proof-bar {
+    display: flex;
+    gap: 2px;
+    height: 0.8rem;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .proof-bar.small {
+    height: 4px;
+    gap: 1px;
+    border-radius: 2px;
+  }
+  .proof-bar > i {
+    flex-basis: 0;
+    flex-shrink: 0;
+    min-width: 3px;
+    background: var(--line-strong);
+  }
+  .proof-bar > .proved {
+    background: var(--measured);
+  }
+  .proof-bar > .explained {
+    background: var(--brand);
+  }
+  .proof-bar > .documented {
+    background: var(--documented);
+  }
+  .proof-bar > .documented_unchecked {
+    background: repeating-linear-gradient(135deg, var(--documented) 0 2px, var(--documented-bg) 2px 4px);
+  }
+  .proof-bar > .secondary {
+    background: var(--muted);
+  }
+  .proof-bar > .disagrees {
+    background: var(--warn);
+  }
+  .proof-bar > .missing {
+    background: repeating-linear-gradient(135deg, var(--fg) 0 1.5px, var(--bg) 1.5px 4px);
+    box-shadow: inset 0 0 0 1px var(--fg-soft);
+  }
+  .proof-bar > .not_applicable {
+    background: var(--panel);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  .proof-all {
+    margin-top: 1.25rem;
+  }
+  .proof-all > .proof-bar {
+    margin-top: 0.4rem;
+  }
+  .proof-key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.1rem;
+    margin-top: 0.7rem;
+    font-size: 0.86rem;
+  }
+  .proof-key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .proof-key b {
+    font-weight: 620;
+    font-variant-numeric: tabular-nums;
+  }
+  .proof-marks {
+    margin-top: 0.9rem;
+    font-size: 0.88rem;
+    color: var(--fg-soft);
+  }
+  .proof-two {
+    max-width: 78rem;
+  }
+  table.proof-counts tbody th {
+    min-width: 9rem;
+  }
+  table.proof-counts tbody th code {
+    color: var(--muted);
+    font-size: 0.76rem;
+    white-space: nowrap;
+  }
+  table.proof-counts thead th {
+    white-space: normal;
+  }
+  table.proof-counts th > .proof-bar {
+    margin-top: 0.4rem;
+    max-width: 14rem;
+  }
+  table.proof-counts tr.ptotal {
+    background: var(--bg-subtle);
+  }
+  table.proof-counts tr.ptotal > * {
+    font-weight: 600;
+  }
+  @media (max-width: 639.98px) {
+    table.proof-counts.stack-phone > tbody > tr > td {
+      flex-basis: 4.5rem;
+    }
+  }
+
+  /* The checks the table rests on: a card each. */
+  .proof-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 1rem;
+  }
+  .proof-card {
+    min-width: 0;
+    padding: 1rem 1.1rem 1.1rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg);
+    box-shadow: var(--shadow);
+  }
+  .proof-card > h3 {
+    margin-top: 0;
+  }
+  .proof-card > .hint + .hint,
+  .proof-card > .proof-command + .hint {
+    margin-top: 0.6rem;
+  }
+  .proof-figure {
+    margin-top: 0.8rem;
+    color: var(--fg-soft);
+  }
+  .proof-figure b {
+    font-size: 1.45rem;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .proof-list {
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
+    color: var(--fg-soft);
+  }
+  .proof-list li {
+    padding-left: 0.8rem;
+    border-left: 1px solid var(--line);
+    margin: 0.4rem 0;
+  }
+  .proof-command {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.6rem 0.45rem 0.75rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+  }
+  .proof-command code {
+    min-width: 0;
+    font-size: 0.8rem;
+  }
+  .proof-command .copy {
+    flex: none;
+  }
+  details.proof-pages {
+    margin-top: 0.8rem;
+    font-size: 0.86rem;
+  }
+  details.proof-pages > summary {
+    color: var(--link);
+  }
+  .plong {
+    overflow-wrap: anywhere;
+  }
+
+  /* What each status means: the mark, then its rule. */
+  .proof-legend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 2.5rem;
+    max-width: 78rem;
+  }
+  @media (min-width: 1024px) {
+    .proof-legend {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  .proof-legend > div {
+    display: grid;
+    grid-template-columns: 10.5rem minmax(0, 1fr);
+    gap: 0.2rem 0.75rem;
+    align-items: start;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--line);
+  }
+  .proof-legend dd {
+    font-size: 0.86rem;
+    line-height: 1.5;
+    color: var(--fg-soft);
+  }
+  @media (max-width: 479.98px) {
+    .proof-legend > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  /* Narrowing the table: a radio button per choice, drawn as a pill. The rules that hide what does not match follow
+     the table's own rules below. */
+  .proof-filter {
+    display: grid;
+    gap: 0.7rem;
+    padding: 0.8rem 1rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--bg-subtle);
+  }
+  .proof-filter legend {
+    padding: 0;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .proof-choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.35rem;
+  }
+  .proof-filter label {
+    position: relative;
+    display: inline-flex;
+    cursor: pointer;
+  }
+  .proof-filter input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .proof-filter label > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2rem;
+    padding: 0.15rem 0.6rem 0.15rem 0.3rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.82rem;
+    color: var(--fg-soft);
+    white-space: nowrap;
+  }
+  .proof-filter label > span:not(:has(.pmark)) {
+    padding-left: 0.7rem;
+  }
+  .proof-filter label > span b {
+    font-weight: 560;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+  }
+  .proof-filter label:hover > span {
+    border-color: var(--line-strong);
+  }
+  .proof-filter input:checked + span {
+    border-color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--fg);
+    color: var(--fg);
+  }
+  .proof-filter input:checked + span b {
+    color: var(--fg);
+  }
+  .proof-filter input:focus-visible + span {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  /* Where the browser cannot tell which choice is made from the table's side, the choices would do nothing. */
+  @supports not selector(:has(*)) {
+    .proof-filter {
+      display: none;
+    }
+  }
+
+  /* A group of the table, its subgroups, and the table itself. */
+  .proof-group {
+    margin-top: 2.5rem;
+    scroll-margin-top: 5rem;
+  }
+  .proof-group-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1.1rem;
+    border-top: 1px solid var(--line-strong);
+  }
+  .proof-group-head > h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    line-height: 1.3;
+    font-weight: 620;
+    letter-spacing: -0.012em;
+  }
+  .proof-group-head > .proof-bar {
+    flex: 0 1 12rem;
+    height: 6px;
+  }
+  .proof-about {
+    max-width: 50rem;
+    margin-top: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--fg-soft);
+  }
+  .proof-routes {
+    max-width: 62rem;
+    margin-top: 0.7rem;
+    font-size: 0.84rem;
+    color: var(--fg-soft);
+  }
+  .proof-routes li {
+    padding: 0.5rem 0.75rem;
+    border-left: 2px solid var(--line-strong);
+    background: var(--bg-subtle);
+    border-radius: 0 8px 8px 0;
+  }
+  .proof-routes li + li {
+    margin-top: 0.4rem;
+  }
+  .proof-routes code {
+    color: var(--muted);
+  }
+  .proof-sub {
+    margin-top: 1.1rem;
+  }
+  .proof-sub > h4 {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .proof-none:empty::after {
+    display: none;
+    margin-top: 1rem;
+    padding: 1.1rem 1rem;
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  table.proof-table {
+    table-layout: fixed;
+  }
+  table.proof-table thead th {
+    white-space: normal;
+    vertical-align: bottom;
+  }
+  table.proof-table thead th:first-child {
+    width: 19%;
+  }
+  table.proof-table thead th code {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 400;
+    opacity: 0.85;
+  }
+  table.proof-table tbody th {
+    overflow-wrap: anywhere;
+  }
+  table.proof-table tbody th > a {
+    color: var(--fg);
+    font-weight: 560;
+  }
+  table.proof-table tbody th > a:hover {
+    color: var(--link);
+  }
+  table.proof-table td {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    border-left: 1px solid var(--line);
+  }
+  table.proof-table td[data-s="not_applicable"],
+  table.proof-table td[data-s="missing"] {
+    background: var(--bg-subtle);
+  }
+  .proof-row {
+    scroll-margin-top: 6rem;
+  }
+  .proof-row:target > th {
+    box-shadow: inset 3px 0 0 var(--brand);
+  }
+  .proof-row:target > * {
+    background: var(--brand-bg);
+  }
+  .prow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem 0.4rem;
+    margin-top: 0.45rem;
+  }
+  .pnote {
+    margin-top: 0.45rem;
+    padding-left: 0.55rem;
+    border-left: 2px solid var(--line-strong);
+    font-size: 0.78rem;
+    font-weight: 400;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .pv {
+    margin-top: 0.35rem;
+    min-width: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.005em;
+    overflow-wrap: normal;
+  }
+  td[data-s="secondary"] > .pv {
+    font-weight: 500;
+    color: var(--fg-soft);
+  }
+  .pscope {
+    font-size: 0.74rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .pbasis {
+    margin-top: 0.15rem;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .pbasis .date {
+    font-size: inherit;
+  }
+  .pwarn {
+    margin-top: 0.45rem;
+    padding: 0.35rem 0.55rem;
+    border-left: 2px solid var(--warn);
+    border-radius: 0 6px 6px 0;
+    background: var(--warn-bg);
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--fg-soft);
+  }
+  .pwarn strong {
+    color: var(--warn);
+  }
+  .pflag {
+    margin-top: 0.4rem;
+  }
+  .pwhy {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--fg-soft);
+  }
+  details.pev {
+    margin-top: 0.45rem;
+    font-size: 0.8rem;
+  }
+  details.pev > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 1.5rem;
+    color: var(--link);
+    list-style: none;
+  }
+  details.pev > summary::-webkit-details-marker {
+    display: none;
+  }
+  details.pev > summary::after {
+    content: "";
+    width: 0.38rem;
+    height: 0.38rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    transform: translateY(-0.1rem) rotate(45deg);
+  }
+  details.pev[open] > summary::after {
+    transform: translateY(0.08rem) rotate(-135deg);
+  }
+  .pfacts {
+    margin-top: 0.3rem;
+    padding: 0.5rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg-subtle);
+    line-height: 1.45;
+  }
+  .pfacts > div + div {
+    margin-top: 0.4rem;
+  }
+  .pfacts dt {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  .pfacts dd {
+    color: var(--fg-soft);
+  }
+  .pfacts dd .date {
+    font-size: inherit;
+  }
+  .pfacts ul {
+    list-style: disc;
+    padding-left: 1rem;
+  }
+  .pfacts li + li {
+    margin-top: 0.2rem;
+  }
+
+  /* Wide screens: the table fits, so its box need not scroll, and the names of the columns stay in sight under the
+     site's header while a long subgroup is read. */
+  @media (min-width: 1024px) {
+    @supports (overflow: clip) {
+      .proof-sub > .scroll {
+        overflow: clip;
+      }
+      table.proof-table thead th {
+        position: sticky;
+        top: 3.4rem;
+        z-index: 2;
+        box-shadow: 0 1px 0 var(--line);
+      }
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1279.98px) {
+    table.proof-table th,
+    table.proof-table td {
+      padding-inline: 0.65rem;
+    }
+  }
+  /* Narrow screens: a row is a block (stack-tablet). On a tablet its cells are cards, two or three side by side. */
+  @media (max-width: 1023.98px) {
+    table.proof-table {
+      table-layout: auto;
+    }
+    table.proof-table.stack-tablet > tbody > tr {
+      gap: 0.75rem;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td {
+      flex: 1 1 13rem;
+      padding: 0.6rem 0.7rem 0.65rem;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td[data-label]::before {
+      margin-bottom: 0.3rem;
+      font-weight: 560;
+      color: var(--fg-soft);
+    }
+  }
+  /* On a phone a cell stacks cleanly beside its quantity label: the status, value, source/date caveat (.pbasis),
+     and explanation or pending note (.pwhy) stay visible and readable by screen readers while the chevron toggles
+     the full evidence details (.pfacts). */
+  @media (max-width: 639.98px) {
+    table.proof-table.stack-tablet > tbody > tr {
+      gap: 0;
+    }
+    table.proof-table.stack-tablet > tbody > tr > th {
+      padding-bottom: 0.7rem;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td {
+      position: relative;
+      display: grid;
+      grid-template-columns: 5.4rem minmax(0, 1fr);
+      column-gap: 0.6rem;
+      flex-basis: 100%;
+      padding: 0.5rem 0;
+      border: 0;
+      border-top: 1px solid var(--line);
+      border-radius: 0;
+      background: none;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td:has(> details.pev) {
+      padding-right: 2.4rem;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td[data-label]::before {
+      grid-column: 1;
+      grid-row: 1 / span 12;
+      margin: 0;
+      padding-top: 0.12rem;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td > * {
+      grid-column: 2;
+    }
+    .phead {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.2rem 0.5rem;
+    }
+    .phead > .pv {
+      margin-top: 0;
+      font-size: 0.9rem;
+    }
+    table.proof-table.stack-tablet > tbody > tr > td > details.pev {
+      grid-column: 1 / -1;
+      margin-top: 0;
+    }
+    details.pev > summary {
+      position: absolute;
+      top: 0;
+      right: -0.4rem;
+      width: 2.8rem;
+      height: 2.5rem;
+      justify-content: center;
+    }
+    details.pev > summary > span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    details.pev > summary::after {
+      width: 0.5rem;
+      height: 0.5rem;
+    }
+    details.pev > .pfacts {
+      margin: 0.5rem -2.4rem 0.2rem 0;
+    }
+  }
+
+  /* The choice made in the filter, applied: rows, subgroups and groups say what they hold in data-has. A row without a
+     cell of the chosen kind goes, a subgroup without such a row goes, a group without one says so, and in the rows
+     that stay the other cells step back. */
+  .proof:has(#pf-proved:checked) :is(.proof-row, .proof-sub):not([data-has~="proved"]),
+  .proof:has(#pf-explained:checked) :is(.proof-row, .proof-sub):not([data-has~="explained"]),
+  .proof:has(#pf-documented:checked) :is(.proof-row, .proof-sub):not([data-has~="documented"]),
+  .proof:has(#pf-documented_unchecked:checked) :is(.proof-row, .proof-sub):not([data-has~="documented_unchecked"]),
+  .proof:has(#pf-secondary:checked) :is(.proof-row, .proof-sub):not([data-has~="secondary"]),
+  .proof:has(#pf-disagrees:checked) :is(.proof-row, .proof-sub):not([data-has~="disagrees"]),
+  .proof:has(#pf-missing:checked) :is(.proof-row, .proof-sub):not([data-has~="missing"]),
+  .proof:has(#pf-not_applicable:checked) :is(.proof-row, .proof-sub):not([data-has~="not_applicable"]),
+  .proof:has(#pf-green:checked) :is(.proof-row, .proof-sub):not([data-has~="green"]),
+  .proof:has(#pf-conflict:checked) :is(.proof-row, .proof-sub):not([data-has~="conflict"]),
+  .proof:has(#pf-drift:checked) :is(.proof-row, .proof-sub):not([data-has~="drift"]) {
+    display: none;
+  }
+  .proof:has(#pf-proved:checked) .proof-group:not([data-has~="proved"]) > .proof-none::after,
+  .proof:has(#pf-explained:checked) .proof-group:not([data-has~="explained"]) > .proof-none::after,
+  .proof:has(#pf-documented:checked) .proof-group:not([data-has~="documented"]) > .proof-none::after,
+  .proof:has(#pf-documented_unchecked:checked) .proof-group:not([data-has~="documented_unchecked"]) > .proof-none::after,
+  .proof:has(#pf-secondary:checked) .proof-group:not([data-has~="secondary"]) > .proof-none::after,
+  .proof:has(#pf-disagrees:checked) .proof-group:not([data-has~="disagrees"]) > .proof-none::after,
+  .proof:has(#pf-missing:checked) .proof-group:not([data-has~="missing"]) > .proof-none::after,
+  .proof:has(#pf-not_applicable:checked) .proof-group:not([data-has~="not_applicable"]) > .proof-none::after,
+  .proof:has(#pf-green:checked) .proof-group:not([data-has~="green"]) > .proof-none::after,
+  .proof:has(#pf-conflict:checked) .proof-group:not([data-has~="conflict"]) > .proof-none::after,
+  .proof:has(#pf-drift:checked) .proof-group:not([data-has~="drift"]) > .proof-none::after {
+    content: attr(data-none);
+    display: block;
+  }
+  .proof:has(#pf-proved:checked) .proof-row > td:not([data-s="proved"]) > *,
+  .proof:has(#pf-explained:checked) .proof-row > td:not([data-s="explained"]) > *,
+  .proof:has(#pf-documented:checked) .proof-row > td:not([data-s="documented"]) > *,
+  .proof:has(#pf-documented_unchecked:checked) .proof-row > td:not([data-s="documented_unchecked"]) > *,
+  .proof:has(#pf-secondary:checked) .proof-row > td:not([data-s="secondary"]) > *,
+  .proof:has(#pf-disagrees:checked) .proof-row > td:not([data-s="disagrees"]) > *,
+  .proof:has(#pf-missing:checked) .proof-row > td:not([data-s="missing"]) > *,
+  .proof:has(#pf-not_applicable:checked) .proof-row > td:not([data-s="not_applicable"]) > *,
+  .proof:has(#pf-conflict:checked) .proof-row > td:not([data-conflict]) > *,
+  .proof:has(#pf-drift:checked) .proof-row > td:not([data-drift]) > * {
+    opacity: 0.38;
+  }
+  .proof .proof-row > td:hover > *,
+  .proof .proof-row > td:focus-within > * {
+    opacity: 1;
+  }
+
+  /* Anchor jumps (#provider/model) always reveal the targeted row and its subgroup even under an active radio filter. */
+  .proof .proof-sub:has(.proof-row:target) {
+    display: block !important;
+  }
+  .proof .proof-group:has(.proof-row:target) > .proof-none::after {
+    display: none !important;
+  }
+  .proof .proof-row:target {
+    display: table-row !important;
+  }
+  .proof .proof-row:target > td > * {
+    opacity: 1 !important;
+  }
+  @media (max-width: 1023.98px) {
+    .proof table.proof-table.stack-tablet > tbody > tr.proof-row:target {
+      display: flex !important;
+    }
+  }
+}

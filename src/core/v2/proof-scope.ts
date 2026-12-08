@@ -1,7 +1,7 @@
 // Typed scope and pending-measurement notes for the reliability proof report (RP-06).
 // Pure build-time configuration: defines ONLY which models/routes are in scope, postponed groups,
 // and scheduled/pending measurement explanations. Holds zero numeric values, prices, limits, or pass labels.
-// Pending notes are automatically superseded whenever the live v2 dataset achieves `proved`.
+// Pending notes are automatically retired whenever the live v2 dataset records any measurement for that (ref, quantity).
 import { z } from "zod";
 import { Day, Provider, Quantity, Ref, S } from "./contract.ts";
 
@@ -77,15 +77,21 @@ export const PendingNoteConfigSchema = z
   .strictObject({
     /** Match a single `provider/model` entry. */
     ref: Ref.optional(),
+    /** Match an explicit list of `provider/model` entries. */
+    refs: z.array(Ref).min(1).optional(),
     /** Match every entry under a provider. */
     provider: Provider.optional(),
     quantities: z.array(ProofQuantitySchema).min(1),
     note: S,
     scheduled_for: Day.nullable().default(null),
   })
-  .refine((item) => (item.ref !== undefined) !== (item.provider !== undefined), {
-    message: "Set exactly one of `ref` or `provider` on a pending note.",
-  });
+  .refine(
+    (item) =>
+      Number(item.ref !== undefined) + Number(item.refs !== undefined) + Number(item.provider !== undefined) === 1,
+    {
+      message: "Set exactly one of `ref`, `refs`, or `provider` on a pending note.",
+    },
+  );
 export type PendingNoteConfig = z.infer<typeof PendingNoteConfigSchema>;
 
 export const ProofScopeSchema = z.strictObject({
@@ -221,22 +227,36 @@ export const DEFAULT_PROOF_SCOPE: ProofScope = ProofScopeSchema.parse({
   ],
   pending_notes: [
     {
-      provider: "anthropic",
-      quantities: ["cache_short", "cache_long"],
-      scheduled_for: "2026-12-13",
-      note: "Client cache measurement pending Anthropic API credits (scheduled 2026-12-13).",
-    },
-    {
-      provider: "openai",
+      refs: [
+        "anthropic/claude-opus-5-5",
+        "anthropic/claude-fable-5-2",
+        "anthropic/claude-sonnet-5-5",
+        "anthropic/claude-haiku-5-5",
+      ],
       quantities: ["cache_short", "cache_long"],
       scheduled_for: null,
-      note: "Waiting on OpenAI API credits to complete remaining client cache measurements.",
+      note: "Not measured yet on a paid API key; the documented value is shown.",
     },
     {
-      provider: "meta-subscription",
+      refs: [
+        "openai/gpt-6.2-sol",
+        "openai/gpt-6.2-astra",
+        "openai/gpt-6.1-terra",
+        "openai/gpt-6-luna",
+      ],
+      quantities: ["cache_short", "cache_long"],
+      scheduled_for: null,
+      note: "Not measured yet on a paid API key; the documented value is shown.",
+    },
+    {
+      refs: [
+        "meta-subscription/muse-spark-1.3",
+        "meta-subscription/muse-ember-1.0",
+        "meta-subscription/muse-wonder-1.0",
+      ],
       quantities: ["cache_long"],
-      scheduled_for: "2026-12-10",
-      note: "24 h long-cache measurement set publishes after the final probe (expected 2026-12-10).",
+      scheduled_for: null,
+      note: "Long-cache client measurement is pending publication.",
     },
   ],
 });

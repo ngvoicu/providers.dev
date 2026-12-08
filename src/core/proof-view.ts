@@ -5,7 +5,7 @@
 // how the report turned out: the words are the names of things, and the numbers are the report's.
 //
 // The rows can be narrowed without a script: the choice is a radio button, and the stylesheet hides what does not
-// match (`.proof:has(#pf-…:checked)`, src/styles/global.css). Each row, subgroup and group names what it holds in
+// match (`.proof:has(#pf-…:checked)`, src/styles/proof.css). Each row, subgroup and group names what it holds in
 // `data-has`, so that a rule needs no look inside it.
 import { entryHref, escapeHtml as e, exact, usd } from "./format.ts";
 import { span } from "./safe-view.ts";
@@ -34,19 +34,19 @@ export const PROOF_DESCRIPTION = "The proof table of providers.dev: for each mod
 const STATUS: Readonly<Record<CellStatus, { label: string; meaning: string }>> = {
   proved: {
     label: "Proved",
-    meaning: 'The value rests on evidence that meets the bar. A price: the provider\'s own page, checked against the live page, or a dated citation by providers.dev. A limit: a measurement with its raw result, or the provider\'s checked page. A cache lifetime: runs through every client the route requires, each meeting the <a href="/docs/methodology/#proven">proof bar</a>.',
+    meaning: 'The value rests on evidence that meets the bar. A price or a limit: the provider\'s own page, confirmed against the live page within the staleness window. A cache lifetime: runs through every client the route requires, each meeting the <a href="/docs/methodology/#proven">proof bar</a>.',
   },
   explained: {
     label: "Explained",
-    meaning: "Not proved, and the cell says why: a measurement that is scheduled or waits on something, a run that does not meet the bar yet (its open points are listed), a value the provider states nowhere, a value providers.dev withholds, or a limit providers.dev cites from a page and has not measured.",
+    meaning: "Not proved, and the cell says why: a pending measurement, a cache run that does not meet the bar yet (its open points are listed), a probe-measured limit (measured limits carry no proof; see methodology), a hand-cited value not yet confirmed by an automated live-page check, a long cache option with none documented, a value the provider states nowhere, or a value providers.dev withholds.",
   },
   documented: {
     label: "Documented",
-    meaning: "A cache lifetime nobody measured, stated by the provider's checked page or by a dated citation.",
+    meaning: "A cache lifetime nobody measured, stated by the provider's confirmed page within the staleness window or by a dated citation.",
   },
   documented_unchecked: {
     label: "Documented, unchecked",
-    meaning: "Stated by a provider's page that the check of the live pages has not confirmed. The page and the day it was read are shown.",
+    meaning: "Stated by a provider's page that the check of the live pages has not confirmed, or whose confirmation is older than the staleness window. The page and the day it was read are shown.",
   },
   secondary: {
     label: "Secondary",
@@ -86,7 +86,12 @@ const DRIFT = "pi.dev differs";
 const mark = (status: CellStatus): string => `<span class="pmark ${status}">${STATUS[status].label}</span>`;
 const day = (date: string): string => `<span class="date">${e(date)}</span>`;
 const code = (text: string): string => `<code>${e(text)}</code>`;
-const outside = (url: string, text: string): string => `<a href="${e(url)}" rel="noopener">${e(text)}</a>`;
+const isSafeHttpUrl = (url: string): boolean => /^https?:\/\//i.test(url.trim());
+const outside = (url: string, text: string, cls?: string): string => {
+  const trimmed = url.trim();
+  if (!isSafeHttpUrl(trimmed)) return code(url);
+  return `<a${cls ? ` class="${cls}"` : ""} href="${e(trimmed)}" rel="noopener">${e(text)}</a>`;
+};
 const plural = (count: number, one: string, many: string): string => `${exact(count)} ${count === 1 ? one : many}`;
 const andList = (items: readonly string[]): string => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`);
 const upperFirst = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1);
@@ -118,7 +123,7 @@ const facts = (items: readonly Fact[]): string => (items.length === 0 ? "" : `<d
 /** The page of a provider's documentation behind a value: its address in full, and the days of its check. */
 function docsFacts(page: ProviderDocsPageMatch): Fact[] {
   return [
-    ["Page", `<a class="plong" href="${e(page.url)}" rel="noopener">${e(page.url)}</a>`],
+    ["Page", outside(page.url, page.url, "plong")],
     ["Read", day(page.read)],
     ["Confirmed", page.confirmed === null ? "Not yet" : day(page.confirmed)],
     ["Check of the live page", CHECK_WORDS[page.page_status]],
@@ -133,7 +138,7 @@ function sourceFacts(cell: ProofCell): Fact[] {
   if (cell.provider_docs_page !== null) return docsFacts(cell.provider_docs_page);
   if (cell.evidence_url === null) return [];
   return [
-    [cell.source === "measured" ? "Raw result" : "Page cited", `<a class="plong" href="${e(cell.evidence_url)}" rel="noopener">${e(cell.evidence_url)}</a>`],
+    [cell.source === "measured" ? "Raw result" : "Page cited", outside(cell.evidence_url, cell.evidence_url, "plong")],
     ...(cell.date !== null ? [[cell.source === "measured" ? "Measured" : "Cited", day(cell.date)] as const] : []),
   ];
 }
@@ -165,7 +170,10 @@ const isLimit = (cell: ProofCell): cell is LimitCell => cell.quantity === "input
  * known second-hand say nothing here: the line above names the source.
  */
 function whyLine(cell: ProofCell): string {
-  if (cell.status === "proved" || cell.status === "secondary" || cell.status === "disagrees") return "";
+  if (cell.status === "proved") return "";
+  if (cell.status === "secondary" || cell.status === "disagrees") {
+    return cell.pending_note !== null ? `<p class="pwhy">${e(sentence(cell.pending_note.note))}</p>` : "";
+  }
   const lines: string[] = [];
   if (cell.pending_note !== null) lines.push(e(sentence(cell.pending_note.note)));
   if (isCache(cell) && cell.proof !== null && !cell.proof.met && cell.proof.unmet_reasons.length > 0) {
@@ -215,7 +223,7 @@ function cacheFacts(cell: CacheCell): Fact[] {
     ...(proof.clients_missing.length > 0 ? [["Not yet through", names(proof.clients_missing)] as const] : []),
     ...(proof.not_applicable.length > 0 ? [["Does not apply to", e(andList(proof.not_applicable.map((client) => `${client.label} (${client.why})`)))] as const] : []),
     ...(proof.unmet_reasons.length > 0 ? [["Open points", `<ul>${proof.unmet_reasons.map((reason) => `<li>${e(upperFirst(reason))}</li>`).join("")}</ul>`] as const] : []),
-    ...(proof.evidence_urls.length > 0 ? [[proof.evidence_urls.length === 1 ? "Raw result" : "Raw results", proof.evidence_urls.map((url) => `<a class="plong" href="${e(url)}" rel="noopener">${e(fileName(url))}</a>`).join(", ")] as const] : []),
+    ...(proof.evidence_urls.length > 0 ? [[proof.evidence_urls.length === 1 ? "Raw result" : "Raw results", proof.evidence_urls.map((url) => outside(url, fileName(url), "plong")).join(", ")] as const] : []),
   ];
   const stated = cell.documented_evidence;
   // What a source states beside a measured value; a value known from that source alone has it on its line already.
@@ -333,7 +341,7 @@ function checksHtml(report: ProofReport): string {
   const { provider_docs_pages: pages } = report.summary;
   const check = report.client_consistency;
   const sets = report.provider_docs.map((set) => `<li>${e(set.name)} ${code(set.id)}, ${plural(set.pages.length, "page", "pages")}, for ${set.providers.map(code).join(", ")}</li>`).join("");
-  const rows = report.provider_docs.flatMap((set) => set.pages.map((page) => `<tr><th scope="row"><a class="plong" href="${e(page.url)}" rel="noopener">${e(page.url)}</a></th><td data-label="Set">${e(set.name)}</td><td data-label="Read">${day(page.read)}</td><td data-label="Confirmed">${page.confirmed === null ? "Not yet" : day(page.confirmed)}</td><td data-label="Check">${CHECK_WORDS[page.status]}</td></tr>`)).join("");
+  const rows = report.provider_docs.flatMap((set) => set.pages.map((page) => `<tr><th scope="row">${outside(page.url, page.url, "plong")}</th><td data-label="Set">${e(set.name)}</td><td data-label="Read">${day(page.read)}</td><td data-label="Confirmed">${page.confirmed === null ? "Not yet" : day(page.confirmed)}</td><td data-label="Check">${CHECK_WORDS[page.status]}</td></tr>`)).join("");
   const docs = report.provider_docs.length === 0
     ? '<p class="hint">No set of a provider\'s documentation is registered.</p>'
     : `<p class="proof-figure"><b>${exact(pages.confirmed)}</b> of ${plural(pages.total, "page", "pages")} confirmed against the live page</p>

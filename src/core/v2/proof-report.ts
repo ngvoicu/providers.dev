@@ -4,7 +4,7 @@
 // from the built v2 dataset (`meta` + expanded entries + optional provider readings/examples).
 import type { z } from "zod";
 import type { LifetimeProof } from "../cache.ts";
-import { exact, usdUnrounded } from "../format.ts";
+import { exact, isStale, usdUnrounded, type Today } from "../format.ts";
 import type { PriceStatement, SourceValue } from "../safe.ts";
 import { lifetimeWords, SOURCE_NAME, span } from "../safe-view.ts";
 import { runReasons } from "../render.ts";
@@ -345,6 +345,21 @@ const splitRef = (ref: string): { provider: string; model: string } => {
   return { provider: ref.slice(0, slash), model: ref.slice(slash + 1) };
 };
 
+function metaAsOf(meta: V2MetaJSON): Today {
+  return {
+    date: new Date(`${meta.generated_at.slice(0, 10)}T00:00:00Z`),
+    stale_after_days: meta.stale_after_days,
+  };
+}
+
+function isStaleForMeta(date: string | null | undefined, meta: V2MetaJSON): boolean {
+  return isStale(date, metaAsOf(meta));
+}
+
+function isFreshConfirmedDocsPage(page: ProviderDocsPageMatch | null, meta: V2MetaJSON): boolean {
+  return page !== null && page.page_status === "confirmed" && page.confirmed !== null && !isStaleForMeta(page.confirmed, meta);
+}
+
 /**
  * Normalize a documentation URL for matching `evidence_url` against `meta.provider_docs[].pages[]`.
  * - `"origin_path_query"`: lowercases scheme/host, strips default port and trailing slash, drops `#hash`, preserves `?query`.
@@ -375,13 +390,14 @@ export function normalizeDocsUrl(raw: string, mode: "origin_path_query" | "origi
 }
 
 /**
- * Provider-agnostic PDS-03c matcher: links a `provider-docs` statement's `evidence_url` to its entry
+ * Provider-agnostic PDS-03c matcher: links a documentation statement's `evidence_url` to its entry
  * in `/api/v2/meta`'s `provider_docs[].pages[]`. Checks exact match first, then hash-stripped match,
- * then query-and-hash-stripped match.
+ * then query-and-hash-stripped match scoped to the entry's provider(s) and requiring a unique path match.
  */
 export function matchProviderDocsPage(
   evidenceUrl: string | null,
   providerDocs: readonly ProviderDocsSetSnapshot[],
+  provider?: string | readonly string[],
 ): ProviderDocsPageMatch | null {
   if (evidenceUrl === null || evidenceUrl.trim() === "") return null;
   const toMatch = (set: ProviderDocsSetSnapshot, page: ProviderDocsPageSnapshot): ProviderDocsPageMatch => ({
@@ -407,13 +423,21 @@ export function matchProviderDocsPage(
     }
   }
   // Pass 3: normalized origin + path (also ignoring ?query parameters).
+  // Requires an allowed provider matching `set.providers` AND a unique path match across candidate pages.
+  if (provider === undefined) return null;
+  const allowedProviders = new Set(typeof provider === "string" ? [provider] : provider);
+  if (allowedProviders.size === 0) return null;
   const targetPathOnly = normalizeDocsUrl(evidenceUrl, "origin_path");
+  const candidates: ProviderDocsPageMatch[] = [];
   for (const set of providerDocs) {
+    if (!set.providers.some((p) => allowedProviders.has(p))) continue;
     for (const page of set.pages) {
-      if (normalizeDocsUrl(page.url, "origin_path") === targetPathOnly) return toMatch(set, page);
+      if (normalizeDocsUrl(page.url, "origin_path") === targetPathOnly) {
+        candidates.push(toMatch(set, page));
+      }
     }
   }
-  return null;
+  return candidates.length === 1 ? candidates[0]! : null;
 }
 
 function labelForSource(source: CellSource | null, page: ProviderDocsPageMatch | null): string | null {
@@ -429,8 +453,10 @@ function matchPendingNote(
   quantity: ProofQuantity,
   notes: readonly PendingNoteConfig[],
 ): PendingNoteMatch | null {
-  // Exact `ref` note takes precedence over provider-wide note.
-  const exactMatch = notes.find((item) => item.ref === ref && item.quantities.includes(quantity));
+  // Explicit `ref` / `refs` note takes precedence over provider-wide note.
+  const exactMatch = notes.find(
+    (item) => (item.ref === ref || (item.refs?.includes(ref) ?? false)) && item.quantities.includes(quantity),
+  );
   const hit = exactMatch ?? notes.find((item) => item.provider === provider && item.quantities.includes(quantity));
   return hit ? { note: hit.note, scheduled_for: hit.scheduled_for } : null;
 }
@@ -571,7 +597,12 @@ function buildPriceCell(
   const source: CellSource | null = stamp.source ?? primaryStmt?.source ?? null;
   const date: string | null = stamp.date ?? primaryStmt?.date ?? null;
   const evidenceUrl: string | null = primaryStmt?.evidence_url ?? null;
-  const providerDocsPage = source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs) : null;
+  const allowedPriceProviders: string | readonly string[] =
+    priceFrom !== null ? [entry.provider, splitRef(priceFrom).provider] : entry.provider;
+  const providerDocsPage =
+    source === "provider-docs" || source === "providers.dev"
+      ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, allowedPriceProviders)
+      : null;
   const sourceLabel = labelForSource(source, providerDocsPage);
   const hasConflict = entry.source_conflicts.includes("price");
   const clientDrift = entry.client_drift.includes("price");
@@ -621,9 +652,16 @@ function buildPriceCell(
     summary = disagreementNote!;
   } else if (source === "provider-docs") {
     const setText = providerDocsPage?.set_name ?? "provider documentation";
-    if (providerDocsPage?.page_status === "confirmed") {
+    if (isFreshConfirmedDocsPage(providerDocsPage, meta)) {
       status = "proved";
       summary = cap(`${refPrefix}documented by ${setText} (${docsDateText(providerDocsPage, date)}).`);
+    } else if (providerDocsPage?.page_status === "confirmed") {
+      status = "documented_unchecked";
+      const staleReason =
+        providerDocsPage.confirmed === null
+          ? "missing confirmation date"
+          : `stale confirmation, older than ${meta.stale_after_days} days`;
+      summary = cap(`${refPrefix}documented by ${setText} (${docsDateText(providerDocsPage, date)}; ${staleReason}).`);
     } else if (providerDocsPage?.page_status === "differs") {
       status = "disagrees";
       summary = cap(`${refPrefix}live check of ${setText} reports differs (${docsDateText(providerDocsPage, date)}).`);
@@ -634,9 +672,25 @@ function buildPriceCell(
       );
     }
   } else if (source === "providers.dev") {
-    if (evidenceUrl !== null && date !== null) {
+    if (providerDocsPage?.page_status === "differs") {
+      status = "disagrees";
+      summary = cap(`${refPrefix}live check of ${providerDocsPage.set_name} reports differs (${docsDateText(providerDocsPage, date)}).`);
+    } else if (evidenceUrl !== null && date !== null && isFreshConfirmedDocsPage(providerDocsPage, meta) && !isStaleForMeta(date, meta)) {
       status = "proved";
-      summary = cap(`${refPrefix}documented via providers.dev (${date}).`);
+      summary = cap(`${refPrefix}documented via providers.dev and confirmed by ${providerDocsPage!.set_name} (${docsDateText(providerDocsPage, date)}).`);
+    } else if (evidenceUrl !== null && date !== null && providerDocsPage?.page_status === "confirmed") {
+      status = "explained";
+      const staleReason =
+        providerDocsPage.confirmed === null
+          ? "missing confirmation date"
+          : `older than ${meta.stale_after_days} days`;
+      summary = cap(`${refPrefix}hand-cited from provider pricing page; live confirmation is stale (${staleReason}).`);
+    } else if (evidenceUrl !== null && date !== null) {
+      status = "explained";
+      const staleSuffix = isStaleForMeta(date, meta)
+        ? ` Citation is from ${date} (older than ${meta.stale_after_days} days).`
+        : "";
+      summary = cap(`${refPrefix}hand-cited from provider pricing page; not yet confirmed by an automated provider_docs check.${staleSuffix}`);
     } else {
       status = "explained";
       summary = cap(`${refPrefix}stated by providers.dev without both dated citation and URL.`);
@@ -644,7 +698,8 @@ function buildPriceCell(
   } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
     status = "secondary";
     const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
-    summary = cap(`${refPrefix}from ${sourceLabel ?? source}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`);
+    const baseSummary = cap(`${refPrefix}from ${sourceLabel ?? source}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`);
+    summary = pending !== null ? `${baseSummary} ${pending.note}` : baseSummary;
   } else if (pending !== null) {
     status = "explained";
     summary = pending.note;
@@ -707,6 +762,7 @@ function buildDocumentedEvidence(
   quantity: Exclude<ProofQuantity, "price">,
   statements: readonly SourceValue[],
   providerDocs: readonly ProviderDocsSetSnapshot[],
+  provider: string,
 ): DocumentedEvidence | null {
   const order: readonly Exclude<CellSource, "measured" | "listing">[] = [
     "provider-docs",
@@ -717,7 +773,7 @@ function buildDocumentedEvidence(
   for (const src of order) {
     const stmt = statements.find((item) => item.source === src && !item.withheld && item.value !== null);
     if (!stmt || stmt.value === null) continue;
-    const page = src === "provider-docs" ? matchProviderDocsPage(stmt.evidence_url, providerDocs) : null;
+    const page = src === "provider-docs" ? matchProviderDocsPage(stmt.evidence_url, providerDocs, provider) : null;
     return {
       value: stmt.value,
       scope: quantity === "input_window" ? scopeForLimit("input_window", stmt, false) : null,
@@ -738,7 +794,7 @@ function buildLimitCell(
   pendingNotes: readonly PendingNoteConfig[],
   overrideNotice: string | null,
 ): LimitCell {
-  const { entry, evidence } = record;
+  const { entry, evidence, evaluations } = record;
   const ref = `${entry.provider}/${entry.model}`;
   const tokens = quantity === "input_window" ? entry.limits.input_window : entry.limits.max_output;
   const note = quantity === "input_window" ? entry.limit_notes.input_window : entry.limit_notes.max_output;
@@ -752,7 +808,11 @@ function buildLimitCell(
   const source: CellSource | null = note.source ?? primaryStmt?.source ?? null;
   const date: string | null = note.date ?? primaryStmt?.date ?? null;
   const evidenceUrl: string | null = primaryStmt?.evidence_url ?? null;
-  const providerDocsPage = source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs) : null;
+  const matchedDocsPage =
+    source === "provider-docs" || source === "providers.dev"
+      ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, entry.provider)
+      : null;
+  const providerDocsPage = source === "provider-docs" || matchedDocsPage?.page_status === "differs" ? matchedDocsPage : null;
   const sourceLabel = labelForSource(source, providerDocsPage);
   const hasConflict = entry.source_conflicts.includes(quantity);
   const clientDrift = entry.client_drift.includes(quantity);
@@ -767,14 +827,20 @@ function buildLimitCell(
       ? entry.limits.context
       : null;
   const documentedEvidence =
-    source === "measured" ? buildDocumentedEvidence(quantity, statements, meta.provider_docs) : null;
+    source === "measured" ? buildDocumentedEvidence(quantity, statements, meta.provider_docs, entry.provider) : null;
   const measuredClient =
     source === "measured" && primaryStmt?.client
       ? { client: primaryStmt.client, label: primaryStmt.client_label, kind: primaryStmt.client_kind }
       : null;
   const refusedTokens = source === "measured" ? (primaryStmt?.below ?? null) : null;
   const isNonText = entry.type !== null && NON_TEXT_TYPES.has(entry.type);
-  const pending = matchPendingNote(ref, entry.provider, quantity, pendingNotes);
+  const hasLimitEval = evaluations.limits.some((item) =>
+    quantity === "input_window"
+      ? item.input_accepted !== null || item.input_refused !== null || item.context !== null
+      : item.output !== null || item.output_accepted !== null,
+  );
+  const hasMeasurement = statements.some((item) => item.source === "measured") || hasLimitEval;
+  const pending = hasMeasurement ? null : matchPendingNote(ref, entry.provider, quantity, pendingNotes);
 
   let status: CellStatus;
   let displayValue: string;
@@ -813,24 +879,36 @@ function buildLimitCell(
       status = "disagrees";
       summary = disagreementNote!;
     } else if (source === "measured") {
+      // Measured limits carry no proof per published methodology (/docs/methodology/).
+      status = "explained";
+      const boundText = note.at_least ? " (lower bound)" : "";
+      const scopePart = scope !== null ? `, ${scopeLabel(scope)}` : "";
+      const probeNote = "Measured by probe; formal limit proof criteria are separate (see Methodology).";
       if (evidenceUrl !== null && date !== null) {
-        status = "proved";
         const clientText = measuredClient ? ` via ${friendlyClient(measuredClient.client, measuredClient.label ?? measuredClient.client)}` : "";
+        const staleText = isStaleForMeta(date, meta) ? ` (older than ${meta.stale_after_days} days)` : "";
         const refusedText = refusedTokens !== null ? `, refused at ${exact(refusedTokens)}` : "";
         const docBeside =
           documentedEvidence?.source === "provider-docs" && documentedEvidence.provider_docs_page !== null
             ? `; ${documentedEvidence.provider_docs_page.set_name} states ${exact(documentedEvidence.value)} (${docsDateText(documentedEvidence.provider_docs_page, documentedEvidence.date)})`
             : "";
-        summary = `Measured${scopeSuffix}${clientText} on ${date}${refusedText}${docBeside}.`;
+        summary = `Measured ${displayValue}${boundText}${scopePart}${clientText} on ${date}${staleText}${refusedText}${docBeside}. ${probeNote}`;
       } else {
-        status = "explained";
-        summary = `Measured${scopeSuffix} without both dated citation and raw result URL.`;
+        const datePart = date !== null ? ` on ${date}${isStaleForMeta(date, meta) ? ` (older than ${meta.stale_after_days} days)` : ""}` : "";
+        summary = `Measured ${displayValue}${boundText}${scopePart}${datePart} without both dated citation and raw result URL. ${probeNote}`;
       }
     } else if (source === "provider-docs") {
       const setText = providerDocsPage?.set_name ?? "provider documentation";
-      if (providerDocsPage?.page_status === "confirmed") {
+      if (isFreshConfirmedDocsPage(providerDocsPage, meta)) {
         status = "proved";
         summary = `Documented${scopeSuffix} by ${setText} (${docsDateText(providerDocsPage, date)}).`;
+      } else if (providerDocsPage?.page_status === "confirmed") {
+        status = "documented_unchecked";
+        const staleReason =
+          providerDocsPage.confirmed === null
+            ? "missing confirmation date"
+            : `stale confirmation, older than ${meta.stale_after_days} days`;
+        summary = `Documented${scopeSuffix} by ${setText} (${docsDateText(providerDocsPage, date)}; ${staleReason}).`;
       } else if (providerDocsPage?.page_status === "differs") {
         status = "disagrees";
         summary = `Live check of ${setText} reports differs (${docsDateText(providerDocsPage, date)}).`;
@@ -839,16 +917,23 @@ function buildLimitCell(
         summary = `Documented${scopeSuffix} by ${setText} (${providerDocsPage ? docsDateText(providerDocsPage, date) : `page not in meta provider_docs, read ${date ?? "date unknown"}`}).`;
       }
     } else if (source === "providers.dev") {
-      // Hand-authored citation (not a limit measurement and not a live-checked provider-docs page).
-      status = "explained";
-      summary =
-        evidenceUrl !== null && date !== null
-          ? `Cited by providers.dev${scopeSuffix} on ${date} (not measured or live-checked via provider-docs).`
-          : `Stated by providers.dev${scopeSuffix} without both dated citation and URL.`;
+      if (providerDocsPage?.page_status === "differs") {
+        status = "disagrees";
+        summary = `Live check of ${providerDocsPage.set_name} reports differs (${docsDateText(providerDocsPage, date)}).`;
+      } else {
+        // Hand-authored citation (not a live-checked provider-docs page).
+        status = "explained";
+        const staleText = date !== null && isStaleForMeta(date, meta) ? `, older than ${meta.stale_after_days} days` : "";
+        summary =
+          evidenceUrl !== null && date !== null
+            ? `Cited by providers.dev${scopeSuffix} on ${date}${staleText} (not measured or live-checked via provider-docs).`
+            : `Stated by providers.dev${scopeSuffix} without both dated citation and URL.`;
+      }
     } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
       status = "secondary";
       const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
-      summary = `From ${sourceLabel ?? source}${scopeSuffix}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`;
+      const baseSummary = `From ${sourceLabel ?? source}${scopeSuffix}${date ? ` (${date})` : ""}, second-hand catalog${noticeSuffix}.`;
+      summary = pending !== null ? `${baseSummary} ${pending.note}` : baseSummary;
     } else {
       status = "missing";
       summary = "No verified source.";
@@ -909,7 +994,7 @@ function buildCacheProofDetail(
   profileId: string | null,
   kind: "short" | "long",
   evaluations: V2EvaluationsJSON,
-): { detail: CacheProofDetail; allMet: boolean } | null {
+): { detail: CacheProofDetail; allMet: boolean; latestRunUrl: string | null } | null {
   const primary = selectPrimaryProof(proofs, profileId, kind);
   if (!primary) return null;
   const runById = new Map(evaluations.cache.map((run) => [run.id, run]));
@@ -924,18 +1009,31 @@ function buildCacheProofDetail(
   const focusRuns = primary.met ? resolvedRuns : currentRuns.length > 0 ? currentRuns : resolvedRuns;
 
   const promptTokens = uniqueSortedNumbers(focusRuns.map((run) => run.prompt_tokens));
-  const dates = focusRuns.map((run) => run.date).sort();
-  const measuredDate = dates.at(-1) ?? null;
+  const sortedRunsByDate = [...focusRuns].sort(
+    (a, b) => a.date.localeCompare(b.date) || a.source.localeCompare(b.source),
+  );
+  const latestRun = sortedRunsByDate.at(-1) ?? null;
+  const measuredDate = latestRun?.date ?? null;
+  const latestRunUrl = latestRun?.source ?? null;
   const evidenceUrls = [...new Set(focusRuns.map((run) => run.source))].sort();
 
   const clientsPresent: ProofClientRef[] = primary.clients_present.map((c) => ({
     client: c.client,
     label: friendlyClient(c.client, c.client_label),
   }));
-  const clientsMissing: ProofClientRef[] = primary.clients_missing.map((c) => ({
-    client: c.client,
-    label: friendlyClient(c.client, c.client_label),
-  }));
+  const missingByClient = new Map<string, ProofClientRef>();
+  for (const proof of proofs) {
+    if (proof.met) continue;
+    for (const c of proof.clients_missing) {
+      if (!missingByClient.has(c.client)) {
+        missingByClient.set(c.client, {
+          client: c.client,
+          label: friendlyClient(c.client, c.client_label),
+        });
+      }
+    }
+  }
+  const clientsMissing: ProofClientRef[] = [...missingByClient.values()];
   const notApplicable = primary.not_applicable.map((c) => ({
     client: c.client,
     label: friendlyClient(c.client, c.client_label),
@@ -980,6 +1078,7 @@ function buildCacheProofDetail(
 
   return {
     allMet,
+    latestRunUrl,
     detail: {
       met: primary.met && allMet,
       route: primary.route,
@@ -1023,7 +1122,7 @@ function buildCacheCell(
   const proofsForKind = evaluations.cache_proofs.filter((p) => p.retention_profile === kind);
   const builtProof = buildCacheProofDetail(proofsForKind, profileId, kind, evaluations);
   const proof = builtProof?.detail ?? null;
-  const documentedEvidence = buildDocumentedEvidence(quantity, statements, meta.provider_docs);
+  const documentedEvidence = buildDocumentedEvidence(quantity, statements, meta.provider_docs, entry.provider);
   const measuredStmt = statements.find((item) => item.source === "measured" && !item.withheld) ?? null;
 
   const primaryStmt =
@@ -1039,7 +1138,8 @@ function buildCacheCell(
   const source: CellSource | null = profile?.stamp.source ?? primaryStmt?.source ?? null;
   const date: string | null = profile?.stamp.date ?? primaryStmt?.date ?? null;
   const evidenceUrl: string | null = primaryStmt?.evidence_url ?? proof?.evidence_urls[0] ?? null;
-  const providerDocsPage = source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs) : null;
+  const providerDocsPage =
+    source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, entry.provider) : null;
   const sourceLabel = labelForSource(source, providerDocsPage);
   const hasConflict = entry.source_conflicts.includes(quantity);
   const clientDrift = entry.client_drift.includes(quantity);
@@ -1065,7 +1165,11 @@ function buildCacheCell(
     else longOptionState = "none_documented";
   }
 
-  const pending = matchPendingNote(ref, entry.provider, quantity, pendingNotes);
+  const hasMeasurement =
+    runsForKind.length > 0 ||
+    proofsForKind.length > 0 ||
+    statements.some((item) => item.source === "measured");
+  const pending = hasMeasurement ? null : matchPendingNote(ref, entry.provider, quantity, pendingNotes);
   const docSuffix = (): string => {
     if (!documentedEvidence) return "";
     if (documentedEvidence.source === "provider-docs" && documentedEvidence.provider_docs_page !== null) {
@@ -1086,8 +1190,14 @@ function buildCacheCell(
   if (proof !== null && proof.met) {
     status = "proved";
     finalSource = "measured";
-    finalDate = proof.measured_date ?? measuredStmt?.date ?? date;
-    finalUrl = measuredStmt?.evidence_url ?? proof.evidence_urls[0] ?? evidenceUrl;
+    // Keep finalDate and finalUrl paired to the same measurement record; all qualifying URLs stay in `proof.evidence_urls`.
+    if (measuredStmt !== null) {
+      finalDate = measuredStmt.date;
+      finalUrl = measuredStmt.evidence_url;
+    } else {
+      finalDate = proof.measured_date ?? date;
+      finalUrl = builtProof?.latestRunUrl ?? proof.evidence_urls[0] ?? evidenceUrl;
+    }
     finalDocsPage = null;
     const arms = andList(proof.clients_present.map((c) => c.label));
     const tokText =
@@ -1098,15 +1208,18 @@ function buildCacheCell(
     const conflictText = hasConflict && disagreementNote ? ` Warning: ${disagreementNote}` : "";
     summary = `Proven across ${arms}${tokText}${dateText}.${conflictText}`;
   } else if (kind === "long" && !hasAnySignal) {
-    // 2a. No long cache option exists or long retention is unsupported.
-    status = "not_applicable";
+    // 2a. Reserve `not_applicable` strictly for unsupported routes and non-text modalities.
+    // `none_documented` (`cache.retention` support unknown) stays `explained` so unknowns never inflate green rows.
     if (longOptionState === "unsupported") {
+      status = "not_applicable";
       displayValue = "Not applicable";
       summary = "Long cache retention is not supported on this route.";
     } else if (longOptionState === "not_applicable") {
+      status = "not_applicable";
       displayValue = "Not applicable";
       summary = `${entry.type} model; cache retention not applicable.`;
     } else {
+      status = "explained";
       displayValue = "None documented";
       summary = "No long cache retention option is documented or measured on this route.";
     }
@@ -1150,19 +1263,34 @@ function buildCacheCell(
     parts.push("Measured evaluation present without proof metadata.");
     if (pending) parts.push(pending.note);
     summary = parts.join(" ");
+  } else if (source === "provider-docs" && providerDocsPage?.page_status === "differs") {
+    const setText = providerDocsPage.set_name;
+    status = "disagrees";
+    const baseSummary = `Live check of ${setText} reports differs (${docsDateText(providerDocsPage, date)}).`;
+    summary = pending !== null ? `${baseSummary} ${pending.note}` : baseSummary;
+  } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
+    // Never upgrade a second-hand catalog cell to `explained` when a pending note is attached; show the note alongside `secondary`.
+    status = "secondary";
+    const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
+    const baseSummary = `From ${sourceLabel ?? source}${date ? ` (${date})` : ""}, unmeasured second-hand catalog${noticeSuffix}.`;
+    summary = pending !== null ? `${baseSummary} ${pending.note}` : baseSummary;
   } else if (pending !== null && entry.cache.support !== "no") {
-    // 6. Unmeasured, with a pending measurement note (caching applies).
+    // 6. Unmeasured primary-documented or absent cell with a pending measurement note (caching applies).
     status = "explained";
     const ds = docSuffix();
     summary = ds ? `${ds}. ${pending.note}` : pending.note;
   } else if (source === "provider-docs") {
     const setText = providerDocsPage?.set_name ?? "provider documentation";
-    if (providerDocsPage?.page_status === "differs") {
-      status = "disagrees";
-      summary = `Live check of ${setText} reports differs (${docsDateText(providerDocsPage, date)}).`;
-    } else if (providerDocsPage?.page_status === "confirmed") {
+    if (isFreshConfirmedDocsPage(providerDocsPage, meta)) {
       status = "documented";
       summary = `Documented by ${setText} (${docsDateText(providerDocsPage, date)}); not yet client-measured.`;
+    } else if (providerDocsPage?.page_status === "confirmed") {
+      status = "documented_unchecked";
+      const staleReason =
+        providerDocsPage.confirmed === null
+          ? "missing confirmation date"
+          : `stale confirmation, older than ${meta.stale_after_days} days`;
+      summary = `Documented by ${setText} (${docsDateText(providerDocsPage, date)}; ${staleReason}); not yet client-measured.`;
     } else {
       status = "documented_unchecked";
       summary = `Documented by ${setText} (${providerDocsPage ? docsDateText(providerDocsPage, date) : `page not in meta provider_docs, read ${date ?? "date unknown"}`}); not yet client-measured.`;
@@ -1170,10 +1298,6 @@ function buildCacheCell(
   } else if (source === "providers.dev") {
     status = "documented";
     summary = `Documented via providers.dev${date ? ` (${date})` : ""}; not yet client-measured.`;
-  } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
-    status = "secondary";
-    const noticeSuffix = overrideNotice !== null ? ` (${overrideNotice})` : "";
-    summary = `From ${sourceLabel ?? source}${date ? ` (${date})` : ""}, unmeasured second-hand catalog${noticeSuffix}.`;
   } else {
     status = "missing";
     summary = "No cache lifetime documented or measured.";
@@ -1572,11 +1696,13 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
   if (scope.recent_releases !== null) {
     const { id, title, since, providers } = scope.recent_releases;
     const watched = new Set(providers);
+    const excludedStatuses = new Set(["deprecated", "retired"]);
     const recentRecords = allEntries
       .filter(({ entry }) => {
         const ref = `${entry.provider}/${entry.model}`;
         if (seenRefs.has(ref)) return false;
         if (!watched.has(entry.provider)) return false;
+        if (entry.status !== null && excludedStatuses.has(entry.status)) return false;
         if (entry.release_date === null || entry.release_date < since) return false;
         return !isRemovedInReadings(entry, readingsByProvider.get(entry.provider));
       })

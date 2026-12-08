@@ -226,7 +226,13 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
   const { deps, api, promotionNotes } = publishedApi(published, dist);
   const articles = compiledArticles(dist);
-  const pageDeps: PageDeps = { api, promotionNotes, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED };
+  const astroDir = join(dist, "_astro");
+  const proofCss = existsSync(astroDir)
+    ? readdirSync(astroDir).filter((name) => /^proof\.[\w-]{8}\.css$/i.test(name)).sort()
+    : [];
+  if (proofCss.length > 1) throw new Error(`Expected at most one proof stylesheet in ${astroDir}, found ${proofCss.join(", ")}.`);
+  const proofStylesheet = proofCss.length === 1 ? `/_astro/${proofCss[0]}` : undefined;
+  const pageDeps: PageDeps = { api, promotionNotes, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });

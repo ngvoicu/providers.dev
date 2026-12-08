@@ -22,41 +22,41 @@ export const STATUS_LABEL: Readonly<Record<CellStatus, string>> = {
   proved: "Proved",
   explained: "Explained",
   documented: "Documented",
-  documented_unchecked: "Unchecked doc",
+  documented_unchecked: "Documented, unchecked",
   secondary: "Secondary",
   disagrees: "Disagrees",
   missing: "Missing",
-  not_applicable: "N/A",
+  not_applicable: "Not applicable",
 };
 
 const QUANTITY_HEADING: Readonly<Record<ProofQuantity, string>> = {
   price: "Price",
-  input_window: "Input window",
+  input_window: "Context window",
   max_output: "Max output",
-  cache_short: "Cache short",
-  cache_long: "Cache long",
+  cache_short: "Cache, short",
+  cache_long: "Cache, long",
 };
 
 const STATUS_LEGEND: ReadonlyArray<{ status: CellStatus; meaning: string }> = [
   {
     status: "proved",
     meaning:
-      "Price: `provider-docs` page `confirmed` in `/api/v2/meta` (no primary conflict), or `providers.dev` citation with dated evidence URL. Limits: measured with dated raw result URL, or `provider-docs` `confirmed`. Cache lifetimes: `evaluations.cache_proofs` has `met: true` across all required clients (automatically supersedes any pending note).",
+      "Price or limit: `provider-docs` page `confirmed` in `/api/v2/meta` within `stale_after_days` (or a `providers.dev` price backed by a fresh confirmed check, with no primary conflict). Cache lifetimes: `evaluations.cache_proofs` has `met: true` across all required clients.",
   },
   {
     status: "explained",
     meaning:
-      "Not yet proved, with an explicit verifiable reason: pending scheduled measurement, partial/older cache run citing exact unmet proof reasons, explicit `unknown_reason`, `In plan` subscription without an API twin, withheld value, or hand-cited `providers.dev` limit not yet measured or live-checked via `provider-docs`.",
+      "Not yet proved, with an explicit verifiable reason: pending measurement on an unmeasured cell, partial/older cache run citing exact unmet proof reasons, probe-measured limit (measured limits carry no proof; see methodology), explicit `unknown_reason`, `In plan` subscription without an API twin, withheld value, long cache option with none documented, or hand-cited `providers.dev` value not yet confirmed by an automated `provider_docs` check.",
   },
   {
     status: "documented",
     meaning:
-      "Unmeasured cache lifetime documented by a confirmed `provider-docs` page (with no pending note) or dated `providers.dev` citation.",
+      "Unmeasured cache lifetime documented by a confirmed `provider-docs` page within `stale_after_days` (with no pending note) or dated `providers.dev` citation.",
   },
   {
     status: "documented_unchecked",
     meaning:
-      "Value from `provider-docs` whose page check status in `/api/v2/meta` is `unchecked` or `unreadable` (or absent from `meta.provider_docs`); link and `read` date are still shown.",
+      "Value from `provider-docs` whose page check status in `/api/v2/meta` is `unchecked`, `unreadable`, absent from `meta.provider_docs`, or confirmed older than `stale_after_days`; link and `read` date are still shown.",
   },
   {
     status: "secondary",
@@ -73,7 +73,7 @@ const STATUS_LEGEND: ReadonlyArray<{ status: CellStatus; meaning: string }> = [
   },
   {
     status: "not_applicable",
-    meaning: "Quantity does not apply to the entry or route (for example, no long cache option exists or is unsupported, or text limits on image/realtime models).",
+    meaning: "Quantity does not apply to the entry or route (for example, long cache retention is unsupported, or text limits on image/realtime models).",
   },
 ];
 
@@ -94,6 +94,10 @@ function escapeMdLabel(value: string): string {
   return escapeMdCell(value).replace(/\[/g, "\\[").replace(/\]/g, "\\]");
 }
 
+function isSafeHttpUrl(url: string): boolean {
+  return /^https?:\/\//i.test(url.trim());
+}
+
 /** Percent-encode characters that can break inline `[label](url)` markdown links. */
 function escapeMdUrl(url: string): string {
   return url
@@ -107,6 +111,13 @@ function escapeMdUrl(url: string): string {
 }
 
 function mdLink(label: string, url: string): string {
+  if (!isSafeHttpUrl(url)) {
+    const trimmedLabel = label.trim();
+    const trimmedUrl = url.trim();
+    return trimmedLabel === "" || trimmedLabel === trimmedUrl
+      ? mdCode(url)
+      : `${escapeMdCell(label)} (${mdCode(url)})`;
+  }
   return `[${escapeMdLabel(label)}](${escapeMdUrl(url)})`;
 }
 
@@ -156,7 +167,8 @@ function formatPriceCellMd(cell: PriceCell): string {
     parts.push(`${mdLink(label, cell.evidence_url)}${cell.date ? ` (${escapeMdCell(cell.date)})` : ""}`);
   } else if (cell.source_label !== null) {
     parts.push(`${escapeMdCell(cell.source_label)}${cell.date ? ` (${escapeMdCell(cell.date)})` : ""}`);
-  } else if (cell.status === "explained" || cell.status === "missing") {
+  }
+  if ((cell.status === "explained" && cell.pending_note === null) || (cell.status === "missing" && cell.source_label === null && cell.evidence_url === null)) {
     parts.push(escapeMdCell(cell.summary));
   }
   if (cell.disagreement_note !== null) parts.push(`⚠ ${escapeMdCell(cell.disagreement_note)}`);
@@ -191,6 +203,9 @@ function formatLimitCellMd(cell: LimitCell): string {
   } else if (cell.unknown_reason !== null) {
     parts.push(escapeMdCell(cell.unknown_reason));
   } else if (cell.status === "missing" || cell.status === "explained") {
+    parts.push(escapeMdCell(cell.summary));
+  }
+  if (cell.status === "explained" && cell.pending_note === null && (cell.evidence_url !== null || cell.source_label !== null)) {
     parts.push(escapeMdCell(cell.summary));
   }
   if (cell.documented_evidence?.source === "provider-docs") {
@@ -243,6 +258,8 @@ function formatCacheCellMd(cell: CacheCell): string {
 
   if (cell.proof !== null && !cell.proof.met && cell.proof.unmet_reasons.length > 0) {
     parts.push(`Unmet: ${escapeMdCell(cell.proof.unmet_reasons.join("; "))}`);
+  } else if (cell.status === "explained" && cell.pending_note === null && cell.source_label === null && cell.evidence_url === null) {
+    parts.push(escapeMdCell(cell.summary));
   }
   if (cell.disagreement_note !== null) parts.push(`⚠ ${escapeMdCell(cell.disagreement_note)}`);
   if (cell.pending_note !== null) parts.push(escapeMdCell(cell.pending_note.note));
@@ -265,7 +282,7 @@ function formatModelLabelMd(row: ProofRow): string {
 
 function renderRowTable(rows: readonly ProofRow[]): string[] {
   const lines = [
-    "| Model | Route | Row | Price | Input window | Max output | Cache short | Cache long |",
+    `| Model | Route | Row | ${PROOF_QUANTITIES.map((q) => QUANTITY_HEADING[q]).join(" | ")} |`,
     "| --- | --- | --- | --- | --- | --- | --- | --- |",
   ];
   for (const row of rows) {
@@ -284,7 +301,7 @@ function renderGroupSection(group: ProofGroupReport): string[] {
   }
   lines.push(
     "",
-    `Rows: **${exact(group.summary.rows)}** (${exact(group.summary.green_rows)} proved/N/A, ${exact(group.summary.green_or_explained_rows)} green or explained).`,
+    `Rows: **${exact(group.summary.rows)}** (${exact(group.summary.green_rows)} proved in every cell, ${exact(group.summary.green_or_explained_rows)} proved or explained in every cell).`,
   );
 
   for (const note of group.route_notes) {
@@ -326,27 +343,25 @@ export function renderProofReportMarkdown(report: ProofReport): string {
   const { summary } = report;
   const lines: string[] = [
     "---",
-    `title: ${yamlQuote("Reliability proof report")}`,
+    `title: ${yamlQuote("How we know")}`,
     `description: ${yamlQuote("Dataset-derived verification matrix (model x route x quantity) with linked primary evidence, live provider-docs confirmation status, and cache proof status.")}`,
     `canonical: ${yamlQuote("https://providers.dev/docs/proof/")}`,
     `contract_version: ${report.contract_version}`,
     `dataset_version: ${yamlQuote(report.dataset_version)}`,
-    `generated_at: ${yamlQuote(report.generated_at)}`,
     "---",
     "",
-    "# Reliability proof report",
+    "# How we know",
     "",
     "One matrix across every in-scope model, route, and quantity (`price`, `input_window`, `max_output`, `cache_short`, `cache_long`). Every cell links directly to the published v2 dataset's evidence and live `provider_docs` check status.",
     "",
     "## Snapshot",
     "",
     `- **Dataset version:** ${mdCode(report.dataset_version)}`,
-    `- **Generated at:** ${mdCode(report.generated_at)}`,
     `- **Contract version:** v${report.contract_version}`,
     `- **Rows in scope:** ${exact(summary.total_rows)} (${exact(summary.present_rows)} present, ${exact(summary.missing_scope_rows)} missing pinned scope refs)`,
-    `- **Rows all proved / N/A:** ${exact(summary.green_rows)} / ${exact(summary.total_rows)}`,
-    `- **Rows green or explained:** ${exact(summary.green_or_explained_rows)} / ${exact(summary.total_rows)}`,
-    `- **Total cells:** ${exact(summary.total_cells)} (${exact(summary.cells_by_status.proved)} proved, ${exact(summary.cells_by_status.explained)} explained, ${exact(summary.cells_by_status.not_applicable)} N/A)`,
+    `- **Rows proved in every cell:** ${exact(summary.green_rows)} / ${exact(summary.total_rows)}`,
+    `- **Rows proved or explained in every cell:** ${exact(summary.green_or_explained_rows)} / ${exact(summary.total_rows)}`,
+    `- **Total cells:** ${exact(summary.total_cells)} (${exact(summary.cells_by_status.proved)} proved, ${exact(summary.cells_by_status.explained)} explained, ${exact(summary.cells_by_status.not_applicable)} not applicable)`,
     `- **Disagreement warnings:** ${exact(summary.disagreement_warnings)} cells across ${exact(summary.rows_with_disagreement_warning)} rows`,
     `- **Client drift (\`pi.dev\`):** ${exact(summary.client_drift_cells)} cells across ${exact(summary.rows_with_client_drift)} rows`,
     `- **Provider docs pages:** ${exact(summary.provider_docs_pages.confirmed)}/${exact(summary.provider_docs_pages.total)} confirmed (${exact(summary.provider_docs_pages.unchecked)} unchecked, ${exact(summary.provider_docs_pages.unreadable)} unreadable, ${exact(summary.provider_docs_pages.differs)} differs)`,

@@ -25,6 +25,18 @@ for (const name of DOCUMENTS) {
   rmSync(directory, { recursive: true });
 }
 
+// Standalone /docs/proof/ stylesheet: compiled by src/pages/reference-content/proof.astro into /_astro/proof.<hash>.css
+// so global.css stays free of proof-only rules. Verify it emitted an external hashed asset, then remove the HTML stub.
+const proofStub = join(ROOT, "dist", "reference-content", "proof");
+if (existsSync(proofStub)) {
+  const stubHtml = readFileSync(join(proofStub, "index.html"), "utf8");
+  const match = /href="(\/_astro\/proof\.[\w-]{8}\.css)"/i.exec(stubHtml);
+  if (!match || !existsSync(join(ROOT, "dist", match[1]!))) {
+    throw new Error("Expected Astro to emit an external hashed /_astro/proof.<hash>.css stylesheet for /docs/proof/.");
+  }
+  rmSync(proofStub, { recursive: true });
+}
+
 // The articles (src/pages/reference-content/articles/{slug}.astro, src/layouts/Article.astro): each compiled record,
 // checked, as JSON beside the documents; scripts/build-pages.ts sets them into the site's shell, and nothing serves the
 // records themselves. A draft is left out of the build, unless it was asked for (scripts/lib/article-drafts.ts).
