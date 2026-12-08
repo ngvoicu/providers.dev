@@ -7,10 +7,10 @@ import { ARTICLES, articleHref, publishedArticles, type Article } from "./articl
 import type { Index } from "./entries.ts";
 import { entryHref, modelHref, providerHref } from "./format.ts";
 import { DOCUMENTS } from "./resources.ts";
+import { SITE, SITEMAP_PATH } from "./site.ts";
 import { WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD } from "./workday-view.ts";
 
-/** The site's one address. The www host and plain http are sent here by the Worker. */
-export const SITE = "https://providers.dev";
+export { SITE, SITEMAP_PATH };
 
 /** The pages that are not a provider, a model or an entry, at their canonical addresses. */
 export const FIXED_PAGES: readonly string[] = [
@@ -86,6 +86,3 @@ export function sitemapFiles(index: Index, site: string = SITE, leftOut: Readonl
   files.set("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${names.map((name) => `<sitemap><loc>${xml(new URL(`/${name}`, site).toString())}</loc></sitemap>\n`).join("")}</sitemapindex>\n`);
   return files;
 }
-
-/** A sitemap's address on the site: /sitemap.xml or /sitemap-{name}.xml. */
-export const SITEMAP_PATH = /^\/sitemap(-[a-z0-9]+(-\d+)?)?\.xml$/;

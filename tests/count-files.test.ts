@@ -5,11 +5,11 @@ import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
-  BUNDLE_GZIP_LIMIT, BUNDLE_GZIP_STOP, BUNDLE_GZIP_WARN, BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN,
-  bundleCheck, bundleLevel, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary,
-  FILES_LIMIT, FILES_STOP, FILES_WARN, foreignInputs, gzipOfModules, ignoredBy, largestTwinPack,
-  measureBundleDir, stopMessage, twinPackWarningCommand, verdictOf, warningCommand,
-  type BundleLimits, type BundleSize,
+  BUNDLE_CODE_STOP, BUNDLE_CODE_WARN, BUNDLE_GZIP_LIMIT, BUNDLE_GZIP_STOP, BUNDLE_GZIP_WARN,
+  BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN, bundleCheck, bundleLevel, bundleVerdictOf,
+  bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN,
+  foreignInputs, gzipOfModules, ignoredBy, largestTwinPack, measureBundleDir, stopMessage,
+  twinPackWarningCommand, verdictOf, warningCommand, type BundleSize,
 } from "../scripts/lib/count-files.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
@@ -130,13 +130,14 @@ describe("the file count", () => {
   it("gates uncompressed and single-stream gzip Worker bundle sizes at every edge", () => {
     expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024, 64 * 1024 * 1024]);
     expect([BUNDLE_GZIP_WARN, BUNDLE_GZIP_STOP, BUNDLE_GZIP_LIMIT]).toEqual([2_560 * 1024, 3_072 * 1024, 3 * 1024 * 1024]);
+    expect([BUNDLE_CODE_WARN, BUNDLE_CODE_STOP]).toEqual([96 * 1024, 128 * 1024]);
     expect(BUNDLE_WARN / 1024).toBe(57_344);
     expect(bundleVerdictOf(BUNDLE_WARN - 1)).toBe("ok");
     expect(bundleVerdictOf(BUNDLE_WARN)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP - 1)).toBe("warn");
     expect(bundleVerdictOf(BUNDLE_STOP)).toBe("stop");
 
-    const ok: BundleSize = { bytes: 48_625 * 1024, gzip: 1_850 * 1024, code: 1_078 * 1024, data: 47_547 * 1024, foreign: ["node_modules/zod/index.js"] };
+    const ok: BundleSize = { bytes: 31_000 * 1024, gzip: 1_200 * 1024, code: 60 * 1024, data: 30_940 * 1024, foreign: [] };
     expect(bundleLevel(ok, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN - 1 }, 7041)).toBe("ok");
     expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN }, 7041)).toBe("warn");
@@ -146,6 +147,11 @@ describe("the file count", () => {
     expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_WARN }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP - 1 }, 7041)).toBe("warn");
     expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041)).toBe("stop");
+    expect(bundleLevel({ ...ok, code: BUNDLE_CODE_WARN - 1 }, 7041)).toBe("ok");
+    expect(bundleLevel({ ...ok, code: BUNDLE_CODE_WARN }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, code: BUNDLE_CODE_STOP - 1 }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, code: BUNDLE_CODE_STOP }, 7041)).toBe("stop");
+    expect(bundleLevel({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041)).toBe("stop");
 
     const warnCheck = bundleCheck({ ...ok, bytes: BUNDLE_WARN }, 7041);
     expect(warnCheck.warnings[0]).toContain("57,344 KiB");
@@ -156,14 +162,9 @@ describe("the file count", () => {
     expect(stopCheck.stops[0]).toContain("3,072 KiB");
     expect(stopCheck.stops[0]).toContain("owner must decide");
 
-    const strict: BundleLimits = { warn: BUNDLE_WARN, stop: BUNDLE_STOP, gzipWarn: BUNDLE_GZIP_WARN, gzipStop: BUNDLE_GZIP_STOP, codeWarn: 96 * 1024, codeStop: 128 * 1024, allowForeign: false };
-    const clean: BundleSize = { bytes: 1024 * 1024, gzip: 200 * 1024, code: 60 * 1024, data: 964 * 1024, foreign: [] };
-    expect(bundleLevel(clean, 7041, strict)).toBe("ok");
-    expect(bundleLevel({ ...clean, code: 96 * 1024 - 1 }, 7041, strict)).toBe("ok");
-    expect(bundleLevel({ ...clean, code: 96 * 1024 }, 7041, strict)).toBe("warn");
-    expect(bundleLevel({ ...clean, code: 128 * 1024 - 1 }, 7041, strict)).toBe("warn");
-    expect(bundleLevel({ ...clean, code: 128 * 1024 }, 7041, strict)).toBe("stop");
-    expect(bundleLevel({ ...clean, foreign: ["node_modules/zod/v4/index.js"] }, 7041, strict)).toBe("stop");
+    const foreignCheck = bundleCheck({ ...ok, foreign: ["node_modules/zod/v4/index.js"] }, 7041);
+    expect(foreignCheck.stops[0]).toContain("node_modules/zod/v4/index.js");
+    expect(foreignCheck.stops[0]).toContain("owner approve");
   });
 
   it("gzips all modules as a single stream and detects node_modules metafile inputs", () => {

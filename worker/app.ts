@@ -10,10 +10,8 @@
 import { API_CATALOG_TYPE, apiCatalog, CONTENT_SIGNAL, linkHeader, MARKDOWN_TYPE, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import { SITE, SITEMAP_PATH } from "../src/core/crawl.ts";
 import { etagMatches, type ApiData, type AssetBinding } from "../src/core/http.ts";
-import { withPublication } from "../src/core/llms.ts";
-import { isPage, RETRY_AFTER_S } from "../src/core/pages.ts";
+import { isPage, RETRY_AFTER_S, SITE, SITEMAP_PATH, withPublication } from "../src/core/site.ts";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-site.ts";
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";

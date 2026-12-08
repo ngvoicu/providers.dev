@@ -59,15 +59,10 @@ interface View {
    */
   markdown?: null;
 }
-/** A temporary failure: crawlers and clients are asked to come back after this many seconds. */
-export const RETRY_AFTER_S = 300;
+export { isPage, RETRY_AFTER_S } from "./site.ts";
 class ApiError extends Error {
   status: number;
   constructor(status: number) { super(`API response ${status}`); this.status = status; }
-}
-
-export function isPage(path: string): boolean {
-  return path === "/" || path === "/index.html.md" || /^(\/providers|\/models|\/entries|\/entry|\/evidence|\/calculator|\/articles|\/benchmarks|\/docs)(\/|$)/.test(path);
 }
 
 /** The folded raw JSON a page shows and the API serves whole: left out of the page's markdown, which links the API. */

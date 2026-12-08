@@ -102,6 +102,10 @@ export const BUNDLE_GZIP_LIMIT = 3 * 1024 * 1024;
 export const BUNDLE_GZIP_WARN = 2_560 * 1024;
 /** Stop threshold for the single-stream gzipped Worker bundle: 3,072 KiB (3 MiB). */
 export const BUNDLE_GZIP_STOP = 3_072 * 1024;
+/** Warning threshold for the Worker's bundled JS code (index.js): 96 KiB. */
+export const BUNDLE_CODE_WARN = 96 * 1024;
+/** Stop threshold for the Worker's bundled JS code (index.js): 128 KiB. */
+export const BUNDLE_CODE_STOP = 128 * 1024;
 export type BundleLevel = "ok" | "warn" | "stop";
 export interface BundleLimits {
   warn: number;
@@ -117,7 +121,9 @@ export const BUNDLE_LIMITS: BundleLimits = {
   stop: BUNDLE_STOP,
   gzipWarn: BUNDLE_GZIP_WARN,
   gzipStop: BUNDLE_GZIP_STOP,
-  allowForeign: true,
+  codeWarn: BUNDLE_CODE_WARN,
+  codeStop: BUNDLE_CODE_STOP,
+  allowForeign: false,
 };
 const kib = (bytes: number): string => `${n(Math.round(bytes / 1024))} KiB`;
 const DESIGN_REF = "(docs/design/worker-bundle-reduction.md, section 8)";

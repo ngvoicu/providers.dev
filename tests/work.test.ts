@@ -4,8 +4,9 @@
 // Every read of ASSETS is a subrequest, and Cloudflare allows 50 in one invocation (in 1.5.0 /api/v1/listings?view=full
 // failed above 48): no route may read more than READS. No route parses more than PARSED, and none reads the summaries
 // from a file: they are in the bundle.
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
@@ -357,6 +358,84 @@ describe("the shards of /data/entries/", () => {
         for (const model of Object.keys(shard)) expect(deps.index.entries.find((entry) => entry.ref === `${provider}/${model}`)!.shard).toBe(Number(name.slice(0, -".json".length)));
       }
     }
+  });
+});
+
+describe("the Worker runtime import fence", () => {
+  const FORBIDDEN_MODULES = new Set([
+    "src/core/schema.ts",
+    "src/core/contract.ts",
+    "src/core/v2/contract.ts",
+    "src/core/openapi.ts",
+    "src/core/v2/openapi.ts",
+    "src/core/api.ts",
+    "src/core/pages.ts",
+    "src/core/render.ts",
+    "src/core/crawl.ts",
+    "src/core/workday.ts",
+    "src/core/calculator-page.ts",
+    "src/core/resources.ts",
+    "src/core/bundle.ts",
+    "src/core/llms.ts",
+  ]);
+
+  function valueImportsOf(file: string): string[] {
+    const raw = readFileSync(join(ROOT, file), "utf8");
+    const code = raw.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+    const out: string[] = [];
+    const toTarget = (specifier: string): string =>
+      specifier.startsWith(".") ? relative(ROOT, resolve(dirname(join(ROOT, file)), specifier)).split("\\").join("/") : specifier;
+    for (const m of code.matchAll(/\b(?:import|export)\s+(type\s+)?([^;]*?)\s+from\s+["']([^"']+)["']/g)) {
+      if (m[1] !== undefined) continue;
+      out.push(toTarget(m[3]!));
+    }
+    for (const m of code.matchAll(/\bimport\s+["']([^"']+)["']/g)) out.push(toTarget(m[1]!));
+    for (const m of code.matchAll(/\bimport\s*\(\s*["'`]([^"'`]+)["'`]\s*\)/g)) out.push(toTarget(m[1]!));
+    return out;
+  }
+
+  it("reaches zero node_modules, node:*, or schema/build-only modules from worker/index.ts", () => {
+    const visited = new Set<string>();
+    const violations: string[] = [];
+    const queue = ["worker/index.ts", "worker/app.ts", "worker/bundle.ts", "src/core/v2/api.ts"];
+    while (queue.length > 0) {
+      const file = queue.shift()!;
+      if (visited.has(file)) continue;
+      visited.add(file);
+      for (const target of valueImportsOf(file)) {
+        if (target.startsWith("worker/generated/") && (target.endsWith(".txt") || target.endsWith(".bin"))) continue;
+        if (!target.startsWith("src/") && !target.startsWith("worker/")) {
+          violations.push(`${file} -> ${target}`);
+          continue;
+        }
+        if (FORBIDDEN_MODULES.has(target)) {
+          violations.push(`${file} -> ${target}`);
+          continue;
+        }
+        if (existsSync(join(ROOT, target))) queue.push(target);
+      }
+    }
+    expect(violations).toEqual([]);
+  });
+
+  it("evaluates no Zod or schema module when importing worker/app.ts at runtime", () => {
+    const probe = [
+      'import { registerHooks } from "node:module";',
+      "const loaded = [];",
+      "registerHooks({ resolve(specifier, context, next) { const r = next(specifier, context); loaded.push(r.url); return r; } });",
+      'await import("./worker/app.ts");',
+      "console.log(JSON.stringify(loaded));",
+    ].join("\n");
+    const run = spawnSync(process.execPath, ["--input-type=module", "-e", probe], { cwd: ROOT, encoding: "utf8" });
+    expect(run.status, run.stderr).toBe(0);
+    const loaded = JSON.parse(run.stdout) as string[];
+    expect(loaded.length).toBeGreaterThan(5);
+    const bad = loaded.filter((url) =>
+      url.includes("/node_modules/")
+      || /\/src\/core\/(?:v2\/)?(?:schema|contract|openapi)\.ts$/.test(url)
+      || /\/src\/core\/(?:pages|render|crawl|workday|calculator-page|resources|bundle|llms|api)\.ts$/.test(url),
+    );
+    expect(bad).toEqual([]);
   });
 });
 
