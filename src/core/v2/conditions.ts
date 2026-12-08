@@ -4,6 +4,7 @@ import { covers } from "../policies.ts";
 import type { Condition } from "../policy-contract.ts";
 import { Day, type Predicate } from "./contract.ts";
 import { intersect } from "./rules.ts";
+import { isInstant } from "./select.ts";
 
 export interface Scope {
   when: Predicate;
@@ -56,10 +57,10 @@ function outsideWindows(scopes: Scope[]): Scope[] | undefined {
 }
 
 /** Translate source conditions into ordered alternatives and keep the supported conjuncts of unresolved conditions. */
-export function scopesOf(condition: Condition | null, apis: readonly string[] = []): Scope[] {
+export function scopesOf(condition: Condition | null, apis: readonly string[] = [], generatedAt?: string): Scope[] {
   if (condition === null) return [scope()];
   if (condition.kind === "all" || condition.kind === "any") {
-    const children = condition.conditions.map((child) => scopesOf(child, apis));
+    const children = condition.conditions.map((child) => scopesOf(child, apis, generatedAt));
     return condition.kind === "any" ? children.flat()
       : children.reduce((left, right) => left.flatMap((a) => right.flatMap((b) => combine(a, b))), [scope()]);
   }
@@ -76,7 +77,7 @@ export function scopesOf(condition: Condition | null, apis: readonly string[] = 
     if (inner.kind === "predicate" && inner.field === "request.region" && inner.op === "eq" && inner.value === "global") {
       return [scope({ region: "regional" })];
     }
-    return outsideWindows(scopesOf(inner, apis)) ?? [scope({}, fieldNames(inner))];
+    return outsideWindows(scopesOf(inner, apis, generatedAt)) ?? [scope({}, fieldNames(inner))];
   }
   if (condition.kind !== "predicate") return [scope({}, fieldNames(condition))];
   const { field, op, value } = condition;
@@ -84,10 +85,39 @@ export function scopesOf(condition: Condition | null, apis: readonly string[] = 
   if (field === "request.context_tokens" && (op === "gt" || op === "gte") && typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
     return [scope(value === 0 && op === "gte" ? {} : { context_tokens_gt: op === "gt" ? value : value - 1 })];
   }
-  if (field === "request.date" && typeof value === "string" && Day.safeParse(value).success) {
-    if (op === "lt" || op === "lte") return [scope({ date_range: { from: null, until: op === "lt" ? value : laterDay(value) } })];
-    if (op === "gte" || op === "gt") return [scope({ date_range: { from: op === "gte" ? value : laterDay(value), until: null } })];
-    if (op === "eq") return [scope({ date_range: { from: value, until: laterDay(value) } })];
+  if (field === "request.date" && typeof value === "string") {
+    if (Day.safeParse(value).success) {
+      if (op === "lt" || op === "lte") return [scope({ date_range: { from: null, until: op === "lt" ? value : laterDay(value) } })];
+      if (op === "gte" || op === "gt") return [scope({ date_range: { from: op === "gte" ? value : laterDay(value), until: null } })];
+      if (op === "eq") return [scope({ date_range: { from: value, until: laterDay(value) } })];
+    }
+    // Preserve v2 DateRange's YYYY-MM-DD wire contract: pre-prune elapsed UTC instants against generatedAt,
+    // and compile future whole-minute lt/gte instants using existing date_range + utc_window predicates.
+    if (isInstant(value)) {
+      const valMs = Date.parse(value);
+      if (generatedAt !== undefined && isInstant(generatedAt)) {
+        const genMs = Date.parse(generatedAt);
+        if ((op === "lt" && valMs <= genMs) || ((op === "lte" || op === "eq") && valMs < genMs)) return [];
+        if ((op === "gte" && valMs <= genMs) || (op === "gt" && valMs < genMs)) return [scope()];
+      }
+      if ((op === "lt" || op === "gte") && valMs % 60_000 === 0) {
+        const day = value.slice(0, 10);
+        const instant = new Date(valMs);
+        const minute = instant.getUTCHours() * 60 + instant.getUTCMinutes();
+        if (minute === 0) {
+          return [scope({ date_range: op === "lt" ? { from: null, until: day } : { from: day, until: null } })];
+        }
+        return op === "lt"
+          ? [
+              scope({ date_range: { from: null, until: day } }),
+              scope({ date_range: { from: day, until: laterDay(day) }, utc_window: { days: allDays, start: 0, end: minute } }),
+            ]
+          : [
+              scope({ date_range: { from: day, until: laterDay(day) }, utc_window: { days: allDays, start: minute, end: 1440 } }),
+              scope({ date_range: { from: laterDay(day), until: null } }),
+            ];
+      }
+    }
   }
   if (field === "request.utc_hours" && typeof value === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value)) {
     const minute = Number(value.slice(0, 2)) * 60 + Number(value.slice(3));

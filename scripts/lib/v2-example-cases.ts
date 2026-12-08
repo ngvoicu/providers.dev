@@ -155,7 +155,7 @@ export const cases = [
   quote("vertex-fable-region-unknown", "google-vertex/claude-fable-5-2@default", { region: null, cache_hint: "1h" }, unknownPrice),
   quote("bedrock-sol-global", "amazon-bedrock/global.openai.gpt-6.1-sol", {}, [2, 10, 0.1, 2.5]),
   quote("bedrock-sol-us", "amazon-bedrock/us.openai.gpt-6.1-sol", {}, [2.2, 11, 0.11, 2.75]),
-  quote("vertex-flash-intro", "google-vertex/gemini-3.8-flash", { at: "2026-12-31T23:59:59Z" }, [0.75, 3.75, null, null]),
+  quote("vertex-flash-intro", "google-vertex/gemini-3.8-flash", { at: "2026-12-31T23:59:59Z" }, [0.75, 3.75, 0.075, null]),
   example("vertex-flash-list", "google-vertex/gemini-3.8-flash", { at: "2027-01-01T00:00:00Z" }, { input: 1.5, output: 7.5 }),
   ...([["standard", "global", 3.75], ["standard", "regional", 4.125], ["priority", "global", 6.75]] as const).map(([service_tier, region, cache_write]) =>
     example(`vertex-neon-write-${service_tier}-${region}`, "google-vertex/gemini-4-neon", { at: "2027-01-12T00:00:00Z", service_tier, region }, { cache_write })),

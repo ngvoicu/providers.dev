@@ -1,7 +1,8 @@
 import { safeNumber, SAFE_QUANTITIES, writesClash, type PriceStatement, type SourceValue } from "../safe.ts";
+import { foldIntroductory } from "../introductory.ts";
 import { pricingOf } from "../policies.ts";
-import type { JsonObject } from "../merge.ts";
-import type { ModelExtension } from "../schema.ts";
+import type { Json, JsonObject } from "../merge.ts";
+import type { IntroductoryFold, ModelExtension } from "../schema.ts";
 
 import { structuralKey } from "./rules.ts";
 
@@ -25,18 +26,31 @@ function pricePartsClash(a: Pick<PriceStatement, "input" | "output" | "cache_rea
     writesClash(a, b, a.cache_write_lifetimes.length ? null : a.cache_write, b.cache_write_lifetimes.length ? null : b.cache_write);
 }
 
-function ruleConflict(x: ModelExtension, imported: JsonObject | undefined): boolean {
+function foldedImport(imported: JsonObject, folds: readonly IntroductoryFold[] | undefined): JsonObject {
+  if (!folds || folds.length === 0) return imported;
+  let cost: Json | undefined = imported.cost;
+  for (const fold of folds) {
+    const folded = foldIntroductory(cost, fold);
+    if ("cost" in folded) cost = folded.cost;
+  }
+  return { ...imported, cost: cost as Json };
+}
+
+function ruleConflict(x: ModelExtension, imported: JsonObject | undefined, folds?: readonly IntroductoryFold[]): boolean {
   if (!imported || x.access !== "api" || !["providers.dev", "provider-docs"].includes(x.safe.price.source ?? "")) return false;
+  // An introductory fold alone is not a disagreement with models.dev: resolve.ts omits models.dev from safe.price.sources
+  // only when the folded import matches every published rule (including non-text meters).
+  if (x.pricing.introductory !== null && !x.safe.price.sources.some((item) => item.source === "models.dev")) return false;
   const setRates = (rules: ModelExtension["pricing"]["rules"]) => new Map(
     (rules ?? []).filter(({ operation, applies_to }) => operation === "set" && applies_to === "all_usage").map((rule) => [
       structuralKey([rule.meter, rule.currency, rule.unit, rule.when]), rule.amount,
     ]),
   );
-  const original = setRates(pricingOf(imported, x.access, null, []).rules);
+  const original = setRates(pricingOf(foldedImport(imported, folds), x.access, null, []).rules);
   return [...setRates(x.pricing.rules)].some(([scope, amount]) => original.has(scope) && original.get(scope) !== amount);
 }
 
-function priceConflict(x: ModelExtension, drift: boolean, imported: JsonObject | undefined): boolean {
+function priceConflict(x: ModelExtension, drift: boolean, imported: JsonObject | undefined, folds?: readonly IntroductoryFold[]): boolean {
   const sources = x.safe.price.sources.filter((item) => !item.withheld);
   // A downstream price for a login is neither its API equivalent nor evidence of its actual charge.
   if (drift && x.access !== "api") return false;
@@ -46,11 +60,11 @@ function priceConflict(x: ModelExtension, drift: boolean, imported: JsonObject |
     pricePartsClash(a, b) || (a.tiers ?? []).some((tier) => (b.tiers ?? []).some((other) =>
       tier.input_tokens_above === other.input_tokens_above && pricePartsClash(tier, other)));
   if (drift) return primary[0] !== undefined && peers.some((item) => clashes(primary[0]!, item));
-  return ruleConflict(x, imported) || primary.some((item, i) => peers.slice(i + 1).some((other) => item.source !== other.source && clashes(item, other)));
+  return ruleConflict(x, imported, folds) || primary.some((item, i) => peers.slice(i + 1).some((other) => item.source !== other.source && clashes(item, other)));
 }
 
-export function flagsOf(x: ModelExtension, imported?: JsonObject): { source_conflicts: Quantity[]; client_drift: Quantity[] } {
+export function flagsOf(x: ModelExtension, imported?: JsonObject, folds?: readonly IntroductoryFold[]): { source_conflicts: Quantity[]; client_drift: Quantity[] } {
   const flags = (drift: boolean) => SAFE_QUANTITIES.filter((quantity) =>
-    quantity === "price" ? priceConflict(x, drift, imported) : numericConflict(x, quantity, drift));
+    quantity === "price" ? priceConflict(x, drift, imported, folds) : numericConflict(x, quantity, drift));
   return { source_conflicts: flags(false), client_drift: flags(true) };
 }

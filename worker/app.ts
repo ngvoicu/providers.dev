@@ -104,7 +104,7 @@ async function servedPage(request: Request, env: Env, meta: Meta): Promise<Respo
   const route = pageRoute(url.pathname, url.searchParams, request.headers.get("Accept"));
   const vary: Record<string, string> = route.negotiated ? { Vary: "Accept" } : {};
   if ("redirect" in route) {
-    const location = new URL(route.redirect, url.origin);
+    const location = new URL(route.redirect, SITE);
     if (route.keepQuery) location.search = url.search;
     return new Response(null, { status: 301, headers: { Location: location.toString(), ...vary } });
   }

@@ -4,7 +4,7 @@ import { CapabilitiesSchema } from "../metadata-contract.ts";
 import { pricingCitationView, type PromotionNote } from "../introductory.ts";
 import { kinds, type ListingModel } from "../listings.ts";
 import { isObject, type JsonObject } from "../merge.ts";
-import { ext, type Catalog, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
+import { ext, type Catalog, type IntroductoryFold, type ModelExtension, type PublishedModel, type UpstreamCatalog } from "../schema.ts";
 import { cacheOf, isVercelFable, projectControl } from "./cache.ts";
 import { Offer, Entry, EntrySummary, Evidence, Evaluations, ProviderHeader, type Api, type Mode, type Pricing, type Predicate, type Snapshot } from "./contract.ts";
 import { compileRates, currentOriginal, defaultWriteId, type RawPrice, type RateTables } from "./pricing.ts";
@@ -121,8 +121,14 @@ function referenceOf(catalog: Catalog, ref: string, model: PublishedModel): { re
   return null;
 }
 
-export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?: UpstreamCatalog) {
+export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?: UpstreamCatalog, introductoryFolds: readonly IntroductoryFold[] = []) {
   const generatedAt = snapshot.generated_at;
+  const foldsByRef = new Map<string, IntroductoryFold[]>();
+  for (const fold of introductoryFolds) {
+    const list = foldsByRef.get(fold.entry);
+    if (list) list.push(fold);
+    else foldsByRef.set(fold.entry, [fold]);
+  }
   const direct = new Map<string, PriceRecord>();
   const ratesOf = (ref: string, model: PublishedModel): PriceRecord => {
     const existing = direct.get(ref);
@@ -200,7 +206,7 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
         rates: active.rates, billing: mode, reference, stamp: { source: x.safe.price.source, date: x.safe.price.date },
         conditions: x.pricing.conditions,
       },
-      cache, ...flagsOf(x, upstream?.[provider]?.models[model.id] as JsonObject | undefined),
+      cache, ...flagsOf(x, upstream?.[provider]?.models[model.id] as JsonObject | undefined, foldsByRef.get(ref)),
       description: string(model.description), status: string(model.status),
       origin: x.origin === "added" ? "added" : (x.provenance.length || x.evidence.length || x.cache.evaluations.length || x.limits.measured.length) ? "modified" : "upstream",
       verified: x.verified, evaluation_count: x.cache.evaluations.length + x.limits.measured.length,
@@ -290,10 +296,10 @@ export function evaluationsOf(x: ModelExtension, replacedBy?: ReadonlyMap<string
   });
 }
 
-export function expandEntry(entry: EntryJSON, x: ModelExtension, raw: RawPrice[], generatedAt: string, expansions: readonly Expansion[], replacedBy?: ReadonlyMap<string, string>): EntryJSON {
+export function expandEntry(entry: EntryJSON, x: ModelExtension, raw: RawPrice[], generatedAt: string, expansions: readonly Expansion[], replacedBy?: ReadonlyMap<string, string>, promotionNotes: readonly PromotionNote[] = []): EntryJSON {
   return {
     ...entry,
-    ...(expansions.includes("evidence") ? { evidence: evidenceOf(x, raw, generatedAt) } : {}),
+    ...(expansions.includes("evidence") ? { evidence: evidenceOf(x, raw, generatedAt, promotionNotes) } : {}),
     ...(expansions.includes("evaluations") ? { evaluations: evaluationsOf(x, replacedBy) } : {}),
   };
 }

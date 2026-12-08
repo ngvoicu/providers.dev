@@ -7,6 +7,8 @@
 // known is null and a list with nothing in it is empty; no key is left out. So none of these schemas has an optional
 // field. Only the models.dev part of an entry or a provider keeps models.dev's shape, where a field can be absent.
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
+export { HttpUrl } from "./http-url.ts";
 import type { CacheEvaluation, CacheFinding, EvaluationProof, CacheFindingRun, CacheLifetimeItem, CacheLifetimeRecord, CacheResult, EntryCache, LifetimeProof, SafeLifetime } from "./cache.ts";
 import { CacheDocumentationSchema, CacheModeDocumentationSchema, CacheRetentionSchema, RetentionProfileSchema, SupportSchema } from "./cache-contract.ts";
 import { ApiEndpointSchema, CapabilitiesSchema, CachePriceSchema, CostSchema, DocumentedCacheSchema, ModelMetadataShape, PriceConditionSchema, TextPriceSchema } from "./metadata-contract.ts";
@@ -30,7 +32,7 @@ const json = z.json();
 export const EvidenceSchema = z
   .strictObject({
     kind: z.enum(["documented", "measured", "listed"]).describe("documented = the provider says so. measured = providers.dev ran it. listed = the provider's own model list reports it."),
-    url: z.url(),
+    url: HttpUrl,
     date: date.describe("When the source was read or the measurement taken."),
     note: z.string().nullable().describe("What the source says. Null = no note."),
   })
@@ -108,7 +110,7 @@ export const CacheEvaluationSchema = z
     results: z.array(CacheResultSchema).describe("One result per exact age, the control first."),
     late_excluded: z.int().min(0).nullable().describe("Checks left out because they ran too late for their age. Null = the evaluation does not record it."),
     note: z.string().nullable().describe("Null = no note."),
-    source: z.url().describe("The raw result."),
+    source: HttpUrl.describe("The raw result."),
     client_kind: clientKind,
     tools: z
       .strictObject({
@@ -207,7 +209,7 @@ export const CacheFindingRunSchema = z
     date,
     client: z.string().describe("What sent the requests, as on an evaluation."),
     client_label: z.string(),
-    source: z.url().describe("The raw result."),
+    source: HttpUrl.describe("The raw result."),
   })
   .describe("Since 1.14.0. A run a cache finding rests on.") satisfies z.ZodType<CacheFindingRun>;
 
@@ -248,7 +250,7 @@ export const MeasuredLimitSchema = z
     output_accepted: z.number().nullable().describe("Tokens: the largest requested output seen accepted. Null = not measured."),
     note: z.string().nullable().describe("Null = no note."),
     date: date.nullable().describe("The day the requests were sent: the evaluation's own date, else the date in the name of its results folder. Null = the result carries no date."),
-    source: z.url(),
+    source: HttpUrl,
     client_kind: clientKind,
   })
   .describe("One limit evaluation. Every evaluation has every field; what it did not measure is null.") satisfies z.ZodType<MeasuredLimit>;
@@ -271,7 +273,7 @@ export const InputWindowMeasurementSchema = z
     refused: tokens.nullable().describe("input_refused of the evaluation: the smallest input seen refused. Null = none."),
     named: tokens.nullable().describe("context of the evaluation: the window the route names. Null = it named none."),
     read: tokens.nullable().describe("input_read of the evaluation: the largest input the reply showed was read to the end. Null = not checked."),
-    source: z.url().describe("The raw result, as on the evaluation."),
+    source: HttpUrl.describe("The raw result, as on the evaluation."),
     client_kind: clientKind.describe("The kind of its client, as on the evaluation. Since 1.4.0."),
     chosen,
   })
@@ -319,7 +321,7 @@ export const SourceValueSchema = z
     below: z.number().min(0).nullable().describe("Measured: the smallest value seen to fail, an input refused or the youngest age with a cache miss. Null = none seen, and on every other source."),
     scope: statedScope.describe("Input window only: input = a cap on the input alone; window = a window input and output share. Null on every other quantity."),
     date: date.nullable().describe("measured: the day of the evaluation it names. providers.dev: the newest evidence of the corrections that touch the fields read, or of the entry it adds. provider-docs: the day the page was read (since 1.27.0). models.dev: the import date. pi.dev: the day of Pi's snapshot. Null = no date."),
-    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the value (since 1.27.0). measured: the raw result of the evaluation it names. Null on the two catalogs."),
+    evidence_url: HttpUrl.nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the value (since 1.27.0). measured: the raw result of the evaluation it names. Null on the two catalogs."),
     client: z.string().nullable().describe("Measured: the public id of the client the evaluation went through. Null on every other source."),
     client_label: z.string().nullable().describe("Measured: its public label. Null on every other source."),
     client_kind: clientKind.describe("Measured: its kind. Null on every other source."),
@@ -332,7 +334,7 @@ export const UnknownReasonSchema = z
     kind: z.enum(["not_published", "not_evaluated", "unsupported"]).describe("not_published = the provider publishes no value. not_evaluated = providers.dev has not measured it yet. unsupported = a request for it was refused (measured), so there is nothing to rely on: the website says Not supported in place of Unknown. Other values may be added."),
     text: z.string().min(1).describe("Why, in one or two short sentences, as the entry's page prints it beside the blank."),
     date: date.nullable().describe("The day of the newest evidence the statement rests on."),
-    evidence_url: z.url().nullable().describe("That evidence."),
+    evidence_url: HttpUrl.nullable().describe("That evidence."),
   })
   .describe("providers.dev's statement of why a quantity has no value, with its evidence. Since 1.16.0.") satisfies z.ZodType<UnknownReason>;
 
@@ -381,7 +383,7 @@ export const PriceStatementSchema = z
     cache_write_lifetimes: z.array(CacheWriteLifetimeSchema).describe("The cache-write prices the source keys by lifetime (a rule whose one condition is cache.retention_s or cache.retention_value equal to a value, in US dollars per million tokens), in the order of its rules. Empty = it keys none, or withheld; Pi's catalog states one cache-write price and keys none. Compared as the part cache_write (since 1.21.1; before, as part of other): lifetime by lifetime with another source's prices by lifetime, and, where the other source states one plain cache_write, its shortest lifetime's price (the default write) with that price; a lifetime only one source states is an addition, not a contradiction. Since 1.10.0."),
     tiers: z.array(PriceTierSchema).nullable().describe("Tiers by size of request, ascending. Empty = the source states a price and no tier. Null = its tiers cannot be read as tiers, or withheld."),
     date: date.nullable(),
-    evidence_url: z.url().nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the price (since 1.27.0). Null on the catalogs."),
+    evidence_url: HttpUrl.nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the price (since 1.27.0). Null on the catalogs."),
   })
   .describe("What one source states of the price, in the parts sources are compared on. Since 1.4.0.") satisfies z.ZodType<PriceStatement>;
 
@@ -525,7 +527,7 @@ export const ApiTwinSchema = z
   .strictObject({
     id: z.string().describe("pricing.reference_ref of the entry: the API entry of the same model whose price the entry carries."),
     basis: z.enum(["canonical_id", "authored"]).describe("canonical_id = the entry's canonical model names that entry. authored = the entry providers.dev added inherits from it."),
-    source: z.url().nullable().describe("The evidence of the entry's canonical model where providers.dev set it. Null on a canonical model as models.dev imports it."),
+    source: HttpUrl.nullable().describe("The evidence of the entry's canonical model where providers.dev set it. Null on a canonical model as models.dev imports it."),
     date: date.nullable().describe("The day of that evidence; for a canonical model imported from models.dev, the import date."),
   })
   .meta({ deprecated: true })
@@ -535,7 +537,7 @@ export const ApiTwinUnknownSchema = z
     kind: z.enum(["no_api_model", "not_established", "not_listed"]).describe("no_api_model = the maker offers the model only in its own products. not_established = which model the entry is is not established (an Auto model that picks one per request). not_listed = the API entry of the entry's model is not in the catalog, or lists no price. Other values may be added."),
     text: z.string().min(1).describe("Why, in one or two short sentences, as the entry's page prints it."),
     date: date.nullable().describe("The day of the evidence the statement rests on. Null where it rests on the catalog itself."),
-    evidence_url: z.url().nullable().describe("That evidence."),
+    evidence_url: HttpUrl.nullable().describe("That evidence."),
   })
   .meta({ deprecated: true })
   .describe(`${DEPRECATED} Why a subscription entry has no price: billing not_applicable, with no reference_ref and no price of its own. Since 1.18.0.`) satisfies z.ZodType<ApiTwinUnknown>;
@@ -548,7 +550,7 @@ export const EffortFromSchema = z
   .strictObject({
     source: z.enum(EFFORT_SOURCES).describe("providers.dev = a hand correction set it, or an override states it (a plan's page), with its evidence: the item whose address names the model, else the first of the newest. provider-docs = the entry's own provider's documentation states it, read by a person into a dated file. models.dev = the imported capabilities.reasoning.default. The first of these that states a default gives it."),
     date: date.nullable().describe("The day of the evidence: the correction's newest evidence, the day the page was read, the day of the models.dev import. Null = none recorded."),
-    evidence_url: z.url().nullable().describe("The page that states it; https://models.dev for models.dev. Null = none recorded."),
+    evidence_url: HttpUrl.nullable().describe("The page that states it; https://models.dev for models.dev. Null = none recorded."),
   })
   .describe("Where a default effort is from, with the page and the day. Since 1.28.0.") satisfies z.ZodType<EffortFrom>;
 export const EffortOfApiSchema = z
@@ -603,7 +605,7 @@ export const ProviderExtensionSchema = z
     access: Access,
     access_basis: z.string().describe("Why the provider is classified this way."),
     access_reviewed: z.boolean().describe("False = classified by a general rule, not looked at one by one."),
-    access_source: z.url().nullable().describe("The source of the classification. Null = none recorded."),
+    access_source: HttpUrl.nullable().describe("The source of the classification. Null = none recorded."),
     note: z.string().nullable(),
     evidence: z.array(EvidenceSchema).describe("Sources for a provider that providers.dev added. Empty = none."),
     provenance: z.array(ProvenanceSchema).describe("Corrections to the provider's imported fields. Empty = none."),
@@ -906,7 +908,7 @@ export const MetaSchema = z
       })
       .describe("The models.dev import this dataset is built on."),
     measurements: z
-      .strictObject({ source: z.string(), fetched_at: z.string(), checked_at: z.string(), etag: z.string().nullable(), sha256: z.string(), repository: z.url() })
+      .strictObject({ source: z.string(), fetched_at: z.string(), checked_at: z.string(), etag: z.string().nullable(), sha256: z.string(), repository: HttpUrl })
       .nullable()
       .describe("The results repository the evaluations come from. Null = the dataset has no evaluations file."),
     counting_rules: z
@@ -916,7 +918,7 @@ export const MetaSchema = z
         min_samples: z.int().min(1).describe("The on-time checks an age needs to hold. An age with fewer, all served from the cache, says nothing: it neither holds nor ends the lifetime. One that missed is always a miss."),
         sparse_ratio: z.number().positive().describe("Where the next age checked after an evaluation's lifetime is more than this many times the lifetime, the evaluation says so (unchecked_between_s)."),
         revive: z.boolean().describe("true: where the newest evaluation of a client and setting is held back, the newest one that counts gives the value (stands)."),
-        doc: z.url().describe("The rules, written out, in the results repository."),
+        doc: HttpUrl.describe("The rules, written out, in the results repository."),
       })
       .nullable()
       .describe("Since 1.15.0. The rules the cache evaluations are counted by, as the results repository gives them: when an evaluation gives a lifetime, and which evaluation of a setting gives the value. Null = the dataset has no evaluations file."),
@@ -997,7 +999,7 @@ export const MetaSchema = z
           pages: z
             .array(
               z.strictObject({
-                url: z.url().describe("The page, as evidence_url names it."),
+                url: HttpUrl.describe("The page, as evidence_url names it."),
                 read: date.describe("The day a person read the page into the set."),
                 confirmed: date.nullable().describe("The last day a check of the live page found it stating the set's values. Null = never checked."),
                 status: z.enum(["confirmed", "differs", "unreadable", "unchecked"]).describe("What the last check of the live page found: confirmed (it states the set's values), differs (it states another value, which is then not published), unreadable (it could not be read without doubt), unchecked (no check has run)."),

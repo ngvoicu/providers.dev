@@ -3,6 +3,7 @@
 // its shape: data/authored/introductory-prices.yaml names each, and the build folds exactly those. A rule a later
 // sync dropped or changed is not folded, and the build says so (resolve(): introductory-price-unmatched).
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
 import { clone, deepEqual, isObject, type Json, type JsonObject } from "./merge.ts";
 import type { IntroductoryFold } from "./schema.ts";
 import type { IntroductoryPrice } from "./policy-contract.ts";
@@ -116,16 +117,23 @@ export function introductoryNote(fold: Pick<IntroductoryFold, "when">): string {
   return `models.dev gives this entry an introductory price, ending ${spoken(last)}; it is not shown: the entry shows the price that follows it, from ${spoken(first)}.`;
 }
 
+const INTRO_EVIDENCE_RE = /^models\.dev gives this entry an introductory price, ending .+ from ([A-Z][a-z]+ \d{1,2}, \d{4})\.$/;
+
+/** Identify the generated evidence note attached when resolve() folds an introductory rule. */
+export function isIntroEvidence(note: string | null | undefined): boolean {
+  return INTRO_EVIDENCE_RE.test(note ?? "");
+}
+
 /** Identify the generated evidence of a list price whose introductory period has ended. */
 export function expiredIntroEvidence(note: string | null | undefined, at: number): boolean {
-  const match = /^models\.dev gives this entry an introductory price, ending .+ from ([A-Z][a-z]+ \d{1,2}, \d{4})\.$/.exec(note ?? "");
+  const match = INTRO_EVIDENCE_RE.exec(note ?? "");
   return match !== null && Date.parse(`${match[1]} UTC`) <= at;
 }
 
 export const ARCHIVED_INTRO_EVIDENCE = "The archived models.dev import records the introductory tariff.";
 
 export const PromotionNotes = z.array(z.strictObject({
-  url: z.url(),
+  url: HttpUrl,
   starts_with: z.array(z.string().min(1)).min(1),
   after: z.array(z.strictObject({ at: z.iso.datetime(), note: z.string().min(1).optional() })).min(1)
     .refine((items) => items.every((item, index) => index === 0 || Date.parse(item.at) > Date.parse(items[index - 1]!.at)), "Display changes must be strictly ordered by instant."),

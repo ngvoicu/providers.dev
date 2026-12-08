@@ -1,13 +1,15 @@
 import type { z } from "zod";
 import { durationSeconds } from "../cache.ts";
-import { isObject, type Json } from "../merge.ts";
-import { conditionOf as sourceCondition, product } from "../policies.ts";
+import { isIntroEvidence } from "../introductory.ts";
+import { isObject, type Json, type JsonObject } from "../merge.ts";
+import { conditionOf as sourceCondition, pricingOf, product } from "../policies.ts";
 import { ConditionSchema, type PricingRule } from "../policy-contract.ts";
 import type { PublishedModel } from "../schema.ts";
 import { ext } from "../schema.ts";
 import { type Evidence, Rates, type Card, type Option, type Predicate, type Source } from "./contract.ts";
 import { durationId, meterMatches, scopesOf, writeMatches, type Scope } from "./conditions.ts";
 import { compactTable, intersect, normalizeBatch, pruneDate, structuralKey, type Rule } from "./rules.ts";
+import { isInstant } from "./select.ts";
 
 export type RateTables = z.infer<typeof Rates>;
 export type RawPrice = z.infer<typeof Evidence>["raw_prices"][number];
@@ -111,28 +113,37 @@ function pointerOf(rule: PricingRule): string {
   return "/" + parts.slice(0, parts[1] === "web_search" ? 2 : 3).join("/");
 }
 
-function pastStart(raw: Json, day: string): boolean {
-  if (!isObject(raw)) return false;
-  const { field, op, value } = raw;
-  return field === "request.date" && typeof value === "string" &&
-    ((op === "gte" && value <= day) || (op === "gt" && value < day));
+function startPassed(op: string, value: string, generatedAt: string): boolean {
+  if (isInstant(value) && isInstant(generatedAt)) {
+    const valMs = Date.parse(value);
+    const genMs = Date.parse(generatedAt);
+    return (op === "gte" && valMs <= genMs) || (op === "gt" && valMs < genMs);
+  }
+  const day = generatedAt.slice(0, 10);
+  return (op === "gte" && value <= day) || (op === "gt" && value < day);
 }
 
-function foldStart(raw: Json, day: string): Json {
+function pastStart(raw: Json, generatedAt: string): boolean {
+  if (!isObject(raw)) return false;
+  const { field, op, value } = raw;
+  return field === "request.date" && typeof op === "string" && typeof value === "string" && startPassed(op, value, generatedAt);
+}
+
+function foldStart(raw: Json, generatedAt: string): Json {
   if (!isObject(raw)) return raw;
-  if (pastStart(raw, day)) return {};
+  if (pastStart(raw, generatedAt)) return {};
   const out = { ...raw };
   if (isObject(raw.date)) {
     const { gt, gte, ...bounds } = raw.date;
-    if (gte !== undefined && (typeof gte !== "string" || gte > day)) bounds.gte = gte;
-    if (gt !== undefined && (typeof gt !== "string" || gt >= day)) bounds.gt = gt;
+    if (gte !== undefined && (typeof gte !== "string" || !startPassed("gte", gte, generatedAt))) bounds.gte = gte;
+    if (gt !== undefined && (typeof gt !== "string" || !startPassed("gt", gt, generatedAt))) bounds.gt = gt;
     if (Object.keys(bounds).length === 0) delete out.date;
     else out.date = bounds;
   }
   for (const group of ["all", "any"] as const) {
     const items = raw[group];
     if (!Array.isArray(items)) continue;
-    const folded = items.map((item) => foldStart(item, day));
+    const folded = items.map((item) => foldStart(item, generatedAt));
     const remaining = folded.filter((item) => !isObject(item) || Object.keys(item).length !== 0);
     if (remaining.length === 0 || (group === "any" && remaining.length !== items.length)) delete out[group];
     else out[group] = remaining;
@@ -147,11 +158,11 @@ export function currentOriginal(value: Json, generatedAt: string): Json {
       if (!isObject(item) || !isObject(item.when)) return [currentOriginal(item, generatedAt)];
       const { when, ...rest } = item;
       const normalized = ConditionSchema.safeParse(when);
-      const scopes = scopesOf(normalized.success ? normalized.data : sourceCondition(when));
+      const scopes = scopesOf(normalized.success ? normalized.data : sourceCondition(when), [], generatedAt);
       const active = scopes.filter(({ when }) => pruneDate(when, generatedAt));
       if (active.length === 0) return [];
       if (active.some(({ fields }) => fields.length !== 0)) return [currentOriginal(item, generatedAt)];
-      const current = foldStart(when, generatedAt.slice(0, 10));
+      const current = foldStart(when, generatedAt);
       return [currentOriginal({ ...rest, when: isObject(current) && Object.keys(current).length === 0 ? (normalized.success ? null : {}) : current }, generatedAt)];
     });
   }
@@ -170,20 +181,47 @@ export interface CompilePriceOptions {
   globalScope?: boolean;
 }
 
-export function compileRates(options: CompilePriceOptions): { rates: RateTables; raw: RawPrice[] } {
-  const { model, sourceModel, generatedAt, writes } = options;
-  const x = ext(model);
-  const source: SourceName = x.safe.price.source ?? "models.dev";
-  const citations = x.pricing.evidence.flatMap((item) => item.date === null ? [] : [{ ...item, date: item.date }]);
-  const rules = x.pricing.rules ?? [];
+type DateBounds = { from: string | null; until: string | null };
+
+function clipRange<T>(rows: readonly Rule<T>[], date_range: DateBounds): Rule<T>[] {
+  return rows.flatMap(({ when, value }) => {
+    const scoped = intersect(when, { date_range });
+    return scoped ? [{ when: scoped, value }] : [];
+  });
+}
+
+function mergeIntro<T>(pre: readonly Rule<T>[], post: readonly Rule<T>[], listFrom: string): Rule<T>[] {
+  if (structuralKey(pre) === structuralKey(post)) return compactTable(post);
+  return compactTable([
+    ...clipRange(pre, { from: null, until: listFrom }),
+    ...clipRange(post, { from: listFrom, until: null }),
+  ]);
+}
+
+function unfoldedIntroCost(model: PublishedModel): JsonObject | undefined {
+  const change = ext(model).provenance.find((item) =>
+    item.path === "cost" && item.op === "set" && item.had_upstream && isObject(item.upstream) &&
+    item.evidence.some((citation) => isIntroEvidence(citation.note)));
+  return change && isObject(change.upstream) ? change.upstream : undefined;
+}
+
+function compileRuleSet(
+  rules: readonly PricingRule[],
+  options: CompilePriceOptions,
+  rawSource: PublishedModel,
+  apis: readonly string[],
+  source: SourceName,
+  citations: RawPrice["citations"],
+  guardTiers: boolean,
+) {
+  const { generatedAt, writes } = options;
   const slots = new Map<string, Slot>();
   const updates: Update[] = [];
   const raw = new Map<string, RawPrice>();
   const withheld = new Map<string, RateTables["withheld"][number]>();
-  const apis = Object.keys(isObject(model.api) ? model.api : {});
 
   for (const rule of rules) {
-    const scopes = scopesOf(rule.when, apis).flatMap(({ when, fields, write }) => {
+    const scopes = scopesOf(rule.when, apis, generatedAt).flatMap(({ when, fields, write }) => {
       const current = pruneDate(when, generatedAt);
       return current ? [{ when: current, fields, ...(write ? { write } : {}) }] : [];
     });
@@ -197,7 +235,7 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
     updates.push({ rule, scopes });
     if (scopes.some(({ fields }) => fields.length > 0) || rule.applies_to !== "all_usage") {
       const pointer = pointerOf(rule);
-      const original = currentOriginal(sourceAt(sourceModel, pointer) ?? (rule as unknown as Json), generatedAt);
+      const original = currentOriginal(sourceAt(rawSource, pointer) ?? (rule as unknown as Json), generatedAt);
       raw.set(structuralKey([rule.meter, pointer]), { meter: rule.meter, source, pointer, original, citations });
     }
   }
@@ -217,24 +255,10 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
   }
 
   const textSlots = [...slots.values()].filter(isText);
-  const declaredTiers = x.request_controls.items.find((item) => item.id === "service_tier")?.options;
-  const guardTiers = declaredTiers?.some(({ value }) => typeof value === "string" && value !== "standard") ?? false;
   let text = materialize(textSlots, updates, options, guardTiers).map(({ when, value }) => ({ when, value: textCard(textSlots, value, writes) }));
   if (options.vercelFable) {
     // The approved contract adds the independently stated hour rate to the route's five-minute quote.
     text = text.map(({ when, value }) => ({ when, value: { ...value, cache_write: { ...value.cache_write, "1h": when.batch === true ? null : 16 } } }));
-  }
-  const intro = x.pricing.introductory;
-  if (intro && intro.list_from > generatedAt.slice(0, 10)) {
-    const date_range = { from: null, until: intro.list_from };
-    text = [
-      ...text.map(({ when }) => ({
-        when: { ...when, date_range },
-        value: (when.service_tier === undefined || when.service_tier === "standard") && when.batch !== true && when.region !== "regional"
-          ? { ...emptyCard(), input: intro.price_in, output: intro.price_out } : emptyCard(),
-      })),
-      ...text,
-    ];
   }
   const group = new Map<string, Slot[]>();
   for (const slot of slots.values()) {
@@ -242,15 +266,81 @@ export function compileRates(options: CompilePriceOptions): { rates: RateTables;
     const key = structuralKey(slotOfSlot(slot));
     (group.get(key) ?? group.set(key, []).get(key)!).push(slot);
   }
-  const other = [...group.values()].map((items) => ({
-    ...slotOfSlot(items[0]!),
+  const other = new Map([...group.entries()].map(([key, items]) => [key, {
+    slot: slotOfSlot(items[0]!),
     rates: compactTable(materialize(items, updates, { ...options, globalScope: false }).flatMap(({ when, value }) => items.map((slot, i) => ({
       when: slot.write && slot.write !== "*" ? { ...when, cache_hint: slot.write } : when,
       value: value[i]!,
     })))),
-  }));
+  }]));
+  return { text, other, withheld, raw };
+}
+
+export function compileRates(options: CompilePriceOptions): { rates: RateTables; raw: RawPrice[] } {
+  const { model, sourceModel, generatedAt } = options;
+  const x = ext(model);
+  const source: SourceName = x.safe.price.source ?? "models.dev";
+  const citations = x.pricing.evidence.flatMap((item) => item.date === null ? [] : [{ ...item, date: item.date }]);
+  const apis = Object.keys(isObject(model.api) ? model.api : {});
+  const declaredTiers = x.request_controls.items.find((item) => item.id === "service_tier")?.options;
+  const guardTiers = declaredTiers?.some(({ value }) => typeof value === "string" && value !== "standard") ?? false;
+
+  const post = compileRuleSet(x.pricing.rules ?? [], options, sourceModel, apis, source, citations, guardTiers);
+  let text = post.text;
+  let other = [...post.other.values()].map(({ slot, rates }) => ({ ...slot, rates }));
+  let withheld = [...post.withheld.values()];
+  const raw = new Map(post.raw);
+
+  const intro = x.pricing.introductory;
+  if (intro && intro.list_from > generatedAt.slice(0, 10)) {
+    const before: DateBounds = { from: null, until: intro.list_from };
+    const after: DateBounds = { from: intro.list_from, until: null };
+    const unfolded = unfoldedIntroCost(sourceModel);
+    if (unfolded) {
+      const preRules = pricingOf({ cost: unfolded }, "api", null, []).rules ?? [];
+      const pre = compileRuleSet(preRules, options, { ...sourceModel, cost: unfolded }, apis, source, citations, guardTiers);
+      text = mergeIntro(pre.text, post.text, intro.list_from);
+      other = [...new Set([...post.other.keys(), ...pre.other.keys()])].flatMap((key) => {
+        const preMeter = pre.other.get(key);
+        const postMeter = post.other.get(key);
+        const slot = (postMeter ?? preMeter)!.slot;
+        const rates = preMeter && postMeter
+          ? mergeIntro(preMeter.rates, postMeter.rates, intro.list_from)
+          : preMeter ? clipRange(preMeter.rates, before) : clipRange(postMeter!.rates, after);
+        return rates.length > 0 ? [{ ...slot, rates }] : [];
+      });
+      if (structuralKey([...pre.withheld.values()]) !== structuralKey([...post.withheld.values()])) {
+        const merged = new Map<string, RateTables["withheld"][number]>();
+        for (const [items, bounds] of [[pre.withheld.values(), before], [post.withheld.values(), after]] as const) {
+          for (const item of items) {
+            const when = intersect(item.when, { date_range: bounds });
+            if (!when) continue;
+            const next = { ...item, when };
+            merged.set(structuralKey(next), next);
+          }
+        }
+        withheld = [...merged.values()];
+      }
+      for (const [key, value] of pre.raw) {
+        if (!raw.has(key)) raw.set(key, value);
+      }
+    } else {
+      text = [
+        ...text.flatMap(({ when }) => {
+          const scoped = intersect(when, { date_range: before });
+          if (!scoped) return [];
+          return [{
+            when: scoped,
+            value: (when.service_tier === undefined || when.service_tier === "standard") && when.batch !== true && when.region !== "regional"
+              ? { ...emptyCard(), input: intro.price_in, output: intro.price_out } : emptyCard(),
+          }];
+        }),
+        ...clipRange(text, after),
+      ];
+    }
+  }
   return {
-    rates: Rates.parse({ text: compactTable(text), other, withheld: [...withheld.values()] }),
+    rates: Rates.parse({ text: compactTable(text), other, withheld }),
     raw: [...raw.values()],
   };
 }

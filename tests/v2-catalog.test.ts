@@ -258,8 +258,8 @@ describe("v2 selected pricing, controls and limits", () => {
     const build = entryBuilder(catalog, { ...meta, generated_at });
     const load = (id: string) => build({ provider, model: catalog[provider]!.models[id]!, listedAt: null, listing: null }).data;
     const intro = load("gemini-3.8-flash");
-    expect(quote(intro, { at: "2026-12-31T23:59:59Z" }, generated_at).rates).toEqual([0.75, 3.75, null, null]);
-    expect(quote(intro, { at: "2027-01-01T00:00:00Z" }, generated_at).rates.slice(0, 2)).toEqual([1.5, 7.5]);
+    expect(quote(intro, { at: "2026-12-31T23:59:59Z" }, generated_at).rates).toEqual([0.75, 3.75, 0.075, null]);
+    expect(quote(intro, { at: "2027-01-01T00:00:00Z" }, generated_at).rates.slice(0, 3)).toEqual([1.5, 7.5, 0.15]);
     const neon = load("gemini-4-neon");
     expect(quote(neon, { at: "2027-01-11T23:59:59Z" }, generated_at).rates[3]).toBeNull();
     for (const [service_tier, region, write] of [["standard", "global", 3.75], ["standard", "regional", 4.125], ["priority", "global", 6.75]] as const) {

@@ -1,5 +1,6 @@
 // Shared conditions, pricing and request controls. No provider-specific branches in the public contract.
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
 import type { Json } from "./merge.ts";
 
 export type Condition =
@@ -16,7 +17,7 @@ export const ConditionSchema: z.ZodType<Condition> = z.lazy(() => z.union([
 ])).describe("Shared condition tree. all = AND, any = OR, not = negation. Unknown conditions cannot be assumed true or false. min_items = the field is a list with at least that many items. request.context_tokens preserves the source's context threshold; it does not mean the model's maximum window or necessarily input-only tokens. Authored rules may use request.input_tokens explicitly.");
 
 export const PolicyEvidenceSchema = z.strictObject({
-  kind: z.enum(["documented", "measured"]), url: z.url(), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), note: z.string(),
+  kind: z.enum(["documented", "measured"]), url: HttpUrl, date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(), note: z.string(),
 });
 /**
  * The evidence of a price. listed (since 1.4.0): a catalog lists it, on the one kind of price that is not the entry's

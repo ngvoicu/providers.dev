@@ -67,26 +67,56 @@ const sameSnapshot = (a: PublishedSnapshot, b: PublishedSnapshot): boolean =>
 export function readingDirectory(bytes: string, indexText?: string) {
   const meta = JSON.parse(bytes) as z.infer<typeof Meta>;
   const snapshot = { contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
-  let catalog: Catalog | undefined;
+  const byBundle = new WeakMap<BundleData["rows"], WeakMap<BundleData["providers"], Catalog | null>>();
+  let decoded: Catalog | null | undefined;
+  let rawIndex: V2Index | undefined;
+  let parsedOnce = false;
+  const remember = (data: BundleData, value: Catalog | null): Catalog | null => {
+    let inner = byBundle.get(data.rows);
+    if (!inner) {
+      inner = new WeakMap();
+      byBundle.set(data.rows, inner);
+    }
+    inner.set(data.providers, value);
+    return value;
+  };
   return {
     bytes, snapshot, providers: new Set(meta.directory.providers),
     catalog(data: BundleData): Catalog | null {
-      if (catalog) return catalog;
-      if (indexText === undefined) return null;
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(indexText);
-      } catch {
-        return null;
+      if (decoded !== undefined) return decoded;
+      const cached = byBundle.get(data.rows)?.get(data.providers);
+      if (cached !== undefined) return cached;
+      if (!parsedOnce) {
+        parsedOnce = true;
+        if (indexText === undefined) return decoded = null;
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(indexText);
+        } catch {
+          return decoded = null;
+        }
+        if (typeof parsed !== "object" || parsed === null) return decoded = null;
+        const candidate = parsed as Partial<WorkerIndex & V2Index>;
+        if (typeof candidate.meta !== "object" || candidate.meta === null || !sameSnapshot(candidate.meta, snapshot)) return decoded = null;
+        if (isWorkerIndex(candidate)) {
+          try {
+            return decoded = decodeWorkerIndex(candidate);
+          } catch {
+            return decoded = null;
+          }
+        }
+        if ("v" in candidate) return decoded = null;
+        if (!Array.isArray(candidate.entries) || !Array.isArray(candidate.providers)) return decoded = null;
+        rawIndex = candidate as V2Index;
       }
-      if (typeof parsed !== "object" || parsed === null) return null;
-      const candidate = parsed as Partial<WorkerIndex & V2Index>;
-      if (typeof candidate.meta !== "object" || candidate.meta === null || !sameSnapshot(candidate.meta, snapshot)) return null;
-      if (isWorkerIndex(candidate)) return catalog = decodeWorkerIndex(candidate);
-      if ("v" in candidate) return null;
-      if (data.rows.length === 0 && data.providers.length === 0) return null;
-      if (!Array.isArray(candidate.entries) || !Array.isArray(candidate.providers)) return null;
-      return catalog = browseIndex(candidate as V2Index, data);
+      if (!rawIndex || (data.rows.length === 0 && data.providers.length === 0)) {
+        return remember(data, null);
+      }
+      try {
+        return remember(data, browseIndex(rawIndex, data));
+      } catch {
+        return remember(data, null);
+      }
     },
   };
 }

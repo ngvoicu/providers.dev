@@ -450,7 +450,7 @@ export function publish(input: PublishOptions): PublishReport {
     writeSnapshot(next, catalog, index, meta, listings, piTable.providers, workday, options.rootDir);
     verifySnapshot(next, index);
     const replacedBy = new Map((observed?.cache ?? []).flatMap((run) => (typeof run.replaced_by === "string" && run.replaced_by.length > 0 ? [[run.id, run.replaced_by] as const] : [])));
-    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes, replacedBy);
+    if (options.v2) writeV2Snapshot(join(next, "v2"), catalog, index, meta, listings, piTable.providers, upstream.catalog, promotionNotes, replacedBy, introductory?.folds);
     const examples = join(dataDir, "examples/examples.json");
     if (options.v2 && existsSync(examples)) copyFileSync(examples, join(next, "v2/examples.json"));
   } catch (error) {

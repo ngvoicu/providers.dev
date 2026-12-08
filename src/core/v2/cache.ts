@@ -22,7 +22,7 @@ const hintId = (hint: string): string => {
 };
 
 function predicates(control: RequestControl, condition: RequestControl["when"], apis: readonly string[], generatedAt: string): Predicate[] {
-  return scopesOf(control.when, apis).flatMap((a) => scopesOf(condition, apis).flatMap((b) => {
+  return scopesOf(control.when, apis, generatedAt).flatMap((a) => scopesOf(condition, apis, generatedAt).flatMap((b) => {
     if (a.fields.length || b.fields.length || a.write || b.write) return [];
     const result = intersect(a.when, b.when);
     const when = result && pruneDate(result, generatedAt);

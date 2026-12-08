@@ -4,7 +4,7 @@ import type { Index } from "../../src/core/entries.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
 import type { Listing } from "../../src/core/listings.ts";
 import type { PiProvider } from "../../src/core/pi-providers.ts";
-import { ext, type Catalog, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
+import { ext, type Catalog, type IntroductoryFold, type Meta, type UpstreamCatalog } from "../../src/core/schema.ts";
 import { entryBuilder, evidenceOf, evaluationsOf, matchingListing, providerHeader, summarizeEntry } from "../../src/core/v2/entries.ts";
 import { addPiPairs, buildReadings, groupOffers, type ModelReading, type ProviderReading } from "../../src/core/v2/readings.ts";
 import { One, ProviderReadings, type EntryJSON } from "../../src/core/v2/contract.ts";
@@ -18,9 +18,9 @@ interface EntryAssets {
   evaluations: [string, ReturnType<typeof evaluationsOf>][];
 }
 
-export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog, promotionNotes: readonly PromotionNote[] = [], replacedBy?: ReadonlyMap<string, string>): void {
+export function writeV2Snapshot(directory: string, catalog: Catalog, index: Index, meta: Meta, listings: readonly Listing[], pi: readonly PiProvider[], upstream: UpstreamCatalog, promotionNotes: readonly PromotionNote[] = [], replacedBy?: ReadonlyMap<string, string>, introductoryFolds: readonly IntroductoryFold[] = []): void {
   const snapshot = { contract_version: 2 as const, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
-  const publish = entryBuilder(catalog, snapshot, upstream);
+  const publish = entryBuilder(catalog, snapshot, upstream, introductoryFolds);
   const shardsByRef = new Map(index.entries.map(({ ref, shard }) => [ref, shard]));
   const listingsByProvider = new Map(listings.map((item) => [item.provider, item]));
   const write = (places: string[], data: unknown) => writeFileSync(join(directory, ...places), JSON.stringify(data));

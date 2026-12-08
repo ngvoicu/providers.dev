@@ -1,6 +1,7 @@
 // Shapes of everything that enters or leaves the build: the upstream snapshot, our authored files,
 // the measurements file, and the published catalog.
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
 import type { EntryCache } from "./cache.ts";
 import type { Effort } from "./effort.ts";
 import type { InputWindow } from "./limits.ts";
@@ -86,7 +87,7 @@ export type PiSyncRecord = z.infer<typeof PiSyncRecord>;
 export const Evidence = z.strictObject({
   /** documented = the provider says so; measured = we ran it; listed = the provider's own model list reports it. */
   kind: z.enum(["documented", "measured", "listed"]),
-  url: z.url(),
+  url: HttpUrl,
   date: isoDate,
   note: z.string().optional(),
 });
@@ -112,7 +113,7 @@ export type AuthoredModel = z.infer<typeof AuthoredModel>;
 export const AuthoredProvider = z.strictObject({
   id: z.string().regex(PROVIDER_ID),
   name: z.string().min(1),
-  doc: z.url().optional(),
+  doc: HttpUrl.optional(),
   access: Access,
   access_basis: z.string().min(1),
   note: z.string().optional(),
@@ -342,7 +343,7 @@ export const AccessRules = z.strictObject({
   default: Access,
   default_basis: z.string(),
   patterns: z.array(z.strictObject({ match: z.string(), access: Access, basis: z.string() })).default([]),
-  providers: z.record(z.string(), z.strictObject({ access: Access, basis: z.string(), source: z.url().optional() })).default({}),
+  providers: z.record(z.string(), z.strictObject({ access: Access, basis: z.string(), source: HttpUrl.optional() })).default({}),
 });
 export type AccessRules = z.infer<typeof AccessRules>;
 
@@ -878,7 +879,7 @@ export const ObservedClient = z.union([z.string(), z.looseObject({ kind: ClientK
 export const ObservedFile = z
   .looseObject({
     schema: z.number(),
-    repository: z.url(),
+    repository: HttpUrl,
     routes: z.record(z.string(), z.string()),
     clients: z.record(z.string(), ObservedClient),
     /** The kind of each client, beside `clients`. Absent in files written before groundtruth added it. */

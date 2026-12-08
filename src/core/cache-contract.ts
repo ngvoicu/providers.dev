@@ -1,5 +1,6 @@
 // Cache capability schemas shared by authored declarations and the public contract.
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
 import type { CacheDocumentation, CacheModeDocumentation, CacheRetention } from "./cache.ts";
 
 export const SupportSchema = z.enum(["supported", "unsupported", "unknown"]);
@@ -19,7 +20,7 @@ export const CacheDocumentationSchema = z.strictObject({
 
 const evidence = z.strictObject({
   kind: z.enum(["documented", "measured"]),
-  url: z.url(),
+  url: HttpUrl,
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   note: z.string(),
 });

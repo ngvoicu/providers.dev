@@ -6,6 +6,7 @@
 // network, no clock.
 import { isMap, isScalar, isSeq, parseDocument } from "yaml";
 import { z } from "zod";
+import { HttpUrl } from "./http-url.ts";
 import { durationSeconds } from "./cache.ts";
 import type { Json, JsonObject } from "./merge.ts";
 import { product } from "./policies.ts";
@@ -165,7 +166,7 @@ export const ProviderDocsFile = z
     name: z.string().min(1),
     /** The providers whose entries the set speaks for. Never a reseller. */
     providers: z.array(z.string().min(1)).min(1),
-    pages: z.record(pageId, z.strictObject({ url: z.url(), read: isoDate })),
+    pages: z.record(pageId, z.strictObject({ url: HttpUrl, read: isoDate })),
     /** One record per published entry of the set's providers, by its model id. */
     models: z.record(z.string().min(1), DocsRecord).default({}),
     /** Published entries of the set's providers intentionally left out of `models`, mapped `<model_id> -> reason`. */
@@ -511,9 +512,9 @@ export const DocsUnreadable = z.strictObject({
 export type DocsUnreadable = z.infer<typeof DocsUnreadable>;
 
 export const ProviderDocsPageCheck = z.strictObject({
-  url: z.url(),
-  fetch_url: z.url(),
-  final_url: z.url().nullable(),
+  url: HttpUrl,
+  fetch_url: HttpUrl,
+  final_url: HttpUrl.nullable(),
   redirected: z.boolean(),
   read: isoDate,
   checked: isoDate,
