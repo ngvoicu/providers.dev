@@ -4,7 +4,13 @@ import { spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { BUNDLE_LIMIT, BUNDLE_WARN, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN, ignoredBy, largestTwinPack, stopMessage, twinPackWarningCommand, verdictOf, warningCommand } from "../scripts/lib/count-files.ts";
+import {
+  BUNDLE_GZIP_LIMIT, BUNDLE_GZIP_STOP, BUNDLE_GZIP_WARN, BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN,
+  bundleCheck, bundleLevel, bundleVerdictOf, bundleWarningCommand, countFiles, countLine, countSummary,
+  FILES_LIMIT, FILES_STOP, FILES_WARN, foreignInputs, gzipOfModules, ignoredBy, largestTwinPack,
+  measureBundleDir, stopMessage, twinPackWarningCommand, verdictOf, warningCommand,
+  type BundleLimits, type BundleSize,
+} from "../scripts/lib/count-files.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const write = (dir: string, path: string, content = "x") => {
@@ -114,24 +120,82 @@ describe("the file count", () => {
 
   it("says the same in the log and the summary, the bundle included", () => {
     const count = { total: 1549, parts: { pages: 1, twins: 0, data: 1450, "product sites": 70, other: 28 } };
-    const bundle = { bytes: 1_215_713, gzip: 231_150 };
-    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB gzipped).");
+    const bundle: BundleSize = { bytes: 1_215_713, gzip: 231_150, code: 61_440, data: 1_154_273, foreign: [] };
+    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB of 3,072 gzipped, 60 KiB code).");
     expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
     expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
     expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
   });
 
-  it("warns when the uncompressed Worker bundle reaches 56 MiB (57,344 KiB) without failing", () => {
-    expect([BUNDLE_WARN, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024]);
+  it("gates uncompressed and single-stream gzip Worker bundle sizes at every edge", () => {
+    expect([BUNDLE_WARN, BUNDLE_STOP, BUNDLE_LIMIT]).toEqual([56 * 1024 * 1024, 64 * 1024 * 1024, 64 * 1024 * 1024]);
+    expect([BUNDLE_GZIP_WARN, BUNDLE_GZIP_STOP, BUNDLE_GZIP_LIMIT]).toEqual([2_560 * 1024, 3_072 * 1024, 3 * 1024 * 1024]);
     expect(BUNDLE_WARN / 1024).toBe(57_344);
-    expect(bundleVerdictOf(48_625 * 1024)).toBe("ok");
     expect(bundleVerdictOf(BUNDLE_WARN - 1)).toBe("ok");
     expect(bundleVerdictOf(BUNDLE_WARN)).toBe("warn");
-    expect(bundleVerdictOf(BUNDLE_WARN + 1)).toBe("warn");
-    expect(bundleVerdictOf(BUNDLE_LIMIT)).toBe("warn");
-    expect(bundleWarningCommand({ bytes: BUNDLE_WARN, gzip: 2_048 * 1024 })).toBe(
-      "::warning title=Worker bundle::57,344 KiB of 65,536 KiB (2,048 KiB gzipped). Warning from 57,344 KiB.",
-    );
+    expect(bundleVerdictOf(BUNDLE_STOP - 1)).toBe("warn");
+    expect(bundleVerdictOf(BUNDLE_STOP)).toBe("stop");
+
+    const ok: BundleSize = { bytes: 48_625 * 1024, gzip: 1_850 * 1024, code: 1_078 * 1024, data: 47_547 * 1024, foreign: ["node_modules/zod/index.js"] };
+    expect(bundleLevel(ok, 7041)).toBe("ok");
+    expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN - 1 }, 7041)).toBe("ok");
+    expect(bundleLevel({ ...ok, bytes: BUNDLE_WARN }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, bytes: BUNDLE_STOP - 1 }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, bytes: BUNDLE_STOP }, 7041)).toBe("stop");
+    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_WARN - 1 }, 7041)).toBe("ok");
+    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_WARN }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP - 1 }, 7041)).toBe("warn");
+    expect(bundleLevel({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041)).toBe("stop");
+
+    const warnCheck = bundleCheck({ ...ok, bytes: BUNDLE_WARN }, 7041);
+    expect(warnCheck.warnings[0]).toContain("57,344 KiB");
+    expect(warnCheck.warnings[0]).toContain("owner must decide");
+    expect(bundleWarningCommand(warnCheck.warnings[0]!)).toMatch(/^::warning title=Worker bundle::57,344 KiB/);
+
+    const stopCheck = bundleCheck({ ...ok, gzip: BUNDLE_GZIP_STOP }, 7041);
+    expect(stopCheck.stops[0]).toContain("3,072 KiB");
+    expect(stopCheck.stops[0]).toContain("owner must decide");
+
+    const strict: BundleLimits = { warn: BUNDLE_WARN, stop: BUNDLE_STOP, gzipWarn: BUNDLE_GZIP_WARN, gzipStop: BUNDLE_GZIP_STOP, codeWarn: 96 * 1024, codeStop: 128 * 1024, allowForeign: false };
+    const clean: BundleSize = { bytes: 1024 * 1024, gzip: 200 * 1024, code: 60 * 1024, data: 964 * 1024, foreign: [] };
+    expect(bundleLevel(clean, 7041, strict)).toBe("ok");
+    expect(bundleLevel({ ...clean, code: 96 * 1024 - 1 }, 7041, strict)).toBe("ok");
+    expect(bundleLevel({ ...clean, code: 96 * 1024 }, 7041, strict)).toBe("warn");
+    expect(bundleLevel({ ...clean, code: 128 * 1024 - 1 }, 7041, strict)).toBe("warn");
+    expect(bundleLevel({ ...clean, code: 128 * 1024 }, 7041, strict)).toBe("stop");
+    expect(bundleLevel({ ...clean, foreign: ["node_modules/zod/v4/index.js"] }, 7041, strict)).toBe("stop");
+  });
+
+  it("gzips all modules as a single stream and detects node_modules metafile inputs", () => {
+    const repeated = Buffer.from("{\"provider\":\"openai\",\"model\":\"gpt-6\"}\n".repeat(200), "utf8");
+    const singleStream = gzipOfModules([repeated, repeated]);
+    const separateSum = gzipOfModules([repeated]) + gzipOfModules([repeated]);
+    expect(singleStream).toBeLessThan(separateSum);
+
+    expect(foreignInputs({
+      inputs: {
+        "worker/index.ts": {},
+        "src/core/query.ts": {},
+        "node_modules/zod/v4/core.js": {},
+        "../node_modules/pkg/a.js": {},
+        "src\\node_modules\\win\\b.js": {},
+      },
+    })).toEqual(["../node_modules/pkg/a.js", "node_modules/zod/v4/core.js", "src/node_modules/win/b.js"]);
+
+    const dir = tempDataDir();
+    const out = join(dir, "out");
+    write(out, "index.js", "export default {};\n");
+    write(out, "data.txt", repeated.toString("utf8"));
+    write(out, "index.js.map", "ignored");
+    write(out, "README.md", "ignored");
+    const meta = join(dir, "meta.json");
+    writeFileSync(meta, JSON.stringify({ inputs: { "worker/index.ts": {}, "node_modules/zod/index.js": {} } }));
+    const measured = measureBundleDir(out, meta);
+    expect(measured.code).toBe(Buffer.byteLength("export default {};\n"));
+    expect(measured.data).toBe(repeated.byteLength);
+    expect(measured.bytes).toBe(measured.code + measured.data);
+    expect(measured.gzip).toBe(gzipOfModules([repeated, Buffer.from("export default {};\n")]));
+    expect(measured.foreign).toEqual(["node_modules/zod/index.js"]);
   });
 
   it("reports the largest twin pack in the file-count line and summary when packs exist", () => {
@@ -143,7 +207,7 @@ describe("the file count", () => {
     expect(largestTwinPack(dir)).toBe(12_288);
     const count = countFiles(dir);
     expect(count).toEqual({ total: 3, parts: { pages: 1, twins: 0, data: 2, "product sites": 0, other: 0 } });
-    const bundle = { bytes: 1_024 * 1024, gzip: 256 * 1024 };
+    const bundle: BundleSize = { bytes: 1_024 * 1024, gzip: 256 * 1024, code: 64 * 1024, data: 960 * 1024, foreign: [] };
     expect(countLine(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
     expect(countSummary(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
     expect(twinPackWarningCommand(1024 * 1024)).toContain("raise TWIN_PACKS");

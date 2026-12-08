@@ -1590,7 +1590,10 @@ files live together, as one version (`docs/design/static-at-deploy.md`).
    build: the page keeps its address, the other file is left out, and `/api/v1/meta` lists a `page-address-taken`
    warning.
 4. `node scripts/count-files.ts`: the file count, largest twin pack, worker-first routing gate (see [Run it](#run-it))
-   and the size of the Worker's bundle against Cloudflare's 64 MiB (warning from 56 MiB / 57,344 KiB).
+   and the size of the Worker's bundle measured from Wrangler's dry run (`--outdir` and `--metafile`): uncompressed
+   (warning from 56 MiB / 57,344 KiB, stop at 64 MiB) and single-stream gzipped (warning from 2,560 KiB, stop at
+   3,072 KiB; `docs/design/worker-bundle-reduction.md`, section 8). `node scripts/compare-api.ts` records and checks
+   every Worker answer over one publication (`record` / `check`) so bundle changes prove zero diff on `/api/v2/*`.
 
 To see a change of templates or data, run the whole `npm run build`: the pages are made of both.
 

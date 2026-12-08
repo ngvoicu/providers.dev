@@ -4,6 +4,7 @@
 // Each run states the count; from FILES_WARN it warns, and at FILES_STOP the build fails, before any test or deploy.
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, matchesGlob } from "node:path";
+import { gzipSync } from "node:zlib";
 import { PI_CACHE_KEEPER } from "../../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX } from "../../src/core/provimux-site.ts";
 import { TEAMVSSOLO } from "../../src/core/teamvssolo-site.ts";
@@ -87,22 +88,116 @@ export function verdictOf(total: number): Verdict {
 
 const n = (value: number): string => value.toLocaleString("en-US");
 
-/** The size of the Worker's bundle, as Wrangler would upload it: bytes, and gzipped. */
-export interface BundleSize { bytes: number; gzip: number }
+/** The size of the Worker's bundle, as Wrangler would upload it: bytes, single-stream gzip, code, data, and any node_modules inputs. */
+export interface BundleSize { bytes: number; gzip: number; code: number; data: number; foreign: readonly string[] }
 /** Cloudflare's limit of a Worker's size, uncompressed, on Free and Paid alike (docs/design/static-at-deploy.md, section 3). */
 export const BUNDLE_LIMIT = 64 * 1024 * 1024;
 /** Warning threshold for the uncompressed Worker bundle: 56 MiB (57,344 KiB), before Cloudflare's 64 MiB ceiling. */
 export const BUNDLE_WARN = 56 * 1024 * 1024;
+/** Stop threshold for the uncompressed Worker bundle (docs/design/worker-bundle-reduction.md, section 8). */
+export const BUNDLE_STOP = 64 * 1024 * 1024;
+/** Treated compressed limit on Workers Free: 3 MiB gzipped (docs/design/worker-bundle-reduction.md, section 3). */
+export const BUNDLE_GZIP_LIMIT = 3 * 1024 * 1024;
+/** Warning threshold for the single-stream gzipped Worker bundle: 2,560 KiB. */
+export const BUNDLE_GZIP_WARN = 2_560 * 1024;
+/** Stop threshold for the single-stream gzipped Worker bundle: 3,072 KiB (3 MiB). */
+export const BUNDLE_GZIP_STOP = 3_072 * 1024;
+export type BundleLevel = "ok" | "warn" | "stop";
+export interface BundleLimits {
+  warn: number;
+  stop: number;
+  gzipWarn: number;
+  gzipStop: number;
+  codeWarn?: number;
+  codeStop?: number;
+  allowForeign?: boolean;
+}
+export const BUNDLE_LIMITS: BundleLimits = {
+  warn: BUNDLE_WARN,
+  stop: BUNDLE_STOP,
+  gzipWarn: BUNDLE_GZIP_WARN,
+  gzipStop: BUNDLE_GZIP_STOP,
+  allowForeign: true,
+};
 const kib = (bytes: number): string => `${n(Math.round(bytes / 1024))} KiB`;
+const DESIGN_REF = "(docs/design/worker-bundle-reduction.md, section 8)";
+
+/** All modules gzipped as one stream, as Wrangler's "Total Upload" line measures them. */
+export function gzipOfModules(modules: readonly Uint8Array[]): number {
+  return gzipSync(Buffer.concat(modules)).length;
+}
+
+/** Metafile input keys located under `node_modules/`, POSIX-normalized and sorted. */
+export function foreignInputs(metafile: { inputs?: Record<string, unknown> }): string[] {
+  return Object.keys(metafile.inputs ?? {})
+    .map((key) => key.split("\\").join("/"))
+    .filter((key) => /(?:^|\/)node_modules\//.test(key))
+    .sort();
+}
+
+/** Measure Wrangler's `--outdir` modules (and optional `--metafile`) into a `BundleSize`. */
+export function measureBundleDir(outDir: string, metafilePath?: string): BundleSize {
+  const names = readdirSync(outDir).filter((name) => name !== "README.md" && !name.endsWith(".map")).sort();
+  const modules: Uint8Array[] = [];
+  let code = 0;
+  let data = 0;
+  for (const name of names) {
+    const bytes = readFileSync(join(outDir, name));
+    modules.push(bytes);
+    if (name.endsWith(".js") || name.endsWith(".mjs")) code += bytes.length;
+    else data += bytes.length;
+  }
+  const metafile = metafilePath && existsSync(metafilePath)
+    ? JSON.parse(readFileSync(metafilePath, "utf8")) as { inputs?: Record<string, unknown> }
+    : {};
+  return { bytes: code + data, gzip: gzipOfModules(modules), code, data, foreign: foreignInputs(metafile) };
+}
+
 export function bundleSaid(bundle: BundleSize | string): string {
-  return typeof bundle === "string" ? `not measured (${bundle})` : `${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} (${kib(bundle.gzip)} gzipped)`;
+  return typeof bundle === "string"
+    ? `not measured (${bundle})`
+    : `${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} (${kib(bundle.gzip)} of ${n(BUNDLE_GZIP_LIMIT / 1024)} gzipped, ${kib(bundle.code)} code)`;
 }
-export function bundleVerdictOf(bytes: number): "ok" | "warn" {
-  return bytes >= BUNDLE_WARN ? "warn" : "ok";
+
+/** Evaluate every active Worker bundle gate, returning warnings, stops (each stating the owner decides), and overall level. */
+export function bundleCheck(size: BundleSize, _entries = 0, limits: BundleLimits = BUNDLE_LIMITS): { level: BundleLevel; warnings: string[]; stops: string[] } {
+  const warnings: string[] = [];
+  const stops: string[] = [];
+  if (size.bytes >= limits.stop) {
+    stops.push(`This build's Worker bundle is ${kib(size.bytes)} uncompressed (stop at ${kib(limits.stop)}; Cloudflare's limit is ${kib(BUNDLE_LIMIT)}). Nothing was deployed: the owner must decide whether to trim the bundle or move data out ${DESIGN_REF}.`);
+  } else if (size.bytes >= limits.warn) {
+    warnings.push(`${kib(size.bytes)} of ${kib(BUNDLE_LIMIT)} uncompressed (warning from ${kib(limits.warn)}; build stops at ${kib(limits.stop)}). The owner must decide how to keep room ${DESIGN_REF}.`);
+  }
+  if (size.gzip >= limits.gzipStop) {
+    stops.push(`This build's Worker bundle is ${kib(size.gzip)} gzipped in one stream (stop at ${kib(limits.gzipStop)}; treated Free limit is ${kib(BUNDLE_GZIP_LIMIT)}). Nothing was deployed: the owner must decide whether to shrink the bundle or revisit the compressed limit ${DESIGN_REF}.`);
+  } else if (size.gzip >= limits.gzipWarn) {
+    warnings.push(`${kib(size.gzip)} of ${kib(BUNDLE_GZIP_LIMIT)} gzipped in one stream (warning from ${kib(limits.gzipWarn)}; build stops at ${kib(limits.gzipStop)}). The owner must decide how to keep room ${DESIGN_REF}.`);
+  }
+  if (limits.codeStop !== undefined && size.code >= limits.codeStop) {
+    stops.push(`This build's Worker code (index.js) is ${kib(size.code)} (stop at ${kib(limits.codeStop)}). Nothing was deployed: remove unused imports or have the owner raise the code gate ${DESIGN_REF}.`);
+  } else if (limits.codeWarn !== undefined && size.code >= limits.codeWarn) {
+    warnings.push(`Worker code (index.js) is ${kib(size.code)} (warning from ${kib(limits.codeWarn)}; build stops at ${kib(limits.codeStop ?? limits.codeWarn)}). The owner must decide whether the extra code belongs in the Worker ${DESIGN_REF}.`);
+  }
+  if (limits.allowForeign === false && size.foreign.length > 0) {
+    const sample = size.foreign.slice(0, 5).join(", ");
+    const more = size.foreign.length > 5 ? ` (+${size.foreign.length - 5} more)` : "";
+    stops.push(`This build's Worker bundles ${size.foreign.length} input(s) from node_modules/: ${sample}${more}. Nothing was deployed: remove the dependency from Worker imports or have the owner approve it ${DESIGN_REF}.`);
+  }
+  const level: BundleLevel = stops.length > 0 ? "stop" : warnings.length > 0 ? "warn" : "ok";
+  return { level, warnings, stops };
 }
-/** The warning from BUNDLE_WARN, as a GitHub workflow command. */
-export function bundleWarningCommand(bundle: BundleSize): string {
-  return `::warning title=Worker bundle::${kib(bundle.bytes)} of ${n(BUNDLE_LIMIT / 1024)} KiB (${kib(bundle.gzip)} gzipped). Warning from ${n(BUNDLE_WARN / 1024)} KiB.`;
+
+export function bundleLevel(size: BundleSize, entries = 0, limits: BundleLimits = BUNDLE_LIMITS): BundleLevel {
+  return bundleCheck(size, entries, limits).level;
+}
+
+export function bundleVerdictOf(bytes: number): BundleLevel {
+  return bytes >= BUNDLE_STOP ? "stop" : bytes >= BUNDLE_WARN ? "warn" : "ok";
+}
+
+/** A Worker bundle warning as a GitHub workflow command. */
+export function bundleWarningCommand(message: string): string {
+  return `::warning title=Worker bundle::${message}`;
 }
 
 const TWIN_PACK_FILE = /^data\/v2\/[^/]+\/twins\/(?:0|[1-9][0-9]*)\.pack$/;

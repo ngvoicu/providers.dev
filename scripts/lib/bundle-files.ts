@@ -7,6 +7,7 @@ import { join } from "node:path";
 import type { ApiData } from "../../src/core/api.ts";
 import { BUNDLE_FILES, fromBundle, type BundleData, type BundleParts } from "../../src/core/bundle.ts";
 import { exportFrame, type ExportFrame } from "../../src/core/gzip-export.ts";
+import { readingDirectory } from "../../src/core/v2/api.ts";
 
 /**
  * An export's stored file and its frame (src/core/gzip-export.ts): the deflate data of the text after `head`, ending
@@ -66,4 +67,22 @@ export function placeBundle(published: string, generated: string): void {
   for (const part of ["meta", "index"]) copyFileSync(join(published, `v2/${part}.json`), join(next, `v2-${part}.txt`));
   rmSync(generated, { recursive: true, force: true });
   renameSync(next, generated);
+}
+
+/** Load the Worker's bundle and v2 directory directly from a placed `worker/generated/` folder. */
+export function loadWorkerBundle(generated: string): { bundle: BundleData; directory: ReturnType<typeof readingDirectory> } {
+  const summaries = readFileSync(join(generated, BUNDLE_FILES.summaries));
+  const bundle = fromBundle({
+    meta: readFileSync(join(generated, BUNDLE_FILES.meta), "utf8"),
+    rows: readFileSync(join(generated, BUNDLE_FILES.rows), "utf8"),
+    providers: readFileSync(join(generated, BUNDLE_FILES.providers), "utf8"),
+    models: "[]",
+    exports: "{}",
+    summaries: new Uint8Array(summaries.buffer, summaries.byteOffset, summaries.byteLength),
+  });
+  const directory = readingDirectory(
+    readFileSync(join(generated, "v2-meta.txt"), "utf8"),
+    readFileSync(join(generated, "v2-index.txt"), "utf8"),
+  );
+  return { bundle, directory };
 }
