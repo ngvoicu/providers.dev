@@ -2724,6 +2724,11 @@
       text-align: center;
     }
     /* Eight links in four columns are a few pixels wider than the narrowest phone: less room beside each name */
+    @media (max-width: 339.98px) {
+      .nav a {
+        padding-inline: 0.2rem;
+      }
+    }
     @media (max-width: 341.98px) {
       .page > .nav a {
         padding-inline: 0.2rem;
