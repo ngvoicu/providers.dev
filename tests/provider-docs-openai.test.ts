@@ -485,7 +485,7 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       JSON.parse(readFileSync(join(site, "entries/openai/1.json"), "utf8")) as Record<string, { providers_dev: ModelExtension }>,
     );
 
-    // Zero disagreements, zero unrecorded warnings, and zero warnings overall (only the 9 hand-override notices).
+    // Zero disagreements, zero unrecorded warnings, and zero warnings overall (only the 5 hand-override notices).
     expect(meta.issues.filter((i) => i.code === "provider-docs-differs")).toEqual([]);
     expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded")).toEqual([]);
     expect(meta.issues.filter((i) => i.code === "provider-docs-unrecorded-orphan")).toEqual([]);
@@ -510,26 +510,37 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     ]);
 
     // Unoverridden entries receive provider-docs (and Codex reference entries follow).
-    for (const ref of ["openai/gpt-6.2-astra", "openai/gpt-6.2-sol", "openai/chat-latest"]) {
+    for (const ref of [
+      "openai/gpt-6.2-astra",
+      "openai/gpt-6.2-sol",
+      "openai/gpt-6-luna",
+      "openai/gpt-6-sol",
+      "openai/gpt-6.1-sol",
+      "openai/gpt-6.1-terra",
+      "openai/chat-latest",
+    ]) {
       const s = index.entries.find((e) => e.ref === ref)!;
       expect(s.safe.price, ref).toMatchObject({ source: "provider-docs", date: "2026-12-07", agreement: "agree" });
       expect(s.safe.input_window, ref).toMatchObject({ source: "provider-docs", scope: "input", date: "2026-12-07", agreement: "agree" });
       expect(s.safe.max_output, ref).toMatchObject({ source: "provider-docs", date: "2026-12-07", agreement: "agree" });
     }
+    for (const model of ["gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra"]) {
+      const s = index.entries.find((e) => e.ref === `openai/${model}`)!;
+      expect(s.effort, model).toMatchObject({
+        default: "medium",
+        default_from: { source: "provider-docs", date: "2026-12-07", evidence_url: `https://developers.openai.com/api/docs/models/${model}` },
+      });
+    }
     expect(entries["gpt-6.2-astra"]!.providers_dev.pricing.evidence[0]!.url).toBe("https://developers.openai.com/api/docs/pricing");
     expect(index.entries.find((e) => e.ref === "openai-codex/gpt-6.2-astra")!.safe.price.source).toBe("provider-docs");
     expect(index.entries.find((e) => e.ref === "openai-codex/gpt-6.2-sol")!.safe.price.source).toBe("provider-docs");
 
-    // All 9 hand-overridden entries stay silenced with exact-agreement notices (PDS-03 one-rule).
+    // All 5 remaining hand-overridden entries stay silenced with exact-agreement notices (PDS-03 one-rule).
     const silenced = meta.issues.filter((i) => i.code === "provider-docs-not-applied");
     expect(silenced.map((i) => i.target).sort()).toEqual([
       "openai/gpt-6-astra",
       "openai/gpt-6-astra-healthcare",
-      "openai/gpt-6-luna",
-      "openai/gpt-6-sol",
-      "openai/gpt-6.1-sol",
       "openai/gpt-6.1-sol-healthcare",
-      "openai/gpt-6.1-terra",
       "openai/gpt-6.2-astra-healthcare",
       "openai/gpt-6.2-sol-healthcare",
     ]);

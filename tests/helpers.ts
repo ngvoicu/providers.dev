@@ -268,9 +268,13 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
     const none = p.basis === "none";
     // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
     const fromPi = p.source === "pi.dev";
-    fail(`${profile} 3 none`, [p.safe_s === null, p.source === null].every((value) => value === none) && (fromPi || none === (docs.length + measured.length === 0)));
+    // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
+    // does, and documented items in lifetimes[] stay what the entry's own fields state (docs/design/provider-docs-source.md, D3).
+    const fromDocs = p.source === "provider-docs";
+    fail(`${profile} 3 none`, [p.safe_s === null, p.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (docs.length + measured.length === 0)));
     if (fromPi) fail(`${profile} 3 pi`, p.basis === "documented" && p.safe_s !== null && docs.length + measured.length === 0);
-    if (p.basis === "documented" && !fromPi) {
+    if (fromDocs) fail(`${profile} 3 provider-docs`, p.basis === "documented" && p.safe_s !== null && p.measured_s === null && p.date !== null);
+    if (p.basis === "documented" && !fromPi && !fromDocs) {
       const first = docs.find((item) => item.lifetime_s === p.documented_s);
       fail(`${profile} 4 documented`, p.documented_s !== null && p.safe_s === p.documented_s && first !== undefined && p.source === first.source && p.date === first.date);
     }
@@ -279,7 +283,7 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
       fail(`${profile} 5 measured`, p.measured_s !== null && p.safe_s === p.measured_s && p.source === "providers.dev" && runs.some((run) => run.date === p.date && run.lifetime_s === p.measured_s));
     }
     // The first source that states a value gives it: a measurement that counts, else the documentation.
-    if (!fromPi) fail(`${profile} 7 order`, p.basis === (p.measured_s !== null ? "measured" : p.documented_s !== null ? "documented" : "none"));
+    if (!fromPi && !fromDocs) fail(`${profile} 7 order`, p.basis === (p.measured_s !== null ? "measured" : p.documented_s !== null ? "documented" : "none"));
     const both = p.documented_s !== null && p.measured_s !== null;
     fail(`${profile} 8 inside`, (p.checks_inside !== null && p.hits_inside !== null) === both && (!both || (p.hits_inside! <= p.checks_inside! && p.checks_inside! <= p.checks)));
     if (p.first_miss_s !== null) fail(`${profile} 9 first miss`, p.first_miss_s > (p.measured_s ?? -1) || (p.first_miss_s === 0 && p.measured_s === 0));
