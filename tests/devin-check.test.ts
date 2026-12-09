@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { checkDevin, checkDevinDetailed, devinCheckSummary, DevinCheckFile, DevinPageCheckSnapshot, type PublishedDevinEntry } from "../src/core/devin-check.ts";
-import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels, stated } from "../src/core/devin-page.ts";
+import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels, readNote, stated } from "../src/core/devin-page.ts";
 import { DEVIN_BUILT, DEVIN_CHECK_FILE, DEVIN_SNAPSHOT_FILE, loadDevinPageCheck, runDevinCheck } from "../scripts/lib/devin-check.ts";
 import { fetchByAddress, ROOT, tempDataDir } from "./helpers.ts";
 
@@ -158,6 +158,110 @@ describe("the reader of the page (reused from the importer of 3a314e8): one test
     expect(() => parseDevinPage(withHelper(`${helperDef}${helperDef}`))).toThrow(DevinPageError);
     expect(() => parseDevinPage(withHelper(null))).toThrow(DevinPageError);
   });
+
+  it("reads the permanent-free-on-Pro/Max/Teams Dec 9 SWE-2* Self-serve notes strictly fail-closed", () => {
+    const swe2FlashNote =
+      "SWE-2 Flash is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (it is not available in Devin cloud). On Free (Medium only) and trial plans, it costs $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes, and $0.50 per million output tokens.";
+    const swe2Note =
+      "SWE-2 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans; this does not apply to Devin cloud sessions. On trial plans, it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through December 31, 2026 (Pacific time), and list pricing ($3.00/1M input, $15.00/1M output, $0.30/1M cache reads) applies afterward. Separately, Teams members can run up to 2 Devin cloud sessions at a time in Free mode at no cost.";
+    const swe21Note =
+      "SWE-2.1 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans; this does not apply to Devin cloud sessions. On trial plans, it is free through December 8, 2026 (Pacific time), costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads from December 9, 2026 through January 30, 2027 (Pacific time), and uses list pricing ($2.00/1M input, $10.00/1M output, $0.20/1M cache reads) afterward. SWE-2.1 Ultrafast is not part of the offer.";
+
+    const parsedFlash = readNote(swe2FlashNote);
+    expect(parsedFlash.subjects).toEqual(["SWE-2 Flash"]);
+    expect(parsedFlash.periods.map((period) => [period.free, period.prices, period.until, period.label])).toEqual([
+      [true, [], null, null],
+      [false, [["input", 0.1], ["cache_read", 0.01], ["cache_write", 0.125], ["output", 0.5]], null, "list"],
+    ]);
+
+    const parsedSwe2 = readNote(swe2Note);
+    expect(parsedSwe2.subjects).toEqual(["SWE-2"]);
+    expect(parsedSwe2.periods.map((period) => [period.free, period.prices, period.from, period.until, period.label])).toEqual([
+      [true, [], null, null, null],
+      [false, [["input", 0.5], ["output", 2.5], ["cache_read", 0.05]], null, "2027-01-01T08:00:00Z", null],
+      [false, [["input", 3], ["output", 15], ["cache_read", 0.3]], "2027-01-01T08:00:00Z", null, "list"],
+    ]);
+
+    const parsedSwe21 = readNote(swe21Note);
+    expect(parsedSwe21.subjects).toEqual(["SWE-2.1"]);
+    expect(parsedSwe21.periods.map((period) => [period.free, period.prices, period.from, period.until, period.label])).toEqual([
+      [true, [], null, null, null],
+      [true, [], null, "2026-12-09T08:00:00Z", null],
+      [false, [["input", 0.5], ["output", 2.5], ["cache_read", 0.05]], "2026-12-09T08:00:00Z", "2027-01-31T08:00:00Z", null],
+      [false, [["input", 2], ["output", 10], ["cache_read", 0.2]], "2027-01-31T08:00:00Z", null, "list"],
+    ]);
+
+    const helperDef =
+      "const isFreeSweSelfServe=model=>tier===`TEAMS_TIER_PRO`&&/^swe-2(-flash)?-(medium|high|max)$|^swe-2-1(-(low|medium|high|xhigh|max))?$/.test(model.model_uid);";
+    const adaptiveDef =
+      "const isAdaptiveEnterprise=model=>model.model_uid===`adaptive`&&[`TEAMS_TIER_DEVIN_ENTERPRISE`,`TEAMS_TIER_ENTERPRISE_SAAS`].includes(tier);";
+    const applyDec9 = (overrides: { flash?: string; swe2?: string; swe21?: string } = {}) => (code: string): string => {
+      let next = code
+        .replace(
+          "if(usdPerMillion===0&&model.model_uid.startsWith(`swe-2-flash-`))return`Free`;",
+          "if(usdPerMillion===0&&isFreeSweSelfServe(model))return`Free`;",
+        )
+        .replace(adaptiveDef, `${adaptiveDef}${helperDef}`)
+        .replace(/SWE-2 Flash is free until[^`]+/, () => overrides.flash ?? swe2FlashNote)
+        .replace(/_jsxs\(Note,\{children:\[`SWE-2 is free for self-serve plans.*?at no cost\.`\]\}\)/, () => `_jsx(Note,{children:\`${overrides.swe2 ?? swe2Note}\`})`)
+        .replace(/SWE-2\.1 is free for self-serve plans[^`]+/, () => overrides.swe21 ?? swe21Note);
+      next = next.replace(
+        /\{"tier":`TEAMS_TIER_PRO`,"model_uid":`(swe-2(?:-flash)?-(?:medium|high|max)|swe-2-1(?:-(?:low|medium|high|xhigh|max))?)`[^}]*\}/g,
+        (row) => row.replace(/"(?:input|output|cache_read|cache_write)_cost_per_million_usd":\d*\.?\d+/g, (pair) => `${pair.split(":")[0]}:0`),
+      );
+      return next;
+    };
+    const dec9Known: DevinCheckFile = {
+      ...KNOWN,
+      historical_pricing: {
+        "swe-2-flash": `Self-serve tab note: "${swe2FlashNote}"`,
+        "swe-2": `Self-serve tab: "${swe2Note}"`,
+        "swe-2-1": `Self-serve tab: "${swe21Note}"`,
+      },
+    };
+    expect(check(applyDec9(), PUBLISHED, dec9Known)).toEqual({ status: "matches", unreadable: [], differences: [], checked: 26, as_of: "2026-11-09" });
+
+    // Altered plan list, missing "no end date", altered cloud exclusion, non-list wording, trailing-clause changes,
+    // non-contiguous dates, and unknown currency/unit all fail closed with DevinPageError / unreadable.
+    const invalidNotes: [string, string][] = [
+      ["plan list narrowed", swe2Note.replace("Pro, Max, and Teams", "Max and Teams")],
+      ["plan list widened to Enterprise", swe2Note.replace("Pro, Max, and Teams", "Pro, Max, Teams, and Enterprise")],
+      ["no end date removed (SWE-2 Flash)", swe2FlashNote.replace(" with no end date", "")],
+      ["no end date removed (SWE-2)", swe2Note.replace(" with no end date", " for now")],
+      ["cloud sessions included (SWE-2)", swe2Note.replace("this does not apply to Devin cloud sessions", "this also applies to Devin cloud sessions")],
+      ["cloud unavailability altered (SWE-2 Flash)", swe2FlashNote.replace("(it is not available in Devin cloud)", "(including Devin cloud)")],
+      ["Free plan qualifier broadened", swe2FlashNote.replace("Free (Medium only)", "Free")],
+      ["list pricing relabeled promotional (SWE-2)", swe2Note.replace("list pricing", "promotional pricing")],
+      ["list pricing relabeled promotional (SWE-2.1)", swe21Note.replace("list pricing", "promotional pricing")],
+      ["SWE-2 Teams cloud sentence dropped", swe2Note.replace(/ Separately, Teams members.+$/, "")],
+      ["SWE-2 Teams cloud limit altered", swe2Note.replace("up to 2 Devin cloud sessions", "up to 5 Devin cloud sessions")],
+      ["SWE-2.1 Ultrafast exclusion dropped", swe21Note.replace(" SWE-2.1 Ultrafast is not part of the offer.", "")],
+      ["SWE-2.1 Ultrafast exclusion inverted", swe21Note.replace("is not part of the offer", "is included in the offer")],
+      ["SWE-2 Flash extra trailing sentence", `${swe2FlashNote} Usage caps apply.`],
+      ["SWE-2.1 date gap", swe21Note.replace("December 8, 2026", "December 7, 2026")],
+      ["SWE-2.1 inverted date range", swe21Note.replace("January 30, 2027", "December 8, 2026")],
+      ["unknown currency/unit", swe2Note.replace("$0.30/1M cache reads", "USD 0.30 per million cache reads")],
+    ];
+    for (const [label, mutated] of invalidNotes) {
+      expect(() => readNote(mutated), label).toThrow(DevinPageError);
+    }
+    expect(check(applyDec9({ swe2: swe2Note.replace("Pro, Max, and Teams", "Max and Teams") }), PUBLISHED, dec9Known).status).toBe("unreadable");
+    expect(check(applyDec9({ flash: swe2FlashNote.replace("(it is not available in Devin cloud)", "(including Devin cloud)") }), PUBLISHED, dec9Known).status).toBe("unreadable");
+
+    // Dollar or date edits report differences instead of silently matching.
+    const repricedList = check(applyDec9({ swe2: swe2Note.replace("$3.00/1M input", "$4.00/1M input") }), PUBLISHED, dec9Known);
+    expect(repricedList.status).toBe("differences");
+    expect(repricedList.differences).toContain("SWE-2 input: page $4.00 (the list price of its note), providers.dev $3.00");
+    const repricedFlash = check(applyDec9({ flash: swe2FlashNote.replace("$0.50 per million output", "$0.60 per million output") }), PUBLISHED, dec9Known);
+    expect(repricedFlash.status).toBe("differences");
+    expect(repricedFlash.differences).toContain("SWE-2 Flash output: page $0.60 (the list price of its note), providers.dev $0.50");
+    const repricedTrial = check(applyDec9({ swe2: swe2Note.replace("$0.50/1M input", "$0.60/1M input") }), PUBLISHED, dec9Known);
+    expect(repricedTrial.status).toBe("differences");
+    const shiftedDate = check(applyDec9({ swe2: swe2Note.replace("December 31, 2026", "January 31, 2027") }), PUBLISHED, dec9Known);
+    expect(shiftedDate.status).toBe("differences");
+    const shiftedSwe21Date = check(applyDec9({ swe21: swe21Note.replace("January 30, 2027", "February 28, 2027") }), PUBLISHED, dec9Known);
+    expect(shiftedSwe21Date.status).toBe("differences");
+  });
 });
 
 describe("the check", () => {
@@ -259,6 +363,34 @@ describe("the check", () => {
     const changed = structuredClone(PUBLISHED);
     changed["kimi-k2-7"]!.providers_dev.pricing!.rules!.push({ id: "promo", when: { kind: "predicate" }, meter: "text.input", operation: "set", amount: 0.5, currency: "USD", unit: { name: "token", quantity: 1_000_000 } });
     expect(check(undefined, changed)).toMatchObject({ status: "unreadable", unreadable: ["providers.dev's price of Kimi K2.7 (kimi-k2-7) has the rule promo, which the check does not compare"] });
+
+    const withUnparsed = structuredClone(PUBLISHED);
+    withUnparsed["kimi-k2-7"]!.providers_dev.pricing!.unparsed.push({ path: "cost.extra", value: 1 });
+    expect(check(undefined, withUnparsed)).toMatchObject({ status: "unreadable", unreadable: ["providers.dev's price of Kimi K2.7 (kimi-k2-7) has unparsed pricing entries, which the check does not compare"] });
+
+    const withConditions = structuredClone(PUBLISHED);
+    withConditions["kimi-k2-7"]!.providers_dev.pricing!.conditions = ["Applies only on paid tiers."];
+    expect(check(undefined, withConditions)).toMatchObject({ status: "unreadable", unreadable: ["providers.dev's price of Kimi K2.7 (kimi-k2-7) has pricing conditions, which the check does not compare"] });
+  });
+
+  it("DevinPageCheckSnapshot rejects contradictory status, differences, matched_ids, and checked totals", () => {
+    const fp = { input: 0.95, output: 4, cache_read: 0.19, cache_write: null, long_context: null };
+    const base = {
+      schema: 1 as const,
+      checked_at: "2026-12-09",
+      source_url: DEVIN_PAGE_URL,
+      as_of: "2026-11-09",
+      checked: 1,
+      matched_ids: [] as string[],
+      matched_prices: {} as Record<string, typeof fp>,
+      differences: [] as { entry_id: string | null; message: string }[],
+    };
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "differs", differences: [] }).success).toBe(false);
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "unreadable", matched_ids: ["kimi-k2-7"], matched_prices: { "kimi-k2-7": fp } }).success).toBe(false);
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "unreadable", differences: [{ entry_id: null, message: "changed" }] }).success).toBe(false);
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "matches", checked: 0, matched_ids: ["kimi-k2-7"], matched_prices: { "kimi-k2-7": fp } }).success).toBe(false);
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "unreadable", checked: 0 }).success).toBe(true);
+    expect(DevinPageCheckSnapshot.safeParse({ ...base, status: "differs", differences: [{ entry_id: "kimi-k2-7", message: "changed" }] }).success).toBe(true);
   });
 });
 

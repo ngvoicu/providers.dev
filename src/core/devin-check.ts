@@ -16,7 +16,7 @@
 // factor (providers.dev publishes no Fast price), the page's names of the entries whose published name is another on
 // purpose, and the models the page prices that providers.dev does not publish.
 import { z } from "zod";
-import { COLUMN, DEVIN_PAGE_URL, dollarsOf, LIST_PRICE_SENTENCES, longFamilyOf, METERS, modelOfRow, money, nameOfLabel, readDevinModels, readNote, stated, tokensOf, type DevinPage, type DevinPageModel, type DevinRow, type Meter } from "./devin-page.ts";
+import { COLUMN, DEVIN_PAGE_URL, dollarsOf, isPermanentFreeDirectList, LIST_PRICE_SENTENCES, longFamilyOf, METERS, modelOfRow, money, nameOfLabel, readDevinModels, readNote, stated, tokensOf, type DevinPage, type DevinPageModel, type DevinRow, type Meter } from "./devin-page.ts";
 
 export const DevinCheckFile = z.strictObject({
   /** Every Fast row (another id per level, ending -fast or -priority) of these entries' models is `factor` times its level's row. */
@@ -39,6 +39,7 @@ export const PublishedDevinEntry = z.looseObject({
       .looseObject({
         billing: z.string(),
         rules: z.array(z.looseObject({ id: z.string(), when: z.unknown(), meter: z.string(), operation: z.string(), amount: z.number().nullable(), currency: z.string().nullable(), unit: z.looseObject({ name: z.string(), quantity: z.number() }).nullable() })).nullable(),
+        conditions: z.array(z.unknown()).optional(),
         unparsed: z.array(z.looseObject({ path: z.string(), value: z.unknown() })),
         evidence: z.array(z.looseObject({ url: z.string().nullable().optional(), note: z.string().nullable().optional() })),
       })
@@ -120,8 +121,20 @@ export const DevinPageCheckSnapshot = z
     if (keys.length !== sortedIds.length || keys.some((key, index) => key !== sortedIds[index])) {
       ctx.addIssue({ code: "custom", path: ["matched_prices"], message: "matched_prices keys must match matched_ids exactly" });
     }
+    if (snap.checked < snap.matched_ids.length) {
+      ctx.addIssue({ code: "custom", path: ["checked"], message: "checked must be at least matched_ids.length" });
+    }
     if (snap.status === "matches" && snap.differences.length > 0) {
       ctx.addIssue({ code: "custom", path: ["differences"], message: "matches snapshot cannot contain differences" });
+    }
+    if (snap.status === "differs" && snap.differences.length === 0) {
+      ctx.addIssue({ code: "custom", path: ["differences"], message: "differs snapshot must contain at least one difference" });
+    }
+    if (snap.status === "unreadable" && snap.matched_ids.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["matched_ids"], message: "unreadable snapshot cannot contain matched_ids" });
+    }
+    if (snap.status === "unreadable" && snap.differences.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["differences"], message: "unreadable snapshot cannot contain differences" });
     }
     for (const diff of snap.differences) {
       if (diff.entry_id !== null && Object.hasOwn(snap.matched_prices, diff.entry_id)) {
@@ -294,8 +307,11 @@ const textRate = (rule: PublishedRule): Meter | null => {
  * on the size of the request are its long-context rates (`publishedLong`); any other condition is not compared.
  */
 function publishedAmounts(entry: PublishedDevinEntry): Amounts | string {
+  const pricing = entry.providers_dev.pricing;
+  if ((pricing?.unparsed.length ?? 0) > 0) return "unparsed pricing entries";
+  if ((pricing?.conditions?.length ?? 0) > 0) return "pricing conditions";
   const amounts: Amounts = { input: null, cache_read: null, cache_write: null, output: null };
-  for (const rule of entry.providers_dev.pricing?.rules ?? []) {
+  for (const rule of pricing?.rules ?? []) {
     if (rule.when !== null && tierSize(rule.when) !== null) continue;
     const meter = METERS.find((item) => `text.${item}` === rule.meter);
     if (!meter || rule.when !== null || rule.operation !== "set" || rule.amount === null || rule.currency !== "USD" || rule.unit?.name !== "token" || rule.unit.quantity !== 1_000_000) return `the rule ${rule.id}`;
@@ -505,7 +521,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
       }
       // Only a plain list price can match: "List pricing (...) applies afterward.", "Regular pricing (...) applies
       // afterward.", "Afterward, ... cost ...", with nothing else in the sentence (no promotion, plan, trial or length).
-      if (!list || list.free || !LIST_PRICE_SENTENCES.some((pattern) => pattern.test(list.skeleton))) {
+      if (!list || list.free || (!LIST_PRICE_SENTENCES.some((pattern) => pattern.test(list.skeleton)) && !isPermanentFreeDirectList(now, list))) {
         unreadable.push(`the note of ${name} ends on a price the reader does not take as a plain list price${list?.label && !["list", "regular", "afterward"].includes(list.label) ? ` ("${list.label} pricing")` : ""}: "${list?.sentence ?? model.note.text}"`);
       } else {
         for (const meter of METERS) {

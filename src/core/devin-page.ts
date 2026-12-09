@@ -668,6 +668,134 @@ export interface Period {
  */
 export const LIST_PRICE_SENTENCES: readonly RegExp[] = [/^(?:List|Regular) pricing \(§\) applies afterward\.$/, /^Afterward, (?:all (?:two|three|four|five|six|seven) variants |it |they )?costs? §\.$/];
 
+const PERMANENT_FREE_UNAVAILABLE_SUFFIX =
+  " is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (it is not available in Devin cloud).";
+const PERMANENT_FREE_NO_CLOUD_SUFFIX =
+  " is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans; this does not apply to Devin cloud sessions.";
+const DIRECT_FREE_TRIAL_LIST_SKELETON = "On Free (Medium only) and trial plans, it costs §.";
+const TEAMS_CLOUD_FREE_MODE_SENTENCE = "Separately, Teams members can run up to 2 Devin cloud sessions at a time in Free mode at no cost.";
+const SWE_2_1_ULTRAFAST_EXCLUDED_SENTENCE = "SWE-2.1 Ultrafast is not part of the offer.";
+
+/** True only for the direct Free/trial list-price sentence paired with the permanent-free Desktop/CLI (no cloud) lead. */
+export const isPermanentFreeDirectList = (first: Period | undefined, last: Period | undefined): boolean =>
+  first !== undefined &&
+  last !== undefined &&
+  first.free &&
+  first.skeleton.endsWith(PERMANENT_FREE_UNAVAILABLE_SUFFIX) &&
+  last.label === "list" &&
+  last.skeleton === DIRECT_FREE_TRIAL_LIST_SKELETON;
+
+function permanentFreeSubject(sentence: string, suffix: string): string | null {
+  if (!sentence.endsWith(suffix)) return null;
+  const subject = sentence.slice(0, -suffix.length);
+  if (!/^[A-Za-z0-9][A-Za-z0-9. -]*$/.test(subject) || /\band\b/i.test(subject) || MONEY.test(subject) || DATED.test(subject)) {
+    throw new DevinPageError(`a note does not name a single model cleanly: "${sentence}"`);
+  }
+  return subject;
+}
+
+/**
+ * Strictly fail-closed reader for Self-serve notes stating a model is free with no end date in Devin Desktop and Devin
+ * CLI on Pro, Max, and Teams plans (excluding Devin cloud) while giving Free/trial and list rates in the next sentence.
+ * Returns null only when sentence 0 contains no "no end date" wording; any deviation throws DevinPageError.
+ */
+function readPermanentFreePaidPlansNote(text: string, sentences: readonly string[], date: string): { subjects: string[]; periods: Period[] } | null {
+  const lead = sentences[0] ?? "";
+  const unavailableSubject = permanentFreeSubject(lead, PERMANENT_FREE_UNAVAILABLE_SUFFIX);
+  const noCloudSubject = unavailableSubject === null ? permanentFreeSubject(lead, PERMANENT_FREE_NO_CLOUD_SUFFIX) : null;
+  if (unavailableSubject === null && noCloudSubject === null) {
+    if (/\bno end date\b/i.test(lead)) {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${lead}"`);
+    }
+    return null;
+  }
+  const subject = (unavailableSubject ?? noCloudSubject)!;
+  const schedule = sentences[1];
+  if (!schedule) throw new DevinPageError(`a note says no price for non-eligible plans: "${text}"`);
+  const freePeriod: Period = { free: true, prices: [], from: null, until: null, label: null, sentence: lead, skeleton: lead };
+
+  if (unavailableSubject !== null) {
+    if (sentences.length !== 2) throw new DevinPageError(`a note gives extra terms the reader does not know: "${sentences[2]}"`);
+    const direct = /^On Free \(Medium only\) and trial plans, it costs (.+)\.$/.exec(schedule);
+    if (!direct || /\b(?:is|are) free\b/.test(schedule) || DATED.test(schedule)) {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+    }
+    const list = pricesOf(`it costs ${direct[1]!}.`);
+    if (list.prices.length === 0 || list.skeleton !== "it costs §.") {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+    }
+    return {
+      subjects: [subject],
+      periods: [
+        freePeriod,
+        { free: false, prices: list.prices, from: null, until: null, label: "list", sentence: schedule, skeleton: DIRECT_FREE_TRIAL_LIST_SKELETON },
+      ],
+    };
+  }
+
+  if (sentences.length > 3) throw new DevinPageError(`a note gives extra terms the reader does not know: "${sentences[3]}"`);
+  const extra = sentences[2];
+
+  const trialIntroThenList = new RegExp(`^On trial plans, it costs (.+?) through ${date} \\(Pacific time\\), and list pricing \\((.+?)\\) applies afterward\\.$`).exec(schedule);
+  if (trialIntroThenList) {
+    const expectedExtra = subject === "SWE-2" ? TEAMS_CLOUD_FREE_MODE_SENTENCE : undefined;
+    if (extra !== expectedExtra) {
+      throw new DevinPageError(`a note gives extra terms the reader does not know: "${extra ?? "missing expected clause"}"`);
+    }
+    if (/\b(?:is|are) free\b/.test(schedule)) {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+    }
+    const intro = pricesOf(`it costs ${trialIntroThenList[1]!}.`);
+    const listSentence = `List pricing (${trialIntroThenList[3]!}) applies afterward.`;
+    const list = pricesOf(listSentence);
+    if (intro.prices.length === 0 || intro.skeleton !== "it costs §." || list.prices.length === 0 || list.skeleton !== "List pricing (§) applies afterward.") {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+    }
+    const introUntil = pacificMidnight(nextDay(isoDay(trialIntroThenList[2]!)));
+    return {
+      subjects: [subject],
+      periods: [
+        freePeriod,
+        { free: false, prices: intro.prices, from: null, until: introUntil, label: null, sentence: `On trial plans, it costs ${trialIntroThenList[1]!} through ${trialIntroThenList[2]!} (Pacific time).`, skeleton: `On trial plans, it costs § through ${trialIntroThenList[2]!} (Pacific time).` },
+        { free: false, prices: list.prices, from: introUntil, until: null, label: "list", sentence: listSentence, skeleton: list.skeleton },
+      ],
+    };
+  }
+
+  const trialFreeIntroThenList = new RegExp(`^On trial plans, it is free through ${date} \\(Pacific time\\), costs (.+?) from (${MONTH} \\d{1,2})(?:, (\\d{4}))? through ${date} \\(Pacific time\\), and uses list pricing \\((.+?)\\) afterward\\.$`).exec(schedule);
+  if (trialFreeIntroThenList) {
+    const expectedExtra = subject === "SWE-2.1" ? SWE_2_1_ULTRAFAST_EXCLUDED_SENTENCE : undefined;
+    if (extra !== expectedExtra) {
+      throw new DevinPageError(`a note gives extra terms the reader does not know: "${extra ?? "missing expected clause"}"`);
+    }
+    const freeUntil = pacificMidnight(nextDay(isoDay(trialFreeIntroThenList[1]!)));
+    const intro = pricesOf(`it costs ${trialFreeIntroThenList[2]!}.`);
+    const introEnd = isoDay(trialFreeIntroThenList[5]!);
+    const introFrom = pacificMidnight(isoDay(`${trialFreeIntroThenList[3]!}, ${trialFreeIntroThenList[4] ?? introEnd.slice(0, 4)}`));
+    const introUntil = pacificMidnight(nextDay(introEnd));
+    if (introFrom !== freeUntil || introUntil <= introFrom) {
+      throw new DevinPageError(`the periods of a note do not follow each other: "${text}"`);
+    }
+    const listSentence = `List pricing (${trialFreeIntroThenList[6]!}) applies afterward.`;
+    const list = pricesOf(listSentence);
+    if (intro.prices.length === 0 || intro.skeleton !== "it costs §." || list.prices.length === 0 || list.skeleton !== "List pricing (§) applies afterward.") {
+      throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+    }
+    const rangeLabel = `${trialFreeIntroThenList[3]!}${trialFreeIntroThenList[4] ? `, ${trialFreeIntroThenList[4]}` : ""}`;
+    return {
+      subjects: [subject],
+      periods: [
+        freePeriod,
+        { free: true, prices: [], from: null, until: freeUntil, label: null, sentence: `On trial plans, it is free through ${trialFreeIntroThenList[1]!} (Pacific time).`, skeleton: `On trial plans, it is free through ${trialFreeIntroThenList[1]!} (Pacific time).` },
+        { free: false, prices: intro.prices, from: introFrom, until: introUntil, label: null, sentence: `From ${rangeLabel} through ${trialFreeIntroThenList[5]!} (Pacific time), it costs ${trialFreeIntroThenList[2]!}.`, skeleton: `From ${rangeLabel} through ${trialFreeIntroThenList[5]!} (Pacific time), it costs §.` },
+        { free: false, prices: list.prices, from: introUntil, until: null, label: "list", sentence: listSentence, skeleton: list.skeleton },
+      ],
+    };
+  }
+
+  throw new DevinPageError(`a sentence of a note gives a price or a date in a form the reading does not know: "${schedule}"`);
+}
+
 /** Midnight of a day in Pacific time, as an instant in UTC: 08:00Z in winter (PST), 07:00Z in summer (PDT). */
 export function pacificMidnight(day: string): string {
   const [year, month, date] = day.split("-").map(Number) as [number, number, number];
@@ -738,6 +866,8 @@ export function readNote(text: string): { subjects: string[]; periods: Period[] 
   const subjects = first[1]!.split(/, | and /).map((item) => item.trim()).filter(Boolean);
   const periods: Period[] = [];
   const date = `(${MONTH} \\d{1,2}, \\d{4})`;
+  const permanentFree = readPermanentFreePaidPlansNote(text, sentences, date);
+  if (permanentFree) return permanentFree;
   for (const sentence of sentences) {
     const free = /\b(?:is|are) free\b/.test(sentence);
     const { prices, skeleton } = pricesOf(sentence);

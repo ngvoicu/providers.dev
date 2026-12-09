@@ -59,7 +59,7 @@ describe("a subscription entry's own price", () => {
 // The entries as authored, as published and as built (the last two where `npm run data` and `npm run build` have run).
 const ENTRIES = {
   "swe-2": { list: [3, 15, 0.3] },
-  "swe-2-1": { free_until: "December 8, 2026", reduced_until: "January 30, 2027", list: [2, 10, 0.2] },
+  "swe-2-1": { reduced_until: "January 30, 2027", list: [2, 10, 0.2] },
 } as const;
 
 type Published = { canonical_id?: string; cost?: unknown; providers_dev: { origin: string; pricing: { billing: string; reference_ref: string | null; rules: { meter: string; when: unknown; amount: number }[]; evidence: { url: string }[] }; safe: { price: { source: string | null; agreement: string; sources: { input: number | null; output: number | null; evidence_url: string | null }[] } } } };
@@ -87,9 +87,12 @@ describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models
       expect(note).not.toMatch(/November 30|December 1|free for self-serve/i);
       return;
     }
-    const { free_until, reduced_until } = ENTRIES["swe-2-1"];
-    expect(note).toContain(`free for self-serve plans in Devin Desktop and Devin CLI through ${free_until} (Pacific time)`);
-    expect(note).toContain(`The free price (ending ${free_until}) and the reduced price (ending ${reduced_until}) are promotional and are not shown: the entry shows the list price.`);
+    const { reduced_until } = ENTRIES["swe-2-1"];
+    expect(note).toContain("$2.00 per million input tokens, $10.00 per million output tokens and $0.20 per million cache reads");
+    expect(note).toContain("free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions)");
+    expect(note).toContain(`through ${reduced_until} (Pacific time), and list pricing applies afterward`);
+    expect(note).toContain("SWE-2.1 Ultrafast is not part of the offer");
+    expect(note).not.toMatch(/December 8|free for self-serve/i);
   });
 
   const published = join(ROOT, "data/published/site/data/entries/devin");

@@ -1750,6 +1750,7 @@ describe("Devin live price check verification", () => {
     model: string,
     rates: { input: number; output: number; cache_read: number | null; cache_write?: number | null },
     longContext?: { threshold: number; input: number; output: number; cache_read: number | null; cache_write?: number | null },
+    conditions: string[] = [],
   ): ExpandedV2Entry =>
     makeEntry(
       "devin",
@@ -1793,7 +1794,7 @@ describe("Devin live price check verification", () => {
           billing: [{ when: {}, value: "per_use" }],
           reference: null,
           stamp: { source: "providers.dev", date: "2026-11-29" },
-          conditions: [],
+          conditions,
         },
       },
       {
@@ -1937,6 +1938,23 @@ describe("Devin live price check verification", () => {
     expect(byRef.get("devin/swe-2-1")!.cells.price.provider_docs_page).toBeNull();
     expect(byRef.get("devin/gpt-6-1-terra")!.cells.price.status).toBe("explained");
     expect(byRef.get("devin/gpt-6-1-terra")!.cells.price.provider_docs_page).toBeNull();
+    expect(byRef.get("devin/kimi-k2-7")!.cells.price.status).toBe("proved");
+  });
+
+  it("drops a Devin entry back to explained when pricing.conditions is non-empty despite matching numeric rates", () => {
+    const entries = [
+      makeDevinEntry("swe-2-1", { input: 2, output: 10, cache_read: 0.2 }, undefined, ["Free on paid Desktop and CLI plans; list rate applies elsewhere."]),
+      makeDevinEntry("kimi-k2-7", { input: 0.95, output: 4, cache_read: 0.19 }),
+      makeDevinEntry(
+        "gpt-6-1-terra",
+        { input: 1, output: 5, cache_read: 0.05, cache_write: 1.25 },
+        { threshold: 272000, input: 2, output: 7.5, cache_read: 0.1, cache_write: 2.5 },
+      ),
+    ];
+    const report = buildProofReport({ meta, entries, devin_check: matchingSnapshot("2026-12-09") }, scope);
+    const byRef = new Map(report.groups[0]!.rows.map((row) => [row.ref, row]));
+    expect(byRef.get("devin/swe-2-1")!.cells.price.status).toBe("explained");
+    expect(byRef.get("devin/swe-2-1")!.cells.price.provider_docs_page).toBeNull();
     expect(byRef.get("devin/kimi-k2-7")!.cells.price.status).toBe("proved");
   });
 

@@ -427,6 +427,7 @@ function summarizeDevinCheck(snapshot: DevinPageCheckSnapshot | null, meta: V2Me
  * Returns `null` (failing closed to `explained`) for any rate shape outside what `checkDevin` compares.
  */
 function v2DevinPriceFingerprint(pricing: EntryJSON["pricing"]): DevinPriceFingerprint | null {
+  if (pricing.conditions.length > 0) return null;
   if (pricing.rates.other.length > 0 || pricing.rates.withheld.length > 0) return null;
   if (pricing.billing.length !== 1) return null;
   const billingRow = pricing.billing[0]!;

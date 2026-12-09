@@ -122,7 +122,10 @@ rules:
   # ---- Prices of Cognition's own models in Devin: Devin's models page, self-serve tab. The entries show the list
   # price the page gives (the owner's word, 2026-11-30): the free and reduced prices that come before it are not shown.
   - models: [swe-2]
-    reason: Devin's models page gives the list price for SWE-2 on Devin Desktop and Devin CLI. The entry shows that price.
+    reason: >-
+      Devin's models page makes SWE-2 free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams
+      plans (this does not apply to Devin cloud sessions); on trial plans, a reduced rate runs through December 31,
+      2026 (Pacific time), and list pricing applies afterward. The entry shows the list price.
     pricing:
       coverage: partial
       billing: per_use
@@ -136,19 +139,25 @@ rules:
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
-          date: "2026-11-29"
-          note: Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads.
+          date: "2026-12-09"
+          note: >-
+            Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output
+            tokens and $0.30 per million cache reads. SWE-2 is free with no end date in Devin Desktop and Devin CLI on
+            Pro, Max, and Teams plans (this does not apply to Devin cloud sessions); on trial plans, it costs
+            $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through December 31, 2026 (Pacific time), and
+            list pricing applies afterward. Separately, Teams members can run up to 2 Devin cloud sessions at a time
+            in Free mode at no cost.
     evidence:
       - kind: documented
         url: https://docs.devin.ai/desktop/models
-        date: "2026-11-29"
+        date: "2026-12-09"
         note: Devin documents SWE-2 pricing for Desktop and CLI on its models page.
   - models: [swe-2-1]
     reason: >-
-      Devin's models page says SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8,
-      2026 (Pacific time), not in Devin cloud sessions; then a reduced price through January 30, 2027, then list
-      pricing. Enterprise (ACU) plans pay the reduced price until January 30, 2027. SWE-2.1 Ultrafast is not part of
-      the offer. The entry shows the list price.
+      Devin's models page makes SWE-2.1 free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams
+      plans (this does not apply to Devin cloud sessions); on trial plans, a reduced rate applies from December 9,
+      2026 through January 30, 2027 (Pacific time), and list pricing applies afterward. SWE-2.1 Ultrafast is not part
+      of the offer. The entry shows the list price.
     pricing:
       coverage: partial
       billing: per_use
@@ -162,16 +171,13 @@ rules:
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
-          date: "2026-11-29"
+          date: "2026-12-09"
           note: >-
-            Pricing "as of November 9, 2026", Self-serve tab: "SWE-2.1 is free for self-serve plans in Devin Desktop
-            and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions. From
-            December 9, 2026 through January 30, 2027 (Pacific time), it costs $0.50/1M input, $2.50/1M output, and
-            $0.05/1M cache reads. List pricing ($2.00 input, $10.00 output, and $0.20 cache reads per million tokens)
-            applies afterward. SWE-2.1 Ultrafast is not part of the offer." Enterprise (ACUs) tab: "SWE-2.1 costs
-            $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through January 30, 2027 (Pacific time)."
-            The free price (ending December 8, 2026) and the reduced price (ending January 30, 2027) are promotional
-            and are not shown: the entry shows the list price.
+            Devin's models page gives the list price as $2.00 per million input tokens, $10.00 per million output
+            tokens and $0.20 per million cache reads. SWE-2.1 is free with no end date in Devin Desktop and Devin CLI
+            on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions); on trial plans, it costs
+            $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads from December 9, 2026 through January 30, 2027
+            (Pacific time), and list pricing applies afterward. SWE-2.1 Ultrafast is not part of the offer.
         - kind: documented
           url: https://cognition.com/blog/swe-2-1
           date: "2026-11-29"
@@ -179,8 +185,8 @@ rules:
     evidence:
       - kind: documented
         url: https://docs.devin.ai/desktop/models
-        date: "2026-11-29"
-        note: '"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026 (Pacific time); it does not apply to Devin cloud sessions."'
+        date: "2026-12-09"
+        note: '"SWE-2.1 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans; this does not apply to Devin cloud sessions."'
   # ---- Devin's own price for the entries measured on Devin whose model Devin's models page prices
   # (docs.devin.ai/desktop/models, re-read 2026-11-29). Each rule quotes the rows of the page's price table for the
   # reasoning levels Devin's own model list gives the id (listed.json), on the Self-serve tab (tier TEAMS_TIER_PRO);

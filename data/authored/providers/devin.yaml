@@ -524,8 +524,12 @@ models:
       evidence:
         - kind: documented
           url: https://docs.devin.ai/desktop/models
-          date: "2026-11-29"
-          note: Devin's models page gives the regular rates for High, Max and Medium as $0.10 per million input tokens, $0.01 per million cache reads, $0.125 per million cache writes and $0.50 per million output tokens.
+          date: "2026-12-09"
+          note: >-
+            Devin's models page gives the regular rates for High, Max and Medium as $0.10 per million input tokens,
+            $0.01 per million cache reads, $0.125 per million cache writes and $0.50 per million output tokens. SWE-2
+            Flash is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (it is not
+            available in Devin cloud); the regular rates apply on Free (Medium only) and trial plans.
     evidence:
       - kind: listed
         url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
