@@ -13699,7 +13699,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true
     }
    },
    "cost": {
@@ -16319,7 +16319,6 @@
     "input": [
      "text",
      "image",
-     "video",
      "application/pdf"
     ],
     "output": [
@@ -16713,13 +16712,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.0765,
       "cache": {
-       "read": 0.046
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.2295
      }
     }
    },
@@ -19576,6 +19575,72 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-02",
+   "recommended_api": "chat-completions"
+  },
+  "lyber/ling-3.2-flash-abliterated": {
+   "id": "lyber/ling-3.2-flash-abliterated",
+   "name": "Ling 3.2 Flash Uncensored (Lyber)",
+   "description": "Lyber.ai's uncensored version of inclusionAI's Ling 3.2 Flash, served at NVFP4 with MTP on Lyber-managed GPU workers (not zero-data-retention qualified). Thinking is on by default and can be turned off. Supports tool calling, structured output and image input (up to 16 images per request). Its behavior and response quality may differ from Ling 3.2 Flash.",
+   "type": "chat",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.232,
+      "cache": {
+       "read": 0.0232
+      }
+     },
+     "output": {
+      "price": 0.792
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "meganova-ai/manta-flash-1.0": {

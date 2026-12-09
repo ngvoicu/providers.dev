@@ -8308,13 +8308,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.834,
+      "price": 0.7089,
       "cache": {
-       "read": 0.042
+       "read": 0.0357
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.12585
      }
     }
    },
@@ -8386,13 +8386,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.0595,
       "cache": {
-       "read": 0.003
+       "read": 0.00255
       }
      },
      "output": {
-      "price": 0.281
+      "price": 0.23885
      }
     }
    },

@@ -1,6 +1,6 @@
 {
  "id": "xai",
- "name": "xAI",
+ "name": "SpaceXSI",
  "doc": "https://docs.x.ai/docs/models",
  "env": [
   "XAI_API_KEY"

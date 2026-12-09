@@ -18860,6 +18860,167 @@
    "last_updated": "2025-11-25",
    "recommended_api": "converse"
   },
+  "stability.sd3-5-large-v1:0": {
+   "id": "stability.sd3-5-large-v1:0",
+   "name": "Stable Diffusion 3.5 Large",
+   "description": "8B-parameter text-to-image and image-to-image model from Stability AI",
+   "type": "image",
+   "family": "stable-diffusion",
+   "canonical_id": "stabilityai/stable-diffusion-3.5-large",
+   "release_date": "2024-10-22",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-10-22",
+   "recommended_api": "invoke-model"
+  },
+  "stability.stable-image-core-v1:1": {
+   "id": "stability.stable-image-core-v1:1",
+   "name": "Stable Image Core",
+   "description": "Stability AI's fast, affordable text-to-image service",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-core",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.04
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "stability.stable-image-ultra-v1:1": {
+   "id": "stability.stable-image-ultra-v1:1",
+   "name": "Stable Image Ultra",
+   "description": "Stability AI's highest-quality text-to-image service, powered by Stable Diffusion 3.5 Large",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-ultra",
+   "release_date": "2024-06-05",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.14
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-11-07",
+   "recommended_api": "invoke-model"
+  },
   "twelvelabs.marengo-embed-3-0-v1:0": {
    "id": "twelvelabs.marengo-embed-3-0-v1:0",
    "name": "Marengo 3.0",
@@ -23615,6 +23776,718 @@
    "knowledge": "2026-06-01",
    "last_updated": "2026-11-17",
    "recommended_api": "converse"
+  },
+  "us.stability.stable-conservative-upscale-v1:0": {
+   "id": "us.stability.stable-conservative-upscale-v1:0",
+   "name": "Stable Image Conservative Upscale",
+   "description": "Upscales images 20 to 40 times to 4K while keeping the original detail",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-conservative-upscale",
+   "release_date": "2024-05-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-05-20",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-creative-upscale-v1:0": {
+   "id": "us.stability.stable-creative-upscale-v1:0",
+   "name": "Stable Image Creative Upscale",
+   "description": "Upscales degraded images to 4K, adding creative detail",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-creative-upscale",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-fast-upscale-v1:0": {
+   "id": "us.stability.stable-fast-upscale-v1:0",
+   "name": "Stable Image Fast Upscale",
+   "description": "Quickly upscales images 4x, up to 4 megapixels",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-fast-upscale",
+   "release_date": "2024-09-10",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.03
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-09-10",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-control-sketch-v1:0": {
+   "id": "us.stability.stable-image-control-sketch-v1:0",
+   "name": "Stable Image Control Sketch",
+   "description": "Turns rough sketches into refined images guided by a prompt",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-control-sketch",
+   "release_date": "2024-04-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-04-30",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-control-structure-v1:0": {
+   "id": "us.stability.stable-image-control-structure-v1:0",
+   "name": "Stable Image Control Structure",
+   "description": "Generates images that keep the structure of an input image",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-control-structure",
+   "release_date": "2024-04-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-04-30",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-erase-object-v1:0": {
+   "id": "us.stability.stable-image-erase-object-v1:0",
+   "name": "Stable Image Erase Object",
+   "description": "Removes unwanted objects from an image using a mask",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-erase-object",
+   "release_date": "2024-05-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-05-20",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-inpaint-v1:0": {
+   "id": "us.stability.stable-image-inpaint-v1:0",
+   "name": "Stable Image Inpaint",
+   "description": "Fills masked regions of an image with new content from a prompt",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-inpaint",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-remove-background-v1:0": {
+   "id": "us.stability.stable-image-remove-background-v1:0",
+   "name": "Stable Image Remove Background",
+   "description": "Segments the foreground of an image and removes the background",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-remove-background",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-search-recolor-v1:0": {
+   "id": "us.stability.stable-image-search-recolor-v1:0",
+   "name": "Stable Image Search and Recolor",
+   "description": "Finds an object in an image from a prompt and changes its color",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-search-and-recolor",
+   "release_date": "2024-08-19",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-08-19",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-search-replace-v1:0": {
+   "id": "us.stability.stable-image-search-replace-v1:0",
+   "name": "Stable Image Search and Replace",
+   "description": "Finds an object in an image from a prompt and replaces it with new content",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-search-and-replace",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-image-style-guide-v1:0": {
+   "id": "us.stability.stable-image-style-guide-v1:0",
+   "name": "Stable Image Style Guide",
+   "description": "Generates images from a prompt in the style of a reference image",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-style-guide",
+   "release_date": "2024-07-25",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.07
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-07-25",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-outpaint-v1:0": {
+   "id": "us.stability.stable-outpaint-v1:0",
+   "name": "Stable Image Outpaint",
+   "description": "Extends an image beyond its borders in any direction",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-outpaint",
+   "release_date": "2024-03-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.06
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2024-03-21",
+   "recommended_api": "invoke-model"
+  },
+  "us.stability.stable-style-transfer-v1:0": {
+   "id": "us.stability.stable-style-transfer-v1:0",
+   "name": "Stable Image Style Transfer",
+   "description": "Applies the style of a reference image to a target image",
+   "type": "image",
+   "canonical_id": "stabilityai/stable-image-style-transfer",
+   "release_date": "2025-04-01",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ]
+   },
+   "api": {
+    "invoke-model": {
+     "base_url": "https://bedrock-runtime.${AWS_REGION}.amazonaws.com",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-04-01",
+   "recommended_api": "invoke-model"
   },
   "us.twelvelabs.marengo-embed-3-0-v1:0": {
    "id": "us.twelvelabs.marengo-embed-3-0-v1:0",

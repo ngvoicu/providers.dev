@@ -15780,6 +15780,175 @@
    "last_updated": "2026-11-26",
    "recommended_api": "chat-completions"
   },
+  "seedance-2.5": {
+   "id": "seedance-2.5",
+   "name": "Seedance 2.5",
+   "description": "ByteDance multimodal audio-video model with up to 30-second single-pass generation, multi-round extension, reference inputs and timestamp-level editing.",
+   "type": "video",
+   "family": "seedance",
+   "canonical_id": "bytedance-seed/seedance-2.5",
+   "release_date": "2026-07-31",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "price": 10.7,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 11.7
+       },
+       {
+        "when": {
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 6.4
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 7
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://opencode.ai/inference/openrouter/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-04",
+   "recommended_api": "videos"
+  },
+  "seedance-2.5-flash": {
+   "id": "seedance-2.5-flash",
+   "name": "Seedance 2.5 Flash",
+   "description": "Faster, lower-cost Seedance 2.5 variant for up to 30-second video generation, editing and extension from text, image, video and audio references.",
+   "type": "video",
+   "family": "seedance-flash",
+   "canonical_id": "bytedance-seed/seedance-2.5-flash",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "price": 7,
+      "overrides": [
+       {
+        "when": {
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 4.3
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp",
+     "image/bmp",
+     "image/tiff",
+     "image/gif",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "audio"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://opencode.ai/inference/openrouter/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-12",
+   "recommended_api": "videos"
+  },
   "space-bunny-free": {
    "id": "space-bunny-free",
    "name": "Space Bunny Free",
@@ -16335,6 +16504,144 @@
    "knowledge": "2025-06",
    "last_updated": "2026-05-28",
    "recommended_api": "chat-completions"
+  },
+  "veo-3.1": {
+   "id": "veo-3.1",
+   "name": "Veo 3.1",
+   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "type": "video",
+   "family": "veo",
+   "canonical_id": "google/veo-3.1-generate-preview",
+   "release_date": "2025-10-15",
+   "limit": {
+    "context": 1024,
+    "output": 1
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.4,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         }
+        },
+        "price": 0.6
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://opencode.ai/inference/openrouter/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01",
+   "recommended_api": "videos"
+  },
+  "veo-3.1-fast": {
+   "id": "veo-3.1-fast",
+   "name": "Veo 3.1 Fast",
+   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "type": "video",
+   "family": "veo",
+   "canonical_id": "google/veo-3.1-fast-generate-preview",
+   "release_date": "2025-10-15",
+   "limit": {
+    "context": 1024,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.1,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.12
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         }
+        },
+        "price": 0.3
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://opencode.ai/inference/openrouter/api/v1",
+     "sdk": {
+      "opencodeai": "@opencode/ai/providers/openrouter/videos"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-01",
+   "recommended_api": "videos"
   },
   "voyage-4": {
    "id": "voyage-4",

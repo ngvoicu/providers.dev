@@ -2278,13 +2278,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.1,
       "cache": {
-       "read": 0.007
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.3
      }
     }
    },
@@ -2803,68 +2803,6 @@
    "open_weights": true,
    "knowledge": "2025-12",
    "last_updated": "2025-12-09",
-   "recommended_api": "chat-completions"
-  },
-  "dsv41-flash-1017": {
-   "id": "dsv41-flash-1017",
-   "name": "DeepSeek V4.1 Flash 1017",
-   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-12-08",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.005
-      }
-     },
-     "output": {
-      "price": 0.3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "ergo-1.0": {

@@ -10428,13 +10428,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.73698,
+      "price": 0.89,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5087
+      "price": 1.5069
      }
     }
    },
@@ -10545,9 +10545,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {
@@ -10633,7 +10633,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -10659,9 +10659,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.12,
       "cache": {
-       "read": 0.018
+       "read": 0.0024
       }
      },
      "output": {
@@ -17482,13 +17482,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.0765,
       "cache": {
-       "read": 0.045
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.2295
      }
     }
    },
@@ -28374,7 +28374,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 770000
    },
    "capabilities": {
     "temperature": true,
@@ -28967,6 +28967,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-v1.5",
+   "status": "deprecated",
    "release_date": "2026-09-28",
    "limit": {
     "context": 131072
@@ -29023,6 +29024,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-v2.0",
+   "status": "deprecated",
    "release_date": "2026-10-06",
    "limit": {
     "context": 131072
@@ -29495,7 +29497,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 128000
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -29520,13 +29522,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.5,
       "cache": {
        "read": 0.1
       }
      },
      "output": {
-      "price": 2
+      "price": 2.2
      }
     }
    },
@@ -34122,10 +34124,7 @@
        "text": 0.5
       }
      }
-    ],
-    "web_search": {
-     "price": 10
-    }
+    ]
    },
    "modalities": {
     "input": [
@@ -43471,10 +43470,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07
+      "price": 0.15
      },
      "output": {
-      "price": 0.28
+      "price": 0.6
      }
     }
    },
@@ -45131,13 +45130,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083,
+      "price": 0.085,
       "cache": {
-       "read": 0.075
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.122
+      "price": 0.125
      }
     }
    },
@@ -45868,13 +45867,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.115,
+      "price": 0.1,
       "cache": {
-       "read": 0.104
+       "read": 0.05
       }
      },
      "output": {
-      "price": 0.864
+      "price": 0.9
      }
     }
    },
@@ -57172,13 +57171,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7644,
+      "price": 1.4,
       "cache": {
-       "read": 0.14196
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.4024
+      "price": 4.4
      }
     }
    },
@@ -57283,13 +57282,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.765,
+      "price": 0.85,
       "cache": {
-       "read": 0.0765
+       "read": 0.085
       }
      },
      "output": {
-      "price": 2.475
+      "price": 2.75
      }
     }
    },
@@ -59239,9 +59238,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {

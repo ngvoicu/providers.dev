@@ -4723,13 +4723,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.73698,
+      "price": 0.89,
       "cache": {
-       "read": 0.21
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5087
+      "price": 1.5069
      }
     }
    },
@@ -4795,9 +4795,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {
@@ -4841,7 +4841,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -4866,9 +4866,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.12,
       "cache": {
-       "read": 0.018
+       "read": 0.0024
       }
      },
      "output": {
@@ -7989,7 +7989,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.5
+      "price": 1.5,
+      "cache": {
+       "read": 0.15
+      }
      },
      "output": {
       "price": 7.5
@@ -14332,8 +14335,8 @@
    "canonical_id": "moonshotai/kimi-k3.1-pro",
    "release_date": "2026-10-23",
    "limit": {
-    "context": 1048576,
-    "output": 1048576
+    "context": 770000,
+    "output": 770000
    },
    "capabilities": {
     "temperature": true,
@@ -14948,7 +14951,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 128000
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -32116,13 +32119,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7644,
+      "price": 1.4,
       "cache": {
-       "read": 0.14196
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.4024
+      "price": 4.4
      }
     }
    },
@@ -32185,13 +32188,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.765,
+      "price": 0.85,
       "cache": {
-       "read": 0.0765
+       "read": 0.085
       }
      },
      "output": {
-      "price": 2.475
+      "price": 2.75
      }
     }
    },
@@ -33511,9 +33514,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1259,
+      "price": 0.3,
       "cache": {
-       "read": 0.13
+       "read": 0.3
       }
      },
      "output": {

@@ -2897,13 +2897,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.075,
       "cache": {
-       "read": 0.003
+       "read": 0.0015
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.3
      }
     }
    },
@@ -3887,13 +3887,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7,
+      "price": 0.35,
       "cache": {
-       "read": 0.13
+       "read": 0.065
       }
      },
      "output": {
-      "price": 2.2
+      "price": 1.1
      }
     }
    },

@@ -2347,69 +2347,6 @@
    "last_updated": "2025-12-02",
    "recommended_api": "chat-completions"
   },
-  "mistralai/mistral-nemo": {
-   "id": "mistralai/mistral-nemo",
-   "name": "Mistral Nemo",
-   "description": "Efficient Mistral-NVIDIA open model for multilingual chat and local deployment",
-   "type": "chat",
-   "family": "mistral-nemo",
-   "canonical_id": "mistral/mistral-nemo",
-   "release_date": "2024-07-18",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.165
-     },
-     "output": {
-      "price": 0.17
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.pinference.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-07",
-   "last_updated": "2024-07-18",
-   "recommended_api": "chat-completions"
-  },
   "mistralai/mistral-small-2603": {
    "id": "mistralai/mistral-small-2603",
    "name": "Mistral Small 4",
@@ -2479,69 +2416,6 @@
    "open_weights": true,
    "knowledge": "2025-06",
    "last_updated": "2026-03-16",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/mixtral-8x22b-instruct": {
-   "id": "mistralai/mixtral-8x22b-instruct",
-   "name": "Mixtral 8x22B Instruct",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mixtral",
-   "canonical_id": "mistral/mixtral-8x22b-instruct",
-   "release_date": "2024-04-17",
-   "limit": {
-    "context": 65536,
-    "output": 52428
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.2
-     },
-     "output": {
-      "price": 6.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.pinference.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-01-31",
-   "last_updated": "2024-04-17",
    "recommended_api": "chat-completions"
   },
   "moonshotai/kimi-k3": {

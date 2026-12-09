@@ -16844,6 +16844,103 @@
    "last_updated": "2026-10-06",
    "recommended_api": "chat-completions"
   },
+  "google/gemini-nano-banana-3": {
+   "id": "google/gemini-nano-banana-3",
+   "name": "Gemini Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.15
+      }
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.0336,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "2K"
+         }
+        },
+        "price": 0.0504
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4K"
+         }
+        },
+        "price": 0.1134
+       }
+      ]
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text",
+     "image"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "google/gemini-omni-1.2-flash": {
    "id": "google/gemini-omni-1.2-flash",
    "name": "Gemini Omni 1.2 Flash",
