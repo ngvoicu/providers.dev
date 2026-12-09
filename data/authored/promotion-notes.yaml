@@ -2,18 +2,24 @@
 # From each UTC instant, v2 evidence and entry pages use the replacement. A missing note keeps the archived source link.
 - url: https://docs.devin.ai/desktop/models
   starts_with:
-    - 'Pricing "as of November 9, 2026", Self-serve tab: "SWE-2.1 is free'
+    - "Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads. SWE-2 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions); on trial plans, it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads through December 31, 2026 (Pacific time)"
   after:
-    - at: "2026-12-09T08:00:00Z"
+    - at: "2027-01-01T08:00:00Z"
       note: >-
-        Devin documents the reduced rate through January 30, 2027 (Pacific time) for Self-serve and Enterprise:
-        $0.50 input, $2.50 output and $0.05 cache reads per million tokens. SWE-2.1 Ultrafast is outside the offer.
-    - at: "2027-01-31T08:00:00Z"
+        Devin's models page gives the list price as $3.00 per million input tokens, $15.00 per million output
+        tokens and $0.30 per million cache reads. SWE-2 is free with no end date in Devin Desktop and Devin CLI on
+        Pro, Max, and Teams plans (this does not apply to Devin cloud sessions). Separately, Teams members can run
+        up to 2 Devin cloud sessions at a time in Free mode at no cost.
 - url: https://docs.devin.ai/desktop/models
   starts_with:
-    - '"SWE-2.1 is free for self-serve plans in Devin Desktop and Devin CLI through December 8, 2026'
+    - "Devin's models page gives the list price as $2.00 per million input tokens, $10.00 per million output tokens and $0.20 per million cache reads. SWE-2.1 is free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions); on trial plans, it costs $0.50/1M input, $2.50/1M output, and $0.05/1M cache reads from December 9, 2026 through January 30, 2027 (Pacific time)"
   after:
-    - at: "2026-12-09T08:00:00Z"
+    - at: "2027-01-31T08:00:00Z"
+      note: >-
+        Devin's models page gives the list price as $2.00 per million input tokens, $10.00 per million output
+        tokens and $0.20 per million cache reads. SWE-2.1 is free with no end date in Devin Desktop and Devin CLI
+        on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions). SWE-2.1 Ultrafast is not part of
+        the offer.
 - url: https://cognition.com/blog/swe-2-1
   starts_with:
     - '"Free through 12/8 on Desktop and CLI.'

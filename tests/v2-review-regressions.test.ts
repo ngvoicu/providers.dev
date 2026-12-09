@@ -78,7 +78,7 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
   const active = "2026-12-04T16:00:00Z";
   const reduced = "2026-12-09T08:00:00Z";
   const future = "2027-05-18T00:00:00Z";
-  const refs = ["devin/swe-2-1", "github-copilot/mai-code-2", "openai/gpt-6.2-astra"];
+  const refs = ["devin/swe-2", "devin/swe-2-1", "github-copilot/mai-code-2", "openai/gpt-6.2-astra"];
   const render = async (at: string, models: readonly string[]) => {
     const snapshot = rebuild(at);
     const { ask } = localSnapshot(snapshot);
@@ -92,21 +92,37 @@ it("expires authored promo notes and folds past-start guards on a scheduled rebu
       return { html: page.html, evidence: JSON.stringify(answer.data.evidence) };
     }));
   };
-  const [devin, copilot] = await render(active, refs.slice(0, 2));
-  for (const value of Object.values(devin!)) expect(value).toContain("December 8, 2026");
+  const [swe2, swe21, copilot] = await render(active, refs.slice(0, 3));
+  for (const value of Object.values(swe2!)) expect(value).toContain("December 31, 2026");
+  for (const value of Object.values(swe21!)) {
+    expect(value).toContain("Free through 12/8");
+    expect(value).toContain("January 30, 2027");
+  }
   for (const value of Object.values(copilot!)) expect(value).toContain("May 17, 2027");
-  const [transition] = await render(reduced, [refs[0]!]);
-  for (const value of Object.values(transition!)) {
+  const [transitionSwe2, transitionSwe21] = await render(reduced, refs.slice(0, 2));
+  for (const value of Object.values(transitionSwe2!)) expect(value).toContain("December 31, 2026");
+  for (const value of Object.values(transitionSwe21!)) {
     expect(value).not.toMatch(/December 8, 2026|Free through 12\/8/);
     expect(value).toContain("January 30, 2027");
   }
-  const [laterDevin, laterCopilot, laterAstra] = await render(future, refs);
-  for (const { html, evidence } of [laterDevin!, laterCopilot!, laterAstra!]) {
-    const stale = /2027-03-01|December 8, 2026|January 30, 2027|Free through 12\/8|May 17, 2027/;
+  const [laterSwe2, laterSwe21, laterCopilot, laterAstra] = await render(future, refs);
+  for (const { html, evidence } of [laterSwe2!, laterSwe21!, laterCopilot!, laterAstra!]) {
+    const stale = /2027-03-01|December 8, 2026|December 9, 2026|December 31, 2026|January 30, 2027|Free through 12\/8|until 1\/30|May 17, 2027/;
     expect(html).not.toMatch(stale);
     expect(evidence).not.toMatch(stale);
   }
-  expect(laterDevin!.html).toContain("$10");
+  for (const value of Object.values(laterSwe2!)) {
+    expect(value).toContain("$3.00 per million input tokens, $15.00 per million output tokens and $0.30 per million cache reads");
+    expect(value).toContain("free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions)");
+    expect(value).toContain("Separately, Teams members can run up to 2 Devin cloud sessions at a time in Free mode at no cost.");
+  }
+  for (const value of Object.values(laterSwe21!)) {
+    expect(value).toContain("$2.00 per million input tokens, $10.00 per million output tokens and $0.20 per million cache reads");
+    expect(value).toContain("free with no end date in Devin Desktop and Devin CLI on Pro, Max, and Teams plans (this does not apply to Devin cloud sessions)");
+    expect(value).toContain("SWE-2.1 Ultrafast is not part of the offer.");
+  }
+  expect(laterSwe2!.html).toContain("$15");
+  expect(laterSwe21!.html).toContain("$10");
   expect(laterCopilot!.html).toContain("$5");
   expect(laterAstra!.html).toContain('scope="rowgroup">Service tier ultrafast</th>');
   expect(laterAstra!.html).toContain("× 6");
