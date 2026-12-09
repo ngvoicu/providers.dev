@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { checkDevin, checkDevinDetailed, devinCheckSummary, DevinCheckFile, DevinPageCheckSnapshot, type PublishedDevinEntry } from "../src/core/devin-check.ts";
-import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels } from "../src/core/devin-page.ts";
+import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels, stated } from "../src/core/devin-page.ts";
 import { DEVIN_BUILT, DEVIN_CHECK_FILE, DEVIN_SNAPSHOT_FILE, loadDevinPageCheck, runDevinCheck } from "../scripts/lib/devin-check.ts";
 import { fetchByAddress, ROOT, tempDataDir } from "./helpers.ts";
 
@@ -103,6 +103,60 @@ describe("the reader of the page (reused from the importer of 3a314e8): one test
     expect(() => parseDevinPage(withCode(HTML, replaced("const modelCostData=", "const modelPriceData=")))).toThrow(/modelCostData/);
     expect(() => parseDevinPage(withCode(HTML, replaced('"label":`Kimi K2.6`,', "")))).toThrow(/label/);
     expect(() => parseDevinPage(withCode(HTML, replaced("pricing for generally available models as of", "pricing for models of")))).toThrow(/as of/);
+  });
+
+  it("reads the verbatim isFreeSweSelfServe helper for TEAMS_TIER_PRO only and rejects modified or wrong-tier definitions", () => {
+    const helperDef =
+      "const isFreeSweSelfServe=model=>tier===`TEAMS_TIER_PRO`&&/^swe-2(-flash)?-(medium|high|max)$|^swe-2-1(-(low|medium|high|xhigh|max))?$/.test(model.model_uid);";
+    const adaptiveDef =
+      "const isAdaptiveEnterprise=model=>model.model_uid===`adaptive`&&[`TEAMS_TIER_DEVIN_ENTERPRISE`,`TEAMS_TIER_ENTERPRISE_SAAS`].includes(tier);";
+    const inlineFree = "if(usdPerMillion===0&&model.model_uid.startsWith(`swe-2-flash-`))return`Free`;";
+    const helperCall = "if(usdPerMillion===0&&isFreeSweSelfServe(model))return`Free`;";
+    const withHelper = (definition: string | null) =>
+      withCode(HTML, (code) => {
+        const next = code.replace(inlineFree, helperCall);
+        if (next === code) throw new Error("inline free check not found");
+        if (definition === null) return next;
+        if (!next.includes(adaptiveDef)) throw new Error("isAdaptiveEnterprise not found");
+        return next.replace(adaptiveDef, `${adaptiveDef}${definition}`);
+      });
+
+    const parsed = parseDevinPage(withHelper(helperDef));
+    expect(parsed.free_prefixes).toEqual([]);
+    expect(parsed.free_ids_by_tier).toEqual({
+      TEAMS_TIER_PRO: [
+        "swe-2-medium",
+        "swe-2-high",
+        "swe-2-max",
+        "swe-2-flash-medium",
+        "swe-2-flash-high",
+        "swe-2-flash-max",
+        "swe-2-1",
+        "swe-2-1-low",
+        "swe-2-1-medium",
+        "swe-2-1-high",
+        "swe-2-1-xhigh",
+        "swe-2-1-max",
+      ],
+    });
+    const zeroRow = (id: string) => ({ id, label: id, provider: "WINDSURF", input: 0, cache_read: 0, cache_write: 0, output: 0 });
+    const proFreeIds = parsed.free_ids_by_tier.TEAMS_TIER_PRO ?? [];
+    const enterpriseFreeIds = parsed.free_ids_by_tier.TEAMS_TIER_DEVIN_ENTERPRISE ?? [];
+    expect(stated(zeroRow("swe-2-flash-medium"), "input", parsed.free_prefixes, proFreeIds)).toBe(0);
+    expect(stated(zeroRow("swe-2-1-high"), "input", parsed.free_prefixes, proFreeIds)).toBe(0);
+    expect(stated(zeroRow("swe-2-1-high-lightning"), "cache_write", parsed.free_prefixes, proFreeIds)).toBeNull();
+    expect(stated(zeroRow("swe-check"), "input", parsed.free_prefixes, proFreeIds)).toBeNull();
+    expect(stated(zeroRow("swe-2-flash-medium"), "input", parsed.free_prefixes, enterpriseFreeIds)).toBeNull();
+    expect(checkDevin({ page: parsed, published: PUBLISHED, known: KNOWN }).status).toBe("matches");
+
+    // Modified predicate body, wrong tier in helper, duplicate declaration, and missing declaration all fail closed.
+    expect(() => parseDevinPage(withHelper(helperDef.replace("xhigh|max", "xhigh|max|ultra")))).toThrow(DevinPageError);
+    expect(() => parseDevinPage(withHelper(helperDef.replace("xhigh|max", "xhigh|max|ultra")))).toThrow(/isFreeSweSelfServe/);
+    expect(() => parseDevinPage(withHelper("const isFreeSweSelfServe=model=>model.model_uid.startsWith(`swe-2-`);"))).toThrow(DevinPageError);
+    expect(() => parseDevinPage(withHelper(helperDef.replace("TEAMS_TIER_PRO", "TEAMS_TIER_DEVIN_ENTERPRISE")))).toThrow(DevinPageError);
+    expect(() => parseDevinPage(withHelper(helperDef.replace("TEAMS_TIER_PRO", "TEAMS_TIER_DEVIN_ENTERPRISE")))).toThrow(/isFreeSweSelfServe/);
+    expect(() => parseDevinPage(withHelper(`${helperDef}${helperDef}`))).toThrow(DevinPageError);
+    expect(() => parseDevinPage(withHelper(null))).toThrow(DevinPageError);
   });
 });
 

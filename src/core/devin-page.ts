@@ -65,6 +65,8 @@ export const DevinPage = z.strictObject({
   as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   /** Ids starting with one of these show a rate of 0 as "Free" (the page's `formatPrice`); any other 0 is shown as "—". */
   free_prefixes: z.array(z.string().min(1)),
+  /** Exact ids per plan tier whose rate of 0 renders as "Free" (the page's `isFreeSweSelfServe`); any other 0 is shown as "—". */
+  free_ids_by_tier: z.record(z.string().min(1), z.array(z.string().min(1))),
   long_context: z.strictObject({
     /** The line under the table that starts with "†". */
     footnote: z.string().min(1),
@@ -387,6 +389,26 @@ const TABLE_PIPELINE = [
   // The one exception of the price format: Adaptive on the Enterprise plans.
   "const isAdaptiveEnterprise=model=>model.model_uid===`adaptive`&&[`TEAMS_TIER_DEVIN_ENTERPRISE`,`TEAMS_TIER_ENTERPRISE_SAAS`].includes(tier);",
 ] as const;
+/** The compiled helper `formatPrice` may call to render 0 as "Free" on the Self-serve tab, pinned verbatim to fail closed on any change. */
+const FREE_SWE_SELF_SERVE =
+  "const isFreeSweSelfServe=model=>tier===`TEAMS_TIER_PRO`&&/^swe-2(-flash)?-(medium|high|max)$|^swe-2-1(-(low|medium|high|xhigh|max))?$/.test(model.model_uid);";
+const FREE_SWE_SELF_SERVE_CALL = "if(usdPerMillion===0&&isFreeSweSelfServe(model))return`Free`;";
+const FREE_SWE_SELF_SERVE_TIER = "TEAMS_TIER_PRO";
+/** The exact finite set of `model_uid` values matched by `FREE_SWE_SELF_SERVE`. */
+const FREE_SWE_SELF_SERVE_IDS = [
+  "swe-2-medium",
+  "swe-2-high",
+  "swe-2-max",
+  "swe-2-flash-medium",
+  "swe-2-flash-high",
+  "swe-2-flash-max",
+  "swe-2-1",
+  "swe-2-1-low",
+  "swe-2-1-medium",
+  "swe-2-1-high",
+  "swe-2-1-xhigh",
+  "swe-2-1-max",
+] as const;
 /** The rules the filter (isUserFacing) may hold, each `if(<test>)return false;`: what of a row they test, and how. */
 const HIDE_RULES: [RegExp, (value: string) => (provider: string, id: string, label: string) => boolean][] = [
   [/^model\.model_provider===`([^`]*)`$/, (value) => (provider) => provider === value],
@@ -403,7 +425,7 @@ const HIDE_RULES: [RegExp, (value: string) => (provider: string, id: string, lab
  * filter isUserFacing, as rules; the provider tabs, as data) and the way it shows a rate. Anything else there is not
  * read, and the page is unreadable.
  */
-function readTable(code: string): { hidden: ((provider: string, id: string, label: string) => boolean)[]; tabProviders: Set<string>; freePrefixes: string[] } {
+function readTable(code: string): { hidden: ((provider: string, id: string, label: string) => boolean)[]; tabProviders: Set<string>; freePrefixes: string[]; freeIdsByTier: Record<string, string[]> } {
   const start = code.indexOf("const ModelCosts=");
   if (start < 0) fail("the price table (ModelCosts) is not where it was");
   const open = code.indexOf("=>{", start);
@@ -449,14 +471,23 @@ function readTable(code: string): { hidden: ((provider: string, id: string, labe
   const format = /const formatPrice=\(usdPerMillion,model\)=>\{(.*?)\};/s.exec(component);
   if (!format) return fail("the table's price format (formatPrice) is not where it was");
   const freePrefixes: string[] = [];
+  const freeIdsByTier: Record<string, string[]> = {};
   let rest = format[1]!;
   rest = rest.replace(/^if\(isAdaptiveEnterprise\(model\)\)return`\*`;/, "");
+  if (rest.startsWith(FREE_SWE_SELF_SERVE_CALL)) {
+    const definitions = [...component.matchAll(/(?<![\w$])const isFreeSweSelfServe=[^;]*;/g)];
+    if (definitions.length !== 1 || definitions[0]![0] !== FREE_SWE_SELF_SERVE) {
+      fail(`the table's free-model helper (isFreeSweSelfServe) is not what the reader knows${definitions[0] ? `: "${definitions[0][0].slice(0, 140)}"` : ""}`);
+    }
+    freeIdsByTier[FREE_SWE_SELF_SERVE_TIER] = [...FREE_SWE_SELF_SERVE_IDS];
+    rest = rest.slice(FREE_SWE_SELF_SERVE_CALL.length);
+  }
   rest = rest.replace(/if\(usdPerMillion===0&&model\.model_uid\.startsWith\(`([^`]+)`\)\)return`Free`;/g, (_found, prefix: string) => {
     freePrefixes.push(prefix);
     return "";
   });
   if (rest !== "if(usdPerMillion==null||usdPerMillion===0)return`—`;return`$${usdPerMillion.toLocaleString(`en-US`,{minimumFractionDigits:2,maximumFractionDigits:6})}`") fail(`the table's price format (formatPrice) holds what the reader does not know: "${rest.slice(0, 120)}"`);
-  return { hidden, tabProviders, freePrefixes };
+  return { hidden, tabProviders, freePrefixes, freeIdsByTier };
 }
 
 /** The page, read. Throws DevinPageError where the page is not as expected. */
@@ -469,6 +500,7 @@ export function parseDevinPage(html: string): DevinPage {
   // The table itself (its component, ModelCosts): its headings and cells, which rows it shows, how it shows a rate.
   const table = readTable(code);
   const freePrefixes = table.freePrefixes;
+  const freeIdsByTier = table.freeIdsByTier;
 
   const data = constant(code, "modelCostData");
   if (!Array.isArray(data) || data.length === 0) fail("the price table's data is empty");
@@ -569,6 +601,7 @@ export function parseDevinPage(html: string): DevinPage {
     source: DEVIN_PAGE_URL,
     as_of: isoDay(asOf![1]!),
     free_prefixes: freePrefixes,
+    free_ids_by_tier: freeIdsByTier,
     long_context: { footnote: plainText(footnote!), families: longFamilies, models: longModels },
     tabs,
     after_tabs: afterTabs,
@@ -605,10 +638,10 @@ export const COLUMN: Record<Meter, string> = { input: "input", cache_read: "cach
 /** "$0.95", "$0.007", "$12.50". */
 export const money = (amount: number): string => `$${amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 })}`;
 /** The rate a row states for a meter: a number above 0, or 0 where the page shows it as Free. Null = no price ("—"). */
-export const stated = (row: DevinRow, meter: Meter, free: readonly string[]): number | null => {
+export const stated = (row: DevinRow, meter: Meter, free: readonly string[], freeIds: readonly string[] = []): number | null => {
   const amount = row[meter];
   if (amount === null) return null;
-  if (amount === 0) return free.some((prefix) => row.id.startsWith(prefix)) ? 0 : null;
+  if (amount === 0) return free.some((prefix) => row.id.startsWith(prefix)) || freeIds.includes(row.id) ? 0 : null;
   return amount;
 };
 

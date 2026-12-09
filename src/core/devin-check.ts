@@ -371,9 +371,9 @@ function quotedNotes(quotes: readonly string[]): string[] {
   return quotes.flatMap((quote) => [...quote.matchAll(/Self-serve tab(?: note)?: "([^"]*)"/g)].map((match) => match[1]!));
 }
 
-const firstRowLine = (model: DevinPageModel, free: readonly string[]): string => {
+const firstRowLine = (model: DevinPageModel, free: readonly string[], freeIds: readonly string[]): string => {
   const row = model.rows[0]!;
-  return METERS.map((meter) => `${COLUMN[meter]} ${shownAmount(stated(row, meter, free))}`).join(", ");
+  return METERS.map((meter) => `${COLUMN[meter]} ${shownAmount(stated(row, meter, free, freeIds))}`).join(", ");
 };
 
 /** The check, with per-entry match fingerprints and entry-scoped differences for snapshot persistence. */
@@ -398,10 +398,12 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
     return finish(0, null);
   }
   const { page, known, published } = input;
+  const selfServeTier = page.tabs.find((tab) => tab.id === "self-serve")?.tier;
   const free = page.free_prefixes;
+  const freeIds = selfServeTier ? (page.free_ids_by_tier[selfServeTier] ?? []) : [];
   const { models, problems } = readDevinModels(page);
   unreadable.push(...problems);
-  const priced = (model: DevinPageModel | undefined): model is DevinPageModel => model !== undefined && (model.note !== null || model.rows.some((row) => METERS.some((meter) => stated(row, meter, free) !== null)));
+  const priced = (model: DevinPageModel | undefined): model is DevinPageModel => model !== undefined && (model.note !== null || model.rows.some((row) => METERS.some((meter) => stated(row, meter, free, freeIds) !== null)));
 
   // The entries priced from the page: billed per use, with the page as evidence. Others (Muse Wonder: the lab's price as
   // a reference) are not compared, but the page starting to price one is a difference.
@@ -481,7 +483,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
         const hand = quoted.get(row.label);
         if (!hand) continue;
         for (const meter of METERS) {
-          const shown = stated(row, meter, free);
+          const shown = stated(row, meter, free, freeIds);
           if (!same(shown, hand[meter])) addEntryDiff(`${row.label} ${COLUMN[meter]}: page ${shownAmount(shown)} (the table, under its note), providers.dev's evidence ${shownAmount(hand[meter])}`);
         }
       }
@@ -497,7 +499,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
       const nowPrices: [Meter, number][] = now!.free ? laterMeters.map((meter) => [meter, 0]) : now!.prices;
       for (const [meter, amount] of nowPrices) {
         for (const row of model.rows) {
-          const shown = stated(row, meter, free) ?? 0;
+          const shown = stated(row, meter, free, freeIds) ?? 0;
           if (!same(shown, amount)) unreadable.push(`the table gives ${row.label} ${COLUMN[meter]} ${shownAmount(shown)}, and its note ${shownAmount(amount)}: "${model.note.text}"`);
         }
       }
@@ -512,7 +514,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
         }
       }
     } else if (model.unread === null) {
-      for (const meter of METERS) acrossEntry(differences, name, COLUMN[meter], model.rows, (row) => stated(row, meter, free), () => ours[meter], same, shownAmount);
+      for (const meter of METERS) acrossEntry(differences, name, COLUMN[meter], model.rows, (row) => stated(row, meter, free, freeIds), () => ours[meter], same, shownAmount);
     }
 
     // The long-context rates, per reasoning level.
@@ -534,7 +536,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
     // Fast: another id per level, `factor` times its level's row on every charge and on the long-context rates.
     const fast = [models.get(`${entry.id}-fast`), models.get(`${entry.id}-priority`)].find((item) => priced(item));
     const expected = known.fast.models.includes(entry.id);
-    if (fast && !expected) addEntryDiff(`new on the page: Fast rows of ${name} (${fast.rows.map((row) => row.id).join(", ")}): ${firstRowLine(fast, free)}`);
+    if (fast && !expected) addEntryDiff(`new on the page: Fast rows of ${name} (${fast.rows.map((row) => row.id).join(", ")}): ${firstRowLine(fast, free, freeIds)}`);
     else if (!fast && expected) addEntryDiff(`gone from the page: the Fast rows of ${name}`);
     else if (fast) {
       const factor = known.fast.factor;
@@ -544,7 +546,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
       const checkedLevels = quoted.size > 0 ? model.rows.filter((row) => quoted.has(row.label)) : model.rows;
       for (const row of checkedLevels) if (!fast.rows.some((item) => level(item) === level(row))) addEntryDiff(`gone from the page: ${row.label} Fast`);
       for (const meter of METERS) {
-        acrossEntry(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
+        acrossEntry(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free, freeIds), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
       }
       const fastLongs = new Map(fast.rows.map((row) => [row.id, pageLong(page, row.id)]));
       for (const value of fastLongs.values()) if (typeof value === "string") unreadable.push(value);
@@ -567,7 +569,7 @@ export function checkDevinDetailed(input: { page: DevinPage | null; error?: stri
     if (fromPageIds.has(model.id) || companion(model.id) || notPublished.has(model.id) || !priced(model)) continue;
     const name = model.label ?? model.family ?? model.id;
     const other = published[model.id];
-    addGlobalDiff(`new on the page: ${name} (${model.id}): ${firstRowLine(model, free)}${other ? "; providers.dev shows another price for it, not from the page" : ""}`);
+    addGlobalDiff(`new on the page: ${name} (${model.id}): ${firstRowLine(model, free, freeIds)}${other ? "; providers.dev shows another price for it, not from the page" : ""}`);
   }
   for (const id of [...notPublished].sort()) if (!priced(models.get(id))) addGlobalDiff(`gone from the page: ${id} (not published by providers.dev)`);
 
