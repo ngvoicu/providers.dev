@@ -91,6 +91,13 @@ jobs:
         id: build
         run: npm run build
 
+      # Read-only comparison of active openrouter/* text-token prices against OpenRouter's public GET /api/v1/models
+      # endpoint (scripts/openrouter-check.ts). Warning-only: never modifies data/, commits snapshots, or blocks Publish.
+      - name: Check OpenRouter prices
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run openrouter:check
+
       - name: Warn about pi data missing from the build
         if: steps.build.outputs.pi == 'turned_away' || steps.build.outputs.pi == 'published_without_blocks'
         run: echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v2/meta lists which and why, under issues (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."

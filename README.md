@@ -1875,7 +1875,9 @@ Forgejo server holding a copy of the repository does not read that folder at all
 The site is live at `https://providers.dev`; a change reaches it only through a deploy (the `Publish` run that a
 push to `main` on GitHub starts, or `npm run deploy` by hand), never by editing a local file. After a deploy, a
 browser or another cache may keep an answer for its advertised time (300 seconds, served stale while it checks again
-for up to an hour); `/_astro/` files never change under their names.
+for up to an hour); `/_astro/` files never change under their names. To roll back a bad live version (`npx wrangler
+deployments list`, then `npx wrangler rollback --message "…"`), verify edge responses, and prevent the next scheduled
+`Publish` from re-deploying it, see [`docs/rollback.md`](./docs/rollback.md).
 
 ## Contributing
 
