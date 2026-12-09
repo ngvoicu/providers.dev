@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-09T07:14:34.270Z",
+ "checked_at": "2026-12-09T11:09:59.270Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-09T07:14:34.270Z",
+   "checked_at": "2026-12-09T11:09:59.270Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-09T07:14:34.270Z",
+   "checked_at": "2026-12-09T11:09:59.270Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-09T07:14:34.270Z",
+   "checked_at": "2026-12-09T11:09:59.270Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",

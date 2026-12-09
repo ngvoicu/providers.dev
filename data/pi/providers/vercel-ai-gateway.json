@@ -4076,6 +4076,40 @@
    },
    "type": "chat"
   },
+  "meta/muse-ember-1.1": {
+   "id": "meta/muse-ember-1.1",
+   "name": "Muse Ember 1.1",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 1048576,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "meta/muse-glimmer-30b": {
    "id": "meta/muse-glimmer-30b",
    "name": "Muse Glimmer 30B",
@@ -9767,40 +9801,6 @@
    },
    "contextWindow": 256000,
    "maxTokens": 256000,
-   "type": "chat"
-  },
-  "stealth/tinsel-alpha": {
-   "id": "stealth/tinsel-alpha",
-   "name": "Tinsel Alpha",
-   "api": "anthropic-messages",
-   "baseUrl": "https://ai-gateway.vercel.sh",
-   "provider": "vercel-ai-gateway",
-   "reasoning": true,
-   "input": [
-    "text",
-    "image"
-   ],
-   "compat": {
-    "allowEmptySignature": true
-   },
-   "cost": {
-    "input": 0,
-    "output": 0,
-    "cacheRead": 0,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 1048576,
-   "inputLimits": {
-    "images": {
-     "resize": {
-      "maxWidth": 2000,
-      "maxHeight": 2000,
-      "maxBytes": 4718592,
-      "jpegQuality": 80
-     }
-    }
-   },
    "type": "chat"
   },
   "stepfun/step-3.7-flash": {
