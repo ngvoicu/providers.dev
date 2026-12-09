@@ -91,13 +91,6 @@ jobs:
         id: build
         run: npm run build
 
-      # Read-only comparison of active openrouter/* text-token prices against OpenRouter's public GET /api/v1/models
-      # endpoint (scripts/openrouter-check.ts). Warning-only: never modifies data/, commits snapshots, or blocks Publish.
-      - name: Check OpenRouter prices
-        if: steps.build.outcome == 'success'
-        continue-on-error: true
-        run: npm run openrouter:check
-
       - name: Warn about pi data missing from the build
         if: steps.build.outputs.pi == 'turned_away' || steps.build.outputs.pi == 'published_without_blocks'
         run: echo "::warning title=pi data missing from the build::The dataset is built and deployed without pi's data, with pi's data but no pi block on any entry, or without the record of the last pi import. /api/v2/meta lists which and why, under issues (pi-snapshot-unreadable, pi-no-blocks). The models.dev part is as usual; the safe values only pi states are published as unknown."
@@ -105,6 +98,13 @@ jobs:
       - name: Warn about Pi providers not matched yet
         if: steps.build.outputs.pi_unmatched == 'true'
         run: echo "::warning title=Pi providers not matched yet::Pi's catalog has a provider that data/authored/pi-providers.yaml has no line for. It is published in /api/v2/meta under directory.pi_routes with the Pi import's own pairing, and the data deploys as usual. /api/v2/meta names it, under issues (pi-provider-unreviewed). Add a line for it."
+
+      # Read-only comparison of active openrouter/* text-token prices against OpenRouter's public GET /api/v1/models
+      # endpoint (scripts/openrouter-check.ts). Warning-only: never modifies data/, commits snapshots, or blocks Publish.
+      - name: Check OpenRouter prices
+        if: steps.build.outcome == 'success'
+        continue-on-error: true
+        run: npm run openrouter:check
 
       - name: Lint, type-check and test
         run: npm run check
