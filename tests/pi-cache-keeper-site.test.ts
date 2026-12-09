@@ -238,7 +238,7 @@ describe("pi-cache-keeper's page", () => {
       '{ name: "Anthropic API", cached: "Yes", countdown: "1 hour", early: "Yes, on Pi\'s own adapter, where the answer agrees with the cache\'s lifetime" }',
       '{ name: "Claude via pi-claude-bridge", cached: "No, Pi\'s own: the extension can\'t check a request there at the moment it is sent", countdown: "1 hour", early: "Pi\'s own" }',
       '{ name: "<code>openai-codex</code> (ChatGPT sign-in)", cached: "No, Pi\'s own: its adapter tries a WebSocket first, where the extension can\'t check a request at the moment it is sent"',
-      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered", early: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later), on an Anthropic-format route" }',
+      '{ name: "Through Provimux", cached: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later); until then Pi\'s own", countdown: "With the lifetime providers.dev has for the entry that answered; when the gateway reports <code>adds: null</code>, there is no countdown and no paid action", early: "With pi-provimux 105.1.2 or later (Provimux 8.1.17-pmx.1 or later), on an Anthropic-format route" }',
       '{ name: "GPT-5.6 Luna and GPT-6 Luna on opencode-go"',
       '{ name: "Google and others", cached: "No, Pi\'s usual summarizer runs", countdown: "When lifetime and cache use are known", early: "Pi\'s own" }',
       "Through a gateway, the figures shown for the last answer can differ from the countdown, which follows the configured model.",
