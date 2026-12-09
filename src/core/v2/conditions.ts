@@ -64,13 +64,7 @@ export function scopesOf(condition: Condition | null, apis: readonly string[] = 
     return condition.kind === "any" ? children.flat()
       : children.reduce((left, right) => left.flatMap((a) => right.flatMap((b) => combine(a, b))), [scope()]);
   }
-  if (condition.kind === "unknown") {
-    const raw = condition.raw;
-    if (isObject(raw) && Object.keys(raw).length === 1 && isObject(raw.batch) && typeof raw.batch.equals === "boolean") {
-      return [scope({ batch: raw.batch.equals })];
-    }
-    return [scope({}, unknownFields(raw))];
-  }
+  if (condition.kind === "unknown") return [scope({}, unknownFields(condition.raw))];
   if (condition.kind === "not") {
     const inner = condition.condition;
     // The pinned OpenAI and Vertex catalogs distinguish global and regional billing.

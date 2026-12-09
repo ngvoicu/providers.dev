@@ -8,7 +8,7 @@ import { priceParts, pricingOf } from "../src/core/policies.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { PiBlockSchema, PiStatementsSchema } from "../src/core/contract.ts";
 import type { PiBlock, PiCatalog, PiModel } from "../src/core/pi.ts";
-import { countingKind, layPi, mirror, piStatements, priceAdditions, safeNumber, SAFE_QUANTITIES, tiersAgree, withoutPi, writesClash, type PiLayFacts, type PiStatements, type SafeValues, type SourceValue } from "../src/core/safe.ts";
+import { countingKind, docsDiffer, layPi, mirror, piStatements, priceAdditions, safeNumber, SAFE_QUANTITIES, safeValues, tiersAgree, withoutPi, writesClash, type EntryReading, type PiLayFacts, type PiStatements, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { ext, MeasurementLabels, ObservedFile, type AccessRules, type AuthoredProvider, type Catalog, type Evidence, type OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";
 import { COUNTING_RULES, fixturePi, fixtureUpstream, limitOf, observedRun, resolveWithPi, safeBreaks } from "./helpers.ts";
 
@@ -430,6 +430,59 @@ describe("8. the price", () => {
     expect(tiered.other).toEqual([]);
     // A tier whose threshold is not a whole number cannot be read as tiers.
     expect(priceParts(pricingOf({ cost: { text: { input: { price: 1, overrides: [{ when: { context: { gt: 1.5 } }, price: 2 }] } } } }, "api", null, []))!.tiers).toBeNull();
+  });
+
+  it("ignores generated id, source_path and non-competing rule order when comparing other price rules", () => {
+    const baseText = { input: { price: 4, cache: { read: 0.2 } }, output: { price: 20 } };
+    const fast = { when: { service_tier: { equals: "fast" } }, factor: { text: 2 } };
+    const region = { when: { region: { equals: "us" } }, factor: { text: 1.1 } };
+    const batch = { when: { batch: { equals: true } }, factor: { text: 0.5 } };
+    const readingOfCost = (cost: Record<string, unknown>): EntryReading => {
+      const pricing = pricingOf({ cost: cost as never }, "api", null, []);
+      return { input_window: null, max_output: null, cache_short: null, cache_long: null, price: { parts: priceParts(pricing)!, rules: pricing.rules } };
+    };
+    const readingWithOther = (other: unknown[]): EntryReading => ({
+      input_window: null,
+      max_output: null,
+      cache_short: null,
+      cache_long: null,
+      price: { parts: { input: 4, output: 20, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [], tiers: [], other }, rules: other },
+    });
+    const noDate = { date: null, evidence_url: null };
+    const dates = { input_window: noDate, max_output: noDate, cache_short: noDate, cache_long: noDate, price: noDate };
+    const compare = (documented: EntryReading, imported: EntryReading) => ({
+      docs: docsDiffer({ documented, imported }),
+      price: safeValues({ access: "api", imported, published: imported, documented, documented_at: dates, own: dates, imported_date: IMPORT_DATE, measured: { input_window: null, max_output: null, cache_short: null, cache_long: null }, context: null }).price,
+    });
+
+    const docsOrder = readingOfCost({ text: baseText, multipliers: [fast, region, batch] });
+    const reordered = readingOfCost({ text: { output: baseText.output, input: baseText.input }, multipliers: [batch, fast, region] });
+    expect(compare(docsOrder, reordered).docs).toEqual([]);
+    expect(compare(docsOrder, reordered).price).toMatchObject({ agreement: "agree", differs: [] });
+
+    // Distinct conditional set rules with differing id / source_path and swapped order agree.
+    const setPriority = { when: { kind: "predicate", field: "request.service_tier", op: "eq", value: "priority" }, meter: "text.output", operation: "set", amount: 30, currency: "USD", unit: { name: "token", quantity: 1_000_000 }, applies_to: "all_usage", period: null, resulting_rates: null };
+    const setFlex = { when: { kind: "predicate", field: "request.service_tier", op: "eq", value: "flex" }, meter: "text.output", operation: "set", amount: 10, currency: "USD", unit: { name: "token", quantity: 1_000_000 }, applies_to: "all_usage", period: null, resulting_rates: null };
+    const setsA = readingWithOther([{ id: "r0", source_path: "cost.a[0]", ...setPriority }, { id: "r1", source_path: "cost.a[1]", ...setFlex }]);
+    const setsB = readingWithOther([{ id: "m9", source_path: "cost.b[9]", ...setFlex }, { id: "m4", source_path: "cost.b[4]", ...setPriority }]);
+    expect(compare(setsA, setsB).docs).toEqual([]);
+    expect(compare(setsA, setsB).price).toMatchObject({ agreement: "agree", differs: [] });
+
+    // Genuine rate, unit, currency, or condition differences still report a disagreement on "other".
+    const diffRate = readingOfCost({ text: baseText, multipliers: [batch, fast, { ...region, factor: { text: 1.2 } }] });
+    const diffCond = readingOfCost({ text: baseText, multipliers: [batch, fast, { when: { region: { equals: "eu" } }, factor: { text: 1.1 } }] });
+    const diffUnit = readingWithOther([{ id: "r0", source_path: "cost.a[0]", ...setPriority, unit: { name: "character", quantity: 1_000_000 } }, { id: "r1", source_path: "cost.a[1]", ...setFlex }]);
+    const diffCurrency = readingWithOther([{ id: "r0", source_path: "cost.a[0]", ...setPriority, currency: "EUR" }, { id: "r1", source_path: "cost.a[1]", ...setFlex }]);
+    for (const [left, right] of [[docsOrder, diffRate], [docsOrder, diffCond], [setsA, diffUnit], [setsA, diffCurrency]] as const) {
+      expect(compare(left, right).docs).toEqual(["price"]);
+      expect(compare(left, right).price).toMatchObject({ agreement: "differ", differs: ["other"] });
+    }
+
+    // Reversed set rules competing on the exact same scope still disagree because listed order picks the last rule.
+    const sameScopeA = readingWithOther([{ id: "a", source_path: null, ...setPriority, amount: 25 }, { id: "b", source_path: null, ...setPriority, amount: 30 }]);
+    const sameScopeB = readingWithOther([{ id: "c", source_path: null, ...setPriority, amount: 30 }, { id: "d", source_path: null, ...setPriority, amount: 25 }]);
+    expect(compare(sameScopeA, sameScopeB).docs).toEqual(["price"]);
+    expect(compare(sameScopeA, sameScopeB).price).toMatchObject({ agreement: "differ", differs: ["other"] });
   });
 });
 

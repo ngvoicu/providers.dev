@@ -196,6 +196,7 @@ const SETTING: Record<string, string> = {
 /** A setting that counts things a request sends: above 0 is said as the things being there. */
 const PRESENT: Record<string, string> = { "request.input_images": "with image input" };
 const SWITCH: Record<string, [on: string, off: string]> = {
+  "request.batch": ["batch request", "non-batch request"],
   "request.generate_audio": ["with generated audio", "without generated audio"], "request.input_video": ["with video input", "without video input"],
   "request.speaker_labels": ["with speaker labels", "without speaker labels"], "request.voice_control": ["with voice control", "without voice control"],
   "request.websocket": ["over a WebSocket", "not over a WebSocket"],

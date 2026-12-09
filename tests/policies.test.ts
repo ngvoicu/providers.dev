@@ -88,6 +88,11 @@ describe("uniform pricing and controls", () => {
     expect(conditionOf({ future: { foo: 1 } })).toEqual({ kind: "unknown", raw: { future: { foo: 1 } } });
     expect(conditionOf({ context: { future_operator: 42 } })).toEqual({ kind: "unknown", raw: { context: { future_operator: 42 } } });
     expect(conditionOf({})).toEqual({ kind: "unknown", raw: {} });
+    expect(conditionOf({ batch: { equals: true } })).toEqual({ kind: "predicate", field: "request.batch", op: "eq", value: true });
+    expect(conditionOf({ batch: { equals: false } })).toEqual({ kind: "predicate", field: "request.batch", op: "eq", value: false });
+    expect(conditionOf({ batch: { unsupported: true } })).toEqual({ kind: "unknown", raw: { batch: { unsupported: true } } });
+    const batchRule = pricingOf({ cost: { ...cost, multipliers: [{ when: { batch: { equals: true } }, factor: { text: 0.5 } }] } } as never, "api", null, evidence).rules!.at(-1)!;
+    expect(batchRule).toMatchObject({ meter: "text.*", operation: "multiply", amount: 0.5, when: { kind: "predicate", field: "request.batch", op: "eq", value: true } });
   });
 
   it("distinguishes unknown, subscription reference, incomplete and inapplicable pricing", () => {

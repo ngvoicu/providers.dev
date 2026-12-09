@@ -130,6 +130,44 @@ describe("introductory prices of imported entries", () => {
     expect(foldIntroductory(undefined, { when: { date: { gte: "2027-01-01" } }, factor: 2 })).toEqual({ problem: "the entry has no price" });
   });
 
+  it("folds nested text and audio cache.read multipliers without scaling sibling cache.storage, and keeps unfolded cache.read in provenance", () => {
+    const vertexFactor = {
+      text: { input: { price: 2, cache: { read: 2 } }, output: 2 },
+      audio: { input: { price: 2, cache: { read: 2 } } },
+    };
+    const catalog = {
+      "google-vertex": {
+        id: "google-vertex",
+        name: "Google Vertex",
+        models: {
+          "gemini-flash": {
+            id: "gemini-flash",
+            name: "Gemini Flash",
+            cost: {
+              text: { input: { price: 0.75, cache: { read: 0.075, storage: 1 } }, output: { price: 3.75 } },
+              audio: { input: { price: 0.75, cache: { read: 0.075, storage: 1 } } },
+              multipliers: [{ when: { date: { gte: "2027-01-01" } }, factor: vertexFactor }],
+            },
+          },
+        },
+      },
+    } as unknown as UpstreamCatalog;
+    const vertexFolds = IntroductoryPrices.parse({
+      folds: [{ entry: "google-vertex/gemini-flash", when: { date: { gte: "2027-01-01" } }, factor: vertexFactor, reason: "Doubles on 2027-01-01." }],
+    });
+    const result = run(catalog, vertexFolds);
+    const model = result.catalog["google-vertex"]!.models["gemini-flash"]!;
+    const rules = ext(model).pricing.rules ?? [];
+    expect(rules.find((rule) => rule.meter === "text.cache_read")?.amount).toBe(0.15);
+    expect(rules.find((rule) => rule.meter === "text.cache_storage")?.amount).toBe(1);
+    expect(rules.find((rule) => rule.meter === "audio.cache_read")?.amount).toBe(0.15);
+    expect(rules.find((rule) => rule.meter === "audio.cache_storage")?.amount).toBe(1);
+    expect(ext(model).provenance[0]?.upstream).toMatchObject({
+      text: { input: { price: 0.75, cache: { read: 0.075, storage: 1 } }, output: { price: 3.75 } },
+      audio: { input: { price: 0.75, cache: { read: 0.075, storage: 1 } } },
+    });
+  });
+
   it("the authored file reads, names each entry once per rule, and keeps the rises and service tiers out", () => {
     const file = IntroductoryPrices.parse(parseYaml(readFileSync(join(ROOT, "data/authored/introductory-prices.yaml"), "utf8")));
     expect(file.folds.length).toBeGreaterThan(0);

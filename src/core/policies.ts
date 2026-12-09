@@ -6,7 +6,7 @@ import type { CacheWriteLifetime, PriceParts, PriceStatement, PriceTier } from "
 
 // The condition keys of models.dev's cost schema (`CostConditionKeyV2Values`), as fields of a request.
 const fields: Record<string, string> = {
-  context: "request.context_tokens", service_tier: "request.service_tier", region: "request.region", date: "request.date", utc_hours: "request.utc_hours", utc_days: "request.utc_days", holiday: "request.holiday", thinking: "request.thinking",
+  context: "request.context_tokens", service_tier: "request.service_tier", region: "request.region", date: "request.date", utc_hours: "request.utc_hours", utc_days: "request.utc_days", holiday: "request.holiday", thinking: "request.thinking", batch: "request.batch",
   // What a request for an image, a video, speech or a transcription can ask for, and a web search with it.
   ...Object.fromEntries(["duration", "megapixels", "input_images", "resolution", "quality", "aspect_ratio", "generate_audio", "mode", "input_video", "fps", "steps", "search_context_size", "speaker_labels", "keyterms_prompt", "domain", "websocket", "style", "voice_control"].map((key) => [key, `request.${key}`])),
 };

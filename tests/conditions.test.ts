@@ -15,6 +15,8 @@ describe("a condition in words", () => {
     expect(said({ not: { region: { equals: "global" } } })).toBe("Any region but global");
     expect(said({ date: { gte: "2026-12-01" } })).toBe("From 2026-12-01");
     expect(said({ thinking: { equals: true } })).toBe("Thinking on");
+    expect(said({ batch: { equals: true } })).toBe("Batch request");
+    expect(said({ batch: { equals: false } })).toBe("Non-batch request");
     expect(conditionText({ kind: "predicate", field: "cache.retention_s", op: "eq", value: 1800 })).toBe("Cache lifetime 30 min");
     expect(conditionText({ kind: "predicate", field: "cache.mode", op: "eq", value: "explicit" })).toBe("Manual caching");
     expect(said({ context: { gt: 272000 }, service_tier: { equals: "flex" } })).toBe("Context above 272,000 tokens and service tier flex");

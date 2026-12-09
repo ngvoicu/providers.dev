@@ -328,6 +328,50 @@ type NumberQuantity = Exclude<SafeQuantity, "price">;
 
 const sameReading = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+/** Deterministic JSON encoding with sorted object keys, omitting undefined object properties like JSON.stringify. */
+function canonicalJson(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map((item) => (item === undefined ? "null" : canonicalJson(item))).join(",")}]`;
+  if (value !== null && typeof value === "object") {
+    return `{${Object.entries(value as Record<string, unknown>)
+      .filter(([, item]) => item !== undefined)
+      .sort(([a], [b]) => byCharacters(a, b))
+      .map(([key, item]) => `${JSON.stringify(key)}:${canonicalJson(item)}`)
+      .join(",")}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** Semantic keys for a rule in `other`, ignoring generated `id` and `source_path` metadata and `resulting_rates` order. */
+function otherRuleKeys(rule: unknown): { order: string; value: string } {
+  if (rule === null || typeof rule !== "object" || Array.isArray(rule)) {
+    const value = canonicalJson(rule);
+    return { order: value, value };
+  }
+  const { id: _id, source_path: _sourcePath, ...rest } = rule as Record<string, unknown>;
+  const semantic = Array.isArray(rest.resulting_rates)
+    ? { ...rest, resulting_rates: [...rest.resulting_rates].sort((a, b) => byCharacters(canonicalJson(a), canonicalJson(b))) }
+    : rest;
+  const value = canonicalJson(semantic);
+  if (semantic.operation === "set") {
+    const { amount: _amount, ...scope } = semantic;
+    return { order: canonicalJson(scope), value };
+  }
+  return { order: value, value };
+}
+
+/**
+ * Compare `other` rule lists by semantic fields, ignoring generated `id`/`source_path` and listing order when rules do
+ * not compete on the same `set` scope (same-scope `set` rules keep their relative listed order via stable sorting).
+ */
+function sameOtherRules(a: readonly unknown[], b: readonly unknown[]): boolean {
+  if (a.length !== b.length) return false;
+  const normalize = (items: readonly unknown[]): string[] =>
+    items.map(otherRuleKeys).sort((x, y) => byCharacters(x.order, y.order)).map((entry) => entry.value);
+  const left = normalize(a);
+  const right = normalize(b);
+  return left.every((key, index) => key === right[index]);
+}
+
 /** The statements of providers.dev, the provider's documentation and models.dev of one number quantity, from the readings (2.3). */
 function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceValue[] {
   const read = (reading: EntryReading): { value: number; scope: "input" | "window" | null } | null => {
@@ -514,7 +558,7 @@ function priceClash(a: PriceStatement & { other: unknown[] | null }, b: PriceSta
   }
   if (writesClash(a, b)) out.push("cache_write");
   if (a.tiers !== null && b.tiers !== null && !tiersAgree(a.tiers, b.tiers)) out.push("tiers");
-  if (a.other !== null && b.other !== null && !sameReading(a.other, b.other)) out.push("other");
+  if (a.other !== null && b.other !== null && !sameOtherRules(a.other, b.other)) out.push("other");
   return out;
 }
 

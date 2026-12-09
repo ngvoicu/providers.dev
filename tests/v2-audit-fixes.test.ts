@@ -197,6 +197,24 @@ describe("compileRates pre-list_from introductory regimes", () => {
     expect(afterTts.pricing.rates.text.every((r) => r.when.date_range === undefined)).toBe(true);
     expect(afterTts.pricing.rates.other[0]!.rates.every((r) => r.when.date_range === undefined)).toBe(true);
     expect(select(afterTts.pricing.rates.other[0]!.rates, { service_tier: "standard", batch: false, at: post })).toBe(18);
+
+    // Nested factor.text.input.cache.read folds (google-vertex/gemini-3.6-flash) emit introductory cache_read before list_from,
+    // keep unscaled cache_storage unsplit, and retain unfolded cache.read in expanded evidence until expiry.
+    const vertexModel = catalog["google-vertex"]!.models["gemini-3.6-flash"]!;
+    const vertexBuilt = entryBuilder(catalog, { ...snap, generated_at: pre })({ provider: "google-vertex", model: vertexModel, listing: null, listedAt: null });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: false, region: "global", at: pre })).toEqual({
+      input: 0.75, output: 3.75, cache_read: 0.075, cache_write: {},
+    });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: true, region: "global", at: pre })).toEqual({
+      input: 0.375, output: 1.875, cache_read: 0.0375, cache_write: {},
+    });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: false, region: "global", at: post })).toEqual({
+      input: 1.5, output: 7.5, cache_read: 0.15, cache_write: {},
+    });
+    expect(vertexBuilt.data.pricing.rates.other.find((m) => m.meter === "text.cache_storage")?.rates).toEqual([{ when: {}, value: 1 }]);
+    const vertexExpanded = expandEntry(vertexBuilt.data, ext(vertexModel), vertexBuilt.raw, pre, ["evidence"]);
+    expect(vertexExpanded.evidence?.changes[0]?.upstream).toMatchObject({ text: { input: { cache: { read: 0.075, storage: 1 } } } });
+    expect(vertexExpanded.evidence?.changes[0]?.value).toMatchObject({ text: { input: { cache: { read: 0.15, storage: 1 } } } });
   });
 
   it("intersects existing date_range on fallback when provenance has no unfolded upstream cost", () => {
@@ -309,6 +327,13 @@ describe("UTC-instant request.date conditions", () => {
     const original = [{ when: { date: { gte: "2027-03-01T08:00:00Z" } }, price: 2 }];
     expect(currentOriginal(original, "2027-03-01T07:59:59Z")).toEqual(original);
     expect(currentOriginal(original, "2027-03-01T08:00:00Z")).toEqual([{ when: {}, price: 2 }]);
+  });
+
+  it("maps first-class request.batch boolean predicates cleanly and keeps non-boolean or raw unknown values unsupported", () => {
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: true })).toEqual([{ when: { batch: true }, fields: [] }]);
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: false })).toEqual([{ when: { batch: false }, fields: [] }]);
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: "nightly" })).toEqual([{ when: {}, fields: ["batch"] }]);
+    expect(scopesOf({ kind: "unknown", raw: { batch: { equals: true } } })).toEqual([{ when: {}, fields: ["batch"] }]);
   });
 });
 
