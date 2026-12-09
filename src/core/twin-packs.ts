@@ -13,7 +13,7 @@ export const TWIN_PACK_STOP = 2 * 1024 * 1024;
  * - Step 1 (providers, models and the two lists: 872 twins): `["/providers/", "/models/"]`
  * - Step 2 (all 7,697 dataset twins): `["/entries/", "/providers/", "/models/"]`
  */
-export const PACKED_TWINS: readonly string[] = ["/providers/", "/models/"];
+export const PACKED_TWINS: readonly string[] = ["/entries/", "/providers/", "/models/"];
 
 const MAX_TWIN_PATH = 1024;
 const ETAG_HEX = /^[0-9a-f]{32}$/;
