@@ -155,7 +155,7 @@ describe("devin: the models Devin's own list names and its models page prices (t
   });
   it.skipIf(!existsSync(published))("a model Devin lists without a price on its page has no entry: gemini-4-carbon, swe-2-lightning", () => {
     const entries = devinEntries();
-    for (const id of ["gemini-4-carbon", "gemini-4-hydrogen", "gpt-6-2-sol", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
+    for (const id of ["gemini-4-carbon", "gemini-4-hydrogen", "swe-2-lightning"]) expect(entries[id]).toBeUndefined();
   });
 });
 

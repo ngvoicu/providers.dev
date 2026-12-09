@@ -4,7 +4,7 @@
  "checked_at": "2026-12-09",
  "source_url": "https://docs.devin.ai/desktop/models",
  "as_of": "2026-11-09",
- "checked": 36,
+ "checked": 38,
  "matched_ids": [
   "claude-fable-5-2",
   "claude-haiku-5-5",
@@ -25,6 +25,8 @@
   "glm-5-3-flash",
   "gpt-6-1-sol",
   "gpt-6-1-terra",
+  "gpt-6-2-astra",
+  "gpt-6-2-sol",
   "gpt-6-astra",
   "gpt-6-luna",
   "gpt-6-sol",
@@ -187,6 +189,32 @@
     "output": 7.5,
     "cache_read": 0.1,
     "cache_write": 2.5
+   }
+  },
+  "gpt-6-2-astra": {
+   "input": 8,
+   "output": 40,
+   "cache_read": 0.4,
+   "cache_write": 10,
+   "long_context": {
+    "threshold": 272000,
+    "input": 16,
+    "output": 60,
+    "cache_read": 0.8,
+    "cache_write": 20
+   }
+  },
+  "gpt-6-2-sol": {
+   "input": 2,
+   "output": 10,
+   "cache_read": 0.1,
+   "cache_write": 2.5,
+   "long_context": {
+    "threshold": 272000,
+    "input": 4,
+    "output": 15,
+    "cache_read": 0.2,
+    "cache_write": 5
    }
   },
   "gpt-6-astra": {

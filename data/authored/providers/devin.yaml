@@ -32,8 +32,8 @@ evidence:
 # Not here, and why: the Claude Opus and Sonnet versions before 5.5, Claude Fable before 5.2 and GPT before 6 that
 # the page prices (claude-5-fable, claude-fable-5-1, claude-opus-4-6, -4-6-1m, -4-7, -4-8, claude-opus-5,
 # claude-sonnet-4-6, -4-6-1m, claude-sonnet-5, gpt-5-4, gpt-5-4-mini, gpt-5-5, gpt-5-6-luna, -sol, -terra) are left
-# out at every provider by data/authored/catalog-rules.yaml. gemini-4-carbon, gemini-4-hydrogen, gpt-6-2-astra,
-# gpt-6-2-sol, nemotron-3-5-lightning, swe-2-lightning and swe-2-flash-lightning have no price on the page.
+# out at every provider by data/authored/catalog-rules.yaml. gemini-4-carbon, gemini-4-hydrogen,
+# nemotron-3-5-lightning, swe-2-lightning and swe-2-flash-lightning have no price on the page.
 # swe-2-1-lightning is "SWE-2.1 Ultrafast": the page's text names only Ultrafast, but the data of its price table maps
 # model_uid swe-2-1-lightning to the label "SWE-2.1 Ultrafast", which the owner took as Devin saying so (2026-11-29).
 models:
@@ -282,6 +282,70 @@ models:
         url: https://docs.devin.ai/desktop/models
         date: "2026-11-29"
         note: "Devin prices \"GLM-5.3 Flash High\", \"GLM-5.3 Flash Low\", \"GLM-5.3 Flash Max\" on its models page (Self-serve tab)."
+  - id: gpt-6-2-astra
+    # Reference model: openai/gpt-6.2-astra.
+    inherits: openai/gpt-6.2-astra
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 8, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 40, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 16, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 0.8, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 20, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 60, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-12-09"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.2 Astra High Thinking\": $8.00 | $0.40 | $10.00 | $40.00; \"GPT-6.2 Astra Low Thinking\": $8.00 | $0.40 | $10.00 | $40.00; \"GPT-6.2 Astra Max Thinking\": $8.00 | $0.40 | $10.00 | $40.00; \"GPT-6.2 Astra Medium Thinking\": $8.00 | $0.40 | $10.00 | $40.00; \"GPT-6.2 Astra XHigh Thinking\": $8.00 | $0.40 | $10.00 | $40.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.2 Astra: above 272K, input $16.00 / cache input $0.80 / output $60.00 per 1M tokens (cache write: $20.00).\""
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: Devin's own model list, read through a Devin login, names gpt-6-2-astra.
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-12-09"
+        note: "Devin prices \"GPT-6.2 Astra High Thinking\", \"GPT-6.2 Astra Low Thinking\", \"GPT-6.2 Astra Max Thinking\", \"GPT-6.2 Astra Medium Thinking\", \"GPT-6.2 Astra XHigh Thinking\" on its models page (Self-serve tab)."
+  - id: gpt-6-2-sol
+    # Reference model: openai/gpt-6.2-sol.
+    inherits: openai/gpt-6.2-sol
+    pricing:
+      coverage: partial
+      billing: per_use
+      reference_ref: null
+      rule_order: listed
+      unparsed: []
+      rules:
+        - { id: devin.input, when: null, meter: text.input, operation: set, amount: 2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_read, when: null, meter: text.cache_read, operation: set, amount: 0.1, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.cache_write, when: null, meter: text.cache_write, operation: set, amount: 2.5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.output, when: null, meter: text.output, operation: set, amount: 10, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.input, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.input, operation: set, amount: 4, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_read, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_read, operation: set, amount: 0.2, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.cache_write, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.cache_write, operation: set, amount: 5, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+        - { id: devin.long_context.output, when: { kind: predicate, field: request.context_tokens, op: gt, value: 272000 }, meter: text.output, operation: set, amount: 15, currency: USD, unit: { name: token, quantity: 1000000 }, applies_to: all_usage, source_path: null }
+      evidence:
+        - kind: documented
+          url: https://docs.devin.ai/desktop/models
+          date: "2026-12-09"
+          note: "Pricing \"as of November 9, 2026\", Self-serve tab, columns Input | Cache read | Cache write | Output (per 1M tokens): \"GPT-6.2 Sol High Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.2 Sol Low Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.2 Sol Max Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.2 Sol Medium Thinking\": $2.00 | $0.10 | $2.50 | $10.00; \"GPT-6.2 Sol XHigh Thinking\": $2.00 | $0.10 | $2.50 | $10.00. The Enterprise (ACUs) tab lists the same rates. Under the table: \"† The whole request uses long-context rates when total prompt tokens exceed the threshold; total prompt tokens include uncached input, cache reads, and cache writes.\" and \"GPT-6.2 Sol: above 272K, input $4.00 / cache input $0.20 / output $15.00 per 1M tokens (cache write: $5.00).\""
+    evidence:
+      - kind: listed
+        url: https://github.com/ngvoicu/groundtruth/blob/main/listed.json
+        date: "2026-11-29"
+        note: Devin's own model list, read through a Devin login, names gpt-6-2-sol.
+      - kind: documented
+        url: https://docs.devin.ai/desktop/models
+        date: "2026-12-09"
+        note: "Devin prices \"GPT-6.2 Sol High Thinking\", \"GPT-6.2 Sol Low Thinking\", \"GPT-6.2 Sol Max Thinking\", \"GPT-6.2 Sol Medium Thinking\", \"GPT-6.2 Sol XHigh Thinking\" on its models page (Self-serve tab)."
   - id: gpt-6-sol
     # Reference model: openai/gpt-6-sol.
     inherits: openai/gpt-6-sol

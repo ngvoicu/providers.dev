@@ -2129,7 +2129,7 @@ describe("integration against locally built data/published/v2 dataset", () => {
     }
     // Devin `providers.dev` prices follow the stored live-check snapshot; non-price cells (e.g. swe-2-1 windows) stay `explained`.
     const devinPrices = allRows.filter((r) => r.provider === "devin" && r.cells.price.source === "providers.dev");
-    expect(devinPrices).toHaveLength(36);
+    expect(devinPrices).toHaveLength(38);
     if (report.devin_check?.fresh && report.devin_check.status === "confirmed" && dataset.devin_check) {
       for (const row of devinPrices) {
         expect(row.cells.price.status, row.ref).toBe("proved");
@@ -2153,7 +2153,7 @@ describe("integration against locally built data/published/v2 dataset", () => {
     expect(byRef.get("devin/muse-wonder-1-0")?.cells.price.status).toBe("secondary");
     // `none_documented` long-cache rows stay `explained` (never `not_applicable`).
     const noneDoc = allRows.filter((r) => r.cells.cache_long.long_option_state === "none_documented");
-    expect(noneDoc).toHaveLength(38);
+    expect(noneDoc).toHaveLength(40);
     for (const row of noneDoc) {
       expect(row.cells.cache_long.status, row.ref).toBe("explained");
       expect(row.cells.cache_long.display_value, row.ref).toBe("None documented");
