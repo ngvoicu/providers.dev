@@ -974,7 +974,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google/speech"
      }
     }
    },
@@ -1270,7 +1270,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google/speech"
      }
     }
    },
@@ -2190,7 +2190,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google/speech"
      }
     },
     "interactions": {
@@ -3201,7 +3201,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-transcription"
+      "opencodeai": "@opencode/ai/providers/google/transcriptions"
      }
     }
    },
@@ -4146,7 +4146,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google/speech"
      }
     }
    },
@@ -4251,7 +4251,7 @@
      "base_url": "https://generativelanguage.googleapis.com/v1beta",
      "sdk": {
       "aisdk": "@ai-sdk/google",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google/speech"
      }
     },
     "interactions": {

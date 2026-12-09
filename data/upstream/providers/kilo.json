@@ -4795,7 +4795,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.2956,
       "cache": {
        "read": 0.3
       }
@@ -8439,7 +8439,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -8530,7 +8530,7 @@
      "input": {
       "price": 0.0433,
       "cache": {
-       "read": 0.00433
+       "read": 0.011691
       }
      },
      "output": {
@@ -8605,7 +8605,7 @@
      "input": {
       "price": 0.0433,
       "cache": {
-       "read": 0.00433
+       "read": 0.011691
       }
      },
      "output": {
@@ -8676,7 +8676,7 @@
      "input": {
       "price": 0.12,
       "cache": {
-       "read": 0.012
+       "read": 0.0708
       }
      },
      "output": {
@@ -8821,7 +8821,7 @@
      "input": {
       "price": 0.12,
       "cache": {
-       "read": 0.012
+       "read": 0.0708
       }
      },
      "output": {
@@ -12336,13 +12336,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1875,
       "cache": {
-       "read": 0.015
+       "read": 0.01875
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.75
      }
     }
    },
@@ -14951,7 +14951,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -23825,7 +23825,7 @@
    "canonical_id": "alibaba/qwen3-235b-a22b-instruct-2507",
    "release_date": "2025-07-21",
    "limit": {
-    "context": 131072,
+    "context": 262144,
     "output": 16384
    },
    "capabilities": {
@@ -25505,7 +25505,7 @@
      "input": {
       "price": 0.249,
       "cache": {
-       "read": 0.0249
+       "read": 0.09462
       }
      },
      "output": {
@@ -25586,7 +25586,7 @@
      "input": {
       "price": 0.249,
       "cache": {
-       "read": 0.0249
+       "read": 0.09462
       }
      },
      "output": {
@@ -26218,7 +26218,7 @@
      "input": {
       "price": 0.034,
       "cache": {
-       "read": 0.0034
+       "read": 0.01632
       }
      },
      "output": {
@@ -26301,7 +26301,7 @@
      "input": {
       "price": 0.034,
       "cache": {
-       "read": 0.0034
+       "read": 0.01632
       }
      },
      "output": {
@@ -26803,13 +26803,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.03,
+      "price": 0.024,
       "cache": {
-       "read": 0.0015
+       "read": 0.0012
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.144
      }
     }
    },
@@ -29643,7 +29643,7 @@
      "input": {
       "price": 0.0241,
       "cache": {
-       "read": 0.00241
+       "read": 0.006989
       }
      },
      "output": {
@@ -29720,7 +29720,7 @@
      "input": {
       "price": 0.0241,
       "cache": {
-       "read": 0.00241
+       "read": 0.006989
       }
      },
      "output": {
@@ -32188,13 +32188,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 0.94,
       "cache": {
-       "read": 0.085
+       "read": 0.141
       }
      },
      "output": {
-      "price": 2.75
+      "price": 2.95
      }
     }
    },
@@ -33514,7 +33514,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.2956,
       "cache": {
        "read": 0.3
       }

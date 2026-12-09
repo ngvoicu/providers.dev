@@ -4365,7 +4365,7 @@
     "transcriptions": {
      "base_url": "https://cloud-api.near.ai/v1",
      "sdk": {
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },

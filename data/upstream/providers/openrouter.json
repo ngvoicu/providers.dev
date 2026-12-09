@@ -4499,7 +4499,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -4554,7 +4554,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -4614,7 +4614,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -4674,7 +4674,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -6641,7 +6641,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -6691,7 +6691,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -7617,7 +7617,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -9050,7 +9050,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -9107,7 +9107,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -9162,7 +9162,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -9217,7 +9217,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -9278,7 +9278,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -10545,7 +10545,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.2956,
       "cache": {
        "read": 0.3
       }
@@ -11045,7 +11045,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11100,7 +11100,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11155,7 +11155,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11210,7 +11210,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11265,7 +11265,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11320,7 +11320,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11375,7 +11375,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11430,7 +11430,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11485,7 +11485,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11556,7 +11556,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -11627,7 +11627,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -11917,7 +11917,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -11973,7 +11973,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -12028,7 +12028,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -12083,7 +12083,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -12138,7 +12138,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -12193,7 +12193,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -12252,7 +12252,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -12314,7 +12314,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -12376,7 +12376,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -12436,7 +12436,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -12756,7 +12756,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -13013,7 +13013,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -14046,7 +14046,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -14872,7 +14872,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -15507,7 +15507,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -15566,7 +15566,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -17382,7 +17382,7 @@
    "release_date": "2025-03-12",
    "limit": {
     "context": 131072,
-    "output": 131072
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -17401,13 +17401,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
-      "cache": {
-       "read": 0.02
-      }
+      "price": 0.05
      },
      "output": {
-      "price": 0.05
+      "price": 0.1
      }
     }
    },
@@ -17482,13 +17479,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.09,
       "cache": {
-       "read": 0.03825
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.27
      }
     }
    },
@@ -17711,7 +17708,7 @@
      "input": {
       "price": 0.0433,
       "cache": {
-       "read": 0.00433
+       "read": 0.011691
       }
      },
      "output": {
@@ -18047,7 +18044,7 @@
      "input": {
       "price": 0.096,
       "cache": {
-       "read": 0.0096
+       "read": 0.05664
       }
      },
      "output": {
@@ -18657,7 +18654,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -19083,7 +19080,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -19138,7 +19135,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -19193,7 +19190,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -23154,7 +23151,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -23341,7 +23338,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -23654,7 +23651,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -23714,7 +23711,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -23774,7 +23771,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -23830,7 +23827,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -23886,7 +23883,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -23941,7 +23938,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -23996,7 +23993,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -25239,7 +25236,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -25294,7 +25291,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -26892,7 +26889,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -26950,7 +26947,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -27008,7 +27005,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -27063,7 +27060,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -27118,7 +27115,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -27289,7 +27286,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -27347,7 +27344,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -27880,7 +27877,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -29497,7 +29494,7 @@
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,
-    "output": 16384
+    "output": 128000
    },
    "capabilities": {
     "temperature": true,
@@ -29522,13 +29519,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.6,
       "cache": {
-       "read": 0.1
+       "read": 0.12
       }
      },
      "output": {
-      "price": 2.2
+      "price": 2.4
      }
     }
    },
@@ -29765,7 +29762,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -30424,7 +30421,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -30484,7 +30481,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -31667,7 +31664,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -31738,7 +31735,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -39192,7 +39189,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -39700,7 +39697,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -39759,7 +39756,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -39818,7 +39815,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -41824,7 +41821,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -41879,7 +41876,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -41949,7 +41946,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -42019,7 +42016,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -42078,7 +42075,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -42137,7 +42134,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -42192,7 +42189,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -42818,13 +42815,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
-      "cache": {
-       "read": 0.05
-      }
+      "price": 0.09
      },
      "output": {
-      "price": 0.8
+      "price": 0.55
      }
     }
    },
@@ -43266,7 +43260,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -43326,7 +43320,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -44166,7 +44160,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -45628,7 +45622,7 @@
      "input": {
       "price": 0.249,
       "cache": {
-       "read": 0.0249
+       "read": 0.09462
       }
      },
      "output": {
@@ -45748,7 +45742,7 @@
      "input": {
       "price": 0.249,
       "cache": {
-       "read": 0.0249
+       "read": 0.09462
       }
      },
      "output": {
@@ -46933,7 +46927,7 @@
      "input": {
       "price": 0.034,
       "cache": {
-       "read": 0.0034
+       "read": 0.01632
       }
      },
      "output": {
@@ -47551,13 +47545,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.024,
       "cache": {
-       "read": 0.003
+       "read": 0.0012
       }
      },
      "output": {
-      "price": 0.36
+      "price": 0.144
      }
     }
    },
@@ -51165,7 +51159,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -51466,7 +51460,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -53214,7 +53208,7 @@
      "input": {
       "price": 0.0241,
       "cache": {
-       "read": 0.00241
+       "read": 0.006989
       }
      },
      "output": {
@@ -55587,7 +55581,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -55642,7 +55636,7 @@
      "base_url": "https://openrouter.ai/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -57282,13 +57276,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.85,
+      "price": 0.94,
       "cache": {
-       "read": 0.085
+       "read": 0.141
       }
      },
      "output": {
-      "price": 2.75
+      "price": 2.95
      }
     }
    },
@@ -57628,13 +57622,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.105,
+      "price": 0.042,
       "cache": {
-       "read": 0.02
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.34
+      "price": 0.184
      }
     },
     "multipliers": [
@@ -57647,12 +57641,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.21905,
+         "price": 0.54762,
          "cache": {
-          "read": 0.45
+          "read": 0.2195
          }
         },
-        "output": 0.2
+        "output": 0.369565
        }
       }
      }
@@ -59238,7 +59232,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.2956,
       "cache": {
        "read": 0.3
       }

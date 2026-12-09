@@ -772,7 +772,7 @@
      "base_url": "https://api.stepfun.ai/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -880,7 +880,7 @@
      "base_url": "https://api.stepfun.ai/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },

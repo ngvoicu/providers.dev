@@ -1360,7 +1360,7 @@
     "transcriptions": {
      "base_url": "https://api.scaleway.ai/v1",
      "sdk": {
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },

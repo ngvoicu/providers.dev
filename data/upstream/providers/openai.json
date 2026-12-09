@@ -996,7 +996,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai/transcriptions"
      }
     },
     "realtime": {
@@ -1065,7 +1065,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai/speech"
      }
     }
    },
@@ -1136,7 +1136,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai/transcriptions"
      }
     },
     "realtime": {
@@ -1209,7 +1209,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai/transcriptions"
      }
     }
    },
@@ -5419,7 +5419,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-decisions"
+      "opencodeai": "@opencode/ai/providers/openai/decisions"
      },
      "capabilities": {
       "tools": {
@@ -9148,7 +9148,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai/transcriptions"
      }
     },
     "realtime": {
@@ -9688,7 +9688,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai/speech"
      }
     }
    },
@@ -9748,7 +9748,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai/speech"
      }
     }
    },
@@ -9808,7 +9808,7 @@
      "base_url": "https://api.openai.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai/transcriptions"
      }
     }
    },

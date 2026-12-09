@@ -1209,7 +1209,7 @@
      "base_url": "https://api.morphllm.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     },
     "realtime": {
@@ -1277,7 +1277,7 @@
      "base_url": "https://api.morphllm.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -1396,6 +1396,62 @@
    "open_weights": false,
    "last_updated": "2025-07-07",
    "recommended_api": "chat-completions"
+  },
+  "prism-text": {
+   "id": "prism-text",
+   "name": "Prism",
+   "description": "Morph's AI text detection model that scores the probability a text was written by AI and which provider's model wrote it",
+   "type": "decision",
+   "family": "morph-prism",
+   "canonical_id": "morph/prism-text",
+   "status": "beta",
+   "release_date": "2026-12-09",
+   "limit": {
+    "context": 16384
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.042
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.morphllm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-09",
+   "recommended_api": "systemone"
   },
   "reflex": {
    "id": "reflex",

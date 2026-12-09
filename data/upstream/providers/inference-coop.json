@@ -681,7 +681,7 @@
      "base_url": "https://gateway.inference.coop/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },

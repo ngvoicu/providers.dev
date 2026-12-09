@@ -630,7 +630,7 @@
      "base_url": "https://api.stepfun.com/step_plan/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },

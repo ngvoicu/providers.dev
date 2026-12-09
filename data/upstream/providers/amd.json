@@ -754,7 +754,7 @@
      "base_url": "https://developer.amd.com.cn/radeon/api/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },

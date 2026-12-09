@@ -650,7 +650,7 @@
      "base_url": "https://api.stepfun.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -705,7 +705,7 @@
      "base_url": "https://api.stepfun.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -760,7 +760,7 @@
      "base_url": "https://api.stepfun.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },
@@ -884,7 +884,7 @@
      "base_url": "https://api.stepfun.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },
@@ -992,7 +992,7 @@
      "base_url": "https://api.stepfun.com/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-speech"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
      }
     }
    },

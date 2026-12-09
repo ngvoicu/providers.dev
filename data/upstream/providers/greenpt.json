@@ -1794,7 +1794,7 @@
     "transcriptions": {
      "base_url": "https://api.greenpt.ai",
      "sdk": {
-      "opencodeai": "@opencode/ai/protocols/deepgram-transcription"
+      "opencodeai": "@opencode/ai/providers/deepgram/transcriptions"
      }
     }
    },
@@ -1843,7 +1843,7 @@
     "transcriptions": {
      "base_url": "https://api.greenpt.ai",
      "sdk": {
-      "opencodeai": "@opencode/ai/protocols/deepgram-transcription"
+      "opencodeai": "@opencode/ai/providers/deepgram/transcriptions"
      }
     }
    },

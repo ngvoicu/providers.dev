@@ -10173,7 +10173,7 @@
      "base_url": "https://opencode.ai/inference/openai/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
      }
     }
    },
@@ -11040,7 +11040,7 @@
      "base_url": "https://opencode.ai/inference/openai/v1",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
      }
     }
    },
@@ -15542,6 +15542,114 @@
    },
    "open_weights": false,
    "last_updated": "2026-08-03",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-omni-flash": {
+   "id": "qwen3.8-omni-flash",
+   "name": "Qwen3.8 Omni Flash",
+   "description": "Qwen omni model for text, vision, audio, and multimodal agent tasks",
+   "type": "chat",
+   "family": "qwen-omni-flash",
+   "canonical_id": "alibaba/qwen3.8-omni-flash",
+   "release_date": "2026-09-17",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "xhigh"
+     ],
+     "budget": {},
+     "default": {
+      "type": "effort",
+      "value": "xhigh"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.113,
+      "cache": {
+       "read": 0.014,
+       "write": 0.113
+      }
+     },
+     "output": {
+      "price": 0.382
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "audio/amr",
+     "audio/wav",
+     "audio/3gpp",
+     "audio/aac",
+     "audio/mpeg",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-17",
    "recommended_api": "chat-completions"
   },
   "qwen4-max-free": {

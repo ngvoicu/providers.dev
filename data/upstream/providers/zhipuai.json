@@ -2912,7 +2912,7 @@
      "base_url": "https://open.bigmodel.cn/api/paas/v4",
      "sdk": {
       "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/protocols/openai-transcription"
+      "opencodeai": "@opencode/ai/providers/openai-compatible/transcriptions"
      }
     }
    },

@@ -2592,7 +2592,7 @@
      "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google-vertex/speech"
      }
     }
    },
@@ -2651,7 +2651,7 @@
      "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google-vertex/speech"
      }
     }
    },
@@ -4524,7 +4524,7 @@
      "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
-      "opencodeai": "@opencode/ai/protocols/google-transcription"
+      "opencodeai": "@opencode/ai/providers/google-vertex/transcriptions"
      }
     }
    },
@@ -5523,7 +5523,7 @@
      "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google-vertex/speech"
      }
     }
    },
@@ -5596,7 +5596,7 @@
      "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
      "sdk": {
       "aisdk": "@ai-sdk/google-vertex",
-      "opencodeai": "@opencode/ai/protocols/google-speech"
+      "opencodeai": "@opencode/ai/providers/google-vertex/speech"
      }
     }
    },
