@@ -7,8 +7,9 @@
 // into the same shell here, with their feed.
 import { createHash } from "node:crypto";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { handleApi, type ApiData } from "../../src/core/api.ts";
+import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import { ARTICLES, ARTICLES_COMPILED, ARTICLES_FEED, articleHref, atomFeed, type Article } from "../../src/core/articles.ts";
 import { SITE, SITEMAP_PATH, sitemapFiles, WORKDAY_LISTED } from "../../src/core/crawl.ts";
 import type { PromotionNote } from "../../src/core/introductory.ts";
@@ -25,6 +26,7 @@ import { openapi as v2Openapi } from "../../src/core/v2/openapi.ts";
 import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, V2_PATHS, v2Generation } from "../../src/core/v2/routes.ts";
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { readJsonIfExists } from "./files.ts";
+import { loadDevinPageCheck } from "./devin-check.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
@@ -63,7 +65,7 @@ let cachedV2Openapi: string | undefined;
 const fallbackV2Openapi = (): Response => new Response((cachedV2Openapi ??= JSON.stringify(v2Openapi())), { headers: { "Content-Type": "application/json; charset=utf-8" } });
 
 /** The API over a publication as the build reads it: data from the published folder, the documents from dist/. */
-export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response>; promotionNotes: PromotionNote[] | undefined } {
+export function publishedApi(published: string, dist: string): { deps: ApiData & { index: Index }; api: (path: string) => Promise<Response>; promotionNotes: PromotionNote[] | undefined; devinCheck: DevinPageCheckSnapshot | null } {
   const site = join(published, "site");
   const v2Dir = join(published, "v2");
   const hasV2 = existsSync(v2Dir);
@@ -106,7 +108,8 @@ export function publishedApi(published: string, dist: string): { deps: ApiData &
     return new Response(body, { status, headers });
   };
   const promotionNotes = readJsonIfExists<PromotionNote[]>(join(published, "v2/promotion-notes.json"));
-  return { deps, api, promotionNotes };
+  const devinCheck = loadDevinPageCheck(resolve(published, ".."));
+  return { deps, api, promotionNotes, devinCheck };
 }
 
 /**
@@ -195,6 +198,8 @@ export interface BuildPagesOptions {
   workdayListed?: boolean;
   /** The folders whose twins are packed instead of written as files: PACKED_TWINS, unless a test overrides it. */
   packedTwins?: readonly string[];
+  /** Optional stored Devin live-page check snapshot (defaults to `data/sources/devin-page-check.json` beside `published`). */
+  devinCheck?: DevinPageCheckSnapshot | null;
 }
 export interface BuildPagesReport {
   pages: number;
@@ -224,7 +229,8 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   removeArticlePages(dist);
   // The working-day benchmark's pages too: a run that left the data must answer 404.
   rmSync(join(dist, "benchmarks"), { recursive: true, force: true });
-  const { deps, api, promotionNotes } = publishedApi(published, dist);
+  const { deps, api, promotionNotes, devinCheck: loadedDevinCheck } = publishedApi(published, dist);
+  const devinCheck = options.devinCheck !== undefined ? options.devinCheck : loadedDevinCheck;
   const articles = compiledArticles(dist);
   const astroDir = join(dist, "_astro");
   const proofCss = existsSync(astroDir)
@@ -232,7 +238,7 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
     : [];
   if (proofCss.length > 1) throw new Error(`Expected at most one proof stylesheet in ${astroDir}, found ${proofCss.join(", ")}.`);
   const proofStylesheet = proofCss.length === 1 ? `/_astro/${proofCss[0]}` : undefined;
-  const pageDeps: PageDeps = { api, promotionNotes, shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
+  const pageDeps: PageDeps = { api, promotionNotes, ...(devinCheck ? { devinCheck } : {}), shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });

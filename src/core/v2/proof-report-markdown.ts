@@ -434,6 +434,20 @@ export function renderProofReportMarkdown(report: ProofReport): string {
       }
     }
   }
+  if (report.devin_check !== null) {
+    const d = report.devin_check;
+    const statusText =
+      d.status === "confirmed" && d.fresh
+        ? `confirmed ${escapeMdCell(d.checked_at)} (${exact(d.matched)} of ${exact(d.checked)} matched)`
+        : d.status === "differs" && d.fresh
+          ? `differs on ${escapeMdCell(d.checked_at)} (${exact(d.matched)} of ${exact(d.checked)} matched)`
+          : d.stale
+            ? `stale check from ${escapeMdCell(d.checked_at)}`
+            : !d.fresh
+              ? `check dated ${escapeMdCell(d.checked_at)} is ahead of this dataset`
+              : `unreadable on ${escapeMdCell(d.checked_at)}`;
+    lines.push("", `- **Devin price check:** ${mdLink(d.source_url, d.source_url)} — ${statusText}.`);
+  }
 
   const cc = report.client_consistency;
   lines.push(

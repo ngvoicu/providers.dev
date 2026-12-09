@@ -40,9 +40,10 @@ const count = (text: string, part: string): number => text.split(part).length - 
 
 describe("the report behind the page", () => {
   it("is the same made from the API's answers as from the published folder", async () => {
-    const { api } = publishedApi(published, dist);
+    const { api, devinCheck } = publishedApi(published, dist);
     const asked: string[] = [];
-    const viaApi = buildProofReport(await proofDataset((path) => { asked.push(path); return api(path); }), DEFAULT_PROOF_SCOPE);
+    const apiDataset = await proofDataset((path) => { asked.push(path); return api(path); });
+    const viaApi = buildProofReport(devinCheck ? { ...apiDataset, devin_check: devinCheck } : apiDataset, DEFAULT_PROOF_SCOPE);
     expect(viaApi).toEqual(report);
     // Public addresses only, each of the API: what a reader can ask for too.
     expect(asked.every((path) => path.startsWith("/api/v2/"))).toBe(true);
@@ -123,6 +124,7 @@ describe("a status on the page", () => {
     cacheRow.cells.cache_short.evidence_url = "vbscript:msgbox(1)";
     cacheRow.cells.cache_short.proof!.evidence_urls = ["file:///etc/passwd"];
     copy.provider_docs[0]!.pages[0]!.url = "javascript:void(0)";
+    copy.devin_check = { source_url: "javascript:alert(2)", status: "confirmed", checked_at: "2026-12-09", as_of: "2026-11-09", checked: 1, matched: 1, differences: 0, fresh: true, stale: false };
     const html = proofHtml(copy);
     expect(html).not.toMatch(/href="(?:javascript|data|vbscript|file):/i);
     expect(html).toContain("<code>javascript:alert(1)</code>");
@@ -130,6 +132,7 @@ describe("a status on the page", () => {
     expect(html).toContain("<code>vbscript:msgbox(1)</code>");
     expect(html).toContain("<code>file:///etc/passwd</code>");
     expect(html).toContain("<code>javascript:void(0)</code>");
+    expect(html).toContain("<code>javascript:alert(2)</code>");
   });
 
   it("shows a pending note alongside a secondary cell without upgrading its badge", () => {
@@ -151,9 +154,9 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
   it("is the page this report makes, and its twin is that page as markdown", async () => {
     // Compared as a yes or no: a difference in a page this long would print the whole page.
     expect(page.includes(proofHtml(report))).toBe(true);
-    const { api } = publishedApi(published, dist);
+    const { api, devinCheck } = publishedApi(published, dist);
     const shell = readFileSync(join(dist, "site-shell/index.html"), "utf8");
-    const made = await renderPage(PROOF, { api, shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
+    const made = await renderPage(PROOF, { api, ...(devinCheck ? { devinCheck } : {}), shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
     expect(made.status).toBe(200);
     expect(made.markdown === markdown).toBe(true);
     // What the page says, the twin says: the words outside tables, and each table cell by cell.

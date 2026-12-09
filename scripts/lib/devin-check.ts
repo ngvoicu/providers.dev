@@ -1,14 +1,15 @@
 // The build's check of Devin's models page (src/core/devin-check.ts): fetch the page, read the Devin entries just built
-// (data/published/), compare, and say what it found: in the build's log (a warning per line), and in a Publish run as
-// a "Devin page" section of the job summary (GITHUB_STEP_SUMMARY) and a GitHub Actions warning per line. It never fails
-// the build, stores nothing and changes nothing that is published: a page that cannot be fetched or read is one
-// "unreadable" line, and the build goes on.
+// (data/published/), compare, persist the compact verification snapshot to data/sources/devin-page-check.json when
+// readable (preserving any prior snapshot on unreadable/fetch failures), and say what it found: in the build's log (a
+// warning per line), and in a Publish run as a "Devin page" section of the job summary (GITHUB_STEP_SUMMARY) and a
+// GitHub Actions warning per line. It never fails the build and never alters published prices.
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
-import { checkDevin, devinCheckSummary, devinCheckWarnings, DevinCheckFile, PublishedDevinEntry, type DevinCheckResult } from "../../src/core/devin-check.ts";
+import { checkDevinDetailed, devinCheckSummary, devinCheckWarnings, DevinCheckFile, DevinPageCheckSnapshot, mergeDevinCheckSnapshot, PublishedDevinEntry, toDevinPageCheckSnapshot, type DetailedDevinCheckResult, type DevinCheckResult } from "../../src/core/devin-check.ts";
 import { DEVIN_PAGE_URL, DevinPageError, parseDevinPage, type DevinPage } from "../../src/core/devin-page.ts";
+import { pretty, writeFileAtomic } from "./files.ts";
 import { cancelBody, readBodyCapped, REDIRECT_STATUSES } from "./provider-docs-check.ts";
 
 /** A page larger than this is not read (the page is about 0.7 MB). */
@@ -19,8 +20,24 @@ export const DEVIN_MAX_REDIRECTS = 5;
 export const DEVIN_TIMEOUT_MS = 30_000;
 /** What the check knows beyond what is published. */
 export const DEVIN_CHECK_FILE = join("authored", "devin-page-check.yaml");
+/** Stored verification snapshot read by the /docs/proof/ report builder (never alters published prices). */
+export const DEVIN_SNAPSHOT_FILE = join("sources", "devin-page-check.json");
 /** The Devin entries as built by `npm run data`. */
 export const DEVIN_BUILT = join("published", "site", "data", "provider-models", "devin.json");
+
+/** Safely load and validate `<dataDir>/sources/devin-page-check.json` (`null` when absent or invalid). */
+export function loadDevinPageCheck(dataDir: string): DevinPageCheckSnapshot | null {
+  const path = join(dataDir, DEVIN_SNAPSHOT_FILE);
+  if (!existsSync(path)) return null;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    return null;
+  }
+  const checked = DevinPageCheckSnapshot.safeParse(parsed);
+  return checked.success ? checked.data : null;
+}
 
 /** True when the caller opted out of the live Devin page check (e.g. offline/PR builds). */
 export function shouldSkipDevinCheck(env: NodeJS.ProcessEnv = process.env, argv: readonly string[] = []): boolean {
@@ -121,22 +138,54 @@ export function loadDevinCheckInputs(dataDir: string): { published: Record<strin
 const escapeData = (text: string): string => text.replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
 
 /**
- * The check, as the build runs it: never throws. Writes the job summary's section where `env.GITHUB_STEP_SUMMARY`
- * names a file, and GitHub Actions warnings where `env.GITHUB_ACTIONS` is "true"; a warning line in the log otherwise.
+ * The check, as the build runs it: never throws. Persists `data/sources/devin-page-check.json` when readable
+ * (`matches` or `differs`, unless `write: false`), preserving any previous valid snapshot when `unreadable`. Writes
+ * the job summary's section where `env.GITHUB_STEP_SUMMARY` names a file, and GitHub Actions warnings where
+ * `env.GITHUB_ACTIONS` is "true"; a warning line in the log otherwise.
  */
-export async function runDevinCheck(options: { dataDir: string; fetch: typeof fetch; env?: NodeJS.ProcessEnv; log?: (line: string) => void; timeoutMs?: number }): Promise<DevinCheckResult> {
+export async function runDevinCheck(options: {
+  dataDir: string;
+  fetch: typeof fetch;
+  env?: NodeJS.ProcessEnv;
+  log?: (line: string) => void;
+  timeoutMs?: number;
+  now?: () => Date;
+  write?: boolean;
+  force?: boolean;
+}): Promise<DevinCheckResult> {
   const env = options.env ?? {};
   const log = options.log ?? console.log;
-  let result: DevinCheckResult;
+  const emptyUnreadable = (message: string): DetailedDevinCheckResult => ({
+    result: { status: "unreadable", unreadable: [message], differences: [], checked: 0, as_of: null },
+    matched_ids: [],
+    matched_prices: {},
+    entry_differences: [],
+  });
+  let detailed: DetailedDevinCheckResult;
   try {
     const inputs = loadDevinCheckInputs(options.dataDir);
-    if ("error" in inputs) result = { status: "unreadable", unreadable: [inputs.error], differences: [], checked: 0, as_of: null };
+    if ("error" in inputs) detailed = emptyUnreadable(inputs.error);
     else {
       const read = await readDevinPage(options.fetch, options.timeoutMs);
-      result = "page" in read ? checkDevin({ page: read.page, ...inputs }) : checkDevin({ page: null, error: read.error, ...inputs });
+      detailed = "page" in read ? checkDevinDetailed({ page: read.page, ...inputs }) : checkDevinDetailed({ page: null, error: read.error, ...inputs });
     }
   } catch (error) {
-    result = { status: "unreadable", unreadable: [`the check failed (${error instanceof Error ? error.message : String(error)})`], differences: [], checked: 0, as_of: null };
+    detailed = emptyUnreadable(`the check failed (${error instanceof Error ? error.message : String(error)})`);
+  }
+  const { result } = detailed;
+  if (options.write !== false) {
+    try {
+      const today = (options.now ?? (() => new Date()))().toISOString().slice(0, 10);
+      const fresh = toDevinPageCheckSnapshot(detailed, today);
+      const previous = loadDevinPageCheck(options.dataDir) ?? undefined;
+      const { snapshot, changed } = mergeDevinCheckSnapshot(previous, fresh, { force: options.force });
+      const snapshotPath = join(options.dataDir, DEVIN_SNAPSHOT_FILE);
+      if (snapshot !== undefined && (changed || !existsSync(snapshotPath))) {
+        writeFileAtomic(snapshotPath, pretty(snapshot));
+      }
+    } catch (error) {
+      log(`warning: [devin-page] could not save ${DEVIN_SNAPSHOT_FILE} (${error instanceof Error ? error.message : String(error)})`);
+    }
   }
   const warnings = devinCheckWarnings(result);
   log(`Devin page: ${result.status}${result.status === "matches" ? ` (${result.checked} entries priced from ${DEVIN_PAGE_URL})` : ""}`);

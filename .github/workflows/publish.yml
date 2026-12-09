@@ -116,9 +116,9 @@ jobs:
           PI_REVISION7: ${{ steps.sync.outputs.pi_revision7 }}
         run: |
           # Commit only when the imported data changed, not for a new "checked at" time.
-          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/pi/providers)" ]; then
+          if [ -n "$(git status --porcelain data/upstream/providers data/sources/observed.json data/sources/listed.json data/sources/workday.json data/sources/provider-docs.json data/sources/devin-page-check.json data/pi/providers)" ]; then
             # The message names every primary source that changed: models.dev <commit7>, pi <revision7>, and
-            # measurements [<sha7>] (falling back to listed, workday, or provider-docs when only those changed).
+            # measurements [<sha7>] (falling back to listed, workday, provider-docs, or devin-page-check when only those changed).
             upstream="$(git status --porcelain data/upstream/providers)"
             pi="$(git status --porcelain data/pi/providers)"
             observed="$(git status --porcelain data/sources/observed.json)"
@@ -138,7 +138,8 @@ jobs:
             if [ "${#parts[@]}" -eq 0 ]; then
               if [ -n "$(git status --porcelain data/sources/listed.json)" ]; then parts+=("listed")
               elif [ -n "$(git status --porcelain data/sources/workday.json)" ]; then parts+=("workday")
-              else parts+=("provider-docs")
+              elif [ -n "$(git status --porcelain data/sources/provider-docs.json)" ]; then parts+=("provider-docs")
+              else parts+=("devin-page-check")
               fi
             fi
             joined=""

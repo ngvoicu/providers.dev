@@ -26,6 +26,7 @@ import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario }
 import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
+import type { DevinPageCheckSnapshot } from "./devin-check.ts";
 import type { EntryJSON } from "./v2/contract.ts";
 import { proofDataset } from "./v2/proof-api.ts";
 import { buildProofReport } from "./v2/proof-report.ts";
@@ -45,6 +46,8 @@ export interface PageDeps {
   workdayListed?: boolean;
   /** Optional hashed stylesheet path (e.g. `/_astro/proof.<hash>.css`) loaded only by `/docs/proof/`. */
   proofStylesheet?: string;
+  /** Optional stored Devin live-page check snapshot (`data/sources/devin-page-check.json`). */
+  devinCheck?: DevinPageCheckSnapshot | null;
 }
 /**
  * A page: its title, description and body, its canonical address (built from the ids the API returns, never from the
@@ -245,7 +248,8 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // "How we know": the proof report, built here from the API's answers (src/core/v2/proof-api.ts). It prints the
         // dataset's version and no publication time, so the file changes only when the data does.
         const about = proofMeta({ title: PROOF_TITLE, description: PROOF_DESCRIPTION });
-        view = { ...about, html: proofHtml(buildProofReport(await proofDataset(deps.api))), canonical: PROOF, ...(deps.proofStylesheet ? { stylesheet: deps.proofStylesheet } : {}), ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
+        const dataset = await proofDataset(deps.api);
+        view = { ...about, html: proofHtml(buildProofReport(deps.devinCheck ? { ...dataset, devin_check: deps.devinCheck } : dataset)), canonical: PROOF, ...(deps.proofStylesheet ? { stylesheet: deps.proofStylesheet } : {}), ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).
         // The working-day benchmark's methodology is in the API too; its page is with the benchmark's (WORKDAY_METHOD).

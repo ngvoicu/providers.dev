@@ -14,6 +14,7 @@ import {
   PROOF_QUANTITIES,
   type CacheCell,
   type CellStatus,
+  type DevinCheckReportSummary,
   type DocumentedEvidence,
   type LimitCell,
   type PriceCell,
@@ -337,6 +338,24 @@ function glanceHtml(report: ProofReport): string {
 <div class="proof-two">${byQuantity}${byGroup}</div></section>`;
 }
 
+function devinCheckHtml(check: DevinCheckReportSummary | null): string {
+  if (check === null) return "";
+  const link = outside(check.source_url, host(check.source_url));
+  if (check.status === "confirmed" && check.fresh) {
+    return `<p class="hint mt-3">Devin price check (${link}): confirmed ${day(check.checked_at)} (${exact(check.matched)} of ${plural(check.checked, "entry", "entries")} matched).</p>`;
+  }
+  if (check.status === "differs" && check.fresh) {
+    return `<p class="hint mt-3">Devin price check (${link}): differs on ${day(check.checked_at)} (${exact(check.matched)} of ${plural(check.checked, "entry", "entries")} matched).</p>`;
+  }
+  if (check.stale) {
+    return `<p class="hint mt-3">Devin price check (${link}): stale check from ${day(check.checked_at)} (older than the staleness window).</p>`;
+  }
+  if (!check.fresh) {
+    return `<p class="hint mt-3">Devin price check (${link}): check dated ${day(check.checked_at)} is ahead of this dataset.</p>`;
+  }
+  return `<p class="hint mt-3">Devin price check (${link}): unreadable on ${day(check.checked_at)}.</p>`;
+}
+
 function checksHtml(report: ProofReport): string {
   const { provider_docs_pages: pages } = report.summary;
   const check = report.client_consistency;
@@ -352,7 +371,7 @@ function checksHtml(report: ProofReport): string {
   const command = (text: string): string => `<p class="proof-command">${code(text)}<button type="button" class="copy" data-copy="${e(text)}">Copy</button></p>`;
   const postponed = report.postponed.length === 0 ? "" : `<div class="proof-card"><h3>Not in the table</h3><ul class="proof-list">${report.postponed.map((item) => `<li><strong>${e(item.title)}</strong> ${item.providers.map(code).join(", ")}: ${e(sentence(item.note))}</li>`).join("")}</ul></div>`;
   return `<section id="proof-checks"><h2>The checks behind the table</h2><div class="proof-cards">
-<div class="proof-card"><h3>The providers' own pages</h3><p class="hint">A value read off a provider's page counts as proved only while a look at the live page confirms it. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.</p>${docs}</div>
+<div class="proof-card"><h3>The providers' own pages</h3><p class="hint">A value read off a provider's page counts as proved only while a look at the live page confirms it. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.</p>${docs}${devinCheckHtml(report.devin_check)}</div>
 <div class="proof-card"><h3>The clients read the same values</h3><p class="hint">One command checks that ${andList(["providers.dev", ...check.clients].map(code))} read the same values from this dataset. It is run on demand with the clients' checkouts, not when the site is built, so this page states no result for it.</p>${command(check.command)}<p class="hint">The dataset's headers only, against a local build:</p>${command(check.offline_command)}${examples}</div>
 ${postponed}</div></section>`;
 }

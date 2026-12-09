@@ -7,9 +7,9 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
-import { checkDevin, devinCheckSummary, DevinCheckFile, type PublishedDevinEntry } from "../src/core/devin-check.ts";
+import { checkDevin, checkDevinDetailed, devinCheckSummary, DevinCheckFile, DevinPageCheckSnapshot, type PublishedDevinEntry } from "../src/core/devin-check.ts";
 import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels } from "../src/core/devin-page.ts";
-import { DEVIN_BUILT, DEVIN_CHECK_FILE, runDevinCheck } from "../scripts/lib/devin-check.ts";
+import { DEVIN_BUILT, DEVIN_CHECK_FILE, DEVIN_SNAPSHOT_FILE, loadDevinPageCheck, runDevinCheck } from "../scripts/lib/devin-check.ts";
 import { fetchByAddress, ROOT, tempDataDir } from "./helpers.ts";
 
 const HTML = readFileSync(join(ROOT, "tests", "fixtures", "devin-models-excerpt.html"), "utf8");
@@ -262,13 +262,94 @@ describe("in the build", () => {
     expect((await runDevinCheck({ dataDir: tempDataDir(), fetch: answering(() => new Response(HTML)), log: () => {} })).unreadable).toEqual([expect.stringMatching(/not built/)]);
   });
 
-  it("is run by `npm run build` after `npm run data`, stores nothing, and the repository's check file reads", () => {
+  it("persists a validated snapshot on matches, refreshes after 7 days, preserves prior snapshot on unreadable, and overwrites immediately on differs", async () => {
+    const dir = dataDir();
+    const snapshotPath = join(dir, DEVIN_SNAPSHOT_FILE);
+    const day = (iso: string) => () => new Date(`${iso}T12:00:00Z`);
+
+    // Initial matching check persists sorted ids and exact fingerprints (including long context).
+    const first = await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(HTML)), now: day("2026-12-01"), log: () => {} });
+    expect(first.status).toBe("matches");
+    const saved = loadDevinPageCheck(dir)!;
+    expect(saved).not.toBeNull();
+    expect(saved.status).toBe("matches");
+    expect(saved.checked_at).toBe("2026-12-01");
+    expect(saved.source_url).toBe(DEVIN_PAGE_URL);
+    expect(saved.as_of).toBe("2026-11-09");
+    expect(saved.checked).toBe(26);
+    expect(saved.matched_ids).toHaveLength(26);
+    expect(saved.differences).toEqual([]);
+    expect(saved.matched_prices["kimi-k2-7"]).toEqual({ input: 0.95, output: 4, cache_read: 0.19, cache_write: null, long_context: null });
+    expect(saved.matched_prices["gpt-6-1-terra"]?.long_context).toEqual({
+      threshold: 272000,
+      input: 2,
+      output: 7.5,
+      cache_read: 0.1,
+      cache_write: 2.5,
+    });
+    const rawSaved = readFileSync(snapshotPath, "utf8");
+
+    // Re-running within 7 days with unchanged outcome avoids date-only churn.
+    await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(HTML)), now: day("2026-12-05"), log: () => {} });
+    expect(readFileSync(snapshotPath, "utf8")).toBe(rawSaved);
+
+    // Transient unreadable fetch preserves the prior valid snapshot untouched without throwing.
+    const failed = await runDevinCheck({
+      dataDir: dir,
+      fetch: answering(() => new Response("unavailable", { status: 503 })),
+      now: day("2026-12-06"),
+      log: () => {},
+    });
+    expect(failed.status).toBe("unreadable");
+    expect(readFileSync(snapshotPath, "utf8")).toBe(rawSaved);
+
+    // Live price drift replaces the prior `matches` snapshot immediately with entry-scoped difference.
+    const changed = withCode(HTML, replaced(kimiRow, (row) => row.replace('"input_cost_per_million_usd":.95', '"input_cost_per_million_usd":1.05')));
+    const drifted = await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(changed)), now: day("2026-12-06"), log: () => {} });
+    expect(drifted.status).toBe("differences");
+    const afterDiff = loadDevinPageCheck(dir)!;
+    expect(afterDiff.status).toBe("differs");
+    expect(afterDiff.checked_at).toBe("2026-12-06");
+    expect(afterDiff.matched_ids).not.toContain("kimi-k2-7");
+    expect(afterDiff.matched_ids).toContain("claude-opus-5-5");
+    expect(afterDiff.differences).toEqual([{ entry_id: "kimi-k2-7", message: "Kimi K2.7 input: page $1.05, providers.dev $0.95" }]);
+
+    // Once matching again, `matches` is restored; after 7 unchanged days `checked_at` advances.
+    await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(HTML)), now: day("2026-12-07"), log: () => {} });
+    expect(loadDevinPageCheck(dir)?.status).toBe("matches");
+    expect(loadDevinPageCheck(dir)?.checked_at).toBe("2026-12-07");
+    await runDevinCheck({ dataDir: dir, fetch: answering(() => new Response(HTML)), now: day("2026-12-14"), log: () => {} });
+    expect(loadDevinPageCheck(dir)?.checked_at).toBe("2026-12-14");
+  });
+
+  it("attributes a changed long-context footnote to every long-context entry while keeping result.differences deduplicated", () => {
+    const edited = withCode(
+      HTML,
+      replaced(
+        "The whole request uses long-context rates when total prompt tokens exceed the threshold",
+        "Only tokens above the threshold use long-context rates when total prompt tokens exceed the threshold",
+      ),
+    );
+    const detailed = checkDevinDetailed({ page: parseDevinPage(edited), published: PUBLISHED, known: KNOWN });
+    expect(detailed.result.differences).toHaveLength(1);
+    const affected = detailed.entry_differences.map((item) => item.entry_id);
+    expect(affected).toContain("gpt-6-1-terra");
+    expect(affected.length).toBeGreaterThan(1);
+    for (const id of affected) expect(detailed.matched_ids).not.toContain(id);
+    expect(detailed.matched_ids).toContain("kimi-k2-7");
+  });
+
+  it("is run by `npm run build` after `npm run data`, keeps only the optional verification snapshot, and the repository's check file reads", () => {
     const pkg = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")) as { scripts: Record<string, string> };
     expect(pkg.scripts.build).toMatch(/^npm run data && node scripts\/devin-check\.ts && /);
     expect(readFileSync(join(ROOT, "scripts", "devin-check.ts"), "utf8")).toContain("process.exit(0)");
     expect(DevinCheckFile.safeParse(parseYaml(readFileSync(join(ROOT, "data", DEVIN_CHECK_FILE), "utf8"))).success).toBe(true);
-    // No stored reading: nothing of Devin's page in data/sources/, and the deploy gate and the workflow know nothing of it.
-    expect(readdirSync(join(ROOT, "data", "sources")).filter((file) => file.startsWith("devin"))).toEqual([]);
+    // Only the schema-validated verification snapshot (never scraped page rows) may appear in data/sources/.
+    const devinFiles = readdirSync(join(ROOT, "data", "sources")).filter((file) => file.startsWith("devin"));
+    expect(devinFiles.every((file) => file === "devin-page-check.json")).toBe(true);
+    if (devinFiles.includes("devin-page-check.json")) {
+      expect(DevinPageCheckSnapshot.safeParse(JSON.parse(readFileSync(join(ROOT, "data", DEVIN_SNAPSHOT_FILE), "utf8"))).success).toBe(true);
+    }
     expect(existsSync(join(ROOT, "scripts", "lib", "devin-sync.ts"))).toBe(false);
     expect(readFileSync(join(ROOT, "scripts", "lib", "deploy-gate.ts"), "utf8")).not.toMatch(/devin/i);
     expect(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")).not.toMatch(/DEVIN|devin-models/);

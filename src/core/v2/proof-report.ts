@@ -4,6 +4,15 @@
 // from the built v2 dataset (`meta` + expanded entries + optional provider readings/examples).
 import type { z } from "zod";
 import type { LifetimeProof } from "../cache.ts";
+import {
+  devinDaysBetween,
+  DevinPageCheckSnapshot,
+  normalizeDevinRate,
+  sameDevinPriceFingerprint,
+  type DevinLongContextFingerprint,
+  type DevinPriceFingerprint,
+} from "../devin-check.ts";
+import { DEVIN_PAGE_URL, DEVIN_PROVIDER } from "../devin-page.ts";
 import { exact, isStale, usdUnrounded, type Today } from "../format.ts";
 import type { PriceStatement, SourceValue } from "../safe.ts";
 import { lifetimeWords, SOURCE_NAME, span } from "../safe-view.ts";
@@ -52,6 +61,21 @@ export interface ProofDataset {
   readings?: ReadonlyMap<string, ReadingJSON> | readonly ReadingJSON[];
   /** Optional metadata from `v2/examples.json` for the client-consistency reference block. */
   examples?: { sha256: string | null; case_count: number };
+  /** Optional stored Devin live-page check snapshot (`data/sources/devin-page-check.json`). */
+  devin_check?: DevinPageCheckSnapshot | null;
+}
+
+/** Deterministic summary of `data/sources/devin-page-check.json` relative to `meta.generated_at`. */
+export interface DevinCheckReportSummary {
+  source_url: string;
+  status: "confirmed" | "differs" | "unreadable";
+  checked_at: string;
+  as_of: string | null;
+  checked: number;
+  matched: number;
+  differences: number;
+  fresh: boolean;
+  stale: boolean;
 }
 
 export const CELL_STATUSES = [
@@ -280,6 +304,7 @@ export interface ProofReport {
   groups: ProofGroupReport[];
   postponed: PostponedNotice[];
   provider_docs: ProviderDocsSetSnapshot[];
+  devin_check: DevinCheckReportSummary | null;
   client_consistency: ClientConsistencyMetadata;
   missing_scope_refs: string[];
   summary: ProofSummary;
@@ -356,8 +381,104 @@ function isStaleForMeta(date: string | null | undefined, meta: V2MetaJSON): bool
   return isStale(date, metaAsOf(meta));
 }
 
+const DEVIN_FUTURE_TOLERANCE_DAYS = 1;
+
 function isFreshConfirmedDocsPage(page: ProviderDocsPageMatch | null, meta: V2MetaJSON): boolean {
   return page !== null && page.page_status === "confirmed" && page.confirmed !== null && !isStaleForMeta(page.confirmed, meta);
+}
+
+function parseDevinCheckSnapshot(raw: DevinPageCheckSnapshot | null | undefined): DevinPageCheckSnapshot | null {
+  if (!raw) return null;
+  const parsed = DevinPageCheckSnapshot.safeParse(raw);
+  if (!parsed.success) return null;
+  if (normalizeDocsUrl(parsed.data.source_url, "origin_path_query") !== normalizeDocsUrl(DEVIN_PAGE_URL, "origin_path_query")) {
+    return null;
+  }
+  return parsed.data;
+}
+
+function devinCheckFreshness(snapshot: DevinPageCheckSnapshot, meta: V2MetaJSON): { fresh: boolean; stale: boolean; ahead: boolean } {
+  const metaDay = meta.generated_at.slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(metaDay)) return { fresh: false, stale: false, ahead: false };
+  const ageDays = devinDaysBetween(snapshot.checked_at, metaDay);
+  const stale = ageDays > meta.stale_after_days;
+  const ahead = ageDays < -DEVIN_FUTURE_TOLERANCE_DAYS;
+  return { fresh: !stale && !ahead, stale, ahead };
+}
+
+function summarizeDevinCheck(snapshot: DevinPageCheckSnapshot | null, meta: V2MetaJSON): DevinCheckReportSummary | null {
+  if (snapshot === null) return null;
+  const { fresh, stale } = devinCheckFreshness(snapshot, meta);
+  return {
+    source_url: snapshot.source_url,
+    status: snapshot.status === "matches" ? "confirmed" : snapshot.status,
+    checked_at: snapshot.checked_at,
+    as_of: snapshot.as_of,
+    checked: snapshot.checked,
+    matched: snapshot.matched_ids.length,
+    differences: snapshot.differences.length,
+    fresh,
+    stale,
+  };
+}
+
+/**
+ * Extract the canonical Devin price fingerprint from a built v2 entry's pricing block.
+ * Returns `null` (failing closed to `explained`) for any rate shape outside what `checkDevin` compares.
+ */
+function v2DevinPriceFingerprint(pricing: EntryJSON["pricing"]): DevinPriceFingerprint | null {
+  if (pricing.rates.other.length > 0 || pricing.rates.withheld.length > 0) return null;
+  if (pricing.billing.length !== 1) return null;
+  const billingRow = pricing.billing[0]!;
+  if (billingRow.value !== "per_use" || Object.values(billingRow.when).some((value) => value !== undefined)) return null;
+
+  let standard: Omit<DevinPriceFingerprint, "long_context"> | null = null;
+  let longContext: DevinLongContextFingerprint | null = null;
+
+  for (const { when, value } of pricing.rates.text) {
+    if (value === null) return null;
+    for (const [key, fieldValue] of Object.entries(when)) {
+      if (fieldValue === undefined) continue;
+      if (key !== "service_tier" && key !== "context_tokens_gt") return null;
+    }
+    if (when.service_tier !== undefined && when.service_tier !== "standard") return null;
+
+    const writeEntries = Object.entries(value.cache_write).filter(([, rate]) => rate !== undefined);
+    let cacheWrite: number | null = null;
+    if (writeEntries.length === 1 && writeEntries[0]![0] === "*") {
+      cacheWrite = normalizeDevinRate(writeEntries[0]![1]);
+    } else if (writeEntries.length > 0) {
+      return null;
+    }
+
+    const amounts = {
+      input: normalizeDevinRate(value.input),
+      output: normalizeDevinRate(value.output),
+      cache_read: normalizeDevinRate(value.cache_read),
+      cache_write: cacheWrite,
+    };
+
+    if (when.context_tokens_gt !== undefined) {
+      if (longContext !== null || !Number.isSafeInteger(when.context_tokens_gt) || when.context_tokens_gt <= 0) {
+        return null;
+      }
+      longContext = { threshold: when.context_tokens_gt, ...amounts };
+    } else {
+      if (standard !== null) return null;
+      standard = amounts;
+    }
+  }
+
+  return standard === null ? null : { ...standard, long_context: longContext };
+}
+
+function isDevinPageCitation(entry: EntryJSON, basis: PriceCell["basis"], evidenceUrl: string | null): boolean {
+  return (
+    entry.provider === DEVIN_PROVIDER &&
+    basis === "per_use" &&
+    evidenceUrl !== null &&
+    normalizeDocsUrl(evidenceUrl, "origin_path_query") === normalizeDocsUrl(DEVIN_PAGE_URL, "origin_path_query")
+  );
 }
 
 /**
@@ -560,6 +681,7 @@ function buildPriceCell(
   meta: V2MetaJSON,
   pendingNotes: readonly PendingNoteConfig[],
   overrideNotice: string | null,
+  devinCheck: DevinPageCheckSnapshot | null,
 ): PriceCell {
   const { entry, evidence } = record;
   const ref = `${entry.provider}/${entry.model}`;
@@ -599,10 +721,11 @@ function buildPriceCell(
   const evidenceUrl: string | null = primaryStmt?.evidence_url ?? null;
   const allowedPriceProviders: string | readonly string[] =
     priceFrom !== null ? [entry.provider, splitRef(priceFrom).provider] : entry.provider;
-  const providerDocsPage =
+  let providerDocsPage =
     source === "provider-docs" || source === "providers.dev"
       ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, allowedPriceProviders)
       : null;
+  let devinDisagreementNote: string | null = null;
   const sourceLabel = labelForSource(source, providerDocsPage);
   const hasConflict = entry.source_conflicts.includes("price");
   const clientDrift = entry.client_drift.includes("price");
@@ -685,6 +808,66 @@ function buildPriceCell(
           ? "missing confirmation date"
           : `older than ${meta.stale_after_days} days`;
       summary = cap(`${refPrefix}hand-cited from provider pricing page; live confirmation is stale (${staleReason}).`);
+    } else if (providerDocsPage === null && devinCheck !== null && isDevinPageCitation(entry, basis, evidenceUrl)) {
+      const freshness = devinCheckFreshness(devinCheck, meta);
+      const readDay = date ?? devinCheck.as_of ?? devinCheck.checked_at;
+      if (devinCheck.status === "unreadable") {
+        status = "explained";
+        summary = cap(`${refPrefix}hand-cited from Devin's models page; latest live price check was unreadable.`);
+      } else if (freshness.stale) {
+        status = "explained";
+        summary = cap(
+          `${refPrefix}hand-cited from Devin's models page; live price check from ${devinCheck.checked_at} is stale (older than ${meta.stale_after_days} days).`,
+        );
+      } else if (freshness.ahead) {
+        status = "explained";
+        summary = cap(
+          `${refPrefix}hand-cited from Devin's models page; live price check date (${devinCheck.checked_at}) is ahead of this dataset.`,
+        );
+      } else {
+        const entryDiffs = devinCheck.differences.filter((item) => item.entry_id === entry.model);
+        if (entryDiffs.length > 0) {
+          const detail = entryDiffs.map((item) => item.message.replace(/\.+$/, "")).join("; ");
+          status = "disagrees";
+          providerDocsPage = {
+            set_id: "devin-page-check",
+            set_name: "Devin models page",
+            url: DEVIN_PAGE_URL,
+            read: readDay,
+            confirmed: null,
+            page_status: "differs",
+          };
+          devinDisagreementNote = `Live check of Devin's models page disagreed (${devinCheck.checked_at}): ${detail}.`;
+          summary = cap(`${refPrefix}live check of Devin's models page reports a difference (${devinCheck.checked_at}): ${detail}.`);
+        } else if (!Object.hasOwn(devinCheck.matched_prices, entry.model)) {
+          status = "explained";
+          summary = cap(
+            `${refPrefix}hand-cited from Devin's models page; entry was not included in the latest live price check (${devinCheck.checked_at}).`,
+          );
+        } else {
+          const currentFp = v2DevinPriceFingerprint(entry.pricing);
+          const checkedFp = devinCheck.matched_prices[entry.model]!;
+          if (currentFp !== null && sameDevinPriceFingerprint(checkedFp, currentFp)) {
+            status = "proved";
+            providerDocsPage = {
+              set_id: "devin-page-check",
+              set_name: "Devin models page",
+              url: DEVIN_PAGE_URL,
+              read: readDay,
+              confirmed: devinCheck.checked_at,
+              page_status: "confirmed",
+            };
+            summary = cap(
+              `${refPrefix}documented via providers.dev and confirmed against Devin's models page (confirmed ${devinCheck.checked_at}${date && date !== devinCheck.checked_at ? `, read ${date}` : ""}).`,
+            );
+          } else {
+            status = "explained";
+            summary = cap(
+              `${refPrefix}hand-cited from Devin's models page; published price differs from the snapshot checked on ${devinCheck.checked_at} and awaits re-check.`,
+            );
+          }
+        }
+      }
     } else if (evidenceUrl !== null && date !== null) {
       status = "explained";
       const staleSuffix = isStaleForMeta(date, meta)
@@ -720,9 +903,11 @@ function buildPriceCell(
     agreement,
     client_drift: clientDrift,
     disagreement_note:
-      status === "disagrees" && disagreementNote === null && providerDocsPage?.page_status === "differs"
+      disagreementNote ??
+      devinDisagreementNote ??
+      (status === "disagrees" && providerDocsPage?.page_status === "differs"
         ? `Provider docs page check status is "differs" (${providerDocsPage.url}).`
-        : disagreementNote,
+        : null),
     pending_note: status === "proved" ? null : pending,
     summary,
     input,
@@ -1535,6 +1720,7 @@ function buildEntryRow(
   meta: V2MetaJSON,
   pendingNotes: readonly PendingNoteConfig[],
   overrideNoticeByRef: ReadonlyMap<string, string>,
+  devinCheck: DevinPageCheckSnapshot | null,
 ): ProofRow {
   const { entry } = record;
   const ref = `${entry.provider}/${entry.model}`;
@@ -1543,7 +1729,7 @@ function buildEntryRow(
   const priceNotice = ownNotice ?? (refTarget ? (overrideNoticeByRef.get(refTarget) ?? null) : null);
 
   const cells: ProofRow["cells"] = {
-    price: buildPriceCell(record, meta, pendingNotes, priceNotice),
+    price: buildPriceCell(record, meta, pendingNotes, priceNotice, devinCheck),
     input_window: buildLimitCell(record, "input_window", meta, pendingNotes, ownNotice),
     max_output: buildLimitCell(record, "max_output", meta, pendingNotes, ownNotice),
     cache_short: buildCacheCell(record, "cache_short", meta, pendingNotes, ownNotice),
@@ -1615,6 +1801,7 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
   const routeLabelOf = (provider: string): string =>
     DEFAULT_ROUTE_LABELS[provider] ?? providerNameById.get(provider) ?? provider;
 
+  const devinCheck = parseDevinCheckSnapshot(dataset.devin_check);
   const overrideNoticeByRef = providerDocsNotAppliedMap(meta);
   const seenRefs = new Set<string>();
   const missingScopeRefs: string[] = [];
@@ -1653,6 +1840,7 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
           meta,
           scope.pending_notes,
           overrideNoticeByRef,
+          devinCheck,
         ),
       );
     }
@@ -1673,6 +1861,7 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
             meta,
             scope.pending_notes,
             overrideNoticeByRef,
+            devinCheck,
           ),
         );
       }
@@ -1726,6 +1915,7 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
         meta,
         scope.pending_notes,
         overrideNoticeByRef,
+        devinCheck,
       );
     });
 
@@ -1807,6 +1997,7 @@ export function buildProofReport(dataset: ProofDataset, scope: ProofScope = DEFA
       providers: [...set.providers],
       pages: set.pages.map((p) => ({ ...p })),
     })),
+    devin_check: summarizeDevinCheck(devinCheck, meta),
     client_consistency: clientConsistency,
     missing_scope_refs: missingScopeRefs,
     summary: {

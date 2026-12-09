@@ -141,6 +141,11 @@ describe("Keep the new snapshot (release review, blocker 3)", () => {
     expect(withWorkday.status, withWorkday.stderr).toBe(0);
     expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: workday");
     expect(git(dir, "status", "--porcelain")).toBe("");
+    write(dir, "data/sources/devin-page-check.json", '{"schema":1}\n');
+    const devinOnly = runKeep(dir);
+    expect(devinOnly.status, devinOnly.stderr).toBe(0);
+    expect(git(dir, "log", "-1", "--format=%s").trim()).toBe("sync: devin-page-check");
+    expect(git(dir, "status", "--porcelain")).toBe("");
   });
 
   it("commits nothing when only a time moved", () => {

@@ -1,7 +1,9 @@
 // The check of providers.dev's Devin prices against Devin's own models page (the owner's decision, 2026-11-30): the page
 // is a check, never a source. providers.dev's hand-checked Devin data (data/authored/providers/devin.yaml,
-// data/authored/overrides/devin.yaml) is the only thing published; every build reads the page (scripts/devin-check.ts)
-// and compares it with the Devin entries just built. The result is one of:
+// data/authored/overrides/devin.yaml) is the only thing published; every build reads the page (scripts/devin-check.ts),
+// compares it with the Devin entries just built, and saves a compact verification snapshot
+// (data/sources/devin-page-check.json) with per-entry fingerprints of providers.dev's checked prices for /docs/proof/.
+// The result is one of:
 // - matches: every entry priced from the page has, on the page, the same list amounts on every reasoning level, the
 //   same long-context rates on every level, its Fast rows the known multiple of it, and its name; and the page prices
 //   no model providers.dev neither publishes nor knows it leaves out;
@@ -55,6 +57,207 @@ export interface DevinCheckResult {
   checked: number;
   /** The page's "as of" date, where it was read. */
   as_of: string | null;
+}
+
+/** Days before an unchanged live Devin price check re-dates its snapshot (mirrors `DOCS_CONFIRM_INTERVAL_DAYS`). */
+export const DEVIN_CONFIRM_INTERVAL_DAYS = 7;
+
+const isIsoCalendarDay = (day: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(day) && new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) === day;
+
+const IsoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine(isIsoCalendarDay, "must be a valid calendar date (YYYY-MM-DD)");
+const NullableRate = z.number().finite().nonnegative().nullable();
+const DevinEntryId = z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/);
+
+export const DevinLongContextFingerprint = z.strictObject({
+  threshold: z.number().int().positive(),
+  input: NullableRate,
+  output: NullableRate,
+  cache_read: NullableRate,
+  cache_write: NullableRate,
+});
+export type DevinLongContextFingerprint = z.infer<typeof DevinLongContextFingerprint>;
+
+/** Canonical fingerprint of providers.dev's published rates that matched Devin's models page. */
+export const DevinPriceFingerprint = z.strictObject({
+  input: NullableRate,
+  output: NullableRate,
+  cache_read: NullableRate,
+  cache_write: NullableRate,
+  long_context: DevinLongContextFingerprint.nullable(),
+});
+export type DevinPriceFingerprint = z.infer<typeof DevinPriceFingerprint>;
+
+/** One difference reported by `checkDevinDetailed`, scoped to an entry id when entry-specific (`null` = page-level). */
+export const DevinEntryDifference = z.strictObject({
+  entry_id: DevinEntryId.nullable(),
+  message: z.string().min(1),
+});
+export type DevinEntryDifference = z.infer<typeof DevinEntryDifference>;
+
+/**
+ * Validated verification snapshot saved to `data/sources/devin-page-check.json`.
+ * Records verification outcome and fingerprints of providers.dev's own checked prices (never raw scraped page rows).
+ */
+export const DevinPageCheckSnapshot = z
+  .strictObject({
+    schema: z.literal(1),
+    status: z.enum(["matches", "differs", "unreadable"]),
+    checked_at: IsoDay,
+    source_url: z.url().regex(/^https?:\/\//i, "must use http(s) scheme"),
+    as_of: IsoDay.nullable(),
+    checked: z.number().int().nonnegative(),
+    matched_ids: z.array(DevinEntryId),
+    matched_prices: z.record(DevinEntryId, DevinPriceFingerprint),
+    differences: z.array(DevinEntryDifference),
+  })
+  .superRefine((snap, ctx) => {
+    const sortedIds = [...new Set(snap.matched_ids)].sort();
+    if (sortedIds.length !== snap.matched_ids.length || snap.matched_ids.some((id, index) => id !== sortedIds[index])) {
+      ctx.addIssue({ code: "custom", path: ["matched_ids"], message: "matched_ids must be sorted and unique" });
+    }
+    const keys = Object.keys(snap.matched_prices).sort();
+    if (keys.length !== sortedIds.length || keys.some((key, index) => key !== sortedIds[index])) {
+      ctx.addIssue({ code: "custom", path: ["matched_prices"], message: "matched_prices keys must match matched_ids exactly" });
+    }
+    if (snap.status === "matches" && snap.differences.length > 0) {
+      ctx.addIssue({ code: "custom", path: ["differences"], message: "matches snapshot cannot contain differences" });
+    }
+    for (const diff of snap.differences) {
+      if (diff.entry_id !== null && Object.hasOwn(snap.matched_prices, diff.entry_id)) {
+        ctx.addIssue({ code: "custom", path: ["matched_prices", diff.entry_id], message: "entry cannot appear in both matched_prices and differences" });
+      }
+    }
+  });
+export type DevinPageCheckSnapshot = z.infer<typeof DevinPageCheckSnapshot>;
+
+export interface DetailedDevinCheckResult {
+  result: DevinCheckResult;
+  matched_ids: string[];
+  matched_prices: Record<string, DevinPriceFingerprint>;
+  entry_differences: DevinEntryDifference[];
+}
+
+/** Whole UTC calendar days from `earlier` to `later` (`YYYY-MM-DD`). */
+export function devinDaysBetween(earlier: string, later: string): number {
+  const toUtcMs = (iso: string): number => {
+    const [year, month, day] = iso.split("-").map(Number) as [number, number, number];
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((toUtcMs(later) - toUtcMs(earlier)) / 86_400_000);
+}
+
+/** Normalize a rate to the same 12-digit precision used during comparison (avoiding `-0`). */
+export function normalizeDevinRate(amount: number | null): number | null {
+  if (amount === null) return null;
+  const rounded = Number(amount.toPrecision(12));
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+/** True when two canonical Devin price fingerprints represent the exact same standard and long-context rates. */
+export function sameDevinPriceFingerprint(a: DevinPriceFingerprint, b: DevinPriceFingerprint): boolean {
+  const sameLongFp =
+    a.long_context === null || b.long_context === null
+      ? a.long_context === b.long_context
+      : a.long_context.threshold === b.long_context.threshold &&
+        same(a.long_context.input, b.long_context.input) &&
+        same(a.long_context.output, b.long_context.output) &&
+        same(a.long_context.cache_read, b.long_context.cache_read) &&
+        same(a.long_context.cache_write, b.long_context.cache_write);
+  return (
+    same(a.input, b.input) &&
+    same(a.output, b.output) &&
+    same(a.cache_read, b.cache_read) &&
+    same(a.cache_write, b.cache_write) &&
+    sameLongFp
+  );
+}
+
+function makeDevinPriceFingerprint(amounts: Amounts, long: Long | null): DevinPriceFingerprint {
+  return {
+    input: normalizeDevinRate(amounts.input),
+    output: normalizeDevinRate(amounts.output),
+    cache_read: normalizeDevinRate(amounts.cache_read),
+    cache_write: normalizeDevinRate(amounts.cache_write),
+    long_context:
+      long === null
+        ? null
+        : {
+            threshold: long.threshold,
+            input: normalizeDevinRate(long.rates.input),
+            output: normalizeDevinRate(long.rates.output),
+            cache_read: normalizeDevinRate(long.rates.cache_read),
+            cache_write: normalizeDevinRate(long.rates.cache_write),
+          },
+  };
+}
+
+/** Convert a detailed Devin check outcome and UTC day (`YYYY-MM-DD`) into a schema-validated snapshot. */
+export function toDevinPageCheckSnapshot(detailed: DetailedDevinCheckResult, checkedAt: string): DevinPageCheckSnapshot {
+  const { result } = detailed;
+  if (result.status === "unreadable") {
+    return DevinPageCheckSnapshot.parse({
+      schema: 1,
+      status: "unreadable",
+      checked_at: checkedAt,
+      source_url: DEVIN_PAGE_URL,
+      as_of: result.as_of,
+      checked: result.checked,
+      matched_ids: [],
+      matched_prices: {},
+      differences: [],
+    });
+  }
+  const matchedIds = [...detailed.matched_ids].sort();
+  const matchedPrices: Record<string, DevinPriceFingerprint> = {};
+  for (const id of matchedIds) matchedPrices[id] = detailed.matched_prices[id]!;
+  return DevinPageCheckSnapshot.parse({
+    schema: 1,
+    status: result.status === "differences" ? "differs" : "matches",
+    checked_at: checkedAt,
+    source_url: DEVIN_PAGE_URL,
+    as_of: result.as_of,
+    checked: result.checked,
+    matched_ids: matchedIds,
+    matched_prices: matchedPrices,
+    differences: detailed.entry_differences.map((item) => ({ entry_id: item.entry_id, message: item.message })),
+  });
+}
+
+function canonicalSnapshotBody(snapshot: DevinPageCheckSnapshot): string {
+  const matchedPrices: Record<string, DevinPriceFingerprint> = {};
+  for (const id of Object.keys(snapshot.matched_prices).sort()) matchedPrices[id] = snapshot.matched_prices[id]!;
+  return JSON.stringify({
+    schema: snapshot.schema,
+    status: snapshot.status,
+    source_url: snapshot.source_url,
+    as_of: snapshot.as_of,
+    checked: snapshot.checked,
+    matched_ids: [...snapshot.matched_ids].sort(),
+    matched_prices: matchedPrices,
+    differences: snapshot.differences,
+  });
+}
+
+/**
+ * Merge a freshly generated Devin verification snapshot with the previously stored one:
+ * - Preserves `previous` untouched when `fresh.status === "unreadable"` so transient fetch glitches do not erase
+ *   either a fresh confirmation or an active `differs` finding.
+ * - Immediately replaces `previous` when status, `as_of`, checked count, matched fingerprints, or differences change.
+ * - Avoids date-only churn for identical `matches` or `differs` results within `intervalDays` (default 7 days).
+ */
+export function mergeDevinCheckSnapshot(
+  previous: DevinPageCheckSnapshot | undefined,
+  fresh: DevinPageCheckSnapshot,
+  options: { force?: boolean; intervalDays?: number } = {},
+): { snapshot: DevinPageCheckSnapshot | undefined; changed: boolean } {
+  if (fresh.status === "unreadable") return { snapshot: previous, changed: false };
+  const intervalDays = options.intervalDays ?? DEVIN_CONFIRM_INTERVAL_DAYS;
+  if (previous !== undefined && !options.force && canonicalSnapshotBody(previous) === canonicalSnapshotBody(fresh)) {
+    const age = devinDaysBetween(previous.checked_at, fresh.checked_at);
+    if (age >= 0 && age < intervalDays) return { snapshot: previous, changed: false };
+  }
+  return { snapshot: fresh, changed: true };
 }
 
 type Amounts = Record<Meter, number | null>;
@@ -173,14 +376,26 @@ const firstRowLine = (model: DevinPageModel, free: readonly string[]): string =>
   return METERS.map((meter) => `${COLUMN[meter]} ${shownAmount(stated(row, meter, free))}`).join(", ");
 };
 
-/** The check. `page` null: the page could not be fetched or read, and `error` says why. */
-export function checkDevin(input: { page: DevinPage | null; error?: string; published: Record<string, PublishedDevinEntry>; known: DevinCheckFile }): DevinCheckResult {
+/** The check, with per-entry match fingerprints and entry-scoped differences for snapshot persistence. */
+export function checkDevinDetailed(input: { page: DevinPage | null; error?: string; published: Record<string, PublishedDevinEntry>; known: DevinCheckFile }): DetailedDevinCheckResult {
   const unreadable: string[] = [];
   const differences: string[] = [];
-  const result = (checked: number, asOf: string | null): DevinCheckResult => ({ status: unreadable.length > 0 ? "unreadable" : differences.length > 0 ? "differences" : "matches", unreadable, differences, checked, as_of: asOf });
+  const entryDifferences: DevinEntryDifference[] = [];
+  const matchedIds: string[] = [];
+  const matchedPrices: Record<string, DevinPriceFingerprint> = {};
+  const finish = (checked: number, asOf: string | null): DetailedDevinCheckResult => ({
+    result: { status: unreadable.length > 0 ? "unreadable" : differences.length > 0 ? "differences" : "matches", unreadable, differences, checked, as_of: asOf },
+    matched_ids: matchedIds,
+    matched_prices: matchedPrices,
+    entry_differences: entryDifferences,
+  });
+  const addGlobalDiff = (line: string): void => {
+    differences.push(line);
+    entryDifferences.push({ entry_id: null, message: line });
+  };
   if (!input.page) {
     unreadable.push(input.error ?? "the page could not be read");
-    return result(0, null);
+    return finish(0, null);
   }
   const { page, known, published } = input;
   const free = page.free_prefixes;
@@ -192,18 +407,31 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
   // a reference) are not compared, but the page starting to price one is a difference.
   const fromPage = Object.values(published)
     .filter((entry) => entry.providers_dev.pricing?.billing === "per_use" && pageEvidence(entry).length > 0)
-    .sort((a, b) => (a.id < b.id ? -1 : 1));
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const fromPageIds = new Set(fromPage.map((entry) => entry.id));
 
   const quotedDays = new Set(fromPage.flatMap((entry) => pageEvidence(entry).map((item) => /Pricing "as of ([A-Z][a-z]+ \d{1,2}, \d{4})"/.exec(item.note ?? "")?.[1]).filter((day): day is string => Boolean(day))));
-  if (quotedDays.size > 0 && !quotedDays.has(dayWords(page.as_of))) differences.push(`"as of" date: page ${dayWords(page.as_of)}, providers.dev ${[...quotedDays].join(", ")}`);
+  if (quotedDays.size > 0 && !quotedDays.has(dayWords(page.as_of))) addGlobalDiff(`"as of" date: page ${dayWords(page.as_of)}, providers.dev ${[...quotedDays].join(", ")}`);
 
   let footnoteDone = false;
   for (const entry of fromPage) {
+    const unreadableBefore = unreadable.length;
+    let entryHasDiff = false;
+    const addEntryDiff = (line: string): void => {
+      entryHasDiff = true;
+      differences.push(line);
+      entryDifferences.push({ entry_id: entry.id, message: line });
+    };
+    const acrossEntry: typeof across = (_out, ...rest) => {
+      const found: string[] = [];
+      across(found, ...rest);
+      for (const line of found) addEntryDiff(line);
+    };
+
     const model = models.get(entry.id);
     const name = entry.name !== entry.id ? entry.name : (model?.family ?? model?.label ?? entry.id);
     if (!priced(model)) {
-      differences.push(`gone from the page: ${name} (${entry.id})`);
+      addEntryDiff(`gone from the page: ${name} (${entry.id})`);
       continue;
     }
     const ours = publishedAmounts(entry);
@@ -218,20 +446,20 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
     if (!pageNames.includes(entry.name)) {
       const checked = known.names[entry.id];
       if (checked === undefined || !pageNames.includes(checked)) {
-        differences.push(`name of ${entry.id}: page ${pageNames.map((item) => `"${item}"`).join(" or ") || "none"}, providers.dev "${entry.name}"${checked === undefined ? "" : ` (checked by hand when the page said "${checked}")`}`);
+        addEntryDiff(`name of ${entry.id}: page ${pageNames.map((item) => `"${item}"`).join(" or ") || "none"}, providers.dev "${entry.name}"${checked === undefined ? "" : ` (checked by hand when the page said "${checked}")`}`);
       }
     }
 
     // Its levels' labels agree on one name (an entry has one name).
     const levelNames = [...new Set(model.rows.map((row) => nameOfLabel(row.label)))];
-    if (levelNames.length > 1) differences.push(`names of ${entry.id}: its levels on the page are named ${levelNames.map((item) => `"${item}"`).join(", ")}`);
+    if (levelNames.length > 1) addEntryDiff(`names of ${entry.id}: its levels on the page are named ${levelNames.map((item) => `"${item}"`).join(", ")}`);
 
     // The rows providers.dev's evidence quotes are still there.
     const quotes = pageEvidence(entry).flatMap(({ note }) => note ? [note] : []);
     const historical = known.historical_pricing?.[entry.id];
     if (historical) quotes.push(historical);
     const quoted = quotedRows(quotes);
-    for (const label of quoted.keys()) if (!model.rows.some((row) => row.label === label)) differences.push(`gone from the page: the row "${label}" of ${name}`);
+    for (const label of quoted.keys()) if (!model.rows.some((row) => row.label === label)) addEntryDiff(`gone from the page: the row "${label}" of ${name}`);
 
     // A dated note: its text is the one the evidence quotes (its dates, its periods, its words), and the table's rates
     // (its promotional ones, not published) are the ones the evidence quotes.
@@ -245,16 +473,16 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
       }
     };
     if (model.unread === null && model.note && !notes.some((text) => periodsOf(text) === periodsOf(model.note!.text))) {
-      differences.push(notes.length > 0 ? `the note of ${name}: page "${model.note.text}", providers.dev quotes "${notes.join('" and "')}"` : `new on the page: a note of ${name}: "${model.note.text}"`);
+      addEntryDiff(notes.length > 0 ? `the note of ${name}: page "${model.note.text}", providers.dev quotes "${notes.join('" and "')}"` : `new on the page: a note of ${name}: "${model.note.text}"`);
     }
-    if (model.unread === null && !model.note && notes.length > 0) differences.push(`gone from the page: the note of ${name} ("${notes[0]}")`);
+    if (model.unread === null && !model.note && notes.length > 0) addEntryDiff(`gone from the page: the note of ${name} ("${notes[0]}")`);
     if (model.note || model.unread !== null) {
       for (const row of model.rows) {
         const hand = quoted.get(row.label);
         if (!hand) continue;
         for (const meter of METERS) {
           const shown = stated(row, meter, free);
-          if (!same(shown, hand[meter])) differences.push(`${row.label} ${COLUMN[meter]}: page ${shownAmount(shown)} (the table, under its note), providers.dev's evidence ${shownAmount(hand[meter])}`);
+          if (!same(shown, hand[meter])) addEntryDiff(`${row.label} ${COLUMN[meter]}: page ${shownAmount(shown)} (the table, under its note), providers.dev's evidence ${shownAmount(hand[meter])}`);
         }
       }
     }
@@ -280,60 +508,75 @@ export function checkDevin(input: { page: DevinPage | null; error?: string; publ
       } else {
         for (const meter of METERS) {
           const amount = list.prices.find(([known]) => known === meter)?.[1] ?? null;
-          if (!same(amount, ours[meter])) differences.push(`${name} ${COLUMN[meter]}: page ${shownAmount(amount)} (the list price of its note), providers.dev ${shownAmount(ours[meter])}`);
+          if (!same(amount, ours[meter])) addEntryDiff(`${name} ${COLUMN[meter]}: page ${shownAmount(amount)} (the list price of its note), providers.dev ${shownAmount(ours[meter])}`);
         }
       }
     } else if (model.unread === null) {
-      for (const meter of METERS) across(differences, name, COLUMN[meter], model.rows, (row) => stated(row, meter, free), () => ours[meter], same, shownAmount);
+      for (const meter of METERS) acrossEntry(differences, name, COLUMN[meter], model.rows, (row) => stated(row, meter, free), () => ours[meter], same, shownAmount);
     }
 
     // The long-context rates, per reasoning level.
     const longs = new Map(model.rows.map((row) => [row.id, pageLong(page, row.id)]));
     for (const value of longs.values()) if (typeof value === "string") unreadable.push(value);
     if (![...longs.values()].some((value) => typeof value === "string")) {
-      across(differences, name, "long-context rates", model.rows, (row) => longs.get(row.id) as Long | null, () => ourLong?.long ?? null, sameLong, longText);
+      acrossEntry(differences, name, "long-context rates", model.rows, (row) => longs.get(row.id) as Long | null, () => ourLong?.long ?? null, sameLong, longText);
     }
-    if (ourLong && !footnoteDone && page.long_context.footnote !== ourLong.footnote) {
-      footnoteDone = true;
-      differences.push(`long-context footnote: page "${page.long_context.footnote}", providers.dev "${ourLong.footnote}"`);
+    if (ourLong && page.long_context.footnote !== ourLong.footnote) {
+      const line = `long-context footnote: page "${page.long_context.footnote}", providers.dev "${ourLong.footnote}"`;
+      entryHasDiff = true;
+      if (!footnoteDone) {
+        footnoteDone = true;
+        differences.push(line);
+      }
+      entryDifferences.push({ entry_id: entry.id, message: line });
     }
 
     // Fast: another id per level, `factor` times its level's row on every charge and on the long-context rates.
     const fast = [models.get(`${entry.id}-fast`), models.get(`${entry.id}-priority`)].find((item) => priced(item));
     const expected = known.fast.models.includes(entry.id);
-    if (fast && !expected) differences.push(`new on the page: Fast rows of ${name} (${fast.rows.map((row) => row.id).join(", ")}): ${firstRowLine(fast, free)}`);
-    else if (!fast && expected) differences.push(`gone from the page: the Fast rows of ${name}`);
+    if (fast && !expected) addEntryDiff(`new on the page: Fast rows of ${name} (${fast.rows.map((row) => row.id).join(", ")}): ${firstRowLine(fast, free)}`);
+    else if (!fast && expected) addEntryDiff(`gone from the page: the Fast rows of ${name}`);
     else if (fast) {
       const factor = known.fast.factor;
       const level = (row: DevinRow): string | null => modelOfRow(row.id).effort;
-      for (const row of fast.rows) if (!model.rows.some((item) => level(item) === level(row))) differences.push(`${row.label}: a Fast row with no standard row at its level`);
+      for (const row of fast.rows) if (!model.rows.some((item) => level(item) === level(row))) addEntryDiff(`${row.label}: a Fast row with no standard row at its level`);
       // Every level providers.dev checked (the rows its evidence quotes; else every level on the page) has its Fast row.
       const checkedLevels = quoted.size > 0 ? model.rows.filter((row) => quoted.has(row.label)) : model.rows;
-      for (const row of checkedLevels) if (!fast.rows.some((item) => level(item) === level(row))) differences.push(`gone from the page: ${row.label} Fast`);
+      for (const row of checkedLevels) if (!fast.rows.some((item) => level(item) === level(row))) addEntryDiff(`gone from the page: ${row.label} Fast`);
       for (const meter of METERS) {
-        across(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
+        acrossEntry(differences, `${name} Fast`, COLUMN[meter], fast.rows, (row) => stated(row, meter, free), () => scaled(ours[meter], factor), same, shownAmount, () => `${shownAmount(scaled(ours[meter], factor))} (${factor} × ${shownAmount(ours[meter])})`);
       }
       const fastLongs = new Map(fast.rows.map((row) => [row.id, pageLong(page, row.id)]));
       for (const value of fastLongs.values()) if (typeof value === "string") unreadable.push(value);
       if (![...fastLongs.values()].some((value) => typeof value === "string")) {
         const want = ourLong ? { threshold: ourLong.long.threshold, rates: Object.fromEntries(METERS.map((meter) => [meter, scaled(ourLong.long.rates[meter], factor)])) as Amounts } : null;
-        across(differences, `${name} Fast`, "long-context rates", fast.rows, (row) => fastLongs.get(row.id) as Long | null, () => want, sameLong, longText, () => (want ? `${longText(want)} (${factor} × its standard rates)` : "none"));
+        acrossEntry(differences, `${name} Fast`, "long-context rates", fast.rows, (row) => fastLongs.get(row.id) as Long | null, () => want, sameLong, longText, () => (want ? `${longText(want)} (${factor} × its standard rates)` : "none"));
       }
+    }
+
+    if (!entryHasDiff && unreadable.length === unreadableBefore && model.unread === null) {
+      matchedIds.push(entry.id);
+      matchedPrices[entry.id] = makeDevinPriceFingerprint(ours, ourLong?.long ?? null);
     }
   }
 
   // The models the page prices that providers.dev does not publish.
   const notPublished = new Set(known.not_published.flatMap((group) => group.ids));
   const companion = (id: string): boolean => [...fromPageIds].some((entry) => id === `${entry}-fast` || id === `${entry}-priority`);
-  for (const model of [...models.values()].sort((a, b) => (a.id < b.id ? -1 : 1))) {
+  for (const model of [...models.values()].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     if (fromPageIds.has(model.id) || companion(model.id) || notPublished.has(model.id) || !priced(model)) continue;
     const name = model.label ?? model.family ?? model.id;
     const other = published[model.id];
-    differences.push(`new on the page: ${name} (${model.id}): ${firstRowLine(model, free)}${other ? "; providers.dev shows another price for it, not from the page" : ""}`);
+    addGlobalDiff(`new on the page: ${name} (${model.id}): ${firstRowLine(model, free)}${other ? "; providers.dev shows another price for it, not from the page" : ""}`);
   }
-  for (const id of [...notPublished].sort()) if (!priced(models.get(id))) differences.push(`gone from the page: ${id} (not published by providers.dev)`);
+  for (const id of [...notPublished].sort()) if (!priced(models.get(id))) addGlobalDiff(`gone from the page: ${id} (not published by providers.dev)`);
 
-  return result(fromPage.length, page.as_of);
+  return finish(fromPage.length, page.as_of);
+}
+
+/** The check. `page` null: the page could not be fetched or read, and `error` says why. */
+export function checkDevin(input: { page: DevinPage | null; error?: string; published: Record<string, PublishedDevinEntry>; known: DevinCheckFile }): DevinCheckResult {
+  return checkDevinDetailed(input).result;
 }
 
 /** The check's section of the run's job summary, in Markdown. */

@@ -73,6 +73,11 @@ function formatTerminalReport(report: ProofReport): string {
     `Rows: ${exact(summary.total_rows)} (${exact(summary.present_rows)} present, ${exact(summary.missing_scope_rows)} missing pinned refs)  Green: ${exact(summary.green_rows)}  Green/Explained: ${exact(summary.green_or_explained_rows)}`,
     `Cells: ${exact(summary.total_cells)}  Disagreement warnings: ${exact(summary.disagreement_warnings)} (${exact(summary.rows_with_disagreement_warning)} rows)  pi.dev drift: ${exact(summary.client_drift_cells)} (${exact(summary.rows_with_client_drift)} rows)`,
     `Provider docs pages: ${exact(summary.provider_docs_pages.confirmed)}/${exact(summary.provider_docs_pages.total)} confirmed (${exact(summary.provider_docs_pages.unchecked)} unchecked, ${exact(summary.provider_docs_pages.unreadable)} unreadable, ${exact(summary.provider_docs_pages.differs)} differs)`,
+    ...(report.devin_check !== null
+      ? [
+          `Devin price check: ${report.devin_check.status} (${report.devin_check.checked_at}, ${exact(report.devin_check.matched)}/${exact(report.devin_check.checked)} matched${report.devin_check.stale ? ", stale" : !report.devin_check.fresh ? ", ahead" : ""})`,
+        ]
+      : []),
     "",
     "Counts by quantity:",
     printTable(

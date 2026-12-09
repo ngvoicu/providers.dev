@@ -2,7 +2,8 @@
 // Build-time / CLI / test helper only: never sends network requests and never imported by `worker/`.
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import type { DevinPageCheckSnapshot } from "../../src/core/devin-check.ts";
 import {
   Entry,
   Evaluations,
@@ -14,6 +15,7 @@ import {
   type ReadingJSON,
 } from "../../src/core/v2/contract.ts";
 import type { ExpandedV2Entry, ProofDataset, V2EvaluationsJSON, V2EvidenceJSON } from "../../src/core/v2/proof-report.ts";
+import { loadDevinPageCheck } from "./devin-check.ts";
 
 function readShardedProvider<T>(dir: string, parse: (value: unknown) => T): Map<string, T> {
   const out = new Map<string, T>();
@@ -47,7 +49,10 @@ const emptyEvaluations = (): V2EvaluationsJSON => ({
  * Load a built v2 snapshot (`data/published/v2`) into the pure `ProofDataset` structure.
  * Optionally restrict provider loading via `providers` (defaults to every catalog provider present).
  */
-export function loadProofDataset(v2Dir: string, options: { providers?: readonly string[] } = {}): ProofDataset {
+export function loadProofDataset(
+  v2Dir: string,
+  options: { providers?: readonly string[]; devinCheck?: DevinPageCheckSnapshot | null } = {},
+): ProofDataset {
   const metaPath = join(v2Dir, "meta.json");
   if (!existsSync(metaPath)) {
     throw new Error(`No built v2 dataset found at ${v2Dir} (missing meta.json). Run \`npm run data\` first.`);
@@ -98,5 +103,13 @@ export function loadProofDataset(v2Dir: string, options: { providers?: readonly 
     };
   }
 
-  return { meta, entries, providers, readings, ...(examples ? { examples } : {}) };
+  const devinCheck = options.devinCheck !== undefined ? options.devinCheck : loadDevinPageCheck(resolve(v2Dir, "../.."));
+  return {
+    meta,
+    entries,
+    providers,
+    readings,
+    ...(examples ? { examples } : {}),
+    ...(devinCheck ? { devin_check: devinCheck } : {}),
+  };
 }
