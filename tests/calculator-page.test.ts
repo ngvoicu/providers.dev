@@ -12,7 +12,9 @@ import { calculatorHref, entryHref } from "../src/core/format.ts";
 import { PI_CACHE_KEEPER_SITE } from "../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX_SITE } from "../src/core/provimux-site.ts";
 import { pageRoute, WORKER_PAGES } from "../src/core/served-pages.ts";
+import { isPacked, packOf, packPath, readTwin } from "../src/core/twin-packs.ts";
 import type { EntryJSON, SummaryJSON } from "../src/core/v2/contract.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
 import { ROOT, askApi, depsFrom } from "./helpers.ts";
 
 /** The script's budget: 44 KiB (45,056 B) as served without compression, 18 KiB (18,432 B) gzipped. */
@@ -393,7 +395,22 @@ describe("the calculator in the build in dist/", () => {
   });
 
   it.skipIf(!ready)("puts the link on exactly the entry pages whose entry prices a cache strategy, worked out from the publication", { timeout: 300_000 }, () => {
-    const at = (JSON.parse(readFileSync(join(published, "meta.json"), "utf8")) as { generated_at: string }).generated_at;
+    const meta = JSON.parse(readFileSync(join(published, "meta.json"), "utf8")) as { dataset_version: string; generated_at: string };
+    const at = meta.generated_at;
+    const generation = v2Generation(meta);
+    const packs = new Map<number, Uint8Array>();
+    const readEntryTwin = (address: string, file: string): string => {
+      if (!isPacked(address)) return readFileSync(file, "utf8");
+      const n = packOf(address);
+      let bytes = packs.get(n);
+      if (!bytes) {
+        bytes = readFileSync(join(built, packPath(generation, n)));
+        packs.set(n, bytes);
+      }
+      const found = readTwin(bytes, address);
+      if (!found) throw new Error(`Missing packed twin ${address} in pack ${n}.`);
+      return Buffer.from(found.markdown).toString("utf8");
+    };
     const want = new Set<string>(), all: string[] = [];
     for (const provider of readdirSync(join(published, "entries"))) {
       for (const shard of readdirSync(join(published, "entries", provider))) {
@@ -406,13 +423,14 @@ describe("the calculator in the build in dist/", () => {
     }
     const differing: string[] = [];
     for (const ref of all) {
-      const file = join(built, `${entryHref(ref).slice(1)}.html`);
+      const href = entryHref(ref);
+      const file = join(built, `${href.slice(1)}.html`);
       if (!existsSync(file)) continue;
       const html = readFileSync(file, "utf8"), link = `<p class="hint"><a href="${calculatorHref(ref)}">Estimate cache cost</a></p>`;
       const has = html.includes(link);
       if (has !== want.has(ref) || html.split("/calculator/?entry=").length !== (has ? 2 : 1)) differing.push(ref);
       // The twin has the same link, as markdown.
-      if (has && !readFileSync(file.replace(/\.html$/, ".md"), "utf8").includes(`[Estimate cache cost](https://providers.dev${calculatorHref(ref)})`)) differing.push(`${ref} (twin)`);
+      if (has && !readEntryTwin(`${href}.md`, file.replace(/\.html$/, ".md")).includes(`[Estimate cache cost](https://providers.dev${calculatorHref(ref)})`)) differing.push(`${ref} (twin)`);
     }
     expect(differing).toEqual([]);
     // Some hundreds of the catalog, never all of it and never none: the count is the data's, not a list in the code.
