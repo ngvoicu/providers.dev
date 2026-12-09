@@ -57,17 +57,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 8.755,
+      "price": 8.24,
       "cache": {
-       "read": 0.8755,
+       "read": 0.824,
        "write": {
-        "5m": 10.94375,
-        "1h": 17.51
+        "5m": 10.3,
+        "1h": 16.48
        }
       }
      },
      "output": {
-      "price": 43.775
+      "price": 41.2
      }
     }
    },
@@ -255,17 +255,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.004,
+      "price": 6.592,
       "cache": {
-       "read": 0.1751,
+       "read": 0.1648,
        "write": {
-        "5m": 8.755,
-        "1h": 14.008
+        "5m": 8.24,
+        "1h": 13.184
        }
       }
      },
      "output": {
-      "price": 35.02
+      "price": 32.96
      }
     }
    },
@@ -352,17 +352,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8755,
+      "price": 0.824,
       "cache": {
-       "read": 0.08755,
+       "read": 0.0824,
        "write": {
-        "5m": 1.094375,
-        "1h": 1.751
+        "5m": 1.03,
+        "1h": 1.648
        }
       }
      },
      "output": {
-      "price": 4.3775
+      "price": 4.12
      }
     }
    },
@@ -574,17 +574,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.3775,
+      "price": 4.12,
       "cache": {
-       "read": 0.43775,
+       "read": 0.412,
        "write": {
-        "5m": 5.471875,
-        "1h": 8.755
+        "5m": 5.15,
+        "1h": 8.24
        }
       }
      },
      "output": {
-      "price": 21.8875
+      "price": 20.6
      }
     }
    },
@@ -671,17 +671,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.3775,
+      "price": 4.12,
       "cache": {
-       "read": 0.43775,
+       "read": 0.412,
        "write": {
-        "5m": 5.471875,
-        "1h": 8.755
+        "5m": 5.15,
+        "1h": 8.24
        }
       }
      },
      "output": {
-      "price": 21.8875
+      "price": 20.6
      }
     }
    },
@@ -768,17 +768,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.3775,
+      "price": 4.12,
       "cache": {
-       "read": 0.43775,
+       "read": 0.412,
        "write": {
-        "5m": 5.471875,
-        "1h": 8.755
+        "5m": 5.15,
+        "1h": 8.24
        }
       }
      },
      "output": {
-      "price": 21.8875
+      "price": 20.6
      }
     }
    },
@@ -865,17 +865,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.502,
+      "price": 3.296,
       "cache": {
-       "read": 0.1751,
+       "read": 0.1648,
        "write": {
-        "5m": 4.3775,
-        "1h": 7.004
+        "5m": 4.12,
+        "1h": 6.592
        }
       }
      },
      "output": {
-      "price": 17.51
+      "price": 16.48
      }
     }
    },
@@ -1066,17 +1066,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.751,
+      "price": 1.648,
       "cache": {
-       "read": 0.1751,
+       "read": 0.1648,
        "write": {
-        "5m": 2.18875,
-        "1h": 3.502
+        "5m": 2.06,
+        "1h": 3.296
        }
       }
      },
      "output": {
-      "price": 8.755
+      "price": 8.24
      }
     }
    },
@@ -1163,17 +1163,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.751,
+      "price": 1.648,
       "cache": {
-       "read": 0.08755,
+       "read": 0.0824,
        "write": {
-        "5m": 2.18875,
-        "1h": 3.502
+        "5m": 2.06,
+        "1h": 3.296
        }
       }
      },
      "output": {
-      "price": 8.755
+      "price": 8.24
      }
     }
    },
@@ -1600,6 +1600,156 @@
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
+  },
+  "ergo-1.0": {
+   "id": "ergo-1.0",
+   "name": "Ergo 1.0",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.927,
+      "cache": {
+       "read": 0.02781
+      }
+     },
+     "output": {
+      "price": 2.781
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
+   "recommended_api": "chat-completions"
+  },
+  "gemini-3-pro-image": {
+   "id": "gemini-3-pro-image",
+   "name": "Nano Banana Pro",
+   "description": "Nano Banana Pro for higher-fidelity image generation and design-heavy edits",
+   "type": "image",
+   "family": "nano-banana-pro",
+   "canonical_id": "google/gemini-3-pro-image",
+   "release_date": "2026-05-28",
+   "limit": {
+    "context": 65536,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.648
+     },
+     "output": {
+      "price": 9.888
+     }
+    },
+    "image": {
+     "output": {
+      "price": 98.88
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.saygm.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-01",
+   "last_updated": "2026-05-28",
+   "recommended_api": "generate-content"
   },
   "gemini-3.1-flash-image": {
    "id": "gemini-3.1-flash-image",
@@ -2548,6 +2698,310 @@
    "last_updated": "2026-11-10",
    "recommended_api": "generate-content"
   },
+  "gemini-4-hydrogen": {
+   "id": "gemini-4-hydrogen",
+   "name": "Gemini 4 Hydrogen",
+   "description": "Google's Gemini 4 model for everyday coding and agentic workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-hydrogen",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.236,
+      "cache": {
+       "read": 0.0618
+      }
+     },
+     "output": {
+      "price": 6.18
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.236
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.saygm.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-12",
+   "recommended_api": "generate-content"
+  },
+  "gemini-4-neon": {
+   "id": "gemini-4-neon",
+   "name": "Gemini 4 Neon",
+   "description": "Google's Gemini 4 model for fast, frontier-level coding, knowledge work and science workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-neon",
+   "release_date": "2026-11-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.472,
+      "cache": {
+       "read": 0.1236
+      }
+     },
+     "output": {
+      "price": 12.36
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 2.472
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.saygm.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-18",
+   "recommended_api": "generate-content"
+  },
+  "gemini-nano-banana-2.1": {
+   "id": "gemini-nano-banana-2.1",
+   "name": "Nano Banana 2.1",
+   "description": "Image model for prompt-driven generation, multi-turn editing, and visual design workflows",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-2.1",
+   "release_date": "2026-10-06",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.236
+     },
+     "output": {
+      "price": 6.18
+     }
+    },
+    "image": {
+     "output": {
+      "price": 24.72
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "application/pdf"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.saygm.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-06",
+   "recommended_api": "generate-content"
+  },
   "gemma-4-31b-turbo-tee": {
    "id": "gemma-4-31b-turbo-tee",
    "name": "Gemma 4 31B Turbo TEE",
@@ -2925,6 +3379,88 @@
   "glm-5.3-flash": {
    "id": "glm-5.3-flash",
    "name": "GLM-5.3-Flash",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.146775,
+      "cache": {
+       "read": 0.029355
+      }
+     },
+     "output": {
+      "price": 0.48925
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5.3-flash-tee": {
+   "id": "glm-5.3-flash-tee",
+   "name": "GLM-5.3-Flash TEE",
    "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
    "type": "chat",
    "family": "glm-flash",
@@ -4648,6 +5184,272 @@
    "last_updated": "2026-10-26",
    "recommended_api": "responses"
   },
+  "gpt-6.2-astra": {
+   "id": "gpt-6.2-astra",
+   "name": "GPT-6.2 Astra",
+   "description": "A frontier reasoning model for coding, computer use, and professional work such as slides, spreadsheets, and documents.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.2-astra",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024,
+      "max_breakpoints": 4
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 7.9928,
+      "cache": {
+       "read": 0.39964,
+       "write": 9.991
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 15.9856,
+        "cache": {
+         "read": 0.79928,
+         "write": 19.982
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 39.964,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 59.946
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-11-17",
+   "recommended_api": "responses"
+  },
+  "gpt-6.2-sol": {
+   "id": "gpt-6.2-sol",
+   "name": "GPT-6.2 Sol",
+   "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
+   "type": "chat",
+   "family": "gpt-sol",
+   "canonical_id": "openai/gpt-6.2-sol",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024,
+      "max_breakpoints": 4
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.9982,
+      "cache": {
+       "read": 0.09991,
+       "write": 2.49775
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 3.9964,
+        "cache": {
+         "read": 0.19982,
+         "write": 4.9955
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 9.991,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 14.9865
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": []
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-11-17",
+   "recommended_api": "responses"
+  },
   "gpt-oss-20b": {
    "id": "gpt-oss-20b",
    "name": "GPT OSS 20B",
@@ -5384,6 +6186,84 @@
      "video/quicktime",
      "video/x-flv",
      "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.saygm.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "qwen3.8-27b-tee": {
+   "id": "qwen3.8-27b-tee",
+   "name": "Qwen3.8 27B TEE",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.19469472,
+      "cache": {
+       "read": 0.019469472
+      }
+     },
+     "output": {
+      "price": 1.4602104
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
     ],
     "output": [
      "text"

@@ -6942,6 +6942,7 @@
    "type": "chat",
    "family": "gemini-robotics-er",
    "canonical_id": "google/gemini-robotics-er-2-preview",
+   "status": "beta",
    "release_date": "2026-07-30",
    "limit": {
     "context": 131072,
@@ -7528,7 +7529,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -7635,7 +7640,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -7720,7 +7729,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "max"
+     }
     }
    },
    "cost": {
@@ -8665,7 +8678,6 @@
    "type": "chat",
    "family": "grok",
    "canonical_id": "xai/grok-4.7",
-   "status": "beta",
    "release_date": "2026-09-21",
    "limit": {
     "context": 524288,

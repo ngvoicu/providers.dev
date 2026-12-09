@@ -4723,13 +4723,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.8688,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5217
      }
     }
    },
@@ -4795,9 +4795,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2956,
+      "price": 0.2007,
       "cache": {
-       "read": 0.3
+       "read": 0.2
       }
      },
      "output": {
@@ -29283,15 +29283,15 @@
    "canonical_id": "tencent/hy4-preview",
    "release_date": "2026-08-28",
    "limit": {
-    "context": 1048576,
+    "context": 1024000,
     "input": 983040,
-    "output": 262144
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -29301,7 +29301,6 @@
      "supported": true,
      "effort": [
       "none",
-      "low",
       "high"
      ]
     }
@@ -29315,7 +29314,8 @@
       }
      },
      "output": {
-      "price": 2.501
+      "price": 2.501,
+      "reasoning": 0
      }
     }
    },
@@ -32119,13 +32119,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 0.9394,
       "cache": {
-       "read": 0.26
+       "read": 0.17446
       }
      },
      "output": {
-      "price": 4.4
+      "price": 2.9524
      }
     }
    },
@@ -33514,9 +33514,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2956,
+      "price": 0.2007,
       "cache": {
-       "read": 0.3
+       "read": 0.2
       }
      },
      "output": {

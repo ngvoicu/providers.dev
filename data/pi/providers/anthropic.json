@@ -298,8 +298,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true,
@@ -471,8 +471,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsStrictTools": true
    },
    "promptCache": {
@@ -517,8 +517,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true,
     "supportsStrictTools": true
@@ -565,8 +565,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true,
@@ -619,8 +619,8 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true,
@@ -712,8 +712,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsStrictTools": true
    },
    "promptCache": {
@@ -763,8 +763,8 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true,
     "supportsMidConvoSystemMessages": true,
     "supportsMidConvoToolChanges": true,

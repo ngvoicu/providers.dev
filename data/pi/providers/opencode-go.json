@@ -68,8 +68,8 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true
    },
    "inputLimits": {
@@ -359,7 +359,6 @@
    "maxTokens": 128000,
    "compat": {
     "sessionAffinityFormat": "openai-nosession",
-    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true
    },
@@ -414,7 +413,6 @@
    "maxTokens": 128000,
    "compat": {
     "sessionAffinityFormat": "openai-nosession",
-    "supportsTemperature": "effort-none",
     "supportsMidConvoSystemMessages": true,
     "supportsAdditionalTools": true
    },

@@ -372,7 +372,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -416,7 +415,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true
    },
@@ -464,8 +462,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -508,7 +505,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true
    },
@@ -556,8 +552,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -603,8 +598,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -724,8 +718,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true
    },
    "inputLimits": {
@@ -781,8 +775,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -825,7 +818,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -869,7 +861,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true
    },
@@ -914,7 +905,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
     "supportsMidConvoEffort": true
    },
@@ -1184,8 +1174,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
-    "forceAdaptiveThinking": true
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
    },
    "inputLimits": {
     "images": {
@@ -1231,8 +1221,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -1275,8 +1264,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
-    "forceAdaptiveThinking": true
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
    },
    "inputLimits": {
     "images": {
@@ -1322,8 +1311,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -1366,8 +1354,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
-    "forceAdaptiveThinking": true
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
    },
    "inputLimits": {
     "images": {
@@ -1410,8 +1398,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true
    },
    "inputLimits": {
@@ -1458,8 +1446,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -1505,8 +1492,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -1669,8 +1655,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
-    "forceAdaptiveThinking": true
+    "forceAdaptiveThinking": true,
+    "supportsTemperature": false
    },
    "inputLimits": {
     "images": {
@@ -1713,8 +1699,8 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true,
+    "supportsTemperature": false,
     "supportsMidConvoEffort": true
    },
    "inputLimits": {
@@ -1761,8 +1747,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -1808,8 +1793,7 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "cacheControlFormat": "anthropic",
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -2556,8 +2540,8 @@
     "text"
    ],
    "cost": {
-    "input": 0.89,
-    "output": 1.5069,
+    "input": 0.84852,
+    "output": 1.5358,
     "cacheRead": 0.2,
     "cacheWrite": 0
    },
@@ -2591,9 +2575,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.2816,
+    "input": 0.1449,
     "output": 4.4,
-    "cacheRead": 0.28,
+    "cacheRead": 0.14,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -2776,7 +2760,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "requiresReasoningContentOnAssistantMessages": true
    },
    "inputLimits": {
@@ -3549,8 +3532,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -3685,8 +3667,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -3776,8 +3757,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -3867,8 +3847,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7576,8 +7555,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7622,8 +7600,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7668,8 +7645,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7714,8 +7690,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7760,8 +7735,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7806,8 +7780,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7852,8 +7825,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7898,8 +7870,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7944,8 +7915,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -7990,8 +7960,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8036,8 +8005,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8082,8 +8050,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8128,8 +8095,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8165,8 +8131,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -8214,8 +8179,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8260,8 +8224,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8306,8 +8269,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8352,8 +8314,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8398,8 +8359,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8454,7 +8414,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -8501,7 +8460,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -8547,8 +8505,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8593,8 +8550,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8639,8 +8595,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8695,7 +8650,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -8750,8 +8704,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8805,8 +8758,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8861,7 +8813,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -8916,8 +8867,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -8971,8 +8921,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9026,8 +8975,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9081,8 +9029,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9137,7 +9084,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -9192,8 +9138,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9247,8 +9192,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9302,8 +9246,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9358,7 +9301,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -9413,8 +9355,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9468,8 +9409,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9523,8 +9463,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9579,7 +9518,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -9634,8 +9572,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9689,8 +9626,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9744,8 +9680,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9790,8 +9725,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9846,7 +9780,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -9901,8 +9834,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -9956,8 +9888,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10011,8 +9942,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10067,7 +9997,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -10122,8 +10051,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10177,8 +10105,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10232,8 +10159,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10288,7 +10214,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -10343,8 +10268,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10398,8 +10322,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10453,8 +10376,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10509,7 +10431,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -10564,8 +10485,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10619,8 +10539,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10674,8 +10593,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10730,7 +10648,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -10785,8 +10702,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10840,8 +10756,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10895,8 +10810,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -10951,7 +10865,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -11006,8 +10919,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11061,8 +10973,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11116,8 +11027,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11172,7 +11082,6 @@
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
     "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false,
     "supportsMidConvoSystemMessages": true
    },
    "inputLimits": {
@@ -11227,8 +11136,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11282,8 +11190,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11337,8 +11244,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11424,8 +11330,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11628,8 +11533,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11668,8 +11572,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -11708,8 +11611,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -13974,8 +13876,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -14029,8 +13930,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -14084,8 +13984,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -14130,8 +14029,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -14166,8 +14064,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    }
   },
   "stepfun/step-3.7-flash": {
@@ -14373,40 +14270,6 @@
       "jpegQuality": 80
      }
     }
-   }
-  },
-  "tencent/hy4-preview": {
-   "type": "chat",
-   "id": "tencent/hy4-preview",
-   "name": "Tencent: Hy4 preview",
-   "api": "openai-completions",
-   "baseUrl": "https://openrouter.ai/api/v1",
-   "provider": "openrouter",
-   "reasoning": true,
-   "thinkingLevelMap": {
-    "off": "none",
-    "minimal": null,
-    "low": "low",
-    "medium": null,
-    "high": "high",
-    "xhigh": null,
-    "max": null
-   },
-   "input": [
-    "text"
-   ],
-   "cost": {
-    "input": 0.834,
-    "output": 2.501,
-    "cacheRead": 0.042,
-    "cacheWrite": 0
-   },
-   "contextWindow": 1048576,
-   "maxTokens": 262144,
-   "compat": {
-    "thinkingFormat": "openrouter",
-    "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true
    }
   },
   "thinkingmachines/inkling": {
@@ -15643,9 +15506,9 @@
     "text"
    ],
    "cost": {
-    "input": 1.4,
-    "output": 4.4,
-    "cacheRead": 0.26,
+    "input": 0.9394,
+    "output": 2.9524,
+    "cacheRead": 0.17446,
     "cacheWrite": 0
    },
    "contextWindow": 202752,
@@ -16153,7 +16016,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -16206,7 +16068,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -16250,7 +16111,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -16294,7 +16154,6 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsTemperature": false,
     "forceAdaptiveThinking": true
    },
    "inputLimits": {
@@ -16385,8 +16244,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -16420,9 +16278,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.2816,
-    "output": 4.4,
-    "cacheRead": 0.28,
+    "input": 0.14388,
+    "output": 0.43164,
+    "cacheRead": 0.004578,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -16824,8 +16682,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -16879,8 +16736,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -16925,8 +16781,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -16980,8 +16835,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {
@@ -17035,8 +16889,7 @@
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
-    "sendSessionAffinityHeaders": true,
-    "supportsTemperature": false
+    "sendSessionAffinityHeaders": true
    },
    "inputLimits": {
     "images": {

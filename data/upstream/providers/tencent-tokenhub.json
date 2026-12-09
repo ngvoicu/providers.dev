@@ -3087,6 +3087,7 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5-preview",
+   "status": "deprecated",
    "release_date": "2026-09-16",
    "limit": {
     "context": 1000000,

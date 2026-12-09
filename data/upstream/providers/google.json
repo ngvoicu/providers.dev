@@ -6856,6 +6856,7 @@
    "type": "chat",
    "family": "gemini-robotics-er",
    "canonical_id": "google/gemini-robotics-er-2-preview",
+   "status": "beta",
    "release_date": "2026-07-30",
    "limit": {
     "context": 131072,
@@ -7060,6 +7061,7 @@
    "type": "realtime",
    "family": "gemini-robotics-er-live",
    "canonical_id": "google/gemini-robotics-er-2-streaming-preview",
+   "status": "beta",
    "release_date": "2026-07-30",
    "limit": {
     "context": 131072,
@@ -7618,7 +7620,7 @@
    "type": "realtime",
    "family": "lyria-realtime",
    "canonical_id": "google/lyria-realtime-exp",
-   "status": "alpha",
+   "status": "deprecated",
    "release_date": "2025-05-20",
    "limit": {
     "context": 1048576,

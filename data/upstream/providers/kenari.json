@@ -5008,6 +5008,80 @@
    "last_updated": "2026-11-09",
    "recommended_api": "chat-completions"
   },
+  "muse-ember-1-1": {
+   "id": "muse-ember-1-1",
+   "name": "Muse Ember 1.1",
+   "description": "Muse Ember 1.1 is Meta's efficient reasoning model for high-volume agent work: tool calls, coding subtasks, routing, extraction, and document and image understanding. It improves agentic task completion over Muse Ember 1.0.",
+   "type": "chat",
+   "family": "muse-ember",
+   "canonical_id": "meta/muse-ember-1.1",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048576,
+    "output": 524288
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0429,
+      "cache": {
+       "read": 0.0014
+      }
+     },
+     "output": {
+      "price": 0.1571
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "image",
+     "application/pdf",
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "muse-image": {
    "id": "muse-image",
    "name": "Muse Image",

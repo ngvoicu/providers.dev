@@ -276,7 +276,6 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -314,7 +313,6 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -352,7 +350,6 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -390,7 +387,6 @@
     "off": null
    },
    "compat": {
-    "supportsTemperature": false,
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -425,10 +421,9 @@
    "contextWindow": 400000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none"
+    "off": null
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -463,11 +458,10 @@
    "contextWindow": 400000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -506,7 +500,6 @@
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -541,11 +534,10 @@
    "contextWindow": 400000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -589,11 +581,10 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -628,11 +619,10 @@
    "contextWindow": 400000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -667,11 +657,10 @@
    "contextWindow": 400000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -719,7 +708,6 @@
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -763,11 +751,10 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -817,7 +804,6 @@
     "low": null
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -857,7 +843,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -901,12 +886,11 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh",
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -950,12 +934,11 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh",
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -999,12 +982,11 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "thinkingLevelMap": {
-    "off": "none",
+    "off": null,
     "xhigh": "xhigh",
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1057,7 +1039,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1105,7 +1086,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1153,7 +1133,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1206,7 +1185,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1259,7 +1237,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1312,7 +1289,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1360,7 +1336,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1413,7 +1388,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1466,7 +1440,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1514,7 +1487,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1567,7 +1539,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1615,7 +1586,6 @@
     "max": "max"
    },
    "compat": {
-    "supportsTemperature": "effort-none",
     "supportsOpenAIGrammarTools": true
    },
    "inputLimits": {
@@ -1720,9 +1690,6 @@
    },
    "contextWindow": 200000,
    "maxTokens": 100000,
-   "compat": {
-    "supportsTemperature": false
-   },
    "inputLimits": {
     "images": {
      "resize": {
@@ -1754,9 +1721,6 @@
    },
    "contextWindow": 200000,
    "maxTokens": 100000,
-   "compat": {
-    "supportsTemperature": false
-   },
    "inputLimits": {
     "images": {
      "resize": {

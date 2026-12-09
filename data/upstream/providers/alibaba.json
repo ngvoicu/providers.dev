@@ -3547,6 +3547,73 @@
    "last_updated": "2026-09-21",
    "recommended_api": "transcriptions"
   },
+  "qwen-audio-3.1-asr-flash-filetrans": {
+   "id": "qwen-audio-3.1-asr-flash-filetrans",
+   "name": "Qwen-Audio-3.1-ASR Flash Filetrans",
+   "description": "Async speech recognition model for long recordings up to 12 hours, with dialect support and speaker diarization",
+   "type": "transcription",
+   "family": "qwen-asr-flash",
+   "canonical_id": "alibaba/qwen-audio-3.1-asr-flash-filetrans",
+   "release_date": "2026-09-21",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0.47
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-21",
+   "recommended_api": "transcriptions"
+  },
   "qwen-audio-3.1-tts-flash": {
    "id": "qwen-audio-3.1-tts-flash",
    "name": "Qwen-Audio-3.1-TTS Flash",
@@ -3604,6 +3671,67 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-12",
+   "recommended_api": "speech"
+  },
+  "qwen-audio-3.1-tts-next": {
+   "id": "qwen-audio-3.1-tts-next",
+   "name": "Qwen-Audio-3.1-TTS Next",
+   "description": "Audio generation model producing speech, dialogue, sound effects and ambience from text and reference audio",
+   "type": "speech",
+   "family": "qwen-tts",
+   "canonical_id": "alibaba/qwen-audio-3.1-tts-next",
+   "release_date": "2026-10-22",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.93
+     }
+    },
+    "audio": {
+     "output": {
+      "price": 1.87
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/ogg"
+    ],
+    "output": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "path": "/services/audio/tts/SpeechSynthesizer",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-22",
    "recommended_api": "speech"
   },
   "qwen-audio-3.1-tts-plus": {

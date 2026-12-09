@@ -2345,16 +2345,19 @@
   "@cf/thinkingmachines/inkling-2-small": {
    "id": "@cf/thinkingmachines/inkling-2-small",
    "name": "Inkling 2 Small",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
    "type": "chat",
-   "family": "inkling",
-   "release_date": "2026-11-09",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
    "limit": {
     "context": 1048576,
     "output": 1048576
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -2416,7 +2419,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-11-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "@cf/zai-org/glm-4.7-flash": {

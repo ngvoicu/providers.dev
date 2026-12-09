@@ -995,6 +995,215 @@
    "last_updated": "2026-08-03",
    "recommended_api": "chat-completions"
   },
+  "alibaba/wan-2.7-i2v": {
+   "id": "alibaba/wan-2.7-i2v",
+   "name": "Wan 2.7 I2V",
+   "description": "Video model for text, image and reference to video, with mixed image and video references and voice timbre cloning",
+   "type": "video",
+   "family": "wan",
+   "canonical_id": "alibaba/wan2.7",
+   "release_date": "2026-04-03",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.1,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.15
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-04-03",
+   "recommended_api": "workers-ai-run"
+  },
+  "alibaba/wan-3.0": {
+   "id": "alibaba/wan-3.0",
+   "name": "Wan 3.0 Video",
+   "description": "All-in-one video model for reference, editing and image-to-video generation with audio, up to 30 seconds",
+   "type": "video",
+   "family": "wan",
+   "canonical_id": "alibaba/wan3.0-video",
+   "release_date": "2026-08-06",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.05,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.1
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.2
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-06",
+   "recommended_api": "workers-ai-run"
+  },
+  "alibaba/wan-3.0-prime": {
+   "id": "alibaba/wan-3.0-prime",
+   "name": "Wan 3.0 Prime Video",
+   "description": "High-speed Wan3.0 video model with the same four-modal references, up to 30 seconds",
+   "type": "video",
+   "family": "wan",
+   "canonical_id": "alibaba/wan3.0-video-prime",
+   "release_date": "2026-08-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.068,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720P"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080P"
+         }
+        },
+        "price": 0.28
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "video/mp4"
+    ]
+   },
+   "api": {
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai",
+     "sdk": {
+      "aisdk": "ai-gateway-provider"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-08-20",
+   "recommended_api": "workers-ai-run"
+  },
   "anthropic/claude-fable-5": {
    "id": "anthropic/claude-fable-5",
    "name": "Claude Fable 5",

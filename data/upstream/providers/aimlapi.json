@@ -3652,13 +3652,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.5,
+      "price": 0.75,
       "cache": {
-       "read": 0.15
+       "read": 0.075
       }
      },
      "output": {
-      "price": 7.5
+      "price": 3.75
      }
     }
    },
@@ -5638,73 +5638,6 @@
    "open_weights": true,
    "knowledge": "2024-07",
    "last_updated": "2024-07-18",
-   "recommended_api": "chat-completions"
-  },
-  "mistralai/mistral-saba": {
-   "id": "mistralai/mistral-saba",
-   "name": "Saba",
-   "description": "Mistral model for multilingual chat, reasoning, and tool-assisted workflows",
-   "type": "chat",
-   "family": "mistral",
-   "canonical_id": "mistral/mistral-saba",
-   "release_date": "2025-02-17",
-   "limit": {
-    "context": 32768,
-    "output": 26214
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2116,
-      "cache": {
-       "read": 0.02116
-      }
-     },
-     "output": {
-      "price": 0.6348
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.aimlapi.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-02-17",
    "recommended_api": "chat-completions"
   },
   "mistralai/mistral-small-24b-instruct-2501": {

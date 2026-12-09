@@ -301,8 +301,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -446,8 +445,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -486,8 +484,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -526,8 +523,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -640,8 +636,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -680,8 +675,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -849,8 +843,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -927,8 +920,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -967,8 +959,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1007,8 +998,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1047,8 +1037,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1161,8 +1150,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1201,8 +1189,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1283,8 +1270,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1323,8 +1309,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1570,8 +1555,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1683,8 +1667,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1723,8 +1706,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1763,8 +1745,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1803,8 +1784,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1917,8 +1897,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -1957,8 +1936,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2249,8 +2227,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2362,8 +2339,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2402,8 +2378,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2442,8 +2417,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2482,8 +2456,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2596,8 +2569,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2636,8 +2608,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -2767,8 +2738,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -2815,8 +2785,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -2863,8 +2832,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -2911,8 +2879,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -2959,8 +2926,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3007,8 +2973,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3055,8 +3020,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3103,8 +3067,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3151,8 +3114,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3199,8 +3161,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3508,9 +3469,6 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 128000,
-   "compat": {
-    "supportsTemperature": false
-   },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
     "max": "max"
@@ -3547,9 +3505,6 @@
    },
    "contextWindow": 1000000,
    "maxTokens": 128000,
-   "compat": {
-    "supportsTemperature": false
-   },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
     "max": "max"
@@ -3677,8 +3632,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3725,8 +3679,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -3840,8 +3793,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -3880,8 +3832,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -3920,8 +3871,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -3960,8 +3910,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -4074,8 +4023,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -4755,8 +4703,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -4803,8 +4750,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -4851,8 +4797,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -4899,8 +4844,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -4947,8 +4891,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -4995,8 +4938,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5043,8 +4985,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5091,8 +5032,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5139,8 +5079,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5187,8 +5126,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5235,8 +5173,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5283,8 +5220,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -5982,8 +5918,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6127,8 +6062,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6167,8 +6101,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6207,8 +6140,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6247,8 +6179,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6361,8 +6292,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6401,8 +6331,7 @@
    "contextWindow": 1000000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh",
@@ -6688,8 +6617,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6736,8 +6664,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6784,8 +6711,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6832,8 +6758,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6880,8 +6805,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6928,8 +6852,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -6976,8 +6899,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -7024,8 +6946,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -7072,8 +6993,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -7120,8 +7040,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -7168,8 +7087,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"
@@ -7216,8 +7134,7 @@
    "contextWindow": 1050000,
    "maxTokens": 128000,
    "compat": {
-    "supportsStrictMode": true,
-    "supportsTemperature": false
+    "supportsStrictMode": true
    },
    "thinkingLevelMap": {
     "xhigh": "xhigh"

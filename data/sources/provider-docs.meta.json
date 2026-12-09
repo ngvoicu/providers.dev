@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-09T11:09:59.270Z",
+ "checked_at": "2026-12-09T18:00:36.165Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-09T11:09:59.270Z",
+   "checked_at": "2026-12-09T18:00:36.165Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -13,7 +13,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "97b187fef4549c13ccfe79465e9d70bd0f1820c6107a0bb4dabca4521fea1b5a",
+     "content_sha256": "2e036d09b812e55b1c391e08d1fefd58736ebed1c08412ccc008c1e2123702b4",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-09T11:09:59.270Z",
+   "checked_at": "2026-12-09T18:00:36.165Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -130,7 +130,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8b1565b2169d60cf49291d9d714093dcb4373207622073abf92016c087f489ec",
+     "content_sha256": "3712fbfdeeb4e8602e9c40d46c604100937d135bb83377a8efcee66f8dc0fcaa",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-09T11:09:59.270Z",
+   "checked_at": "2026-12-09T18:00:36.165Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",

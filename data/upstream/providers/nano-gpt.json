@@ -3051,69 +3051,6 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
-  "TEE/gemma4-31b-heretic": {
-   "id": "TEE/gemma4-31b-heretic",
-   "name": "Gemma 4 31B Heretic TEE",
-   "description": "Gemma 4 31B Heretic by coder3101, a decensored version of Google's Gemma 4 31B instruction-tuned model with image input, tool calling, structured output and optional reasoning, and a 131,072-token context. Runs inside a TEE (Trusted Execution Environment): each request is encrypted to an enclave instance whose attestation and measurements are verified first, and the model is unavailable while no measurement review covers its instances.",
-   "type": "chat",
-   "family": "gemma",
-   "release_date": "2026-12-01",
-   "limit": {
-    "context": 131072,
-    "input": 131072,
-    "output": 65536
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.12,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.37
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-12-01",
-   "recommended_api": "chat-completions"
-  },
   "TEE/gemma4-31b:thinking": {
    "id": "TEE/gemma4-31b:thinking",
    "name": "Gemma 4 31B Thinking TEE",
@@ -16712,13 +16649,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.07,
       "cache": {
-       "read": 0.03825
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.24
      }
     }
    },
@@ -17088,72 +17025,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-16",
-   "recommended_api": "chat-completions"
-  },
-  "heabsy/qwen4-35b-a3b-unc-fast": {
-   "id": "heabsy/qwen4-35b-a3b-unc-fast",
-   "name": "Qwen4 35B A3B Uncensored Fast by Heabsy",
-   "description": "Heabsy's NVFP4 uncensored build of Qwen4 35B A3B (heabsy/Qwen4-35B-A3B-Uncensored), hosted in the US. Supports text and image input, tool calling, JSON output, optional toggleable reasoning (off by default), and a 1M-token context window with up to 131,072 output tokens. This named build is separate from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored TEE.",
-   "type": "chat",
-   "release_date": "2026-12-07",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.181,
-      "cache": {
-       "read": 0.0181
-      }
-     },
-     "output": {
-      "price": 1.0952
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-07",
    "recommended_api": "chat-completions"
   },
   "hemmingway/hemmingway-1": {
@@ -18436,13 +18307,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.33,
       "cache": {
-       "read": 0.017
+       "read": 0.066
       }
      },
      "output": {
-      "price": 0.25
+      "price": 0.99
      }
     }
    },
@@ -30517,6 +30388,76 @@
    "last_updated": "2026-11-02",
    "recommended_api": "chat-completions"
   },
+  "orca/orcacyber-qwen4-35b-a3b": {
+   "id": "orca/orcacyber-qwen4-35b-a3b",
+   "name": "OrcaCyber Qwen4 35B A3B",
+   "description": "An OrcaCyber model built on Qwen4 35B A3B (35B total, 3B active parameters) for authorized security research, vulnerability analysis, code auditing, and tool use. Accepts text and inline images, with optional reasoning and selectable effort. Supports a 1,048,576-token context window and up to 65,536 output tokens. Offensive work is permitted only within an authorized security engagement.",
+   "type": "chat",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 1048064,
+    "input": 1048064,
+    "output": 65536
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.18,
+      "cache": {
+       "read": 0.009
+      }
+     },
+     "output": {
+      "price": 1.08
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "orca/orcacyber-step-5-preview": {
    "id": "orca/orcacyber-step-5-preview",
    "name": "OrcaCyber Step 5 Preview",
@@ -36537,8 +36478,8 @@
    "canonical_id": "alibaba/qwen4-35b-a3b",
    "release_date": "2026-12-04",
    "limit": {
-    "context": 262144,
-    "input": 262144,
+    "context": 1048576,
+    "input": 1048576,
     "output": 32768
    },
    "capabilities": {

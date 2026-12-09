@@ -15,8 +15,9 @@
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
    "release_date": "2026-07-31",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -85,8 +86,9 @@
    "canonical_id": "deepseek/deepseek-v4-pro-0813",
    "release_date": "2026-08-13",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -154,8 +156,9 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash",
    "release_date": "2026-09-10",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -236,8 +239,9 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash",
    "release_date": "2026-09-10",
    "limit": {
-    "context": 1000000,
-    "output": 384000
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -748,7 +752,8 @@
    "canonical_id": "zhipuai/glm-5.3-flash",
    "release_date": "2026-08-26",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {
@@ -826,7 +831,8 @@
    "canonical_id": "zhipuai/glm-5.4",
    "release_date": "2026-11-23",
    "limit": {
-    "context": 1000000,
+    "context": 1048576,
+    "input": 1048576,
     "output": 131072
    },
    "capabilities": {

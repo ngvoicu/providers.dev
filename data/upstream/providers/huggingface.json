@@ -2760,13 +2760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.083,
       "cache": {
-       "read": 0.0765
+       "read": 0.075
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.122
      }
     }
    },
@@ -2932,13 +2932,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.116,
+      "price": 0.1,
       "cache": {
-       "read": 0.104
+       "read": 0.035
       }
      },
      "output": {
-      "price": 0.867
+      "price": 0.89
      }
     }
    },
@@ -5333,13 +5333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.06164,
       "cache": {
-       "read": 0.03825
+       "read": 0.03588
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.2668
      }
     }
    },
@@ -8259,8 +8259,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 1048576,
-    "output": 1048576
+    "context": 524288,
+    "output": 524288
    },
    "capabilities": {
     "cache": {
