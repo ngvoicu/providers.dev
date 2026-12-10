@@ -32,6 +32,7 @@ import type { Pricing } from "./policy-contract.ts";
 import { docsDiffer, measuredLifetime, measuredOutput, measuredWindow, mirror, SAFE_QUANTITIES, safeValues, type ClientKind, type Dated, type EntryReading, type SafeQuantity } from "./safe.ts";
 import { activePageCheck, applyDocsCheck, docsDates, docsEffort, docsEntry, type DocsRecord, type ProviderDocsCheckFile, type ProviderDocsFile, type ProviderDocsSetCheck } from "./provider-docs.ts";
 import { defaultOf, effortOf, type StatedEffort } from "./effort.ts";
+import type { ChangedLedger } from "./changed.ts";
 import {
   NS,
   type AccessRules,
@@ -80,6 +81,8 @@ export interface ResolveInput {
   introductory?: IntroductoryPrices;
   /** The date of the models.dev import (YYYY-MM-DD): the date of what is taken from its documentation. */
   upstreamDate?: string;
+  /** Per-entry models.dev last-changed dates. Missing rows fall back to `upstreamDate`. */
+  upstreamChanged?: ChangedLedger;
   /**
    * The model ids of each vendor's own model list, by provider (groundtruth's listed.json, as `npm run sync` kept it).
    * Read only to decide whether an entry providers.dev adds to a subscription has a basis (`entryBasis`).
@@ -374,6 +377,7 @@ export function resolve(input: ResolveInput): ResolveResult {
     const parts = ref ? splitRef(ref) : null;
     return parts ? catalog[parts.provider]?.models[parts.model] : undefined;
   };
+  const upstreamChangedDate = (ref: string): string | null => input.upstreamChanged?.entries[ref]?.changed ?? input.upstreamDate ?? null;
 
   const inherit = (model: PublishedModel, from: string, target: string): void => {
     const source = lookup(from);
@@ -1151,6 +1155,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       const caching = documentedCaching(model);
       const documented = caching.documented;
       const ref = `${id}/${model.id}`;
+      const importedDate = extension.origin === "upstream" ? upstreamChangedDate(ref) : null;
       // The minimum and the breakpoints of the explicit cache are the provider's documentation's where it states them
       // (D5): they are no safe quantity, so the record has one value each, and a difference with the entry is a warning.
       const docsOwn = documentedBy.get(ref);
@@ -1171,16 +1176,16 @@ export function resolve(input: ResolveInput): ResolveResult {
         ...(extension.provenance ?? []).filter((change) => change.path === "capabilities" || change.path === "capabilities.cache" || change.path.startsWith("capabilities.cache.")).flatMap((change) => change.evidence),
       ];
       const cacheEvidence: RetentionEvidence[] = cacheSources.flatMap((source) => source.kind === "listed" ? [] : [{ ...source, kind: source.kind, note: source.note ?? "Source for this entry's cache capabilities." }]);
-      if (extension.origin === "upstream") cacheEvidence.unshift({ kind: "documented", url: "https://models.dev", date: input.upstreamDate ?? null, note: "Cache capabilities imported from models.dev; any corrections are recorded in provenance." });
+      if (extension.origin === "upstream") cacheEvidence.unshift({ kind: "documented", url: "https://models.dev", date: importedDate, note: "Cache capabilities imported from models.dev; any corrections are recorded in provenance." });
       const retention = retentionOf(documented, cacheEvidence, declaration);
       /** Where a field of `owner` comes from: the models.dev import, or providers.dev's own sources for it. */
-      const sourcesOf = (owner: PublishedModel, field: string, imported: string, except: (path: string) => boolean = () => false): RetentionEvidence[] => {
+      const sourcesOf = (owner: PublishedModel, ownerRef: string, field: string, imported: string, except: (path: string) => boolean = () => false): RetentionEvidence[] => {
         const ownerExtension = modelExt(owner);
         const sources: RetentionEvidence[] = [
           ...(ownerExtension.origin === "added" ? ownerExtension.evidence ?? [] : []),
           ...(ownerExtension.provenance ?? []).filter((change) => !except(change.path) && (change.path === field || change.path.startsWith(`${field}.`) || field.startsWith(`${change.path}.`))).flatMap((change) => change.evidence),
         ].flatMap((source) => source.kind === "listed" ? [] : [{ kind: source.kind, url: source.url, date: source.date, note: source.note ?? `Source for ${field}.` }]);
-        if (ownerExtension.origin === "upstream") sources.unshift({ kind: "documented", url: "https://models.dev", date: input.upstreamDate ?? null, note: imported });
+        if (ownerExtension.origin === "upstream") sources.unshift({ kind: "documented", url: "https://models.dev", date: upstreamChangedDate(ownerRef), note: imported });
         return sources;
       };
       // Plan access and billing are independent. Unless the entry has its vendor's own price, its rates are
@@ -1192,6 +1197,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       const namedReference = namedModel && modelExt(namedModel).access === "api" && isObject(namedModel.cost) && listsPrice(namedModel.cost) ? named : null;
       const reference = extension.access !== "subscription" || ownPrice ? null : namedReference ?? labEntry(model);
       const priced = (reference ? lookup(reference) : undefined) ?? model;
+      const pricedRef = reference ?? ref;
       if (reference && priced.cost !== undefined) {
         model.cost = clone(priced.cost);
         if (extension.inherited?.from === reference) extension.inherited.fields.push("cost");
@@ -1201,7 +1207,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       const priceNote = reference
         ? `The cost models.dev records for ${reference}: the API list price this subscription entry refers to. Rules are in the order models.dev applies them.`
         : "The cost models.dev records for this entry. Rules are in the order models.dev applies them: base prices, overrides in their order, then multipliers.";
-      const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, "cost", priceNote), priceDeclaration, ownPrice);
+      const pricing = pricingOf(priced, extension.access, reference, sourcesOf(priced, pricedRef, "cost", priceNote), priceDeclaration, ownPrice);
       if (extension.access === "subscription" && extension.origin === "added" && declaredPrice?.billing === "per_use" && model.cost === undefined) {
         const cost = declaredTextCost(priceParts(pricing));
         if (cost !== undefined) model.cost = cost;
@@ -1230,11 +1236,10 @@ export function resolve(input: ResolveInput): ResolveResult {
       // The introductory price the rates follow, where providers.dev folded one into the priced entry's cost (step
       // 4a): from which day the rates are the price, and the text price until then. A reference carries that of the
       // API entry it refers to. A declared price folds nothing.
-      const pricedRef = reference ?? `${id}/${model.id}`;
       const folds = priceDeclaration ? undefined : foldedOf.get(pricedRef);
       if (folds && pricing.rules !== null) pricing.introductory = introductoryPrice(folds, introductoryCost.get(pricedRef));
       // A correction of the default effort is the evidence of providers_dev.effort, and of no request control.
-      const requestControls = controlsOf(model, retention, sourcesOf(model, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance.", (path) => path === "capabilities.reasoning.default" || path.startsWith("capabilities.reasoning.default.")), controlDeclarations.get(model));
+      const requestControls = controlsOf(model, retention, sourcesOf(model, ref, "capabilities", "Imported capabilities; corrections are recorded in providers_dev.provenance.", (path) => path === "capabilities.reasoning.default" || path.startsWith("capabilities.reasoning.default.")), controlDeclarations.get(model));
       // A declaration made for this entry by name is evidence about the entry. One that reached it through a
       // provider-wide selection is not: its source stays with the control.
       const wide = providerWide.get(model);
@@ -1259,7 +1264,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         );
         if (corrections.length > 0) return { source: "providers.dev", date: newestDate(corrections.flatMap((change) => change.evidence.map((source) => source.date))) ?? null };
         if (extension.origin === "added") return { source: "providers.dev", date: newestDate(evidence.filter((source) => source.kind !== "listed").map((source) => source.date)) ?? null };
-        return { source: "models.dev", date: input.upstreamDate ?? null };
+        return { source: "models.dev", date: importedDate };
       };
       for (const mode of ["implicit", "explicit"] as const) {
         for (const text of caching.ttl[mode] ?? []) {
@@ -1318,7 +1323,7 @@ export function resolve(input: ResolveInput): ResolveResult {
         const corrections = (extension.provenance ?? []).filter((change) => change.path === field || change.path === "limit");
         if (corrections.length > 0) return { source: "providers.dev", date: newestDate(corrections.flatMap((change) => change.evidence.map((source) => source.date))) ?? null };
         if (extension.origin === "added") return { source: "providers.dev", date: newestDate(evidence.map((source) => source.date)) ?? null };
-        return { source: "models.dev", date: input.upstreamDate ?? null };
+        return { source: "models.dev", date: importedDate };
       };
       const entryWindow = inputWindow(model.limit, fromMeasurement, measuredLimits, limitSource, extension.access);
       for (const limit of measuredLimits) {
@@ -1463,7 +1468,8 @@ export function resolve(input: ResolveInput): ResolveResult {
         documented: documentedReading,
         documented_at: documentedAt,
         own: ownDates,
-        imported_date: input.upstreamDate ?? null,
+        imported_date: importedDate,
+        imported_price_date: importedOwner ? upstreamChangedDate(pricedRef) : null,
         price_folded: pricing.introductory !== null,
         measured: {
           input_window: measuredWindow(entryWindow.measurements),
@@ -1487,7 +1493,7 @@ export function resolve(input: ResolveInput): ResolveResult {
       // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
       // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
       const statedEffort = effortStatements.get(model) ?? null;
-      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, upstreamDate: input.upstreamDate ?? null, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record, docsOwn.check, docsOwn.modelId) : null, provider: id, modelId: model.id, stated: statedEffort });
+      const effortMade = effortOf({ model, provenance: extension.provenance ?? [], origin: extension.origin, importedDate, documented: docsOwn ? docsEffort(docsOwn.file, docsOwn.record, docsOwn.check, docsOwn.modelId) : null, provider: id, modelId: model.id, stated: statedEffort });
       const ownDefault = defaultOf(model.capabilities);
       if (statedEffort && ownDefault !== null && ownDefault !== statedEffort.value) issues.push({ level: "warning", code: "effort-statement-differs", target: `${ref}#effort.default`, message: `An override states the default effort ${statedEffort.value} for ${ref}; the entry has ${ownDefault} (capabilities.reasoning.default). The statement is published in effort.default; correct capabilities too, or the statement.` });
       if (effortMade.differs) issues.push({ level: "warning", code: "provider-docs-differs", target: `${ref}#effort.default`, message: `${docsOwn!.file.name} states the default effort ${effortMade.differs.documented} for ${ref}; the entry has ${effortMade.differs.entry} (capabilities.reasoning.default). The documentation's value is published in effort.default.` });
@@ -1515,6 +1521,11 @@ export function resolve(input: ResolveInput): ResolveResult {
         effort: effortMade.effort,
         evidence: publishEvidence(evidence),
         verified: verified ?? null,
+        changed: {
+          "models.dev": importedDate,
+          "providers.dev": verified ?? null,
+          "pi.dev": null,
+        },
         // What pi's catalog states for the entry: null here, always. The build lays pi's checked part over the finished
         // dataset afterwards (scripts/lib/pi-fence.ts).
         pi: null,

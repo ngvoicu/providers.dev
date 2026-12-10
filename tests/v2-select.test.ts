@@ -116,6 +116,7 @@ describe("2. one evaluator across every entry of the built publication", () => {
           status: null,
           origin: "upstream",
           verified: null,
+          changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },
           evaluation_count: 0,
         };
         const fr = frame(entry);

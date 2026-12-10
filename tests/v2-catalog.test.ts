@@ -101,12 +101,37 @@ describe("v2 snapshot schemas", () => {
     expect(Page(EntrySummary).safeParse({ meta, data, total: index.entries.length, limit: 201, offset: 0, next_offset: 50 }).success).toBe(false);
     const provider = index.providers.find(({ id }) => id === "openai")!;
     expect(ProviderDetail.safeParse({ provider, entries: [example] }).success).toBe(true);
-    const { description: _description, status: _status, origin: _origin, verified: _verified, evaluation_count: _count, ...model } = get(astra);
+    const { description: _description, status: _status, origin: _origin, verified: _verified, changed: _changed, evaluation_count: _count, ...model } = get(astra);
     const comparison = { documented: 922000, status: "not_contradicted", pi: 272000, pi_standing: "differs" };
     const reading = { ...model, entry: true, offers: [], pi: [], comparison: { input_window: comparison, max_output: comparison } };
     expect(Reading.safeParse(reading).success).toBe(true);
     expect(ProviderReadings.safeParse({ provider: "openai", listing: null, readings: [reading] }).success).toBe(true);
     expect(ProviderReadings.safeParse({ provider: "openai", readings: [reading] }).success).toBe(false);
+  });
+
+  it("keeps source dates fixed, aligned with origin and verified, and aligned with Pi blocks", () => {
+    const summaries = new Map(index.entries.map((entry) => [`${entry.provider}/${entry.model}`, entry]));
+    for (const [provider, item] of Object.entries(catalog)) {
+      for (const [model, raw] of Object.entries(item.models)) {
+        const ref = `${provider}/${model}`;
+        const summary = summaries.get(ref)!;
+        const changed = summary.changed;
+        expect(Object.keys(changed), ref).toEqual(["models.dev", "providers.dev", "pi.dev"]);
+        expect((changed["models.dev"] !== null) === (summary.origin !== "added"), ref).toBe(true);
+        expect(changed["providers.dev"], ref).toBe(summary.verified);
+        expect((changed["providers.dev"] !== null) === (summary.origin !== "upstream"), ref).toBe(true);
+        expect((changed["pi.dev"] !== null) === (ext(raw).pi !== null), ref).toBe(true);
+      }
+    }
+  });
+
+  it("publishes the independently changed dates of Gemini Flash", () => {
+    const summary = index.entries.find(({ provider, model }) => provider === "google" && model === "gemini-3.8-flash")!;
+    expect({ changed: summary.changed, verified: summary.verified }).toEqual({
+      changed: { "models.dev": "2026-12-01", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
+      verified: "2026-11-30",
+    });
+    expect(get("google/gemini-3.8-flash").changed).toEqual(summary.changed);
   });
 
   it("produces requested expansions only and canonicalizes the expansion set", () => {

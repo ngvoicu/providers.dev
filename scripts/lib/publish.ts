@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z, type ZodType } from "zod";
 import { CACHE_AGES_S } from "../../src/core/cache.ts";
+import { ChangedLedger } from "../../src/core/changed.ts";
 import { sitePages, takenIssues } from "../../src/core/site-files.ts";
 import { buildIndex, shardsOf, type Index } from "../../src/core/entries.ts";
 import { EXPORTS } from "../../src/core/api.ts";
@@ -122,6 +123,9 @@ export function publish(input: PublishOptions): PublishReport {
   if (!upstream) {
     return { ok: false, issues: [], errors: [`No upstream snapshot in ${join(dataDir, "upstream")}. Run \`npm run sync\` first.`] };
   }
+  const upstreamChangedPath = join(dataDir, "upstream", "changed.json");
+  // A present ledger is part of the source snapshot: reject corruption rather than silently dating every entry today.
+  const upstreamChanged = existsSync(upstreamChangedPath) ? ChangedLedger.parse(JSON.parse(readFileSync(upstreamChangedPath, "utf8"))) : undefined;
 
   const authored = join(dataDir, "authored");
   const additions = loadYamlDir(join(authored, "providers"), AuthoredProvider, errors, (value) => value.id);
@@ -213,6 +217,7 @@ export function publish(input: PublishOptions): PublishReport {
     access,
     routes,
     upstreamDate: upstream.meta.fetched_at.slice(0, 10),
+    ...(upstreamChanged ? { upstreamChanged } : {}),
     ...(labels ? { labels } : {}),
     ...(catalogRules ? { catalogRules } : {}),
     ...(introductory ? { introductory } : {}),
@@ -243,6 +248,7 @@ export function publish(input: PublishOptions): PublishReport {
       if (!found) continue;
       const extension = ext(model);
       extension.pi = found.block;
+      extension.changed["pi.dev"] = found.changed;
       extension.safe = layPi(extension.safe, found.statements, { access: extension.access, chosen: extension.limits.input_window.measurements.filter((item) => item.chosen) });
       mirror(extension);
     }
@@ -317,6 +323,7 @@ export function publish(input: PublishOptions): PublishReport {
   const built = buildListings({
     catalog,
     upstreamDate: upstream.meta.fetched_at.slice(0, 10),
+    ...(upstreamChanged ? { upstreamChanged } : {}),
     upstreamSource: upstream.meta.source,
     authored: authoredListings,
     ruledOut: leftOut,

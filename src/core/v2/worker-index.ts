@@ -195,7 +195,15 @@ export function decodeWorkerIndex(index: WorkerIndex): Catalog {
   const rows: BrowseRow[] = new Array<BrowseRow>(index.entries.length);
   const byRef = new Map<string, BrowseRow>();
   for (let i = 0; i < index.entries.length; i++) {
-    const summary = index.entries[i]!;
+    const stored = index.entries[i]!;
+    // A just-updated Worker can briefly read an older generated index. Keep that index queryable until its matching
+    // assets arrive instead of dereferencing its absent 2.2.0 field.
+    const changed = stored.changed ?? {
+      "models.dev": null,
+      "providers.dev": stored.verified ?? null,
+      "pi.dev": null,
+    };
+    const summary = stored.changed ? stored : { ...stored, changed };
     const entryExtra = index.extra[i]!;
     const [cache_modes, short_basis, short_safe_s, long_basis, long_safe_s, shard, rank, at, bytes] = entryExtra;
     const list = byProvider.get(summary.provider)!;
@@ -224,6 +232,7 @@ export function decodeWorkerIndex(index: WorkerIndex): Catalog {
       price_in: summary.price.input,
       price_out: summary.price.output,
       verified: summary.verified,
+      changed: summary.changed,
       shard,
       cache_lifetime: {
         short: { basis: short_basis, safe_s: short_safe_s },

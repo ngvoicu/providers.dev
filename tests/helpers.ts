@@ -164,6 +164,7 @@ export function extensionOf(more: Partial<ModelExtension> = {}): ModelExtension 
     effort: { ...NO_EFFORT, apis: [] },
     evidence: [],
     verified: null,
+    changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },
     pi: null,
     ...more,
   };
@@ -182,7 +183,7 @@ export function summaryOf(more: Partial<Summary> = {}): Summary {
     cache: "unknown", cache_modes: [], cache_mode_support: { implicit: "unknown", explicit: "unknown" },
     cache_retention: "unknown", cache_lifetime: emptyCacheLifetime(), evaluation_count: 0,
     price_in: null, price_out: null, price_from: null, price_at_publication: { rates: [], date_rules: [], next_change: null, tiers: [], service_tiers: [] }, api_twin: null, api_twin_unknown_reason: null, counted_price: null, pricing: pricingOf({}, "api", null, []), request_controls: controlsOf({}, NO_CACHE.retention, []), effort: { ...NO_EFFORT, apis: [] },
-    measured_input_accepted: null, measured_input_refused: null, measured_limit_count: 0, overridden_fields: [], verified: null, shard: 0, pi: null,
+    measured_input_accepted: null, measured_input_refused: null, measured_limit_count: 0, overridden_fields: [], verified: null, changed: { "models.dev": null, "providers.dev": null, "pi.dev": null }, shard: 0, pi: null,
     ...more,
   };
 }
@@ -772,6 +773,7 @@ export function layPiOver(catalog: Catalog, day: string | null): Catalog {
     for (const entry of Object.values(provider.models)) {
       const extension = ext(entry);
       if (!extension.pi) continue;
+      extension.changed["pi.dev"] = day;
       extension.safe = layPi(extension.safe, piStatements(extension.pi, day), { access: extension.access, chosen: extension.limits.input_window.measurements.filter((item) => item.chosen) });
       mirror(extension);
     }

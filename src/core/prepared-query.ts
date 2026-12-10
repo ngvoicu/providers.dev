@@ -44,6 +44,9 @@ function sortValue(entry: QueryRow, key: SortKey): string | number | null {
       return entry.release_date;
     case "verified":
       return entry.verified;
+    case "changed":
+      return [entry.changed["models.dev"], entry.changed["providers.dev"], entry.changed["pi.dev"]]
+        .reduce<string | null>((latest, value) => (value !== null && (latest === null || value > latest) ? value : latest), null);
     case "cache_short":
       return entry.cache_lifetime.short.safe_s;
     case "cache_long":
@@ -72,7 +75,7 @@ function reverseRuns(asc: Int32Array, nonNullCount: number, values: readonly (st
 
 const providerRangesOf = new WeakMap<object, ReadonlyMap<string, readonly [number, number]>>();
 
-/** Precompute lowercased haystacks, all 12×2 sort orders, and contiguous provider slices once at startup. */
+/** Precompute lowercased haystacks, all 13×2 sort orders, and contiguous provider slices once at startup. */
 export function prepare<Row extends QueryRow>(rows: readonly Row[]): Prepared<Row> {
   const n = rows.length;
   const haystack = new Array<string>(n);

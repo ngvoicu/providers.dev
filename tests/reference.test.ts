@@ -9,6 +9,7 @@ import { resolve, type ResolveInput } from "../src/core/resolve.ts";
 import { entryHtml } from "../src/core/render.ts";
 import { buildIndex, summarize } from "../src/core/entries.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
+import { ChangedLedger } from "../src/core/changed.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { NoReference, ext, type AccessRules, type Catalog, type Evidence, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT } from "./helpers.ts";
@@ -88,6 +89,22 @@ describe("the reference price of a subscription entry", () => {
     const extra = NoReference.parse({ entries: [...statements.entries, { entry: "lab-login/with-canonical", unknown: { kind: "not_listed", text: "x" }, reason: "x", evidence }] });
     expect(resolve(input({ noReference: extra })).issues.some((issue) => issue.code === "no-reference-redundant" && issue.target === "lab-login/with-canonical")).toBe(true);
   });
+
+  it("uses the entry's source date for its API twin and the referenced entry's date for its imported price", () => {
+    const changed = ChangedLedger.parse({
+      schema: 1,
+      providers: {},
+      entries: {
+        "lab-login/with-canonical": { changed: "2026-12-01", sha256: "0000000000000001" },
+        "lab/model-a": { changed: "2026-11-23", sha256: "0000000000000002" },
+      },
+    });
+    const { catalog } = resolve(input({ upstreamChanged: changed }));
+    const subscription = entry(catalog, "lab-login/with-canonical");
+    expect(subscription.changed["models.dev"]).toBe("2026-12-01");
+    expect(subscription.api_twin?.date).toBe("2026-12-01");
+    expect(subscription.safe.price.sources.find(({ source }) => source === "models.dev")?.date).toBe("2026-11-23");
+  });
 });
 
 describe("the entry's page", () => {
@@ -95,7 +112,7 @@ describe("the entry's page", () => {
   const index = buildIndex(catalog, "test", "2026-11-30T00:00:00Z", "2026-11-30T00:00:00Z");
   const page = (ref: string): string => {
     const summary = index.entries.find((item) => item.ref === ref)!;
-    return entryHtml({ summary, provider: index.providers.find((item) => item.id === summary.provider)!, model: catalog[summary.provider]!.models[summary.model]!, today: { date: new Date("2026-11-30T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-11-30" });
+    return entryHtml({ summary, provider: index.providers.find((item) => item.id === summary.provider)!, model: catalog[summary.provider]!.models[summary.model]!, today: { date: new Date("2026-11-30T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S });
   };
 
   it("names the reference of a subscription entry's price, and gives no second line for it", () => {

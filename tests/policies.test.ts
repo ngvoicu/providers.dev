@@ -183,7 +183,7 @@ describe("uniform pricing and controls", () => {
     ext(model).limits = { measured: [limitOf({ route: "p", route_label: "P", input_accepted: 915011, input_refused: 922500, note: "A free-text claim that should stay in raw evidence" })], from_measurement: [], input_window: emptyInputWindow() };
     const index = buildIndex(catalog, "fixture", "2026-11-14T00:00:00Z", "2026-11-14T00:00:00Z");
     const summary = index.entries.find((entry) => entry.ref === "p/m")!;
-    const html = entryHtml({ summary, provider: index.providers[0]!, model, today: { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S, imported: "2026-11-14" });
+    const html = entryHtml({ summary, provider: index.providers[0]!, model, today: { date: new Date("2026-11-14T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S });
     const visibleLimits = html.split('<section aria-labelledby="limits">')[1]!.split('</section>')[0]!;
     expect(visibleLimits).toContain("Input accepted");
     expect(visibleLimits).toContain("915,011");

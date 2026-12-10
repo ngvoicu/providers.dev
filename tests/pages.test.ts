@@ -94,6 +94,7 @@ describe("API response boundary", () => {
       ].map((model) => ({
         owner: null, canonical: null, released: null, context_window: 2000000, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null,
         web_search: null, aliases: [], variants: [], plans: [], hidden: null,
+        changed: { "models.dev": "2026-11-12", "pi.dev": null },
         sources: { name: "listed", owner: null, released: null, context_window: "listed", max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: { supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null }, web_search: null, aliases: null, variants: null, plans: null, hidden: null },
         ...model,
       })),
@@ -105,7 +106,7 @@ describe("API response boundary", () => {
     })).text();
     expect(calls).toContain("/api/v1/listings/provider-02");
     // Each list in the facts with its date; one table of models, the entry with a row of its own, the listed model folded under it.
-    expect(html).toContain('<dt class="muted">Model lists</dt><dd><span class="sources side"><span class="badge listed" title="The vendor&#39;s own model list, read through API response only: 1 model.">vendor list</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-13</span><span class="origin upstream" title="models.dev&#39;s list of this provider: 1 model.">models.dev</span><span class="muted date" title="Imported from models.dev on this date.">2026-11-12</span></span>');
+    expect(html).toContain('<dt class="muted">Model lists</dt><dd><span class="sources side"><span class="badge listed" title="The vendor&#39;s own model list, read through API response only: 1 model.">vendor list</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-13</span><span class="origin upstream" title="models.dev&#39;s list of this provider: 1 model.">models.dev</span><span class="muted date" title="models.dev&#39;s list of this provider last changed on this date.">2026-11-12</span></span>');
     expect(html.split("Read from one account&#39;s model list on that date; other plans may offer more or fewer models.").length - 1).toBe(1);
     expect(html).toContain("<div class=\"hint mt-1\">The vendor's list, 2026-11-13. Read from one account&#39;s model list");
     expect(html.split("<table").length - 1).toBe(1);
@@ -146,7 +147,8 @@ describe("API response boundary", () => {
     const html = await response.text();
     expect(html).toContain("<h1>API response only</h1>");
     expect(html).toContain("12,345");
-    expect(html).toContain("<li>models.dev imported 2030-01-02</li>");
+    expect(html).toContain('<li><a href="/#dataset">Version and publication</a></li>');
+    expect(html).not.toContain("2030-01-02");
   });
 
   it("prints cache lifetimes from safe, and the lifetime each client held under them", async () => {
@@ -383,7 +385,7 @@ describe("API response boundary", () => {
 
   it("showcases API v2 on /docs/api/ with a retirement note for /api/v1/ and no live v1 links", async () => {
     const html = await (await page("/docs/api/")).text();
-    expect(html).toContain("Version 2.1.0 ·");
+    expect(html).toContain("Version 2.2.0 ·");
     expect(html).toContain('href="/api/v2/openapi.json"');
     expect(html).toContain('href="/api/v2/docs/api"');
     for (const id of ["quickstart", "browsing", "pricing-rules", "cache", "unknown", "reading", "legacy-v1", "working-day", "endpoints", "fields"]) {
@@ -681,8 +683,8 @@ describe("pi's catalog on the pages", () => {
     expect(piDeps.meta.pi.snapshot?.fetched_at).toBe("2026-11-20T14:19:45.000Z");
   });
 
-  it("an entry page with a block: the request format, the address, each stated flag and level, whose data it is and when it was fetched", async () => {
-    const { entry } = (await (await piApi("/api/v1/entries/provider-02/lab/model-0")).json() as { data: { entry: JsonObject } }).data;
+  it("an entry page with a block: the request format, the address, each stated flag and level, whose data it is and when its record last changed", async () => {
+    const { entry, summary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-0")).json() as { data: { entry: JsonObject; summary: Summary } }).data;
     const block = (entry.providers_dev as JsonObject).pi as JsonObject;
     expect(block).toMatchObject({ api: "anthropic-messages", base_url: "https://api.provider-02.example/v1", differences: [] });
     const html = await piPage("/entries/provider-02/lab/model-0");
@@ -693,9 +695,11 @@ describe("pi's catalog on the pages", () => {
     for (const [name, value] of Object.entries(block.compat as JsonObject)) expect(section.split(`<code>${name}: ${escapeHtml(JSON.stringify(value))}</code>`).length - 1, name).toBe(1);
     expect(section).toContain("The <code>store</code> request field<div class=\"hint\"><code>supportsStore: false</code></div></dt><dd>Not accepted</dd>");
     for (const [level, value] of Object.entries(block.thinking_level_map as JsonObject)) expect(section).toContain(`<dt>${level}</dt><dd>${value === null ? '<span class="muted" title="Pi marks this level as not supported.">not supported</span>' : `<code>${value}</code>`}</dd>`);
-    // Whose data it is, and as of when: fetched from pi, its values in the rows, pi's list. When pi's feed was last
-    // checked is on the home page only: it changes with every publication.
-    expect(section).toContain("Fetched <span class=\"date\" title=\"2026-11-20 14:19 UTC\">2026-11-20</span> from <a href=\"https://pi.dev/api/models\"");
+    // Whose data it is, and when that entry's Pi record last changed. The feed-wide check is on the home page only.
+    const changed = summary.changed["pi.dev"];
+    expect(changed).not.toBeNull();
+    expect(section).toContain(`Last changed <span class="date"`);
+    expect(section).toContain(`>${changed}</span> in <a href="https://pi.dev/api/models"`);
     expect(html).not.toMatch(/Last checked|last checked|2026-11-21/);
     expect(section).toContain("Not verified by providers.dev");
     expect(section).toContain("Its limits, prices and cache lifetimes: the last source of each value above");
@@ -776,52 +780,51 @@ describe("pi's catalog on the pages", () => {
     expect((entry.providers_dev as JsonObject).pi).toBeNull();
     const html = await piPage("/entries/provider-20/lab/model-4");
     const { section, head } = parts(html);
-    expect(section).toContain("Pi's model catalog does not list this entry.");
-    expect(section).toContain("Fetched <span class=\"date\"");
+    expect(section).toContain("Pi's model catalog (<a href=\"https://pi.dev/api/models\"");
+    expect(section).toContain("does not list this entry.");
+    expect(section).not.toContain("Fetched");
     expect(section).not.toContain("<table");
     expect(head).not.toContain("pi.dev");
     expect(html).not.toContain('class="origin pi"');
   });
 
-  it("a catalog row with a block has the pi.dev badge with its date and nothing about differences; a row without one has neither", async () => {
+  it("a catalog row with a block has the pi.dev badge with its own source date and nothing about differences; a row without one has neither", async () => {
     const { snapshot } = (await (await piApi("/api/v1/meta")).json() as { data: Meta }).data.pi;
-    // The date of the import that wrote pi's data (fetched_at), the kind of date the models.dev mark has; not the check.
-    const [fetched, checked] = [snapshot!.fetched_at.slice(0, 10), snapshot!.checked_at.slice(0, 10)];
-    expect(fetched).not.toBe(checked);
+    const checked = snapshot!.checked_at.slice(0, 10);
     // The home page draws its rows with the same rowHtml, in the browser too (tests/render.test.ts).
+    const { summary: sourceSummary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-4")).json() as { data: { summary: Summary } }).data;
+    const piChanged = sourceSummary.changed["pi.dev"];
+    expect(piChanged).not.toBeNull();
     for (const path of ["/providers/provider-02/", "/models/lab/model-4/"]) {
       const html = await piPage(path);
       const listed = rowOf(html, "provider-02/lab/model-4");
       expect(listed, path).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry.');
       // Three sources, each a mark and its date, pi's last.
       const sources = listed.split('<td class="nowrap source-col" data-label="Source">')[1]!.split("</td>")[0]!;
-      expect(sources.replace(/<[^>]+>/g, " ").trim().split(/\s+/), path).toEqual(["models.dev", expect.stringMatching(/^\d{4}-\d\d-\d\d$/), "providers.dev", "2026-11-01", "pi.dev", fetched]);
-      expect(sources, path).toMatch(new RegExp(`>pi\\.dev</span><span class="muted date" title="Fetched from Pi&#39;s catalog ${fetched} \\d\\d:\\d\\d UTC\\.">${fetched}</span></span>$`));
+      expect(sources.replace(/<[^>]+>/g, " ").trim().split(/\s+/), path).toEqual(["models.dev", expect.stringMatching(/^\d{4}-\d\d-\d\d$/), "providers.dev", "2026-11-01", "pi.dev", piChanged]);
+      expect(sources, path).toContain(`>pi.dev</span><span class="muted date" title="Unchanged in Pi&#39;s catalog since 2026-11-20 (first import).">${piChanged}</span></span>`);
       expect(listed).not.toMatch(/\d differs?|otherwise/i);
       expect(listed).not.toContain("pi-differ");
-      // The pi.dev mark and what follows it show fetched_at, not checked_at. Only that part is searched: the models.dev
-      // date before it is the fixture's import, made with today's clock, and may be either day.
+      // The pi.dev mark has that entry's source date, never the feed's later checked_at day.
       const mark = sources.indexOf('<span class="origin pi"');
       expect(mark, path).toBeGreaterThan(0);
       const piPart = sources.slice(mark);
-      expect(piPart, path).toContain(`>${fetched}<`);
+      expect(piPart, path).toContain(`>${piChanged}<`);
       expect(piPart, path).not.toContain(`>${checked}<`);
       if (!path.startsWith("/providers/")) {
         const unlisted = rowOf(html, "provider-20/lab/model-4");
         expect(unlisted, path).not.toContain("pi.dev");
         expect(unlisted, path).not.toContain("Pi&#39;s catalog");
-        // One source, one date: the models.dev import's.
+        // One source, one date: the entry's models.dev record.
         const own = unlisted.split('<td class="nowrap source-col" data-label="Source">')[1]!.split("</td>")[0]!;
-        expect(own, path).toMatch(/^<span class="sources"><span class="origin upstream"[^>]*>models\.dev<\/span><span class="muted date" title="Imported from models\.dev on this date\.">\d{4}-\d\d-\d\d<\/span><\/span>$/);
+        expect(own, path).toMatch(/^<span class="sources"><span class="origin upstream"[^>]*>models\.dev<\/span><span class="muted date" title="(?:Last changed in models\.dev on this date\.|Unchanged in models\.dev since 2026-11-13 \(first import\)\.)">\d{4}-\d\d-\d\d<\/span><\/span>$/);
       }
     }
   });
 
-  it("the home page hands the browser pi's metadata, from which the rows it draws take their date", async () => {
-    const { pi } = (await (await piApi("/api/v1/meta")).json() as { data: Meta }).data;
+  it("the home page does not embed catalog-wide Pi metadata: each row carries its own Pi date", async () => {
     const html = await piPage("/");
-    const attribute = html.match(/<table class="entries stack-tablet" id="entries"[^>]* data-pi="([^"]*)"/)![1]!;
-    expect(JSON.parse(attribute.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&"))).toEqual(pi);
+    expect(html).not.toContain("data-pi=");
   });
 
   it("the home page's lead names pi's model catalog, with a link to the methodology, where a pi snapshot exists", async () => {
@@ -838,7 +841,7 @@ describe("pi's catalog on the pages", () => {
       const aboutPi = html.split(/[<>"]/).filter((piece) => /\bpi\b|pi\.dev|Pi&#39;s/i.test(piece));
       expect(aboutPi.length, path).toBeGreaterThan(2);
       expect(aboutPi.filter((piece) => /differ/i.test(piece)), path).toEqual([]);
-      expect(html, path).toContain("and the import of Pi&#39;s catalog, where Pi lists the entry.");
+      expect(html, path).toContain("with the date each source&#39;s record of this entry last changed.");
     }
   });
 
@@ -876,14 +879,15 @@ describe("pi's catalog on the pages", () => {
     expect(later).toContain("<li>Pi's catalog fetched 2026-11-21, last checked 2026-11-22</li>");
   });
 
-  it("dates pi's catalog in the footer of every page; the check and a failed import on the home page's only", async () => {
+  it("keeps catalog-wide source times on the home footer only", async () => {
     const home = (await piPage("/")).split("<footer>")[1]!;
     expect(home).toContain("<li>Pi's catalog fetched 2026-11-20, last checked 2026-11-21</li>");
     expect(home).not.toContain("The last import of Pi's catalog failed");
     expect(home).not.toContain('href="/#dataset"');
     for (const path of ["/providers/", "/providers/provider-02/", "/models/lab/model-4/", "/entries/provider-02/lab/model-4", "/evidence/", "/docs/methodology/"]) {
       const footer = (await piPage(path)).split("<footer>")[1]!;
-      expect(footer, path).toMatch(/^<li>models\.dev imported \d{4}-\d\d-\d\d<\/li><li>Pi's catalog fetched 2026-11-20<\/li><li><a href="\/#dataset">Version and publication<\/a><\/li><\/footer>/);
+      expect(footer, path).toContain('<li><a href="/#dataset">Version and publication</a></li></footer>');
+      expect(footer, path).not.toMatch(/models\.dev imported|Pi's catalog fetched/);
     }
     // A failed import is said on the home page and nowhere else in the footer.
     const failing = async (path: string) => {
@@ -1004,6 +1008,54 @@ describe("two builds of one dataset at two instants", () => {
     }
   }, 180_000);
 });
+
+it("changes only the home page and pages that contain a source record changed on a later day", async () => {
+  const dataDir = tempDataDir();
+  const firstNow = () => new Date("2026-11-13T12:00:00Z");
+  const secondNow = () => new Date("2026-11-14T12:00:00Z");
+  writeAuthored(dataDir);
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream()), { headers: { etag: '"first"' } }), now: firstNow });
+  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v2: true }).errors).toEqual([]);
+  const firstPublished = join(tempDataDir(), "published");
+  cpSync(join(dataDir, "published"), firstPublished, { recursive: true });
+
+  const changed = fixtureUpstream();
+  changed["provider-02"]!.models["lab/model-4"]!.name = "Changed upstream model";
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"second"' } }), now: secondNow });
+  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v2: true }).errors).toEqual([]);
+  const secondPublished = join(tempDataDir(), "published");
+  cpSync(join(dataDir, "published"), secondPublished, { recursive: true });
+
+  const first = depsFrom(firstPublished);
+  const second = depsFrom(secondPublished);
+  const summary = (deps: Deps, ref: string): Summary => deps.index.entries.find((entry) => entry.ref === ref)!;
+  expect(summary(first, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-13");
+  expect(summary(second, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-14");
+  expect(summary(second, "provider-03/lab/model-4").changed).toEqual(summary(first, "provider-03/lab/model-4").changed);
+
+  const render = async (path: string, deps: Deps, now: () => Date) => {
+    const result = await renderPage(path, {
+      api: (request) => askApi(request, deps),
+      shell: async () => new Response(shell),
+      site: "https://providers.dev",
+      now,
+    });
+    expect(result.status, path).toBe(200);
+    return result;
+  };
+  const changedPages = ["/", "/entries/provider-02/lab/model-4", "/providers/provider-02/", "/models/lab/model-4/"];
+  const unchangedPages = ["/entries/provider-03/lab/model-4", "/providers/provider-03/", "/models/lab/model-6/"];
+  for (const path of changedPages) {
+    const [before, after] = await Promise.all([render(path, first, firstNow), render(path, second, secondNow)]);
+    expect(before.html, path).not.toBe(after.html);
+    expect(before.markdown, path).not.toBe(after.markdown);
+  }
+  for (const path of unchangedPages) {
+    const [before, after] = await Promise.all([render(path, first, firstNow), render(path, second, secondNow)]);
+    expect(before.html, path).toBe(after.html);
+    expect(before.markdown, path).toBe(after.markdown);
+  }
+}, 120_000);
 
 // The home page's script (src/client/explorer.ts), run over a stand-in for the page: the built page is page one of the
 // catalog in the site's order, so an address that asks for another view is shown from the API when the page opens.

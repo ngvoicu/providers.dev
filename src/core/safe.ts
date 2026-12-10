@@ -309,6 +309,11 @@ export interface SafeFacts {
   /** The date of the models.dev import. */
   imported_date: string | null;
   /**
+   * The date of the models.dev record whose price is imported. On a subscription billed by reference this is the
+   * referenced API entry, while the other imported facts retain the entry's own `imported_date`.
+   */
+  imported_price_date?: string | null;
+  /**
    * Whether the published price is a list price providers.dev folded from an introductory price of models.dev's
    * (`pricing.introductory`): then the price is providers.dev's statement, and models.dev, which states the
    * introductory price, is not given as its source. Absent = false.
@@ -663,7 +668,7 @@ function safePrice(facts: SafeFacts): SafePrice {
   if (!same) items.push(of("providers.dev", published?.parts ?? null, facts.own.price));
   const documented = facts.documented?.price;
   if (documented) items.push(of("provider-docs", documented.parts, facts.documented_at?.price ?? { date: null, evidence_url: null }));
-  if (imported) items.push(of("models.dev", imported.parts, { date: facts.imported_date, evidence_url: null }));
+  if (imported) items.push(of("models.dev", imported.parts, { date: facts.imported_price_date ?? facts.imported_date, evidence_url: null }));
   return settlePrice(items, false);
 }
 

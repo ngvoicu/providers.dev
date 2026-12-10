@@ -1221,7 +1221,10 @@ run's own reasons as groundtruth's measurements file gives them; and the size of
 entry's page says on one line per lifetime asked whether it is proven, and which clients it lacks where it is not; each
 evaluation's row says whether its run meets the bar and why not, and gives its prompt size beside its versions.
 Measured limits carry no proof in groundtruth's file, and none is published or shown for them. The worked examples
-stay version 4, with `api` 1.29.0. No value changed.
+stay version 4, with `api` 1.30.0. No value changed.
+1.30.0 adds `changed` to every entry, summary and listing model: fixed per-source dates for models.dev,
+providers.dev and Pi, with `null` where a source has no record. `changed.providers.dev` remains `verified`; the
+new `sort=changed` key orders entries by their newest source date. Readings and their worked examples do not change.
 That promise holds for everything providers.dev makes itself: summaries, `providers_dev` records, evaluations,
 corrections, evidence, paths and parameters. The fields imported from models.dev (`limit`, `cost`, `capabilities`,
 `modalities` and the like) follow the models.dev v2 schema, which models.dev calls experimental. When models.dev

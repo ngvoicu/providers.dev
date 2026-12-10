@@ -7,7 +7,7 @@ import {
   AccountForecast, Api, Cache, CacheEvaluation, CacheSelection, Card, Check, Comparison, Control, Controls, DateRange,
   Directory, Entry, EntrySummary, Evaluations, Evidence, ExampleCase, Examples, LimitNote, LimitNotes,
   Meta, Meter, Mode, Offer, One, Option, Page, Pair, PiWay, Pricing, Profile, ProviderDetail, ProviderHeader,
-  ProviderReadingResponse, ProviderReadings, Rates, Reading, Reference, Setting, Snapshot, Stamp,
+  ProviderReadingResponse, ProviderReadings, Rates, Reading, Reference, Setting, Snapshot, SourceDates, Stamp,
   UtcWindow, When, Withheld,
 } from "./contract.ts";
 import { API_VERSION, EXPANSIONS, V2_PATHS } from "./routes.ts";
@@ -16,7 +16,7 @@ export const OPENAPI_BUDGET = 200_000;
 
 const COMPONENTS = {
   Snapshot, When, DateRange, UtcWindow, Card, Meter, Withheld, Rates, Reference, Pricing, Stamp, LimitNote, LimitNotes,
-  Cache, Profile, Comparison, Check, Mode, Api, Setting, Option, Control, Controls, EntrySummary, Entry, Reading, Offer,
+  Cache, Profile, Comparison, Check, Mode, Api, Setting, Option, Control, Controls, SourceDates, EntrySummary, Entry, Reading, Offer,
   Pair, ProviderReadings, Evidence, Evaluations, CacheSelection, LifetimeProof: LifetimeProofSchema,
   EvaluationProof: EvaluationProofSchema, ProviderHeader, ProviderDetail, PiWay, Directory, Meta,
   Citation: EvidenceSchema, Provenance: ProvenanceSchema, CacheEvaluation, MeasuredLimit: MeasuredLimitSchema,
@@ -75,7 +75,7 @@ const entryParamDescriptions: Partial<Record<(typeof PARAMS)[number]["name"], st
   min_input_window: "Minimum safe input window in tokens.",
   evaluated: "Whether the entry has cache or limit evaluations.",
   disagree: "Whether the entry has any source conflicts (source_conflicts is nonempty).",
-  sort: "Sort key. Cache lifetimes are in seconds. Nulls come last in either direction. Ties use provider ID, then model ID.",
+  sort: "Sort key. changed is the newest non-null date among changed.models.dev, changed.providers.dev and changed.pi.dev; verified is changed.providers.dev, the newest providers.dev evidence date. Cache lifetimes are in seconds. Nulls come last in either direction. Ties use provider ID, then model ID.",
 };
 const entryParams = queryParameters(PARAMS.map((param) => ({ ...param, description: entryParamDescriptions[param.name] ?? param.description })));
 

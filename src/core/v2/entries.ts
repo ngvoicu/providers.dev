@@ -34,7 +34,7 @@ export function matchingListing<T extends Pick<ListingModel, "entry" | "id">>(ro
 }
 
 export function offerOf(row: ListingModel, position: number): OfferJSON {
-  const { listed_by: _lists, sources: _sources, ...offer } = row;
+  const { listed_by: _lists, changed: _changed, sources: _sources, ...offer } = row;
   return Offer.parse({ ...offer, input_modalities: modalities(offer.input_modalities), output_modalities: modalities(offer.output_modalities), position });
 }
 
@@ -209,7 +209,7 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
       cache, ...flagsOf(x, upstream?.[provider]?.models[model.id] as JsonObject | undefined, foldsByRef.get(ref)),
       description: string(model.description), status: string(model.status),
       origin: x.origin === "added" ? "added" : (x.provenance.length || x.evidence.length || x.cache.evaluations.length || x.limits.measured.length) ? "modified" : "upstream",
-      verified: x.verified, evaluation_count: x.cache.evaluations.length + x.limits.measured.length,
+      verified: x.verified, changed: x.changed, evaluation_count: x.cache.evaluations.length + x.limits.measured.length,
     });
     return { data, raw: [...active.raw, ...(reference?.status === "known" && reference.rates ? referenceRates?.raw ?? [] : [])] };
   };
@@ -217,7 +217,7 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
 
 export function summarizeEntry(entry: EntryJSON, generatedAt: string): SummaryJSON {
   const { provider, model, name, canonical_id, type, release_date, access, family, status, origin, limits,
-    recommended_api, evaluation_count, verified, source_conflicts, client_drift } = entry;
+    recommended_api, evaluation_count, verified, changed, source_conflicts, client_drift } = entry;
   const { rates, billing } = entry.pricing;
   const facts = {
     at: generatedAt, api: recommended_api ?? undefined, service_tier: "standard", batch: false,
@@ -234,7 +234,7 @@ export function summarizeEntry(entry: EntryJSON, generatedAt: string): SummaryJS
       input, output, basis: input === null && output === null ? null : basis === "included" ? "reference" : basis,
       conditional: [...billing, ...rates.text, ...rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0),
     },
-    evaluation_count, verified, source_conflicts, client_drift,
+    evaluation_count, verified, changed, source_conflicts, client_drift,
   });
 }
 

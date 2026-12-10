@@ -60,7 +60,7 @@ describe("v2 structure and publication budgets", () => {
     expect(openapiBytes(document)).toBe(bytes);
     expect(Buffer.byteLength(bytes, "utf8")).toBeLessThanOrEqual(OPENAPI_BUDGET);
     expect(document.openapi).toBe("3.1.0");
-    expect(document.info.version).toBe("2.1.0");
+    expect(document.info.version).toBe("2.2.0");
     expect(document.externalDocs.url).toBe(`https://providers.dev${V2_PATHS.docs}`);
     expect(document).not.toHaveProperty("x-guide");
     expect(bytes).not.toContain('"$defs"');

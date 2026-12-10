@@ -81,14 +81,23 @@ const withoutPiOfEntry = (entry: JsonObject): JsonObject => {
   const extension = entry.providers_dev;
   if (typeof extension !== "object" || extension === null || Array.isArray(extension)) return entry;
   const { pi: _pi, ...rest } = extension;
-  return { ...entry, providers_dev: withoutPiOfRecord(rest as unknown as ModelExtension) as unknown as JsonObject };
+  const record = rest as unknown as ModelExtension;
+  return {
+    ...entry,
+    providers_dev: {
+      ...(withoutPiOfRecord(record) as unknown as JsonObject),
+      changed: { ...record.changed, "pi.dev": null },
+    },
+  };
 };
 const withoutPiOfSummary = (summary: Summary): Omit<Summary, "pi"> => {
   const { pi: _pi, ...rest } = summary;
-  if (!rest.safe) return rest;
+  const changed = { ...rest.changed, "pi.dev": null };
+  if (!rest.safe) return { ...rest, changed };
   const record = withoutPiOfRecord({ safe: rest.safe, access: rest.access, pricing: rest.pricing, limits: { input_window: rest.input_window }, cache: { lifetime: rest.cache_lifetime } });
   return {
     ...rest,
+    changed,
     safe: record.safe!,
     input_window: record.limits.input_window,
     cache_lifetime: record.cache.lifetime,

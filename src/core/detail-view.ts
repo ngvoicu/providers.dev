@@ -27,25 +27,28 @@ const onList = (source: ListingSource, listing: Listing, access: Access): string
 const LIST_DATE_WORD: Record<ListingSource, string> = {
   listed: "The day the vendor's list was read.",
   "providers.dev": "Date of the newest providers.dev evidence for this list.",
-  "models.dev": "Imported from models.dev on this date.",
-  "pi.dev": "Fetched from Pi's catalog on this date.",
+  "models.dev": "models.dev's list of this provider last changed on this date.",
+  "pi.dev": "Pi's catalog of this provider last changed on this date.",
 };
 const LIST_MARK_CLASS: Record<Exclude<ListingSource, "listed">, string> = { "providers.dev": "origin added", "models.dev": "origin upstream", "pi.dev": "origin pi" };
+const importedChangedTitle = (source: "models.dev" | "pi.dev", date: string): string =>
+  source === "models.dev"
+    ? date === "2026-11-13" ? "Unchanged in models.dev since 2026-11-13 (first import)." : "Last changed in models.dev on this date."
+    : date === "2026-11-20" ? "Unchanged in Pi's catalog since 2026-11-20 (first import)." : "Last changed in Pi's catalog on this date.";
 
 /**
  * A list's mark and its date, as a pair like an entry's sources. The vendor's own list is named by how it was read:
  * "subscription" where the provider is a subscription login. A list read or stated by providers.dev's side is evidence
  * and is marked stale by the published threshold; an import never is.
  */
-function listPair(source: ListingSource, listing: Listing, access: Access, today: Today, title: string): string {
+function listPair(source: ListingSource, listing: Listing, access: Access, today: Today, title: string, listedAt = listing.lists[source]?.listed_at ?? null, dateTitle = LIST_DATE_WORD[source]): string {
   const mark = source === "listed"
     ? `<span class="badge listed" title="${e(title)}">${access === "subscription" ? "subscription" : "vendor list"}</span>`
     : `<span class="${LIST_MARK_CLASS[source]}" title="${e(title)}">${source}</span>`;
-  const date = listing.lists[source]?.listed_at ?? null;
   const own = source === "listed" || source === "providers.dev";
-  const dated = !date ? "<span></span>" : own && isStale(date, today)
-    ? `<span class="stale" title="${e(`${LIST_DATE_WORD[source]} More than ${plural(today.stale_after_days, "day")} ago.`)}">${e(date)} · stale</span>`
-    : `<span class="muted date" title="${e(LIST_DATE_WORD[source])}">${e(date)}</span>`;
+  const dated = !listedAt ? "<span></span>" : own && isStale(listedAt, today)
+    ? `<span class="stale" title="${e(`${dateTitle} More than ${plural(today.stale_after_days, "day")} ago.`)}">${e(listedAt)} · stale</span>`
+    : `<span class="muted date" title="${e(dateTitle)}">${e(listedAt)}</span>`;
   return `${mark}${dated}`;
 }
 
@@ -175,7 +178,13 @@ function listedRow(model: ListingModel, listing: Listing, access: Access, today:
   const head = !named && !ref ? "" : ref ? `<a href="${e(entryHref(ref))}">${name}</a>` : `<span class="listed-name">${name}</span>`;
   const id = `<div class="id${head ? "" : " alone"}"><code>${e(model.id)}</code>${copyButton(model.id, "model id")}</div>`;
   const released = model.released === null ? LISTING_UNKNOWN : `<span class="muted date" title="${e(`Release date.${from(model.sources.released)}`)}">${e(model.released)}</span>`;
-  const pairs = model.listed_by.map((source) => listPair(source, listing, access, today, onList(source, listing, access))).join("");
+  const ownDate = (source: ListingSource): string | null =>
+    source === "models.dev" ? model.changed["models.dev"] : source === "pi.dev" ? model.changed["pi.dev"] : listing.lists[source]?.listed_at ?? null;
+  const ownTitle = (source: ListingSource): string =>
+    source === "models.dev" ? importedChangedTitle(source, ownDate(source)!)
+      : source === "pi.dev" ? importedChangedTitle(source, ownDate(source)!)
+        : LIST_DATE_WORD[source];
+  const pairs = model.listed_by.map((source) => listPair(source, listing, access, today, onList(source, listing, access), ownDate(source), ownTitle(source))).join("");
   return `<tr class="listed-only">
 <th scope="row">${head}${id}${listedNotes(model)}</th>
 <td class="num window-col" data-label="${COLUMN.input_window}">${listingTokens(model.context_window, model.sources.context_window)}</td>

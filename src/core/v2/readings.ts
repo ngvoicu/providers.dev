@@ -23,7 +23,7 @@ export function groupOffers(provider: string, models: ReadonlySet<string>, listi
 }
 
 function entryReading(entry: EntryJSON, x: ModelExtension, offers: OfferJSON[]): ModelReading {
-  const { description: _description, status: _status, origin: _origin, verified: _verified,
+  const { description: _description, status: _status, origin: _origin, verified: _verified, changed: _changed,
     evaluation_count: _count, evidence: _evidence, evaluations: _evaluations, ...model } = entry;
   const window = x.limits.input_window;
   const pi = (field: "context_window" | "max_tokens") => x.pi?.values.find((item) => item.field === field);

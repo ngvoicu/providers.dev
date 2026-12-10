@@ -171,6 +171,7 @@
               "enum": [
                 "cache_long",
                 "cache_short",
+                "changed",
                 "context",
                 "input_window",
                 "max_output",
@@ -2293,6 +2294,26 @@
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "nullable": true
         },
+        "changed": {
+          "type": "object",
+          "properties": {
+            "models.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            },
+            "providers.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            },
+            "pi.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            }
+          }
+        },
         "shard": {
           "type": "integer",
           "minimum": 0
@@ -2508,6 +2529,26 @@
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
           "nullable": true
+        },
+        "changed": {
+          "type": "object",
+          "properties": {
+            "models.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            },
+            "providers.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            },
+            "pi.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            }
+          }
         },
         "pi": {
           "ref": "PiBlock",
@@ -7368,6 +7409,21 @@
               "pi.dev",
               "providers.dev"
             ]
+          }
+        },
+        "changed": {
+          "type": "object",
+          "properties": {
+            "models.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            },
+            "pi.dev": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "nullable": true
+            }
           }
         },
         "sources": {

@@ -9,7 +9,6 @@ import { escapeHtml, type Today } from "../src/core/format.ts";
 import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render.ts";
-import type { MetaPi } from "../src/core/schema.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
 import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v2/api.ts";
 import type { SummaryJSON } from "../src/core/v2/contract.ts";
@@ -349,7 +348,6 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       stale_after_days: Number(attr("data-stale-after-days")),
       docs: JSON.parse(attr("data-docs")) as Today["docs"],
     };
-    const pi = JSON.parse(attr("data-pi")) as MetaPi;
     const providerNames = Object.fromEntries(bundle.providers.map((provider) => [provider.id, provider.name]));
 
     const expectedHref = `/api/v2/entries?${SITE_DEFAULT}`;
@@ -360,8 +358,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
     const response = await ask(`${INTERNAL_CATALOG_ENTRIES}?${SITE_DEFAULT}`);
     expect(response.status).toBe(200);
     const page = await response.json() as Envelope<Summary>;
-    const imported = page.meta.upstream_fetched_at.slice(0, 10);
-    const expectedRows = page.data.map((entry) => rowHtml(entry, { today, providerNames, imported, pi })).join("");
+    const expectedRows = page.data.map((entry) => rowHtml(entry, { today, providerNames })).join("");
     const ssrRows = /<tbody id="rows">([\s\S]*?)<\/tbody>/.exec(html)![1]!;
     expect(ssrRows).toBe(expectedRows);
 
@@ -372,7 +369,7 @@ describe.skipIf(!builtReady)("public /data/* assets, traversal hardening, /_cata
       const payload = await res.json() as Envelope<Summary>;
       const entry = payload.data.find((item) => item.ref === `${provider}/${model}`);
       expect(entry, `${provider}/${model}`).toBeDefined();
-      return rowHtml(entry!, { today, providerNames, imported: payload.meta.upstream_fetched_at.slice(0, 10), pi });
+      return rowHtml(entry!, { today, providerNames });
     };
 
     const qwenImage = stripTags(await renderOne("alibaba", "qwen-image-2.0"));

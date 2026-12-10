@@ -990,6 +990,13 @@ export interface ApiTwinUnknown {
   evidence_url: string | null;
 }
 
+/** Per-source last-changed dates of one entry. Null = that source has no record for it. */
+export interface SourceDates {
+  "models.dev": string | null;
+  "providers.dev": string | null;
+  "pi.dev": string | null;
+}
+
 export interface ModelExtension {
   origin: "upstream" | "added";
   access: Access;
@@ -1022,6 +1029,8 @@ export interface ModelExtension {
   evidence: PublishedEvidence[];
   /** The newest date among our evidence and measurements for this entry. Null = none. */
   verified: string | null;
+  /** The last day each source changed data for this entry. */
+  changed: SourceDates;
   /** What pi's model catalog states for this entry, never merged into its own fields. Null = pi does not list it. */
   pi: PiBlock | null;
 }

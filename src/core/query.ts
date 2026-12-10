@@ -10,23 +10,23 @@ import type { Summary } from "./entries.ts";
 export type QueryRow = Pick<Summary,
   "ref" | "provider" | "model" | "name" | "family" | "canonical_id" | "type" | "access" | "origin" | "cache" |
   "cache_modes" | "context" | "max_output" | "evaluation_count" | "release_date" | "price_in" | "price_out" |
-  "verified" | "shard"> & {
+  "verified" | "changed" | "shard"> & {
   cache_lifetime: { short: Pick<Summary["cache_lifetime"]["short"], "basis" | "safe_s">; long: Pick<Summary["cache_lifetime"]["long"], "basis" | "safe_s"> };
   safe: { input_window: Pick<Summary["safe"]["input_window"], "value">; differing: Summary["safe"]["differing"] };
 };
 
 /** The row of a summary: what runQuery reads of it, and nothing more. */
 export function queryRow(summary: Summary): QueryRow {
-  const { ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, shard } = summary;
+  const { ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard } = summary;
   const life = summary.cache_lifetime;
   return {
-    ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, shard,
+    ref, provider, model, name, family, canonical_id, type, access, origin, cache, cache_modes, context, max_output, evaluation_count, release_date, price_in, price_out, verified, changed, shard,
     cache_lifetime: { short: { basis: life.short.basis, safe_s: life.short.safe_s }, long: { basis: life.long.basis, safe_s: life.long.safe_s } },
     safe: { input_window: { value: summary.safe.input_window.value }, differing: summary.safe.differing },
   };
 }
 
-export const SORT_KEYS = ["provider", "model", "name", "context", "max_output", "price_in", "price_out", "release_date", "verified", "cache_short", "cache_long", "input_window"] as const;
+export const SORT_KEYS = ["provider", "model", "name", "context", "max_output", "price_in", "price_out", "release_date", "verified", "changed", "cache_short", "cache_long", "input_window"] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
 export type SortOrder = "asc" | "desc";
 
@@ -91,7 +91,7 @@ export const PARAMS: ParamDoc<keyof Query & string>[] = [
   { name: "max_age_months", kind: "integer", description: `Only models released in the last N months, counted back from today (UTC), 1 to ${MAX_AGE_MONTHS}. A release date given only to the month counts when that month is in range. Entries with an unknown release date do not match.` },
   { name: "evaluated", kind: "boolean", description: "true = only entries with providers.dev cache evaluations; false = only entries without." },
   { name: "disagree", kind: "boolean", description: "true = only entries where the sources of at least one safe value contradict each other (safe.differing is not empty: the website shows a warning); false = only the others. Since 1.4.0." },
-  { name: "sort", kind: "enum", values: SORT_KEYS, description: "Sort key. cache_short and cache_long sort by the safe cache lifetime in seconds, cache_lifetime.short.safe_s and cache_lifetime.long.safe_s; 0 is a value. input_window sorts by the safe input window, safe.input_window.value; max_output by the safe maximum output; context by limit.context. Ties are broken by provider id, then model id. Entries with no value for the key (null) come last in either order." },
+  { name: "sort", kind: "enum", values: SORT_KEYS, description: "Sort key. changed is the newest non-null date among changed.models.dev, changed.providers.dev and changed.pi.dev; verified is the newest providers.dev evidence date. cache_short and cache_long sort by the safe cache lifetime in seconds, cache_lifetime.short.safe_s and cache_lifetime.long.safe_s; 0 is a value. input_window sorts by the safe input window, safe.input_window.value; max_output by the safe maximum output; context by limit.context. Ties are broken by provider id, then model id. Entries with no value for the key (null) come last in either order." },
   { name: "order", kind: "enum", values: ["asc", "desc"], description: "Sort direction." },
   { name: "limit", kind: "integer", description: `Entries per page, 1 to ${MAX_LIMIT}. Default ${DEFAULT_LIMIT}.` },
   { name: "offset", kind: "integer", description: "Entries to skip. Default 0." },
@@ -283,6 +283,9 @@ function sortValue(entry: QueryRow, key: SortKey): string | number | null {
       return entry.release_date;
     case "verified":
       return entry.verified;
+    case "changed":
+      return [entry.changed["models.dev"], entry.changed["providers.dev"], entry.changed["pi.dev"]]
+        .reduce<string | null>((latest, value) => (value !== null && (latest === null || value > latest) ? value : latest), null);
     case "cache_short":
       return entry.cache_lifetime.short.safe_s;
     case "cache_long":

@@ -113,8 +113,8 @@ export interface EffortInput {
   /** The corrections of the entry (`provenance`). */
   provenance: readonly Correction[];
   origin: "upstream" | "added";
-  /** The day of the models.dev import. */
-  upstreamDate: string | null;
+  /** The last day models.dev changed this entry. */
+  importedDate: string | null;
   /** What the entry's own provider's documentation states. Null = no set speaks for the entry, or states no default. */
   documented: DocumentedEffort | null;
   /** The entry's provider id. models.dev's default is taken on FIRST_PARTY_APIS only. */
@@ -176,10 +176,10 @@ function corrected(provenance: readonly Correction[], prefix: string, modelId: s
  * both (`differs`): the documentation's is published, and the build warns.
  */
 export function effortOf(input: EffortInput): { effort: Effort; differs: { documented: string; entry: string } | null } {
-  const { model, provenance, origin, upstreamDate, documented, provider, modelId, stated } = input;
+  const { model, provenance, origin, importedDate, documented, provider, modelId, stated } = input;
   const published = defaultOf(model.capabilities);
   // models.dev's default is taken on a lab's own API only (null where nobody else states one).
-  const imported: EffortFrom | null = origin === "upstream" ? (FIRST_PARTY_APIS.has(provider) ? { source: "models.dev", date: upstreamDate, evidence_url: "https://models.dev" } : null) : { source: "providers.dev", date: null, evidence_url: null };
+  const imported: EffortFrom | null = origin === "upstream" ? (FIRST_PARTY_APIS.has(provider) ? { source: "models.dev", date: importedDate, evidence_url: "https://models.dev" } : null) : { source: "providers.dev", date: null, evidence_url: null };
   let value: string | null = null;
   let from: EffortFrom | null = null;
   let differs: { documented: string; entry: string } | null = null;

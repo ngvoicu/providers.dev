@@ -30,6 +30,7 @@ function makeRow(over: Partial<QueryRow> & { provider: string; model: string }):
     price_in: over.price_in ?? null,
     price_out: over.price_out ?? null,
     verified: over.verified ?? null,
+    changed: over.changed ?? { "models.dev": null, "providers.dev": null, "pi.dev": null },
     shard: over.shard ?? 0,
     cache_lifetime: over.cache_lifetime ?? { short: { basis: "none", safe_s: null }, long: { basis: "none", safe_s: null } },
     safe: over.safe ?? { input_window: { value: null }, differing: [] },
@@ -62,6 +63,18 @@ function assertSameResult(rows: readonly QueryRow[], prepared: ReturnType<typeof
 
 describe("prepare and runPrepared", () => {
   const today = "2026-12-08";
+
+  it("sorts changed by the newest contributing source date, with null last and provider/model ties", () => {
+    const rows = [
+      makeRow({ provider: "z", model: "one", changed: { "models.dev": "2026-12-01", "providers.dev": null, "pi.dev": null } }),
+      makeRow({ provider: "a", model: "two", changed: { "models.dev": "2026-11-20", "providers.dev": "2026-12-02", "pi.dev": "2026-11-20" } }),
+      makeRow({ provider: "a", model: "one", changed: { "models.dev": null, "providers.dev": null, "pi.dev": "2026-12-02" } }),
+      makeRow({ provider: "a", model: "none", changed: { "models.dev": null, "providers.dev": null, "pi.dev": null } }),
+    ];
+    const query = { sort: "changed", order: "desc", limit: 50, offset: 0 } as const;
+    expect(runQuery(rows, query, today).data.map(({ ref }) => ref)).toEqual(["a/one", "a/two", "z/one", "a/none"]);
+    expect(runPrepared(prepare(rows), query, today).data.map(({ ref }) => ref)).toEqual(["a/one", "a/two", "z/one", "a/none"]);
+  });
 
   it("matches runQuery across shuffled edge-case rows with ties, zeros, nulls, month-only dates, and mixed case", () => {
     // Deliberately shuffled input order (not sorted by provider, model).

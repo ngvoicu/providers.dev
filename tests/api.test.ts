@@ -220,11 +220,11 @@ describe("GET /api/v1/entries", () => {
     expect([lifetimes("provider-03/model-1").short.safe_s, lifetimes("provider-03/model-1").short.basis]).toEqual([null, "none"]);
   });
 
-  it("adds cache_lifetime to a summary and leaves every other key as it was", () => {
+  it("keeps every required summary key in its published order", () => {
     expect(Object.keys(deps.index.entries[0]!)).toEqual([
       "ref", "provider", "model", "name", "type", "family", "canonical_id", "status", "release_date", "access", "origin", "context", "input", "max_output", "input_window", "safe",
       "cache", "cache_modes", "cache_mode_support", "cache_retention", "cache_lifetime", "evaluation_count",
-      "price_in", "price_out", "price_from", "price_at_publication", "api_twin", "api_twin_unknown_reason", "counted_price", "pricing", "request_controls", "effort", "measured_input_accepted", "measured_input_refused", "measured_limit_count", "overridden_fields", "verified", "shard", "pi",
+      "price_in", "price_out", "price_from", "price_at_publication", "api_twin", "api_twin_unknown_reason", "counted_price", "pricing", "request_controls", "effort", "measured_input_accepted", "measured_input_refused", "measured_limit_count", "overridden_fields", "verified", "changed", "shard", "pi",
     ]);
     // No other key of a summary depends on the lifetime record.
     const exported = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
@@ -609,7 +609,7 @@ describe("HTTP behaviour", () => {
 
   it("describes the cache lifetime record: its components and a guide section", async () => {
     const document = await json<{ info: { version: string; contact: unknown; license: unknown }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown> }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.29.0");
+    expect(document.info.version).toBe("1.30.0");
     expect(document.info.contact).toEqual({ name: "providers.dev", email: "office@providers.dev", url: "https://providers.dev/docs/contributing/" });
     expect(document.info.license).toEqual({ name: "MIT", url: "https://providers.dev/docs/licensing/" });
     const schemas = document.components.schemas;
@@ -682,9 +682,9 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     expect(meta.sync.last_error ?? "").not.toMatch(/pi/);
   });
 
-  it("is version 1.29.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
+  it("is version 1.30.0, with the six pi components, the keys on the entry, the summary and /meta, and a guide section after Input window", async () => {
     const document = await json<{ info: { version: string; description: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.29.0");
+    expect(document.info.version).toBe("1.30.0");
     expect(document.info.description).toContain("A second catalog, Pi's (MIT), is imported beside it: what it states for an entry is under providers_dev.pi.");
     const schemas = document.components.schemas;
     for (const name of ["PiBlock", "PiCost", "PiCostTier", "PiDifference", "PiSummary", "PiValue"]) expect(schemas[name], name).toBeDefined();
@@ -695,6 +695,10 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
     expect(schemas.EntrySummary!.required).toContain("pi");
     expect(Object.keys(schemas.EntryExtension!.properties!)).toContain("pi");
     expect(schemas.Meta!.required).toContain("pi");
+    expect(Object.keys((schemas.EntrySummary!.properties!.changed as { properties: Record<string, unknown> }).properties)).toEqual(["models.dev", "providers.dev", "pi.dev"]);
+    expect(Object.keys(schemas.EntrySummary!.properties!)).toContain("changed");
+    expect(schemas.EntrySummary!.required).toContain("changed");
+    expect(Object.keys(schemas.EntryExtension!.properties!)).toContain("changed");
     const ids = document["x-guide"].map((item) => item.id);
     expect(ids.indexOf("pi")).toBe(ids.indexOf("input-window") + 1);
     const section = document["x-guide"].find((item) => item.id === "pi")!;
@@ -742,7 +746,7 @@ describe("pi's catalog in the API (design/pi-source.md, section d)", () => {
 describe("the input window in the OpenAPI document", () => {
   it("has the two components, the key on the entry and the summary, input_read on an evaluation, and a guide section after Unknown values", async () => {
     const document = await json<{ info: { version: string }; "x-guide": { id: string; title: string; paragraphs: string[] }[]; components: { schemas: Record<string, { properties?: Record<string, unknown>; required?: string[] }> } }>("/api/v1/openapi.json");
-    expect(document.info.version).toBe("1.29.0");
+    expect(document.info.version).toBe("1.30.0");
     const schemas = document.components.schemas;
     expect(Object.keys(schemas.InputWindow!.properties!)).toEqual([
       "tokens", "basis", "bound", "scope", "source", "date", "documented_tokens", "documented_field", "documented_source", "documented_date", "documented_status",
@@ -818,7 +822,7 @@ describe("listings: the contract and the two paths (1.5.0)", () => {
   });
   const ask = async (local: ApiData, path: string): Promise<Response> => handleApi(new Request(`https://providers.dev${path}`), local);
   const sources = { name: null, owner: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: { supported: null, levels: null, budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null }, web_search: null, aliases: null, variants: null, plans: null, hidden: null, removed_on: null };
-  const model = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"] as ListingSource[], sources };
+  const model = { id: "m", name: null, owner: null, entry: null, canonical: null, released: null, context_window: null, max_input: null, max_output: null, input_modalities: null, output_modalities: null, reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"] as ListingSource[], changed: { "models.dev": null, "pi.dev": null }, sources };
   const listing = (provider: string): Listing => ({ provider, basis: "listed", listed_at: "2026-11-22", lists: { listed: { listed_at: "2026-11-22", model_count: 1 }, "providers.dev": null, "models.dev": null, "pi.dev": null }, client: "provimux", client_label: "Provimux", evidence: [], model_count: 1, models: [model] });
 
   it("answers an empty page when there is no listing", async () => {
@@ -884,7 +888,7 @@ describe("listings: the contract and the two paths (1.5.0)", () => {
     const schemas = document.components.schemas;
     for (const name of ["Listing", "ListingModel", "ListingReasoning", "ListingSources", "ListingReasoningSources", "ListingList", "ListingLists"]) expect(schemas[name]!.required, name).toEqual(Object.keys(schemas[name]!.properties));
     expect(Object.keys(schemas.Listing!.properties)).toEqual(["provider", "basis", "listed_at", "lists", "client", "client_label", "evidence", "model_count", "models"]);
-    expect(Object.keys(schemas.ListingModel!.properties).slice(-2)).toEqual(["listed_by", "sources"]);
+    expect(Object.keys(schemas.ListingModel!.properties).slice(-3)).toEqual(["listed_by", "changed", "sources"]);
     expect(Object.keys(schemas.ListingLists!.properties)).toEqual(["listed", "providers.dev", "models.dev", "pi.dev"]);
     expect(Object.keys((schemas.Meta!.properties.listings as { properties: Record<string, unknown> }).properties)).toEqual(["count", "models", "by_basis", "source", "fetched_at", "checked_at", "listed_at", "sync"]);
     const text = document["x-guide"].find((section) => section.id === "listings")!.paragraphs.join(" ");

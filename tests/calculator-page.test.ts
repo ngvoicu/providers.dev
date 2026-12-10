@@ -182,6 +182,7 @@ describe("the calculator's page (src/core/calculator-page.ts)", () => {
       price: { input: 2, output: 10, basis: "per_use", conditional: false },
       evaluation_count: 0,
       verified: null,
+      changed: { "models.dev": "2026-12-01", "providers.dev": null, "pi.dev": null },
       source_conflicts: [],
       client_drift: [],
     });

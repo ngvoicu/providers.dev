@@ -625,6 +625,10 @@ export interface PiPartInput {
 export interface PiListModel {
   /** The catalog's model id where pi's model belongs to an entry of the provider, else pi's own id. */
   id: string;
+  /** Pi's own model id, retained when `id` is folded through an alias. */
+  pi_model: string;
+  /** The last day Pi changed this model, attached by the Pi build fence. */
+  changed?: string;
   name: string;
   context_window: number;
   max_output: number;
@@ -636,6 +640,8 @@ export interface PiListModel {
 export interface PiList {
   provider: string;
   pi_provider: string;
+  /** The last day Pi changed this provider's model list, attached by the Pi build fence. */
+  changed?: string;
   models: PiListModel[];
 }
 
@@ -662,6 +668,7 @@ export function piLists(pi: PiCatalog, matching: PiMatching): PiList[] {
         const assignment = entryOf.get(`${piProvider}\u0000${piModel}`);
         return {
           id: assignment && assignment.provider === provider ? assignment.entry : piModel,
+          pi_model: piModel,
           name: model.name,
           context_window: model.contextWindow,
           max_output: model.maxTokens,

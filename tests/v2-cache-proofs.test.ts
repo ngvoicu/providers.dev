@@ -98,7 +98,7 @@ function makeWorker() {
   return { ask };
 }
 
-describe("v2 cache proof projection (API 2.1.0)", () => {
+describe("v2 cache proof projection (API 2.2.0)", () => {
   it("extracts superseding run IDs from stale reasons via staleReplacement", () => {
     expect(staleReplacement(undefined)).toBeNull();
     expect(staleReplacement([])).toBeNull();
@@ -235,8 +235,8 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
   it("exposes named LifetimeProof and EvaluationProof components in OpenAPI 3.1 without widening Reading or EntrySummary", async () => {
     const generated = openapi();
     await validateV2Openapi(generated);
-    expect(generated.info.version).toBe("2.1.0");
-    expect(v2Doc.info.version).toBe("2.1.0");
+    expect(generated.info.version).toBe("2.2.0");
+    expect(v2Doc.info.version).toBe("2.2.0");
     expect(Buffer.byteLength(JSON.stringify(generated), "utf8")).toBeLessThanOrEqual(OPENAPI_BUDGET);
 
     const schemas = v2Doc.components.schemas as Record<string, { properties?: Record<string, unknown>; required?: string[] }>;

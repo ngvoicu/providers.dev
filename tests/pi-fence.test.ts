@@ -550,6 +550,7 @@ describe("1. the table of faults of the build, generated from what the fence cal
     /** The keys section 4 names; a value and its copies only where pi gives the value. */
     const allowed = (path: string, safe: { [key: string]: { source: string | null } }): boolean => {
       if (/^entry\.providers_dev\.pi$/.test(path) || /^summary\.pi$/.test(path)) return true;
+      if (/^(entry\.providers_dev|summary)\.changed\.pi\.dev$/.test(path)) return true;
       if (/\.safe\.differing$/.test(path)) return true;
       const quantity = QUANTITY.exec(path);
       if (quantity) return ["sources", "agreement", "differs"].includes(quantity[2]!) || safe[quantity[1]!]!.source === "pi.dev";
@@ -850,11 +851,10 @@ describe("6. a part that fits and has no block is published whole, with the fenc
     expect(blocksOf(files).size).toBe(0);
     expect(files.has("pi-report.json")).toBe(true);
     expect(JSON.parse(files.get("pi-report.json")!.toString("utf8")).totals).toMatchObject({ matched_id: 0, matched_alias: 0 });
-    // No entry has a block, so the dataset's version is the without build's.
+    // No entry has a block or a paired Pi list, so the dataset's version is the without build's.
     expect(meta.dataset_version).toBe(metaOf(without).dataset_version);
     expect(noticeText(meta)).toBe(noticeText(healthyMeta).replaceAll(healthyMeta.dataset_version, meta.dataset_version));
-    // and /api/v1/pi-providers, which carries Pi's providers as Pi's catalog lists them (since 1.11.0), and the
-    // readings, whose pi names what Pi calls a model through those providers and nothing else (since 1.25.0).
+    // /api/v1/pi-providers carries Pi's providers, and readings name models through those providers.
     const readings = differing(files, without).filter((path) => path.startsWith("site/data/readings/"));
     expect(differing(files, without).filter((path) => !readings.includes(path))).toEqual(["pi-report.json", "site/data/meta.json", "site/data/pi-providers.json"]);
     const withoutPi = (file: Buffer): unknown => (JSON.parse(file.toString("utf8")) as { readings: { pi: unknown }[] }).readings.map((one) => ({ ...one, pi: [] }));

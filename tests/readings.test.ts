@@ -111,7 +111,7 @@ function entry(more: Partial<Summary> = {}): Summary {
   const base = summaryOf({ ref: "p/m", provider: "p", model: "m", ...more });
   return { ...base, price_at_publication: priceAtPublication(base.pricing, Date.parse(GENERATED)) };
 }
-const row = (id: string, more: Partial<ListingModel> = {}): ListingModel => ({ id, name: id, owner: null, entry: null, canonical: null, released: null, context_window: 100000, max_input: null, max_output: 8000, input_modalities: ["text"], output_modalities: ["text"], reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], sources: {} as ListingModel["sources"], ...more });
+const row = (id: string, more: Partial<ListingModel> = {}): ListingModel => ({ id, name: id, owner: null, entry: null, canonical: null, released: null, context_window: 100000, max_input: null, max_output: 8000, input_modalities: ["text"], output_modalities: ["text"], reasoning: null, web_search: null, aliases: [], variants: [], plans: [], hidden: null, removed_on: null, listed_by: ["listed"], changed: { "models.dev": null, "pi.dev": null }, sources: {} as ListingModel["sources"], ...more });
 const readingOf = (summary: Summary, listings: Listing[] = [], pi: PiProvider[] = []): Reading[] => readingsOf({ generated_at: GENERATED, providers: [{ id: summary.provider }], entries: [summary] }, listings, pi)[0]!.readings;
 
 describe("a reading's price", () => {

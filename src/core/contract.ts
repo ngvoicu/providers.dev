@@ -24,10 +24,18 @@ import type { Listing, ListingList, ListingLists, ListingModel, ListingReasoning
 import { EFFORT_SOURCES, type Effort, type EffortFrom, type EffortOfApi } from "./effort.ts";
 import type { CacheWriteLifetime, PiStatements, PriceStatement, PriceTier, SafePrice, SafeValue, SafeValues, SourceValue, UnknownReason } from "./safe.ts";
 import { WorkdayBenchmarkSchema, WorkdayRunSchema, WorkdayScenarioSchema } from "./workday.ts";
-import { Access, type ApiTwin, type ApiTwinUnknown, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence } from "./schema.ts";
+import { Access, type ApiTwin, type ApiTwinUnknown, type Exclusion, type MeasuredLimit, type ModelExtension, type ProviderExtension, type Provenance, type PublishedEvidence, type SourceDates } from "./schema.ts";
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const json = z.json();
+
+export const SourceDatesSchema = z
+  .strictObject({
+    "models.dev": date.nullable(),
+    "providers.dev": date.nullable(),
+    "pi.dev": date.nullable(),
+  })
+  .describe("The per-source last-changed dates of one entry. A null key means that source has no record for the entry. Since 1.30.0.") satisfies z.ZodType<SourceDates>;
 
 export const EvidenceSchema = z
   .strictObject({
@@ -595,6 +603,7 @@ export const EntryExtensionSchema = z
     effort: EffortSchema.describe("Whether the effort may change mid-conversation, and the effort of a request that names none. Since 1.28.0."),
     evidence: z.array(EvidenceSchema).describe("Sources for an added entry and for authored declarations. Empty = none."),
     verified: date.nullable().describe("The newest date of providers.dev evidence or evaluations for this entry. Null = it has none."),
+    changed: SourceDatesSchema,
     pi: PiBlockSchema.nullable().describe("What Pi's catalog states for this entry. Null = Pi does not list it."),
   })
   .describe("Everything providers.dev adds to an entry. The same keys on every entry.") satisfies z.ZodType<ModelExtension>;
@@ -694,6 +703,7 @@ export const EntrySummarySchema = z
     measured_limit_count: z.int().min(0).describe("How many limit evaluations this entry has."),
     overridden_fields: z.array(z.string()).describe("The imported fields providers.dev corrected."),
     verified: date.nullable().describe("The newest date of providers.dev evidence. Null = the entry has none."),
+    changed: SourceDatesSchema,
     shard: z.int().min(0).describe("Which file under /data/entries/<provider>/ holds the full entry."),
     pi: PiSummarySchema.nullable().describe("The Pi block of the entry in short: providers_dev.pi of the full entry. Null = Pi's catalog does not list the entry. Since 1.2.0."),
   })
@@ -815,6 +825,10 @@ export const ListingModelSchema = z
     hidden: z.boolean().nullable().describe("The vendor's list marks the model as not shown in pickers. Null = not stated."),
     removed_on: date.nullable().describe("Since 1.16.0. The day the provider's own page says the model is removed from its list (a removal it announces, or one past), from an authored statement with evidence. Null = none stated."),
     listed_by: z.array(listingSource).min(1).describe("The sources whose list of the provider names this model, in the fixed order listed, providers.dev, models.dev, pi.dev. listed: the vendor's own list as one signed-in account received it, read through a client by groundtruth's discovery (on a subscription login, the model is offered on that account's plan; another plan's list may differ). The others are public or authored lists. Never empty. The date of each list is in the listing's lists. Since 1.6.0. Other values may be added."),
+    changed: z.strictObject({
+      "models.dev": date.nullable(),
+      "pi.dev": date.nullable(),
+    }).describe("The last day models.dev or Pi changed this listed model. Null where that source has no matching model."),
     sources: ListingSourcesSchema,
   })
   .describe("One model of a listing: what the sources state of it on this access method. A listed model need not be an entry.") satisfies z.ZodType<ListingModel>;

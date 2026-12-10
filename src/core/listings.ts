@@ -13,6 +13,7 @@
 // `limit` or a safe value.
 
 import { ext, type AuthoredListing, type Catalog, type Issue, type ListedFile, type ListedModel, type ListingFields, type PublishedModel } from "./schema.ts";
+import type { ChangedLedger } from "./changed.ts";
 
 export const LISTING_SOURCES = ["listed", "providers.dev", "models.dev", "pi.dev"] as const;
 export type ListingSource = (typeof LISTING_SOURCES)[number];
@@ -84,6 +85,8 @@ export interface ListingModel {
   removed_on: string | null;
   /** The sources whose list names this model, in the fixed order of LISTING_SOURCES. Never empty. Since 1.6.0. */
   listed_by: ListingSource[];
+  /** Per-model source dates used by listing-only rows. */
+  changed: { "models.dev": string | null; "pi.dev": string | null };
   sources: ListingSources;
 }
 
@@ -216,6 +219,8 @@ export interface ListingsInput {
   catalog: Catalog;
   /** The day of the models.dev import. */
   upstreamDate: string;
+  /** Per-entry and per-provider models.dev last-changed dates. */
+  upstreamChanged?: ChangedLedger;
   /**
    * The models.dev models a catalog rule leaves out of the catalog (an editorial choice: it says what providers.dev
    * lists as entries, not what a provider offers), by ref, with the model as imported. They stay in models.dev's list
@@ -360,7 +365,14 @@ function entryStatements(model: PublishedModel): { providersDev: Statement; mode
 }
 
 /** The first source that states each field, and the model it makes. */
-function merged(id: string, listedBy: ListingSource[], statements: [ListingSource, Statement][], entry: { provider: string; model: string } | null, canonical: string | null): ListingModel {
+function merged(
+  id: string,
+  listedBy: ListingSource[],
+  statements: [ListingSource, Statement][],
+  entry: { provider: string; model: string } | null,
+  canonical: string | null,
+  changed: ListingModel["changed"],
+): ListingModel {
   const pick = (key: keyof Statement): { value: unknown; source: ListingSource | null } => {
     for (const [source, statement] of statements) {
       if (!(key in statement)) continue;
@@ -414,6 +426,7 @@ function merged(id: string, listedBy: ListingSource[], statements: [ListingSourc
     hidden: plain.hidden.value as boolean | null,
     removed_on: plain.removed_on.value as string | null,
     listed_by: listedBy,
+    changed,
     sources: {
       name: plain.name.source,
       owner: plain.owner.source,
@@ -516,9 +529,13 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
       evidence.push(...own);
     }
     const importedIds = kept("models.dev", imported);
-    if (importedIds.length > 0) present.push({ source: "models.dev", ids: importedIds, listedAt: input.upstreamDate });
+    if (importedIds.length > 0) present.push({
+      source: "models.dev",
+      ids: importedIds,
+      listedAt: input.upstreamChanged?.providers[providerId]?.changed ?? input.upstreamDate,
+    });
     const piIds = pi ? kept("pi.dev", pi.models.map((model) => model.id)) : [];
-    if (piIds.length > 0) present.push({ source: "pi.dev", ids: piIds, listedAt: input.pi?.date ?? null });
+    if (piIds.length > 0) present.push({ source: "pi.dev", ids: piIds, listedAt: pi?.changed ?? input.pi?.date ?? null });
     if (present.length === 0) continue;
     const basis = present[0]!.source;
 
@@ -550,7 +567,7 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
       }
     }
     const applied = new Set<number>();
-    const inheritedFrom: string[] = [];
+    const inheritedFrom: { text: string; date: string }[] = [];
     const discovered = new Map((discovery?.models ?? []).map((model) => [model.id, model]));
     const piModels = new Map((pi?.models ?? []).map((model) => [model.id, model]));
     const models = unique.map((id) => {
@@ -572,16 +589,36 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
         const { providersDev, modelsDev } = entryStatements(entry);
         statements.push(["providers.dev", providersDev], ["models.dev", modelsDev]);
       } else if (left.has(id)) statements.push(["models.dev", entryStatement(left.get(id)!)]);
-      if (own?.origin === "added" && own.inherited && Object.keys(entryStatements(entry!).modelsDev).length > 0) inheritedFrom.push(`${id} from ${own.inherited.from}`);
+      if (own?.origin === "added" && own.inherited && Object.keys(entryStatements(entry!).modelsDev).length > 0) {
+        inheritedFrom.push({
+          text: `${id} from ${own.inherited.from}`,
+          date: input.upstreamChanged?.entries[own.inherited.from]?.changed ?? input.upstreamDate,
+        });
+      }
       // pi gives no limit to a model whose entry has a measured window: pi's figure would stand beside, and against,
       // what providers.dev measured.
       const fromPi = piModels.get(id);
       if (fromPi) statements.push(["pi.dev", piStatement(fromPi, measured)]);
       const canonical = entry && typeof entry.canonical_id === "string" ? entry.canonical_id : null;
-      return merged(id, listedBy.get(id)!, statements, entry ? { provider: providerId, model: id } : null, canonical);
+      const modelsDevChanged = entry && own && own.origin !== "added"
+        ? own.changed["models.dev"] ?? input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? input.upstreamDate
+        : input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? (entry || left.has(id) ? input.upstreamDate : null);
+      return merged(
+        id,
+        listedBy.get(id)!,
+        statements,
+        entry ? { provider: providerId, model: id } : null,
+        canonical,
+        { "models.dev": modelsDevChanged, "pi.dev": fromPi ? fromPi.changed ?? input.pi?.date ?? null : null },
+      );
     });
     if (inheritedFrom.length > 0 && input.upstreamSource) {
-      evidence.push({ kind: "listed", url: input.upstreamSource, date: input.upstreamDate, note: `models.dev's records of the models an added entry inherits name, owner and released from: ${inheritedFrom.join(", ")}.` });
+      evidence.push({
+        kind: "listed",
+        url: input.upstreamSource,
+        date: inheritedFrom.reduce((latest, item) => (item.date > latest ? item.date : latest), inheritedFrom[0]!.date),
+        note: `models.dev's records of the models an added entry inherits name, owner and released from: ${inheritedFrom.map((item) => item.text).join(", ")}.`,
+      });
     }
     for (const index of [...applied].sort((a, b) => a - b)) {
       for (const item of rules[index]!.evidence.map(evidenceOf)) {

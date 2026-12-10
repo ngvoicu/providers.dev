@@ -1,6 +1,6 @@
 {
   "openapi": "3.1.0",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "paths": {
     "/api/v2/meta": {
       "parameters": [
@@ -308,6 +308,7 @@
               "price_out",
               "release_date",
               "verified",
+              "changed",
               "cache_short",
               "cache_long",
               "input_window"
@@ -2846,6 +2847,53 @@
         ],
         "additionalProperties": false
       },
+      "SourceDates": {
+        "type": "object",
+        "properties": {
+          "models.dev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "providers.dev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "pi.dev": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "models.dev",
+          "providers.dev",
+          "pi.dev"
+        ],
+        "additionalProperties": false
+      },
       "EntrySummary": {
         "type": "object",
         "properties": {
@@ -3085,6 +3133,9 @@
               }
             ]
           },
+          "changed": {
+            "$ref": "#/components/schemas/SourceDates"
+          },
           "source_conflicts": {
             "type": "array",
             "items": {
@@ -3129,6 +3180,7 @@
           "price",
           "evaluation_count",
           "verified",
+          "changed",
           "source_conflicts",
           "client_drift"
         ],
@@ -3406,6 +3458,9 @@
               }
             ]
           },
+          "changed": {
+            "$ref": "#/components/schemas/SourceDates"
+          },
           "evaluation_count": {
             "type": "integer",
             "minimum": 0,
@@ -3441,6 +3496,7 @@
           "status",
           "origin",
           "verified",
+          "changed",
           "evaluation_count"
         ],
         "additionalProperties": false

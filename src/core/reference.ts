@@ -102,7 +102,7 @@ function canonicalSource(model: PublishedModel, upstreamDate: string | null): { 
   const corrections = extension.provenance.filter((change) => change.path === "canonical_id");
   if (corrections.length > 0) return newest(corrections.flatMap((change) => change.evidence));
   if (extension.origin === "added") return newest(extension.evidence.filter((item) => item.kind !== "listed"));
-  return { source: null, date: upstreamDate };
+  return { source: null, date: extension.changed["models.dev"] ?? upstreamDate };
 }
 
 /**

@@ -24,9 +24,20 @@ export const Limits = O({ context: TokenLimit, input_cap: TokenLimit, input_wind
 export const Identity = { provider: Provider, model: S, name: S, canonical_id: Str, type: Str,
   release_date: Str, access: Access }
 export const Badge = z.enum(["yes","no","unknown"])
+export const SourceDates = O({
+  "models.dev": Day.nullable(),
+  "providers.dev": Day.nullable(),
+  "pi.dev": Day.nullable(),
+}).describe(
+  "Since 2.2.0. Per-source last-changed dates (YYYY-MM-DD in UTC) for this entry. " +
+  "Each key is null when that source does not list or contribute to the entry: " +
+  "models.dev is null when origin is added; providers.dev equals verified (newest providers.dev evidence, correction or evaluation, null when origin is upstream); " +
+  "pi.dev is null when Pi's catalog has no matched model for this entry (or Pi data is absent). " +
+  "Recorded from 2026-11-13 for models.dev and 2026-11-20 for pi.dev (each source's first snapshot in providers.dev)."
+)
 export const EntrySummary = O({ ...Identity, family: Str, status: Str, origin: z.enum(["upstream","modified","added"]),
   limits: Limits, cache: Badge, recommended_api: Str, price: O({ input: Money, output: Money,
-    basis: Basis, conditional: z.boolean() }), evaluation_count: N, verified: Day.nullable(), ...Flags })
+    basis: Basis, conditional: z.boolean() }), evaluation_count: N, verified: Day.nullable(), changed: SourceDates, ...Flags })
 export const ProviderHeader = O({ id: Provider, name: S, doc: Str, access: Access, entry_count: N })
 export const ProviderDetail = O({ provider: ProviderHeader, entries: z.array(EntrySummary) })
 export const PiWay = O({ pi_provider: S, api_key: z.array(Provider).nullable(), login: z.array(Provider).nullable() })
@@ -127,7 +138,7 @@ export const Evaluations = O({
   cache_proofs: z.array(LifetimeProofSchema).describe("Since 2.1.0. Proof status of each measured cache lifetime on the entry, one item per access method and lifetime asked (short first, then default before explicit lifetimes by duration). Empty when nothing is measured or no proof is recorded. Measured limits carry no proof."),
 })
 export const Entry = Model.extend({ description: Str, status: Str, origin: EntrySummary.shape.origin,
-  verified: Day.nullable(), evaluation_count: N, evidence: Evidence.optional(), evaluations: Evaluations.optional() })
+  verified: Day.nullable(), changed: SourceDates, evaluation_count: N, evidence: Evidence.optional(), evaluations: Evaluations.optional() })
 export const Offer = ListingModelSchema.pick({ id:true, entry:true, name:true, owner:true, canonical:true, released:true,
   context_window:true, max_input:true, max_output:true, aliases:true, variants:true, input_modalities:true,
   output_modalities:true, reasoning:true, web_search:true, plans:true, hidden:true, removed_on:true }).extend({ position:N })

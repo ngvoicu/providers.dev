@@ -6,7 +6,6 @@ import type { Envelope } from "../core/catalog-view.ts";
 import { exact, type Today } from "../core/format.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT, type Query, type SortKey } from "../core/query.ts";
 import { rowHtml, tableHead } from "../core/render.ts";
-import type { MetaPi } from "../core/schema.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "../core/v2/routes.ts";
 
 const form = document.getElementById("filters") as HTMLFormElement;
@@ -30,8 +29,6 @@ const today: Today = {
   stale_after_days: Number(table.dataset.staleAfterDays),
   docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [],
 };
-// Pi's catalog metadata (`pi` of /api/v2/meta), written by the server in the same way: the date beside each row's pi.dev mark.
-const pi = table.dataset.pi ? (JSON.parse(table.dataset.pi) as MetaPi) : undefined;
 
 const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "disagree"] as const;
 
@@ -148,8 +145,7 @@ async function render(): Promise<void> {
       location.reload();
       return;
     }
-    const imported = result.meta.upstream_fetched_at.slice(0, 10);
-    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, providerNames, imported, pi })).join("");
+    rows.innerHTML = result.data.map((entry) => rowHtml(entry, { today, providerNames })).join("");
     count.textContent = `${exact(result.total)} ${result.total === 1 ? "entry" : "entries"}`;
     page.textContent = `Page ${Math.floor(result.offset / result.limit) + 1} of ${exact(Math.max(1, Math.ceil(result.total / result.limit)))}`;
     const linkTo = (link: HTMLAnchorElement, offset: number | null): void => {
@@ -200,7 +196,7 @@ head.addEventListener("click", (event) => {
   if (!button) return;
   const key = button.dataset.sort as SortKey;
   // Numbers and dates are most useful largest or newest first.
-  const firstOrder = key === "input_window" || key === "context" || key === "max_output" || key === "verified" || key === "release_date" || key === "cache_short" || key === "cache_long" ? "desc" : "asc"; // a price starts at the cheapest
+  const firstOrder = key === "input_window" || key === "context" || key === "max_output" || key === "verified" || key === "changed" || key === "release_date" || key === "cache_short" || key === "cache_long" ? "desc" : "asc"; // a price starts at the cheapest
   query.order = query.sort === key ? (query.order === "asc" ? "desc" : "asc") : firstOrder;
   query.sort = key;
   query.offset = 0;

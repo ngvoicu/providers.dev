@@ -8,7 +8,7 @@ import type { PiSummary } from "./pi.ts";
 import type { SafePrice, SafeValues } from "./safe.ts";
 import type { Pricing, RequestControls } from "./policy-contract.ts";
 import { priceAt, priceAtPublication, type PriceAtPublication } from "./price-at.ts";
-import { NS, type Access, type ApiTwin, type ApiTwinUnknown, type Catalog, type ModelExtension, type ProviderExtension } from "./schema.ts";
+import { NS, type Access, type ApiTwin, type ApiTwinUnknown, type Catalog, type ModelExtension, type ProviderExtension, type SourceDates } from "./schema.ts";
 
 export { cacheFacts, durationSeconds } from "./cache.ts";
 export type { CacheMode, CacheSupport } from "./cache.ts";
@@ -81,6 +81,8 @@ export interface Summary {
   overridden_fields: string[];
   /** Newest date of our own evidence for this entry. Null = it has none. */
   verified: string | null;
+  /** Last-changed day of the data each source contributes to this entry. */
+  changed: SourceDates;
   /** Which file under /data/entries/<provider>/ holds the full entry. */
   shard: number;
   /** The pi block of the entry in short. Null = pi's catalog does not list the entry. */
@@ -218,6 +220,7 @@ export function summarize(providerId: string, model: JsonObject, shard: number, 
     measured_limit_count: measuredLimits.length,
     overridden_fields: overridden,
     verified: extension.verified,
+    changed: extension.changed,
     shard,
     // The pi block in short: null here, always. The build writes it from the checked block (scripts/lib/pi-fence.ts).
     pi: null,

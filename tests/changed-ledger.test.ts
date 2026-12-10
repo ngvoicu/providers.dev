@@ -1,4 +1,8 @@
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { publish } from "../scripts/lib/publish.ts";
+import { sync } from "../scripts/lib/sync.ts";
 import {
   advanceChangedLedger,
   canonicalPiModel,
@@ -8,6 +12,7 @@ import {
   emptyChangedLedger,
 } from "../src/core/changed.ts";
 import { sha256 } from "../scripts/lib/files.ts";
+import { fetchReturning, fixturePi, fixtureUpstream, ROOT, tempDataDir, writeAuthored, writePiSnapshot } from "./helpers.ts";
 
 const advance = (
   ledger: ReturnType<typeof emptyChangedLedger>,
@@ -98,5 +103,29 @@ describe("changed ledgers", () => {
     expect(text).toContain('  "alpha/a": {"changed":"2026-11-13","sha256":');
     expect(text.indexOf('  "alpha/a"')).toBeLessThan(text.indexOf('  "alpha/b"'));
     expect(text.indexOf('  "alpha"')).toBeLessThan(text.indexOf('  "zeta"'));
+  });
+
+  it("rejects a present corrupt models.dev ledger instead of silently using the import day", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    writeFileSync(join(dataDir, "upstream", "changed.json"), "{");
+
+    expect(() => publish({ dataDir, rootDir: ROOT })).toThrow();
+  });
+
+  it("turns Pi away, but keeps the build usable, when its present ledger is corrupt", async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    writePiSnapshot(dataDir, fixturePi());
+    writeFileSync(join(dataDir, "pi", "changed.json"), "{");
+
+    const result = publish({ dataDir, rootDir: ROOT });
+    expect(result.ok).toBe(true);
+    expect(result.meta?.pi.snapshot).toBeNull();
+    expect(result.issues).toEqual(expect.arrayContaining([
+      expect.objectContaining({ code: "pi-snapshot-unreadable" }),
+    ]));
   });
 });

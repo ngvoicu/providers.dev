@@ -126,7 +126,20 @@ export function readingDirectory(bytes: string, indexText?: string) {
 }
 
 function browseIndex(index: V2Index, data: BundleData): Catalog {
-  const summaries = new Map(index.entries.map((row) => [`${row.provider}/${row.model}`, row]));
+  // A new Worker can see an older unversioned v2 index while deployment assets settle. Normalize its missing 2.2.0
+  // field so the prepared changed sort remains usable instead of rejecting an otherwise coherent snapshot.
+  const normalized = (summary: SummaryJSON): SummaryJSON => summary.changed ? summary : {
+    ...summary,
+    changed: {
+      "models.dev": null,
+      "providers.dev": summary.verified ?? null,
+      "pi.dev": null,
+    },
+  };
+  const summaries = new Map(index.entries.map((row) => {
+    const summary = normalized(row);
+    return [`${summary.provider}/${summary.model}`, summary];
+  }));
   const headers = new Map(index.providers.map((header) => [header.id, header]));
   const providers = data.providers.map((provider) => {
     const header = headers.get(provider.id);
@@ -146,7 +159,7 @@ function browseIndex(index: V2Index, data: BundleData): Catalog {
     };
   });
   const byProvider = new Map<string, SummaryJSON[]>();
-  for (const summary of index.entries) {
+  for (const summary of summaries.values()) {
     const { provider } = summary;
     if (!byProvider.has(provider)) byProvider.set(provider, []);
     byProvider.get(provider)!.push(summary);

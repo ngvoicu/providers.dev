@@ -7,7 +7,7 @@ import { ROOT } from "./helpers.ts";
 import { defaultOf, effortFor, effortOf, evidenceFor, FIRST_PARTY_APIS, type EffortInput } from "../src/core/effort.ts";
 
 const INDEX = join(ROOT, "data", "published", "site", "data", "index.json");
-const of = (more: Partial<EffortInput>) => effortOf({ model: {}, provenance: [], origin: "upstream", upstreamDate: "2026-12-01", documented: null, provider: "google", modelId: "m", stated: null, ...more });
+const of = (more: Partial<EffortInput>) => effortOf({ model: {}, provenance: [], origin: "upstream", importedDate: "2026-12-01", documented: null, provider: "google", modelId: "m", stated: null, ...more });
 const MODELS_DEV = { source: "models.dev", date: "2026-12-01", evidence_url: "https://models.dev" };
 
 describe("effortOf", () => {

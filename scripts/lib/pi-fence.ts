@@ -1,12 +1,13 @@
 // The fence around pi's part of the build and of the sync (design/pi-source.md, section k). pi's code runs only in
 // here, each call through the one guard (`fenced`), and what it returns crosses the fence only as plain data that
 // fits the contract. Turning a part away is doing nothing: the dataset is complete without pi before this runs.
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { MetaSchema, PiBlockSchema, PiStatementsSchema } from "../../src/core/contract.ts";
 import { piPart, type PiBlock, type PiEntryFacts, type PiList, type PiProviderFacts, type PiSummary } from "../../src/core/pi.ts";
 import { piStatements, type PiStatements } from "../../src/core/safe.ts";
+import { ChangedLedger } from "../../src/core/changed.ts";
 import type { CatalogBefore } from "../../src/core/resolve.ts";
 import { ext, noPiMeta, PiSyncRecord, type Catalog, type Issue, type Meta, type PiAliases } from "../../src/core/schema.ts";
 import { fenced, fencedAsync, reasonOf } from "./fenced.ts";
@@ -27,7 +28,7 @@ export interface PiOfBuildInput {
 
 export interface PiOfBuild {
   /** The entry's ref -> its block, the block in short, and what pi states of the entry's safe values. Empty = no pi data. */
-  entries: Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements }>;
+  entries: Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements; changed: string }>;
   /** `meta.pi`, whole. */
   meta: Meta["pi"];
   /** The alias issues of a dataset with pi data, then the fence's own: pi-no-blocks, and one pi-snapshot-unreadable per part turned away. */
@@ -48,7 +49,7 @@ const PiData = z.strictObject({
   // A dataset with pi data has a snapshot.
   snapshot: piMetaShape.snapshot.unwrap(),
   counts: piMetaShape.counts,
-  blocks: z.array(z.strictObject({ ref: z.string(), block: PiBlockSchema })),
+  blocks: z.array(z.strictObject({ ref: z.string(), block: PiBlockSchema, changed: z.iso.date() })),
   issues: z.array(
     z.strictObject({
       level: z.enum(["warning", "notice"]),
@@ -65,9 +66,12 @@ const PiData = z.strictObject({
     z.strictObject({
       provider: z.string().min(1),
       pi_provider: z.string().min(1),
+      changed: z.iso.date(),
       models: z.array(
         z.strictObject({
           id: z.string().min(1),
+          pi_model: z.string().min(1),
+          changed: z.iso.date(),
           name: z.string().min(1),
           context_window: z.int().min(0),
           max_output: z.int().min(0),
@@ -95,6 +99,9 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
     const fencedData = fenced((): PiData => {
       const stored = storedPi(input.dataDir);
       if (stored.state !== "usable") throw new Error(stored.state === "unusable" ? stored.why : "the stored snapshot gave no usable answer");
+      const changedPath = join(input.dataDir, "pi", "changed.json");
+      const changed = existsSync(changedPath) ? ChangedLedger.parse(JSON.parse(readFileSync(changedPath, "utf8"))) : undefined;
+      const snapshotDay = stored.meta.fetched_at.slice(0, 10);
       const entries = new Map<string, PiEntryFacts>();
       for (const [providerId, provider] of Object.entries(input.catalog)) {
         for (const [modelId, model] of Object.entries(provider.models)) {
@@ -133,9 +140,16 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
           models: meta.models,
         },
         counts: { entries_with_block: totals.matched_id + totals.matched_alias, left_out_models: totals.left_out, unmatched_models: totals.unmatched },
-        blocks: part.blocks,
+        blocks: part.blocks.map(({ ref, block }) => ({ ref, block, changed: changed?.entries[block.ref]?.changed ?? snapshotDay })),
         providers: part.providers,
-        lists: part.lists,
+        lists: part.lists.map((list) => ({
+          ...list,
+          changed: changed?.providers[list.pi_provider]?.changed ?? snapshotDay,
+          models: list.models.map((model) => ({
+            ...model,
+            changed: changed?.entries[`${list.pi_provider}/${model.pi_model}`]?.changed ?? snapshotDay,
+          })),
+        })),
         issues: part.issues as PiData["issues"],
         report: `${JSON.stringify(part.report, null, 1)}\n`,
       };
@@ -146,8 +160,7 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
     // through the guard (design/sources-side-by-side.md, section 4): a throw or a misfit turns the part away, whole.
     if (why === null && fencedData.ok) {
       const blocks = fencedData.value.blocks;
-      const day = fencedData.value.snapshot.fetched_at.slice(0, 10);
-      const read = fenced(() => blocks.map(({ ref, block }) => ({ ref, statements: piStatements(block, /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : null) })), PiStatementsOfBlocks);
+      const read = fenced(() => blocks.map(({ ref, block, changed }) => ({ ref, statements: piStatements(block, changed) })), PiStatementsOfBlocks);
       if (!read.ok) why = read.why;
       else if (read.value.length !== blocks.length || read.value.some((item, index) => item.ref !== blocks[index]!.ref)) why = reasonOf(new Error("pi's statements do not name the blocks they are read from"));
       else statements = new Map(read.value.map((item) => [item.ref, item.statements]));
@@ -181,8 +194,8 @@ export function piOfBuild(input: PiOfBuildInput): PiOfBuild {
 
   const state: PiOfBuild["state"] = turnedAway ? "turned_away" : !data ? "none" : data.blocks.length === 0 ? "published_without_blocks" : "published";
   if (!data) return { entries: new Map(), meta: { ...noPiMeta(), sync }, issues, report: null, lists: { date: null, lists: [] }, providers: null, state };
-  const entries = new Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements }>();
-  for (const { ref, block } of data.blocks) entries.set(ref, { block, summary: { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length }, statements: statements.get(ref)! });
+  const entries = new Map<string, { block: PiBlock; summary: PiSummary; statements: PiStatements; changed: string }>();
+  for (const { ref, block, changed } of data.blocks) entries.set(ref, { block, summary: { ref: block.ref, api: block.api, match: block.match, difference_count: block.differences.length }, statements: statements.get(ref)!, changed });
   return {
     entries,
     meta: { source: noPiMeta().source, snapshot: data.snapshot, sync, counts: data.counts },

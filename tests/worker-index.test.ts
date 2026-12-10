@@ -53,14 +53,14 @@ function verifyPublication(published: string): void {
       canonical_id: b.canonical_id, type: b.type, access: b.access, origin: b.origin,
       cache: b.cache, cache_modes: b.cache_modes, context: b.context, max_output: b.max_output,
       evaluation_count: b.evaluation_count, release_date: b.release_date,
-      price_in: b.price_in, price_out: b.price_out, verified: b.verified, shard: b.shard,
+      price_in: b.price_in, price_out: b.price_out, verified: b.verified, changed: b.changed, shard: b.shard,
       cache_lifetime: b.cache_lifetime, safe: b.safe,
     }, a.ref).toEqual({
       ref: a.ref, provider: a.provider, model: a.model, name: a.name, family: a.family,
       canonical_id: a.canonical_id, type: a.type, access: a.access, origin: a.origin,
       cache: a.cache, cache_modes: a.cache_modes, context: a.context, max_output: a.max_output,
       evaluation_count: a.evaluation_count, release_date: a.release_date,
-      price_in: a.price_in, price_out: a.price_out, verified: a.verified, shard: a.shard,
+      price_in: a.price_in, price_out: a.price_out, verified: a.verified, changed: a.changed, shard: a.shard,
       cache_lifetime: a.cache_lifetime, safe: a.safe,
     });
     expect(workerBundle.summary(viaDir.rows[i]!.bundleRow).byteLength, a.ref).toBeGreaterThan(2);
@@ -91,6 +91,15 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     const providers = JSON.parse(readFileSync(join(bundleDir(published), BUNDLE_FILES.providers), "utf8")) as ProviderSummary[];
     const v2Index = JSON.parse(readFileSync(join(published, "v2", "index.json"), "utf8")) as V2Index;
     const serialized = writeWorkerIndex(v2Index, rows, providers);
+
+    const legacy = JSON.parse(serialized) as { entries: Array<{ changed?: unknown; verified: string | null }> };
+    delete legacy.entries[0]!.changed;
+    const legacyCatalog = readWorkerIndex(JSON.stringify(legacy));
+    expect(legacyCatalog.rows[0]!.changed).toEqual({
+      "models.dev": null,
+      "providers.dev": legacy.entries[0]!.verified,
+      "pi.dev": null,
+    });
 
     const badRank = JSON.parse(serialized) as { v: 1; meta: V2Index["meta"]; providers: WorkerIndex["providers"]; entries: WorkerIndex["entries"]; extra: unknown[][] };
     badRank.extra[0]![6] = 999999;
@@ -157,6 +166,14 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     expect(readingDirectory(v2Meta, JSON.stringify(missingExtra)).catalog(legacyBundle)).toBeNull();
     const legacyV2Index = readFileSync(join(published, "v2", "index.json"), "utf8");
     expect(readingDirectory(v2Meta, legacyV2Index).catalog(legacyBundle)?.rows.length).toBe(baseIndex.entries.length);
+    const legacyWithoutChanged = JSON.parse(legacyV2Index) as { entries: Array<{ changed?: unknown; verified: string | null }> };
+    delete legacyWithoutChanged.entries[0]!.changed;
+    const normalizedLegacy = readingDirectory(v2Meta, JSON.stringify(legacyWithoutChanged)).catalog(legacyBundle)!;
+    expect(normalizedLegacy.rows[0]!.changed).toEqual({
+      "models.dev": null,
+      "providers.dev": legacyWithoutChanged.entries[0]!.verified,
+      "pi.dev": null,
+    });
   }, 60_000);
 
   it("returns non-cacheable 503 on /_catalog/entries when a summaries.bin slice is truncated", async () => {

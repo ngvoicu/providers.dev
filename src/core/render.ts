@@ -69,19 +69,11 @@ function dateTag(date: string | null, today: Today): string {
     : `<span class="muted date" title="Date of the newest providers.dev evidence.">${e(date)}</span>`;
 }
 
-/**
- * When providers.dev fetched the pi data a page shows: `meta.pi.snapshot.fetched_at`, the last good import, which moves
- * only when an import brought a change. When the feed was last checked and whether the last import failed are of the
- * publication, not of an entry: they are said on the home page only, in its footer. Each changes with publications
- * whose data is the same, and a page that carried it would differ between two builds of that data
- * (docs/design/static-at-deploy.md, section 1).
- */
-export interface PiDates {
-  fetched: string | null;
+function importedChangedTitle(source: "models.dev" | "pi.dev", date: string): string {
+  if (source === "models.dev") return date === "2026-11-13" ? "Unchanged in models.dev since 2026-11-13 (first import)." : "Last changed in models.dev on this date.";
+  return date === "2026-11-20" ? "Unchanged in Pi's catalog since 2026-11-20 (first import)." : "Last changed in Pi's catalog on this date.";
 }
-export function piDates(meta: MetaPi | undefined): PiDates {
-  return { fetched: meta?.snapshot?.fetched_at ? meta.snapshot.fetched_at.slice(0, 10) : null };
-}
+
 /**
  * Whether pi's feed was checked again after the fetch: `checked_at` a later instant than `fetched_at`, however spelled.
  * The home page's footer says the check only then: on the fetch itself, checked_at is fetched_at.
@@ -89,11 +81,6 @@ export function piDates(meta: MetaPi | undefined): PiDates {
 export function piRechecked(meta: MetaPi | undefined): boolean {
   const snapshot = meta?.snapshot;
   return snapshot ? Date.parse(snapshot.checked_at) > Date.parse(snapshot.fetched_at) : false;
-}
-const UTC = (stamp: string): string => `${stamp.slice(0, 10)} ${stamp.slice(11, 16)} UTC`;
-function piDatesSaid(meta: MetaPi | undefined): string {
-  const snapshot = meta?.snapshot;
-  return snapshot ? `Fetched from Pi's catalog ${UTC(snapshot.fetched_at)}.` : "This dataset has no Pi data.";
 }
 
 /**
@@ -106,17 +93,13 @@ function piMark(pi: PiSummary): string {
   return `<span class="origin pi" title="${e(`Pi's model catalog (pi.dev) also lists this entry${named}. Imported, not verified by providers.dev. It is the last source of each value.`)}">pi.dev</span>`;
 }
 
-/**
- * One line per source with its own date: the models.dev import, the newest providers.dev evidence, and, where pi's
- * catalog lists the entry, the pi.dev mark with the import of pi's catalog (`fetched_at` of `pi.snapshot` in
- * /api/v1/meta: like the models.dev date, it moves only when the data changed). The date is there wherever `pi` is
- * given: in a row and on the entry's own page, the same in both.
- */
-function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi">, options: { today: Today; imported?: string; pi?: MetaPi }, inline = false, first = ""): string {
+/** One mark per source, dated from that entry's source record rather than the catalog import. */
+function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fields" | "pi" | "changed">, options: Pick<RowOptions, "today">, inline = false, first = ""): string {
   // `first`: pairs a provider's page puts before the entry's own sources (the vendor's list that names the entry).
   const parts: string[] = first ? [first] : [];
   if (entry.origin !== "added") {
-    const date = options.imported ? `<span class="muted date" title="Imported from models.dev on this date.">${e(options.imported)}</span>` : "<span></span>";
+    const changed = entry.changed["models.dev"];
+    const date = changed === null ? "<span></span>" : `<span class="muted date" title="${e(importedChangedTitle("models.dev", changed))}">${e(changed)}</span>`;
     parts.push(`<span class="origin upstream" title="${e(ORIGIN_TITLE.upstream)}">${ORIGIN_LABEL.upstream}</span>${date}`);
   }
   if (entry.origin !== "upstream") {
@@ -124,9 +107,8 @@ function sourcesHtml(entry: Pick<Summary, "origin" | "verified" | "overridden_fi
     parts.push(`<span class="origin added" title="${e(ORIGIN_TITLE[entry.origin] + corrected)}">${ORIGIN_LABEL.added}</span>${dateTag(entry.verified, options.today) || "<span></span>"}`);
   }
   if (entry.pi) {
-    // Without pi's data in /api/v1/meta there is no date, and the mark ends the list.
-    const dates = piDates(options.pi);
-    const date = !options.pi || dates.fetched === null ? "" : `<span class="muted date" title="${e(piDatesSaid(options.pi))}">${e(dates.fetched)}</span>`;
+    const changed = entry.changed["pi.dev"];
+    const date = changed === null ? "<span></span>" : `<span class="muted date" title="${e(importedChangedTitle("pi.dev", changed))}">${e(changed)}</span>`;
     parts.push(`${piMark(entry.pi)}${date}`);
   }
   return `<span class="sources${inline ? " side" : ""}">${parts.join("")}</span>`;
@@ -227,9 +209,9 @@ export function evaluationStrip(evaluation: RetentionSetting & { results: readon
 
 export interface RowOptions {
   today: Today;
-  /** The date of the models.dev import, shown next to the models.dev source. */
+  /** Kept for renderer-call compatibility; source chips use `entry.changed` instead. */
   imported?: string;
-  /** pi's catalog as /api/v1/meta describes it (`pi`): its import date is shown next to the pi.dev mark. */
+  /** Kept for renderer-call compatibility; Pi source chips use `entry.changed` instead. */
   pi?: MetaPi;
   /** Leave the provider column out (on a provider's own page). */
   hideProvider?: boolean;
@@ -276,7 +258,7 @@ ${column("max_output", COLUMN.max_output, `The most tokens one response can hold
 ${column("price_in", COLUMN.price, `Price in US dollars per million tokens, input then output: rows show the base or list price (with any active introductory price underneath), and sorting follows /api/v2/entries effective rates at publication (including active introductory rates and UTC peak/off-peak windows; entries withheld for unsupported conditions sort last). Conditional rates marks an entry whose price changes with context size, service tier, region, date or the time of day: open the entry for those. A subscription is not billed per token within its plan's included usage: it shows the API list price of the same model, marked API price, or In plan where the catalog has no API entry of that model.${WARNED}`, "num mid-only")}
 ${column("release_date", COLUMN.released, "When the model was released, as models.dev records it. It is the model's date: the same at every provider.", "wide-only")}
 ${column(null, COLUMN.lifetime, `How long a cached prompt can be relied on (safe.cache_short, safe.cache_long): short, what a request gets without asking for a lifetime; long, what it gets when it asks for a longer one. No safe lifetime: no time at all.${WARNED}`, "life-col")}
-${column("verified", COLUMN.source, "Where the entry comes from, with a date per source: the import from models.dev, the newest providers.dev evidence, and the import of Pi's catalog, where Pi lists the entry.")}
+${column("verified", COLUMN.source, "Where the entry comes from, with the date each source's record of this entry last changed.")}
 </tr>`;
 }
 
@@ -1349,18 +1331,17 @@ ${row("Request limits", "The provider's limits on one request, as Pi states them
 
 /**
  * The section of an entry's page that holds only what pi alone returns, the same on every entry pi lists: whose data it
- * is and as of when, then how pi calls the model. On an entry pi does not list, one line.
+ * is, when its record last changed, then how pi calls the model. On an entry pi does not list, one line.
  */
-function piSection(block: PiBlock | null, meta: MetaPi | undefined): string {
-  const dates = piDates(meta);
+function piSection(block: PiBlock | null, changed: string | null, meta: MetaPi | undefined): string {
   const source = `<a href="${e(meta?.source ?? "https://pi.dev/api/models")}" rel="noopener">${e(shortUrl(meta?.source ?? "https://pi.dev/api/models"))}</a>`;
-  const fetched = dates.fetched ? `<span>Fetched <span class="date" title="${e(UTC(meta!.snapshot!.fetched_at))}">${e(dates.fetched)}</span> from ${source}</span>` : `<span>From ${source}</span>`;
   if (block === null) {
     if (meta && meta.snapshot === null) return `<p class="muted">This dataset is built without Pi's catalog (${source}).</p>`;
-    return `<p class="muted">Pi's model catalog does not list this entry.</p><p class="pi-facts muted">${fetched}</p>`;
+    return `<p class="muted">Pi's model catalog (${source}) does not list this entry.</p>`;
   }
+  const dated = changed === null ? `<span>From ${source}</span>` : `<span>Last changed <span class="date" title="${e(importedChangedTitle("pi.dev", changed))}">${e(changed)}</span> in ${source}</span>`;
   const list = `https://pi.dev/models?provider=${encodeURIComponent(block.provider)}`;
-  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${fetched}<span>Not verified by providers.dev</span><span>Its limits, prices and cache lifetimes: the last source of each value above</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
+  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${dated}<span>Not verified by providers.dev</span><span>Its limits, prices and cache lifetimes: the last source of each value above</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
 ${piCallTable(block)}
 <p class="hint"><a href="/docs/methodology/#pi">How Pi's catalog is used</a></p>`;
 }
@@ -1377,9 +1358,9 @@ export interface EntryView {
   promotionNotes?: readonly PromotionNote[] | undefined;
   /** The age columns of the results by age: `cache_ages_s` of /api/v1/meta. */
   cache_ages_s: CacheAges;
-  /** The date of the models.dev import. */
+  /** Kept for renderer-call compatibility; the entry's models.dev chip uses `summary.changed`. */
   imported?: string;
-  /** pi's catalog as /api/v1/meta describes it (`pi`): where it came from, when, and whether the last import worked. */
+  /** Pi's catalog supplies the source link and the absence state; entry dates come from summary.changed. */
   pi?: MetaPi;
   /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */
   calculator?: boolean;
@@ -1422,8 +1403,8 @@ export function entryHtml(view: EntryView): string {
   const measuredLimits = extension.limits.measured;
   const safe = summary.safe;
   const api = `/api/v2${entryHref(summary.ref)}`;
-  // The sources of the entry, the pi.dev mark among them where pi lists it, dated by the pi import.
-  const sources = sourcesHtml(summary, { today, imported: view.imported, pi: view.pi }, true);
+  // The sources of the entry, each with its own source-record date.
+  const sources = sourcesHtml(summary, { today }, true);
   // The note under the context window: exactly where the API publishes `window_tokens`.
   const window = safe.input_window.window_tokens;
   const note = window === null ? "" : `<div class="window-note" title="${exact(window)} tokens: the window the input shares with the response.">${windowNote(window)}</div>`;
@@ -1511,7 +1492,7 @@ export function entryHtml(view: EntryView): string {
 
 <section aria-labelledby="pi">
   <h2 id="pi">How Pi calls the model</h2>
-  ${piSection(extension.pi, view.pi)}
+  ${piSection(extension.pi, summary.changed["pi.dev"], view.pi)}
 </section>
 
 <section aria-labelledby="provenance">

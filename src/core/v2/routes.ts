@@ -1,4 +1,4 @@
-export const API_VERSION = "2.1.0";
+export const API_VERSION = "2.2.0";
 export const V2_BASE = "/api/v2";
 export const V2_ASSETS = "/data/v2";
 /** Internal same-origin endpoint hydrating rich homepage rows using the v2 query index (never listed publicly). */

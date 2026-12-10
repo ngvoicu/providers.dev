@@ -121,6 +121,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
     let meta: Meta | undefined;
     try {
       meta = await one<Meta>("/api/v1/meta");
+      // Kept in renderer call signatures for compatibility; source chips use each entry's changed dates.
       const imported = meta.upstream.fetched_at.slice(0, 10);
       // Staleness is the published threshold applied to today: the one thing a page works out.
       const today: Today = { date: now, generated_at: meta.generated_at, stale_after_days: meta.stale_after_days, docs: meta.provider_docs };
@@ -177,7 +178,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const v2 = await deps.api(`/api/v2${canonical}`);
         const priced = v2.ok ? await v2.json() as { meta: { generated_at: string }; data: EntryJSON } : null;
         const calculator = priced !== null && pricesCacheStrategy(priced.data, priced.meta.generated_at);
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, imported, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, imported, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),
@@ -314,13 +315,13 @@ function pageMarkdown(html: string, view: View, status: number, absolute: (addre
 /**
  * The footer's Dataset column. What changes with every publication (the dataset version, the publication time, the
  * models.dev commit, when Pi's catalog was last checked, a failed import) is on the home page only, so that every other
- * page is the same file whenever the same data is built (docs/design/static-at-deploy.md, section 1). Every page keeps
- * the two import dates, which move only when the data does, and links to the home page's column.
+ * page is the same file whenever the same data is built (docs/design/static-at-deploy.md, section 1). Other pages link
+ * to the home page's dataset column rather than repeating catalog-wide source timestamps.
  */
 function datasetLines(meta: Meta, home: boolean): string {
   const imported = `<li>models.dev imported ${e(meta.upstream.fetched_at.slice(0, 10))}${home && meta.upstream.commit ? ` (<a href="https://github.com/anomalyco/models.dev/commit/${e(meta.upstream.commit)}"><code>${e(meta.upstream.commit.slice(0, 7))}</code></a>)` : ""}</li>`;
   const pi = meta.pi.snapshot ? `<li>Pi's catalog fetched ${e(meta.pi.snapshot.fetched_at.slice(0, 10))}${home && piRechecked(meta.pi) ? `, last checked ${e(meta.pi.snapshot.checked_at.slice(0, 10))}` : ""}</li>` : "";
-  if (!home) return `${imported}${pi}<li><a href="/#dataset">${DATASET_LINK}</a></li>`;
+  if (!home) return `<li><a href="/#dataset">${DATASET_LINK}</a></li>`;
   return `<li>Version <code>${e(meta.dataset_version)}</code></li><li>Published ${e(meta.generated_at.slice(0, 10))} ${e(meta.generated_at.slice(11, 16))} UTC</li>${imported}${meta.sync.last_attempt_ok === false ? '<li class="stale">The last import failed. This is the last good snapshot.</li>' : ""}${pi}${meta.pi.sync.last_attempt_ok === false ? `<li class="stale">${meta.pi.snapshot ? "The last import of Pi's catalog failed. Its data is the last good snapshot." : "The last import of Pi's catalog failed. This dataset has no Pi data."}</li>` : ""}`;
 }
 /** The words of the link from every other page's footer to the home page's Dataset column. */
