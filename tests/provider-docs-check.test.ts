@@ -17,16 +17,8 @@ import {
   pureSha256,
   type ProviderDocsSetCheck,
 } from "../src/core/provider-docs.ts";
-import {
-  checkProviderDocsSet,
-  detectBotChallenge,
-  extractTable,
-  htmlToMarkdown,
-  parseDollars,
-  parseFrontMatter,
-  parseTokenSize,
-  type FetchedDocPage,
-} from "../src/core/provider-docs/anthropic.ts";
+import { checkProviderDocsSet } from "../src/core/provider-docs/anthropic.ts";
+import { detectBotChallenge, extractTable, htmlToMarkdown, parseDollars, parseFrontMatter, parseTokenSize, type FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { fetchDocPage, formatDocsCheckSummary, runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync, writeStepOutputs } from "../scripts/lib/sync.ts";

@@ -7,7 +7,7 @@ import { deployDecision, liveImportsOf, type GateInput } from "../scripts/lib/de
 import { readDevinPage, shouldSkipDevinCheck } from "../scripts/lib/devin-check.ts";
 import { DEVIN_PAGE_URL } from "../src/core/devin-page.ts";
 import { mergeDocsCheckFile, parseDocsYaml, ProviderDocsFile, type ProviderDocsCheckFile } from "../src/core/provider-docs.ts";
-import type { FetchedDocPage } from "../src/core/provider-docs/anthropic.ts";
+import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { checkOpenAiDocsSet } from "../src/core/provider-docs/openai.ts";
 import { resolve } from "../src/core/resolve.ts";
 import { OverrideFile, type UpstreamCatalog } from "../src/core/schema.ts";

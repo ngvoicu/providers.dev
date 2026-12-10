@@ -14,13 +14,8 @@ import {
   type ProviderDocsPageCheck,
   type ProviderDocsSetCheck,
 } from "../../src/core/provider-docs.ts";
-import {
-  canonicalDocUrl,
-  checkProviderDocsSet,
-  detectBotChallenge,
-  supportsProviderDocsSet,
-  type FetchedDocPage,
-} from "../../src/core/provider-docs/anthropic.ts";
+import { canonicalDocUrl, detectBotChallenge, type FetchedDocPage } from "../../src/core/provider-docs/page-text.ts";
+import { checkProviderDocsSet, supportsProviderDocsSet } from "../../src/core/provider-docs/anthropic.ts";
 import { checkOpenAiDocsSet, supportsOpenAiDocsSet } from "../../src/core/provider-docs/openai.ts";
 import { pretty, sha256, writeFileAtomic } from "./files.ts";
 

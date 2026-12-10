@@ -14,7 +14,7 @@ import {
   ProviderDocsCheckFile,
   ProviderDocsFile,
 } from "../src/core/provider-docs.ts";
-import type { FetchedDocPage } from "../src/core/provider-docs/anthropic.ts";
+import type { FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import {
   checkOpenAiDocsSet,
   extractAllMarkdownTables,

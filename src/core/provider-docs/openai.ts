@@ -24,13 +24,7 @@ import {
   type ProviderDocsSetCheck,
   type ProviderDocsValueCheck,
 } from "../provider-docs.ts";
-import {
-  canonicalDocUrl,
-  detectBotChallenge,
-  htmlToMarkdown,
-  looksLikeHtml,
-  type FetchedDocPage,
-} from "./anthropic.ts";
+import { canonicalDocUrl, detectBotChallenge, htmlToMarkdown, looksLikeHtml, type FetchedDocPage } from "./page-text.ts";
 
 export interface ExtractedMarkdownTable {
   heading: string | null;
