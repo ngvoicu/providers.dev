@@ -212,11 +212,14 @@ export type OverrideFile = z.infer<typeof OverrideFile>;
  * models.dev writes it: `{ date: { gte: … } }` (the price changes from that day: the change is folded into the price)
  * or `{ date: { lt: … } }` (the price before that day is the introductory one: the rule is dropped). `factor` names a
  * multiplier, `sets` the prices of the overrides with that condition; exactly one of the two, as models.dev has it.
+ * `date` is the day providers.dev wrote or last reviewed the fold, used as this correction's evidence date.
  */
 export const IntroductoryFold = z
   .strictObject({
     /** `provider/model` of the imported entry. */
     entry: z.string().regex(/^[^/]+\/.+$/, "Write the entry as provider/model"),
+    /** The day providers.dev wrote or last reviewed this fold. */
+    date: isoDate,
     when: z.strictObject({ date: z.union([z.strictObject({ gte: isoDate }), z.strictObject({ lt: isoDate })]) }),
     factor: z.json().optional(),
     sets: z.record(z.string(), z.json()).optional(),

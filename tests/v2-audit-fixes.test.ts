@@ -58,6 +58,7 @@ describe("v2 source_conflicts on folded introductory prices", () => {
   const folds = IntroductoryPrices.parse({
     folds: [{
       entry: "acme/flash",
+      date: "2026-12-08",
       when: { date: { gte: "2027-01-01" } },
       factor: 2,
       reason: "Doubles on 2027-01-01.",

@@ -254,8 +254,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         <strong>Introductory prices.</strong> Where a source gives an entry an introductory price, the entry shows the list price that follows it, not the introductory price, and
         says from which day: "List price from 1 Jan 2027" beside the price in the catalog, the price tile and the description, and under Price on the entry page, with the introductory
         price and its last day on one line under it. That list price is providers.dev's: a page names providers.dev as its source, not models.dev, which states the introductory price.
-        Each introductory price is named in <code>data/authored/introductory-prices.yaml</code>, never guessed from the shape of a rule; a price that rises on a date for another reason
-        stays a dated change. The API publishes the introductory and list periods as dated <code>date_range</code> rows in <code>pricing.rates</code>.
+        Each introductory price is named in <code>data/authored/introductory-prices.yaml</code>, never guessed from the shape of a rule, and carries the day providers.dev wrote or last reviewed
+        that fold; a price that rises on a date for another reason stays a dated change. The API publishes the introductory and list periods as dated <code>date_range</code> rows in <code>pricing.rates</code>.
       </li>
       <li>A price of 0 is shown as <code>$0</code>. It can mean free of charge, or paid for another way (a plan or a seat): the page does not decide.</li>
       <li>

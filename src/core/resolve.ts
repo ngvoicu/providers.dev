@@ -622,7 +622,9 @@ export function resolve(input: ResolveInput): ResolveResult {
     if (!model || modelExt(model).origin !== "upstream") { unmatched("the entry is not in the models.dev import"); continue; }
     const folded = foldIntroductory(model.cost, fold);
     if ("problem" in folded) { unmatched(folded.problem); continue; }
-    const date = input.upstreamDate ?? ("gte" in fold.when.date ? fold.when.date.gte : fold.when.date.lt);
+    // This is providers.dev's correction, so its evidence date is when we wrote or reviewed the fold, not the
+    // changing models.dev import date.
+    const date = fold.date;
     // One correction of the whole cost, so that the entry's evidence has the sentence once.
     (modelExt(model).provenance ??= []).push({ path: "cost", op: "set", had_upstream: true, upstream: clone(model.cost as Json), value: clone(folded.cost), reason: fold.reason, evidence: [{ kind: "documented", url: "https://models.dev", date, note: introductoryNote(fold) }] });
     if (!foldedOf.has(fold.entry)) introductoryCost.set(fold.entry, clone(model.cost as Json));

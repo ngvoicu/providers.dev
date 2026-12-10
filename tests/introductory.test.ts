@@ -6,6 +6,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { foldIntroductory } from "../src/core/introductory.ts";
+import { summarize } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { priceAt } from "../src/core/price-at.ts";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
@@ -45,13 +46,13 @@ function upstream(): UpstreamCatalog {
 
 const folds = IntroductoryPrices.parse({
   folds: [
-    { entry: "google/argon", when: { date: { gte: "2026-12-01" } }, factor: { text: 2, audio: 2 }, reason: "Introductory until November 30, 2026." },
-    { entry: "zen/argon", when: { date: { lt: "2026-12-01" } }, factor: 0.5, reason: "Half price until November 30, 2026." },
-    { entry: "gate/flash", when: { date: { gte: "2027-01-01" } }, sets: { text: { input: { price: 1.5, cache: { read: 0.15 } }, output: { price: 7.5 } } }, reason: "Introductory until December 31, 2026." },
+    { entry: "google/argon", date: "2026-11-15", when: { date: { gte: "2026-12-01" } }, factor: { text: 2, audio: 2 }, reason: "Introductory until November 30, 2026." },
+    { entry: "zen/argon", date: "2026-11-15", when: { date: { lt: "2026-12-01" } }, factor: 0.5, reason: "Half price until November 30, 2026." },
+    { entry: "gate/flash", date: "2026-11-15", when: { date: { gte: "2027-01-01" } }, sets: { text: { input: { price: 1.5, cache: { read: 0.15 } }, output: { price: 7.5 } } }, reason: "Introductory until December 31, 2026." },
   ],
 });
 
-const run = (catalog = upstream(), introductory = folds) => resolve({ upstream: catalog, additions: [], overrides: [], access, routes: {}, upstreamDate: "2026-11-30", introductory } satisfies ResolveInput);
+const run = (catalog = upstream(), introductory = folds, upstreamDate = "2026-11-30") => resolve({ upstream: catalog, additions: [], overrides: [], access, routes: {}, upstreamDate, introductory } satisfies ResolveInput);
 const pricingOf = (result: ReturnType<typeof run>, provider: string, model: string) => ext(result.catalog[provider]!.models[model]!).pricing;
 
 describe("introductory prices of imported entries", () => {
@@ -80,6 +81,23 @@ describe("introductory prices of imported entries", () => {
     const notes = pricing.evidence.map((item) => item.note).filter((note) => note?.includes("introductory"));
     expect(notes).toEqual(["models.dev gives this entry an introductory price, ending November 30, 2026; it is not shown: the entry shows the price that follows it, from December 1, 2026."]);
     expect(ext(run().catalog.google!.models.argon!).provenance).toEqual([expect.objectContaining({ path: "cost", op: "set", reason: "Introductory until November 30, 2026." })]);
+  });
+
+  it("keeps a folded entry verified on the fold review date when models.dev is reimported", () => {
+    const firstImport = run(upstream(), folds, "2026-11-30");
+    const laterImport = run(upstream(), folds, "2026-12-10");
+    for (const result of [firstImport, laterImport]) {
+      const extension = ext(result.catalog.google!.models.argon!);
+      expect(extension.verified).toBe("2026-11-15");
+      expect(extension.provenance[0]?.evidence).toEqual([expect.objectContaining({ date: "2026-11-15" })]);
+    }
+  });
+
+  it("marks a folded entry stale after its review date", () => {
+    const summary = summarize("google", run().catalog.google!.models.argon!, 0, "2026-12-10T00:00:00Z");
+    expect(summary).toMatchObject({ origin: "modified", verified: "2026-11-15" });
+    const row = rowHtml(summary, { today: { date: new Date("2027-02-15T00:00:00Z"), stale_after_days: 90 } });
+    expect(row).toContain("2026-11-15 · stale");
   });
 
   it("is no disagreement with models.dev: the sign shows only where the prices still differ", () => {
@@ -153,7 +171,7 @@ describe("introductory prices of imported entries", () => {
       },
     } as unknown as UpstreamCatalog;
     const vertexFolds = IntroductoryPrices.parse({
-      folds: [{ entry: "google-vertex/gemini-flash", when: { date: { gte: "2027-01-01" } }, factor: vertexFactor, reason: "Doubles on 2027-01-01." }],
+      folds: [{ entry: "google-vertex/gemini-flash", date: "2026-11-15", when: { date: { gte: "2027-01-01" } }, factor: vertexFactor, reason: "Doubles on 2027-01-01." }],
     });
     const result = run(catalog, vertexFolds);
     const model = result.catalog["google-vertex"]!.models["gemini-flash"]!;
@@ -173,6 +191,17 @@ describe("introductory prices of imported entries", () => {
     expect(file.folds.length).toBeGreaterThan(0);
     expect(file.folds.some((fold) => JSON.stringify(fold.factor) === "1.25")).toBe(false);
     expect(file.folds.some((fold) => fold.entry.includes("gpt-6.2"))).toBe(false);
+  });
+
+  it("requires every introductory fold to state when providers.dev reviewed it", () => {
+    expect(IntroductoryPrices.safeParse({
+      folds: [{
+        entry: "google/argon",
+        when: { date: { gte: "2026-12-01" } },
+        factor: { text: 2, audio: 2 },
+        reason: "Introductory until November 30, 2026.",
+      }],
+    }).success).toBe(false);
   });
 
   it("publishes the day the list price begins and the introductory price until then (pricing.introductory)", () => {

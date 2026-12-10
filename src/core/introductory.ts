@@ -1,7 +1,8 @@
 // Introductory prices on imported entries: an entry shows the price that follows an introductory or promotional
 // price, not that price (the owner's word, 2026-11-30). Which dated rule of which entry is one is never guessed from
-// its shape: data/authored/introductory-prices.yaml names each, and the build folds exactly those. A rule a later
-// sync dropped or changed is not folded, and the build says so (resolve(): introductory-price-unmatched).
+// its shape: data/authored/introductory-prices.yaml names each, and the build folds exactly those. Each fold carries
+// the day providers.dev wrote or last reviewed it; a later sync that drops or changes the named rule is not folded,
+// and the build says so (resolve(): introductory-price-unmatched).
 import { z } from "zod";
 import { HttpUrl } from "./http-url.ts";
 import { clone, deepEqual, isObject, type Json, type JsonObject } from "./merge.ts";
