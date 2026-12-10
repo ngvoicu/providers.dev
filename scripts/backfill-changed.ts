@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   advanceChangedLedger,
   canonicalPiModel,
@@ -187,8 +188,8 @@ async function backfill(source: Source): Promise<ChangedLedgerType> {
   return ledger;
 }
 
-function rowsOf(source: Source): { ledger: ChangedLedgerType; providers: { id: string; models: Record<string, unknown> }[]; day: string } {
-  const directory = join(ROOT, source.directory);
+function rowsOf(rootDir: string, source: Source): { ledger: ChangedLedgerType; providers: { id: string; models: Record<string, unknown> }[]; day: string } {
+  const directory = join(rootDir, source.directory);
   const ledger = ChangedLedger.parse(JSON.parse(readFileSync(join(directory, "changed.json"), "utf8")));
   const meta = JSON.parse(readFileSync(join(directory, "meta.json"), "utf8")) as unknown;
   const day = dayFromMeta(meta, source, "working tree");
@@ -199,8 +200,8 @@ function rowsOf(source: Source): { ledger: ChangedLedgerType; providers: { id: s
   return { ledger, providers, day };
 }
 
-function checkSource(source: Source): { providers: number; entries: number } {
-  const { ledger, providers, day } = rowsOf(source);
+function checkSource(rootDir: string, source: Source): { providers: number; entries: number } {
+  const { ledger, providers, day } = rowsOf(rootDir, source);
   for (const [ref, item] of Object.entries(ledger.entries)) {
     if (item.changed > day) throw new Error(`${source.name} ledger entry ${ref} has a date after ${day}`);
   }
@@ -235,13 +236,13 @@ async function writeLedgers(): Promise<void> {
   }
 }
 
-function checkLedgers(): void {
+export function checkLedgers(rootDir: string): void {
   for (const source of SOURCES) {
-    if (!existsSync(join(ROOT, source.directory))) {
+    if (!existsSync(join(rootDir, source.directory))) {
       if (source.directory === "data/pi") continue;
       throw new Error(`${source.name} source directory is absent`);
     }
-    const checked = checkSource(source);
+    const checked = checkSource(rootDir, source);
     console.log(`${source.name}: ${checked.providers} current providers and ${checked.entries} current entries verified`);
   }
 }
@@ -250,7 +251,7 @@ async function main(): Promise<void> {
   const mode = process.argv[2];
   if (mode === "--check" && process.argv.length === 3) {
     // Keep this branch free of any git command: CI's checkout is intentionally shallow.
-    checkLedgers();
+    checkLedgers(ROOT);
     return;
   }
   if (mode === "--write" && process.argv.length === 3) {
@@ -260,7 +261,7 @@ async function main(): Promise<void> {
   throw new Error("Usage: node scripts/backfill-changed.ts --write|--check");
 }
 
-if (process.argv[1]?.endsWith("/scripts/backfill-changed.ts")) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   main().catch((error: unknown) => {
     console.error(error instanceof Error ? error.message : String(error));
     process.exitCode = 1;

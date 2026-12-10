@@ -6,7 +6,7 @@ import type { WindowBound } from "./limits.ts";
 import { LISTED_PAGE, LISTING_SOURCES, type Listing, type ListingEvidence, type ListingModel, type ListingSource } from "./listings.ts";
 import { COLUMN, copyButton, evaluationStrip, promptText, proxyAskedText, rowHtml, stripHead, tableHead, type RowListed } from "./render.ts";
 import type { CacheEvaluationRecord, CanonicalModelDetail, Correction, LimitEvaluationRecord } from "./resources.ts";
-import type { Meta, MetaPi } from "./schema.ts";
+import type { Meta } from "./schema.ts";
 
 // ---- a provider's models: one table, its entries first, then the models its lists name that have no entry here,
 // folded under them. Printed from /api/v1/providers/{provider} and /api/v1/listings/{provider} as the API gives them.
@@ -210,7 +210,7 @@ function moreModels(models: ListingModel[], listing: Listing, access: Access, to
  * vendor's own list); then every model a list names that has no entry here. It prints the fields of the two answers
  * and works nothing out but the one thing a page may, whether a list read by providers.dev's side is stale.
  */
-export function modelsTableHtml(provider: ProviderSummary, entries: Summary[], listing: Listing | null, imported: string, today: Today, pi?: MetaPi): string {
+export function modelsTableHtml(provider: ProviderSummary, entries: Summary[], listing: Listing | null, today: Today): string {
   const access = provider.providers_dev.access;
   const shown = new Set(entries.map((entry) => entry.ref));
   const rest = (listing?.models ?? []).filter((model) => !model.entry || !shown.has(`${model.entry.provider}/${model.entry.model}`));
@@ -218,12 +218,12 @@ export function modelsTableHtml(provider: ProviderSummary, entries: Summary[], l
   const head = `<div class="mt-8 flex flex-wrap items-end justify-between gap-3"><h2 id="models" class="!m-0">Models</h2><p class="hint">${links.join(" · ")}</p></div>`;
   if (entries.length === 0 && rest.length === 0) return `${head}<p class="empty">No models are listed for this provider. What providers.dev leaves out of the catalog is listed under <a href="/evidence/#issues">Dataset issues</a>.</p>`;
   const listed = entryListed(listing, access, today);
-  const rows = entries.length ? `<tbody>${entries.map((entry) => rowHtml(entry, { today, imported, pi, hideProvider: true, listed })).join("")}</tbody>` : "";
+  const rows = entries.length ? `<tbody>${entries.map((entry) => rowHtml(entry, { today, hideProvider: true, listed })).join("")}</tbody>` : "";
   const more = listing && rest.length ? moreModels(rest, listing, access, today, entries.length === 0) : "";
   return `${head}<div class="scroll mt-3"><table class="entries models stack-tablet"><caption class="sr-only">Models at ${e(provider.name)}</caption><thead>${tableHead({ hideProvider: true })}</thead>${rows}${more}</table></div>`;
 }
 
-export function providerHtml(provider: ProviderSummary, entries: Summary[], listing: Listing | null, imported: string, today: Today, pi?: MetaPi): string {
+export function providerHtml(provider: ProviderSummary, entries: Summary[], listing: Listing | null, today: Today): string {
   const extension = provider.providers_dev;
   const access = { api: "API key, billed by use", subscription: "Subscription login", unknown: "Unclassified" };
   return `<p class="crumbs"><a href="/providers/">Providers</a> / ${e(provider.name)}</p><h1>${e(provider.name)}</h1>
@@ -232,7 +232,7 @@ export function providerHtml(provider: ProviderSummary, entries: Summary[], list
     ${provider.env.length ? `<dt class="muted">Key variables</dt><dd>${provider.env.map((name) => `<code class="mr-2">${e(name)}</code>`).join("")}</dd>` : ""}
     ${extension.note ? `<dt class="muted">Note</dt><dd>${e(extension.note)}</dd>` : ""}
     ${extension.evidence.length ? `<dt class="muted">Evidence</dt><dd>${extension.evidence.map((item) => `<div><span class="badge ${item.kind}">${e(item.kind)}</span> <a href="${e(item.url)}">Source</a> <span class="muted">${e(item.date)}</span></div>`).join("")}</dd>` : ""}</dl>
-    ${modelsTableHtml(provider, entries, listing, imported, today, pi)}`;
+    ${modelsTableHtml(provider, entries, listing, today)}`;
 }
 
 /** An input window as the entry table prints it: "≥" before it and rounded down where it is a lower bound; or in full. */
@@ -276,14 +276,14 @@ function modelWindowTile(model: CanonicalModelDetail, providerNames: Record<stri
   return `<div class="tile"><div class="label">Context window</div><div class="value small">${value}</div><div class="foot">${lines.map((line) => `<div>${line}</div>`).join("")}</div></div>`;
 }
 
-export function modelHtml(model: CanonicalModelDetail, providerNames: Record<string, string>, imported: string, today: Today, pi?: MetaPi): string {
+export function modelHtml(model: CanonicalModelDetail, providerNames: Record<string, string>, today: Today): string {
   const range = (low: number | null, high: number | null): string => low === null || high === null ? "Unknown" : low === high ? compactTokens(low) : `${compactTokens(low)} to ${compactTokens(high)}`;
   const tile = (label: string, value: string, foot: string): string => `<div class="tile"><div class="label">${label}</div><div class="value small">${value}</div><div class="foot">${foot}</div></div>`;
   // The two limits first, as on an entry's page, then the two counts. The context window is the safe input window.
   return `<p class="crumbs"><a href="/models/">Models</a> / ${e(model.name)}</p><h1>${e(model.name)}</h1><p class="id mt-1"><code>${e(model.id)}</code><button type="button" class="copy" data-copy="${e(model.id)}">Copy</button></p>
     <div class="tiles mt-6">${modelWindowTile(model, providerNames)}${tile("Maximum output", `${range(model.max_output_min, model.max_output_max)} <span class="unit">tokens</span>`, "Smallest to largest among its entries")}${tile("Entries", exact(model.entry_count), `${exact(model.subscription_entry_count)} by subscription`)}${tile("With providers.dev evidence", exact(model.evidence_entry_count), "Corrections or evaluations")}</div>
     ${model.reference_ref ? `<p class="note mt-5">Reference entry: <a href="${e(entryHref(model.reference_ref))}"><code>${e(model.reference_ref)}</code></a>. Values below are specific to each provider and access method.</p>` : ""}
-    <div class="scroll mt-5"><table class="entries stack-tablet"><caption class="sr-only">Entries for ${e(model.name)}</caption><thead>${tableHead({})}</thead><tbody>${model.entries.map((entry) => rowHtml(entry, { today, imported, pi, providerNames })).join("")}</tbody></table></div><p class="hint mt-3">${apiLink(`/api/v2/entries?canonical_id=${encodeURIComponent(model.id)}`)}</p>`;
+    <div class="scroll mt-5"><table class="entries stack-tablet"><caption class="sr-only">Entries for ${e(model.name)}</caption><thead>${tableHead({})}</thead><tbody>${model.entries.map((entry) => rowHtml(entry, { today, providerNames })).join("")}</tbody></table></div><p class="hint mt-3">${apiLink(`/api/v2/entries?canonical_id=${encodeURIComponent(model.id)}`)}</p>`;
 }
 
 /** The evidence, whole: every correction, added provider and evaluation on one page, with no paging (docs/design/static-at-deploy.md, D2). */

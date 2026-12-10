@@ -92,14 +92,15 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     const v2Index = JSON.parse(readFileSync(join(published, "v2", "index.json"), "utf8")) as V2Index;
     const serialized = writeWorkerIndex(v2Index, rows, providers);
 
-    const legacy = JSON.parse(serialized) as { entries: Array<{ changed?: unknown; verified: string | null }> };
-    delete legacy.entries[0]!.changed;
-    const legacyCatalog = readWorkerIndex(JSON.stringify(legacy));
-    expect(legacyCatalog.rows[0]!.changed).toEqual({
-      "models.dev": null,
-      "providers.dev": legacy.entries[0]!.verified,
-      "pi.dev": null,
-    });
+    const upstream = v2Index.entries.find((entry) => entry.origin === "upstream")!;
+    const incompleteRows = bundleData(published).rows.map((row) =>
+      row.ref === `${upstream.provider}/${upstream.model}` ? { ...row, changed: undefined as never } : row,
+    );
+    const fromSummary = readingDirectory(
+      readFileSync(join(published, "v2", "meta.json"), "utf8"),
+      readFileSync(join(published, "v2", "index.json"), "utf8"),
+    ).catalog({ ...bundleData(published), rows: incompleteRows })!;
+    expect(fromSummary.byRef.get(`${upstream.provider}/${upstream.model}`)!.changed).toEqual(upstream.changed);
 
     const badRank = JSON.parse(serialized) as { v: 1; meta: V2Index["meta"]; providers: WorkerIndex["providers"]; entries: WorkerIndex["entries"]; extra: unknown[][] };
     badRank.extra[0]![6] = 999999;
@@ -166,14 +167,6 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     expect(readingDirectory(v2Meta, JSON.stringify(missingExtra)).catalog(legacyBundle)).toBeNull();
     const legacyV2Index = readFileSync(join(published, "v2", "index.json"), "utf8");
     expect(readingDirectory(v2Meta, legacyV2Index).catalog(legacyBundle)?.rows.length).toBe(baseIndex.entries.length);
-    const legacyWithoutChanged = JSON.parse(legacyV2Index) as { entries: Array<{ changed?: unknown; verified: string | null }> };
-    delete legacyWithoutChanged.entries[0]!.changed;
-    const normalizedLegacy = readingDirectory(v2Meta, JSON.stringify(legacyWithoutChanged)).catalog(legacyBundle)!;
-    expect(normalizedLegacy.rows[0]!.changed).toEqual({
-      "models.dev": null,
-      "providers.dev": legacyWithoutChanged.entries[0]!.verified,
-      "pi.dev": null,
-    });
   }, 60_000);
 
   it("returns non-cacheable 503 on /_catalog/entries when a summaries.bin slice is truncated", async () => {

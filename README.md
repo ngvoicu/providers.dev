@@ -1612,9 +1612,8 @@ To see a change of templates or data, run the whole `npm run build`: the pages a
 
 A page carries nothing that changes with every publication (`docs/design/static-at-deploy.md`, section 1): the
 dataset version, the publication time, the models.dev commit, when Pi's catalog was last checked and a failed import
-(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every other footer gives
-the models.dev import date and the date Pi's catalog was fetched, which move only when the data does, and links to the
-home page's. An entry dates its Pi data by that last good import, whether or not the latest attempt failed. So the
+(of models.dev or of Pi's catalog) are in the home page's footer and in `/api/v1/meta` only. Every non-home footer
+links only to `/#dataset`; source marks use each entry's models.dev, providers.dev or Pi last-changed date. So the
 same data and templates give the same page whenever they are built, while Pi's import fails too (`tests/pages.test.ts`,
 "two builds of one dataset"), and a deploy uploads only the files that changed. One thing a page works out is by the
 day it is built: which providers.dev evidence is stale (`stale_after_days`). The deploy gate therefore deploys the

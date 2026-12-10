@@ -1,7 +1,7 @@
 // The listings (src/core/listings.ts; Provimux's model-lists.md, sections 4.1 and 4.4): every source's list, each model
 // once with the lists that name it (since 1.6.0), each field from the first source that states it, every key on every
 // object.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse, stringify } from "yaml";
 import { describe, expect, it } from "vitest";
@@ -9,7 +9,7 @@ import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { ListingSchema } from "../src/core/contract.ts";
 import { ChangedLedger } from "../src/core/changed.ts";
-import { buildListings, kinds, LISTED_PAGE, type ListingModel, type ListingsInput } from "../src/core/listings.ts";
+import { buildListings, kinds, LISTED_PAGE, type Listing, type ListingModel, type ListingsInput } from "../src/core/listings.ts";
 import { matchPi, piLists, type PiCatalog, type PiModel } from "../src/core/pi.ts";
 import { AuthoredListing, PiAliases, type Catalog, type ListedModel, type PublishedModel } from "../src/core/schema.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -158,6 +158,47 @@ describe("listing source dates", () => {
     expect(modelOf(listing.models, "folded").changed).toEqual({ "models.dev": null, "pi.dev": "2026-11-20" });
   });
 
+  it("dates a source only where that source lists the model", () => {
+    const changed = ChangedLedger.parse({
+      schema: 1,
+      providers: {},
+      entries: {
+        "p/imported": { changed: "2026-12-01", sha256: "0000000000000005" },
+        "p/added": { changed: "2026-12-02", sha256: "0000000000000006" },
+        "p/removed": { changed: "2026-12-03", sha256: "0000000000000007" },
+      },
+    });
+    const listing = build({
+      catalog: catalogOf({
+        p: [
+          entry("imported"),
+          entry("added", {}, { origin: "added" }),
+          // This formerly upstream record remains in the ledger, but only the vendor's list and Pi name it now.
+          entry("removed", {}, { origin: "added" }),
+        ],
+      }),
+      upstreamChanged: changed,
+      listed: { providers: { p: { date: "2026-12-10", client: "provimux", models: [{ id: "added" }, { id: "removed" }] } } },
+      pi: {
+        date: "2026-12-10",
+        lists: [{
+          provider: "p",
+          pi_provider: "p",
+          changed: "2026-12-09",
+          models: [{ id: "removed", pi_model: "removed", changed: "2026-12-08", name: "Removed", context_window: 0, max_output: 0, input: [], reasoning: false }],
+        }],
+      },
+    }).listings[0]!;
+
+    for (const model of listing.models!) {
+      expect(model.changed["models.dev"] !== null, model.id).toBe(model.listed_by.includes("models.dev"));
+      expect(model.changed["pi.dev"] !== null, model.id).toBe(model.listed_by.includes("pi.dev"));
+    }
+    expect(modelOf(listing.models, "imported").changed).toEqual({ "models.dev": "2026-12-01", "pi.dev": null });
+    expect(modelOf(listing.models, "added").changed).toEqual({ "models.dev": null, "pi.dev": null });
+    expect(modelOf(listing.models, "removed").changed).toEqual({ "models.dev": null, "pi.dev": "2026-12-08" });
+  });
+
   it("dates inherited models.dev listing evidence at the newest inherited record", () => {
     const changed = ChangedLedger.parse({
       schema: 1,
@@ -179,6 +220,17 @@ describe("listing source dates", () => {
       authored: [AuthoredListing.parse({ provider: "p", list: { models: ["first", "second"], reason: "The vendor's page lists them.", evidence } })],
     }).listings[0]!;
     expect(listing.evidence.find(({ url }) => url === "https://models.dev/api.json")?.date).toBe("2026-12-01");
+  });
+
+  const publishedListings = join(ROOT, "data", "published", "site", "data", "listings");
+  it.skipIf(!existsSync(publishedListings))("keeps both source-date invariants across the built listings", () => {
+    for (const file of readdirSync(publishedListings).filter((name) => name.endsWith(".json"))) {
+      const listing = JSON.parse(readFileSync(join(publishedListings, file), "utf8")) as Listing;
+      for (const model of listing.models ?? []) {
+        expect(model.changed["models.dev"] !== null, `${file}:${model.id}:models.dev`).toBe(model.listed_by.includes("models.dev"));
+        expect(model.changed["pi.dev"] !== null, `${file}:${model.id}:pi.dev`).toBe(model.listed_by.includes("pi.dev"));
+      }
+    }
   });
 });
 

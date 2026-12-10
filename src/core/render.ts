@@ -209,10 +209,6 @@ export function evaluationStrip(evaluation: RetentionSetting & { results: readon
 
 export interface RowOptions {
   today: Today;
-  /** Kept for renderer-call compatibility; source chips use `entry.changed` instead. */
-  imported?: string;
-  /** Kept for renderer-call compatibility; Pi source chips use `entry.changed` instead. */
-  pi?: MetaPi;
   /** Leave the provider column out (on a provider's own page). */
   hideProvider?: boolean;
   providerNames?: Record<string, string>;
@@ -1358,8 +1354,6 @@ export interface EntryView {
   promotionNotes?: readonly PromotionNote[] | undefined;
   /** The age columns of the results by age: `cache_ages_s` of /api/v1/meta. */
   cache_ages_s: CacheAges;
-  /** Kept for renderer-call compatibility; the entry's models.dev chip uses `summary.changed`. */
-  imported?: string;
   /** Pi's catalog supplies the source link and the absence state; entry dates come from summary.changed. */
   pi?: MetaPi;
   /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */

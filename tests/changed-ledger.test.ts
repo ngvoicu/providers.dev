@@ -1,6 +1,7 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { checkLedgers } from "../scripts/backfill-changed.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import {
@@ -22,6 +23,30 @@ const advance = (
 ) => advanceChangedLedger(ledger, models, day, canonicalize, sha256);
 
 describe("changed ledgers", () => {
+  it("checks the committed source ledgers against their snapshots", () => {
+    expect(() => checkLedgers(ROOT)).not.toThrow();
+  });
+
+  it("rejects a ledger whose hash or date drifts from the snapshot", async () => {
+    const hashRoot = tempDataDir();
+    const hashData = join(hashRoot, "data");
+    await sync({ dataDir: hashData, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    const hashPath = join(hashData, "upstream", "changed.json");
+    const hashLedger = JSON.parse(readFileSync(hashPath, "utf8")) as { entries: Record<string, { changed: string; sha256: string }> };
+    hashLedger.entries[Object.keys(hashLedger.entries)[0]!]!.sha256 = "0".repeat(16);
+    writeFileSync(hashPath, JSON.stringify(hashLedger));
+    expect(() => checkLedgers(hashRoot)).toThrow(/ledger hash does not match/);
+
+    const dateRoot = tempDataDir();
+    const dateData = join(dateRoot, "data");
+    await sync({ dataDir: dateData, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    const datePath = join(dateData, "upstream", "changed.json");
+    const dateLedger = JSON.parse(readFileSync(datePath, "utf8")) as { entries: Record<string, { changed: string; sha256: string }> };
+    dateLedger.entries[Object.keys(dateLedger.entries)[0]!]!.changed = "2099-12-31";
+    writeFileSync(datePath, JSON.stringify(dateLedger));
+    expect(() => checkLedgers(dateRoot)).toThrow(/has a date after/);
+  });
+
   it("canonicalizes models.dev and Pi records with their distinct cost-order rules", () => {
     const one = {
       id: "model",

@@ -126,20 +126,7 @@ export function readingDirectory(bytes: string, indexText?: string) {
 }
 
 function browseIndex(index: V2Index, data: BundleData): Catalog {
-  // A new Worker can see an older unversioned v2 index while deployment assets settle. Normalize its missing 2.2.0
-  // field so the prepared changed sort remains usable instead of rejecting an otherwise coherent snapshot.
-  const normalized = (summary: SummaryJSON): SummaryJSON => summary.changed ? summary : {
-    ...summary,
-    changed: {
-      "models.dev": null,
-      "providers.dev": summary.verified ?? null,
-      "pi.dev": null,
-    },
-  };
-  const summaries = new Map(index.entries.map((row) => {
-    const summary = normalized(row);
-    return [`${summary.provider}/${summary.model}`, summary];
-  }));
+  const summaries = new Map(index.entries.map((summary) => [`${summary.provider}/${summary.model}`, summary]));
   const headers = new Map(index.providers.map((header) => [header.id, header]));
   const providers = data.providers.map((provider) => {
     const header = headers.get(provider.id);
@@ -153,6 +140,7 @@ function browseIndex(index: V2Index, data: BundleData): Catalog {
       ...row, summary, bundleRow: row,
       name: summary.name, family: summary.family, canonical_id: summary.canonical_id, type: summary.type,
       origin: summary.origin, cache: summary.cache, release_date: summary.release_date, verified: summary.verified,
+      changed: summary.changed,
       context: summary.limits.context, max_output: summary.limits.max_output, evaluation_count: summary.evaluation_count,
       price_in: summary.price.input, price_out: summary.price.output,
       safe: { differing: summary.source_conflicts, input_window: { value: summary.limits.input_window } },

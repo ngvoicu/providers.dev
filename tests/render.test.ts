@@ -988,7 +988,7 @@ describe("the context window of a model", () => {
   /** A model of the lab "lab" with one entry per window and context, the API's own way (canonicalModels): the lab's entry first. */
   const modelOf = (windows: [string, InputWindow, number?][]) =>
     canonicalModels(windows.map(([provider, w, context]) => summaryOf({ ref: `${provider}/m`, provider, model: "m", canonical_id: "lab/m", input_window: w, context: context ?? w.documented_tokens })))[0]!;
-  const page = (windows: [string, InputWindow, number?][]): string => modelHtml(modelOf(windows), { lab: "Lab", p: "P", q: "Q", r: "R" }, "2026-11-13", { date: new Date("2026-11-16T00:00:00Z"), stale_after_days: 90 });
+  const page = (windows: [string, InputWindow, number?][]): string => modelHtml(modelOf(windows), { lab: "Lab", p: "P", q: "Q", r: "R" }, { date: new Date("2026-11-16T00:00:00Z"), stale_after_days: 90 });
   const text = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   const tiles = (html: string): string[] => html.slice(html.indexOf('<div class="tiles'), html.indexOf("</div>\n", html.indexOf('<div class="tiles'))).split('<div class="tile">').slice(1);
   /** The text of the Context window tile, the first. */
@@ -1057,7 +1057,7 @@ describe("the context window of a model", () => {
 
   it("prints the ends and the count the API publishes, and compares nothing itself", () => {
     const model = modelOf([["lab", window(1000000)], ["p", input(850000)]]);
-    const html = (more: Partial<typeof model>): string => text(tiles(modelHtml({ ...model, ...more }, { lab: "Lab" }, "2026-11-13", { date: new Date("2026-11-16T00:00:00Z"), stale_after_days: 90 }))[0]!);
+    const html = (more: Partial<typeof model>): string => text(tiles(modelHtml({ ...model, ...more }, { lab: "Lab" }, { date: new Date("2026-11-16T00:00:00Z"), stale_after_days: 90 }))[0]!);
     expect(html({})).toBe("Context window 850K to 1M tokens Smallest to largest among its entries At Lab: 1M");
     // Whatever the fields say is what the tile says, whatever the entries under it hold.
     expect(html({ input_window_min: { entry_ref: "x/m", tokens: 128000, bound: "limit", basis: "documented", scope: "input" }, input_window_unknown_count: 5 })).toBe("Context window 128K to 1M tokens Smallest to largest among its entries; unknown at 5 of 2 At Lab: 1M");
@@ -1463,7 +1463,7 @@ describe("the models of a provider", () => {
     };
   };
   const entry = (model: string, name: string): Summary => summaryOf({ ref: `devin/${model}`, provider: "devin", model, name });
-  const table = (entries: Summary[], value: Listing | null, access: "api" | "subscription" = "subscription", day = today): string => modelsTableHtml(provider(access), entries, value, "2026-11-13", day);
+  const table = (entries: Summary[], value: Listing | null, access: "api" | "subscription" = "subscription", day = today): string => modelsTableHtml(provider(access), entries, value, day);
   const rowOf = (html: string, id: string): string => html.split("<tr").find((part) => part.includes(`<code>${id}</code>`)) ?? "";
 
   it("prints one table: the entries first, then the models a list names without an entry, folded behind one line that counts them", () => {
@@ -1561,12 +1561,12 @@ describe("the models of a provider", () => {
 
   it("gives each list in the page's facts, with its date and, in the hover text, how many models it names; and says when there is none", () => {
     const lists: ListingLists = { listed: { listed_at: "2026-11-22", model_count: 6 }, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 2 }, "pi.dev": null };
-    const html = providerHtml(provider(), [], listing([model({})], { lists }), "2026-11-13", today);
+    const html = providerHtml(provider(), [], listing([model({})], { lists }), today);
     expect(html).toContain('<dt class="muted">Model lists</dt><dd><span class="sources side"><span class="badge listed" title="The vendor&#39;s own model list, read on a subscription login through Provimux, a proxy built on CLIProxyAPI: 6 models.">subscription</span><span class="muted date" title="The day the vendor&#39;s list was read.">2026-11-22</span><span class="origin upstream" title="models.dev&#39;s list of this provider: 2 models.">models.dev</span><span class="muted date" title="models.dev&#39;s list of this provider last changed on this date.">2026-11-21</span></span><div class="hint mt-1">The vendor\'s list, 2026-11-22. Read from one account&#39;s model list on that date; other plans may offer more or fewer models.</div><div class="hint mt-1"><a href="/docs/methodology/#listings">How the lists are joined</a> · Source: <a href="https://github.com/ngvoicu/groundtruth/blob/main/listed.json">the vendor&#39;s list as read, 2026-11-22</a></div></dd>');
     expect(html.split("Read from one account&#39;s model list on that date").length).toBe(2);
-    const imported = providerHtml(provider(), [], listing([model({ listed_by: ["models.dev"] })], { lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": null } }), "2026-11-13", today);
+    const imported = providerHtml(provider(), [], listing([model({ listed_by: ["models.dev"] })], { lists: { listed: null, "providers.dev": null, "models.dev": { listed_at: "2026-11-21", model_count: 1 }, "pi.dev": null } }), today);
     expect(imported).not.toContain("one account");
-    const none = providerHtml(provider(), [], null, "2026-11-13", today);
+    const none = providerHtml(provider(), [], null, today);
     expect(none).toContain("<dt class=\"muted\">Model lists</dt><dd><span class=\"muted\">None yet: no source gives a list of this provider's models.</span></dd>");
   });
 
@@ -1605,7 +1605,7 @@ describe("the models of a provider", () => {
     const groundtruth = { kind: "listed" as const, url: "https://github.com/ngvoicu/groundtruth/blob/main/listed.json", date: "2026-11-25", note: null };
     const inherited = { kind: "listed" as const, url: "https://models.dev/experimental/v2.0/api.json?include=openai-codex", date: "2026-11-25", note: "models.dev's records of the models an added entry inherits name, owner and released from: kimi-k3 from moonshotai/kimi-k3." };
     const line = (evidence: Listing["evidence"]): string => {
-      const html = providerHtml(provider(), [], listing([model({})], { evidence }), "2026-11-13", today);
+      const html = providerHtml(provider(), [], listing([model({})], { evidence }), today);
       const start = html.indexOf("How the lists are joined");
       return html.slice(start, html.indexOf("</div></dd>", start));
     };

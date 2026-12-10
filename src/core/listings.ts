@@ -600,9 +600,11 @@ export function buildListings(input: ListingsInput): { listings: Listing[]; issu
       const fromPi = piModels.get(id);
       if (fromPi) statements.push(["pi.dev", piStatement(fromPi, measured)]);
       const canonical = entry && typeof entry.canonical_id === "string" ? entry.canonical_id : null;
-      const modelsDevChanged = entry && own && own.origin !== "added"
-        ? own.changed["models.dev"] ?? input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? input.upstreamDate
-        : input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? (entry || left.has(id) ? input.upstreamDate : null);
+      const modelsDevChanged = listedBy.get(id)!.includes("models.dev")
+        ? entry && own && own.origin !== "added"
+          ? own.changed["models.dev"] ?? input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? input.upstreamDate
+          : input.upstreamChanged?.entries[`${providerId}/${id}`]?.changed ?? (entry || left.has(id) ? input.upstreamDate : null)
+        : null;
       return merged(
         id,
         listedBy.get(id)!,

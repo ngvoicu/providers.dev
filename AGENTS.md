@@ -317,9 +317,9 @@ The baseline is imported from models.dev; our additions, corrections and measure
   and `resulting_rates` (the prices a multiplier makes of the base rates). A page never multiplies or compares; it
   says a condition in words with `src/core/conditions.ts`.
 - Measured limits use numeric columns, not generated sentences. Free-text evaluation notes belong in raw evidence.
-- Each source carries its own date: the import date next to `models.dev`, the newest evidence next to
-  `providers.dev`, and next to `pi.dev` the import of Pi's catalog (`pi.snapshot.fetched_at` of `/api/v1/meta`, which
-  like the models.dev date moves only when the data changed).
+- Each source mark carries the date of that source's record for the entry: `models.dev` and `pi.dev` show when their
+  record last changed, and `providers.dev` shows the newest evidence. Catalog-wide import, fetch and check dates are
+  only in the home page's `/#dataset` section, never in non-home footers.
 - A measurement names the client it went through: the provider directly, Provimux (our distribution of CLIProxyAPI), or a vendor's own CLI. Every
   client has a kind (`direct`, `own-client`, `proxy`), from the measurements file or
   `data/authored/measurement-labels.yaml`, where a new client must be added with its kind; which kind feeds a safe

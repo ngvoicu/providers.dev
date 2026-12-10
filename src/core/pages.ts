@@ -121,8 +121,6 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
     let meta: Meta | undefined;
     try {
       meta = await one<Meta>("/api/v1/meta");
-      // Kept in renderer call signatures for compatibility; source chips use each entry's changed dates.
-      const imported = meta.upstream.fetched_at.slice(0, 10);
       // Staleness is the published threshold applied to today: the one thing a page works out.
       const today: Today = { date: now, generated_at: meta.generated_at, stale_after_days: meta.stale_after_days, docs: meta.provider_docs };
       let view: View;
@@ -150,7 +148,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // Its title names it by its label among all providers (page-meta.ts, UNIQUE).
         const about = providerMeta(provider, providerLabels(facets.providers));
         const canonical = providerHref(provider.id);
-        view = { ...about, html: providerHtml(provider, entries, listing, imported, today, meta.pi), canonical, ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(canonical)]] }) };
+        view = { ...about, html: providerHtml(provider, entries, listing, today), canonical, ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(canonical)]] }) };
       } else if (path === "/models") {
         const models = await all<CanonicalModel>("/api/v1/models");
         const about = modelsMeta(models);
@@ -162,7 +160,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // Its title and description among those of the models whose name begins with the same word (page-meta.ts, UNIQUE).
         const about = modelMeta(model, await all<CanonicalModel>(modelGroupPath(model)));
         const canonical = modelHref(model.id);
-        view = { ...about, html: modelHtml(model, Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name])), imported, today, meta.pi), canonical, ld: catalogPage(absolute(canonical), about, { crumbs: [["Models", absolute("/models/")], [model.name, absolute(canonical)]] }) };
+        view = { ...about, html: modelHtml(model, Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name])), today), canonical, ld: catalogPage(absolute(canonical), about, { crumbs: [["Models", absolute("/models/")], [model.name, absolute(canonical)]] }) };
       } else if (path.startsWith("/entries/")) {
         if (!refFromPath(path.slice("/entries/".length))) throw new ApiError(404);
         const { provider, summary, entry } = await one<{ provider: ProviderSummary; summary: Summary; entry: JsonObject }>(`/api/v1${path}`);
@@ -178,7 +176,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const v2 = await deps.api(`/api/v2${canonical}`);
         const priced = v2.ok ? await v2.json() as { meta: { generated_at: string }; data: EntryJSON } : null;
         const calculator = priced !== null && pricesCacheStrategy(priced.data, priced.meta.generated_at);
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, imported, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),
