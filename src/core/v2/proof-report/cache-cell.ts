@@ -1,7 +1,7 @@
 import type { LifetimeProof } from "../../cache.ts";
 import { exact } from "../../format.ts";
 import { lifetimeWords } from "../../safe-view.ts";
-import { runReasons } from "../../render.ts";
+import { runReasons } from "../../render/run-reasons.ts";
 import type { PendingNoteConfig } from "../proof-scope.ts";
 import type { V2MetaJSON, V2EvaluationsJSON, ExpandedV2Entry, CellStatus, CellSource, LongOptionState, ProofClientRef, CacheProofSummaryItem, CacheProofDetail, CacheCell } from "./types.ts";
 import { NON_TEXT_TYPES, friendlyClient, andList, isFreshConfirmedDocsPage, matchProviderDocsPage, labelForSource, matchPendingNote, numericStatementsOf, agreementFor, formatNumericStatementBrief, docsDateText } from "./sources.ts";

@@ -5,7 +5,7 @@ import type { CatalogRow } from "../core/catalog-row.ts";
 import type { Envelope } from "../core/catalog-view.ts";
 import { exact, type Today } from "../core/format.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT, type Query, type SortKey } from "../core/query.ts";
-import { rowHtml, tableHead } from "../core/render.ts";
+import { rowHtml, tableHead } from "../core/render/row.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "../core/v2/routes.ts";
 
 const form = document.getElementById("filters") as HTMLFormElement;

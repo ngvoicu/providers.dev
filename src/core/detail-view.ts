@@ -4,7 +4,10 @@ import type { ProviderSummary, Summary } from "./entries.ts";
 import { compactTokens, compactTokensDown, entryHref, escapeHtml as e, exact, isStale, plural, type Today } from "./format.ts";
 import type { WindowBound } from "./limits.ts";
 import { LISTED_PAGE, LISTING_SOURCES, type Listing, type ListingEvidence, type ListingModel, type ListingSource } from "./listings.ts";
-import { COLUMN, copyButton, evaluationStrip, promptText, proxyAskedText, rowHtml, stripHead, tableHead, type RowListed } from "./render.ts";
+import { COLUMN, evaluationStrip, rowHtml, tableHead, type RowListed } from "./render/row.ts";
+import { copyButton, stripHead } from "./render/words.ts";
+import { promptText } from "./render/run-reasons.ts";
+import { proxyAskedText } from "./render/evaluations.ts";
 import type { CacheEvaluationRecord, CanonicalModelDetail, Correction, LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 

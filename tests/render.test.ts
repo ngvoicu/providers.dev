@@ -3,7 +3,10 @@ import { CACHE_AGES_S, cacheLifetime, cacheResult, documentedCaching, toolsText,
 import { buildIndex, type Summary } from "../src/core/entries.ts";
 import type { Json, JsonObject } from "../src/core/merge.ts";
 import { emptyInputWindow, inputWindow, type InputWindow } from "../src/core/limits.ts";
-import { entryHtml, evaluationStrip, piRechecked, proxyAskedText, rowHtml, tableHead } from "../src/core/render.ts";
+import { entryHtml } from "../src/core/render/entry.ts";
+import { evaluationStrip, rowHtml, tableHead } from "../src/core/render/row.ts";
+import { piRechecked } from "../src/core/render/words.ts";
+import { proxyAskedText } from "../src/core/render/evaluations.ts";
 import { DOCUMENTS_FOLD_TITLE, evidenceHtml, modelHtml, modelsTableHtml, providerHtml } from "../src/core/detail-view.ts";
 import { modelsHtml, providersHtml } from "../src/core/catalog-view.ts";
 import type { ProviderSummary } from "../src/core/entries.ts";

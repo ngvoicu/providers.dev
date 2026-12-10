@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
-import { rowHtml } from "../src/core/render.ts";
+import { rowHtml } from "../src/core/render/row.ts";
 import { priceWords } from "../src/core/page-meta.ts";
 import { derivePricing } from "../src/core/policies.ts";
 import { OverrideFile } from "../src/core/schema.ts";

@@ -2,7 +2,7 @@ import type { ProviderSummary, Summary } from "./entries.ts";
 import { escapeHtml as e, exact, modelHref, plural, type Today } from "./format.ts";
 import type { Query } from "./query.ts";
 import { PARAMS, serializeQuery } from "./query.ts";
-import { rowHtml, tableHead } from "./render.ts";
+import { rowHtml, tableHead } from "./render/row.ts";
 import type { CanonicalModel, Facets, Page } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import { TEAM_OFFER } from "./owner.ts";

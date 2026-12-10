@@ -8,7 +8,7 @@ import { sync } from "../scripts/lib/sync.ts";
 import { BUNDLE_FILES, fromBundle, summariesOf } from "../src/core/bundle.ts";
 import { CATALOG_ROW_FIELDS, catalogRow, type CatalogRow } from "../src/core/catalog-row.ts";
 import type { Today } from "../src/core/format.ts";
-import { rowHtml, type RowOptions } from "../src/core/render.ts";
+import { rowHtml, type RowOptions } from "../src/core/render/row.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
 const allowedFields = new Set<string>(CATALOG_ROW_FIELDS);

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { resolve, type ResolveInput } from "../src/core/resolve.ts";
-import { entryHtml } from "../src/core/render.ts";
+import { entryHtml } from "../src/core/render/entry.ts";
 import { buildIndex, summarize } from "../src/core/entries.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
 import { ChangedLedger } from "../src/core/changed.ts";

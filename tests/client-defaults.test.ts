@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
-import { entryHtml } from "../src/core/render.ts";
+import { entryHtml } from "../src/core/render/entry.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { JsonObject } from "../src/core/merge.ts";

@@ -14,7 +14,7 @@ import { ext, IntroductoryPrices, type AccessRules, type UpstreamCatalog } from 
 import { openapiHtml, type OpenApiDocument } from "../src/core/docs-view.ts";
 import { openapi } from "../src/core/openapi.ts";
 import { priceWords } from "../src/core/page-meta.ts";
-import { rowHtml } from "../src/core/render.ts";
+import { rowHtml } from "../src/core/render/row.ts";
 import { existsSync } from "node:fs";
 import { ROOT, summaryOf } from "./helpers.ts";
 

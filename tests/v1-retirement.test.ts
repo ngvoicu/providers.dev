@@ -8,7 +8,7 @@ import type { Summary } from "../src/core/entries.ts";
 import { escapeHtml, type Today } from "../src/core/format.ts";
 import type { AssetBinding } from "../src/core/http.ts";
 import { SITE_DEFAULT } from "../src/core/query.ts";
-import { rowHtml } from "../src/core/render.ts";
+import { rowHtml } from "../src/core/render/row.ts";
 import { workerFirst } from "../src/core/served-pages.ts";
 import { readingDirectory, RETIRED_V1_BODY } from "../src/core/v2/api.ts";
 import type { SummaryJSON } from "../src/core/v2/contract.ts";
