@@ -421,6 +421,7 @@ describe("the Worker runtime import fence", () => {
     "src/core/api.ts",
     "src/core/pages.ts",
     "src/core/render.ts",
+    "src/core/resolve.ts",
     "src/core/crawl.ts",
     "src/core/workday.ts",
     "src/core/calculator-page.ts",
@@ -428,6 +429,18 @@ describe("the Worker runtime import fence", () => {
     "src/core/bundle.ts",
     "src/core/llms.ts",
   ]);
+
+  const FORBIDDEN_PREFIXES = [...FORBIDDEN_MODULES].map((mod) => `${mod.slice(0, -".ts".length)}/`);
+
+  function isForbiddenModule(target: string): boolean {
+    return FORBIDDEN_MODULES.has(target) || FORBIDDEN_PREFIXES.some((prefix) => target.startsWith(prefix));
+  }
+
+  function isForbiddenRuntimeUrl(url: string): boolean {
+    return url.includes("/node_modules/")
+      || /\/src\/core\/(?:v2\/)?(?:schema|contract|openapi)(?:\.ts$|\/)/.test(url)
+      || /\/src\/core\/(?:pages|render|resolve|crawl|workday|calculator-page|resources|bundle|llms|api)(?:\.ts$|\/)/.test(url);
+  }
 
   function valueImportsOf(file: string): string[] {
     const raw = readFileSync(join(ROOT, file), "utf8");
@@ -444,28 +457,64 @@ describe("the Worker runtime import fence", () => {
     return out;
   }
 
-  it("reaches zero node_modules, node:*, or schema/build-only modules from worker/index.ts", () => {
+  function collectWorkerImportViolations(
+    roots: readonly string[],
+    importsOf: (file: string) => string[],
+    fileExists: (file: string) => boolean,
+  ): string[] {
     const visited = new Set<string>();
     const violations: string[] = [];
-    const queue = ["worker/index.ts", "worker/app.ts", "worker/bundle.ts", "src/core/v2/api.ts"];
+    const queue = [...roots];
     while (queue.length > 0) {
       const file = queue.shift()!;
       if (visited.has(file)) continue;
       visited.add(file);
-      for (const target of valueImportsOf(file)) {
+      for (const target of importsOf(file)) {
         if (target.startsWith("worker/generated/") && (target.endsWith(".txt") || target.endsWith(".bin"))) continue;
         if (!target.startsWith("src/") && !target.startsWith("worker/")) {
           violations.push(`${file} -> ${target}`);
           continue;
         }
-        if (FORBIDDEN_MODULES.has(target)) {
+        if (isForbiddenModule(target)) {
           violations.push(`${file} -> ${target}`);
           continue;
         }
-        if (existsSync(join(ROOT, target))) queue.push(target);
+        if (fileExists(target)) queue.push(target);
       }
     }
+    return violations;
+  }
+
+  it("reaches zero node_modules, node:*, or schema/build-only modules from worker/index.ts", () => {
+    const violations = collectWorkerImportViolations(
+      ["worker/index.ts", "worker/app.ts", "worker/bundle.ts", "src/core/v2/api.ts"],
+      valueImportsOf,
+      (target) => existsSync(join(ROOT, target)),
+    );
     expect(violations).toEqual([]);
+  });
+
+  it("rejects split subfolder imports reachable from worker/index.ts", () => {
+    for (const madeUpTarget of [
+      "src/core/contract/meta.ts",
+      "src/core/schema/published.ts",
+      "src/core/render/entry.ts",
+      "src/core/resolve/state.ts",
+    ]) {
+      const graph = new Map<string, string[]>([
+        ["worker/index.ts", ["src/core/v2/api.ts"]],
+        ["src/core/v2/api.ts", [madeUpTarget]],
+      ]);
+      const violations = collectWorkerImportViolations(
+        ["worker/index.ts"],
+        (file) => graph.get(file) ?? [],
+        (target) => graph.has(target),
+      );
+      expect(violations, madeUpTarget).toEqual([`src/core/v2/api.ts -> ${madeUpTarget}`]);
+      expect(isForbiddenRuntimeUrl(`file:///repo/${madeUpTarget}`), madeUpTarget).toBe(true);
+    }
+    expect(isForbiddenModule("src/core/v2/api.ts")).toBe(false);
+    expect(isForbiddenRuntimeUrl("file:///repo/src/core/v2/api.ts")).toBe(false);
   });
 
   it("evaluates no Zod or schema module when importing worker/app.ts at runtime", () => {
@@ -480,11 +529,7 @@ describe("the Worker runtime import fence", () => {
     expect(run.status, run.stderr).toBe(0);
     const loaded = JSON.parse(run.stdout) as string[];
     expect(loaded.length).toBeGreaterThan(5);
-    const bad = loaded.filter((url) =>
-      url.includes("/node_modules/")
-      || /\/src\/core\/(?:v2\/)?(?:schema|contract|openapi)\.ts$/.test(url)
-      || /\/src\/core\/(?:pages|render|crawl|workday|calculator-page|resources|bundle|llms|api)\.ts$/.test(url),
-    );
+    const bad = loaded.filter(isForbiddenRuntimeUrl);
     expect(bad).toEqual([]);
   });
 });
