@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { loadPi, PI_DEADLINE_MS, piSnapshotFault, storedPi } from "../scripts/lib/pi-sync.ts";
 import { loadUpstream, OBSERVED_URL, sync, SyncBusyError, UPSTREAM_COMMIT_URL, UPSTREAM_URL, writeStepOutputs, type SyncOptions, type SyncStatus } from "../scripts/lib/sync.ts";
+import { ChangedLedger } from "../src/core/changed.ts";
 import { PI_URL, PiSyncRecord } from "../src/core/schema.ts";
 import { sha256 } from "../scripts/lib/files.ts";
 import type { PiCatalog } from "../src/core/pi.ts";
@@ -121,12 +122,16 @@ describe("the pi import", () => {
 
     expect(statusOf(dataDir).pi).toEqual({ last_attempt_at: "2026-11-13T00:00:00.000Z", status: "updated" });
     // Nothing of pi under data/upstream/, nothing of models.dev under data/pi/.
-    expect(readdirSync(join(dataDir, "pi")).sort()).toEqual(["meta.json", "providers"]);
+    expect(readdirSync(join(dataDir, "pi")).sort()).toEqual(["changed.json", "meta.json", "providers"]);
+    const ledger = ChangedLedger.parse(JSON.parse(readFileSync(join(dataDir, "pi", "changed.json"), "utf8")));
+    expect([Object.keys(ledger.providers).length, Object.keys(ledger.entries).length, ledger.entries["provider-00/model-1"]!.changed]).toEqual([20, 600, "2026-11-13"]);
     expect(readdirSync(join(dataDir, "upstream", "providers"))).toHaveLength(30);
   });
 
   it("2. an unchanged feed (304): the stored ETag is sent, only checked_at moves", async () => {
     const dataDir = await firstImport();
+    const ledgerPath = join(dataDir, "pi", "changed.json");
+    const ledger = readFileSync(ledgerPath, "utf8");
     const before = filesUnder(join(dataDir, "pi", "providers"));
     const meta = piMeta(dataDir);
     const requests: RecordedRequest[] = [];
@@ -135,6 +140,7 @@ describe("the pi import", () => {
     expect(report.pi).toEqual({ status: "unchanged" });
     expect(piMeta(dataDir)).toEqual({ ...meta, checked_at: "2026-11-14T00:00:00.000Z" });
     expect(filesUnder(join(dataDir, "pi", "providers"))).toEqual(before);
+    expect(readFileSync(ledgerPath, "utf8")).toBe(ledger);
     expect(statusOf(dataDir).pi).toEqual({ last_attempt_at: "2026-11-14T00:00:00.000Z", status: "unchanged" });
   });
 
@@ -162,6 +168,34 @@ describe("the pi import", () => {
     delete more["provider-00"];
     const second = await run(dataDir, stand({ pi: ok(JSON.stringify(more), { etag: '"p3"' }) }));
     expect(second.pi.summary).toEqual(["providers added: provider-20", "providers removed: provider-00", "models: +30 added, -30 removed, 1 changed"]);
+  });
+
+  it("seeds a missing Pi ledger from the prior snapshot and retains removed entry rows", async () => {
+    const dataDir = await firstImport();
+    const path = join(dataDir, "pi", "changed.json");
+    rmSync(path);
+
+    const report = await run(dataDir, stand({ pi: ok(JSON.stringify(changedPi()), { ...PI_HEADERS, etag: '"p2"' }) }));
+    expect(report.pi.status).toBe("updated");
+    const ledger = ChangedLedger.parse(JSON.parse(readFileSync(path, "utf8")));
+    expect(ledger.entries["provider-00/model-1"]!.changed).toBe("2026-11-13");
+    expect(ledger.entries["provider-01/model-1"]!.changed).toBe("2026-11-14");
+    expect(ledger.entries["provider-02/fresh"]!.changed).toBe("2026-11-14");
+    expect(ledger.entries["provider-03/model-1"]!.changed).toBe("2026-11-13");
+    expect(ledger.providers["provider-00"]!.changed).toBe("2026-11-14");
+  });
+
+  it("turns a corrupt Pi ledger into a failed Pi sync without replacing its snapshot", async () => {
+    const dataDir = await firstImport();
+    const path = join(dataDir, "pi", "changed.json");
+    const metaBefore = readFileSync(join(dataDir, "pi", "meta.json"), "utf8");
+    writeFileSync(path, "{not json\n");
+
+    const report = await run(dataDir, stand({ pi: ok(JSON.stringify(changedPi()), { ...PI_HEADERS, etag: '"p2"' }) }));
+    expect(report.pi.status).toBe("failed");
+    expect(readFileSync(join(dataDir, "pi", "meta.json"), "utf8")).toBe(metaBefore);
+    expect(readFileSync(path, "utf8")).toBe("{not json\n");
+    expect(loadPi(dataDir)!.catalog["provider-02"]!.fresh).toBeUndefined();
   });
 
   const withModel = (change: (catalog: PiCatalog) => void): string => {

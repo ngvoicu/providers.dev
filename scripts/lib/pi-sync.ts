@@ -2,6 +2,7 @@
 // sections b and k). sync() reaches it through the fence.
 import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { advanceChangedLedger, canonicalPiModel, ChangedLedger, changedLedgerText, emptyChangedLedger } from "../../src/core/changed.ts";
 import { PiFeed, type PiCatalog, type PiModel } from "../../src/core/pi.ts";
 import { PI_URL, PiMeta, PROVIDER_ID } from "../../src/core/schema.ts";
 import { deepEqual } from "../../src/core/merge.ts";
@@ -202,6 +203,14 @@ export function piProviderFile(id: string, models: Record<string, PiModel>): str
   return pretty({ id, models: sorted });
 }
 
+/** An old snapshot without a ledger starts every existing row on its original import day. */
+function piLedger(previous: { catalog: PiCatalog; meta: PiMeta } | undefined, dir: string): ChangedLedger {
+  const path = join(dir, "changed.json");
+  if (existsSync(path)) return ChangedLedger.parse(readJson<unknown>(path));
+  if (!previous) return emptyChangedLedger();
+  return advanceChangedLedger(emptyChangedLedger(), previous.catalog, previous.meta.fetched_at.slice(0, 10), canonicalPiModel, sha256);
+}
+
 export async function syncPi(options: Required<Pick<SyncOptions, "dataDir" | "fetch" | "now">> & SyncOptions): Promise<PiSyncResult> {
   const dir = join(options.dataDir, "pi");
   // A stored snapshot that cannot be used is no snapshot: the import is in every respect a first import.
@@ -285,11 +294,13 @@ export async function syncPi(options: Required<Pick<SyncOptions, "dataDir" | "fe
 
   // Everything that can throw is worked out before the swap: a part that failed has not replaced the snapshot.
   const result: PiSyncResult = { status: "updated", summary: summarize(previous?.catalog, catalog), ...revisionOf(meta) };
+  const ledger = advanceChangedLedger(piLedger(previous, dir), catalog, now.slice(0, 10), canonicalPiModel, sha256);
   const next = `${dir}.tmp-${process.pid}`;
   rmSync(next, { recursive: true, force: true });
   mkdirSync(join(next, "providers"), { recursive: true });
   for (const [id, items] of Object.entries(catalog)) writeFileSync(join(next, "providers", `${id}.json`), piProviderFile(id, items));
   writeFileSync(join(next, "meta.json"), pretty(meta));
+  writeFileSync(join(next, "changed.json"), changedLedgerText(ledger));
   // The swap is the last thing syncPi does.
   swapDir(next, dir);
   return result;

@@ -4,6 +4,7 @@
 // another.
 import { appendFileSync, closeSync, existsSync, mkdirSync, openSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { advanceChangedLedger, canonicalUpstreamModel, ChangedLedger, changedLedgerText, emptyChangedLedger } from "../../src/core/changed.ts";
 import { deepEqual } from "../../src/core/merge.ts";
 import { ListedFile, ListedSyncRecord, ObservedFile, UPSTREAM_SCHEMA, UpstreamCatalog, type PiSyncRecord, type SourceMeta, type UpstreamMeta } from "../../src/core/schema.ts";
 import { storedListed } from "../../src/core/listings.ts";
@@ -137,6 +138,14 @@ type ModelsByProvider = Record<string, Record<string, unknown>>;
 
 const modelsOf = (catalog: UpstreamCatalog): ModelsByProvider => Object.fromEntries(Object.entries(catalog).map(([id, provider]) => [id, provider.models]));
 
+/** An old snapshot without a ledger starts every existing row on its original import day. */
+function upstreamLedger(previous: ReturnType<typeof loadUpstream>, dir: string): ChangedLedger {
+  const path = join(dir, "changed.json");
+  if (existsSync(path)) return ChangedLedger.parse(readJson<unknown>(path));
+  if (!previous) return emptyChangedLedger();
+  return advanceChangedLedger(emptyChangedLedger(), modelsOf(previous.catalog), previous.meta.fetched_at.slice(0, 10), canonicalUpstreamModel, sha256);
+}
+
 function summarize(before: ModelsByProvider | undefined, after: ModelsByProvider): string[] {
   const total = (catalog: ModelsByProvider): number => Object.values(catalog).reduce((sum, models) => sum + Object.keys(models).length, 0);
   if (!before) return [`first import: ${Object.keys(after).length} providers, ${total(after)} models`];
@@ -240,12 +249,16 @@ async function syncUpstream(options: Required<Pick<SyncOptions, "dataDir" | "fet
     providers,
     models,
   };
+  // Parse an existing ledger before making the next directory, so a corrupt file leaves
+  // the last good source snapshot intact instead of resetting its historical dates.
+  const ledger = advanceChangedLedger(upstreamLedger(previous, dir), modelsOf(catalog), now.slice(0, 10), canonicalUpstreamModel, sha256);
 
   const next = `${dir}.tmp-${process.pid}`;
   rmSync(next, { recursive: true, force: true });
   mkdirSync(join(next, "providers"), { recursive: true });
   for (const [id, provider] of Object.entries(catalog)) writeFileSync(join(next, "providers", `${id}.json`), providerFile(provider));
   writeFileSync(join(next, "meta.json"), pretty(meta));
+  writeFileSync(join(next, "changed.json"), changedLedgerText(ledger));
   swapDir(next, dir);
 
   return { status: "updated", summary: summarize(previous ? modelsOf(previous.catalog) : undefined, modelsOf(catalog)) };

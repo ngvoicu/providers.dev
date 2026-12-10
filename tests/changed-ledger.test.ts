@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import {
+  advanceChangedLedger,
+  canonicalPiModel,
+  canonicalUpstreamModel,
+  ChangedLedger,
+  changedLedgerText,
+  emptyChangedLedger,
+} from "../src/core/changed.ts";
+import { sha256 } from "../scripts/lib/files.ts";
+
+const advance = (
+  ledger: ReturnType<typeof emptyChangedLedger>,
+  models: Record<string, Record<string, unknown>>,
+  day: string,
+  canonicalize = canonicalUpstreamModel,
+) => advanceChangedLedger(ledger, models, day, canonicalize, sha256);
+
+describe("changed ledgers", () => {
+  it("canonicalizes models.dev and Pi records with their distinct cost-order rules", () => {
+    const one = {
+      id: "model",
+      options: { z: 1, a: undefined, m: { y: 2, x: 1 } },
+      cost: { input: 1, output: 2 },
+      list: [{ b: 2, a: 1 }, "second"],
+    };
+    const reordered = {
+      list: [{ a: 1, b: 2 }, "second"],
+      cost: { input: 1, output: 2 },
+      options: { m: { x: 1, y: 2 }, z: 1 },
+      id: "model",
+    };
+    const costReordered = { ...reordered, cost: { output: 2, input: 1 } };
+    const arrayReordered = { ...reordered, list: ["second", { a: 1, b: 2 }] };
+
+    expect(canonicalUpstreamModel(one)).toBe(canonicalUpstreamModel(reordered));
+    expect(canonicalUpstreamModel(one)).not.toBe(canonicalUpstreamModel(costReordered));
+    expect(canonicalPiModel(one)).toBe(canonicalPiModel(costReordered));
+    expect(canonicalPiModel(one)).not.toBe(canonicalPiModel(arrayReordered));
+  });
+
+  it("retains removed rows, preserves identical re-additions and advances only changed rows", () => {
+    const initialModels = {
+      acme: {
+        stable: { id: "stable", details: { b: 2, a: 1 } },
+        returning: { id: "returning", value: 1 },
+      },
+      other: { alone: { id: "alone", value: 1 } },
+    };
+    const first = advance(emptyChangedLedger(), initialModels, "2026-11-13");
+    const unchanged = advance(first, {
+      acme: {
+        stable: { details: { a: 1, b: 2 }, id: "stable" },
+        returning: { value: 1, id: "returning" },
+      },
+      other: { alone: { value: 1, id: "alone" } },
+    }, "2026-11-14");
+    expect(unchanged).toEqual(first);
+
+    const edited = advance(unchanged, {
+      acme: { stable: { id: "stable", details: { a: 2, b: 2 } }, returning: initialModels.acme.returning },
+      other: initialModels.other,
+    }, "2026-11-15");
+    expect(edited.entries["acme/stable"]!.changed).toBe("2026-11-15");
+    expect(edited.entries["acme/returning"]!.changed).toBe("2026-11-13");
+    expect(edited.entries["other/alone"]!.changed).toBe("2026-11-13");
+    expect(edited.providers.acme!.changed).toBe("2026-11-15");
+    expect(edited.providers.other!.changed).toBe("2026-11-13");
+
+    const removed = advance(edited, {
+      acme: { stable: { id: "stable", details: { a: 2, b: 2 } } },
+      other: initialModels.other,
+    }, "2026-11-16");
+    expect(removed.entries["acme/returning"]!.changed).toBe("2026-11-13");
+    expect(removed.providers.acme!.changed).toBe("2026-11-16");
+
+    const restored = advance(removed, {
+      acme: { stable: { id: "stable", details: { a: 2, b: 2 } }, returning: initialModels.acme.returning },
+      other: initialModels.other,
+    }, "2026-11-17");
+    expect(restored.entries["acme/returning"]!.changed).toBe("2026-11-13");
+
+    const alteredReaddition = advance(restored, {
+      acme: { stable: { id: "stable", details: { a: 2, b: 2 } }, returning: { id: "returning", value: 2 } },
+      other: initialModels.other,
+    }, "2026-11-18");
+    expect(alteredReaddition.entries["acme/returning"]!.changed).toBe("2026-11-18");
+  });
+
+  it("writes sorted, one-row-per-line JSON that re-validates as the ledger schema", () => {
+    const ledger = advance(emptyChangedLedger(), {
+      zeta: { z: { id: "z" } },
+      alpha: { b: { id: "b" }, a: { id: "a" } },
+    }, "2026-11-13");
+    const text = changedLedgerText(ledger);
+
+    expect(ChangedLedger.parse(JSON.parse(text))).toEqual(ledger);
+    expect(text).toContain('  "alpha/a": {"changed":"2026-11-13","sha256":');
+    expect(text.indexOf('  "alpha/a"')).toBeLessThan(text.indexOf('  "alpha/b"'));
+    expect(text.indexOf('  "alpha"')).toBeLessThan(text.indexOf('  "zeta"'));
+  });
+});

@@ -1,7 +1,8 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
+import { ChangedLedger } from "../src/core/changed.ts";
 import { MetaSchema } from "../src/core/contract.ts";
 import { ObservedFile } from "../src/core/schema.ts";
 import { loadUpstream, sync, SyncBusyError, UPSTREAM_URL } from "../scripts/lib/sync.ts";
@@ -57,6 +58,8 @@ describe("sync", () => {
     const loaded = loadUpstream(dataDir);
     expect(Object.keys(loaded!.catalog)).toHaveLength(30);
     expect(loaded!.meta).toMatchObject({ etag: '"v1"', commit: "abc123", providers: 30, models: 600, fetched_at: "2026-11-13T00:00:00.000Z" });
+    const ledger = ChangedLedger.parse(JSON.parse(readFileSync(join(dataDir, "upstream", "changed.json"), "utf8")));
+    expect([Object.keys(ledger.providers).length, Object.keys(ledger.entries).length, ledger.entries["provider-00/model-1"]!.changed]).toEqual([30, 600, "2026-11-13"]);
     // The measurements file failed (404), which fails the run but must not stop the upstream import.
     const status = JSON.parse(readFileSync(join(dataDir, "sync-status.json"), "utf8"));
     expect(status).toMatchObject({ last_attempt_ok: false, upstream: "updated", measurements: "failed" });
@@ -83,6 +86,8 @@ describe("sync", () => {
 
   it("sends the stored ETag and treats 304 as unchanged", async () => {
     const dataDir = await firstImport();
+    const ledgerPath = join(dataDir, "upstream", "changed.json");
+    const ledger = readFileSync(ledgerPath, "utf8");
     let sent: string | undefined;
     const conditional = (async (input: RequestInfo | URL, init?: RequestInit) => {
       if (String(input).includes("observed.json") || String(input).includes("listed.json") || String(input).includes("workday.json") || String(input).startsWith("https://pi.dev/")) return new Response("x", { status: 404 });
@@ -93,6 +98,7 @@ describe("sync", () => {
     expect(sent).toBe('"v1"');
     expect(report.upstream.status).toBe("unchanged");
     expect(loadUpstream(dataDir)!.meta).toMatchObject({ fetched_at: "2026-11-13T00:00:00.000Z", checked_at: "2026-11-14T00:00:00.000Z" });
+    expect(readFileSync(ledgerPath, "utf8")).toBe(ledger);
   });
 
   it("asks models.dev for openai-codex, which its default catalog leaves out since f648ddb", async () => {
@@ -135,6 +141,44 @@ describe("sync", () => {
     changed["provider-02"]!.models.fresh = { id: "fresh", name: "Fresh" };
     const report = await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { status: 200, headers: { etag: '"v2"' } }) });
     expect(report.upstream.summary).toEqual(["models: +1 added, -1 removed, 1 changed"]);
+  });
+
+  it("seeds a missing ledger from the prior snapshot and retains removed entry rows", async () => {
+    const dataDir = await firstImport();
+    const path = join(dataDir, "upstream", "changed.json");
+    rmSync(path);
+    const changed = fixtureUpstream();
+    delete changed["provider-00"]!.models["model-1"];
+    changed["provider-01"]!.models["model-1"]!.limit = { context: 1 };
+    changed["provider-02"]!.models.fresh = { id: "fresh", name: "Fresh" };
+
+    const report = await sync({
+      dataDir,
+      fetch: fetchReturning(JSON.stringify(changed), { status: 200, headers: { etag: '"v2"' } }),
+      now: () => new Date("2026-11-14T00:00:00Z"),
+    });
+    expect(report.upstream.status).toBe("updated");
+    const ledger = ChangedLedger.parse(JSON.parse(readFileSync(path, "utf8")));
+    expect(ledger.entries["provider-00/model-1"]!.changed).toBe("2026-11-13");
+    expect(ledger.entries["provider-01/model-1"]!.changed).toBe("2026-11-14");
+    expect(ledger.entries["provider-02/fresh"]!.changed).toBe("2026-11-14");
+    expect(ledger.entries["provider-03/model-1"]!.changed).toBe("2026-11-13");
+    expect(ledger.providers["provider-00"]!.changed).toBe("2026-11-14");
+  });
+
+  it("keeps the prior upstream snapshot when the existing ledger is corrupt", async () => {
+    const dataDir = await firstImport();
+    const changedPath = join(dataDir, "upstream", "changed.json");
+    const metaBefore = readFileSync(join(dataDir, "upstream", "meta.json"), "utf8");
+    writeFileSync(changedPath, "{not json\n");
+    const changed = fixtureUpstream();
+    changed["provider-02"]!.models.fresh = { id: "fresh", name: "Fresh" };
+
+    const report = await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { status: 200, headers: { etag: '"v2"' } }), now: () => new Date("2026-11-14T00:00:00Z") });
+    expect(report.upstream.status).toBe("failed");
+    expect(readFileSync(join(dataDir, "upstream", "meta.json"), "utf8")).toBe(metaBefore);
+    expect(readFileSync(changedPath, "utf8")).toBe("{not json\n");
+    expect(loadUpstream(dataDir)!.catalog["provider-02"]!.models.fresh).toBeUndefined();
   });
 
   it("writes the same files for the same catalog sent in another order, and keeps the order inside a model", async () => {
