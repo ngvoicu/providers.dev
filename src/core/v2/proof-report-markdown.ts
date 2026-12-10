@@ -3,20 +3,8 @@
 // Contains zero plan allowance or limit-throttling language.
 import { exact } from "../format.ts";
 import { span } from "../safe-view.ts";
-import {
-  CELL_STATUSES,
-  PROOF_QUANTITIES,
-  type CacheCell,
-  type CellStatus,
-  type DocumentedEvidence,
-  type LimitCell,
-  type PriceCell,
-  type ProofGroupReport,
-  type ProofQuantity,
-  type ProofReport,
-  type ProofRow,
-  type ProviderDocsPageMatch,
-} from "./proof-report.ts";
+import { CELL_STATUSES, type CacheCell, type CellStatus, type DocumentedEvidence, type LimitCell, type PriceCell, type ProofGroupReport, type ProofReport, type ProofRow, type ProviderDocsPageMatch } from "./proof-report/types.ts";
+import { PROOF_QUANTITIES, type ProofQuantity } from "./proof-scope.ts";
 
 export const STATUS_LABEL: Readonly<Record<CellStatus, string>> = {
   proved: "Proved",
