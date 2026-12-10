@@ -374,20 +374,28 @@
      "final_url": "https://code.claude.com/docs/en/prompt-caching.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-07",
+     "checked": "2026-12-10",
      "confirmed": "2026-12-07",
-     "status": "confirmed",
-     "outcome": "confirmed",
+     "status": "unreadable",
+     "outcome": "unreadable",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "aa5831cb15003e2d8006196272b7aa7049c599616f0b2b828568fd57a5055174",
+     "content_sha256": "05faebb066285d571c14baf94b578cf499eb92303baf53fac89ebfe37a409716",
      "authored_sha256": "e241790a44b6e1a4a2ca251fd662f6986eda563cd68b310d803673ce3e05315d",
-     "matched_facts": 11,
+     "matched_facts": 10,
      "total_facts": 11,
      "differences": [],
-     "unreadable": [],
-     "warnings": []
+     "unreadable": [
+      {
+       "target": "claude-code-docs#prompt-caching:quote[2]",
+       "reason": "quote missing or reworded for request_controls.cache.retention#client_defaults (client_defaults): \"| Request bucket | Claude subscription, within plan usage | Usage credits, API key, or cl…\"",
+       "control": "request_controls.cache.retention#client_defaults"
+      }
+     ],
+     "warnings": [
+      "control request_controls.cache.retention#client_defaults: sentence changed or missing on prompt-caching"
+     ]
     }
    },
    "values": {}
