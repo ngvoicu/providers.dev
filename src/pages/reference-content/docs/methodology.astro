@@ -43,8 +43,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         entry only the price of the API entry its price refers to. It speaks only for an entry nobody at providers.dev corrected by hand: where providers.dev holds
         any correction of an entry, the documentation states nothing of that entry, and the build notes each value where the two differ. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.
       </li>
-      <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is the date of the import.</li>
-      <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is the date of the import of Pi's catalog.</li>
+      <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is when models.dev's record for that entry last changed. An entry unchanged since providers.dev's first models.dev snapshot carries 2026-11-13.</li>
+      <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is when Pi's record for that entry last changed. An entry unchanged since providers.dev's first Pi snapshot carries 2026-11-20.</li>
       <li><strong>API price.</strong> The reference price of the same model's API entry, carried by a subscription entry whose vendor publishes no per-use price of its own, and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
     </ul>
     <p>
@@ -355,7 +355,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
 
     <h2 id="sync">Daily import</h2>
     <p>
-      Four times a day a scheduled job, at 04:17, 10:43, 16:29 and 22:51 UTC, fetches models.dev once per run, with a conditional request; a run that finds nothing new changes nothing. The import is validated before it replaces anything: it must be valid JSON in the expected structure, ids
+      Five times a day a scheduled job, at 00:07, 04:17, 10:43, 16:29 and 22:51 UTC, fetches models.dev once per run, with a conditional request; a run that finds nothing new changes nothing. The import is validated before it replaces anything: it must be valid JSON in the expected structure, ids
       must match their keys, and it must not be empty or have lost a large share of its entries since the previous import. If validation fails or models.dev is unavailable, the previous
       snapshot stays in place and keeps being served; the home page's footer and <code>/api/v2/meta</code> report the failed import. Visitors and API requests never trigger a fetch.
     </p>
@@ -407,7 +407,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         then shows Pi's own spelling.
       </li>
       <li>
-        The page dates Pi's data by when providers.dev fetched it, which moves only when Pi's catalog changed; the home page's footer also says when it was last checked and found
+        The page dates Pi's data by the last change to that entry's Pi record. An entry unchanged since providers.dev's first Pi snapshot carries 2026-11-20; the home page's footer separately says when the whole catalog was last checked and found
         unchanged. Pi's values are imported, so they are never marked stale. When the last import failed, the home page's footer says so, and the last good catalog stays published, with its date.
       </li>
     </ul>
@@ -610,8 +610,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       changed.
     </p>
     <p>
-      Imported values, models.dev's and Pi's, are never marked stale: their date is the date of the import, given next to the source. A value without a warning shows no
-      date; the date of each source's statement is in the warning and in the API.
+      Imported values, models.dev's and Pi's, are never marked stale: their date is when that source's record for the entry last changed. An entry unchanged since the first source
+      snapshot keeps that first observed date: 2026-11-13 for models.dev and 2026-11-20 for Pi. A value without a warning shows no date; the date of each source's statement is in
+      the warning and in the API.
     </p>
     <p>Licences and attribution are on the <a href="/docs/licensing/">licensing</a> page. How to propose a correction or a measurement is on the <a href="/docs/contributing/">contributing</a> page.</p>
   </div>

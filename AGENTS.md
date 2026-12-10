@@ -26,7 +26,8 @@ The baseline is imported from models.dev; our additions, corrections and measure
 
 | Path | What | Edited by |
 |---|---|---|
-| `data/upstream/` | the last good import of models.dev, one file per provider | `npm run sync` only |
+| `data/upstream/` | the last good import of models.dev: one file per provider and `changed.json`, the per-provider and per-entry last-changed ledger | `npm run sync`; `node scripts/backfill-changed.ts --write` reconstructs the ledger from Git history |
+| `data/pi/` | the last good import of Pi's catalog: one file per provider and `changed.json`, the per-provider and per-entry last-changed ledger | `npm run sync`; `node scripts/backfill-changed.ts --write` reconstructs the ledger from Git history |
 | `data/sources/` | the measurements file (`observed.json`), the discovery file (`listed.json`) and the working-day benchmark (`workday.json`) from groundtruth | `npm run sync` only |
 | `data/authored/` | our providers, overrides, catalog-wide rules, access rules, route map, measurement labels, API twins, what providers' own documentation states (`provider-docs/`) | people |
 | `data/published/` | the resolved publication (not in git) | `npm run data` only |
@@ -40,7 +41,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 
 ## Rules
 
-- Never edit `data/upstream/`, `data/sources/` or `data/published/` by hand. A correction is an override in
+- Never edit `data/upstream/`, `data/pi/`, `data/sources/` or `data/published/` by hand. A correction is an override in
   `data/authored/overrides/<provider>.yaml`; it survives every sync.
 - To leave out the earlier versions of a model family everywhere (an editorial choice, such as "no Claude Opus before
   5.5"), add one rule to `data/authored/catalog-rules.yaml`, never an `exclude: true` per entry. It reads the version
@@ -359,7 +360,7 @@ The baseline is imported from models.dev; our additions, corrections and measure
 ## Commands
 
 ```
-npm run sync        # import models.dev and the measurements (network)
+npm run sync        # import models.dev, Pi's catalog and the measurements (network)
 npm run data        # resolve into data/published/
 npm run build       # data + the check of Devin's models page (warns only) + Worker bundle, template build, every page and twin (or twin packs) -> dist/, then the file count, 56 MiB bundle warning and worker-first gate (fails at 19,500 files or uncovered files)
 npm run build:site  # templates and product sites only; the pages are not made again

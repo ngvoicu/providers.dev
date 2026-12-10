@@ -2,7 +2,7 @@
 // task 3), on the fixture: the data placed at /data/ with no snapshot folder and no pointer; every page and its twin,
 // each answered at its address with its file; the not-found page, the sitemaps, llms.txt and _headers; a page whose address
 // another has, left out and listed in /api/v1/meta; and two builds of one dataset at two instants, the same page files.
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { headersFile } from "../scripts/lib/build-pages.ts";
@@ -232,3 +232,105 @@ describe("the built site", () => {
     }
   }, 120_000);
 });
+
+it("keeps every untouched entry, provider, and model page plus twin byte-stable across a UTC-day one-entry sync", async () => {
+  const firstNow = () => new Date("2026-11-22T04:17:12.000Z");
+  const secondNow = () => new Date("2026-11-23T04:17:12.000Z");
+  const dataDir = tempDataDir();
+  const upstream = fixtureUpstream();
+  const reference = upstream["provider-00"]!.models["lab/model-2"]!;
+  reference.canonical_id = "provider-00/lab/model-2";
+  reference.cost = { text: { input: { price: 1 }, output: { price: 2 } } };
+  upstream.openai = {
+    id: "openai",
+    name: "OpenAI",
+    doc: "https://example.com/openai",
+    models: {
+      "gpt-stable": {
+        id: "gpt-stable",
+        name: "GPT stable",
+        type: "chat",
+        family: "gpt",
+        canonical_id: "openai/gpt-stable",
+        release_date: "2026-11-01",
+        limit: { context: 128000, output: 4096 },
+        capabilities: { reasoning: { default: { type: "effort", value: "high" } } },
+      },
+    },
+  };
+
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(upstream), { headers: { etag: '"first"' } }), now: firstNow });
+  writeAuthored(dataDir);
+  mkdirSync(join(dataDir, "authored", "listings"), { recursive: true });
+  writeFileSync(
+    join(dataDir, "authored", "listings", "added-login.yaml"),
+    JSON.stringify({
+      provider: "added-login",
+      list: {
+        models: ["lab/model-2"],
+        reason: "Fixture subscription list.",
+        evidence: [{ kind: "documented", url: "https://example.com/added-login/models", date: "2026-11-22" }],
+      },
+    }),
+  );
+  expect(publish({ dataDir, rootDir: ROOT, now: firstNow, v2: true }).errors).toEqual([]);
+  const firstPublished = join(dataDir, "published");
+  const firstSite = tempDataDir();
+  await buildSite(firstPublished, firstSite, { now: firstNow });
+  const firstIndex = JSON.parse(readFileSync(join(firstPublished, "site", "data", "index.json"), "utf8")) as Index;
+  const firstMeta = JSON.parse(readFileSync(join(firstPublished, "site", "data", "meta.json"), "utf8")) as Meta;
+
+  const entry = (index: Index, ref: string) => index.entries.find((item) => item.ref === ref)!;
+  expect(entry(firstIndex, "openai/gpt-stable").effort.default_from).toEqual({ source: "models.dev", date: "2026-11-22", evidence_url: "https://models.dev" });
+  expect(entry(firstIndex, "added-login/lab/model-2").pricing.billing).toBe("reference");
+  const inherited = JSON.parse(readFileSync(join(firstPublished, "site", "data", "listings", "added-login.json"), "utf8")) as { evidence: { date: string; note: string | null }[] };
+  expect(inherited.evidence).toContainEqual(expect.objectContaining({ date: "2026-11-22", note: expect.stringContaining("lab/model-2 from provider-00/lab/model-2") }));
+
+  const changed = structuredClone(upstream);
+  changed["provider-02"]!.models["lab/model-4"]!.name = "Changed upstream model";
+  await sync({ dataDir, fetch: fetchReturning(JSON.stringify(changed), { headers: { etag: '"second"' } }), now: secondNow });
+  expect(publish({ dataDir, rootDir: ROOT, now: secondNow, v2: true }).errors).toEqual([]);
+  const secondPublished = join(dataDir, "published");
+  const secondSite = tempDataDir();
+  await buildSite(secondPublished, secondSite, { now: secondNow });
+  const secondIndex = JSON.parse(readFileSync(join(secondPublished, "site", "data", "index.json"), "utf8")) as Index;
+  const secondMeta = JSON.parse(readFileSync(join(secondPublished, "site", "data", "meta.json"), "utf8")) as Meta;
+
+  expect(entry(secondIndex, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-23");
+  expect(entry(secondIndex, "openai/gpt-stable").effort.default_from).toEqual(entry(firstIndex, "openai/gpt-stable").effort.default_from);
+  expect(entry(secondIndex, "added-login/lab/model-2").pricing.billing).toBe("reference");
+
+  const pages = sitePages(firstIndex).pages;
+  expect(sitePages(secondIndex).pages.map((page) => page.address).sort()).toEqual(pages.map((page) => page.address).sort());
+  const twinBytes = (site: string, snapshot: Meta, twin: { address: string; file: string }): Buffer => {
+    if (!isPacked(twin.address)) return readFileSync(join(site, twin.file));
+    const found = readTwin(readFileSync(join(site, packPath(v2Generation(snapshot), packOf(twin.address)))), twin.address);
+    if (!found) throw new Error(`Missing packed twin ${twin.address}`);
+    return Buffer.from(found.markdown);
+  };
+  const changedPages = new Set(["/entries/provider-02/lab/model-4", "/providers/provider-02/", "/models/lab/model-4/"]);
+  const familyPages = pages.filter((page) => page.address.startsWith("/entries/") || page.address.startsWith("/providers/") || page.address.startsWith("/models/"));
+  const htmlChanged: string[] = [];
+  const twinChanged: string[] = [];
+  for (const page of familyPages) {
+    const htmlDiffers = !readFileSync(join(firstSite, page.file)).equals(readFileSync(join(secondSite, page.file)));
+    if (htmlDiffers) htmlChanged.push(page.address);
+    expect(htmlDiffers, page.address).toBe(changedPages.has(page.address));
+    if (!page.twin) continue;
+    const twinsDiffer = !twinBytes(firstSite, firstMeta, page.twin).equals(twinBytes(secondSite, secondMeta, page.twin));
+    if (twinsDiffer) twinChanged.push(page.twin.address);
+    expect(twinsDiffer, page.twin.address).toBe(changedPages.has(page.address));
+  }
+  expect(htmlChanged.sort()).toEqual([...changedPages].sort());
+  expect(twinChanged.sort()).toEqual(familyPages.filter((page) => changedPages.has(page.address)).map((page) => page.twin!.address).sort());
+
+  expect(readFileSync(join(firstSite, "index.html")).equals(readFileSync(join(secondSite, "index.html")))).toBe(false);
+  expect(readFileSync(join(firstSite, "index.html.md")).equals(readFileSync(join(secondSite, "index.html.md")))).toBe(false);
+  const changedPacks = [...Array(TWIN_PACKS).keys()].filter((n) =>
+    !readFileSync(join(firstSite, packPath(v2Generation(firstMeta), n))).equals(readFileSync(join(secondSite, packPath(v2Generation(secondMeta), n)))),
+  );
+  const expectedPacks = new Set(
+    familyPages.filter((page) => changedPages.has(page.address) && page.twin && isPacked(page.twin.address)).map((page) => packOf(page.twin!.address)),
+  );
+  expect(changedPacks).toEqual([...expectedPacks].sort((a, b) => a - b));
+}, 120_000);

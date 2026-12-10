@@ -72,9 +72,9 @@ from 56 MiB / 57,344 KiB of Worker bundle) the build writes a warning; at 19,500
 ## How the data is put together
 
 ```
-data/upstream/    the last good import of models.dev      written only by `npm run sync`
+data/upstream/    the last good import of models.dev and its changed.json ledger  written only by `npm run sync`
 data/sources/     observed.json, listed.json and workday.json (groundtruth) written only by `npm run sync`
-data/pi/          the last good import of Pi's catalog    written only by `npm run sync`
+data/pi/          the last good import of Pi's catalog and its changed.json ledger written only by `npm run sync`
 data/authored/    our providers, overrides, rules, listings  written by people
         │
         ▼  npm run data   (src/core/resolve.ts: deterministic, no network)
@@ -806,6 +806,10 @@ entries since the last one. It sends the stored ETag, so an unchanged upstream c
 stored for another address is not sent, so the first import after a change of address is a full one.
 The models of each provider are written sorted by id, so models.dev sending them in another order is not a change
 in `data/upstream/`; everything else (the keys inside a model, every array) keeps the order models.dev sends.
+Alongside each snapshot, `npm run sync` atomically writes `changed.json`: the per-provider and per-entry day that
+models.dev or Pi last changed that source record. It keeps removed records so an unchanged reappearance retains its
+history. `node scripts/backfill-changed.ts --write` reconstructs both ledgers from committed snapshot history; use
+`node scripts/backfill-changed.ts --check` to validate the current ledgers without reading Git history.
 
 If any check fails or models.dev is down, `data/upstream/` is left exactly as it was, the command exits with an
 error, and the next build publishes the last good snapshot with a note that the last sync failed. A lock file

@@ -793,16 +793,28 @@ describe("pi's catalog on the pages", () => {
     const checked = snapshot!.checked_at.slice(0, 10);
     // The home page draws its rows with the same rowHtml, in the browser too (tests/render.test.ts).
     const { summary: sourceSummary } = (await (await piApi("/api/v1/entries/provider-02/lab/model-4")).json() as { data: { summary: Summary } }).data;
+    const modelsChanged = sourceSummary.changed["models.dev"];
+    const providersChanged = sourceSummary.changed["providers.dev"];
     const piChanged = sourceSummary.changed["pi.dev"];
-    expect(piChanged).not.toBeNull();
+    expect([modelsChanged, providersChanged, piChanged]).not.toContain(null);
+    if (!modelsChanged || !providersChanged || !piChanged) throw new Error("Fixture entry must have all source dates.");
+    expect(providersChanged).toBe(sourceSummary.verified);
+    const modelsTitle = modelsChanged === "2026-11-13"
+      ? "Unchanged in models.dev since 2026-11-13 (first import)."
+      : "Last changed in models.dev on this date.";
+    const piTitle = piChanged === "2026-11-20"
+      ? "Unchanged in Pi&#39;s catalog since 2026-11-20 (first import)."
+      : "Last changed in Pi&#39;s catalog on this date.";
     for (const path of ["/providers/provider-02/", "/models/lab/model-4/"]) {
       const html = await piPage(path);
       const listed = rowOf(html, "provider-02/lab/model-4");
       expect(listed, path).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry.');
       // Three sources, each a mark and its date, pi's last.
       const sources = listed.split('<td class="nowrap source-col" data-label="Source">')[1]!.split("</td>")[0]!;
-      expect(sources.replace(/<[^>]+>/g, " ").trim().split(/\s+/), path).toEqual(["models.dev", expect.stringMatching(/^\d{4}-\d\d-\d\d$/), "providers.dev", "2026-11-01", "pi.dev", piChanged]);
-      expect(sources, path).toContain(`>pi.dev</span><span class="muted date" title="Unchanged in Pi&#39;s catalog since 2026-11-20 (first import).">${piChanged}</span></span>`);
+      expect(sources.replace(/<[^>]+>/g, " ").trim().split(/\s+/), path).toEqual(["models.dev", modelsChanged, "providers.dev", providersChanged, "pi.dev", piChanged]);
+      expect(sources, path).toContain(`>models.dev</span><span class="muted date" title="${modelsTitle}">${modelsChanged}</span>`);
+      expect(sources, path).toContain(`>providers.dev</span><span class="muted date" title="Date of the newest providers.dev evidence.">${providersChanged}</span>`);
+      expect(sources, path).toContain(`>pi.dev</span><span class="muted date" title="${piTitle}">${piChanged}</span></span>`);
       expect(listed).not.toMatch(/\d differs?|otherwise/i);
       expect(listed).not.toContain("pi-differ");
       // The pi.dev mark has that entry's source date, never the feed's later checked_at day.

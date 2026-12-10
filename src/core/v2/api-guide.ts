@@ -30,11 +30,14 @@ code { overflow-wrap: anywhere; }
 <ul>
 <li><a href="${V2_PATHS.meta}"><code>${V2_PATHS.meta}</code></a> gives the publication and the directory of reading files, including providers with only a listing.</li>
 <li><a href="${V2_PATHS.providers}"><code>${V2_PATHS.providers}</code></a> lists catalog providers. <code>${V2_PATHS.provider}</code> gives a provider and all of its slim entry summaries.</li>
-<li><a href="${V2_PATHS.entries}?provider=openai&amp;limit=3"><code>${V2_PATHS.entries}?provider=openai&amp;limit=3</code></a> filters the entry list. Use <code>?disagree=true</code> or <code>?disagree=false</code> to filter by source conflicts. The OpenAPI schema lists all filters and sort keys.</li>
+<li><a href="${V2_PATHS.entries}?provider=openai&amp;limit=3"><code>${V2_PATHS.entries}?provider=openai&amp;limit=3</code></a> filters the entry list. Use <code>?disagree=true</code> or <code>?disagree=false</code> to filter by source conflicts. <code>sort=changed</code> orders by the newest source-record date; use <code>order=desc</code> for newest first. The OpenAPI schema lists all filters and sort keys.</li>
 <li><code>${V2_PATHS.entry}</code> gives one entry. Encode the provider and model identifiers separately. A model identifier can contain slashes.</li>
 </ul>
 <p>Lists default to 50 rows and allow up to 200. Follow <code>next_offset</code> until it is <code>null</code>. The <code>total</code> counts all matches before paging.</p>
 <p>Entry detail includes current limits, prices, and controls. Add <code>?expand=evidence</code> for citations and source history or <code>?expand=evaluations</code> for run results, cache selections and cache proofs. To get both, use <code>?expand=evidence,evaluations</code>. Each requested field is present, even when its arrays are empty.</p>
+<h2>Source dates</h2>
+<p>Every entry and summary has <code>changed</code> with fixed <code>models.dev</code>, <code>providers.dev</code> and <code>pi.dev</code> keys. Each non-null value is the UTC day that source's record for this entry last changed; a null means that source has no record for the entry.</p>
+<p><code>verified</code> remains the newest providers.dev evidence, correction or evaluation date, and always equals <code>changed["providers.dev"]</code>. <code>sort=verified</code> orders by that providers.dev date; <code>sort=changed</code> considers the newest non-null value across all three source dates.</p>
 <h2>Read a provider in one request</h2>
 <p><a href="${V2_PATHS.readings.replace("{provider}", "openai")}"><code>${V2_PATHS.readings}</code></a> gives one provider's complete client contract. Rows with <code>entry: false</code> describe listing-only models. Check the listing and offer positions when reproducing a vendor's own listing order.</p>
 <p>Evaluate the published decision tables against the request's actual facts. Read rows in order and use the first applicable value. If an unknown fact can change the winning value, treat the result as unknown. Use explicit request settings before eligible defaults. Price each observed cache-write bucket at the rate for that retention.</p>
