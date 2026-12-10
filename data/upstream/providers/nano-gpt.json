@@ -5335,6 +5335,61 @@
    "last_updated": "2026-10-03",
    "recommended_api": "chat-completions"
   },
+  "alibaba/qwen-audio-3.1-understanding": {
+   "id": "alibaba/qwen-audio-3.1-understanding",
+   "name": "Qwen Audio 3.1 Understanding",
+   "description": "Qwen Audio 3.1 Understanding is Alibaba Cloud's audio-language model integrating multilingual ASR, speaker-diarized transcription, music and environmental sound understanding, and audio question answering. Accepts one audio clip (WAV, MP3, FLAC, OPUS, M4A, AAC, WEBM, AIFF, MP4, or WMA; up to 20 minutes / 25 MB inline) paired with a text prompt.",
+   "type": "chat",
+   "family": "qwen",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 64000,
+    "input": 64000,
+    "output": 64000
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.9
+     },
+     "output": {
+      "price": 0.41
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "chat-completions"
+  },
   "alibaba/qwen-flash": {
    "id": "alibaba/qwen-flash",
    "name": "Qwen Flash",
@@ -9948,6 +10003,75 @@
    "open_weights": true,
    "knowledge": "2024-06-01",
    "last_updated": "2025-08-21",
+   "recommended_api": "chat-completions"
+  },
+  "coralbricks/deepseek-v4.1-flash-abliterated": {
+   "id": "coralbricks/deepseek-v4.1-flash-abliterated",
+   "name": "DeepSeek V4.1 Flash Abliterated (CoralBricks)",
+   "description": "An abliterated DeepSeek V4.1 Flash deployment with text and image input, tool calling, parallel tools, structured JSON output and optional reasoning. Reasoning effort can be set to none, low, high or max. Input and output share a 1,048,576-token context window. This deployment has a separate identity from other abliterated DeepSeek offerings; identical weights have not been established.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-09",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.29,
+      "cache": {
+       "read": 0.029
+      }
+     },
+     "output": {
+      "price": 0.99
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-09",
    "recommended_api": "chat-completions"
   },
   "creekside/qwen4-35b-a3b-uncensored": {
@@ -16846,13 +16970,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.07,
       "cache": {
-       "read": 0.03825
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.24
      }
     }
    },
@@ -19511,6 +19635,68 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "lyber/ergo-abliterated": {
+   "id": "lyber/ergo-abliterated",
+   "name": "Ergo Abliterated",
+   "description": "A text-only abliterated variant of Amazon Ergo for coding and agent work. Supports function tools and always reasons at high effort.",
+   "type": "chat",
+   "family": "ergo",
+   "release_date": "2026-12-10",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.1,
+      "cache": {
+       "read": 0.33
+      }
+     },
+     "output": {
+      "price": 3.33
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-10",
    "recommended_api": "chat-completions"
   },
   "lyber/kimi-k3.1-pro-abliterated": {
@@ -33090,6 +33276,73 @@
    "last_updated": "2025-09-23",
    "recommended_api": "chat-completions"
   },
+  "qwen/qwen3-vl-8b-instruct": {
+   "id": "qwen/qwen3-vl-8b-instruct",
+   "name": "Qwen3 VL 8B Instruct",
+   "description": "Compact open vision-language model for image and video understanding, documents, and visual agents",
+   "type": "chat",
+   "family": "qwen-vl",
+   "canonical_id": "alibaba/qwen3-vl-8b-instruct",
+   "release_date": "2025-10-15",
+   "limit": {
+    "context": 32768,
+    "input": 32768,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.25,
+      "cache": {
+       "read": 0.12
+      }
+     },
+     "output": {
+      "price": 0.75
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2025-10-15",
+   "recommended_api": "chat-completions"
+  },
   "qwen/qwen3.5-122b-a10b": {
    "id": "qwen/qwen3.5-122b-a10b",
    "name": "Qwen3.5 122B A10B",
@@ -33258,7 +33511,7 @@
       }
      },
      "output": {
-      "price": 1.725
+      "price": 1.5
      }
     }
    },
@@ -33336,7 +33589,7 @@
       }
      },
      "output": {
-      "price": 1.725
+      "price": 1.5
      }
     }
    },
@@ -37365,6 +37618,127 @@
    "open_weights": true,
    "knowledge": "2025-01-31",
    "last_updated": "2025-03-10",
+   "recommended_api": "chat-completions"
+  },
+  "relace/relace-apply-3": {
+   "id": "relace/relace-apply-3",
+   "name": "Relace Apply 3",
+   "description": "General-purpose chat model for instruction following, writing, and analysis",
+   "type": "chat",
+   "family": "relace-apply",
+   "canonical_id": "relace/relace-apply-3",
+   "release_date": "2025-09-26",
+   "limit": {
+    "context": 256000,
+    "input": 256000,
+    "output": 128000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.85
+     },
+     "output": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-09-26",
+   "recommended_api": "chat-completions"
+  },
+  "relace/relace-search": {
+   "id": "relace/relace-search",
+   "name": "Relace Search",
+   "description": "Tool-capable chat model for instruction following and agentic application workflows",
+   "type": "chat",
+   "family": "relace-search",
+   "canonical_id": "relace/relace-search",
+   "release_date": "2025-12-08",
+   "limit": {
+    "context": 256000,
+    "input": 256000,
+    "output": 128000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1
+     },
+     "output": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": []
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2025-12-08",
    "recommended_api": "chat-completions"
   },
   "ricursiveai/ripple-65b-preview": {

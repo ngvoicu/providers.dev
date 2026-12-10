@@ -2932,13 +2932,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.116,
       "cache": {
-       "read": 0.035
+       "read": 0.104
       }
      },
      "output": {
-      "price": 0.89
+      "price": 0.869
      }
     }
    },
@@ -4581,13 +4581,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45306,
+      "price": 0.8688,
       "cache": {
-       "read": 0.23
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5356
+      "price": 1.5217
      }
     }
    },
@@ -5333,13 +5333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.06164,
       "cache": {
-       "read": 0.03825
+       "read": 0.03588
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.2668
      }
     }
    },

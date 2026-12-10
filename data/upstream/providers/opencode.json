@@ -3493,13 +3493,16 @@
    "description": "Recursive's mixture-of-experts coding model, tuned for harness support and tool calling, free for a limited time",
    "type": "chat",
    "family": "flint-free",
-   "release_date": "2026-12-09",
+   "canonical_id": "recursive/flint-v1.1",
+   "release_date": "2026-12-02",
    "limit": {
     "context": 262144,
     "output": 262144
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -3553,8 +3556,9 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-12-09",
+   "open_weights": true,
+   "knowledge": "2026-06",
+   "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
   "gemini-3-flash": {
@@ -12431,14 +12435,17 @@
    "description": "Legacy model retained for compatibility with older integrations",
    "type": "chat",
    "family": "ling-flash-free",
+   "canonical_id": "inclusionai/ling-2.6-flash",
    "status": "deprecated",
-   "release_date": "2026-04-21",
+   "release_date": "2026-04-28",
    "limit": {
     "context": 262100,
     "output": 32800
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -12482,7 +12489,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-06",
-   "last_updated": "2026-04-21",
+   "last_updated": "2026-04-28",
    "recommended_api": "chat-completions"
   },
   "ling-3.0-flash-fin-free": {
@@ -12629,14 +12636,17 @@
    "description": "Compact MoE model for responsive agents, instruction following, and multi-turn conversations",
    "type": "chat",
    "family": "ling-tiny-free",
+   "canonical_id": "inclusionai/ling-3.0-tiny",
    "status": "deprecated",
-   "release_date": "2026-08-06",
+   "release_date": "2026-08-07",
    "limit": {
     "context": 262144,
     "output": 32768
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -12644,7 +12654,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "toggle": true,
+     "default": {
+      "type": "toggle",
+      "value": true
+     }
     }
    },
    "cost": {
@@ -12679,8 +12694,8 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-08-06",
+   "open_weights": true,
+   "last_updated": "2026-08-07",
    "recommended_api": "chat-completions"
   },
   "ling-3.1-flash-free": {
@@ -15941,21 +15956,32 @@
    "description": "Legacy model retained for compatibility with older integrations",
    "type": "chat",
    "family": "ring-free",
+   "canonical_id": "inclusionai/ring-2.6-1t",
    "status": "deprecated",
-   "release_date": "2026-05-08",
+   "release_date": "2026-05-14",
    "limit": {
     "context": 262000,
     "output": 66000
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "high",
+      "xhigh"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     }
    },
    "cost": {
@@ -15995,7 +16021,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-06",
-   "last_updated": "2026-05-08",
+   "last_updated": "2026-05-14",
    "recommended_api": "chat-completions"
   },
   "seaglass-alpha-free": {
