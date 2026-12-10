@@ -4723,13 +4723,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.59502,
+      "price": 0.43278,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5286
+      "price": 1.5356
      }
     }
    },
@@ -8528,13 +8528,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04455,
+      "price": 0.0433,
       "cache": {
-       "read": 0.0125
+       "read": 0.011691
       }
      },
      "output": {
-      "price": 0.16335
+      "price": 0.159
      }
     }
    },
@@ -8603,9 +8603,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0498,
+      "price": 0.0433,
       "cache": {
-       "read": 0.013446
+       "read": 0.011691
       }
      },
      "output": {
@@ -8650,8 +8650,8 @@
    "canonical_id": "google/gemma-4-31b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 65536,
-    "output": 65024
+    "context": 262144,
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -8674,13 +8674,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.12,
       "cache": {
-       "read": 0.1
+       "read": 0.0708
       }
      },
      "output": {
-      "price": 0.34
+      "price": 0.37
      }
     }
    },
@@ -8819,9 +8819,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.138,
+      "price": 0.12,
       "cache": {
-       "read": 0.08142
+       "read": 0.0708
       }
      },
      "output": {
@@ -12336,13 +12336,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.1875,
       "cache": {
-       "read": 0.015
+       "read": 0.01875
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.75
      }
     }
    },
@@ -22595,78 +22595,6 @@
      },
      "output": {
       "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.kilo.ai/api/gateway",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-28",
-   "recommended_api": "chat-completions"
-  },
-  "particle-ai/particle-1:free": {
-   "id": "particle-ai/particle-1:free",
-   "name": "Particle AI: Particle-1 (free)",
-   "description": "Particle-1 is a token-efficient agentic coding model from Particle AI, post-trained on DeepSeek V4.1 Flash. It is suited for software engineering work such as terminal workflows, codebase changes, and data...",
-   "type": "chat",
-   "family": "particle",
-   "canonical_id": "particle-ai/particle-1",
-   "release_date": "2026-10-28",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
      }
     }
    },

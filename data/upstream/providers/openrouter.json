@@ -10420,13 +10420,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.58488,
+      "price": 0.43278,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5286
+      "price": 1.5356
      }
     }
    },
@@ -17471,13 +17471,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04455,
+      "price": 0.09,
       "cache": {
-       "read": 0.0125
+       "read": 0.045
       }
      },
      "output": {
-      "price": 0.16335
+      "price": 0.27
      }
     }
    },
@@ -17698,9 +17698,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0498,
+      "price": 0.0433,
       "cache": {
-       "read": 0.013446
+       "read": 0.011691
       }
      },
      "output": {
@@ -17788,7 +17788,7 @@
    "release_date": "2026-04-02",
    "limit": {
     "context": 262144,
-    "output": 65024
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -17808,13 +17808,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.1
-      }
+      "price": 0.2
      },
      "output": {
-      "price": 0.34
+      "price": 0.4
      }
     }
    },
@@ -18037,9 +18034,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1104,
+      "price": 0.096,
       "cache": {
-       "read": 0.065136
+       "read": 0.05664
       }
      },
      "output": {
@@ -40246,120 +40243,6 @@
    "last_updated": "2026-10-28",
    "recommended_api": "chat-completions"
   },
-  "particle-ai/particle-1:free": {
-   "id": "particle-ai/particle-1:free",
-   "name": "Particle-1 (free)",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "particle",
-   "canonical_id": "particle-ai/particle-1",
-   "release_date": "2026-10-28",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-28",
-   "recommended_api": "chat-completions"
-  },
   "perceptron/perceptron-mk1": {
    "id": "perceptron/perceptron-mk1",
    "name": "Perceptron Mk1",
@@ -45119,13 +45002,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.081,
+      "price": 0.085,
       "cache": {
-       "read": 0.073
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.119
+      "price": 0.125
      }
     }
    },

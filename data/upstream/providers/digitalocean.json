@@ -1980,7 +1980,7 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.2,
+       "read": 0.1,
        "write": {
         "5m": 2.5,
         "1h": 4
@@ -7400,9 +7400,9 @@
           "equals": "priority"
          }
         },
-        "price": 8,
+        "price": 10,
         "cache": {
-         "read": 0.8
+         "read": 1
         }
        },
        {
@@ -7411,9 +7411,9 @@
           "equals": "flex"
          }
         },
-        "price": 2,
+        "price": 2.5,
         "cache": {
-         "read": 0.2
+         "read": 0.25
         }
        },
        {
@@ -7425,9 +7425,9 @@
           "equals": "priority"
          }
         },
-        "price": 16,
+        "price": 20,
         "cache": {
-         "read": 1.6
+         "read": 2
         }
        },
        {
@@ -7439,9 +7439,9 @@
           "equals": "flex"
          }
         },
-        "price": 4,
+        "price": 5,
         "cache": {
-         "read": 0.4
+         "read": 0.5
         }
        }
       ]
@@ -7463,7 +7463,7 @@
           "equals": "priority"
          }
         },
-        "price": 40
+        "price": 60
        },
        {
         "when": {
@@ -7471,7 +7471,7 @@
           "equals": "flex"
          }
         },
-        "price": 10
+        "price": 15
        },
        {
         "when": {
@@ -7482,7 +7482,7 @@
           "equals": "priority"
          }
         },
-        "price": 60
+        "price": 90
        },
        {
         "when": {
@@ -7493,7 +7493,7 @@
           "equals": "flex"
          }
         },
-        "price": 15
+        "price": 22.5
        }
       ]
      }

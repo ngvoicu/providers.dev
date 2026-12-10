@@ -2760,13 +2760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.081,
+      "price": 0.085,
       "cache": {
-       "read": 0.073
+       "read": 0.0765
       }
      },
      "output": {
-      "price": 0.119
+      "price": 0.125
      }
     }
    },
@@ -4581,13 +4581,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6153,
+      "price": 0.45306,
       "cache": {
-       "read": 0.22
+       "read": 0.23
       }
      },
      "output": {
-      "price": 1.5075
+      "price": 1.5356
      }
     }
    },
