@@ -1,11 +1,12 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { bundleData, bundleDir, loadWorkerBundle, placeBundle } from "../scripts/lib/bundle-files.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { BUNDLE_FILES, fromWorkerBundle, type BundleRow } from "../src/core/bundle.ts";
+import { BUNDLE_FILES, fromWorkerBundle, type BundleData, type BundleRow } from "../src/core/bundle.ts";
 import type { ProviderSummary } from "../src/core/entries.ts";
+import { SITE } from "../src/core/site.ts";
 import { handleCatalogEntries, handleV2, readingDirectory } from "../src/core/v2/api.ts";
 import { readWorkerIndex, WORKER_INDEX_FILE, writeWorkerIndex, type V2Index, type WorkerIndex } from "../src/core/v2/worker-index.ts";
 import { fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -218,4 +219,64 @@ describe("unified WorkerIndex (worker/generated/index.txt)", () => {
     },
     60_000,
   );
+});
+
+describe("readingDirectory.catalog() failure memoization", () => {
+  const published = join(ROOT, "data", "published");
+  const metaText = readFileSync(join(published, "v2", "meta.json"), "utf8");
+  const meta = JSON.parse(metaText) as { contract_version: 2; dataset_version: string; generated_at: string };
+  const emptyBundle = {
+    meta: {
+      dataset_version: meta.dataset_version,
+      generated_at: meta.generated_at,
+      upstream: { fetched_at: meta.generated_at },
+    },
+    rows: [],
+    providers: [],
+    summary: () => new Uint8Array(),
+  } as unknown as BundleData;
+
+  it.each([
+    ["malformed JSON", "{not-json"],
+    ["unrecognised WorkerIndex version", JSON.stringify({ v: 2, meta: { contract_version: 2, dataset_version: meta.dataset_version, generated_at: meta.generated_at } })],
+    ["throwing WorkerIndex decode", JSON.stringify({ v: 1, meta: { contract_version: 2, dataset_version: meta.dataset_version, generated_at: meta.generated_at }, strings: null, providers: [], entries: [] })],
+  ])("parses %s only once and returns 503 on subsequent requests", async (_label, badIndex) => {
+    const dir = readingDirectory(metaText, badIndex);
+    const spy = vi.spyOn(JSON, "parse");
+    try {
+      const indexParses = () => spy.mock.calls.filter(([arg]) => arg === badIndex).length;
+      expect(dir.catalog(emptyBundle)).toBeNull();
+      expect(dir.catalog(emptyBundle)).toBeNull();
+      expect(dir.catalog({ ...emptyBundle })).toBeNull();
+      expect(indexParses()).toBe(1);
+
+      const apiData = { ...emptyBundle, asset: async () => null };
+      const res = await handleV2(new Request(`${SITE}/api/v2/entries`), apiData, dir);
+      expect(res.status).toBe(503);
+      expect(indexParses()).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("memoizes browseIndex throws per BundleData without re-parsing raw V2Index", () => {
+    const raw = JSON.stringify({
+      meta: { contract_version: 2, dataset_version: meta.dataset_version, generated_at: meta.generated_at },
+      providers: [],
+      entries: [],
+    });
+    const brokenBundle: BundleData = {
+      ...emptyBundle,
+      providers: [{ id: "missing-provider" } as BundleData["providers"][number]],
+    };
+    const dir = readingDirectory(metaText, raw);
+    const spy = vi.spyOn(JSON, "parse");
+    try {
+      expect(dir.catalog(brokenBundle)).toBeNull();
+      expect(dir.catalog(brokenBundle)).toBeNull();
+      expect(spy.mock.calls.filter(([arg]) => arg === raw)).toHaveLength(1);
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

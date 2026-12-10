@@ -303,3 +303,13 @@ describe("the file count", () => {
     expect(check[build]).not.toHaveProperty("continue-on-error");
   });
 });
+
+describe("build-data.ts GitHub Actions warnings and check.yml offline flag", () => {
+  it("configures SKIP_DEVIN_CHECK in check.yml and emits ::warning:: formatting in build-data.ts", () => {
+    const checkYml = readFileSync(join(ROOT, ".github/workflows/check.yml"), "utf8");
+    expect(checkYml).toContain('SKIP_DEVIN_CHECK: "1"');
+    const buildData = readFileSync(join(ROOT, "scripts/build-data.ts"), "utf8");
+    expect(buildData).toContain('issue.level === "warning" && process.env.GITHUB_ACTIONS === "true"');
+    expect(buildData).toContain("::warning title=");
+  });
+});

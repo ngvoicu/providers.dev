@@ -156,3 +156,52 @@ describe("whether a run deploys", () => {
     for (const body of [null, {}, { data: {} }, { generated_at: "" }, { generated_at: 1 }, { data: { generated_at: "" } }, { data: { generated_at: 1 } }, { error: "x" }]) expect(generatedAtOf(body)).toBeNull();
   });
 });
+
+describe("deploy-gate workday and docs failure + recovery", () => {
+  const gateSha = "a".repeat(40);
+  const gateQuiet: GateInput = {
+    event: "schedule",
+    syncOutcome: "success",
+    parts: { upstream: "unchanged", measurements: "unchanged", pi: "unchanged", listed: "unchanged", workday: "unchanged", docs: "unchanged" },
+    committed: false,
+    built: gateSha,
+    liveCommit: gateSha,
+    liveImports: { models: true, pi: true, listed: true },
+    builtDataset: "c4ba0d69186e72ed",
+    liveDataset: "c4ba0d69186e72ed",
+    liveGeneratedAt: "2026-12-08T04:17:00.000Z",
+    today: "2026-12-08",
+  };
+
+  it("deploys on PART_DOCS=failed and recovers when live /api/v2/meta has workday-sync-failed or provider-docs snapshot failure", () => {
+    expect(deployDecision({ ...gateQuiet, parts: { ...gateQuiet.parts, docs: "failed" } }).deploy).toBe(true);
+
+    const workdayFailedMeta = liveImportsOf({
+      sync: { last_attempt_ok: true },
+      pi: { sync: { last_attempt_ok: true } },
+      listings: { sync: { last_attempt_ok: true } },
+      issues: [{ level: "warning", code: "workday-sync-failed", target: "data/sources/workday.json", message: "failed" }],
+    });
+    expect(workdayFailedMeta).toEqual({ models: true, pi: true, listed: true, workday: false });
+    expect(deployDecision({ ...gateQuiet, liveImports: workdayFailedMeta }).deploy).toBe(true);
+
+    const docsFailedMeta = liveImportsOf({
+      sync: { last_attempt_ok: true },
+      pi: { sync: { last_attempt_ok: true } },
+      listings: { sync: { last_attempt_ok: true } },
+      issues: [{ level: "warning", code: "provider-docs-unreadable", target: "data/sources/provider-docs.json", message: "failed" }],
+    });
+    expect(docsFailedMeta).toEqual({ models: true, pi: true, listed: true, docs: false });
+    expect(deployDecision({ ...gateQuiet, liveImports: docsFailedMeta }).deploy).toBe(true);
+
+    // Per-page unreadable docs warning in the committed snapshot must not force perpetual deploys.
+    const pageUnreadMeta = liveImportsOf({
+      sync: { last_attempt_ok: true },
+      pi: { sync: { last_attempt_ok: true } },
+      listings: { sync: { last_attempt_ok: true } },
+      issues: [{ level: "warning", code: "provider-docs-unreadable", target: "openai-docs#pricing", message: "blocked" }],
+    });
+    expect(pageUnreadMeta).toEqual({ models: true, pi: true, listed: true });
+    expect(deployDecision({ ...gateQuiet, liveImports: pageUnreadMeta }).deploy).toBe(false);
+  });
+});

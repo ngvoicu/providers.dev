@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CacheRetentionDeclarationSchema } from "../src/core/cache-contract.ts";
+import { EvidenceSchema, HttpUrl } from "../src/core/contract.ts";
 import { CapabilitiesSchema, CostSchema } from "../src/core/metadata-contract.ts";
 import { openapi } from "../src/core/openapi.ts";
 
@@ -36,5 +37,17 @@ describe("retention declarations", () => {
   });
   it("rejects a profile value outside the confirmed values", () => {
     expect(CacheRetentionDeclarationSchema.safeParse({ ...claim, parameter: { name: "retention", location: "body" }, accepted_values: ["5m"], profiles: [{ profile: "long", value: "1h" }] }).success).toBe(false);
+  });
+});
+
+describe("HttpUrl protocol guard", () => {
+  it("accepts http and https URLs and rejects javascript, data, and ftp URIs", () => {
+    for (const ok of ["https://providers.dev/docs/api/", "http://example.com/page", "HTTPS://EXAMPLE.COM/"]) {
+      expect(HttpUrl.safeParse(ok).success, ok).toBe(true);
+    }
+    for (const bad of ["javascript:alert(1)", "data:text/html,<script>alert(1)</script>", "ftp://example.com/file"]) {
+      expect(HttpUrl.safeParse(bad).success, bad).toBe(false);
+      expect(EvidenceSchema.safeParse({ kind: "documented", url: bad, date: "2026-12-08", note: null }).success, bad).toBe(false);
+    }
   });
 });

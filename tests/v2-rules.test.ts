@@ -1,7 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ext, type Catalog, type PublishedModel } from "../src/core/schema.ts";
 import { Card, Facts, Table, When } from "../src/core/v2/contract.ts";
+import { scopesOf } from "../src/core/v2/conditions.ts";
+import { entryBuilder, expandEntry } from "../src/core/v2/entries.ts";
+import { compileRates, currentOriginal } from "../src/core/v2/pricing.ts";
 import { compileTable, match, normalizeFacts, price, select } from "../src/core/v2/rules.ts";
 import type { Rule } from "../src/core/v2/rules.ts";
+import { ROOT } from "./helpers.ts";
 
 const at = "2026-12-05T12:00:00Z";
 
@@ -142,5 +149,154 @@ describe("v2 ordered rule selection", () => {
     expect(price(table, { ...facts, at: "2027-03-01T12:00:00.000999Z" }, noon, Number)).toBeNull();
     expect(price(table, { ...facts, at: null }, noon, Number)).toBeNull();
     expect(price(table, { service_tier: "standard", at: noon }, noon, Number)).toBe(8);
+  });
+});
+
+describe("compileRates pre-list_from introductory regimes", () => {
+  const published = join(ROOT, "data", "published");
+  const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
+  const m = JSON.parse(readFileSync(join(published, "v2", "meta.json"), "utf8")) as {
+    contract_version: 2; dataset_version: string; generated_at: string;
+  };
+  const snap = { contract_version: m.contract_version, dataset_version: m.dataset_version, generated_at: m.generated_at };
+
+  const buildAt = (generated_at: string, provider: string, model: string) =>
+    entryBuilder(catalog, { ...snap, generated_at })({
+      provider,
+      model: catalog[provider]!.models[model]!,
+      listing: null,
+      listedAt: null,
+    }).data;
+
+  it("compiles pre-2027 audio and text rates (preserving cache_read and tiers) and clean post-2027 list rates", () => {
+    const pre = "2026-12-08T12:00:00Z";
+    const post = "2027-01-01T00:00:00Z";
+
+    const tts = buildAt(pre, "google", "gemini-3.8-flash-tts");
+    const ttsAudio = tts.pricing.rates.other.find((m) => m.meter === "audio.output")!.rates;
+    expect(select(tts.pricing.rates.text, { service_tier: "standard", batch: false, at: pre })).toMatchObject({ input: 0.5, output: null });
+    expect(select(tts.pricing.rates.text, { service_tier: "standard", batch: false, at: post })).toMatchObject({ input: 1, output: null });
+    expect(select(tts.pricing.rates.text, { service_tier: "priority", batch: false, at: pre })).toMatchObject({ input: 0.9 });
+    expect(select(ttsAudio, { service_tier: "standard", batch: false, at: pre })).toBe(9);
+    expect(select(ttsAudio, { service_tier: "standard", batch: false, at: post })).toBe(18);
+    expect(select(ttsAudio, { service_tier: "standard", batch: true, at: pre })).toBe(4.5);
+    expect(select(ttsAudio, { service_tier: "standard", batch: true, at: post })).toBe(9);
+    expect(ttsAudio.some((r) => r.when.date_range?.until === "2027-01-01")).toBe(true);
+    expect(ttsAudio.some((r) => r.when.date_range?.from === "2027-01-01")).toBe(true);
+
+    const liteTts = buildAt(pre, "google", "gemini-3.8-flash-lite-tts");
+    const liteAudio = liteTts.pricing.rates.other.find((m) => m.meter === "audio.output")!.rates;
+    expect(select(liteAudio, { service_tier: "standard", batch: false, at: pre })).toBe(6);
+    expect(select(liteAudio, { service_tier: "standard", batch: false, at: post })).toBe(12);
+
+    const flash = buildAt(pre, "google", "gemini-3.8-flash");
+    expect(select(flash.pricing.rates.text, { service_tier: "standard", batch: false, at: pre })).toEqual({
+      input: 0.75, output: 3.75, cache_read: 0.075, cache_write: {},
+    });
+    expect(select(flash.pricing.rates.text, { service_tier: "standard", batch: false, at: post })).toEqual({
+      input: 1.5, output: 7.5, cache_read: 0.15, cache_write: {},
+    });
+    expect(select(flash.pricing.rates.text, { service_tier: "priority", batch: false, at: pre })).toEqual({
+      input: 1.35, output: 6.75, cache_read: 0.135, cache_write: {},
+    });
+    const flashAudioIn = flash.pricing.rates.other.find((m) => m.meter === "audio.input")!.rates;
+    const flashAudioRead = flash.pricing.rates.other.find((m) => m.meter === "audio.cache_read")!.rates;
+    const flashSearch = flash.pricing.rates.other.find((m) => m.meter === "web_search")!.rates;
+    expect(select(flashAudioIn, { service_tier: "standard", batch: false, at: pre })).toBe(0.75);
+    expect(select(flashAudioIn, { service_tier: "standard", batch: false, at: post })).toBe(1.5);
+    expect(select(flashAudioRead, { service_tier: "standard", batch: false, at: pre })).toBe(0.075);
+    expect(select(flashAudioRead, { service_tier: "standard", batch: false, at: post })).toBe(0.15);
+    // Unchanged meter does not split across 2027-01-01.
+    expect(flashSearch).toEqual([{ when: {}, value: 14 }]);
+
+    // Subscription reference inherits unfolded pre-2027 rates from sourceModel.
+    const twin = buildAt(pre, "antigravity", "gemini-3.8-flash-high");
+    expect(select(twin.pricing.rates.text, { service_tier: "standard", batch: false, at: pre })).toEqual({
+      input: 0.75, output: 3.75, cache_read: 0.075, cache_write: {},
+    });
+
+    // Post-2027 snapshot drops all introductory date ranges.
+    const afterTts = buildAt(post, "google", "gemini-3.8-flash-tts");
+    expect(afterTts.pricing.rates.text.every((r) => r.when.date_range === undefined)).toBe(true);
+    expect(afterTts.pricing.rates.other[0]!.rates.every((r) => r.when.date_range === undefined)).toBe(true);
+    expect(select(afterTts.pricing.rates.other[0]!.rates, { service_tier: "standard", batch: false, at: post })).toBe(18);
+
+    // Nested factor.text.input.cache.read folds (google-vertex/gemini-3.6-flash) emit introductory cache_read before list_from,
+    // keep unscaled cache_storage unsplit, and retain unfolded cache.read in expanded evidence until expiry.
+    const vertexModel = catalog["google-vertex"]!.models["gemini-3.6-flash"]!;
+    const vertexBuilt = entryBuilder(catalog, { ...snap, generated_at: pre })({ provider: "google-vertex", model: vertexModel, listing: null, listedAt: null });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: false, region: "global", at: pre })).toEqual({
+      input: 0.75, output: 3.75, cache_read: 0.075, cache_write: {},
+    });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: true, region: "global", at: pre })).toEqual({
+      input: 0.375, output: 1.875, cache_read: 0.0375, cache_write: {},
+    });
+    expect(select(vertexBuilt.data.pricing.rates.text, { service_tier: "standard", batch: false, region: "global", at: post })).toEqual({
+      input: 1.5, output: 7.5, cache_read: 0.15, cache_write: {},
+    });
+    expect(vertexBuilt.data.pricing.rates.other.find((m) => m.meter === "text.cache_storage")?.rates).toEqual([{ when: {}, value: 1 }]);
+    const vertexExpanded = expandEntry(vertexBuilt.data, ext(vertexModel), vertexBuilt.raw, pre, ["evidence"]);
+    expect(vertexExpanded.evidence?.changes[0]?.upstream).toMatchObject({ text: { input: { cache: { read: 0.075, storage: 1 } } } });
+    expect(vertexExpanded.evidence?.changes[0]?.value).toMatchObject({ text: { input: { cache: { read: 0.15, storage: 1 } } } });
+  });
+
+  it("intersects existing date_range on fallback when provenance has no unfolded upstream cost", () => {
+    const model = structuredClone(catalog.google!.models["gemini-3.8-flash"]!) as PublishedModel;
+    const x = ext(model);
+    x.provenance = [];
+    x.pricing.rules = [
+      { id: "r1", meter: "text.input", operation: "set", amount: 2, currency: "USD", unit: { name: "token", quantity: 1_000_000 }, applies_to: "all_usage", when: { kind: "predicate", field: "request.date", op: "gte", value: "2027-02-01" }, source_path: null, period: null, resulting_rates: null },
+      { id: "r2", meter: "text.input", operation: "set", amount: 1.5, currency: "USD", unit: { name: "token", quantity: 1_000_000 }, applies_to: "all_usage", when: { kind: "predicate", field: "request.date", op: "lt", value: "2027-02-01" }, source_path: null, period: null, resulting_rates: null },
+    ];
+    x.pricing.introductory = { list_from: "2027-01-01", until: "2026-12-31", price_in: 0.75, price_out: null };
+    const { rates } = compileRates({ model, sourceModel: model, generatedAt: "2026-12-08T12:00:00Z", loginTiers: null });
+    expect(select(rates.text, { service_tier: "standard", at: "2026-12-15T00:00:00Z" })?.input).toBe(0.75);
+    expect(select(rates.text, { service_tier: "standard", at: "2027-01-15T00:00:00Z" })?.input).toBe(1.5);
+    expect(select(rates.text, { service_tier: "standard", at: "2027-02-15T00:00:00Z" })?.input).toBe(2);
+  });
+});
+
+describe("UTC-instant request.date conditions", () => {
+  const gteInstant = { kind: "predicate" as const, field: "request.date", op: "gte" as const, value: "2027-03-01T08:00:00Z" };
+  const ltInstant = { kind: "predicate" as const, field: "request.date", op: "lt" as const, value: "2027-03-01T08:00:00Z" };
+
+  it("pre-prunes elapsed UTC instants against generatedAt without withholding", () => {
+    expect(scopesOf(gteInstant, [], "2027-03-01T08:00:00Z")).toEqual([{ when: {}, fields: [] }]);
+    expect(scopesOf(ltInstant, [], "2027-03-01T08:00:00Z")).toEqual([]);
+    expect(scopesOf({ kind: "predicate", field: "request.date", op: "gt", value: "2027-03-01T08:00:00Z" }, [], "2027-03-01T08:00:01Z")).toEqual([{ when: {}, fields: [] }]);
+    expect(scopesOf({ kind: "predicate", field: "request.date", op: "lte", value: "2027-03-01T08:00:00Z" }, [], "2027-03-01T08:00:01Z")).toEqual([]);
+  });
+
+  it("compiles future whole-minute UTC instants using existing date_range and utc_window", () => {
+    const scopes = scopesOf(gteInstant, [], "2027-02-28T00:00:00Z");
+    expect(scopes.every((s) => s.fields.length === 0)).toBe(true);
+    const table = [
+      ...scopes.map((s) => ({ when: s.when, value: 20 })),
+      { when: {}, value: 10 },
+    ];
+    expect(select(table, { at: "2027-02-28T23:59:59Z" })).toBe(10);
+    expect(select(table, { at: "2027-03-01T07:59:59Z" })).toBe(10);
+    expect(select(table, { at: "2027-03-01T08:00:00Z" })).toBe(20);
+    expect(select(table, { at: "2027-03-02T00:00:00Z" })).toBe(20);
+
+    expect(scopesOf({ kind: "predicate", field: "request.date", op: "gte", value: "2027-03-01T00:00:00Z" }, [], "2027-02-28T00:00:00Z"))
+      .toEqual([{ when: { date_range: { from: "2027-03-01", until: null } }, fields: [] }]);
+  });
+
+  it("withholds future sub-minute UTC instants until elapsed and folds elapsed ones in currentOriginal", () => {
+    const subMinute = { kind: "predicate" as const, field: "request.date", op: "gte" as const, value: "2027-03-01T08:00:30Z" };
+    expect(scopesOf(subMinute, [], "2027-03-01T08:00:00Z")).toEqual([{ when: {}, fields: ["date"] }]);
+    expect(scopesOf(subMinute, [], "2027-03-01T08:00:30Z")).toEqual([{ when: {}, fields: [] }]);
+
+    const original = [{ when: { date: { gte: "2027-03-01T08:00:00Z" } }, price: 2 }];
+    expect(currentOriginal(original, "2027-03-01T07:59:59Z")).toEqual(original);
+    expect(currentOriginal(original, "2027-03-01T08:00:00Z")).toEqual([{ when: {}, price: 2 }]);
+  });
+
+  it("maps first-class request.batch boolean predicates cleanly and keeps non-boolean or raw unknown values unsupported", () => {
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: true })).toEqual([{ when: { batch: true }, fields: [] }]);
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: false })).toEqual([{ when: { batch: false }, fields: [] }]);
+    expect(scopesOf({ kind: "predicate", field: "request.batch", op: "eq", value: "nightly" })).toEqual([{ when: {}, fields: ["batch"] }]);
+    expect(scopesOf({ kind: "unknown", raw: { batch: { equals: true } } })).toEqual([{ when: {}, fields: ["batch"] }]);
   });
 });

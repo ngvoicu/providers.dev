@@ -1,11 +1,17 @@
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { brief } from "../src/core/api.ts";
+import { SITE } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Listing } from "../src/core/listings.ts";
-import { ext, type Catalog, type Meta as PublishedMeta } from "../src/core/schema.ts";
+import type { JsonObject } from "../src/core/merge.ts";
+import { resolve } from "../src/core/resolve.ts";
+import { ext, IntroductoryPrices, type Catalog, type Meta as PublishedMeta, type UpstreamCatalog } from "../src/core/schema.ts";
+import { readingDirectory } from "../src/core/v2/api.ts";
 import {
   Cache, Controls, Entry, EntrySummary, Evidence, Evaluations, Meta, One, Page, Pricing,
   ProviderDetail, ProviderHeader, ProviderReadings, Reading, Snapshot, When,
@@ -14,7 +20,10 @@ import { cacheOf } from "../src/core/v2/cache.ts";
 import { entryBuilder, expandEntry, offerOf, parseExpand, piInput, registration } from "../src/core/v2/entries.ts";
 import type { RawPrice } from "../src/core/v2/pricing.ts";
 import { writePrice } from "../src/core/v2/pricing.ts";
+import { v2Generation } from "../src/core/v2/routes.ts";
 import { price, select, structuralKey } from "../src/core/v2/rules.ts";
+import { flagsOf } from "../src/core/v2/safe.ts";
+import { siteWorker } from "../worker/app.ts";
 import { ROOT } from "./helpers.ts";
 
 const published = join(ROOT, "data/published");
@@ -604,4 +613,156 @@ describe("v2 claims and catalog coverage", () => {
       }
     }
   });
+});
+
+describe("v2 source_conflicts on folded introductory prices", () => {
+  const baseUpstream = (): UpstreamCatalog => ({
+    acme: {
+      id: "acme",
+      name: "Acme",
+      models: {
+        flash: {
+          id: "flash",
+          name: "Flash",
+          cost: {
+            text: { input: { price: 0.75, cache: { read: 0.075 } }, output: { price: 3.75 } },
+            audio: { output: { price: 9 } },
+            multipliers: [{ when: { date: { gte: "2027-01-01" } }, factor: 2 }],
+          },
+        },
+      },
+    },
+  });
+  const folds = IntroductoryPrices.parse({
+    folds: [{
+      entry: "acme/flash",
+      date: "2026-12-08",
+      when: { date: { gte: "2027-01-01" } },
+      factor: 2,
+      reason: "Doubles on 2027-01-01.",
+    }],
+  });
+  const access = { default: "api" as const, default_basis: "test", patterns: [], providers: { acme: { access: "api" as const, basis: "test" } }, models: {} };
+
+  it("does not emit a false price conflict for a pure gte introductory fold", () => {
+    const up = baseUpstream();
+    const res = resolve({ upstream: up, additions: [], overrides: [], access, routes: {}, upstreamDate: "2026-12-08", introductory: folds });
+    const x = ext(res.catalog.acme!.models.flash!);
+    const raw = up.acme!.models.flash as JsonObject;
+    expect(flagsOf(x, raw).source_conflicts).toEqual([]);
+    expect(flagsOf(x, raw, folds.folds).source_conflicts).toEqual([]);
+  });
+
+  it("still emits a price conflict when a hand override changes a rate beyond the fold", () => {
+    const up = baseUpstream();
+    const res = resolve({
+      upstream: up,
+      additions: [],
+      overrides: [{
+        provider: "acme",
+        rules: [{
+          models: ["flash"],
+          reason: "Fix audio rate",
+          evidence: [{ kind: "documented", url: "https://example.com/pricing", date: "2026-12-08", note: "Higher audio" }],
+          set: { cost: { audio: { output: { price: 10 } } } },
+        }],
+      }],
+      access,
+      routes: {},
+      upstreamDate: "2026-12-08",
+      introductory: folds,
+    });
+    const x = ext(res.catalog.acme!.models.flash!);
+    expect(flagsOf(x, up.acme!.models.flash as JsonObject, folds.folds).source_conflicts).toContain("price");
+  });
+
+  it("does not false-positive when an additive non-conflicting meter accompanies a fold", () => {
+    const up = baseUpstream();
+    const res = resolve({
+      upstream: up,
+      additions: [],
+      overrides: [{
+        provider: "acme",
+        rules: [{
+          models: ["flash"],
+          reason: "Add web search price",
+          evidence: [{ kind: "documented", url: "https://example.com/pricing", date: "2026-12-08", note: "Search" }],
+          set: { cost: { web_search: { price: 14 } } },
+        }],
+      }],
+      access,
+      routes: {},
+      upstreamDate: "2026-12-08",
+      introductory: folds,
+    });
+    const x = ext(res.catalog.acme!.models.flash!);
+    expect(flagsOf(x, up.acme!.models.flash as JsonObject, folds.folds).source_conflicts).toEqual([]);
+  });
+
+  it("removes false price conflicts from all folded Gemini entries in the published v2 snapshot", () => {
+    const index = JSON.parse(readFileSync(join(published, "v2", "index.json"), "utf8")) as {
+      entries: { provider: string; model: string; source_conflicts: string[] }[];
+    };
+    const introYaml = IntroductoryPrices.parse(parseYaml(readFileSync(join(ROOT, "data/authored/introductory-prices.yaml"), "utf8")));
+    const foldedRefs = new Set(introYaml.folds.map((f) => f.entry));
+    const priceConflicts = index.entries.filter((e) => e.source_conflicts.includes("price")).map((e) => `${e.provider}/${e.model}`);
+    expect(priceConflicts.filter((ref) => foldedRefs.has(ref))).toEqual([]);
+    expect(priceConflicts).toContain("azure/claude-sonnet-5-5");
+    expect(priceConflicts).toContain("openrouter/google/gemini-3.8-flash");
+  });
+});
+
+describe("expandEntry promotionNotes and servedPage canonical redirect", () => {
+  it("forwards optional promotionNotes in expandEntry", () => {
+    const model = catalog.devin!.models["swe-2-1"]!;
+    const snap = { contract_version: meta.contract_version, dataset_version: meta.dataset_version, generated_at: meta.generated_at };
+    const { data, raw } = entryBuilder(catalog, { ...snap, generated_at: "2027-05-18T00:00:00Z" })({
+      provider: "devin", model, listing: null, listedAt: null,
+    });
+    const promo = [{
+      url: ext(model).pricing.evidence[0]!.url,
+      starts_with: [ext(model).pricing.evidence[0]!.note.slice(0, 12)],
+      after: [{ at: "2027-01-01T00:00:00Z", note: "Custom expired note." }],
+    }];
+    const expanded = expandEntry(data, ext(model), raw, "2027-05-18T00:00:00Z", ["evidence"], undefined, promo);
+    expect(JSON.stringify(expanded.evidence)).toContain("Custom expired note.");
+  });
+});
+
+it("partitions the entire v2 catalog by source conflicts", async () => {
+  const bundle = bundleData(published);
+  const readV2 = (file: string) => readFileSync(join(published, "v2", file), "utf8");
+  const worker = siteWorker(() => bundle, readingDirectory(readV2("meta.json"), readV2("index.json")));
+  const generation = `/data/v2/${v2Generation(bundle.meta)}/`;
+  const ask = async (path: string): Promise<unknown> => {
+    const response = await worker.fetch(new Request(new URL(path, SITE)), {
+      ASSETS: { async fetch(input) {
+        const { pathname } = new URL(input instanceof Request ? input.url : input);
+        const file = pathname.startsWith(generation)
+          ? join(published, "v2", pathname.slice(generation.length))
+          : join(published, "site", pathname);
+        return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+      } },
+    });
+    expect(response.status, path).toBe(200);
+    return response.json();
+  };
+  const browseResponse = Page(EntrySummary);
+  const found = new Set<string>();
+  for (const disagree of [true, false]) {
+    let offset: number | null = 0;
+    let count = 0;
+    let total = 0;
+    while (offset !== null) {
+      const page = browseResponse.parse(await ask(`/api/v2/entries?disagree=${disagree}&limit=200&offset=${offset}`));
+      total = page.total;
+      expect(page.data.filter(({ source_conflicts }) => (source_conflicts.length > 0) !== disagree)).toEqual([]);
+      for (const { provider, model } of page.data) found.add(`${provider}/${model}`);
+      count += page.data.length;
+      offset = page.next_offset;
+    }
+    expect(count).toBe(total);
+    expect(count).toBeGreaterThan(0);
+  }
+  expect(found.size).toBe(bundle.rows.length);
 });

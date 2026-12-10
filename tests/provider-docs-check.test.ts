@@ -18,6 +18,7 @@ import {
   type ProviderDocsSetCheck,
 } from "../src/core/provider-docs.ts";
 import { checkProviderDocsSet } from "../src/core/provider-docs/anthropic.ts";
+import { checkOpenAiDocsSet } from "../src/core/provider-docs/openai.ts";
 import { detectBotChallenge, extractTable, htmlToMarkdown, parseDollars, parseFrontMatter, parseTokenSize, type FetchedDocPage } from "../src/core/provider-docs/page-text.ts";
 import { fetchDocPage, formatDocsCheckSummary, runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
 import { publish } from "../scripts/lib/publish.ts";
@@ -1295,5 +1296,51 @@ describe("D7 withdrawal stickiness across inconclusive re-checks", () => {
     const { index, meta } = readPublished(dataDir);
     expect(index.entries.find((e) => e.ref === "anthropic/claude-haiku-5-5")!.safe.price.source).toBe("models.dev");
     expect(meta.issues.filter((i) => i.code === "provider-docs-withdrawn").map((i) => i.target)).toEqual(["anthropic/claude-haiku-5-5#price"]);
+  });
+});
+
+describe("mergeDocsCheckFile keptPages staleness refresh", () => {
+  const OPENAI_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/openai");
+  const openaiFile = ProviderDocsFile.parse(parseDocsYaml(readFileSync(join(ROOT, "data/authored/provider-docs/openai.yaml"), "utf8")));
+  const allOpenAiFixtures = (mutate?: Partial<Record<string, (body: string) => string>>): Record<string, FetchedDocPage> => {
+    const out: Record<string, FetchedDocPage> = {};
+    for (const [pageId, page] of Object.entries(openaiFile.pages)) {
+      const raw = readFileSync(join(OPENAI_FIXTURES, `${pageId}.md`), "utf8");
+      const body = mutate?.[pageId] ? mutate[pageId]!(raw) : raw;
+      out[pageId] = okMd(page.url, body);
+    }
+    return out;
+  };
+  const makeCheck = (day: string): ProviderDocsCheckFile => ({
+    schema: 1,
+    sets: {
+      "openai-docs": checkOpenAiDocsSet({
+        file: openaiFile,
+        fetched: allOpenAiFixtures({
+          pricing: (body) => body.replace("| gpt-6.2-sol | $2.00 |", "| gpt-6.2-sol | $2.50 |"),
+        }),
+        today: day,
+      }),
+    },
+  });
+
+  it("keeps still-confirmed sibling unchanged within intervalDays and refreshes confirmed after intervalDays despite a differs row on the same page", () => {
+    const day1 = "2026-12-08";
+    const day2 = "2026-12-09";
+    const day100 = "2027-03-18";
+
+    const initial = mergeDocsCheckFile(undefined, makeCheck(day1), day1, { intervalDays: 7 });
+    expect(initial.file.sets["openai-docs"]!.pages.pricing!.status).toBe("differs");
+    expect(initial.file.sets["openai-docs"]!.values["gpt-6.2-sol"]!.price!.status).toBe("differs");
+    expect(initial.file.sets["openai-docs"]!.values["gpt-6.2-astra"]!.price!.confirmed).toBe(day1);
+
+    const soon = mergeDocsCheckFile(initial.file, makeCheck(day2), day2, { intervalDays: 7 });
+    expect(soon.changed).toBe(false);
+    expect(soon.file.sets["openai-docs"]!.values["gpt-6.2-astra"]!.price!.confirmed).toBe(day1);
+
+    const later = mergeDocsCheckFile(initial.file, makeCheck(day100), day100, { intervalDays: 7 });
+    expect(later.changed).toBe(true);
+    expect(later.file.sets["openai-docs"]!.values["gpt-6.2-sol"]!.price!.status).toBe("differs");
+    expect(later.file.sets["openai-docs"]!.values["gpt-6.2-astra"]!.price!.confirmed).toBe(day100);
   });
 });

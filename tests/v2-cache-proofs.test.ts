@@ -7,7 +7,7 @@ import { cacheLifetime, cacheResult, documentedCaching, staleReplacement, type C
 import { MeasuredLimitSchema } from "../src/core/contract.ts";
 import { SITE } from "../src/core/crawl.ts";
 import { resolve } from "../src/core/resolve.ts";
-import { ext, ObservedFile, type MeasuredLimit, type ObservedFile as ObservedFileType } from "../src/core/schema.ts";
+import { ext, ObservedFile, type Catalog, type MeasuredLimit, type ObservedFile as ObservedFileType } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
 import { Entry, Evaluations, Examples, One } from "../src/core/v2/contract.ts";
 import { evaluationsOf } from "../src/core/v2/entries.ts";
@@ -429,4 +429,42 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
       expect(lunaHtml).toContain("replaced by the newer run parity-2026-12-02-codex/luna-gw");
     }
   });
+});
+
+it("retains complete cache client-default and gateway citations on each Claude subscription entry", async () => {
+  const bundle = bundleData(published);
+  const worker = siteWorker(() => bundle, readingDirectory(readV2("meta.json"), readV2("index.json")));
+  const generation = `/data/v2/${v2Generation(bundle.meta)}/`;
+  const ask = async (path: string): Promise<unknown> => {
+    const response = await worker.fetch(new Request(new URL(path, SITE)), {
+      ASSETS: { async fetch(input) {
+        const { pathname } = new URL(input instanceof Request ? input.url : input);
+        const file = pathname.startsWith(generation)
+          ? join(published, "v2", pathname.slice(generation.length))
+          : join(published, "site", pathname);
+        return existsSync(file) ? new Response(readFileSync(file)) : new Response(null, { status: 404 });
+      } },
+    });
+    expect(response.status, path).toBe(200);
+    return response.json();
+  };
+  const entryResponse = One(Entry);
+  const catalog = JSON.parse(readFileSync(join(published, "site", "api.json"), "utf8")) as Catalog;
+  const claude = ["claude-fable-5-2", "claude-haiku-5-5", "claude-opus-5-5", "claude-sonnet-5-5"];
+  let records = 0;
+  for (const model of claude) {
+    const ref = `claude-subscription/${model}`;
+    const sourceEntry = catalog["claude-subscription"]!.models[model]!;
+    const control = ext(sourceEntry).request_controls.items.find(({ id }) => id === "cache.retention")!;
+    const expected = control.client_defaults.flatMap((client) => [
+      ...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence),
+    ]);
+    expect(expected).toHaveLength(4);
+    records += expected.length;
+    const v2 = entryResponse.parse(await ask(`/api/v2/entries/${ref}?expand=evidence`));
+    const citations = v2.data.evidence!.sources.find(({ path }) => path === "/controls/cache.retention")!.citations;
+    expect(citations).toEqual(expect.arrayContaining([...control.evidence, ...expected]));
+    expect(new Set(citations.map((citation) => JSON.stringify(citation))).size).toBe(citations.length);
+  }
+  expect(records).toBe(16);
 });

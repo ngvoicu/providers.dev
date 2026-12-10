@@ -3,13 +3,14 @@
 // Fixtures, not synced data: the page is the excerpt of 2026-11-29 (tests/fixtures/devin-models-excerpt.html), and
 // providers.dev's side is its Devin entries as built on 2026-11-30 for the models the excerpt holds
 // (tests/fixtures/devin-published.json, trimmed to what the check reads).
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it } from "vitest";
 import { checkDevin, checkDevinDetailed, devinCheckSummary, DevinCheckFile, DevinPageCheckSnapshot, type PublishedDevinEntry } from "../src/core/devin-check.ts";
 import { DEVIN_PAGE_URL, DevinPageError, literalAt, modelOfRow, nameOfLabel, parseDevinPage, readDevinModels, readNote, stated } from "../src/core/devin-page.ts";
-import { DEVIN_BUILT, DEVIN_CHECK_FILE, DEVIN_SNAPSHOT_FILE, loadDevinPageCheck, runDevinCheck } from "../scripts/lib/devin-check.ts";
+import { DEVIN_BUILT, DEVIN_CHECK_FILE, DEVIN_SNAPSHOT_FILE, loadDevinPageCheck, readDevinPage, runDevinCheck, shouldSkipDevinCheck } from "../scripts/lib/devin-check.ts";
 import { fetchByAddress, ROOT, tempDataDir } from "./helpers.ts";
 
 const HTML = readFileSync(join(ROOT, "tests", "fixtures", "devin-models-excerpt.html"), "utf8");
@@ -539,5 +540,65 @@ describe("in the build", () => {
     expect(existsSync(join(ROOT, "scripts", "lib", "devin-sync.ts"))).toBe(false);
     expect(readFileSync(join(ROOT, "scripts", "lib", "deploy-gate.ts"), "utf8")).not.toMatch(/devin/i);
     expect(readFileSync(join(ROOT, ".github", "workflows", "publish.yml"), "utf8")).not.toMatch(/DEVIN|devin-models/);
+  });
+});
+
+describe("devin-check bounded reader, manual HTTPS redirects, and offline skip", () => {
+  const html = readFileSync(join(ROOT, "tests", "fixtures", "devin-models-excerpt.html"), "utf8");
+
+  it("cancels and rejects an oversized chunked response without Content-Length", async () => {
+    let cancelled = false;
+    let chunks = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        chunks += 1;
+        controller.enqueue(new Uint8Array(64).fill(65));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const res = await readDevinPage((async () => new Response(stream, { status: 200 })) as typeof fetch, 5000, 128);
+    expect("error" in res && res.error).toMatch(/larger than 128 bytes/);
+    expect(cancelled).toBe(true);
+    expect(chunks).toBeLessThanOrEqual(4);
+  });
+
+  it("follows valid https redirects manually and rejects http downgrades, loops, and missing Location", async () => {
+    const seen: { url: string; redirect: RequestRedirect | undefined }[] = [];
+    const target = "https://docs.devin.ai/pricing/models";
+    const ok = await readDevinPage((async (input: string | URL | Request, init?: RequestInit) => {
+      const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+      seen.push({ url, redirect: init?.redirect });
+      if (url === DEVIN_PAGE_URL) return new Response(null, { status: 302, headers: { location: target } });
+      return new Response(html, { status: 200 });
+    }) as typeof fetch);
+    expect("page" in ok).toBe(true);
+    expect(seen).toEqual([
+      { url: DEVIN_PAGE_URL, redirect: "manual" },
+      { url: target, redirect: "manual" },
+    ]);
+
+    const downgrade = await readDevinPage((async () => new Response(null, { status: 302, headers: { location: "http://example.com/models" } })) as typeof fetch);
+    expect("error" in downgrade && downgrade.error).toMatch(/unsupported protocol \(http:\)/);
+
+    const loop = await readDevinPage((async () => new Response(null, { status: 302, headers: { location: DEVIN_PAGE_URL } })) as typeof fetch);
+    expect("error" in loop && loop.error).toMatch(/redirect loop/);
+
+    const missingLoc = await readDevinPage((async () => new Response(null, { status: 302 })) as typeof fetch);
+    expect("error" in missingLoc && missingLoc.error).toMatch(/without a Location header/);
+  });
+
+  it("supports SKIP_DEVIN_CHECK env and --skip-devin-check CLI flag without network access", () => {
+    expect(shouldSkipDevinCheck({}, [])).toBe(false);
+    expect(shouldSkipDevinCheck({ SKIP_DEVIN_CHECK: "1" }, [])).toBe(true);
+    expect(shouldSkipDevinCheck({ SKIP_DEVIN_CHECK: "true" }, [])).toBe(true);
+    expect(shouldSkipDevinCheck({}, ["--skip-devin-check"])).toBe(true);
+
+    const out = execFileSync(process.execPath, [join(ROOT, "scripts/devin-check.ts"), "--skip-devin-check"], {
+      cwd: ROOT,
+      encoding: "utf8",
+    });
+    expect(out.trim()).toContain("Devin page: skipped");
   });
 });

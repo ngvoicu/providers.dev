@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import type { BundleData } from "../src/core/bundle.ts";
 import { SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { WORKDAY } from "../src/core/workday-view.ts";
 import type { Index } from "../src/core/entries.ts";
@@ -16,6 +17,7 @@ import { PROVIMUX } from "../src/core/provimux-site.ts";
 import { FILES_FIRST, pageRoute, WORKER_FIRST, WORKER_PAGES, workerFirst } from "../src/core/served-pages.ts";
 import { sitePages } from "../src/core/site-files.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
+import { siteWorker } from "../worker/app.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild, runPagesOfBuild } from "./helpers.ts";
 
@@ -179,4 +181,21 @@ describe("what a search engine reads, on the build in dist/", () => {
     const index = indexOfBuild(built);
     expect(await seoProblems(built, index)).toEqual([]);
   }, 600_000);
+});
+
+describe("expandEntry promotionNotes and servedPage canonical redirect", () => {
+  it("redirects servedPage paths against SITE rather than the request origin", async () => {
+    const bundle = {
+      meta: { dataset_version: "test", generated_at: "2026-12-08T00:00:00Z" },
+      rows: [],
+      providers: [],
+      summary: () => new Uint8Array(),
+    } as unknown as BundleData;
+    const worker = siteWorker(() => bundle);
+    const res = await worker.fetch(new Request("http://untrusted.example/providers?q=1"), {
+      ASSETS: { fetch: async () => new Response(null, { status: 404 }) },
+    });
+    expect(res.status).toBe(301);
+    expect(res.headers.get("Location")).toBe(`${SITE}/providers/?q=1`);
+  });
 });

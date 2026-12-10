@@ -26,7 +26,8 @@ import {
 import { runProviderDocsCheck } from "../scripts/lib/provider-docs-check.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import type { Index } from "../src/core/entries.ts";
-import type { Meta, ModelExtension } from "../src/core/schema.ts";
+import { resolve } from "../src/core/resolve.ts";
+import { OverrideFile, type Meta, type ModelExtension, type UpstreamCatalog } from "../src/core/schema.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
 const OPENAI_FIXTURES = join(ROOT, "tests/fixtures/provider-docs/openai");
@@ -640,5 +641,109 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
     const stored = ProviderDocsCheckFile.parse(JSON.parse(readFileSync(join(dataDir, "sources/provider-docs.json"), "utf8")));
     expect(Object.keys(stored.sets)).toEqual(["openai-docs"]);
     expect(Object.values(stored.sets["openai-docs"]!.pages).every((p) => p.status === "confirmed")).toBe(true);
+  });
+});
+
+describe("provider-docs-withdrawn on silenced hand-overridden entries", () => {
+  const openaiOverrides = OverrideFile.parse(parseYaml(readFileSync(join(ROOT, "data/authored/overrides/openai.yaml"), "utf8")));
+  const openaiUpstream = JSON.parse(readFileSync(join(ROOT, "data/upstream/providers/openai.json"), "utf8")) as UpstreamCatalog[string];
+  const mutatedFixtures = (mutate?: Partial<Record<string, (body: string) => string>>): Record<string, FetchedDocPage> => {
+    const out: Record<string, FetchedDocPage> = {};
+    for (const [pageId, page] of Object.entries(openaiFile.pages)) {
+      const raw = readFileSync(join(OPENAI_FIXTURES, `${pageId}.md`), "utf8");
+      const body = mutate?.[pageId] ? mutate[pageId]!(raw) : raw;
+      out[pageId] = okMd(page.url, body);
+    }
+    return out;
+  };
+
+  it("emits provider-docs-withdrawn and avoids claiming same values when gpt-6.2-astra-healthcare price drifts on the live page", () => {
+    const checkSet = checkOpenAiDocsSet({
+      file: openaiFile,
+      fetched: mutatedFixtures({
+        pricing: (body) =>
+          body.replace(
+            "| gpt-6.2-astra-healthcare (short context) | $8.00 | $40.00 |",
+            "| gpt-6.2-astra-healthcare (short context) | $9.50 | $40.00 |",
+          ),
+      }),
+      today: "2026-12-08",
+    });
+    expect(checkSet.values["gpt-6.2-astra-healthcare"]!.price!.status).toBe("differs");
+
+    const res = resolve({
+      upstream: { openai: structuredClone(openaiUpstream) },
+      additions: [],
+      overrides: [openaiOverrides],
+      access: { default: "api", default_basis: "test", patterns: [], providers: { openai: { access: "api", basis: "test" } } },
+      routes: {},
+      upstreamDate: "2026-12-08",
+      providerDocs: [openaiFile],
+      providerDocsCheck: { schema: 1, sets: { "openai-docs": checkSet } },
+    });
+
+    const withdrawn = res.issues.filter((i) => i.code === "provider-docs-withdrawn" && i.target === "openai/gpt-6.2-astra-healthcare#price");
+    expect(withdrawn).toHaveLength(1);
+    expect(withdrawn[0]!.level).toBe("warning");
+    expect(withdrawn[0]!.message).toContain("hand override");
+
+    const notice = res.issues.find((i) => i.code === "provider-docs-not-applied" && i.target === "openai/gpt-6.2-astra-healthcare");
+    expect(notice).toBeDefined();
+    expect(notice!.message).not.toContain("state the same values");
+    expect(notice!.message).toContain("live page differs");
+  });
+});
+
+describe("checkOpenAiPage bot challenge and quoteMatchesAuthored guards", () => {
+  const mutatedFixtures = (mutate?: Partial<Record<string, (body: string) => string>>): Record<string, FetchedDocPage> => {
+    const out: Record<string, FetchedDocPage> = {};
+    for (const [pageId, page] of Object.entries(openaiFile.pages)) {
+      const raw = readFileSync(join(OPENAI_FIXTURES, `${pageId}.md`), "utf8");
+      const body = mutate?.[pageId] ? mutate[pageId]!(raw) : raw;
+      out[pageId] = okMd(page.url, body);
+    }
+    return out;
+  };
+
+  it("marks a page unreadable on a Cloudflare / CAPTCHA challenge interstitial", () => {
+    const fetched = mutatedFixtures({
+      pricing: () => "<html><title>Just a moment...</title><body>Verify you are human</body></html>",
+    });
+    const set = checkOpenAiDocsSet({ file: openaiFile, fetched, today: "2026-12-08" });
+    expect(set.pages.pricing!.status).toBe("unreadable");
+    expect(set.pages.pricing!.unreadable[0]!.reason).toContain("blocked by");
+    expect(set.values["gpt-6.2-astra"]!.price!.status).toBe("unreadable");
+  });
+
+  it("rejects mismatched authored values across regional, web_search_per_1000, cache, and default_effort quotes", () => {
+    const mutateAndCheck = (edit: (copy: typeof openaiFile) => void, pageId: string) => {
+      const copy = structuredClone(openaiFile);
+      edit(copy);
+      return checkOpenAiDocsSet({ file: copy, fetched: allOpenAiFixtures(), today: "2026-12-08" }).pages[pageId]!;
+    };
+
+    const regional = mutateAndCheck((f) => { f.models["gpt-6.2-astra"]!.price!.regional = "1.2"; }, "pricing");
+    expect(regional.status).toBe("unreadable");
+    expect(regional.unreadable.some((u) => u.reason.includes("regional"))).toBe(true);
+
+    const search = mutateAndCheck((f) => { f.models["gpt-6.2-astra"]!.price!.web_search_per_1000 = "15"; }, "pricing");
+    expect(search.status).toBe("unreadable");
+    expect(search.unreadable.some((u) => u.reason.includes("web_search_per_1000"))).toBe(true);
+
+    const minTok = mutateAndCheck((f) => { f.models["gpt-6.2-astra"]!.cache!.min_tokens = 2048; }, "prompt-caching");
+    expect(minTok.status).toBe("unreadable");
+    expect(minTok.unreadable.some((u) => u.reason.includes("min_tokens"))).toBe(true);
+
+    const maxBp = mutateAndCheck((f) => { f.models["gpt-6.2-astra"]!.cache!.max_breakpoints = 8; }, "prompt-caching");
+    expect(maxBp.status).toBe("unreadable");
+    expect(maxBp.unreadable.some((u) => u.reason.includes("max_breakpoints"))).toBe(true);
+
+    const defTtl = mutateAndCheck((f) => { f.models["gpt-6.2-astra"]!.cache!.default = "12h"; }, "prompt-caching");
+    expect(defTtl.status).toBe("unreadable");
+    expect(defTtl.unreadable.some((u) => u.reason.includes("default cache lifetime"))).toBe(true);
+
+    const effort = mutateAndCheck((f) => { f.models["gpt-6.1-sol"]!.effort!.default = "high"; }, "gpt-6-1-sol");
+    expect(effort.status).toBe("unreadable");
+    expect(effort.unreadable.some((u) => u.reason.includes("default_effort"))).toBe(true);
   });
 });
