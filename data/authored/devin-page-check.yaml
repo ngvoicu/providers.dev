@@ -36,7 +36,7 @@ not_published:
   - ids: [MODEL_GPT_OSS_120B, adaptive, arena-fast, arena-mixed, arena-smart, gpt-5-5-review, opus-4-7-review]
     reason: >-
       Devin's own model list (groundtruth's listed.json) does not name them, and none was evaluated: no entry has a
-      basis (AGENTS.md, entries on a subscription).
+      basis (README.md, entries on a subscription).
 
 # Quoted promotional tables and terms retained for comparison with the vendor page.
 # These quotes do not enter the catalog or either API.

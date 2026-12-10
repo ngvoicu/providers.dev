@@ -183,6 +183,10 @@ rules:
 `id`, `models` and `providers_dev` cannot be overridden. To remove an entry, use `exclude: true` instead of `set`.
 To remove a whole provider, put `exclude: { reason, evidence }` at the top of the file.
 
+An entry's list price is what the provider's own price list states: for OpenRouter, its model list
+(`openrouter.ai/api/v1/models`), never one endpoint's price. Where models.dev holds another, an override sets the
+list's price with the list quoted in its evidence (`tests/list-prices.test.ts` checks the quote against the value).
+
 ### Say why a value is unknown
 
 Where no source gives an entry's context window, maximum output or a cache lifetime, the page says Unknown. Where
@@ -688,6 +692,13 @@ What an article may say: measured, published facts, in plain words, with no mark
 number that states a fact is an `<Ev>`. An article is authored text: it reads no dataset, its numbers are typed by its
 writer, and it is not in the API (below, [How the site is built](#how-the-site-is-built)). A number that an entry's
 page states is linked to that page, and stands in the article as it was on the day it was read.
+
+### Change the mark and the icons
+
+The mark's only source is `src/core/brand.ts`; the header and footer draw it through `src/components/Mark.astro`.
+After changing it, run `npm run icons`, which writes `public/favicon.svg`, `favicon.ico` and `apple-touch-icon.png`,
+and commit them. `public/og.png`, the link preview, is a 1200 x 630 screenshot of the card `npm run og-card` writes
+into `dist/` (the steps are at the top of `scripts/og-card.ts`); make it again when the mark or the tagline changes.
 
 ## Syncing
 
@@ -1898,6 +1909,8 @@ providers.dev takes no payment for listing, correcting or measuring an entry. Ho
 contribution needs: [providers.dev/docs/contributing](https://providers.dev/docs/contributing/) (the same text is
 `src/pages/reference-content/docs/contributing.astro`); the essentials are in [`CONTRIBUTING.md`](./CONTRIBUTING.md).
 A pull request writes the change as in [Authoring](#authoring); `.github/workflows/check.yml` builds and checks it.
+Commit messages carry no links to agent sessions: install the hook that removes a `Claude-Session:` line once per
+clone, with `ln -sf ../../scripts/commit-msg .git/hooks/commit-msg`.
 For what does not fit an issue: [office@providers.dev](mailto:office@providers.dev).
 
 ## Licensing

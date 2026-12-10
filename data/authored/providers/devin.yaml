@@ -21,7 +21,7 @@ evidence:
     date: "2026-11-12"
     note: Cache evaluations taken through a Devin subscription.
 # Models Devin's own list names (listed.json) that were not evaluated, each with Devin's own price from its models page
-# (docs.devin.ai/desktop/models, re-read 2026-11-29). The rule: AGENTS.md, and `entryBasis` in src/core/resolve.ts.
+# (docs.devin.ai/desktop/models, re-read 2026-11-29). The rule: README.md, and `entryBasis` in src/core/resolve.ts.
 # The page's price table is rendered by a script from data in the page: the rows quoted are its Self-serve tab
 # (tier TEAMS_TIER_PRO), with the Enterprise (ACUs) tab (TEAMS_TIER_DEVIN_ENTERPRISE) where it differs. A cache price
 # the table shows as "—" (0) is not a price and is not written. Long-context rates are rules on the size of the

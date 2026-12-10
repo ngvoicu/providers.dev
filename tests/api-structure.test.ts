@@ -80,13 +80,10 @@ describe("the promise in words", () => {
     ]) expect(text, words).toContain(words);
   });
 
-  it("is in the README, under One contract, with the command that updates the record, and in AGENTS.md, under Rules", () => {
+  it("is in the README, under One contract, with the command that updates the record", () => {
     const readme = readFileSync(join(ROOT, "README.md"), "utf8").replace(/\s+/g, " ");
     const contract = readme.slice(readme.indexOf("### One contract"), readme.indexOf("## Deploying"));
     for (const words of ["`npm run structure:update`", "structure/api-v1.json", "structure/api-v1-1.0.0.json", "/api/v2", "1.0.0"]) expect(contract, words).toContain(words);
-    const agents = readFileSync(join(ROOT, "AGENTS.md"), "utf8").replace(/\s+/g, " ");
-    const rules = agents.slice(agents.indexOf("## Rules"), agents.indexOf("## Commands"));
-    for (const words of ["only grows", "structure/api-v1-1.0.0.json", "never edited", "`npm run structure:update`", "same commit", "minor"]) expect(rules, words).toContain(words);
   });
 });
 
