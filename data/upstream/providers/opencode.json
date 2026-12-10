@@ -3417,6 +3417,7 @@
    "type": "chat",
    "family": "flint-free",
    "canonical_id": "recursive/flint",
+   "status": "deprecated",
    "release_date": "2026-10-21",
    "limit": {
     "context": 262144,
@@ -3484,6 +3485,76 @@
    "open_weights": true,
    "knowledge": "2026-06",
    "last_updated": "2026-10-21",
+   "recommended_api": "chat-completions"
+  },
+  "flint-v1.1-free": {
+   "id": "flint-v1.1-free",
+   "name": "Flint 1.1 Free",
+   "description": "Recursive's mixture-of-experts coding model, tuned for harness support and tool calling, free for a limited time",
+   "type": "chat",
+   "family": "flint-free",
+   "release_date": "2026-12-09",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": []
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-09",
    "recommended_api": "chat-completions"
   },
   "gemini-3-flash": {

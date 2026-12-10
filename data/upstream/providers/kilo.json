@@ -436,7 +436,7 @@
      "input": {
       "price": 0.85,
       "cache": {
-       "read": 0.028475
+       "read": 0.032725
       }
      },
      "output": {
@@ -505,7 +505,7 @@
      "input": {
       "price": 0.85,
       "cache": {
-       "read": 0.028475
+       "read": 0.032725
       }
      },
      "output": {
@@ -4577,13 +4577,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0458,
+      "price": 0.06,
       "cache": {
-       "read": 0.035
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.18
      }
     }
    },
@@ -4723,13 +4723,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8688,
+      "price": 0.59502,
       "cache": {
-       "read": 0.2
+       "read": 0.22
       }
      },
      "output": {
-      "price": 1.5217
+      "price": 1.5286
      }
     }
    },
@@ -4795,9 +4795,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2007,
+      "price": 0.1294,
       "cache": {
-       "read": 0.2
+       "read": 0.13
       }
      },
      "output": {
@@ -8528,13 +8528,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0433,
+      "price": 0.04455,
       "cache": {
-       "read": 0.011691
+       "read": 0.0125
       }
      },
      "output": {
-      "price": 0.159
+      "price": 0.16335
      }
     }
    },
@@ -8603,9 +8603,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0433,
+      "price": 0.0498,
       "cache": {
-       "read": 0.011691
+       "read": 0.013446
       }
      },
      "output": {
@@ -8650,8 +8650,8 @@
    "canonical_id": "google/gemma-4-31b-it",
    "release_date": "2026-04-02",
    "limit": {
-    "context": 262144,
-    "output": 16384
+    "context": 65536,
+    "output": 65024
    },
    "capabilities": {
     "temperature": true,
@@ -8674,13 +8674,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.1,
       "cache": {
-       "read": 0.0708
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.37
+      "price": 0.34
      }
     }
    },
@@ -8819,9 +8819,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.138,
       "cache": {
-       "read": 0.0708
+       "read": 0.08142
       }
      },
      "output": {
@@ -12336,13 +12336,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1875,
+      "price": 0.15,
       "cache": {
-       "read": 0.01875
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.6
      }
     }
    },
@@ -15090,7 +15090,7 @@
    "release_date": "2026-08-11",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -24719,7 +24719,7 @@
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.725
      }
     }
    },
@@ -24800,7 +24800,7 @@
       }
      },
      "output": {
-      "price": 1.5
+      "price": 1.725
      }
     }
    },
@@ -26222,7 +26222,7 @@
       }
      },
      "output": {
-      "price": 1.25
+      "price": 1.44
      }
     }
    },
@@ -26305,7 +26305,7 @@
       }
      },
      "output": {
-      "price": 1.25
+      "price": 1.44
      }
     }
    },
@@ -29234,13 +29234,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.07,
       "cache": {
        "read": 0.003
       }
      },
      "output": {
-      "price": 0.2
+      "price": 0.281
      }
     }
    },
@@ -29562,13 +29562,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.2,
       "cache": {
-       "read": 0.17
+       "read": 0.27
       }
      },
      "output": {
-      "price": 4.05
+      "price": 5
      }
     }
    },
@@ -33514,9 +33514,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2007,
+      "price": 0.1294,
       "cache": {
-       "read": 0.2
+       "read": 0.13
       }
      },
      "output": {
@@ -33582,13 +33582,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0458,
+      "price": 0.06,
       "cache": {
-       "read": 0.035
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.18
      }
     }
    },
@@ -34818,7 +34818,7 @@
    "release_date": "2026-08-19",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,

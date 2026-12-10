@@ -6,6 +6,174 @@
   "AI_GATEWAY_API_KEY"
  ],
  "models": {
+  "alibaba/happywan": {
+   "id": "alibaba/happywan",
+   "name": "HappyWan",
+   "description": "All-in-one video model for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.2,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.05
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.1
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
+  "alibaba/happywan-prime": {
+   "id": "alibaba/happywan-prime",
+   "name": "HappyWan Prime",
+   "description": "Faster HappyWan for generating, editing and extending videos up to 45 seconds",
+   "type": "video",
+   "family": "happywan",
+   "canonical_id": "alibaba/happywan-prime",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.28,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "480p"
+         }
+        },
+        "price": 0.068
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.14
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/bmp",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/tiff",
+     "image/gif",
+     "video/mp4",
+     "video/quicktime",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "video/mp4",
+     "video/quicktime"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
+   "recommended_api": "videos"
+  },
   "alibaba/qwen-3-14b": {
    "id": "alibaba/qwen-3-14b",
    "name": "Qwen3-14B",
@@ -8207,6 +8375,119 @@
    "open_weights": false,
    "last_updated": "2026-12-03",
    "recommended_api": "images"
+  },
+  "bfl/flux-3.1-video": {
+   "id": "bfl/flux-3.1-video",
+   "name": "FLUX 3.1 Video",
+   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "type": "video",
+   "family": "flux",
+   "release_date": "2026-12-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.06,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.11
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2k"
+         }
+        },
+        "price": 0.14
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.205
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         }
+        },
+        "price": 0.065
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.115
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "2k"
+         }
+        },
+        "price": 0.15
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.22
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video",
+     "audio"
+    ],
+    "output": [
+     "video"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-09",
+   "recommended_api": "videos"
   },
   "bfl/flux-kontext-max": {
    "id": "bfl/flux-kontext-max",

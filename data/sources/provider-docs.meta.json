@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-09T18:00:36.165Z",
+ "checked_at": "2026-12-10T01:08:13.819Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-09T18:00:36.165Z",
+   "checked_at": "2026-12-10T01:08:13.819Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -69,7 +69,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2ec9b952fd042b0036ff7201eda3d6276a5c963cdf828d335824aa65b6d7ee95",
+     "content_sha256": "1224a066ff876b194bdf88b1e1c504742dbe9e4301bfb9ee61c4ae837a10b5a7",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 41,
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-09T18:00:36.165Z",
+   "checked_at": "2026-12-10T01:08:13.819Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -130,7 +130,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "3712fbfdeeb4e8602e9c40d46c604100937d135bb83377a8efcee66f8dc0fcaa",
+     "content_sha256": "c29e70fc5b62e24e4951ddd2f76632b7680c10881614104c74d75b7a2dae9a2f",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -144,7 +144,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "aa5831cb15003e2d8006196272b7aa7049c599616f0b2b828568fd57a5055174",
+     "content_sha256": "395ec600faec0af3740badd14d9d0aca48b10f6de1509fc88f38aada4e359a20",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 11,
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-09T18:00:36.165Z",
+   "checked_at": "2026-12-10T01:08:13.819Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -289,7 +289,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "3bf64f39b928469d39b246cf83d87e2e9e7e529712219c562a93a8fbd24f1698",
+     "content_sha256": "77e0ab07cbdd7394a5c44ae2c82f7aa734748ec418ec7553caf17eacdc497301",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 6,

@@ -940,13 +940,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.52432,
+      "price": 1.7,
       "cache": {
-       "read": 0.283088
+       "read": 0.16
       }
      },
      "output": {
-      "price": 4.79072
+      "price": 5
      }
     }
    },

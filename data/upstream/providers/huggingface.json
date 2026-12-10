@@ -2760,13 +2760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.083,
+      "price": 0.081,
       "cache": {
-       "read": 0.075
+       "read": 0.073
       }
      },
      "output": {
-      "price": 0.122
+      "price": 0.119
      }
     }
    },
@@ -4308,13 +4308,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.07,
       "cache": {
-       "read": 0.018
+       "read": 0.014
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.14
      }
     }
    },
@@ -4581,13 +4581,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.6153,
       "cache": {
-       "read": 0.2
+       "read": 0.22
       }
      },
      "output": {
-      "price": 1.5069
+      "price": 1.5075
      }
     }
    },
@@ -5333,13 +5333,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06164,
+      "price": 0.0765,
       "cache": {
-       "read": 0.03588
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.2668
+      "price": 0.2295
      }
     }
    },
@@ -7229,13 +7229,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.253,
+      "price": 1,
       "cache": {
-       "read": 0.18
+       "read": 0.1
       }
      },
      "output": {
-      "price": 8.1
+      "price": 5
      }
     }
    },
@@ -7492,13 +7492,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 0.3,
       "cache": {
-       "read": 0.1
+       "read": 0.06
       }
      },
      "output": {
-      "price": 2.2
+      "price": 1.2
      }
     }
    },
@@ -7577,13 +7577,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.025,
       "cache": {
-       "read": 0.01
+       "read": 0.005
       }
      },
      "output": {
-      "price": 0.16
+      "price": 0.1
      }
     }
    },
@@ -8103,13 +8103,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7089,
+      "price": 0.834,
       "cache": {
-       "read": 0.0357
+       "read": 0.042
       }
      },
      "output": {
-      "price": 2.12585
+      "price": 2.501
      }
     }
    },
@@ -8195,13 +8195,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.035,
       "cache": {
-       "read": 0.003
+       "read": 0.0015
       }
      },
      "output": {
-      "price": 0.2
+      "price": 0.1405
      }
     }
    },
@@ -8259,8 +8259,8 @@
    "canonical_id": "thinkingmachines/inkling",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 524288,
-    "output": 524288
+    "context": 1048576,
+    "output": 1048576
    },
    "capabilities": {
     "cache": {
@@ -8290,13 +8290,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 1.2,
       "cache": {
-       "read": 0.17
+       "read": 0.27
       }
      },
      "output": {
-      "price": 4.05
+      "price": 5
      }
     }
    },
@@ -9224,7 +9224,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0399,
+      "price": 0.0356,
       "cache": {
        "read": 0.03
       }

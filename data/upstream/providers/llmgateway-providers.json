@@ -13897,13 +13897,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.08,
       "cache": {
        "read": 0.01
       }
      },
      "output": {
-      "price": 0.25
+      "price": 0.2
      }
     }
    },
@@ -17586,13 +17586,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1261,
+      "price": 0.0776,
       "cache": {
-       "read": 0.018915
+       "read": 0.01164
       }
      },
      "output": {
-      "price": 0.2522
+      "price": 0.2619
      }
     }
    },
@@ -17662,13 +17662,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1261,
+      "price": 0.0776,
       "cache": {
-       "read": 0.018915
+       "read": 0.01164
       }
      },
      "output": {
-      "price": 0.2522
+      "price": 0.2619
      }
     }
    },
@@ -17734,13 +17734,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0776,
+      "price": 0.04365,
       "cache": {
-       "read": 0.005335
+       "read": 0.00291
       }
      },
      "output": {
-      "price": 0.58685
+      "price": 0.2619
      }
     }
    },
@@ -17807,13 +17807,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0776,
+      "price": 0.04365,
       "cache": {
-       "read": 0.005335
+       "read": 0.00291
       }
      },
      "output": {
-      "price": 0.58685
+      "price": 0.2619
      }
     }
    },
@@ -17882,13 +17882,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06499,
+      "price": 0.0873,
       "cache": {
-       "read": 0.0097
+       "read": 0.013095
       }
      },
      "output": {
-      "price": 0.2813
+      "price": 0.2619
      }
     }
    },
@@ -17957,13 +17957,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.582,
+      "price": 0.679,
       "cache": {
-       "read": 0.0873
+       "read": 0.10185
       }
      },
      "output": {
-      "price": 1.94
+      "price": 2.134
      }
     }
    },
@@ -18032,9 +18032,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.08536,
+      "price": 0.097,
       "cache": {
-       "read": 0.012804
+       "read": 0.01455
       }
      },
      "output": {
@@ -18114,7 +18114,7 @@
       }
      },
      "output": {
-      "price": 0.1455
+      "price": 0.1649
      }
     }
    },
@@ -18182,7 +18182,7 @@
      "input": {
       "price": 0.1358,
       "cache": {
-       "read": 0.003589
+       "read": 0.002813
       }
      },
      "output": {
@@ -18266,13 +18266,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1455,
+      "price": 0.13095,
       "cache": {
        "read": 0.01455
       }
      },
      "output": {
-      "price": 0.582
+      "price": 0.5238
      }
     }
    },
@@ -18346,13 +18346,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0582,
+      "price": 0.0388,
       "cache": {
-       "read": 0.00291
+       "read": 0.00485
       }
      },
      "output": {
-      "price": 0.3492
+      "price": 0.291
      }
     }
    },
@@ -28309,304 +28309,6 @@
    "last_updated": "2025-03-20",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-5": {
-   "id": "openai/gpt-5",
-   "name": "GPT-5 (OpenAI)",
-   "description": "Original GPT-5 workhorse for reasoning, coding, writing, and tool workflows",
-   "type": "chat",
-   "family": "gpt",
-   "canonical_id": "openai/gpt-5",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125
-      }
-     },
-     "output": {
-      "price": 10
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-5-mini": {
-   "id": "openai/gpt-5-mini",
-   "name": "GPT-5 Mini (OpenAI)",
-   "description": "Small GPT-5 for responsive agents, coding help, and everyday automation",
-   "type": "chat",
-   "family": "gpt-mini",
-   "canonical_id": "openai/gpt-5-mini",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05-31",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-5-nano": {
-   "id": "openai/gpt-5-nano",
-   "name": "GPT-5 Nano (OpenAI)",
-   "description": "Tiny GPT-5 lane for routing, extraction, classification, and bulk jobs",
-   "type": "chat",
-   "family": "gpt-nano",
-   "canonical_id": "openai/gpt-5-nano",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.005
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05-31",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-5-pro": {
-   "id": "openai/gpt-5-pro",
-   "name": "GPT-5 Pro (OpenAI)",
-   "description": "Higher-accuracy GPT-5 tier for tough analysis, coding reviews, and planning",
-   "type": "chat",
-   "family": "gpt-pro",
-   "canonical_id": "openai/gpt-5-pro",
-   "release_date": "2025-10-06",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 272000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15
-     },
-     "output": {
-      "price": 120
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-10-06",
-   "recommended_api": "chat-completions"
-  },
   "openai/gpt-5.1": {
    "id": "openai/gpt-5.1",
    "name": "GPT-5.1 (OpenAI)",
@@ -30344,77 +30046,6 @@
    "open_weights": false,
    "last_updated": "2026-07-28",
    "recommended_api": "realtime"
-  },
-  "openai/o3": {
-   "id": "openai/o3",
-   "name": "o3 (OpenAI)",
-   "description": "Deliberate o-series reasoner for hard math, coding, and multi-step analysis",
-   "type": "chat",
-   "family": "o",
-   "canonical_id": "openai/o3",
-   "release_date": "2025-04-16",
-   "limit": {
-    "context": 200000,
-    "output": 100000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.5
-      }
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-06",
-   "last_updated": "2025-04-16",
-   "recommended_api": "chat-completions"
   },
   "perplexity/sonar": {
    "id": "perplexity/sonar",
@@ -34181,81 +33812,6 @@
    },
    "open_weights": true,
    "last_updated": "2025-04-28",
-   "recommended_api": "chat-completions"
-  },
-  "tencent/deepseek-v4-flash-0731": {
-   "id": "tencent/deepseek-v4-flash-0731",
-   "name": "DeepSeek V4 Flash 0731 (Tencent Cloud)",
-   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash-0731",
-   "release_date": "2026-07-31",
-   "limit": {
-    "context": 1000000,
-    "output": 393216
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.003
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
   "tencent/deepseek-v4-pro": {

@@ -515,84 +515,6 @@
    "last_updated": "2026-11-16",
    "recommended_api": "chat-completions"
   },
-  "deepseek-ai/DeepSeek-V4-Pro-0813": {
-   "id": "deepseek-ai/DeepSeek-V4-Pro-0813",
-   "name": "DeepSeek V4 Pro 0813",
-   "description": "DeepSeek V4 Pro snapshot with million-token context and support for thinking and non-thinking modes",
-   "type": "chat",
-   "family": "deepseek-pro",
-   "canonical_id": "deepseek/deepseek-v4-pro-0813",
-   "status": "deprecated",
-   "release_date": "2026-08-13",
-   "limit": {
-    "context": 1048576,
-    "output": 384000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "effort": [
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.32,
-      "cache": {
-       "read": 0.13
-      }
-     },
-     "output": {
-      "price": 3.96
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.together.xyz/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/togetherai",
-      "opencodeai": "@opencode/ai/providers/togetherai"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-22",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-ai/DeepSeek-V4.1-Flash": {
    "id": "deepseek-ai/DeepSeek-V4.1-Flash",
    "name": "DeepSeek V4.1 Flash",
@@ -1382,75 +1304,6 @@
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
-  "openai/gpt-oss-120b": {
-   "id": "openai/gpt-oss-120b",
-   "name": "GPT OSS 120B",
-   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
-   "type": "chat",
-   "family": "gpt-oss",
-   "canonical_id": "openai/gpt-oss-120b",
-   "status": "deprecated",
-   "release_date": "2025-08-05",
-   "limit": {
-    "context": 131072,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.together.xyz/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/togetherai",
-      "opencodeai": "@opencode/ai/providers/togetherai"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2025-08-05",
-   "recommended_api": "chat-completions"
-  },
   "reflection/Beam-1.0-501B-A23B": {
    "id": "reflection/Beam-1.0-501B-A23B",
    "name": "Beam 1.0 501B A23B",
@@ -1769,93 +1622,6 @@
    "last_updated": "2026-11-04",
    "recommended_api": "chat-completions"
   },
-  "thinkingmachines/Inkling": {
-   "id": "thinkingmachines/Inkling",
-   "name": "Inkling",
-   "description": "Multimodal MoE reasoning model (975B total, 41B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling",
-   "canonical_id": "thinkingmachines/inkling",
-   "status": "deprecated",
-   "release_date": "2026-07-15",
-   "limit": {
-    "context": 524288,
-    "output": 131072
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "prompt_cache_key": true,
-    "system_updates": true,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.17
-      }
-     },
-     "output": {
-      "price": 4.05
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/gif",
-     "image/webp",
-     "audio/wav"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.together.xyz/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/togetherai",
-      "opencodeai": "@opencode/ai/providers/togetherai"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-15",
-   "recommended_api": "chat-completions"
-  },
   "thinkingmachines/Inkling-2-Small": {
    "id": "thinkingmachines/Inkling-2-Small",
    "name": "Inkling 2 Small",
@@ -2063,13 +1829,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.4,
+      "price": 1.26,
       "cache": {
-       "read": 0.26
+       "read": 0.234
       }
      },
      "output": {
-      "price": 4.4
+      "price": 3.96
      }
     }
    },
