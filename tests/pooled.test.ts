@@ -10,8 +10,10 @@ import type { JsonObject } from "../src/core/merge.ts";
 import {
   activePool,
   bindingPool,
+  compareCodePoints,
   degradedClients,
   fisherLess,
+  fisherLessExact,
   hitRateInside,
   isotonic,
   POOL,
@@ -150,6 +152,14 @@ describe("isotonic (pool adjacent violators)", () => {
       for (let i = 1; i < got.length; i += 1) expect(got[i]!).toBeLessThanOrEqual(got[i - 1]! + 1e-15);
     }
   });
+
+  it("compares rates exactly past 2^53: 99,999,999/100,000,000 is below 100,000,000/100,000,001 and merges", () => {
+    // 99,999,999 · 100,000,001 = 9,999,999,999,999,999 rounds to 10^16 in floating point: the rates would look equal.
+    expect(99_999_999 * 100_000_001).toBe(100_000_000 * 100_000_000);
+    const fit = isotonic(ages([[0, 99_999_999, 100_000_000], [150, 100_000_000, 100_000_001]]));
+    expect(fit).toEqual([199_999_999 / 200_000_001, 199_999_999 / 200_000_001]);
+    expect(fit[0]!).toBeGreaterThanOrEqual(fit[1]!);
+  });
 });
 
 describe("poolValue", () => {
@@ -178,6 +188,15 @@ describe("poolValue", () => {
     const exact = poolValue(ages([[0, 0, 1], [150, 4, 4]]), null);
     expect(exact).toMatchObject({ safe_s: 150, below_s: null, strict_s: 0, first_miss_s: 0, hits_within: 4, checks_within: 5 });
     expect(hitRateInside(pool("a", exact.safe_s, exact.hits_within, exact.checks_within))).toBe(0.8);
+  });
+
+  it("keeps the 80 % gate exact past 2^53: 5 · hits = 4 · checks − 1 does not qualify", () => {
+    const hits = 7_205_759_403_792_791;
+    const checks = 9_007_199_254_740_989;
+    // Both products round to the same double.
+    expect(hits * 5).toBe(checks * 4);
+    expect(BigInt(hits) * 5n).toBe(BigInt(checks) * 4n - 1n);
+    expect(poolValue(ages([[0, 1, 1], [150, hits, checks]]), null)).toMatchObject({ safe_s: 0, below_s: 150 });
   });
 
   it("needs at least 2 checks at the age itself, even where the fit and the inside rate pass", () => {
@@ -345,6 +364,13 @@ describe("activePool: eligibility and retirement", () => {
     const dropped = ["b", "B", "a"].map((id) => run(id, [[0, 1, 1]], { counts: false, lifetime_s: null }));
     expect(ids(activePool(dropped, "api").retired)).toEqual(["B", "a", "b"]);
   });
+
+  it("sorts by code point: U+E000 before U+10000", () => {
+    const runs = ["\u{10000}", "\uE000"].map((id) => run(id, [[0, 1, 1]]));
+    expect(ids(activePool(runs, "api").active)).toEqual(["\uE000", "\u{10000}"]);
+    const dropped = ["\u{10000}", "\uE000"].map((id) => run(id, [[0, 1, 1]], { counts: false, lifetime_s: null }));
+    expect(ids(activePool(dropped, "api").retired)).toEqual(["\uE000", "\u{10000}"]);
+  });
 });
 
 describe("pooledLifetime: pools", () => {
@@ -392,6 +418,15 @@ describe("pooledLifetime: pools", () => {
     expect(pooledLifetime([plain], "api", 3600).pools[0]!.safe_s).toBe(3600);
   });
 
+  it("sorts evaluation ids, clients, settings keys and pools by code point", () => {
+    const one = run("\u{10000}", [[0, 1, 1]], { client: "\u{10000}", request_settings: { "\u{10000}": 1, "\uE000": 2 } });
+    const two = run("\uE000", [[0, 1, 1]], { client: "\uE000", request_settings: { "\u{10000}": 1, "\uE000": 2 } });
+    const three = run("x", [[0, 1, 1]], { request_settings: { "\u{10000}": 3 } });
+    const { pools } = pooledLifetime([one, three, two], "api", null);
+    expect(pools.map((item) => item.key)).toEqual(['["short",null,null,{"\uE000":2,"\u{10000}":1}]', '["short",null,null,{"\u{10000}":3}]']);
+    expect(pools[0]).toMatchObject({ evaluation_ids: ["\uE000", "\u{10000}"], clients: ["\uE000", "\u{10000}"] });
+  });
+
   it("gives no pool when no run is eligible", () => {
     const gateway = run("gw", [[0, 1, 1], [150, 3, 3]], { client_kind: "proxy" });
     expect(pooledLifetime([gateway], "api", 3600)).toEqual({ pools: [], retired: [{ id: "gw", why: "kind" }] });
@@ -411,6 +446,15 @@ describe("bindingPool", () => {
     expect(bindingPool([pool("z", 300, 4, 6), pool("y", 300, 2, 3)])!.key).toBe("y");
   });
 
+  it("compares inside rates exactly past 2^53, whatever the input order", () => {
+    // 99,999,999/100,000,000 is the strictly lower rate; in floating point both cross products are 10^16 and the key
+    // would decide.
+    const lower = pool("b", 300, 99_999_999, 100_000_000);
+    const higher = pool("a", 300, 100_000_000, 100_000_001);
+    expect(bindingPool([higher, lower])!.key).toBe("b");
+    expect(bindingPool([lower, higher])!.key).toBe("b");
+  });
+
   it("counts a pool with no check inside as a rate of 1", () => {
     expect(bindingPool([pool("a", 0, 0, 0), pool("b", 0, 9, 10)])!.key).toBe("b");
     expect(bindingPool([pool("b", 0, 0, 0), pool("a", 0, 1, 1)])!.key).toBe("a");
@@ -420,6 +464,27 @@ describe("bindingPool", () => {
   it("breaks a full tie by the lowest key in character order, whatever the input order", () => {
     const pools = [pool("b", 300, 7, 7), pool("B", 300, 7, 7), pool("a", 300, 7, 7)];
     for (const order of [pools, [...pools].reverse(), [pools[2]!, pools[0]!, pools[1]!]]) expect(bindingPool(order)!.key).toBe("B");
+  });
+
+  it("breaks a full tie by code point: U+E000 binds before U+10000", () => {
+    // In UTF-16 code units U+10000 is 0xD800 0xDC00 and would sort first.
+    expect("\u{10000}" < "\uE000").toBe(true);
+    const pools = [pool("\u{10000}", 300, 7, 7), pool("\uE000", 300, 7, 7)];
+    for (const order of [pools, [...pools].reverse()]) expect(bindingPool(order)!.key).toBe("\uE000");
+  });
+});
+
+describe("compareCodePoints", () => {
+  it("orders by Unicode code point, not by UTF-16 code unit", () => {
+    expect(compareCodePoints("\uE000", "\u{10000}")).toBe(-1);
+    expect(compareCodePoints("\u{10000}", "\uE000")).toBe(1);
+    expect(compareCodePoints("\uFFFF", "\u{10000}")).toBe(-1);
+    expect(compareCodePoints("\u{10000}", "\u{10001}")).toBe(-1);
+    expect(compareCodePoints("a\u{1F600}b", "a\u{1F600}b")).toBe(0);
+    expect(compareCodePoints("a\u{1F600}", "a\u{1F600}b")).toBe(-1);
+    expect(compareCodePoints("ab", "a")).toBe(1);
+    expect(compareCodePoints("", "")).toBe(0);
+    expect(["\u{10000}", "z", "\uE000", "B", "a"].sort(compareCodePoints)).toEqual(["B", "a", "z", "\uE000", "\u{10000}"]);
   });
 });
 
@@ -436,6 +501,16 @@ describe("hitRateInside", () => {
     expect(hitRateInside(pool("a", 1500, 18, 22))).toBe(0.8182);
     expect(hitRateInside(pool("a", 1800, 25, 25))).toBe(1);
   });
+
+  it("rounds half up exactly: 16139 / 20000 = 0.80695 is 0.807, where floating point reads 8069.4999… ten-thousandths", () => {
+    expect((16139 / 20000) * 10000).toBeLessThan(8069.5);
+    const binding = bindingPool(pooledLifetime([run("r", [[0, 1, 1], [150, 16138, 19999]])], "api", null).pools)!;
+    expect(binding).toMatchObject({ safe_s: 150, hits_within: 16139, checks_within: 20000 });
+    expect(hitRateInside(binding)).toBe(0.807);
+    expect(hitRateInside(pool("a", 150, 16139, 20000))).toBe(0.807);
+    // Just below the midpoint stays down.
+    expect(hitRateInside(pool("a", 150, 80_694_999, 100_000_000))).toBe(0.8069);
+  });
 });
 
 describe("fisherLess", () => {
@@ -449,6 +524,71 @@ describe("fisherLess", () => {
     expect(fisherLess(10, 12, 20, 24)).toBeCloseTo(4231 / 6324, 12);
     expect(fisherLess(0, 5, 5, 5)).toBeCloseTo(1 / 252, 14);
     expect(fisherLess(1, 3, 2, 2)).toBeCloseTo(0.3, 14);
+  });
+
+  it("is exact at the gate: 1/3 against 22/22 is 3/300 = 0.01, and 1/3 against 23/23 is 3/325", () => {
+    expect(fisherLess(1, 3, 22, 22)).toBe(0.01);
+    const gate = fisherLessExact(1, 3, 22, 22)!;
+    expect(gate.num * 100n).toBe(gate.den);
+    expect(fisherLess(1, 3, 23, 23)).toBe(3 / 325);
+    const below = fisherLessExact(1, 3, 23, 23)!;
+    expect(below.num * 325n).toBe(below.den * 3n);
+    const sol = fisherLessExact(20, 24, 47, 48)!;
+    expect(sol.num * 3621n).toBe(sol.den * 143n);
+    expect(fisherLess(20, 24, 47, 48)).toBe(143 / 3621);
+  });
+
+  it("stays exact on skewed tables of huge counts: no large logarithms are subtracted", () => {
+    // C(1, 0) · C(N, H) / C(N + 1, H) = (N + 1 − H) / (N + 1) = 2·10^13 / 10^15.
+    expect(fisherLessExact(0, 1, 980_000_000_000_000, 999_999_999_999_999)).toEqual({ num: 20_000_000_000_000n, den: 1_000_000_000_000_000n });
+    expect(Math.abs(fisherLess(0, 1, 980_000_000_000_000, 999_999_999_999_999) - 0.02)).toBeLessThan(1e-12);
+    // Every margin above 500 (summed in floating point), against exact fractions from big-integer binomial sums.
+    expect(fisherLessExact(960, 1000, 980_000_000_000_000, 999_999_999_999_999)).toBeNull();
+    expect(fisherLess(960, 1000, 980_000_000_000_000, 999_999_999_999_999) / 4.3398758947903235e-5).toBeCloseTo(1, 12);
+    expect(fisherLess(930, 1000, 980_000_000_000_000, 999_999_999_999_999) / 7.837662914522942e-19).toBeCloseTo(1, 12);
+  });
+
+  it("is exact where the smallest margin (either side's checks, all hits, all misses) is at most 500", () => {
+    expect(fisherLessExact(24, 30, 48, 48)).not.toBeNull();
+    expect(fisherLessExact(250, 500, 400, 1000)).not.toBeNull();
+    expect(fisherLessExact(250, 501, 400, 1000)).toBeNull();
+    expect(fisherLessExact(600, 1000, 900, 1000)).not.toBeNull();
+    expect(fisherLessExact(599, 1000, 900, 1000)).toBeNull();
+    expect(fisherLessExact(400, 1000, 500, 1000)).toBeNull();
+    expect(fisherLessExact(0, 0, 3, 5)).toEqual({ num: 1n, den: 1n });
+    const exact = fisherLessExact(24, 30, 48, 48)!;
+    expect(exact.num * 564_509n).toBe(exact.den * 1305n);
+  });
+
+  it("agrees with exact big-integer sums on generated tables, on both sides of the 500 margin", () => {
+    const fact: bigint[] = [1n];
+    const choose = (n: number, k: number): bigint => {
+      for (let i = fact.length; i <= n; i += 1) fact.push(fact[i - 1]! * BigInt(i));
+      return fact[n]! / (fact[k]! * fact[n - k]!);
+    };
+    let seed = 11;
+    const next = (bound: number) => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed % bound;
+    };
+    for (let round = 0; round < 60; round += 1) {
+      const n = 1 + next(1200);
+      const N = 1 + next(1200);
+      const h = next(n + 1);
+      const H = next(N + 1);
+      const K = h + H;
+      let num = 0n;
+      for (let x = Math.max(0, K - N); x <= h; x += 1) num += choose(n, x) * choose(N, K - x);
+      const den = choose(n + N, K);
+      const exact = fisherLessExact(h, n, H, N);
+      if (exact !== null) expect(exact.num * den).toBe(num * exact.den);
+      // A 60-bit quotient of the exact fraction, as a reference double.
+      const shift = 60 + den.toString(2).length - (num === 0n ? 0 : num.toString(2).length);
+      const want = num === 0n ? 0 : Number((num << BigInt(shift)) / den) * 2 ** -60 * 2 ** (60 - shift);
+      const got = fisherLess(h, n, H, N);
+      if (want < 1e-300) expect(got).toBeLessThan(1e-300);
+      else expect(got / want).toBeCloseTo(1, 12);
+    }
   });
 
   it("is significant for 0/12 against 12/12", () => {
@@ -535,6 +675,32 @@ describe("degradedClients", () => {
     expect(fisherLess(400, 1000, 600, 1000)).toBeLessThan(0.01);
     const runs = [arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, 400, 1000]]), arm("w/pi", "pi", [[0, 1, 1], [150, 600, 1000]])];
     expect(degraded(runs)).toEqual({ "agent+cliproxyapi": 0 });
+  });
+
+  it("holds the gate strictly and exactly: p = 0.01 is not lower (1/3 against 22/22), p = 3/325 is (1/3 against 23/23)", () => {
+    // In floating point the old sum of logarithms gave 0.009999999999999978 for 3/300.
+    expect(degraded([arm("w/c1", "c1", [[0, 1, 1], [150, 1, 3]]), arm("w/pi", "pi", [[0, 1, 1], [150, 22, 22]])])).toEqual({});
+    expect(degraded([arm("w/c1", "c1", [[0, 1, 1], [150, 1, 3]]), arm("w/pi", "pi", [[0, 1, 1], [150, 23, 23]])])).toEqual({ c1: 0 });
+  });
+
+  it("compares only the timed ages every run of the window checked, not those of each client's runs together", () => {
+    // a's second run never checked 300, so only 150 is common: 24/24 against 12/12. Taken per client, 300 would count
+    // too: 24/30 against 48/48, a drop of exactly 0.2 at p = 1305/564509.
+    const a1 = arm("w/a1", "a", [[0, 1, 1], [150, 12, 12], [300, 0, 6]]);
+    const b = arm("w/b", "b", [[0, 1, 1], [150, 12, 12], [300, 36, 36]]);
+    expect(fisherLess(24, 30, 48, 48)).toBeLessThan(0.01);
+    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12]]), b])).toEqual({});
+    // Once a2 checks 300 too, 300 is common: 24/36 against 48/48, p 1.1e-5.
+    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12], [300, 0, 6]]), b])).toEqual({ a: 150 });
+  });
+
+  it("keeps the drop exact past 2^53: 71,285,715/100,000,001 against 91,285,843/100,000,141 drops just under 0.2", () => {
+    const [h, n, H, N] = [71_285_715, 100_000_001, 91_285_843, 100_000_141];
+    // 5 · (H·n − h·N) = N·n − 1, which floating point rounds up to N·n.
+    expect(5n * (BigInt(H) * BigInt(n) - BigInt(h) * BigInt(N))).toBe(BigInt(N) * BigInt(n) - 1n);
+    expect(5 * (H * n - h * N) >= N * n).toBe(true);
+    expect(fisherLess(h, n, H, N)).toBeLessThan(0.01);
+    expect(degraded([arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, h, n]]), arm("w/pi", "pi", [[0, 1, 1], [150, H, N]])])).toEqual({});
   });
 
   it("looks only at the binding pool's active runs", () => {
