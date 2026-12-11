@@ -45,11 +45,11 @@ describe("the context window", () => {
   const tile = (html: string): string => html.slice(html.indexOf('<div class="tile"><div class="label">Context window'), html.indexOf('<div class="tile"><div class="label">Maximum output'));
   const listOf = (html: string, id: string): string => { const at = html.indexOf(`<div class="warn-tip" id="${id}"`); return html.slice(at, html.indexOf("</div>", at) + 6); };
 
-  it("is labelled Context window and shows safe.input_window.value, at least where at_least, in the tile and in its row", () => {
-    expect(text(strip(tile(page(SOL))))).toBe("Context window at least 921,500 tokens 1,050,000 including the response");
-    expect(text(strip(limits(page(SOL))))).toBe("Limits Limit Value Context window The most input one request can carry, in tokens at least 921,500 tokens 1,050,000 including the response Maximum output The most one response can hold. A maximum, not a default Unknown");
-    expect(text(strip(tile(page(OPUS))))).toBe("Context window 1,000,000 tokens");
-    expect(text(strip(tile(page(window({})))))).toBe("Context window Unknown");
+  it("is labelled Context window and shows safe.input_window.value, at least where at_least, in the tile and in its row, its source and date beside it", () => {
+    expect(text(strip(tile(page(SOL))))).toBe("Context window at least 921,500 tokens Measured · 2026-11-17 1,050,000 including the response");
+    expect(text(strip(limits(page(SOL))))).toBe("Limits Limit Value Source Context window The most input one request can carry, in tokens at least 921,500 tokens 1,050,000 including the response Measured · 2026-11-17 Measured overrides models.dev: 922,000 tokens · overrides pi.dev: 500,000 tokens Maximum output The most one response can hold. A maximum, not a default Unknown —");
+    expect(text(strip(tile(page(OPUS))))).toBe("Context window 1,000,000 tokens models.dev · 2026-11-15 · imported");
+    expect(text(strip(tile(page(window({})))))).toBe("Context window Unknown —");
     for (const html of [page(SOL), page(OPUS)]) expect(html).not.toMatch(/Input window|Largest input|>Documented<|>Measured<\/h3>/);
   });
 
@@ -127,12 +127,16 @@ describe("the safe values of an entry page", () => {
   const page = (safe: SafeValues): string => entryHtml({ summary: { ...base, safe }, provider: index.providers[0]!, model: catalog.lab!.models.m!, today: { date: new Date("2026-11-16T00:00:00Z"), stale_after_days: 90 }, cache_ages_s: CACHE_AGES_S });
   const strip = (html: string): string => html.replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "");
   const text = (html: string): string => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  /** The page without the origin of each value (its line in a tile, its Source cell in a row): the values alone. */
+  const bare = (html: string): string => html.replace(/<div class="origin-line[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<td class="origin-cell[^"]*"[\s\S]*?<\/td>/g, "");
   /** The places a value is printed: the tiles, and the tables of the three topics, without the evidence under them. */
-  const cells = (html: string): string => strip([
+  const origins = (html: string): string => strip([
     html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")),
     html.slice(html.indexOf('<h2 id="price">'), html.indexOf("<h3>Request controls</h3>")),
     html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")),
   ].join(" "));
+  /** The values alone, as `origins` has them without the origin of each. */
+  const cells = (html: string): string => bare(origins(html));
   const signs = (html: string): string[] => [...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1]!);
 
   it("prints providers.dev's reason under a blank, in the tile and in the row, and Not supported for a refused lifetime", () => {
@@ -145,15 +149,17 @@ describe("the safe values of an entry page", () => {
     };
     const html = page(safe);
     const tiles = html.slice(html.indexOf('<div class="tiles'), html.indexOf('<section aria-labelledby="limits">'));
-    expect(tiles).toContain('<div class="foot"><div class="blank-why">Not tested on the login yet.</div></div>');
+    // Under a blank, a dash where no source gives a value, then providers.dev's reason.
+    const dash = '<div class="origin-line none" title="No source states a value.">—</div>';
+    expect(tiles).toContain(`<div class="foot">${dash}<div class="blank-why">Not tested on the login yet.</div></div>`);
     expect(tiles).toContain('<span class="unknown" title="The plan refused a request for the 12-hour lifetime.">Not supported</span>');
-    expect(tiles).toContain('<div class="foot"><div class="blank-why">The plan refused a request for the 12-hour lifetime.</div></div>');
+    expect(tiles).toContain(`<div class="foot">${dash}<div class="blank-why">The plan refused a request for the 12-hour lifetime.</div></div>`);
     const limits = html.slice(html.indexOf('<h2 id="limits">'), html.indexOf("<h3>Limit evaluations"));
-    expect(limits).toContain('<span class="unknown" title="Not tested on the login yet.">Unknown</span></span></span><div class="blank-why">Not tested on the login yet.</div></td>');
+    expect(limits).toContain('<span class="unknown" title="Not tested on the login yet.">Unknown</span></span></span><div class="blank-why">Not tested on the login yet.</div></td><td class="origin-cell span-row" data-label="Source"><span class="muted" title="No source states a value.">—</span></td>');
     const cache = html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>"));
     expect(cache).toContain(">Not supported</span></span></span><div class=\"blank-why\">The plan refused a request for the 12-hour lifetime.</div></td>");
-    // A blank with no reason is Unknown and nothing more.
-    expect(text(cache)).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown Cache lifetime, long");
+    // A blank with no reason is Unknown and a dash for its source, nothing more.
+    expect(text(cache)).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown — Cache lifetime, long");
   });
 
   it("warns on each of the five quantities exactly where its agreement is differ, in its tile and its row; on the price, on the parts of differs", () => {
@@ -166,11 +172,40 @@ describe("the safe values of an entry page", () => {
     expect(signs(page({ ...told, differing: [] }))).toEqual([]);
   });
 
-  it("names no source, basis or date in a cell, whatever the sources and their agreement", () => {
-    for (const html of [page(safeOf(true)), page(safeOf(false))]) {
-      expect(text(cells(html))).not.toMatch(/models\.dev|providers\.dev|pi\.dev|\bpi\b|measured|documented|contradicted|\d{4}-\d\d-\d\d/i);
-      expect(html).not.toMatch(/class="(basis|case|pi-note|pi-line)/);
-    }
+  // The truth standard (2026-12-11) reverses the old rule that a cell named no source: every value now prints its
+  // source, its date and its trust word beside it, and what every other source states of it.
+  it("prints beside every value its source, its date and its trust word, and what every other source states", () => {
+    const agree = page(safeOf(false));
+    // Each tile: the value, then one line with its source and date; an imported one says so.
+    expect(origins(agree).split('<div class="origin-line imported"').length - 1).toBe(5);
+    expect(text(origins(agree))).toMatch(/^Context window 200,000 tokens models\.dev · 2026-11-15 · imported Maximum output 32,000 tokens models\.dev · 2026-11-15 · imported Price \$0\.083333 \/ \$4 Input \/ output, per 1M tokens models\.dev · 2026-11-15 · imported Cache lifetime, short 5 min models\.dev · 2026-11-15 · imported Cache lifetime, long 1 h models\.dev · 2026-11-15 · imported /);
+    // Each row: a Source cell with the source, its date, the trust word, and pi's statement beside it.
+    for (const label of ["Context window", "Maximum output", "Cache lifetime, short", "Cache lifetime, long"]) expect(text(origins(agree)), label).toMatch(new RegExp(`${label} [^·]*? models\\.dev · 2026-11-15 Imported, not checked pi\\.dev agrees`));
+    expect(text(origins(agree))).toContain("Input $0.083333 / 1M tokens models.dev · 2026-11-15 Imported, not checked pi.dev agrees");
+    // Where the sources differ, the value overrides the later source's figure, named beside it as well as in the warning.
+    const differ = text(origins(page(safeOf(true))));
+    expect(differ).toContain("200,000 tokens models.dev · 2026-11-15 Imported, not checked overrides pi.dev: 190,000 tokens");
+    expect(differ).toContain("5 min models.dev · 2026-11-15 Imported, not checked overrides pi.dev: 10 min");
+    expect(differ).toContain("1 h models.dev · 2026-11-15 Imported, not checked overrides pi.dev: No cache");
+    expect(differ).toContain("Input $0.083333 / 1M tokens models.dev · 2026-11-15 Imported, not checked overrides pi.dev: $0.10 / 1M");
+    for (const html of [page(safeOf(true)), agree]) expect(html).not.toMatch(/class="(basis|case|pi-note|pi-line)/);
+  });
+
+  it("names the trust word of each source: Measured, Stated with evidence, Imported, not checked; a dash where no source states a value", () => {
+    const safe = safeOf(false);
+    safe.input_window = number("tokens", [stated("measured", 199000, { client_label: "Requests sent straight to the provider", client_kind: "direct" }), stated("models.dev", 200000)], "agree");
+    safe.max_output = number("tokens", [stated("providers.dev", 32000, { evidence_url: "https://example.com/limits" })], "single");
+    safe.cache_short = number("seconds", [stated("provider-docs", 300)], "single");
+    safe.cache_long = number("seconds", [], "none");
+    const html = origins(page(safe));
+    expect(text(html)).toContain("Context window 199,000 tokens Measured · 2026-11-15 Maximum output 32,000 tokens providers.dev · 2026-11-15 ");
+    expect(text(html)).toContain("199,000 tokens Measured · 2026-11-15 Measured overrides models.dev: 200,000 tokens");
+    expect(text(html)).toContain("32,000 tokens providers.dev · 2026-11-15 Stated with evidence Only source");
+    expect(html).toContain('<a href="https://example.com/limits" rel="noopener">providers.dev</a>');
+    expect(text(html)).toContain("5 min Provider docs · 2026-11-15 Stated with evidence Only source");
+    expect(text(html)).toContain("When the request asks for a longer lifetime Unknown —");
+    expect(html).toContain('<div class="trust measured"');
+    expect(html).toContain('<div class="trust stated"');
   });
 
   it("prints every price with every digit the API states, in a row, a tile and a warning", () => {

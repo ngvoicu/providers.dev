@@ -104,7 +104,10 @@ describe("pi's catalog on an entry's page and in a row", () => {
   const LISTED = ["full", "bare", "agree", "pricey", "nolimit", "zero", "fixed", "plan/sub"];
   const strip = (html: string): string => html.replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "");
   /** The values of a page as a reader sees them, without the lists the warnings open: the tiles and the limits' table. */
-  const values = (html: string): string => text(strip(html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations"))));
+  /** The tiles and the Limits table, the values with where each comes from. */
+  const sourced = (html: string): string => text(strip(html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations"))));
+  /** The same, the values alone: without the origin line of a tile or the Source cell of a row. */
+  const values = (html: string): string => sourced(html.replace(/<div class="origin-line[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<td class="origin-cell[\s\S]*?<\/td>/g, ""));
   /** The list one warning opens. */
   const listOf = (html: string, id: string): string => { const at = html.indexOf(`<div class="warn-tip" id="${id}"`); return at < 0 ? "" : text(html.slice(at, html.indexOf("</div>", at) + 6)).trim(); };
   const lists = (html: string): string[] => [...html.matchAll(/<div class="warn-tip"[\s\S]*?<\/div>/g)].map((match) => match[0]);
@@ -127,13 +130,18 @@ describe("pi's catalog on an entry's page and in a row", () => {
     expect(standingsOf("plan/sub")).toEqual(all("not_compared", [...prices, "cost.tiers"], { context_window: "agrees", max_tokens: "agrees", ...all("silent", lifetimes) }));
   });
 
-  it("pi's figure is the value where pi alone states one, shown unmarked like any other value", () => {
+  it("pi's figure is the value where pi alone states one, named as pi.dev beside it like any other source", () => {
     // nolimit: models.dev states no limit and no price; zero: its limits are 0, which states none (Vercel's Grok Voice).
     expect(values(page("nolimit"))).toContain("Context window 272,000 tokens Maximum output 128,000 tokens Price $1 / $4 Input / output, per 1M tokens");
     expect(values(page("zero"))).toContain("Context window 4,096 tokens Maximum output 4,096 tokens");
     // full: models.dev documents no lifetime; pi's two are the values.
     expect(values(page("full"))).toContain("Cache lifetime, short 5 min Cache lifetime, long 1 h");
     for (const model of ["nolimit", "zero", "full"]) expect(values(page(model)), model).not.toMatch(/pi\.dev|pi's|\bpi\b/);
+    // The truth standard (2026-12-11): beside each value, its source. pi's figure is named pi.dev, with its date and
+    // its trust word, as any other source is; it is not marked otherwise.
+    expect(sourced(page("nolimit"))).toContain("Context window 272,000 tokens pi.dev · 2026-11-12 · imported Maximum output 128,000 tokens pi.dev · 2026-11-12 · imported Price $1 / $4 Input / output, per 1M tokens pi.dev · 2026-11-12 · imported");
+    expect(sourced(page("nolimit"))).toContain("272,000 tokens pi.dev · 2026-11-12 Imported, not checked Only source");
+    expect(sourced(page("full"))).not.toMatch(/pi-note|pi-line|pi-from/);
     // Without pi's data they are unknown, and nothing else of the page moves but the warnings pi's figures made.
     expect(values(page("nolimit", meta(), true))).toContain("Context window Unknown Maximum output Unknown Price Unknown");
     expect(values(page("zero", meta(), true))).toContain("Context window Unknown Maximum output Unknown");
@@ -194,11 +202,11 @@ describe("pi's catalog on an entry's page and in a row", () => {
     for (const model of LISTED) {
       const own = section(page(model));
       expect(own, model).not.toMatch(/id="pi-prices"|Limits and prices|>Cache lifetimes<|No difference/);
-      expect(own, model).toContain('<h2 id="pi">How Pi calls the model</h2>'.slice(0, 0));
+      expect(own, model).toContain('<h2 id="pi">In Pi&#39;s catalog</h2>'.slice(0, 0));
       const block = blockOf(model);
       for (const name of Object.keys(block.compat ?? {})) expect(own.split(`<code>${name}`).length - 1, `${model} ${name}`).toBe(1);
     }
-    expect(page("agree")).toContain('<h2 id="pi">How Pi calls the model</h2>');
+    expect(page("agree")).toContain('<h2 id="pi">In Pi\'s catalog</h2>');
     // The format in plain words and pi's word under them; a format with no words, pi's word alone.
     expect(section(page("agree"))).toContain("Anthropic Messages<div class=\"id\"><code>anthropic-messages</code></div>");
     expect(text(section(page("pricey")))).toMatch(/in words and in Pi's word an-api-without-words Address/);
@@ -238,7 +246,7 @@ describe("pi's catalog on an entry's page and in a row", () => {
     for (const model of LISTED) expect(skeleton(page(model)), model).toEqual(skeleton(page("full")));
     expect(skeleton(page("full"))).toEqual(["In Pi's catalog", "As Pi states it", "Model", "Request format", "Address", "Input", "Reasoning", "Thinking levels", "What the provider accepts", "What Pi does", "Other flags", "Request limits"]);
     const unlisted = section(page("unlisted"));
-    expect(text(unlisted).trim()).toBe("How Pi calls the model Pi's model catalog ( pi.dev/api/models ) does not list this entry.");
+    expect(text(unlisted).trim()).toBe("In Pi's catalog Pi's model catalog ( pi.dev/api/models ) does not list this entry.");
   });
 
   it("dates Pi content from the entry's Pi record, never the feed check or import", () => {
@@ -247,7 +255,10 @@ describe("pi's catalog on an entry's page and in a row", () => {
     expect(fine).toMatch(/>pi\.dev<\/span><span class="muted date" title="Last changed in Pi&#39;s catalog on this date\.">2026-11-12<\/span>/);
     // The check moves with every publication: it is on the home page's footer only (docs/design/static-at-deploy.md).
     expect(fine).not.toMatch(/Last checked|last checked|unchanged since the fetch|2026-11-14/);
-    expect(fine).toContain("It is the last source of each value.");
+    // The pi.dev mark says where Pi's figures are on the page: the Source column, not "the last source of each value".
+    expect(fine).toContain("Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.");
+    expect(text(section(fine))).toContain("Where it states a limit, price or cache lifetime, the Source column of Limits, Price and Prompt caching above lists it as pi.dev");
+    expect(fine).not.toContain("last source of each value");
     expect(fine).not.toContain("failed");
     // A failed import is of the publication, not of the entry: said on the home page's footer only. The page shows the
     // date of its source record, and is the same page whether the last attempt failed or not.
@@ -302,7 +313,7 @@ describe("pi's catalog on an entry's page and in a row", () => {
     // A first import that failed: no snapshot, so nothing is the last good one.
     const failedFirst: MetaPi = { source: "https://pi.dev/api/models", snapshot: null, sync: { last_attempt_at: "2026-11-15T04:17:00.000Z", last_attempt_ok: false, last_error: "pi.dev answered HTTP 503" }, counts: { entries_with_block: 0, left_out_models: 0, unmatched_models: 0 } };
     const unlisted = page("unlisted", failedFirst);
-    expect(text(section(unlisted)).trim()).toBe("How Pi calls the model This dataset is built without Pi's catalog ( pi.dev/api/models ).");
+    expect(text(section(unlisted)).trim()).toBe("In Pi's catalog This dataset is built without Pi's catalog ( pi.dev/api/models ).");
     expect(unlisted).not.toMatch(/last good|failed|2026-11-15/);
     expect(page("full", failedFirst)).not.toMatch(/last good|failed|2026-11-15/);
   });
@@ -336,7 +347,7 @@ describe("pi's catalog on an entry's page and in a row", () => {
 
   it("a row with a block has the pi.dev badge and nothing about differences; a row without one has none", () => {
     const listed = row({ ref: "lab/full", provider: "lab", model: "full", pi: { ref: "lab/full", api: "openai-completions", match: "id", difference_count: 2 } });
-    expect(listed).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. It is the last source of each value.">pi.dev</span>');
+    expect(listed).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.">pi.dev</span>');
     expect(listed).not.toContain("<a class=\"origin");
     expect(listed).not.toMatch(/differ|otherwise|agree/i);
     const paired = row({ ref: "lab/full", provider: "lab", model: "full", pi: { ref: "lab-pi/Full", api: "openai-completions", match: "alias", difference_count: 0 } });

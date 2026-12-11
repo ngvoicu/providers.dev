@@ -78,7 +78,9 @@ describe("pi's catalog on the pages", () => {
     expect(section).toContain(`>${changed}</span> in <a href="https://pi.dev/api/models"`);
     expect(html).not.toMatch(/Last checked|last checked|2026-11-21/);
     expect(section).toContain("Not verified by providers.dev");
-    expect(section).toContain("Its limits, prices and cache lifetimes: the last source of each value above");
+    // Pi's figures are on the page as pi.dev in the Source column; the section says so, and no longer "the last source".
+    expect(section).toContain("Where it states a limit, price or cache lifetime, the Source column of Limits, Price and Prompt caching above lists it as pi.dev");
+    expect(html).not.toContain("last source of each value");
     expect(section).toContain('href="https://pi.dev/models?provider=provider-02"');
     expect(section).toContain("The same provider and model id as this entry.");
     expect(section).not.toContain("The last import");
@@ -86,7 +88,9 @@ describe("pi's catalog on the pages", () => {
     expect(section).not.toMatch(/id="pi-prices"|Limits and prices|>Cache lifetimes<|No difference/);
     // No difference: the mark in the heading says no more than pi.dev, and no value warns.
     expect(html).not.toContain("warn-sign");
-    expect(head).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. It is the last source of each value.">pi.dev</span>');
+    expect(head).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.">pi.dev</span>');
+    // pi agrees on each value it states: the Source column says so.
+    expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toMatch(/Context window The most input one request can carry, in tokens [\d,]+ tokens models\.dev · \d{4}-\d\d-\d\d Imported, not checked pi\.dev agrees/);
     expect(head).toMatch(/>pi\.dev<\/span><span class="muted date" title="[^"]*">2026-11-20<\/span>/);
     expect(head).not.toContain("differ<");
   });
@@ -108,13 +112,18 @@ describe("pi's catalog on the pages", () => {
     expect(listOf("warn-price-input")).toBe("Not all sources agree Input providers.dev $2 / 1M (the value on this page) 2026-11-01 Evidence pi.dev $4 / 1M 2026-11-20 How a value is chosen");
     expect([...html.matchAll(/popovertarget="warn-([^"]+)"/g)].map((match) => match[1])).toEqual(["tile-input_window", "tile-max_output", "tile-price", "row-input_window", "row-max_output", "answer-price", "price-input"]);
     // The values stay the entry's own; pi's cache write is 0, which is not a statement.
-    expect(text(html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")).replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, ""))).toMatch(/^Context window 500,000 tokens Maximum output 5,000 tokens Price \$2 \/ \$16/);
+    expect(text(html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")).replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, ""))).toMatch(/^Context window 500,000 tokens models\.dev · \S+ · imported Maximum output 5,000 tokens models\.dev · \S+ · imported Price \$2 \/ \$16 Input \/ output, per 1M tokens providers\.dev · 2026-11-01/);
+    // Beside each value, pi's other figure, which the value overrides.
+    const read = text(html.replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, ""));
+    expect(read).toContain("500,000 tokens models.dev");
+    expect(read).toContain("overrides pi.dev: 450,000 tokens");
+    expect(read).toContain("Input $2 / 1M tokens providers.dev · 2026-11-01 Stated with evidence overrides pi.dev: $4 / 1M");
     expect(html).not.toContain('popovertarget="warn-price-cache_write"');
     expect(html.replace(/title="[^"]*"/g, "")).not.toMatch(/\bfree\b|pi (?:says|lists) \$0\b/i);
     for (const flag of ["supportsLongCacheRetention", "thinkingFormat"]) expect(section).toContain(`<code>${flag}: `);
   });
 
-  it("every entry page with a block warns where safe.differing says so and nowhere else; a value only pi states is the value, unmarked", async () => {
+  it("every entry page with a block warns where safe.differing says so and nowhere else; a value only pi states is the value, with pi.dev as its source", async () => {
     const { data } = (await (await piApi("/api/v1/entries?provider=provider-02&limit=200")).json() as { data: Summary[] });
     const listed = data.filter((summary) => summary.pi !== null);
     expect(listed.length).toBeGreaterThan(10);
@@ -125,10 +134,14 @@ describe("pi's catalog on the pages", () => {
       expect(html, summary.ref).not.toMatch(/pi-note|pi-line|pi-from|\bpi (?:agrees|says|lists)\b|pi states [$\d]/);
     }
     // model-7 states no limit: pi's 800,000 is its context window, shown like any value; without pi's data, Unknown.
-    const values = (html: string): string => html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")).replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-    const only = values(await piPage("/entries/provider-02/model-7"));
+    const sourced = (html: string): string => html.slice(html.indexOf('<div class="tiles'), html.indexOf("<h3>Limit evaluations")).replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const values = (html: string): string => sourced(html.replace(/<div class="origin-line[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<td class="origin-cell[\s\S]*?<\/td>/g, ""));
+    const seven = await piPage("/entries/provider-02/model-7");
+    const only = values(seven);
     expect(only).toMatch(/^Context window 800,000 tokens/);
     expect(only).not.toMatch(/pi\.dev|\bpi\b/);
+    // Its source is named beside it, as any source is: pi.dev, its date, imported.
+    expect(sourced(seven)).toMatch(/^Context window 800,000 tokens pi\.dev · 2026-11-20 · imported /);
     expect(values((await (await page("/entries/provider-02/model-7")).text()))).toMatch(/^Context window Unknown/);
     // model-0 publishes an output limit of 0, which is none stated: pi's 1,000 is the value.
     expect(values(await piPage("/entries/provider-02/lab/model-0"))).toContain("Maximum output 1,000 tokens");
@@ -139,7 +152,7 @@ describe("pi's catalog on the pages", () => {
       const html = await (await page(`/entries/${ref}`)).text();
       expect(html, ref).not.toMatch(/class="pi-(?:note|only|line|tiers-line)"|pi-tiers-table|class="origin pi"|<span class="warn-src">pi\.dev<\/span>/);
       const { section } = parts(html);
-      expect(section.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), ref).toMatch(/^How Pi calls the model (?:This dataset is built without Pi's catalog|Pi's model catalog does not list this entry)/);
+      expect(section.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim(), ref).toMatch(/^In Pi's catalog (?:This dataset is built without Pi's catalog|Pi's model catalog does not list this entry)/);
     }
   });
 

@@ -1,0 +1,178 @@
+// The truth standard on an entry's page (2026-12-11): beside every safe value, the source it comes from, that source's
+// date and a trust word (Measured; Stated with evidence; Imported, not checked), and what every other source states of
+// it; labels that say what each line under a table is the source of; Pi's section pointing at the Source column; a
+// Provenance row per quantity; and a section Used by that names the three tools that read providers.dev
+// (pi-cache-keeper, pi-provimux, Provimux), never stock Pi, with the values they receive from /api/v2/readings.
+// Read on fixtures, and on the published dataset and the built pages where `npm run data` and `npm run build` have run.
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { beforeAll, describe, expect, it } from "vitest";
+import { readBundle } from "../scripts/lib/bundle-files.ts";
+import { fromBundle, summariesOf } from "../src/core/bundle.ts";
+import { CACHE_AGES_S } from "../src/core/cache.ts";
+import type { ProviderSummary, Summary } from "../src/core/entries.ts";
+import type { Today } from "../src/core/format.ts";
+import type { JsonObject } from "../src/core/merge.ts";
+import { entryHtml } from "../src/core/render/entry.ts";
+import type { Reading } from "../src/core/render/used-by.ts";
+import { otherSources, shortSourceName, TRUST_OF, TRUST_WORDS } from "../src/core/safe-view.ts";
+import type { SafeValue, SourceValue } from "../src/core/safe.ts";
+import type { ReadingJSON } from "../src/core/v2/contract.ts";
+import { ROOT } from "./helpers.ts";
+import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
+
+const text = (html: string): string => html.replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "").replace(/<[^>]+>/g, " ").replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+const sectionOf = (html: string, id: string): string => html.split(`<section aria-labelledby="${id}">`)[1]!.split("</section>")[0]!;
+const today: Today = { date: new Date("2026-12-11T00:00:00Z"), stale_after_days: 90 };
+
+describe("the words of a value's origin", () => {
+  const item = (source: SourceValue["source"], value: number | null, more: Partial<SourceValue> = {}): SourceValue => ({ source, value, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-08", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null, ...more });
+  const safe = (unit: SafeValue["unit"], sources: SourceValue[], at = 0): SafeValue => ({ value: sources[at]?.value ?? null, unit, at_least: false, scope: null, window_tokens: null, source: sources[at]?.source ?? null, date: sources[at]?.date ?? null, agreement: "agree", sources, unknown_reason: null });
+
+  it("has three trust words: Measured; Stated with evidence for providers.dev and the provider's documentation; Imported, not checked for models.dev and pi.dev", () => {
+    expect(Object.fromEntries(Object.entries(TRUST_OF).map(([source, trust]) => [source, TRUST_WORDS[trust]]))).toEqual({
+      measured: "Measured", "providers.dev": "Stated with evidence", "provider-docs": "Stated with evidence", "models.dev": "Imported, not checked", "pi.dev": "Imported, not checked",
+    });
+    const docs = [{ name: "Anthropic's documentation", pages: [{ url: "https://docs.anthropic.com/x" }] }] as unknown as NonNullable<Today["docs"]>;
+    expect(shortSourceName("provider-docs", "https://docs.anthropic.com/x", { docs })).toBe("Anthropic docs");
+    expect(shortSourceName("provider-docs", null, undefined)).toBe("Provider docs");
+  });
+
+  it("says of every other source that it agrees, or what it states that the value overrides; Only source where there is none", () => {
+    expect(otherSources(safe("seconds", [item("models.dev", 300), item("pi.dev", 300)]), today)).toEqual(["pi.dev agrees"]);
+    expect(otherSources(safe("seconds", [item("measured", 1800), item("models.dev", 300)]), today)).toEqual(["overrides models.dev: 5 min"]);
+    expect(otherSources(safe("seconds", [item("models.dev", 0)]), today)).toEqual(["Only source"]);
+    // providers.dev withholds a value models.dev states: the page's Unknown overrides it.
+    expect(otherSources(safe("tokens", [item("providers.dev", null, { withheld: true }), item("models.dev", 128000)]), today)).toEqual(["overrides models.dev: 128,000 tokens"]);
+    // A window first and a cap inside it later: the cap is the value; the window before it is named, not overridden.
+    expect(otherSources(safe("tokens", [item("measured", 1050000, { scope: "window" }), item("models.dev", 922000, { scope: "input" })], 1), today)).toEqual(["Measured: 1,050,000 tokens"]);
+    expect(otherSources(safe("tokens", []), today)).toEqual([]);
+  });
+});
+
+describe("an entry page's origins, labels and Used by, on a publication", () => {
+  let fixture: PagesFixture;
+  let entry: { provider: ProviderSummary; summary: Summary; entry: JsonObject };
+  let reading: Reading;
+  beforeAll(async () => {
+    fixture = await initPagesFixture();
+    entry = (await (await fixture.api("/api/v1/entries/provider-02/lab/model-4")).json() as { data: typeof entry }).data;
+    const readings = (await (await fixture.api("/api/v2/readings/provider-02")).json() as { data: ReadingJSON }).data;
+    reading = readings.readings.find((item) => item.model === "lab/model-4")!;
+  });
+  const render = (more: Partial<Parameters<typeof entryHtml>[0]> = {}): string =>
+    entryHtml({ summary: entry.summary, provider: entry.provider, model: entry.entry, today, cache_ages_s: CACHE_AGES_S, ...more });
+
+  it("names the tools that read providers.dev, never stock Pi, and what they receive for the entry from its provider's readings", async () => {
+    const html = await (await fixture.page("/entries/provider-02/lab/model-4")).text();
+    const used = sectionOf(html, "used-by");
+    expect(html).toContain('<h2 id="used-by">Used by</h2>');
+    for (const tool of ["pi-cache-keeper", "pi-provimux", "Provimux"]) expect(used).toContain(`<th scope="row">${tool}<div class="hint">`);
+    expect(text(used)).toContain("Stock Pi does not read providers.dev. Three tools do, from /api/v2/readings/provider-02 , and only they pass these values on to Pi.");
+    expect(used).not.toMatch(/Pi reads providers\.dev|stock Pi reads/i);
+    // What each writes or reads: pi-cache-keeper into Pi's models.json; pi-provimux and Provimux from the readings.
+    expect(text(used)).toContain("into Pi's models.json");
+    for (const field of ["limits", "pricing", "cache.rely_on_s"]) expect(used).toContain(`<code>${field}</code>`);
+    // The fixture pairs nothing to Pi's own providers.
+    expect(text(used)).toContain("No direct Pi pair. pi-cache-keeper writes nothing for this entry");
+    // The values received, each from the reading, with its stamp.
+    expect(text(used)).toContain("Every value below comes from /api/v2/readings/provider-02 , as the tools read it, with its published source and date.");
+    expect(text(used)).toMatch(/Context window limits\.input_window 500,000 tokens models\.dev · \S+ Imported, not checked/);
+    expect(text(used)).toMatch(/Cache lifetime, short cache\.profiles\["5m"\]\.rely_on_s 5 min models\.dev/);
+    expect(text(used)).toContain("Name name Model 4");
+  });
+
+  it("says when the entry is paired to Pi, and where what the tools receive is not the value the page shows", () => {
+    const paired: Reading = {
+      ...reading,
+      pi: [{ provider: "provider-02", sign_in: "api_key", model: "lab/model-4" }, { provider: "provider-02", sign_in: "login", model: "lab/model-4" }],
+      limits: { ...reading.limits, input_window: 1050000 },
+      limit_notes: { ...reading.limit_notes, input_window: { source: "listing", date: "2026-11-29", at_least: false, reason: null } },
+      cache: { ...reading.cache, regimes: [] },
+    };
+    const used = text(sectionOf(render({ usedBy: { reading: paired } }), "used-by"));
+    expect(used).toContain("Paired to Pi. Pi's provider-02 provider (API key, login), model lab/model-4 . pi-cache-keeper writes the values below into Pi's models.json for it.");
+    expect(used).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked Not the value above: the page shows 500,000 tokens");
+    expect(used).toContain("No request is given this lifetime: no rule of cache.regimes selects it");
+    // Without the readings (a build without /api/v2): the tools and what they read, no values.
+    const bare = text(sectionOf(render(), "used-by"));
+    expect(bare).toContain("pi-cache-keeper");
+    expect(bare).not.toContain("What they receive for this entry");
+  });
+
+  it("prints no bare Source line under a table: each says what it is the source of", async () => {
+    const html = await (await fixture.page("/entries/provider-02/lab/model-4")).text();
+    expect(html).not.toMatch(/>Source: /);
+    const price = sectionOf(html, "price");
+    expect(text(price)).toContain("No evidence recorded for these request controls.");
+    expect(text(price)).not.toContain("Source: Unknown");
+    expect(text(sectionOf(html, "cache"))).toContain("Cache modes from: models.dev");
+    expect(text(sectionOf(html, "cache"))).toContain("No evidence recorded for these retention controls.");
+  });
+
+  it("gives Provenance one row per quantity, with its source and date, then the catalog records", async () => {
+    const html = await (await fixture.page("/entries/provider-02/lab/model-4")).text();
+    const provenance = sectionOf(html, "provenance");
+    expect([...provenance.matchAll(/<th scope="row">([^<]+)/g)].map((match) => match[1])).toEqual(["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long", "Catalog records", "Inherited from", "Corrections", "Evidence"]);
+    expect(text(provenance)).toMatch(/Context window 500,000 tokens models\.dev · \S+ Imported, not checked Only source/);
+    expect(text(provenance)).toContain("Price Unknown —");
+  });
+});
+
+// The published dataset and the built pages, where they exist: the four entries the standard was written on.
+const published = join(ROOT, "data", "published");
+const built = (path: string): string => join(ROOT, "dist", path);
+
+describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("entries/openrouter/~google/gemini-neon-latest.html")))("the built entry pages", () => {
+  const summaries = new Map(summariesOf(fromBundle(readBundle(published))).map((summary) => [summary.ref, summary]));
+  const page = (ref: string): string => readFileSync(built(`entries/${ref}.html`), "utf8");
+  const tiles = (html: string): string => text(html.slice(html.indexOf('<div class="tiles'), html.indexOf('<section aria-labelledby="limits">')));
+  const cacheRows = (html: string): string => text(html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")));
+
+  it("openrouter/~google/gemini-neon-latest: 5 min from models.dev, imported, with its date, beside the value; Used by names the three tools, and Pi's openrouter pair", () => {
+    const short = summaries.get("openrouter/~google/gemini-neon-latest")!.safe.cache_short;
+    expect([short.value, short.source]).toEqual([300, "models.dev"]);
+    const html = page("openrouter/~google/gemini-neon-latest");
+    expect(tiles(html)).toContain(`Cache lifetime, short 5 min models.dev · ${short.date} · imported`);
+    expect(cacheRows(html)).toContain(`5 min models.dev · ${short.date} Imported, not checked`);
+    const used = text(sectionOf(html, "used-by"));
+    expect(used).toMatch(/^Used by Stock Pi does not read providers\.dev\. Three tools do, from \/api\/v2\/readings\/openrouter /);
+    for (const tool of ["pi-cache-keeper", "pi-provimux", "Provimux"]) expect(used).toContain(tool);
+    expect(used).toContain("Paired to Pi. Pi's openrouter provider (API key), model ~google/gemini-neon-latest .");
+    expect(used).toContain(`Cache lifetime, short cache.profiles["5m"].rely_on_s 5 min models.dev · ${short.date} Imported, not checked`);
+    expect(html).not.toContain("last source of each value");
+  });
+
+  it("openai-codex/gpt-6.2-sol: 30 min Measured, with the date of the measurement, beside the value", () => {
+    const short = summaries.get("openai-codex/gpt-6.2-sol")!.safe.cache_short;
+    expect([short.value, short.source]).toEqual([1800, "measured"]);
+    const html = page("openai-codex/gpt-6.2-sol");
+    expect(tiles(html)).toContain(`Cache lifetime, short 30 min Measured · ${short.date}`);
+    expect(cacheRows(html)).toContain(`30 min Measured · ${short.date} Measured`);
+  });
+
+  it("anthropic/claude-opus-5-5: the provider's documentation named with its date, and Pi's anthropic pair", () => {
+    const safe = summaries.get("anthropic/claude-opus-5-5")!.safe;
+    const html = page("anthropic/claude-opus-5-5");
+    expect(safe.input_window.source).toBe("provider-docs");
+    expect(tiles(html)).toContain(`1,000,000 tokens Anthropic docs · ${safe.input_window.date}`);
+    expect(text(sectionOf(html, "limits"))).toContain(`Anthropic docs · ${safe.input_window.date} Stated with evidence`);
+    expect(text(sectionOf(html, "used-by"))).toContain("Paired to Pi. Pi's anthropic provider (API key), model claude-opus-5-5 .");
+  });
+
+  it("google/gemini-4-live-translate: No cache, from models.dev, beside the value", () => {
+    const short = summaries.get("google/gemini-4-live-translate")!.safe.cache_short;
+    expect([short.value, short.source]).toEqual([0, "models.dev"]);
+    const html = page("google/gemini-4-live-translate");
+    expect(tiles(html)).toContain(`Cache lifetime, short No cache models.dev · ${short.date} · imported`);
+    expect(cacheRows(html)).toContain(`No cache models.dev · ${short.date} Imported, not checked`);
+  });
+
+  it("prints no bare Source: Unknown under Price on any of them", () => {
+    for (const ref of ["openrouter/~google/gemini-neon-latest", "openai-codex/gpt-6.2-sol", "anthropic/claude-opus-5-5", "google/gemini-4-live-translate"]) {
+      const html = page(ref);
+      expect(text(sectionOf(html, "price")), ref).not.toContain("Source: Unknown");
+      expect(html, ref).not.toMatch(/>Source: /);
+    }
+  });
+});

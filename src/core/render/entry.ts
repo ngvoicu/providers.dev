@@ -4,7 +4,7 @@ import { calculatorHref, entryHref, escapeHtml as e, exact, introductoryWords, m
 import type { JsonObject } from "../merge.ts";
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
 import type { SafeQuantity } from "../safe.ts";
-import { blankReason, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
+import { blankReason, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
 import { NS, type MetaPi, type ModelExtension } from "../schema.ts";
 import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
 import { sourcesHtml } from "./row.ts";
@@ -12,6 +12,7 @@ import { priceSection } from "./price.ts";
 import { evaluationsTable } from "./evaluations.ts";
 import { requestControlTable, clientDefaultLines, measuredLimitRows, cacheDocumented } from "./controls.ts";
 import { piSection } from "./pi.ts";
+import { usedBySection, type UsedBy } from "./used-by.ts";
 
 function tile(label: string, value: string, foot: string, small = false): string {
   return `<div class="tile"><div class="label">${label}</div><div class="value${small ? " small" : ""}">${value}</div>${foot ? `<div class="foot">${foot}</div>` : ""}</div>`;
@@ -29,6 +30,12 @@ export interface EntryView {
   pi?: MetaPi;
   /** True where the calculator prices a cache strategy for the entry (`pricesCacheStrategy`): its page links to it. */
   calculator?: boolean;
+  /**
+   * The entry as `/api/v2/readings/<provider>` gives it to the tools that read providers.dev (pi-cache-keeper,
+   * pi-provimux, Provimux): its section Used by prints what they receive. Left out: the section names the tools and
+   * what they read, without this entry's values.
+   */
+  usedBy?: UsedBy;
 }
 
 /** What each safe quantity is, under its label in its table: the same words on every entry. */
@@ -40,9 +47,12 @@ const QUANTITY_HINT = {
 } as const;
 
 /**
- * The page of one entry. Each quantity is shown as its safe value and nothing else (`safe` of the summary): in a tile
- * at the top, and in its row of its topic's table, with the warning where its sources disagree. Under each table, the
- * evidence: the limit evaluations, the price's conditions and request controls, the cache evaluations.
+ * The page of one entry. Each quantity is shown as its safe value (`safe` of the summary) with where it comes from: in
+ * a tile at the top, the value and a line with its source and date; in its row of its topic's table, the value, then a
+ * Source column with the source, its date, its trust word and what every other source states; the warning where its
+ * sources disagree. Under each table, the evidence: the limit evaluations, the price's conditions and request
+ * controls, the cache evaluations. Then who reads the entry (Used by), Pi's catalog record, and the provenance of each
+ * value.
  */
 export function entryHtml(view: EntryView): string {
   const { provider, model, today, cache_ages_s } = view;
@@ -77,6 +87,9 @@ export function entryHtml(view: EntryView): string {
   /** A safe value in a tile: the value, then its warning. */
   const tileValue = (quantity: Exclude<SafeQuantity, "price">): string =>
     `<span class="safe-cell">${safeText(safe[quantity])}${safeWarning(safe[quantity], quantity, warnId("tile", quantity), today)}</span>`;
+  /** Under a value in a tile: where it comes from, its source and date. */
+  const tileOrigin = (quantity: Exclude<SafeQuantity, "price">): string => originLine(originOf(safe[quantity]), today);
+  const priceOrigin = originLine(priceOriginOf(safe.price), today);
   /** The price in a tile: text input and output, or the first other charge; whose price it is under it. */
   const priceTile = (): string => {
     const warning = wholePriceWarning(safe.price, warnId("tile", "price"), today);
@@ -92,18 +105,30 @@ export function entryHtml(view: EntryView): string {
         : summary.access === "subscription" && summary.pricing.rules !== null ? `<div title="${e(LISTED_PRICE)}">Listed price</div>` : "";
     if (summary.price_in === null && summary.price_out === null) {
       const other = rules.filter((rule) => rule.when === null && rule.operation === "set").sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
-      if (other) return tile("Price", `<span class="safe-cell"><span>${rateHtml(other)}</span>${warning}</span>`, `${e(meterLabel(other.meter))}${whose}${conditional}`, true);
-      return tile("Price", `<span class="safe-cell">${summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}${warning}</span>`, `${whose}${conditional}`);
+      if (other) return tile("Price", `<span class="safe-cell"><span>${rateHtml(other)}</span>${warning}</span>`, `${e(meterLabel(other.meter))}${priceOrigin}${whose}${conditional}`, true);
+      return tile("Price", `<span class="safe-cell">${summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN}${warning}</span>`, `${priceOrigin}${whose}${conditional}`);
     }
     const side = (value: number | null): string => (value === null ? DASH : usdUnrounded(value));
-    if (ownPrice(summary) && summary.price_in === 0 && summary.price_out === 0) return tile("Price", `<span class="safe-cell">${FREE}${warning}</span>`, `${whose}${conditional}`);
-    return tile("Price", `<span class="safe-cell"><span class="price">${side(summary.price_in)} <span class="unit">/</span> ${side(summary.price_out)}</span>${warning}</span>`, `Input / output, per 1M tokens${whose}${conditional}`);
+    if (ownPrice(summary) && summary.price_in === 0 && summary.price_out === 0) return tile("Price", `<span class="safe-cell">${FREE}${warning}</span>`, `${priceOrigin}${whose}${conditional}`);
+    return tile("Price", `<span class="safe-cell"><span class="price">${side(summary.price_in)} <span class="unit">/</span> ${side(summary.price_out)}</span>${warning}</span>`, `Input / output, per 1M tokens${priceOrigin}${whose}${conditional}`);
   };
-  /** A safe value in its row: the warning first, so that the column's numbers stay aligned on the right. */
+  /** A safe value's Source cell: its source, date and trust word, and what the other sources state. */
+  const sourceCell = (quantity: Exclude<SafeQuantity, "price">): string => originCell(originOf(safe[quantity]), otherSources(safe[quantity], today), today);
+  /** A safe value in its row: the warning first, so that the column's numbers stay aligned on the right; then its source. */
   const row = (quantity: Exclude<SafeQuantity, "price">, more = ""): string =>
-    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${QUANTITY_HINT[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${blankReason(safe[quantity])}${more}</td></tr>`;
+    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${QUANTITY_HINT[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${blankReason(safe[quantity])}${more}</td>${sourceCell(quantity)}</tr>`;
   const valueTable = (head: string, rows: string): string =>
-    `<div class="scroll"><table class="facts safe-facts stack-phone"><thead><tr><th scope="col">${head}</th><th scope="col" class="num">Value</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    `<div class="scroll"><table class="facts safe-facts stack-phone"><thead><tr><th scope="col">${head}</th><th scope="col" class="num">Value</th><th scope="col" class="origin-head">Source</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  /** The value of the price in a line: text input and output per 1M tokens, as the tile has them. */
+  const priceWords = (): string => {
+    if (summary.price_in === null && summary.price_out === null) return summary.pricing.billing === "not_applicable" ? IN_PLAN : UNKNOWN;
+    if (ownPrice(summary) && summary.price_in === 0 && summary.price_out === 0) return FREE;
+    const side = (value: number | null): string => (value === null ? DASH : usdUnrounded(value));
+    return `${side(summary.price_in)} / ${side(summary.price_out)} <span class="unit">input / output, per 1M tokens</span>`;
+  };
+  /** One row of Provenance per quantity: the value, then where it comes from. */
+  const provenanceRow = (quantity: Exclude<SafeQuantity, "price">): string =>
+    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}</th><td data-label="Value">${safeText(safe[quantity])}</td>${sourceCell(quantity)}</tr>`;
 
   return `
 <header class="entry-head">
@@ -119,11 +144,11 @@ export function entryHtml(view: EntryView): string {
 </header>
 
 <div class="tiles tiles-five mt-6">
-  ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), note + blankReason(safe.input_window))}
-  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), blankReason(safe.max_output))}
+  ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), tileOrigin("input_window") + note + blankReason(safe.input_window))}
+  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), tileOrigin("max_output") + blankReason(safe.max_output))}
   ${priceTile()}
-  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), blankReason(safe.cache_short))}
-  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), blankReason(safe.cache_long))}
+  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), tileOrigin("cache_short") + blankReason(safe.cache_short))}
+  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), tileOrigin("cache_long") + blankReason(safe.cache_long))}
 </div>
 
 <section aria-labelledby="limits">
@@ -139,7 +164,7 @@ export function entryHtml(view: EntryView): string {
   <h2 id="price">Price</h2>
   ${priceSection(summary, provider.name, today, rules)}
   <h3>Request controls</h3>
-  ${requestControlTable(summary.request_controls.items.filter((control) => control.id !== "cache.retention"))}
+  ${requestControlTable(summary.request_controls.items.filter((control) => control.id !== "cache.retention"), "Request controls")}
 </section>
 
 <section aria-labelledby="cache">
@@ -151,21 +176,36 @@ export function entryHtml(view: EntryView): string {
   <h3>Cache modes</h3>
   ${cacheDocumented(cache.documented, sourceOf("capabilities.cache", provenance, extension.origin))}
   <h3>Retention</h3>
-  ${requestControlTable(summary.request_controls.items.filter((control) => control.id === "cache.retention"))}
+  ${requestControlTable(summary.request_controls.items.filter((control) => control.id === "cache.retention"), "Retention controls")}
   ${clientDefaultLines(summary.request_controls.items.filter((control) => control.id === "cache.retention"))}
 </section>
 
+<section aria-labelledby="used-by">
+  <h2 id="used-by">Used by</h2>
+  ${usedBySection(summary, provider.id, view.usedBy, today)}
+</section>
+
 <section aria-labelledby="pi">
-  <h2 id="pi">How Pi calls the model</h2>
+  <h2 id="pi">In Pi's catalog</h2>
   ${piSection(extension.pi, summary.changed["pi.dev"], view.pi)}
 </section>
 
 <section aria-labelledby="provenance">
   <h2 id="provenance">Provenance</h2>
-  <div class="scroll"><table class="facts pairs stack-phone">
-    <thead><tr><th scope="col">Provenance</th><th scope="col">Value</th></tr></thead>
+  <div class="scroll"><table class="facts safe-facts provenance-values stack-phone">
+    <thead><tr><th scope="col">Value</th><th scope="col">As published</th><th scope="col" class="origin-head">Source</th></tr></thead>
     <tbody>
-      <tr><th scope="row">Source</th><td>${sources}</td></tr>
+      ${provenanceRow("input_window")}
+      ${provenanceRow("max_output")}
+      <tr><th scope="row">${QUANTITY_LABEL.price}</th><td data-label="Value">${priceWords()}</td>${originCell(priceOriginOf(safe.price), otherPriceSummary(safe.price, today), today)}</tr>
+      ${provenanceRow("cache_short")}
+      ${provenanceRow("cache_long")}
+    </tbody>
+  </table></div>
+  <div class="scroll mt-3"><table class="facts pairs stack-phone">
+    <thead><tr><th scope="col">Record</th><th scope="col">Value</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Catalog records<div class="hint">The catalogs that list this entry, each with the day its record last changed</div></th><td>${sources}</td></tr>
       <tr><th scope="row">Inherited from</th><td>${
         extension.inherited
           ? `<a href="${e(entryHref(extension.inherited.from))}"><code>${e(extension.inherited.from)}</code></a><div class="hint">${extension.inherited.fields.map((field) => `<code>${e(field)}</code>`).join(", ")}</div>`

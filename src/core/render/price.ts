@@ -4,7 +4,7 @@ import type { Condition, PricingRule } from "../policy-contract.ts";
 import { duration, entryHref, dayText, escapeHtml as e, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
 import { ratesAt, visibleIntroductory, type RateInEffect } from "../price-at.ts";
 import type { PricePart } from "../safe.ts";
-import { priceAdditionsNote, priceWarning, warnId, wholePriceWarning } from "../safe-view.ts";
+import { originCell, otherPriceSources, priceAdditionsNote, priceOriginOf, priceWarning, warnId, wholePriceWarning } from "../safe-view.ts";
 import type { PublishedEvidence } from "../schema.ts";
 import { UNKNOWN, DASH, IN_PLAN, LISTED_PRICE, ownPrice, FREE, METER_ORDER, meterLabel, meterRank, PERIOD_LABEL, APPLIES_TO, rateHtml, linkedText, shortUrl } from "./words.ts";
 
@@ -273,7 +273,10 @@ export function priceSection(summary: Summary, providerName: string, today: Toda
       // The base rate, where a dated rule holds: the rate with no condition applied, and the rates keyed by a lifetime.
       const listed = displayRates(base, meter);
       const baseCell = held.size > 0 ? `<td class="num base-rate" data-label="Base rate"><span class="rates">${listed.length ? listed.join("<br>") : absent}</span></td>` : "";
-      return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}</tr>`;
+      // Where the rate comes from: the price's source (a price is taken whole from one source), and what the other
+      // sources state of the same part; a dash where the row has no rate.
+      const source = inEffect.length ? originCell(priceOriginOf(price), part === "input" || part === "output" || part === "cache_read" || part === "cache_write" ? otherPriceSources(price, part, today) : [], today) : originCell({ source: null, date: null, evidence_url: null }, [], today);
+      return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}${source}</tr>`;
     })
     .join("");
   const baseHead = held.size > 0 ? '<th scope="col" class="num" title="The rate with no condition applied: what the dated rates that apply now have replaced or scaled.">Base rate</th>' : "";
@@ -302,7 +305,7 @@ export function priceSection(summary: Summary, providerName: string, today: Toda
     .join("");
   const none = pricing.coverage === "complete" ? "No conditional rates." : pricing.billing === "not_applicable" ? "Not applicable: the entry has no price per token." : "No conditional rates recorded.";
   const ratesWarning = priceWarning(price, ["tiers", "other"], "Conditional rates", warnId("price", "rates"), today);
-  return `<div class="scroll price-card">${priceAnswer(summary, providerName, today)}<table class="facts pairs stack-phone"><thead><tr><th scope="col">Charge</th><th scope="col" class="num">Rate</th>${baseHead}</tr></thead><tbody>${rows}</tbody></table></div>
+  return `<div class="scroll price-card">${priceAnswer(summary, providerName, today)}<table class="facts pairs price-rates stack-phone"><thead><tr><th scope="col">Charge</th><th scope="col" class="num">Rate</th>${baseHead}<th scope="col" class="origin-head">Source</th></tr></thead><tbody>${rows}</tbody></table></div>
 <h3 class="with-warning"><span>Conditional rates</span>${ratesWarning}</h3>
 <div class="scroll"><table class="facts conditional stack-phone"><thead><tr><th scope="col">Condition</th><th scope="col">Rates</th><th scope="col">Applies to</th></tr></thead>${stated + changes || `<tbody><tr class="empty-row"><td colspan="3" class="muted">${none}</td></tr></tbody>`}</table></div>
 <details><summary>Other prices in the source, not shown above (${pricing.unparsed.length})</summary>${pricing.unparsed.length ? `<pre>${e(JSON.stringify(pricing.unparsed, null, 2))}</pre>` : `<p class="muted mt-3">No other prices</p>`}</details>`;

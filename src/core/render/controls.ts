@@ -24,9 +24,11 @@ const CONTROL_LABEL: Record<string, string> = { "cache.retention": "Cache retent
 
 /**
  * What a request can set, one row per control. The same columns on every entry: a control nobody documented says
- * Unknown in each of them. The sources of the rows are named under the table.
+ * Unknown in each of them. The sources of the rows are named under the table, as the sources of `what` ("Request
+ * controls from: …"), or that none is recorded: never a bare "Source", which a reader would take for the source of the
+ * table above it.
  */
-export function requestControlTable(controls: RequestControl[]): string {
+export function requestControlTable(controls: RequestControl[], what = "Request controls"): string {
   const rows = controls.map((control) => {
     const support = { supported: "Supported", unsupported: "Unsupported", unknown: UNKNOWN }[control.support];
     const absent = control.support === "unsupported" ? NOT_APPLICABLE : UNKNOWN;
@@ -45,7 +47,7 @@ export function requestControlTable(controls: RequestControl[]): string {
   const sources = controls.flatMap((control) => control.evidence).filter((item, at, all) => all.findIndex((other) => other.url === item.url && other.date === item.date) === at);
   const source = sources.map((item) => `<a href="${e(item.url)}" rel="noopener" title="${e(item.note)}">${e(shortUrl(item.url))}</a>${item.date ? ` <span class="date">${e(item.date)}</span>` : ""}`).join(" · ");
   return `<div class="scroll"><table class="facts controls stack-phone"><thead><tr><th scope="col">Control</th><th scope="col">Support</th><th scope="col">Request field</th><th scope="col">Accepted values</th><th scope="col">Default</th><th scope="col">Conditions</th></tr></thead><tbody>${rows}</tbody></table></div>
-<p class="hint">Source: ${source || UNKNOWN}</p>`;
+<p class="hint controls-from">${source ? `${e(what)} from: ${source}` : `No evidence recorded for these ${e(what.toLowerCase())}.`}</p>`;
 }
 
 /** A lifetime in seconds as words: 3600 -> "1 hour", 300 -> "5 minutes". */
@@ -81,7 +83,7 @@ export function clientDefaultLines(controls: RequestControl[]): string {
     }).join("");
     const sources = [...client.evidence, ...client.gateways.flatMap((gateway) => gateway.evidence)].map((item) => `<a href="${e(item.url)}" rel="noopener" title="${e(item.note)}">${e(shortUrl(item.url))}</a>${item.date ? ` <span class="date">${e(item.date)}</span>` : ""}`).join(" · ");
     return `<p class="client-default">${e(client.name)}: ${included} on included usage, ${credits} on credits (main conversation).${gateways}</p>
-<p class="hint">Source: ${sources}</p>`;
+<p class="hint">${e(client.name)}'s defaults from: ${sources}</p>`;
   }).join("");
 }
 
@@ -122,5 +124,5 @@ export function cacheDocumented(documented: CacheDocumentation, source: string):
 </tr>`;
   });
   return `<div class="scroll"><table class="facts stack-phone"><thead><tr><th scope="col">Mode</th><th scope="col">Supported</th><th scope="col" class="num">Min. tokens</th><th scope="col" class="num">Breakpoints</th><th scope="col">Targets</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>
-<p class="hint">Source: ${source} · <a href="/docs/methodology/#caching">Cache modes</a></p>`;
+<p class="hint">Cache modes from: ${source} · <a href="/docs/methodology/#caching">How cache modes are read</a></p>`;
 }

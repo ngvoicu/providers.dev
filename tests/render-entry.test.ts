@@ -76,13 +76,15 @@ describe("the entry page", () => {
 
   it("has the same sections, tables and rows whatever is known about the entry", () => {
     const bare = skeleton(pages.bare);
-    expect(bare.filter((item) => item.startsWith("h"))).toEqual(["h2 Limits", "h3 Limit evaluations tokens", "h2 Price", "h3 Conditional rates", "h3 Request controls", "h2 Prompt caching", "h3 Cache evaluations", "h3 Cache modes", "h3 Retention", "h2 How Pi calls the model", "h2 Provenance", "h2 Data"]);
+    expect(bare.filter((item) => item.startsWith("h"))).toEqual(["h2 Limits", "h3 Limit evaluations tokens", "h2 Price", "h3 Conditional rates", "h3 Request controls", "h2 Prompt caching", "h3 Cache evaluations", "h3 Cache modes", "h3 Retention", "h2 Used by", "h2 In Pi's catalog", "h2 Provenance", "h2 Data"]);
     // One row per quantity, its safe value: one window, "Context window", and no row of documented or measured figures.
     expect(bare.filter((item) => item.startsWith("row"))).toEqual([
       "row Context window", "row Maximum output",
       "row Input", "row Output", "row Reasoning output", "row Cache read", "row Cache write",
       "row Service tier", "row Cache lifetime, short", "row Cache lifetime, long", "row Automatic implicit", "row Manual explicit", "row Cache retention",
-      "row Source", "row Inherited from", "row Corrections", "row Evidence",
+      "row pi-cache-keeper", "row pi-provimux", "row Provimux",
+      "row Context window", "row Maximum output", "row Price", "row Cache lifetime, short", "row Cache lifetime, long",
+      "row Catalog records", "row Inherited from", "row Corrections", "row Evidence",
     ]);
     // Five tiles, one per safe value.
     expect([...pages.bare.matchAll(/<div class="tile"><div class="label">([^<]+)</g)].map((match) => match[1])).toEqual(["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long"]);

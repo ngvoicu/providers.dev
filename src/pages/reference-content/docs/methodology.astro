@@ -48,9 +48,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>API price.</strong> The reference price of the same model's API entry, carried by a subscription entry whose vendor publishes no per-use price of its own, and marked "API price". It is the only value an entry takes from another one (see <a href="#prices">Prices</a>).</li>
     </ul>
     <p>
-      A page shows one value per quantity, chosen from these sources by one rule (see <a href="#safe-values">One value per quantity</a>). It does not say which source the value
-      is from, and shows no date beside it. Where the sources that state a value do not agree, a warning sign beside the value opens what each of them states, with its date.
-      The API keeps every source: the value, its source, and each source's own statement beside it.
+      A page shows one value per quantity, chosen from these sources by one rule (see <a href="#safe-values">One value per quantity</a>). Beside every value it names the
+      source the value is from and that source's date, with one of three words: <em>Measured</em> (providers.dev ran the test), <em>Stated with evidence</em> (providers.dev or
+      the provider's documentation) or <em>Imported, not checked</em> (models.dev or Pi's catalog). Each row of an entry's tables also says what every other source states:
+      that it agrees, or the value the shown one overrides. Where the sources that state a value do not agree, a warning sign beside the value opens what each of them states,
+      with its date. The API keeps every source: the value, its source, and each source's own statement beside it.
     </p>
     <p>
       providers.dev takes no payment for listing, correcting or measuring an entry. A provider may supply documentation, or access for a measurement; the result is published
@@ -383,8 +385,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     </p>
     <p>
       Pi is the last of the four sources of a value (see <a href="#safe-values">One value per quantity</a>). Its context window, maximum output, prices and cache lifetimes
-      become the value of an entry only where no other source states one; there they are shown unmarked, like any other value, and the API names Pi as the source. Where Pi
-      states a value otherwise than another source, the value's warning shows Pi's figure beside the others'. Pi's figures are never written into <code>limit</code>,{" "}
+      become the value of an entry only where no other source states one; there the page names pi.dev as the value's source, as the API does. Where Pi
+      states a value otherwise than another source, the value's Source column and its warning show Pi's figure beside the others'. Pi's figures are never written into <code>limit</code>,{" "}
       <code>cost</code> or <code>capabilities</code>, and no value another source states changes with or without Pi's data.
     </p>
     <p>
@@ -400,10 +402,16 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       new to Pi's catalog is listed as not matched yet until it is. Where the pairing is written, Pi's import follows it too: the Pi data of an entry is
       that of the Pi provider it pairs, so Pi's <code>zai</code>, which sends to Z.AI's coding plan, is read beside <code>zai-coding-plan</code>.
     </p>
-    <h3>How Pi calls the model</h3>
+    <p>
+      Pi itself does not read providers.dev. Three tools do, from <a href="/docs/api/"><code>/api/v2/readings/&lt;provider&gt;</code></a>: pi-cache-keeper, a Pi extension, writes
+      the context window, maximum output, price and cache lifetimes of a model of Pi's own providers into Pi's <code>models.json</code>; pi-provimux, a Pi extension, registers
+      the models of Provimux in Pi from the entries they route to; and Provimux, the gateway, prices its Savings receipts and shows the limits in its Console. An entry's page
+      names them under <em>Used by</em>, with the entry's pairing to Pi's own providers and the values they receive for it, each with its source and date.
+    </p>
+    <h3>In Pi's catalog</h3>
     <ul>
       <li>
-        The section <em>How Pi calls the model</em> of an entry's page holds what only Pi returns, as Pi states it: Pi's name for the model, the request format in words and in Pi's word,
+        The section <em>In Pi's catalog</em> of an entry's page holds what only Pi returns, as Pi states it: Pi's name for the model, the request format in words and in Pi's word,
         the address, what Pi sends, whether Pi treats the model as one that reasons, the thinking levels with the value Pi sends for each (not the provider's list of effort values), Pi's
         flags in three groups, and the request limits. None of it becomes a value of providers.dev's: Pi's catalog names no source, and a flag speaks of one request format at Pi's address.
       </li>

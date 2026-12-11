@@ -112,12 +112,15 @@ describe("devin/swe-2 and devin/swe-2-1: Devin's list price, from Devin's models
     const page = readFileSync(join(built, `${id}.md`), "utf8");
     const price = page.slice(page.indexOf("## Price"), page.indexOf("## Prompt caching"));
     const [input, output, read] = expected.list.map((amount) => `$${amount.toFixed(amount < 1 ? 2 : 0)}`);
-    expect(page).toContain(`- Price\n  ${input} / ${output}\n  Input / output, per 1M tokens\n  Provider's price\n`);
+    // The tile: the price, what it is, its source and date (providers.dev, with Devin's page as its evidence), whose it is.
+    expect(page).toMatch(new RegExp(`- Price\\n  \\${input} / \\${output}\\n  Input / output, per 1M tokens\\n  providers\\.dev · \\d{4}-\\d\\d-\\d\\d\\n  Provider's price\\n`));
     expect(page).toContain(`price ${input} / ${output} per 1M input / output tokens (the provider's price)`);
     expect(price).toContain(`[docs.devin.ai/desktop/models](${DOCS})`);
     expect(price.split("\n").slice(2, 5)).toEqual([`${input} input · ${output} output per 1M tokens`, "", "Devin's own price for this entry"]);
-    expect(price).toContain(`| Input | ${input} / 1M tokens |`);
-    expect(price).toContain(`| Cache read | ${read} / 1M tokens |`);
+    // Each charge, its rate, and its Source: providers.dev, linked to Devin's page, stated with evidence.
+    expect(price).toContain(`| Input | ${input} / 1M tokens | [providers.dev](${DOCS}) · `);
+    expect(price).toContain(`| Cache read | ${read} / 1M tokens | [providers.dev](${DOCS}) · `);
+    expect(price).toContain("<br>Stated with evidence<br>Only source |");
     // Free and dated words only in the quoted evidence: none in the headline or the tables.
     const shown = [...price.split("\n").slice(0, 5), price.slice(price.indexOf("| Charge"))].join("\n");
     expect(shown).not.toMatch(/Free|until 20|Then |From 20\d\d-\d\d-\d\d|Next|Applies now|Replaced/);

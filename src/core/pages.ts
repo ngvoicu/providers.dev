@@ -21,6 +21,7 @@ import { fillShell, PAGE_SHELL } from "./page-shell.ts";
 import { PROOF, PROOF_DESCRIPTION, PROOF_TITLE, proofHtml } from "./proof-view.ts";
 import { parseQuery, serializeQuery, SITE_DEFAULT } from "./query.ts";
 import { entryHtml } from "./render/entry.ts";
+import type { Reading, UsedBy } from "./render/used-by.ts";
 import { piRechecked } from "./render/words.ts";
 import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, workdayIndexHtml, workdayMethodHtml, workdayRunHref, workdayRunHtml, type WorkdayNames } from "./workday-view.ts";
 import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
@@ -28,7 +29,7 @@ import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
 import type { Meta } from "./schema.ts";
 import type { DevinPageCheckSnapshot } from "./devin-check.ts";
-import type { EntryJSON } from "./v2/contract.ts";
+import type { EntryJSON, ReadingJSON } from "./v2/contract.ts";
 import { proofDataset } from "./v2/proof-api.ts";
 import { buildProofReport } from "./v2/proof-report.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
@@ -81,6 +82,33 @@ const RAW_JSON_FOLDS = new Set(["Show the full entry as published", "Response sc
 
 /** What a page is before its shell: its status, the meta of the publication it read, and what it shows. */
 interface Made { status: number; meta: Meta | undefined; view: View }
+
+/**
+ * The entries' readings of a provider's `/api/v2/readings/<provider>`, by model, kept for the few providers read last:
+ * the build makes an entry page after another, a provider's together, and each reads its provider's readings for its
+ * section Used by. Null where the publication answers no readings for the provider.
+ */
+const READINGS_KEPT = 4;
+const readingsKept = new WeakMap<PageDeps, Map<string, Promise<Map<string, Reading> | null>>>();
+function entryReadings(deps: PageDeps, provider: string): Promise<Map<string, Reading> | null> {
+  const kept = readingsKept.get(deps) ?? new Map<string, Promise<Map<string, Reading> | null>>();
+  readingsKept.set(deps, kept);
+  const found = kept.get(provider);
+  if (found) {
+    kept.delete(provider);
+    kept.set(provider, found);
+    return found;
+  }
+  const read = (async () => {
+    const response = await deps.api(`/api/v2/readings/${provider}`);
+    if (!response.ok) return null;
+    const { data } = await response.json() as { data: ReadingJSON };
+    return new Map(data.readings.filter((reading) => reading.entry).map((reading) => [reading.model, reading]));
+  })();
+  kept.set(provider, read);
+  while (kept.size > READINGS_KEPT) kept.delete(kept.keys().next().value!);
+  return read;
+}
 
 /** The maker of the pages of one publication: the page at an address, from the API's answers only. */
 function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
@@ -187,7 +215,10 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         const v2 = await deps.api(`/api/v2${canonical}`);
         const priced = v2.ok ? await v2.json() as { meta: { generated_at: string }; data: EntryJSON } : null;
         const calculator = priced !== null && pricesCacheStrategy(priced.data, priced.meta.generated_at);
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        // What the tools that read providers.dev receive for the entry: its reading in /api/v2/readings/<provider>.
+        const readings = priced === null ? null : await entryReadings(deps, summary.provider);
+        const usedBy: UsedBy | undefined = readings === null ? undefined : { reading: readings.get(summary.model) ?? null };
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator, ...(usedBy ? { usedBy } : {}) }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),

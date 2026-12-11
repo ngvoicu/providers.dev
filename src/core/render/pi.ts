@@ -6,9 +6,9 @@ import type { MetaPi } from "../schema.ts";
 import { copyButton, importedChangedTitle, shortUrl } from "./words.ts";
 
 // ---- pi's catalog: `providers_dev.pi` of an entry and `pi` of /api/v1/meta, as the API publishes them: what only pi
-// returns, printed as the block has it. pi's limits, prices and lifetimes are statements of the safe values, and the
-// page shows them only in a value's warning, or as the value where pi alone states one. What pi does not state says
-// so, never "no": a flag absent from `compat` is not false.
+// returns, printed as the block has it. pi's limits, prices and lifetimes are statements of the safe values: the page
+// names them as pi.dev in the Source column of Limits, Price and Prompt caching, and in a value's warning. What pi does
+// not state says so, never "no": a flag absent from `compat` is not false.
 
 const NOT_STATED = '<span class="unknown" title="Pi\'s catalog does not state it.">Not stated</span>';
 
@@ -94,7 +94,7 @@ export function piSection(block: PiBlock | null, changed: string | null, meta: M
   }
   const dated = changed === null ? `<span>From ${source}</span>` : `<span>Last changed <span class="date" title="${e(importedChangedTitle("pi.dev", changed))}">${e(changed)}</span> in ${source}</span>`;
   const list = `https://pi.dev/models?provider=${encodeURIComponent(block.provider)}`;
-  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${dated}<span>Not verified by providers.dev</span><span>Its limits, prices and cache lifetimes: the last source of each value above</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
+  return `<p class="pi-facts"><span class="origin pi" title="Pi's model catalog, a second source imported beside models.dev.">pi.dev</span>${dated}<span>Not verified by providers.dev</span><span>Where it states a limit, price or cache lifetime, the Source column of Limits, Price and Prompt caching above lists it as pi.dev</span><span><a href="${e(list)}" rel="noopener">Pi's list for <code>${e(block.provider)}</code></a></span></p>
 ${piCallTable(block)}
 <p class="hint"><a href="/docs/methodology/#pi">How Pi's catalog is used</a></p>`;
 }

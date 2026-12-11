@@ -1,0 +1,182 @@
+// "Used by" on an entry's page: who reads the entry from providers.dev, and what they receive for it. Stock Pi never
+// calls providers.dev. Three tools do, and only through `/api/v2/readings/<provider>`: pi-cache-keeper (it writes the
+// values of a model of Pi's own providers into Pi's models.json), pi-provimux (it registers the models of Provimux in
+// Pi) and Provimux (the gateway). The values are printed as that reading has them, each with its published stamp, and
+// where one is not the value the page shows above, the row says so. Nothing here re-ranks a source or works out a value.
+import type { Summary } from "../entries.ts";
+import { duration, escapeHtml as e, exact, plural, usdUnrounded, type Today } from "../format.ts";
+import { lifetimeWords, originCell, originOf, priceOriginOf, safeText, type Origin } from "../safe-view.ts";
+import { VALUE_SOURCES, type SafeValue, type ValueSource } from "../safe.ts";
+import type { ReadingJSON } from "../v2/contract.ts";
+
+/** One reading of `/api/v2/readings/<provider>`: an entry, or a model only the provider's listing names. */
+export type Reading = ReadingJSON["readings"][number];
+type Stamp = Reading["pricing"]["stamp"];
+
+/** What the page knows of the entry's reading in `/api/v2/readings/<provider>`, the address the tools read. */
+export interface UsedBy {
+  /** The entry's reading in `/api/v2/readings/<provider>`; null where the readings hold none for it. */
+  reading: Reading | null;
+}
+
+const SIGN_IN = { api_key: "API key", login: "login" } as const;
+
+/** The three tools, what each reads of a reading and what it does with it. The same words on every entry. */
+const TOOLS = [
+  {
+    name: "pi-cache-keeper",
+    kind: "Pi extension, for Pi's own providers",
+    does: "Writes the context window (<code>contextWindow</code>), the maximum output (<code>maxTokens</code>), the price (<code>cost</code>, where all four text rates are known) and the cache lifetimes (<code>promptCache</code>) into Pi's <code>models.json</code>, and drives Pi's cache countdown, compaction and keep-warm from them.",
+  },
+  {
+    name: "pi-provimux",
+    kind: "Pi extension, for models through Provimux",
+    does: "Registers each Provimux model in Pi from the entries it routes to: <code>limits</code>, <code>pricing</code>, the effort levels, the service tiers and the name, and <code>cache.rely_on_s</code> as <code>promptCache</code> only where the gateway adds that lifetime.",
+  },
+  {
+    name: "Provimux",
+    kind: "Gateway",
+    does: "Records which entry answered a request, prices Savings receipts from <code>pricing</code> (keeping its source and date), shows <code>limits</code> in the Console's model routes, and keeps a copy of the readings for pi-provimux.",
+  },
+] as const;
+
+/** Where the entry stands with Pi's own providers: the pairs of its reading (`pi`), or none. */
+function pairing(reading: Reading | null): string {
+  if (reading === null) return '<span class="muted">Not in this build\'s readings</span>';
+  if (reading.pi.length === 0) return "<strong>No direct Pi pair.</strong> pi-cache-keeper writes nothing for this entry; it reaches Pi only as a Provimux model, through pi-provimux.";
+  // One line per Pi model, with every way of signing in that reaches it.
+  const models = new Map<string, { provider: string; model: string; ways: string[] }>();
+  for (const pair of reading.pi) {
+    const key = `${pair.provider}\n${pair.model}`;
+    const item = models.get(key) ?? { provider: pair.provider, model: pair.model, ways: [] };
+    item.ways.push(SIGN_IN[pair.sign_in]);
+    models.set(key, item);
+  }
+  const lines = [...models.values()].map((item) => `Pi's <code>${e(item.provider)}</code> provider (${e(item.ways.join(", "))}), model <code>${e(item.model)}</code>`);
+  return `<strong>Paired to Pi.</strong> ${lines.join("; ")}. pi-cache-keeper writes the values below into Pi's <code>models.json</code> for ${lines.length === 1 ? "it" : "them"}.`;
+}
+
+const LISTING = { name: "Provider's model listing", title: "Imported, not checked: the provider's own model listing, which is not a source of a safe value." };
+
+/**
+ * The Source cell of a value as the reading stamps it: a source of the page's, or the provider's model listing. `page`
+ * is the origin of the page's own value: where the stamp names the same source, its evidence names the provider's
+ * documentation as the page does ("Anthropic docs").
+ */
+function stampCell(stamp: Stamp, notes: readonly string[], today: Today, page?: Origin): string {
+  if (stamp.source === "listing") {
+    const date = stamp.date === null ? '<span class="date muted">date unknown</span>' : `<span class="date">${e(stamp.date)}</span>`;
+    return `<td class="origin-cell span-row" data-label="Source"><div class="origin-main"><span class="origin-src">${LISTING.name}</span> · ${date}</div><div class="trust imported" title="${e(LISTING.title)}">Imported, not checked</div>${notes.length ? `<div class="origin-others">${notes.join(" · ")}</div>` : ""}</td>`;
+  }
+  const source = stamp.source !== null && (VALUE_SOURCES as readonly string[]).includes(stamp.source) ? (stamp.source as ValueSource) : null;
+  const origin: Origin = { source, date: stamp.date, evidence_url: page && page.source === source ? page.evidence_url : null };
+  if (source === null && notes.length) return `<td class="origin-cell span-row" data-label="Source"><span class="muted">—</span><div class="origin-others">${notes.join(" · ")}</div></td>`;
+  return originCell(origin, notes, today);
+}
+
+/** A token limit as received: "1,048,576 tokens", "at least 921,511 tokens", Unknown. */
+const tokens = (value: number | null, atLeast: boolean): string => (value === null ? '<span class="unknown">Unknown</span>' : `${atLeast ? '<span class="bound">at least</span> ' : ""}${exact(value)} <span class="unit">tokens</span>`);
+
+/** Where a received value is not the value the page shows above: what the page shows. */
+const notOnPage = (page: SafeValue): string => `<span class="differs">Not the value above: the page shows ${page.value === null ? "Unknown" : safeText(page).replace(/<[^>]+>/g, "")}</span>`;
+
+/** The words of the request facts a price rule is keyed by. */
+const FACT_WORDS: Readonly<Record<string, string>> = {
+  billing_mode: "billing", api: "API", service_tier: "service tier", batch: "batch", context_tokens_gt: "context size", region: "region",
+  cache_hint: "cache lifetime asked", request_option: "request option", utc_window: "time of day", date_range: "date",
+};
+
+/** A text rate card: "Input $3 · Output $15 · Cache read $0.15 · Cache write $0.083333", per 1M tokens. */
+function card(value: NonNullable<Reading["pricing"]["rates"]["text"][number]["value"]>): string {
+  const money = (amount: number | null): string => (amount === null ? "Unknown" : usdUnrounded(amount));
+  const writes = Object.entries(value.cache_write);
+  const write = writes.length === 0 ? "" : ` · Cache write ${writes.map(([key, amount]) => `${money(amount)}${key === "*" ? "" : ` (${e(key)})`}`).join(", ")}`;
+  return `Input ${money(value.input)} · Output ${money(value.output)} · Cache read ${money(value.cache_read)}${write} <span class="unit">per 1M tokens</span>`;
+}
+
+/**
+ * The price as received: one card where the text price has one rule for every request, else how many rules and by
+ * what; the other meters (audio, image, web search) counted after it.
+ */
+function priceText(reading: Reading): string {
+  const { text, other } = reading.pricing.rates;
+  const meters = plural(other.length, "other meter");
+  if (text.length === 0) return other.length ? `No text rate; ${meters}: the rates of Price above` : '<span class="unknown">No rate</span>';
+  const only = text[0]!;
+  if (text.length === 1 && Object.keys(only.when).length === 0) {
+    const value = only.value === null ? '<span class="unknown">No text rate</span>' : card(only.value);
+    return other.length ? `${value}; ${meters}: the rates of Price above` : value;
+  }
+  const keys = [...new Set(text.flatMap((rule) => Object.keys(rule.when)))].map((key) => FACT_WORDS[key] ?? key);
+  return `${plural(text.length, "text rate rule")}, by ${e(keys.join(", "))}${other.length ? `, and ${meters}` : ""}: the rates of Price above`;
+}
+
+/** A cache profile as received: its lifetime, a client's own lifetime, and whether any request is given it. */
+function lifetimeRow(reading: Reading, kind: "short" | "long", page: SafeValue, today: Today): string {
+  const label = kind === "short" ? "Cache lifetime, short" : "Cache lifetime, long";
+  const id = kind === "short" ? reading.cache.short_profile : reading.cache.long_profile;
+  const profile = id === null ? undefined : reading.cache.profiles[id];
+  const field = id === null ? `<code>cache.${kind}_profile</code>` : `<code>cache.profiles["${e(id)}"].rely_on_s</code>`;
+  if (!profile) {
+    const notes = page.value === null ? [] : [notOnPage(page)];
+    return `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received"><span class="unknown">Unknown</span></td>${stampCell({ source: null, date: null }, notes, today)}</tr>`;
+  }
+  const seconds = profile.rely_on_s;
+  const value = seconds === null ? '<span class="unknown">Unknown</span>' : `<span title="${exact(seconds)} s">${lifetimeWords(seconds, profile.stamp.source)}</span>`;
+  const through = Object.entries(profile.through).map(([client, s]) => `<div class="hint">Through <code>${e(client)}</code>: ${e(duration(s))}</div>`).join("");
+  const notes: string[] = [];
+  if (seconds !== null && seconds > 0 && !reading.cache.regimes.some((rule) => rule.value === id)) notes.push('<span class="differs">No request is given this lifetime: no rule of <code>cache.regimes</code> selects it</span>');
+  if (seconds !== page.value) notes.push(notOnPage(page));
+  return `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received">${value}${through}</td>${stampCell(profile.stamp, notes, today, originOf(page))}</tr>`;
+}
+
+/** The effort levels as received: one list where every API has the same, else a list per API. */
+function effortText(reading: Reading): string {
+  const apis = Object.entries(reading.apis);
+  const said = (levels: readonly string[] | null): string => (levels === null || levels.length === 0 ? "None stated" : levels.map((level) => `<code>${e(level)}</code>`).join(", "));
+  if (apis.length === 0) return '<span class="unknown">None stated</span>';
+  const lists = new Set(apis.map(([, api]) => JSON.stringify(api.effort_levels)));
+  if (lists.size === 1) return said(apis[0]![1].effort_levels);
+  return apis.map(([name, api]) => `<div><code>${e(name)}</code>: ${said(api.effort_levels)}</div>`).join("");
+}
+
+/** The values the three tools receive for the entry, as its reading has them. */
+function valuesTable(reading: Reading, summary: Pick<Summary, "safe">, today: Today): string {
+  const safe = summary.safe;
+  const limit = (key: "input_window" | "max_output", label: string): string => {
+    const note = reading.limit_notes[key];
+    const notes = reading.limits[key] !== safe[key].value ? [notOnPage(safe[key])] : [];
+    return `<tr><th scope="row">${label}<div class="hint"><code>limits.${key}</code></div></th><td data-label="Received">${tokens(reading.limits[key], note.at_least)}</td>${stampCell(note, notes, today, originOf(safe[key]))}</tr>`;
+  };
+  const priceNotes = reading.pricing.stamp.source !== safe.price.source ? [`<span class="differs">Not the source above: the page's price is from ${e(safe.price.source ?? "no source")}</span>`] : [];
+  const tiers = reading.controls.service_tier.options?.map((option) => `<code>${e(option.value)}</code>`).join(", ");
+  const plain = (label: string, field: string, value: string): string => `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received">${value}</td><td class="origin-cell span-row" data-label="Source"><span class="muted" title="One source, not one of the five safe values.">—</span></td></tr>`;
+  return `<div class="scroll"><table class="facts safe-facts used-by-values stack-phone"><thead><tr><th scope="col">Value</th><th scope="col">Received</th><th scope="col" class="origin-head">Source</th></tr></thead><tbody>
+${limit("input_window", "Context window")}
+${limit("max_output", "Maximum output")}
+<tr><th scope="row">Price<div class="hint"><code>pricing.rates</code>, <code>pricing.stamp</code></div></th><td data-label="Received">${priceText(reading)}</td>${stampCell(reading.pricing.stamp, priceNotes, today, priceOriginOf(safe.price))}</tr>
+${lifetimeRow(reading, "short", safe.cache_short, today)}
+${lifetimeRow(reading, "long", safe.cache_long, today)}
+${plain("Effort levels", "<code>apis.*.effort_levels</code>", effortText(reading))}
+${plain("Service tiers", "<code>controls.service_tier</code>", tiers || '<span class="unknown">None stated</span>')}
+${plain("Name", "<code>name</code>", e(reading.name))}
+</tbody></table></div>`;
+}
+
+/**
+ * The section Used by of an entry's page: that stock Pi does not read providers.dev; the three tools that do, what each
+ * reads and does, and the entry's pairing with Pi's own providers; then the values they receive for the entry, from
+ * `/api/v2/readings/<provider>`. `usedBy` left out (a build without /api/v2): the tools and what they read, no values.
+ */
+export function usedBySection(summary: Pick<Summary, "safe">, provider: string, usedBy: UsedBy | undefined, today: Today): string {
+  const path = `/api/v2/readings/${provider}`;
+  const reading = usedBy?.reading ?? null;
+  const rows = TOOLS.map((tool, at) => `<tr><th scope="row">${tool.name}<div class="hint">${tool.kind}</div></th><td class="span-row" data-label="What it reads and does">${tool.does}</td><td class="span-row" data-label="For this entry">${at === 0 ? pairing(usedBy ? reading : null) : at === 1 ? "Where a Provimux model routes to this entry" : "Where it answers a request with this entry"}</td></tr>`).join("\n");
+  return `<p class="used-by-lead">Stock Pi does not read providers.dev. Three tools do, from <a href="${e(path)}"><code>${e(path)}</code></a>, and only they pass these values on to Pi.</p>
+<div class="scroll"><table class="facts used-by stack-phone"><thead><tr><th scope="col">Tool</th><th scope="col">What it reads and does</th><th scope="col">For this entry</th></tr></thead><tbody>
+${rows}
+</tbody></table></div>
+${reading ? `<h3>What they receive for this entry</h3>
+<p class="hint">Every value below comes from <code>${e(path)}</code>, as the tools read it, with its published source and date.</p>
+${valuesTable(reading, summary, today)}` : ""}`;
+}

@@ -36,17 +36,30 @@ describe("prompt caching on an entry page", () => {
   const section = (html: string): string => html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache modes</h3>"));
   const tiles = (html: string): string => html.slice(html.indexOf('<div class="tiles'), html.indexOf("</div>\n\n<section"));
   const text = (html: string): string => html.replace(/<div class="warn-tip"[\s\S]*?<\/div>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  /** The two rows of the topic's table, as text. */
-  const rows = (html: string): string => text(section(html).slice(0, section(html).indexOf("<h3>Cache evaluations</h3>")));
+  /** The page without the origin of each value (its line in a tile, its Source cell in a row). */
+  const bare = (html: string): string => html.replace(/<div class="origin-line[^"]*"[^>]*>[\s\S]*?<\/div>/g, "").replace(/<td class="origin-cell[\s\S]*?<\/td>/g, "");
+  /** The two rows of the topic's table, as text, with their Source cells. */
+  const sourced = (html: string): string => text(section(html).slice(0, section(html).indexOf("<h3>Cache evaluations</h3>")));
+  /** The two rows of the topic's table, as text, the values alone. */
+  const rows = (html: string): string => sourced(bare(html));
   /** The rows of the table of evaluations: one item or one profile, its cells as text. */
   const bodies = (html: string): string[] => [...section(html).matchAll(/<tbody class="([^"]+)">([\s\S]*?)<\/tbody>/g)].map((match) => `${match[1]}: ${text(match[2]!)}`);
 
-  it("gives the two lifetimes in their tiles and their rows: the safe value and nothing else", () => {
-    expect(text(tiles(page(CASES.opus)))).toContain("Cache lifetime, short 5 min Cache lifetime, long 1 h");
-    expect(rows(page(CASES.opus))).toBe("Prompt caching Lifetime Value Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
-    expect(text(tiles(page(CASES.flash)))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
-    expect(text(tiles(page(CASES.unknown)))).toContain("Cache lifetime, short Unknown Cache lifetime, long Unknown");
-    for (const cache of Object.values(CASES)) expect(text(tiles(page(cache))) + rows(page(cache)), JSON.stringify(cache.lifetime.short)).not.toMatch(/measured|documented|models\.dev|providers\.dev|contradicted|\d{4}-\d\d-\d\d/i);
+  it("gives the two lifetimes in their tiles and their rows: the safe value, and beside it its source and date", () => {
+    expect(text(tiles(bare(page(CASES.opus))))).toContain("Cache lifetime, short 5 min Cache lifetime, long 1 h");
+    expect(rows(page(CASES.opus))).toBe("Prompt caching Lifetime Value Source Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
+    expect(text(tiles(bare(page(CASES.flash))))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
+    expect(text(tiles(bare(page(CASES.unknown))))).toContain("Cache lifetime, short Unknown Cache lifetime, long Unknown");
+    // The source of each lifetime is the published `source` and `date` of its safe value, in the tile and in the row.
+    expect(text(tiles(page(CASES.flash)))).toMatch(/Cache lifetime, short No safe lifetime Measured · \d{4}-\d\d-\d\d Cache lifetime, long Unknown —/);
+    expect(sourced(page(CASES.flash))).toMatch(/No safe lifetime Measured · \d{4}-\d\d-\d\d Measured /);
+    expect(text(tiles(page(CASES.unknown)))).toContain("Cache lifetime, short Unknown — Cache lifetime, long Unknown —");
+    for (const cache of Object.values(CASES)) {
+      const html = page(cache);
+      const safe = lifetimeSafe(cache.lifetime, cache.evaluations, accessOf(cache)).cache_short;
+      if (safe.source === null) expect(text(tiles(html)), JSON.stringify(cache.lifetime.short)).toMatch(/Cache lifetime, short \S+(?: \S+)? —/);
+      else expect(sourced(html), JSON.stringify(cache.lifetime.short)).toContain(`${safe.source === "measured" ? "Measured" : safe.source} · ${safe.date}`);
+    }
   });
 
   it("warns on the row and the tile where the sources disagree, and nowhere else", () => {

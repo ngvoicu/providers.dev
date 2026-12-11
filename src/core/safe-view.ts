@@ -1,8 +1,11 @@
-// The safe value of a quantity as a page prints it, and the warning where its sources disagree
-// (design/sources-side-by-side.md, section 8). One value per quantity: `value` of its key of `safe`, formatted, "at
-// least" where `at_least`, Unknown where it is null; no source, no basis and no date beside it. The warning is
-// `agreement: "differ"` and nothing else (for the price, the parts of `differs`), and its list prints `sources` item by
-// item, in the API's order. Nothing here compares, picks or works out a value.
+// The safe value of a quantity as a page prints it, where it comes from, and the warning where its sources disagree
+// (design/sources-side-by-side.md, section 8, as the truth standard of 2026-12-11 changed it). One value per quantity:
+// `value` of its key of `safe`, formatted, "at least" where `at_least`, Unknown where it is null. Beside every value,
+// its origin: the source that gives it, that source's date and its trust word (Measured; Stated with evidence;
+// Imported, not checked), and what every other source states of it ("pi.dev agrees", "overrides models.dev: 5 min").
+// The warning is `agreement: "differ"` and nothing else (for the price, the parts of `differs`), and its list prints
+// `sources` item by item, in the API's order. Nothing here picks or works out a value: the origin is `source` and `date`
+// as published, and the other sources are `sources` beside it.
 //
 // The warning is a button that opens a popover: it works with a click, a tap, Enter or Space without any script, and
 // `src/client/warnings.ts` places it beside its sign and also opens it on hover. In the top layer, a table that scrolls
@@ -25,6 +28,139 @@ export const SOURCE_NAME: Readonly<Record<ValueSource, string>> = { measured: "M
 export function sourceName(source: ValueSource, evidenceUrl: string | null, today: Pick<Today, "docs"> | undefined): string {
   if (source !== "provider-docs" || evidenceUrl === null) return SOURCE_NAME[source];
   return today?.docs?.find((set) => set.pages.some((page) => page.url === evidenceUrl))?.name ?? SOURCE_NAME[source];
+}
+
+// ---- where a value comes from: beside every safe value, its source, its date and its trust word
+
+/** How far a source is trusted, in three plain words (the truth standard's three tiers). Display words only. */
+export type Trust = "measured" | "stated" | "imported";
+export const TRUST_OF: Readonly<Record<ValueSource, Trust>> = { measured: "measured", "providers.dev": "stated", "provider-docs": "stated", "models.dev": "imported", "pi.dev": "imported" };
+export const TRUST_WORDS: Readonly<Record<Trust, string>> = { measured: "Measured", stated: "Stated with evidence", imported: "Imported, not checked" };
+/** What each trust word means, for a title. */
+export const TRUST_TITLE: Readonly<Record<Trust, string>> = {
+  measured: "Measured: providers.dev ran the test.",
+  stated: "Stated with evidence: providers.dev or the provider's own documentation, with the page it rests on.",
+  imported: "Imported, not checked: copied from a catalog (models.dev or pi.dev) and not checked by providers.dev.",
+};
+
+/**
+ * A source's short name beside a value: "Measured", "providers.dev", "Anthropic docs" (the provider's documentation by
+ * the name of its set), "models.dev", "pi.dev".
+ */
+export function shortSourceName(source: ValueSource, evidenceUrl: string | null, today: Pick<Today, "docs"> | undefined): string {
+  const name = sourceName(source, evidenceUrl, today);
+  return name === SOURCE_NAME["provider-docs"] ? "Provider docs" : name.replace(/'s documentation$/, " docs");
+}
+
+/** The source of a value, as `safe` publishes it: the source, its date, and the evidence that names a provider's documentation. */
+export interface Origin {
+  source: ValueSource | null;
+  date: string | null;
+  evidence_url: string | null;
+}
+
+/** The origin of a number quantity: its `source` and `date`, and the evidence of the statement it is taken from. */
+export function originOf(safe: Pick<SafeValue, "source" | "date" | "sources">): Origin {
+  const stated = safe.sources.find((item) => item.source === safe.source);
+  return { source: safe.source, date: safe.date, evidence_url: stated?.evidence_url ?? null };
+}
+
+/** The origin of the price: whose price `pricing` is, its date, and its evidence. */
+export function priceOriginOf(price: Pick<SafePrice, "source" | "date" | "sources">): Origin {
+  const stated = price.sources.find((item) => item.source === price.source);
+  return { source: price.source, date: price.date, evidence_url: stated?.evidence_url ?? null };
+}
+
+/** A source's date beside a value: a date of providers.dev's own (a measurement, its evidence, the provider's documentation as read) marked stale after the threshold. */
+function originDate(source: ValueSource, date: string | null, today: Today): string {
+  if (date === null) return '<span class="date muted">date unknown</span>';
+  const ours = source === "measured" || source === "providers.dev" || source === "provider-docs";
+  return ours && isStale(date, today)
+    ? `<span class="date stale" title="More than ${plural(today.stale_after_days, "day")} ago.">${e(date)} · stale</span>`
+    : `<span class="date">${e(date)}</span>`;
+}
+
+/**
+ * The line under a value in a tile: "Measured · 2026-12-03", "Anthropic docs · 2026-12-04", "providers.dev ·
+ * 2026-11-30", "models.dev · 2026-12-08 · imported"; "—" where no source gives the value. Its title names the trust word.
+ */
+export function originLine(origin: Origin, today: Today): string {
+  if (origin.source === null) return '<div class="origin-line none" title="No source states a value.">—</div>';
+  const trust = TRUST_OF[origin.source];
+  const name = shortSourceName(origin.source, origin.evidence_url, today);
+  return `<div class="origin-line ${trust}" title="${e(`From ${sourceName(origin.source, origin.evidence_url, today)}. ${TRUST_TITLE[trust]}`)}"><span class="origin-src">${e(name)}</span> · ${originDate(origin.source, origin.date, today)}${trust === "imported" ? ' · <span class="trust-word">imported</span>' : ""}</div>`;
+}
+
+/**
+ * The Source cell of a value in a table: the source and its date, its trust word under them, then what the other
+ * sources state (`others`). "—" where no source gives the value.
+ */
+export function originCell(origin: Origin, others: readonly string[], today: Today, label = "Source"): string {
+  if (origin.source === null) return `<td class="origin-cell span-row" data-label="${e(label)}"><span class="muted" title="No source states a value.">—</span></td>`;
+  const trust = TRUST_OF[origin.source];
+  const name = shortSourceName(origin.source, origin.evidence_url, today);
+  const linked = origin.evidence_url && origin.source !== "measured" ? `<a href="${e(origin.evidence_url)}" rel="noopener">${e(name)}</a>` : e(name);
+  const rest = others.length ? `<div class="origin-others">${others.join(" · ")}</div>` : "";
+  return `<td class="origin-cell span-row" data-label="${e(label)}"><div class="origin-main"><span class="origin-src">${linked}</span> · ${originDate(origin.source, origin.date, today)}</div><div class="trust ${trust}" title="${e(TRUST_TITLE[trust])}">${TRUST_WORDS[trust]}</div>${rest}</td>`;
+}
+
+/** One source's number as a line of others says it: "500,000 tokens", "at least 921,500 tokens", "5 min", "No cache". */
+const statedNumber = (item: SourceValue, unit: SafeValue["unit"]): string =>
+  item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
+
+/**
+ * What every other source states of a number quantity, one phrase each, in the order of the sources: "pi.dev agrees"
+ * (the same value), "overrides models.dev: 5 min" (a later source's other value, which the value overrides),
+ * "models.dev: 1,050,000 tokens" (an earlier source's other value: a window the value's cap sits inside),
+ * "providers.dev withholds it". "Only source" where no other source states anything.
+ */
+export function otherSources(safe: Pick<SafeValue, "source" | "value" | "at_least" | "unit" | "sources">, today: Today): string[] {
+  if (safe.source === null) return [];
+  const at = safe.sources.findIndex((item) => item.source === safe.source);
+  const others = safe.sources.filter((_, index) => index !== at);
+  if (others.length === 0) return ["Only source"];
+  return safe.sources.flatMap((item, index) => {
+    if (index === at) return [];
+    const name = e(shortSourceName(item.source, item.evidence_url, today));
+    if (item.withheld) return [`${name} withholds it`];
+    if (item.value === safe.value && item.at_least === safe.at_least) return [`${name} agrees`];
+    return [index > at ? `overrides ${name}: ${statedNumber(item, safe.unit)}` : `${name}: ${statedNumber(item, safe.unit)}`];
+  });
+}
+
+/**
+ * What every other source states of one part of the price (input, output, cache read, cache write), one phrase each:
+ * "pi.dev agrees", "overrides pi.dev: $4 / 1M"; a source that states nothing of the part is left out. "Only source"
+ * where no other source states the part.
+ */
+export function otherPriceSources(price: Pick<SafePrice, "source" | "sources">, part: Exclude<PricePart, "tiers" | "other">, today: Today): string[] {
+  if (price.source === null) return [];
+  const at = price.sources.findIndex((item) => item.source === price.source);
+  const own = price.sources[at];
+  const phrases = price.sources.flatMap((item, index) => {
+    if (index === at) return [];
+    const name = e(shortSourceName(item.source, item.evidence_url, today));
+    if (item.withheld) return [`${name} withholds it`];
+    const value = item[part];
+    if (value === null) return [];
+    if (own && own[part] === value) return [`${name} agrees`];
+    return [`${own && own[part] !== null && index > at ? "overrides " : ""}${name}: ${usdUnrounded(value)} / 1M`];
+  });
+  return phrases.length ? phrases : ["Only source"];
+}
+
+/**
+ * What the other sources state of the price as a whole, as the API compares them: "pi.dev agrees" where `agreement` is
+ * agree; where it is differ, the parts of `differs` ("Differs from pi.dev on Input, Cache read"). "Only source" where
+ * no other source states a price.
+ */
+export function otherPriceSummary(price: Pick<SafePrice, "source" | "sources" | "agreement" | "differs">, today: Today): string[] {
+  if (price.source === null) return [];
+  const names = price.sources.filter((item) => item.source !== price.source).map((item) => e(shortSourceName(item.source, item.evidence_url, today)));
+  if (names.length === 0) return ["Only source"];
+  if (price.agreement !== "differ") return names.map((name) => `${name} agrees`);
+  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}`;
+  return [`Differs from ${list} on ${price.differs.map((part) => PART_LABEL[part]).join(", ")}`];
 }
 /** Each safe quantity as a page labels it. The input window is the page's "Context window". */
 export const QUANTITY_LABEL: Readonly<Record<SafeQuantity, string>> = {

@@ -454,7 +454,7 @@ describe("devin/swe-2's schedule, built on several days", () => {
       expect(price).toContain(`Free · until 2026-12-01 08:00 UTC`);
       expect(price).toContain(`Then ${reduced}`);
       // No dated rate applies yet: each charge at its base rate, and no column for it.
-      expect(price).toContain("Charge Rate Input Free Output Free Reasoning output Unknown Cache read Free Cache write Unknown");
+      expect(price).toContain("Charge Rate Source Input Free providers.dev · 2026-11-29 Stated with evidence Only source Output Free providers.dev · 2026-11-29 Stated with evidence Only source Reasoning output Unknown — Cache read Free providers.dev · 2026-11-29 Stated with evidence Only source Cache write Unknown —");
       expect(price).toContain(`From 2026-12-01 08:00 UTC Next ${reduced} Whole request From 2027-01-01 08:00 UTC ${list} Whole request`);
       expect(price).not.toMatch(/Applies now|Replaced/);
       // "Free" does not stand alone: who it is free for, in the first sentence of the source's note, before what follows.
@@ -462,14 +462,14 @@ describe("devin/swe-2's schedule, built on several days", () => {
     } else if (day.tile === "$0.50 / $2.50") {
       expect(price).toContain("$0.50 input · $2.50 output per 1M tokens · until 2027-01-01 08:00 UTC");
       expect(price).toContain(`Then ${list}`);
-      expect(price).toContain("Charge Rate Input $0.50 / 1M tokens Output $2.50 / 1M tokens Reasoning output Unknown Cache read $0.05 / 1M tokens Cache write Unknown");
+      expect(price).toContain("Charge Rate Source Input $0.50 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Output $2.50 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Reasoning output Unknown — Cache read $0.05 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Cache write Unknown —");
       expect(price).toContain(`From 2027-01-01 08:00 UTC Next ${list} Whole request`);
       expect(price).not.toMatch(/From 2026-12-01|Base rate|Applies now|Replaced/);
       expect(entry).not.toContain('class="price-terms"');
     } else {
       expect(price).toContain("$3 input · $15 output per 1M tokens Added login's own price for this entry");
       expect(price).not.toMatch(/until|Then |Next/);
-      expect(price).toContain("Charge Rate Input $3 / 1M tokens Output $15 / 1M tokens Reasoning output Unknown Cache read $0.30 / 1M tokens Cache write Unknown");
+      expect(price).toContain("Charge Rate Source Input $3 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Output $15 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Reasoning output Unknown — Cache read $0.30 / 1M tokens providers.dev · 2026-11-29 Stated with evidence Only source Cache write Unknown —");
       expect(price).not.toMatch(/From 20|Base rate|Applies now|Replaced/);
       expect(entry).not.toContain('class="price-terms"');
     }

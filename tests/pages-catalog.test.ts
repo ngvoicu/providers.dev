@@ -152,7 +152,8 @@ describe("API response boundary", () => {
     expect(entry).toContain("<h3>Cache evaluations</h3>");
     expect(entry).not.toContain('<tbody class="item documented">');
     expect(entry).toContain('<th scope="rowgroup" title="Short retention: the cache a request gets without asking for a lifetime, or with the provider\'s shortest setting.">Short retention</th>');
-    expect(entry.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
+    // The values, without the Source cell beside each.
+    expect(entry.replace(/<td class="origin-cell[\s\S]*?<\/td>/g, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one 5 min Cache lifetime, long When the request asks for a longer lifetime 1 h");
     const catalog = await (await page("/?provider=provider-02&limit=8")).text();
     expect(catalog).toContain('<td class="life-col" data-label="Cache lifetime"><span class="lifes">');
     expect(catalog).toContain('<a class="plain" href="/entries/provider-02/lab/model-4#cache" title="300 s.">5 min</a>');

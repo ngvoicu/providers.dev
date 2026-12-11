@@ -1786,6 +1786,77 @@
     font-weight: 620;
     letter-spacing: -0.01em;
   }
+  /* Where a value comes from. In a tile, one muted line under the value: the source and its date ("models.dev ·
+     2026-12-08 · imported"). In a table, the Source column: the source and its date, the trust word under them, then
+     what the other sources state. The trust word is coloured by tier: measured, stated with evidence, imported. */
+  .origin-line {
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .origin-line .origin-src {
+    color: var(--fg-soft);
+    font-weight: 500;
+  }
+  .origin-line.measured .origin-src {
+    color: var(--measured);
+  }
+  .origin-line.stated .origin-src {
+    color: var(--documented);
+  }
+  .origin-line .date,
+  .origin-cell .date {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+  }
+  .tile .origin-line + * {
+    margin-top: 0.2rem;
+  }
+  table.facts th.origin-head {
+    width: 15rem;
+  }
+  table.facts td.origin-cell {
+    min-width: 11rem;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--fg-soft);
+  }
+  .origin-cell .origin-src {
+    font-weight: 520;
+    color: var(--fg);
+  }
+  .origin-cell .trust {
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+  .origin-cell .trust.measured {
+    color: var(--measured);
+  }
+  .origin-cell .trust.stated {
+    color: var(--documented);
+  }
+  .origin-cell .origin-others {
+    margin-top: 0.15rem;
+    font-size: 0.76rem;
+    color: var(--muted);
+  }
+  .origin-cell .differs,
+  .used-by-values .differs {
+    color: var(--fg);
+  }
+  /* Used by: the three tools that read providers.dev, and what they receive for the entry */
+  .used-by-lead {
+    margin: 0 0 0.8rem;
+    max-width: 72ch;
+  }
+  table.used-by td {
+    min-width: 12rem;
+    line-height: 1.5;
+  }
+  table.used-by tbody th {
+    white-space: nowrap;
+  }
   /* Why a value is blank: providers.dev's statement, under the Unknown (safe.<quantity>.unknown_reason) */
   .blank-why {
     margin-top: 0.25rem;
