@@ -19,6 +19,19 @@
   ],
   "workers_dev": false,
   "preview_urls": false,
+  // Workers Logs for 10% of the requests that reach the Worker: Cloudflare's own invocation log (method, URL, status,
+  // timing, request headers with its redaction), kept by Cloudflare. The Worker logs no request data of its own, and a
+  // file served without the Worker is not logged. No traces.
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 0.1,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 0.1,
+      "invocation_logs": true,
+      "persist": true
+    }
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
