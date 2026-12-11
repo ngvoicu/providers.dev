@@ -128,7 +128,7 @@ export const Evidence = O({ sources: z.array(O({ path:z.string(), when:When, cit
   raw_prices:z.array(O({ meter:S, source:Source, pointer:S, original:z.json(), citations:z.array(EvidenceSchema) })),
   pi_values: z.array(PiValueSchema) })
 export const CacheSelection = O({ retention_profile:z.enum(["short","long"]), evaluation_ids:z.array(S).nonempty(),
-  chosen:z.boolean(), lifetime_s:N, safe_s:Num, basis:z.enum(["measured","documented","none"]) })
+  chosen:z.boolean().describe("True when one of the item's evaluations is in an active (non-retired) pool of its retention kind. The published rely_on_s comes from the lowest-value (binding) pool among active settings, so another active setting can also carry chosen: true without contributing checks to rely_on_s; check profile.checks[].counts for binding-pool membership."), lifetime_s:N, safe_s:Num, basis:z.enum(["measured","documented","none"]) })
 export const CacheEvaluation = O({
   ...CacheEvaluationSchema.shape,
   replaced_by: Str.describe("Since 2.1.0. The id of the newer current evaluation that replaces this stale one (groundtruth's replaced_by). Null when not replaced."),

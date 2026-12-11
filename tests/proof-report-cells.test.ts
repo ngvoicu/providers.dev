@@ -1299,6 +1299,101 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     expect(proven.date).toBe("2026-12-03");
   });
 
+  it("links the binding pool's newest run by id where two request settings give the same check rows, and never falls back to a retired run", () => {
+    // Two reasoning settings repeat the same per-run outcomes, so their check rows are identical and pool to the same
+    // 30 min: the rows alone cannot tell the binding pool's runs from the others. A retired gateway run (GS1, before
+    // 22 November 2026) is the proof's first raw result in character order.
+    const results = [
+      { kind: "control" as const, age_s: 0, hits: 1, checks: 1, hit_rate_pct: 100 },
+      { kind: "timed" as const, age_s: 900, hits: 3, checks: 3, hit_rate_pct: 100 },
+      { kind: "timed" as const, age_s: 1800, hits: 3, checks: 3, hit_rate_pct: 100 },
+      { kind: "timed" as const, age_s: 2700, hits: 0, checks: 3, hit_rate_pct: 0 },
+    ];
+    const retired = makeCacheRun("a-old/GS1", { client: "cliproxyapi", client_label: "groundtruth's probe, through Provimux", client_kind: "proxy", date: "2026-11-17", lifetime_s: 0, first_miss_s: 150, results: [{ kind: "control", age_s: 0, hits: 1, checks: 1, hit_rate_pct: 100 }, { kind: "timed", age_s: 150, hits: 1, checks: 3, hit_rate_pct: 33.33 }] });
+    const armOf = (id: string, effort: string, client: "pi" | "agent+cliproxyapi") => makeCacheRun(id, {
+      client, client_label: client === "pi" ? "Pi" : "Pi via Provimux", client_kind: client === "pi" ? "direct" : "proxy", date: "2026-12-03",
+      request_settings: { reasoning_effort: effort }, setting_id: effort === "high" ? "aaaaaaaaaaaa" : "bbbbbbbbbbbb",
+      results, lifetime_s: 1800, first_miss_s: 2700, tested_from_s: 900,
+    });
+    // The binding pool is the first key in code point order at an equal value and inside rate: "high" before "low".
+    const highGw = armOf("parity/high-gw", "high", "agent+cliproxyapi");
+    const highPi = armOf("parity/high-pi", "high", "pi");
+    const lowGw = armOf("parity/low-gw", "low", "agent+cliproxyapi");
+    const lowPi = armOf("parity/low-pi", "low", "pi");
+    const runs = [highGw, highPi, lowGw, lowPi, retired];
+    const row = (run: typeof highPi, counts: boolean) => ({
+      client: run.client, label: run.client_label, kind: run.client_kind, date: run.date, seconds: run.lifetime_s!, counts,
+      checks: run.results.reduce((sum, item) => sum + item.checks, 0), hits: run.results.reduce((sum, item) => sum + item.hits, 0), first_miss_s: run.first_miss_s, asked: null,
+    });
+    const checks = [row(highGw, true), row(highPi, true), row(lowGw, false), row(lowPi, false), row(retired, false)];
+    // The two settings' rows are the same text: matching on rows finds no run of the binding pool alone.
+    const withoutCounts = (item: (typeof checks)[number]) => ({ ...item, counts: null });
+    expect(withoutCounts(checks[2]!)).toEqual(withoutCounts(checks[0]!));
+    expect(withoutCounts(checks[3]!)).toEqual(withoutCounts(checks[1]!));
+    const entryOf = (met: boolean, relyOn: number) => makeEntry(
+      "acme",
+      "tied-settings",
+      {
+        access: "subscription",
+        controls: {
+          "cache.retention": { support: "unsupported", default: [], options: [] },
+          service_tier: { support: "unknown", default: [], options: null },
+        },
+        cache: {
+          support: "yes",
+          short_profile: "implicit",
+          long_profile: null,
+          profiles: {
+            implicit: {
+              retention_s: null, rely_on_s: relyOn, evaluation_count: 5, stamp: { source: "measured", date: "2026-12-03" },
+              documented: { documented: null, status: null, pi: null, pi_standing: "silent" }, measured_with: [], through: {},
+              checks, hit_rate_inside: 1,
+            },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "measured", value: relyOn, withheld: false, at_least: false, below: 2700, scope: null, date: "2026-12-03", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null } },
+        ],
+      },
+      {
+        cache: runs,
+        cache_proofs: [
+          {
+            retention_profile: "short", route: "acme-login", route_label: "Acme login", parameter: null, value: null, met, met_by: met ? [highGw.id, highPi.id] : [],
+            clients_present: [{ client: "pi", client_label: "Pi" }], clients_missing: met ? [] : [{ client: "codex-cli", client_label: "OpenAI's Codex CLI" }], not_applicable: [],
+            evaluation_ids: runs.map((run) => run.id),
+          },
+        ],
+      },
+    );
+    const cellOf = (met: boolean, relyOn = 1800) => buildProofReport(
+      { meta: makeMeta(), entries: [entryOf(met, relyOn)] },
+      ProofScopeSchema.parse({ groups: [{ id: "acme", title: "Acme", entries: [{ ref: "acme/tied-settings" }] }] }),
+    ).groups[0]!.rows[0]!.cells.cache_short;
+
+    const unproven = cellOf(false);
+    expect(unproven.status).toBe("explained");
+    expect(unproven.lifetime_s).toBe(1800);
+    expect(unproven.proof?.evidence_urls[0]).toBe(retired.source);
+    // By run id: the binding pool ("high") and its newest run, the highest id at the same date; never GS1.
+    expect(unproven.evidence_url).toBe(highPi.source);
+    expect(unproven.evidence_url).not.toBe(retired.source);
+    expect(unproven.date).toBe("2026-12-03");
+    const proven = cellOf(true);
+    expect(proven.status).toBe("proved");
+    expect(proven.evidence_url).toBe(highPi.source);
+
+    // Where the profile states a value no pool of these runs gives, the binding run is not established and the rows are
+    // ambiguous: the cell names no raw result rather than the proof's first one, and the proof keeps its whole list.
+    const unknown = cellOf(false, 2700);
+    expect(unknown.evidence_url).toBeNull();
+    expect(unknown.proof?.evidence_urls).toContain(retired.source);
+    expect(unknown.proof?.evidence_urls).toHaveLength(runs.length);
+  });
+
   it("escapes special markdown characters safely and renders byte-identical deterministic output", () => {
     expect(escapeMdCell("A | B\n<script>alert(1)</script>")).toBe("A \\| B &lt;script&gt;alert(1)&lt;/script&gt;");
 

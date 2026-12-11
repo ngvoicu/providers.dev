@@ -1,6 +1,7 @@
-import type { LifetimeProof } from "../../cache.ts";
+import type { CacheEvaluation, LifetimeProof } from "../../cache.ts";
 import { exact } from "../../format.ts";
-import { compareCodePoints } from "../../pooled.ts";
+import { bindingPool, compareCodePoints, pooledLifetime } from "../../pooled.ts";
+import type { EntryAccess } from "../../safe.ts";
 import { lifetimeWords } from "../../safe-view.ts";
 import { runReasons } from "../../render/run-reasons.ts";
 import type { PendingNoteConfig } from "../proof-scope.ts";
@@ -146,6 +147,53 @@ type CacheProfileJSON = ExpandedV2Entry["entry"]["cache"]["profiles"][string];
 const checkKey = (row: { client: string; kind: string | null; date: string | null; seconds: number; checks: number; hits: number; first_miss_s: number | null; asked: { parameter: string; value: string } | null }): string =>
   JSON.stringify([row.client, row.kind, row.date, row.seconds, row.checks, row.hits, row.first_miss_s, row.asked?.parameter ?? null, row.asked?.value ?? null]);
 
+/** The check row (`checkKey`) a run with a lifetime has on its profile, as src/core/v2/cache.ts writes it. Null = no lifetime, no row. */
+const runCheckKey = (run: CacheRunJSON): string | null =>
+  run.lifetime_s === null ? null : checkKey({
+    client: run.client, kind: run.client_kind, date: run.date, seconds: run.lifetime_s,
+    checks: run.results.reduce((sum, item) => sum + item.checks, 0), hits: run.results.reduce((sum, item) => sum + item.hits, 0),
+    first_miss_s: run.first_miss_s, asked: run.parameter && run.value ? { parameter: run.parameter, value: run.value } : null,
+  });
+
+const newestFirst = (a: CacheRunJSON, b: CacheRunJSON): number => compareCodePoints(b.date, a.date) || compareCodePoints(b.id, a.id);
+
+/**
+ * The newest run of the binding pool, by run id: the runs of the retention kind pooled again as src/core/v2/cache.ts
+ * pools them (`pooledLifetime`), the pools whose every run has a check row on the profile kept, and of them the one
+ * the value rests on (`bindingPool`), the newest date first, then the highest id. Taken only where that pool is the one
+ * the profile states: its pooled lifetime is `rely_on_s` and its runs give exactly the rows marked `counts`. Two request
+ * settings whose runs give the same rows are told apart by id, so a retired run is never taken. Null = not established.
+ */
+function newestPooledRun(
+  profile: CacheProfileJSON | null,
+  runs: readonly CacheRunJSON[],
+  access: EntryAccess,
+  documentedOfKind: number | null,
+): CacheRunJSON | null {
+  if (profile === null || profile.rely_on_s === null) return null;
+  const counted = profile.checks.filter((row) => row.counts).map(checkKey).sort();
+  if (counted.length === 0) return null;
+  const rows = new Set(profile.checks.map(checkKey));
+  const runById = new Map(runs.map((run) => [run.id, run]));
+  const keyOf = (id: string): string | null => {
+    const run = runById.get(id);
+    return run === undefined ? null : runCheckKey(run);
+  };
+  // The published run carries every field the pooled rule reads; `replaced_by` is one more, which it ignores.
+  const pools = pooledLifetime(runs as readonly CacheEvaluation[], access, documentedOfKind).pools.filter((pool) =>
+    pool.evaluation_ids.every((id) => {
+      const key = keyOf(id);
+      return key !== null && rows.has(key);
+    }),
+  );
+  const binding = bindingPool(pools);
+  if (binding === null || binding.safe_s !== profile.rely_on_s) return null;
+  const members = binding.evaluation_ids.map((id) => runById.get(id)!);
+  const memberKeys = members.map(runCheckKey).sort();
+  if (memberKeys.length !== counted.length || memberKeys.some((key, at) => key !== counted[at])) return null;
+  return members.sort(newestFirst)[0] ?? null;
+}
+
 /**
  * The newest run of the pool a profile's measured value is read from (the binding pool): a run of the kind whose check
  * row the profile marks `counts` (client, kind, date, own lifetime, checks, hits, first miss and lifetime asked, as
@@ -157,15 +205,10 @@ function newestBindingRun(profile: CacheProfileJSON | null, runs: readonly Cache
   const counted = new Set(profile.checks.filter((row) => row.counts).map(checkKey));
   const other = new Set(profile.checks.filter((row) => !row.counts).map(checkKey));
   const members = runs.filter((run) => {
-    if (run.lifetime_s === null) return false;
-    const key = checkKey({
-      client: run.client, kind: run.client_kind, date: run.date, seconds: run.lifetime_s,
-      checks: run.results.reduce((sum, item) => sum + item.checks, 0), hits: run.results.reduce((sum, item) => sum + item.hits, 0),
-      first_miss_s: run.first_miss_s, asked: run.parameter && run.value ? { parameter: run.parameter, value: run.value } : null,
-    });
-    return counted.has(key) && !other.has(key);
+    const key = runCheckKey(run);
+    return key !== null && counted.has(key) && !other.has(key);
   });
-  return members.sort((a, b) => compareCodePoints(b.date, a.date) || compareCodePoints(b.id, a.id))[0] ?? null;
+  return members.sort(newestFirst)[0] ?? null;
 }
 
 function formatCacheDisplay(lifetimeS: number | null): string {
@@ -207,9 +250,14 @@ export function buildCacheCell(
   const source: CellSource | null = profile?.stamp.source ?? primaryStmt?.source ?? null;
   const date: string | null = profile?.stamp.date ?? primaryStmt?.date ?? null;
   // A pooled measured value of several runs names no raw result of its own: the newest run of the pool it is read from
-  // does, never a run left out of the pool (`proof.evidence_urls` holds the proof's runs, retired ones included).
-  const bindingRun = source === "measured" ? newestBindingRun(profile, runsForKind) : null;
-  const evidenceUrl: string | null = primaryStmt?.evidence_url ?? bindingRun?.source ?? proof?.evidence_urls[0] ?? null;
+  // does, found by run id, else by its check rows where they are unambiguous; never a run left out of the pool
+  // (`proof.evidence_urls` holds the proof's runs, retired ones included). Where the profile marks rows `counts` and
+  // neither finds the run, the cell names no raw result: the proof's list stays whole.
+  const bindingRun = source === "measured"
+    ? (newestPooledRun(profile, runsForKind, entry.access ?? "unknown", profile?.documented.documented ?? documentedS) ?? newestBindingRun(profile, runsForKind))
+    : null;
+  const hasCountedChecks = profile?.checks.some((row) => row.counts) ?? false;
+  const evidenceUrl: string | null = primaryStmt?.evidence_url ?? bindingRun?.source ?? (hasCountedChecks ? null : (proof?.evidence_urls[0] ?? null));
   const providerDocsPage =
     source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, entry.provider) : null;
   const sourceLabel = labelForSource(source, providerDocsPage);

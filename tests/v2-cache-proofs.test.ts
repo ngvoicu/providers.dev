@@ -378,6 +378,27 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
     expect(schemas.Profile!.required).not.toContain("hit_rate_inside");
   });
 
+  it("says on CacheSelection.chosen that an active pool is chosen and the binding pool alone gives rely_on_s (2.3.0)", () => {
+    type Schemas = Record<string, { properties?: Record<string, { type?: unknown; description?: string }> }>;
+    const generated = openapi();
+    expect(generated.info.version).toBe("2.3.0");
+    expect(v2Doc.info.version).toBe("2.3.0");
+    const built = (generated.components.schemas as Schemas).CacheSelection!.properties!.chosen!;
+    const served = (v2Doc.components.schemas as Schemas).CacheSelection!.properties!.chosen!;
+    // The published document is the one the generator writes, description included.
+    expect(served).toEqual(built);
+    expect(served.type).toBe("boolean");
+    const words = served.description!;
+    expect(words).toBe(
+      "True when one of the item's evaluations is in an active (non-retired) pool of its retention kind. The published rely_on_s comes from the lowest-value (binding) pool among active settings, so another active setting can also carry chosen: true without contributing checks to rely_on_s; check profile.checks[].counts for binding-pool membership.",
+    );
+    // Membership of any active pool, against the binding pool that alone gives the value.
+    expect(words).toContain("active (non-retired) pool");
+    expect(words).toContain("lowest-value (binding) pool");
+    expect(words).toContain("without contributing checks to rely_on_s");
+    expect(words).toContain("profile.checks[].counts");
+  });
+
   it("matches all 26 proof.met runs and replaced_by links across the published v2 snapshot with zero limit proofs", () => {
     const observedMet = observed.cache.filter((run) => run.proof?.met).map((run) => run.id).sort();
     const observedById = new Map(observed.cache.map((run) => [run.id, run]));
