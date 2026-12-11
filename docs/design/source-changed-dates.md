@@ -21,20 +21,20 @@ and in `/api/v2/*` alike.
 Today two of the three dates are whole-catalog import timestamps, and the third was polluted by one on 21 folded entries
 until `0303491`:
 
-- **`models.dev` date** = `meta.upstream.fetched_at.slice(0, 10)` (`src/core/pages.ts:124`, `src/core/render.ts:119`,
-  `src/core/resolve.ts:1464`). `models.dev` updates four to seven times a day, mostly aggregator prices (OpenRouter,
-  Chutes, Kilo, Hugging Face, Fireworks). On `a2662b5` (`2026-12-10 01:08 UTC`), only 107 published entries changed, yet
-  all 7,065 imported entries show `2026-12-10`.
-- **`pi.dev` date** = `meta.pi.snapshot.fetched_at.slice(0, 10)` (`src/core/render.ts:83, 128`,
+- **`models.dev` date** = `meta.upstream.fetched_at.slice(0, 10)` (`src/core/pages.ts:124`, `sourcesHtml` in
+  `src/core/render/row.ts`, `entrySafe` in `src/core/resolve/entry.ts`). `models.dev` updates four to seven times a day,
+  mostly aggregator prices (OpenRouter, Chutes, Kilo, Hugging Face, Fireworks). On `a2662b5` (`2026-12-10 01:08 UTC`),
+  only 107 published entries changed, yet all 7,065 imported entries show `2026-12-10`.
+- **`pi.dev` date** = `meta.pi.snapshot.fetched_at.slice(0, 10)` (`sourcesHtml` in `src/core/render/row.ts`,
   `scripts/lib/pi-fence.ts:149`). On `a2662b5`, 22 matched entries changed in Pi's catalog, yet all 894 matched entries
-  show `2026-12-10` — and `#pi` ("How Pi calls the model", `src/core/render.ts:1357`) prints
+  show `2026-12-10` — and `#pi` ("How Pi calls the model", `piSection` in `src/core/render/pi.ts`) prints
   `title="2026-12-10 01:08 UTC"` on all 7,110 entry pages, the 6,216 entries Pi does not list included.
 - **`providers.dev` date** = `verified`, the newest date among the entry's own `evidence`, `provenance`, cache
-  evaluations and measured limits (`src/core/resolve.ts:1332-1337`). With `0303491` dating introductory-price folds from
-  `data/authored/introductory-prices.yaml` (`fold.date`) rather than `input.upstreamDate`, `verified` is already the
-  exact last-changed date of providers.dev's own evidence and measurements on every modified or added entry (verified
-  across all 288 entries with `origin !== "upstream"`: zero have `verified === null`, and zero remaining `provenance` or
-  `evidence` items take `input.upstreamDate`).
+  evaluations and measured limits (`entryLimits` in `src/core/resolve/entry.ts`). With `0303491` dating
+  introductory-price folds from `data/authored/introductory-prices.yaml` (`fold.date`) rather than `input.upstreamDate`,
+  `verified` is already the exact last-changed date of providers.dev's own evidence and measurements on every modified
+  or added entry (verified across all 288 entries with `origin !== "upstream"`: zero have `verified === null`, and zero
+  remaining `provenance` or `evidence` items take `input.upstreamDate`).
 
 Take `google/gemini-3.8-flash` on `2026-12-10`:
 
@@ -208,7 +208,7 @@ Three definitions of "this entry changed in upstream" were tested across all 87 
 |---|---|---|---|
 | **A. Semantic canonical JSON of the whole imported model (recommended)** | `canonicalUpstreamModel` (sorts unordered keys by UTF-16 code units, preserves all array orders and `models.dev`'s `cost` subtree key order, since `src/core/policies.ts:137-239` emits `pricing.rules` in `cost` key order as `scripts/lib/sync.ts:123` notes) and `canonicalPiModel` (sorts all object keys by UTF-16 code units and preserves array orders); both omit `undefined` object properties. | Agrees 1-for-1 with the `+A added, -R removed, C changed` counts across all 87 `models.dev` and 24 `pi.dev` JSON snapshots in git history, with two intentional improvements over `deepEqual` (noted below). Eliminates all key-order-only false positives. Zero coupling to `resolve.ts` or `/api/v2/` code. | **Recommend** |
 | B. Raw serialized bytes (`JSON.stringify(model)`) | Exact key order as the upstream HTTP payload emitted it. | Flagged **8,934 unchanged models** in `models.dev` commit `26901d2` (`2026-11-15`, `min_tokens` moved above `targets`) and gave **102 present `pi.dev` models** a false newer date across four commits (`166b07e`, `1a11107`, `010480d`, and **51 models in `08d8959` on `2026-12-09`** when `thinkingLevelMap` keys reordered). | Reject |
-| C. Published-fields projection only | Strips upstream keys `/api/v2/` does not project (`knowledge`, `last_updated`, `open_weights`, `experimental` on `models.dev`; `enabled`, `free`, `headers`, `lab`, `providers` on `pi.dev`). | Across 24 Pi commits, excluded keys changed alone **0 times** on any matched entry (12 times on unpaired `radius/*`). On `models.dev`, excluded keys changed alone on 544 / 11,133 raw models — but every entry's HTML page prints the full raw object inside `Show the full entry as published` (`src/core/render.ts:1549`), and every time `providers.dev` starts reading another upstream field (`recommended_api`, `effort`, `batch`), a projection hash changes on a code commit without an upstream edit. | Reject |
+| C. Published-fields projection only | Strips upstream keys `/api/v2/` does not project (`knowledge`, `last_updated`, `open_weights`, `experimental` on `models.dev`; `enabled`, `free`, `headers`, `lab`, `providers` on `pi.dev`). | Across 24 Pi commits, excluded keys changed alone **0 times** on any matched entry (12 times on unpaired `radius/*`). On `models.dev`, excluded keys changed alone on 544 / 11,133 raw models — but every entry's HTML page prints the full raw object inside `Show the full entry as published` (`entryHtml` in `src/core/render/entry.ts`), and every time `providers.dev` starts reading another upstream field (`recommended_api`, `effort`, `batch`), a projection hash changes on a code commit without an upstream edit. | Reject |
 
 Reasons for **A** (and intentional divergence from `deepEqual` in `src/core/merge.ts:84-94`):
 
@@ -425,8 +425,8 @@ switches to the per-entry or per-provider changed date:
 | `?expand=evidence` (`evidence.sources`, `evidence.statements`, `evidence.raw_prices`) | Whole-catalog `fetched_at` day on `models.dev` and `pi.dev` statements/citations | Entry's `changed["models.dev"]` (or `pricedRef`'s for referenced price citations) and `changed["pi.dev"]` |
 | `ProviderReadings.listing.listed_at` & `Listing.lists[source].listed_at` (`src/core/listings.ts:519-521`) | Whole-catalog `fetched_at` day whenever source is `models.dev` or `pi.dev` | `upstreamChanged.providers[provider].changed` or `piChanged.providers[piProvider].changed` |
 | `Listing.evidence` `inheritedFrom` item (`src/core/listings.ts:575, 583-585`, rendered on `/providers/{id}/` by `detail-view.ts:77-115`) | Whole-catalog `input.upstreamDate` | Lexicographically greatest (`max`) `models.dev` changed date across the provider's inherited `own.inherited.from` refs (per-ref fallback to `input.upstreamDate` when absent) |
-| `providers_dev.effort.default_from` & `effort.apis[*].default_from` (`src/core/resolve.ts:1490` → `src/core/effort.ts:182, 209`, serialized in the entry page's `<details>` JSON at `src/core/render.ts:1549` on ~204 first-party API models) | Whole-catalog `input.upstreamDate` | Entry's own `models.dev` changed date (`upstreamChanged?.entries[ref]?.changed ?? input.upstreamDate ?? null`) |
-| `providers_dev.api_twin.date` (`src/core/resolve.ts:1556` → `src/core/reference.ts:36, 67, 100-105`, serialized on imported subscription entries whose canonical model comes from `models.dev`) | Whole-catalog `input.upstreamDate` | Entry's own `models.dev` changed date via per-ref lookup in `layReferences` / `canonicalSource` (falling back to `upstreamDate` only when no ledger or key is present) |
+| `providers_dev.effort.default_from` & `effort.apis[*].default_from` (`publishCatalog` in `src/core/resolve/entry.ts` → `src/core/effort.ts:182, 209`, serialized in the entry page's `<details>` JSON in `entryHtml` (`src/core/render/entry.ts`) on ~204 first-party API models) | Whole-catalog `input.upstreamDate` | Entry's own `models.dev` changed date (`upstreamChanged?.entries[ref]?.changed ?? input.upstreamDate ?? null`) |
+| `providers_dev.api_twin.date` (`src/core/resolve.ts:56` → `src/core/reference.ts:36, 67, 100-105`, serialized on imported subscription entries whose canonical model comes from `models.dev`) | Whole-catalog `input.upstreamDate` | Entry's own `models.dev` changed date via per-ref lookup in `layReferences` / `canonicalSource` (falling back to `upstreamDate` only when no ledger or key is present) |
 
 **Build-time ledger validation and fallback rules:**
 
@@ -491,7 +491,7 @@ pages automatically (`tests/agents.test.ts`), and unchanged entries retain ident
 
 ## 5. Site chips, tooltips, staleness and whole-catalog import times
 
-### 5.1 The three source chips (`sourcesHtml`, `src/core/render.ts:115-133`)
+### 5.1 The three source chips (`sourcesHtml`, `src/core/render/row.ts`)
 
 `Summary` (`src/core/entries.ts`) and `CatalogRow` (`src/core/catalog-row.ts`, growing from 16 to 17 fields) carry
 `changed: { "models.dev": string | null; "providers.dev": string | null; "pi.dev": string | null }`. `sourcesHtml` reads
@@ -506,7 +506,7 @@ in `src/core/catalog-view.ts:74`, and `src/client/explorer.ts:34, 151` stops pas
 
 ### 5.2 Other page surfaces (`#pi` section, provider pages, warnings)
 
-- **Entry page `#pi` ("How Pi calls the model", `piSection` in `src/core/render.ts:1354-1366`):**
+- **Entry page `#pi` ("How Pi calls the model", `piSection` in `src/core/render/pi.ts`):**
   - When `block !== null`: replace `Fetched <meta.pi.snapshot.fetched_at> (title="YYYY-MM-DD HH:MM UTC") from pi.dev/api/models`
     with `Last changed <span class="date" title="…">${entry.changed["pi.dev"]}</span> in <a href="…">pi.dev/api/models</a>`
     (using the same hover sentence as the `pi.dev` chip).
@@ -690,7 +690,7 @@ cutting Wrangler's per-deploy HTML upload from ~330 MiB to **~3–22 MiB**).
 |---:|---|---|---|
 | **1** | **Sync ledgers and one-time git-history backfill** | `src/core/changed.ts` (new), `scripts/lib/sync.ts`, `scripts/lib/pi-sync.ts`, `scripts/backfill-changed.ts` (new), `data/upstream/changed.json` (new, generated), `data/pi/changed.json` (new, generated), `tests/changed-ledger.test.ts` (new), `tests/sync.test.ts`, `tests/sync-pi.test.ts` | Before running `node scripts/backfill-changed.ts --write` and pushing to `main`, check `gh run list --workflow publish.yml` has no `in_progress` run (so an in-flight pre-ledger sync cannot rebase on top without updating `changed.json`). `node scripts/backfill-changed.ts --check` exits 0 with zero `git` subprocesses (`google/gemini-3.8-flash` = `2026-12-01` in `data/upstream/changed.json`, `2026-11-20` in `data/pi/changed.json`); `tests/pi-fence-imports.test.ts`, `tests/workflow.test.ts`, `tests/changed-ledger.test.ts`, `tests/sync.test.ts` and `tests/sync-pi.test.ts` pass; `npm run build && npm run check` passes. |
 | **2** | **Resolution, Pi fence, listings, Worker index and API v2 (`2.2.0`)** | `scripts/lib/publish.ts`, `scripts/lib/pi-fence.ts`, `scripts/lib/compare-published.ts`, `src/core/schema.ts`, `src/core/contract.ts`, `src/core/safe.ts`, `src/core/reference.ts`, `src/core/pi.ts`, `src/core/resolve.ts`, `src/core/entries.ts`, `src/core/catalog-row.ts`, `src/core/listings.ts`, `src/core/query.ts`, `src/core/prepared-query.ts`, `src/core/v2/contract.ts`, `src/core/v2/entries.ts`, `src/core/v2/readings.ts`, `src/core/v2/routes.ts`, `src/core/v2/openapi.ts`, `src/core/v2/worker-index.ts`, `structure/api-v2.json`, `structure/api-v1.json`, `tests/helpers.ts`, `tests/catalog-row.test.ts`, `tests/resolve.test.ts`, `tests/pi-fence.test.ts`, `tests/listings.test.ts`, `tests/prepared-query.test.ts`, `tests/worker-index.test.ts`, `tests/compare-published.test.ts`, `tests/calculator-page.test.ts`, `tests/v2-select.test.ts`, `tests/v2-cache-proofs.test.ts`, `tests/v2-catalog.test.ts`, `tests/api-v2-structure.test.ts`, `tests/api.test.ts`, `tests/pages.test.ts` | Run `npm run structure:update && npm run structure:update -- --v1` (zero uncommitted diff afterwards); `npm run build && npm run check` passes (full `npm run build` is required so `dist/` twin packs match `data/published/`'s new `dataset_version` in `tests/agents.test.ts`); `/api/v2/openapi.json` is `2.2.0` and `< 200,000` B; every entry in `data/published/v2/` satisfies `changed["providers.dev"] === verified`, `(changed["models.dev"] !== null) === (origin !== "added")`, and `Stamp`/evidence/`effort.default_from`/`api_twin`/`Listing.evidence` dates match per-entry `changed`; `/api/v2/readings/{provider}` and `/api/v2/examples.json` pass unchanged; `count-files` Worker bundle `< 30 MiB`. |
-| **3** | **Site chips, `#pi` section, non-home footers, cross-day churn gate and docs** | `src/core/render.ts`, `src/core/detail-view.ts`, `src/core/pages.ts`, `src/core/catalog-view.ts`, `src/client/explorer.ts`, `src/core/v2/api-guide.ts`, `src/pages/reference-content/docs/methodology.astro` (both `#stale` per-entry dates and `#sync` line 358 fixing the 5-slot schedule `00:07, 04:17, 10:43, 16:29 and 22:51 UTC`), `README.md` (`data/upstream/` and `data/pi/` layout and Syncing lines), `AGENTS.md` (`Layout` table `data/upstream/` and `data/pi/` lines), `tests/render.test.ts`, `tests/pages.test.ts`, `tests/v1-retirement.test.ts`, `tests/build-pages.test.ts` | `npm run build && npm run check` passes; static file count unchanged (`< 18,000`); HTML and markdown twins match across the full build (`tests/agents.test.ts`); cross-day single-entry sync test in `tests/build-pages.test.ts` proves zero byte churn on untouched entry, provider and model pages; `/entries/google/gemini-3.8-flash` renders `models.dev 2026-12-01`, `providers.dev 2026-11-30`, `pi.dev 2026-11-20`. |
+| **3** | **Site chips, `#pi` section, non-home footers, cross-day churn gate and docs** | `src/core/render/`, `src/core/detail-view.ts`, `src/core/pages.ts`, `src/core/catalog-view.ts`, `src/client/explorer.ts`, `src/core/v2/api-guide.ts`, `src/pages/reference-content/docs/methodology.astro` (both `#stale` per-entry dates and `#sync` line 358 fixing the 5-slot schedule `00:07, 04:17, 10:43, 16:29 and 22:51 UTC`), `README.md` (`data/upstream/` and `data/pi/` layout and Syncing lines), `AGENTS.md` (`Layout` table `data/upstream/` and `data/pi/` lines), `tests/render.test.ts`, `tests/pages.test.ts`, `tests/v1-retirement.test.ts`, `tests/build-pages.test.ts` | `npm run build && npm run check` passes; static file count unchanged (`< 18,000`); HTML and markdown twins match across the full build (`tests/agents.test.ts`); cross-day single-entry sync test in `tests/build-pages.test.ts` proves zero byte churn on untouched entry, provider and model pages; `/entries/google/gemini-3.8-flash` renders `models.dev 2026-12-01`, `providers.dev 2026-11-30`, `pi.dev 2026-11-20`. |
 
 ### 7.3 Review amendments
 
@@ -698,11 +698,11 @@ Amendments folded in after independent design review and decision sign-off (D1 a
 
 1. **Three remaining whole-catalog `upstreamDate` call sites (§4.2, §7.1):** Switched `Listing.evidence`'s
    `inheritedFrom` item (`src/core/listings.ts:575, 583-585`, rendered on provider pages by `src/core/detail-view.ts:77-115`),
-   `effort.default_from` / `effort.apis[*].default_from` (`src/core/resolve.ts:1490` → `src/core/effort.ts:182, 209`,
-   serialized in the entry page's `<details>` JSON block), and `api_twin.date` (`src/core/resolve.ts:1556` →
-   `src/core/reference.ts:67, 100-105`) from whole-catalog `input.upstreamDate` to the entry's own (or, for
-   `inheritedFrom`, the `max` over inherited refs) `models.dev` changed date, falling back to `upstreamDate` only when
-   no ledger is present.
+   `effort.default_from` / `effort.apis[*].default_from` (`publishCatalog` in `src/core/resolve/entry.ts` →
+   `src/core/effort.ts:182, 209`, serialized in the entry page's `<details>` JSON block), and `api_twin.date`
+   (`src/core/resolve.ts:56` → `src/core/reference.ts:67, 100-105`) from whole-catalog `input.upstreamDate` to the
+   entry's own (or, for `inheritedFrom`, the `max` over inherited refs) `models.dev` changed date, falling back to
+   `upstreamDate` only when no ledger is present.
 2. **Self-contained Task 2 & Task 3 split (§4.2, §4.4, §7.2):** Added `src/core/v2/worker-index.ts`, `src/core/safe.ts`
    (`SafeFacts.imported_price_date` for reference-billed price stamps), `src/core/reference.ts`, `src/core/pi.ts`,
    `scripts/lib/compare-published.ts`, `tests/worker-index.test.ts`, `tests/compare-published.test.ts`,

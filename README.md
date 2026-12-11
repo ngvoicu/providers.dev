@@ -405,12 +405,12 @@ billing is `not_applicable`, the pages say "In plan", and all-zero cost placehol
 Models that exist only because they were evaluated do not need to be listed by hand: an evaluation on a route that
 `data/authored/routes.yaml` maps to one of our providers creates the entry.
 
-An entry added by hand to a subscription needs a basis, or the build fails (`entryBasis` in `src/core/resolve.ts`):
-the model was evaluated there (an evaluation of that provider and id, or `measured` evidence of its own), or the
-vendor's own model list (`listed.json`) names it and the vendor's own page prices it. The price is a `pricing`
-declaration with `billing: per_use`, rules, and `documented` evidence on the site of the provider's `doc`; the entry
-uses the vendor's rates. The inherited entry still identifies the model. An added entry's declared text rates are
-also written to `cost` when they fit the models.dev cost shape. A priced model the vendor's list does
+An entry added by hand to a subscription needs a basis, or the build fails (`entryBasis` in
+`src/core/resolve/baseline.ts`): the model was evaluated there (an evaluation of that provider and id, or `measured`
+evidence of its own), or the vendor's own model list (`listed.json`) names it and the vendor's own page prices it. The
+price is a `pricing` declaration with `billing: per_use`, rules, and `documented` evidence on the site of the provider's
+`doc`; the entry uses the vendor's rates. The inherited entry still identifies the model. An added entry's declared text
+rates are also written to `cost` when they fit the models.dev cost shape. A priced model the vendor's list does
 not name (any more) is left out with a warning. A model the vendor lists without a price has no entry. Devin's
 priced models are in `data/authored/providers/devin.yaml`.
 
@@ -471,9 +471,9 @@ reviewed; the site marks the rest "by default" or "by name".
 ### Name the API model of a subscription entry
 
 A subscription entry is counted at the API list price of the same model: `pricing.reference_ref` (`price_from` of the
-summary), the maker's API entry its canonical model names (`labEntry` in `src/core/resolve.ts`: the entry of that very
-id, else the first by id whose canonical model it is), whose price the entry carries in its own price fields as
-`billing: reference`. A client reads those fields and works nothing out.
+summary), the maker's API entry its canonical model names (`labEntry` in `src/core/resolve/sources.ts`: the entry of
+that very id, else the first by id whose canonical model it is), whose price the entry carries in its own price fields
+as `billing: reference`. A client reads those fields and works nothing out.
 
 - Where an entry has no canonical model, give it one with an override in `data/authored/overrides/<provider>.yaml`:
   `set: { canonical_id: <lab>/<model> }`, with the maker's page for the model as `documented` evidence (the MiniMax

@@ -95,7 +95,7 @@ and `"{}"` in their place. No table of the retired API is bundled. The four modu
 | `src/core/schema.ts` | 39,858 | `src/core/v2/api.ts` → `resources.ts` (for one function) → `schema.ts` |
 | `src/core/workday.ts` | 28,128 | `worker/app.ts` → `pages.ts` (for `isPage`, `RETRY_AFTER_S`) → `workday.ts` |
 | `src/core/policy-contract.ts`, `metadata-contract.ts` | 27,486 | through `schema.ts` |
-| `src/core/docs-view.ts`, `calculator-page.ts`, `introductory.ts`, `articles.ts` and others | about 30,000 | through `pages.ts`, `render.ts` and `crawl.ts` |
+| `src/core/docs-view.ts`, `calculator-page.ts`, `introductory.ts`, `articles.ts` and others | about 30,000 | through `pages.ts`, `render/` and `crawl.ts` |
 | What the Worker runs: `worker/app.ts`, `v2/api.ts`, `query.ts`, `http.ts`, the routes | about 60,000 | |
 
 A dry run with the unused modules left out gave an `index.js` of **61,536 bytes** (16,741 gzipped).
@@ -447,7 +447,7 @@ export const CATALOG_ROW_FIELDS = [
 export type CatalogRow = Pick<Summary, (typeof CATALOG_ROW_FIELDS)[number]>;
 export function catalogRow(summary: Summary): CatalogRow;
 
-// src/core/render.ts — changed: the row's type
+// src/core/render/row.ts — changed: the row's type
 export function rowHtml(entry: CatalogRow, options: RowOptions): string;
 ```
 
@@ -528,7 +528,7 @@ Files by step:
 | Step | Files |
 |---|---|
 | 1 | `scripts/lib/count-files.ts`, `scripts/count-files.ts`, `scripts/lib/api-ledger.ts`, `scripts/compare-api.ts`, `tests/count-files.test.ts`, `tests/api-ledger.test.ts`, README ("Deploying") |
-| 2 | `src/core/catalog-row.ts`, `src/core/render.ts`, `scripts/lib/bundle-files.ts`, `src/client/explorer.ts` (the type), `tests/catalog-row.test.ts` |
+| 2 | `src/core/catalog-row.ts`, `src/core/render/row.ts`, `scripts/lib/bundle-files.ts`, `src/client/explorer.ts` (the type), `tests/catalog-row.test.ts` |
 | 3 | `worker/app.ts`, `worker/bundle.ts`, `src/core/v2/api.ts`, the small modules the constants move to and the modules that re-export them (`crawl.ts`, `pages.ts`, `v2/resources.ts`), `tests/work.test.ts` |
 | 4 | `src/core/v2/worker-index.ts`, `scripts/lib/bundle-files.ts`, `src/core/bundle.ts`, `worker/bundle.ts`, `worker/index.ts`, `src/core/v2/api.ts`, `tests/worker-index.test.ts` |
 | 5 | `src/core/prepared-query.ts`, `src/core/v2/api.ts`, `tests/prepared-query.test.ts`, `tests/work.test.ts` |

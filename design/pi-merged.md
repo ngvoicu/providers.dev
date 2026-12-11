@@ -798,7 +798,7 @@ The pages still build: they read `differences`, which is still there.
 
 ### Step M2, the frontend designer: the page
 
-Files: `src/core/render.ts` (`piSection`, `piCallTable`, the rows of section 7, `entryHtml`),
+Files: `src/core/render/` (`piSection`, `piCallTable`, the rows of section 7, `entryHtml`),
 `src/core/pi-words.ts` (new: the table of section 6), the styles, `tests/pages.test.ts`, `tests/render.test.ts`,
 and the methodology text (`#pi`): the order of sources, the five standings with the reasons a value is not
 compared, that pi's values enter no safe value, and the table of section 6.

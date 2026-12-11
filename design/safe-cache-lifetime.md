@@ -628,9 +628,9 @@ other text that cannot be converted, below; nothing is rounded. Every lifetime i
 
 Anything else (a range such as `5m-10m`, words) is not converted and is no item: a number is not made up from it.
 The build reports it (`unparsed-lifetime`, a notice, target `provider/model#capabilities.cache.<mode>.ttl`, made in
-`resolve.ts`), so that the format is seen the day models.dev uses it; before this work such a string was dropped
-silently. `CacheFacts` holds no lifetime. The text itself stays readable in `capabilities.cache`, which is published as imported. If ranges appear, the
-rule to add is "the lower bound", as a change to this design.
+`resolve/entry-cache.ts`), so that the format is seen the day models.dev uses it; before this work such a string was
+dropped silently. `CacheFacts` holds no lifetime. The text itself stays readable in `capabilities.cache`, which is
+published as imported. If ranges appear, the rule to add is "the lower bound", as a change to this design.
 
 ### 5.4 The source and date of a documented item
 
@@ -648,7 +648,7 @@ For an item of mode `<mode>`, with `P` = `capabilities.cache.<mode>.ttl`:
 For a "does not cache" item the same, with the corrections whose `path` is `capabilities`, `capabilities.cache`, or
 starts with `capabilities.cache.`.
 
-This is how `resolve.ts` already names the source of the cache capabilities (`cacheEvidence`, `sourcesOf`). Today
+This is how `resolve/entry.ts` already names the source of the cache capabilities (`cacheEvidence`, `sourcesOf`). Today
 every documented item is case 3: no correction touches a `ttl` or a `cache: false`, and no added entry documents
 caching.
 
@@ -742,7 +742,7 @@ Three things changed in what can be read, all small:
 
 ### 6.5 The order of the change
 
-The old fields were read by the pages (`src/core/render.ts`, `format.ts`). So tasks 1 to 4 added the merged record,
+The old fields were read by the pages (`src/core/render/`, `format.ts`). So tasks 1 to 4 added the merged record,
 task 5 moved the pages to it (`e21a705`, `9b3eb79`), and task 6 deleted the old fields (`0ae8afb`), one straight
 after the other. Between task 2 and task 6 the API carried both, with the old ones unchanged in value; that state was
 never published. The change is finished: no renderer reads an old field, and none is in the API.
@@ -1088,7 +1088,7 @@ each task; sections 1 to 10 describe what is built. After them, `documented_stat
 **Task 5. The pages print the merged record.** The look is the designer's (the two cache columns of the catalog and
 the two blocks of the entry page become one presentation, section 9); the build is this task.
 
-- `src/core/render.ts`, `format.ts`, and whatever of `src/client/` and the stylesheets the design needs: every cache
+- `src/core/render/`, `format.ts`, and whatever of `src/client/` and the stylesheets the design needs: every cache
   value on a page comes from `cache_lifetime` (lists) or `providers_dev.cache.lifetime` (entry page), with
   `documented`, `retention` and `evaluations` for what they still say. After this task no renderer reads
   `cache_ttl_s`, `cache_ttl_by_mode_s`, `cache_results`, `cache.results` or `documented.modes.<mode>.ttl`.

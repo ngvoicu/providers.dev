@@ -906,7 +906,7 @@ Tests that must exist:
 
 Files: `src/core/calculator-page.ts`, `src/client/calculator.ts`, `src/pages/site-shell.astro` (one line),
 `src/core/pages.ts` (`isPage`, the `pageAt` branch, the menu if D2 says so), `src/core/served-pages.ts`,
-`src/core/crawl.ts`, `src/core/agents.ts`, `src/core/render.ts` (the entry-page link, if D3 says so), `README.md`
+`src/core/crawl.ts`, `src/core/agents.ts`, `src/core/render/entry.ts` (the entry-page link, if D3 says so), `README.md`
 (where it names the pages the Worker passes through); the tests the route touches: `tests/served.test.ts`,
 `tests/agents.test.ts`, `tests/crawl.test.ts`, `tests/pages.test.ts`, `tests/build-pages.test.ts`,
 `tests/count-files.test.ts`, `tests/seo-meta.test.ts`.

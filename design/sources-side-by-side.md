@@ -640,8 +640,8 @@ export interface PiStatements {
 }
 ```
 
-`clientKind` (2.3) lives in `resolve.ts`, where a client gets its public id and label today, and the labels file's
-schema (`MeasurementLabels` in `src/core/schema.ts`) gains the required `kind`. `resolve()` reads the imported
+`clientKind` (2.3) lives in `resolve/evaluations.ts`, where a client gets its public id and label today, and the labels
+file's schema (`MeasurementLabels` in `src/core/schema.ts`) gains the required `kind`. `resolve()` reads the imported
 entry before it applies the overrides and keeps that reading for step 6;
 `priceParts` and `pricingOfPi` live in `src/core/policies.ts` beside `pricingOf`. `src/core/pi.ts` and
 `scripts/lib/pi-sync.ts` do not change: pi's code compares what it compares today, and `pi.values` keeps its

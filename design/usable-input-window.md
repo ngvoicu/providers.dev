@@ -881,7 +881,7 @@ keys and change no existing value; task 6 is the pages. Task 7 is groundtruth's 
 
 **Task 6. The pages.** The look of section 10, as decided (decision 10).
 
-- `src/core/render.ts`: the "Input window" table of the entry page; the "Input" column of the entry table;
+- `src/core/render/`: the "Input window" table of the entry page; the "Input" column of the entry table;
   `contextCell` prints `context` only. `src/core/format.ts`: a compact number rounded down, for an `at_least` value.
   Whatever of `src/client/` and the stylesheets the column needs.
 - `src/pages/reference-content/docs/methodology.astro`: section 10.

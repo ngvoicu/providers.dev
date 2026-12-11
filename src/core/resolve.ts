@@ -60,5 +60,3 @@ export function resolve(input: ResolveInput): ResolveResult {
 
   return { catalog: sorted, issues, exclusions, before, ruledOut: [...ruledOut].map(([ref, rule]) => ({ ref, rule })) };
 }
-
-export { isObject } from "./merge.ts";

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CacheRetentionDeclarationSchema } from "../src/core/cache-contract.ts";
-import { EvidenceSchema, HttpUrl } from "../src/core/contract.ts";
+import { EvidenceSchema } from "../src/core/contract.ts";
+import { HttpUrl } from "../src/core/http-url.ts";
 import { CapabilitiesSchema, CostSchema } from "../src/core/metadata-contract.ts";
 import { openapi } from "../src/core/openapi.ts";
 

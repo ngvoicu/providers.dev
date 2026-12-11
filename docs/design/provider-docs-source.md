@@ -217,8 +217,8 @@ as the fifth name.
 ### D3. How a statement is made, and its place among the others
 
 The file's record of a model is compiled into the shape of an entry: `limit`, `capabilities.cache` and `cost` in the
-models.dev v2 shape (D4). `readingOf` in `src/core/resolve.ts` reads it, as it reads the imported and the published
-entry: one reading of an entry, made a third time.
+models.dev v2 shape (D4). `readingOf` in `src/core/resolve/sources.ts` reads it, as it reads the imported and the
+published entry: one reading of an entry, made a third time.
 
 ```ts
 export interface SafeFacts {
@@ -245,10 +245,10 @@ Nothing is written into the entry: `limit`, `cost` and `capabilities` stay model
 The docs are a statement beside the entry, like a measurement, not a correction of it. That is the difference from
 Devin's limits, which are overrides and so `providers.dev`'s.
 
-**A subscription entry** has the price of the API entry it refers to (`priced` in `resolve.ts`). The docs' price goes
-with the reference, exactly as models.dev's does today: `documented.price` of `claude-subscription/claude-opus-5-5` is
-the docs' price of `anthropic/claude-opus-5-5`. Its limits get nothing: Anthropic's API pages do not speak for a
-Claude login.
+**A subscription entry** has the price of the API entry it refers to (`priced` in `resolve/entry-pricing.ts`). The docs'
+price goes with the reference, exactly as models.dev's does today: `documented.price` of
+`claude-subscription/claude-opus-5-5` is the docs' price of `anthropic/claude-opus-5-5`. Its limits get nothing:
+Anthropic's API pages do not speak for a Claude login.
 
 ### D4. The file's rows as a `cost`
 

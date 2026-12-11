@@ -306,7 +306,7 @@ export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "pr
     return summary.pricing.billing === "not_applicable" ? "price: in plan" : "price unknown";
   }
   if (summary.price_in === null || summary.price_out === null) return "";
-  // A subscription entry billed per use: the price the provider documents for the entry itself (render.ts, ownPrice).
+  // A subscription entry billed per use: the price the provider documents for the entry itself (render/words.ts, ownPrice).
   if (summary.access === "subscription" && summary.pricing.billing === "per_use") {
     return `${summary.price_in === 0 && summary.price_out === 0 ? "price: free" : `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens`} (the provider's price)${warning}${conditional}`;
   }

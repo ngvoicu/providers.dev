@@ -1366,7 +1366,7 @@ block or to left out; the result gives the three counts before and after those l
 
 ### Step 6 (PIC-09, PIC-10): pages and text
 
-PIC-09 is the frontend designer's, to section h, in `src/core/render.ts` and the styles. `tests/pages.test.ts`:
+PIC-09 is the frontend designer's, to section h, in `src/core/render/pi.ts` and the styles. `tests/pages.test.ts`:
 an entry page with a block (the request format, the address and each stated flag are on the page), one without
 (`pi: null`), one with differences (both values of each are on the page), one whose block has `match: "alias"`
 (pi's own spelling is on the page), one where pi's cache-write price is 0 (the page does not say "free");
