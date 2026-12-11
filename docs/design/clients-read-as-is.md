@@ -1,5 +1,31 @@
 # Clients read providers.dev as is
 
+> **The reads below are retired; the rule stands** (2026-12-12). Every `/api/v1` path this document names (the
+> summaries, the listings, `/api/v1/pi-providers`, `/api/v1/meta`) and `/reading-examples.json` were retired on
+> 2026-12-07 and answer `410 Gone` (`retiredV1Response`, `src/core/v2/api.ts`). The owner's rule of "Why" holds
+> unchanged: Provimux, pi-provimux and pi-cache-keeper read providers.dev as is, and a client never re-ranks sources,
+> fills a blank or matches a name. What changed is where they read:
+>
+> - **`GET /api/v2/readings/{provider}`** is the one client contract: one reading per model, every value already
+>   chosen by the build (the rules R1 and R3 to R7 run once there, `docs/design/api-answers-first.md`), with its stamp:
+>   `limits` with `limit_notes.<field>.source` and `date`, `pricing.rates` with `pricing.stamp`, and each cache
+>   profile's `rely_on_s` with its `stamp`. A client keeps only the steps that depend on its own request or gateway
+>   (`src/core/reading.ts`).
+> - **`GET /api/v2/meta`** replaces `/api/v1/meta` and `/api/v1/pi-providers`: `dataset_version`, `generated_at`, and
+>   `directory.providers` and `directory.pi_routes` (which providers.dev providers a Pi provider is, by key and by
+>   login).
+> - **`GET /api/v2/examples.json`** replaces `/reading-examples.json`: the worked examples every client runs as its
+>   conformance test, pinned by SHA-256 in each client (`npm run check:clients` compares the pins).
+> - **The truth standard (2026-12-11)** fixes what the readings say: one source order (`VALUE_SOURCES`,
+>   `src/core/safe.ts`: measured, providers.dev with its corrections and withheld values from `data/authored/`,
+>   `provider-docs`, models.dev, pi.dev, else `null`), pi.dev never the source of a cache lifetime, a listing value
+>   labelled `"listing"`, and every entry page saying what its reading says (`tests/page-api-parity.test.ts`;
+>   `design/sources-side-by-side.md`, the box at its top). A client uses a stamp only to label a value's origin and to
+>   hold back spending on it: pi-cache-keeper refuses a paid keep-warm on a cache lifetime that rests on models.dev or
+>   pi.dev.
+>
+> The sections below are kept as the record of the design as decided on 2026-12-01, its inventories and its reasons.
+
 Status: decided on 2026-12-01 ("Decisions", below). Built in this repository: the reading rules in the API
 documentation, the reference reader, the worked examples and the consistency check (sections 1, 3 addition 2, and 6;
 "What is built", at the end), and addition 1 as API 1.20.0 (1.18.0 and 1.19.0 went to other changes of the same day).
