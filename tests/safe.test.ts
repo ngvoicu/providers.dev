@@ -701,7 +701,8 @@ describe("10. layPi and withoutPi", () => {
         for (const quantity of ["input_window", "max_output", "cache_short", "cache_long"] as const) {
           const before = safe[quantity];
           const after = laid[quantity];
-          const pi = statements[quantity];
+          // pi.dev is no source of a cache lifetime (the truth standard, 2026-12-11): its prompt_cache is never laid.
+          const pi = quantity === "cache_short" || quantity === "cache_long" ? null : statements[quantity];
           expect(after.sources.slice(0, before.sources.length), `${ref} ${quantity}`).toEqual(before.sources);
           expect(after.sources.length, `${ref} ${quantity}`).toBe(before.sources.length + (pi === null ? 0 : 1));
           if (pi !== null) expect(after.sources.at(-1), `${ref} ${quantity}`).toMatchObject({ source: "pi.dev", value: pi, date: PI_DAY, scope: quantity === "input_window" ? "window" : null });
@@ -724,11 +725,21 @@ describe("10. layPi and withoutPi", () => {
   it("keeps providers.dev's reason for a blank as it is, whether pi fills the value or not, and withoutPi gives it back", () => {
     const reason = { kind: "not_published" as const, text: "The provider documents none.", date: "2026-11-30", evidence_url: "https://example.com/docs" };
     for (const { safe, facts } of withBlocks(piFixtures()[1]!)) {
-      const stated: SafeValues = { ...safe, cache_long: { ...safe.cache_long, unknown_reason: safe.cache_long.value === null ? reason : null } };
-      const filled: PiStatements = { date: PI_DAY, input_window: null, max_output: null, cache_short: null, cache_long: 3600, price: null };
+      const stated: SafeValues = { ...safe, max_output: { ...safe.max_output, unknown_reason: safe.max_output.value === null ? reason : null } };
+      const filled: PiStatements = { date: PI_DAY, input_window: null, max_output: 64000, cache_short: null, cache_long: null, price: null };
       const laid = layPi(stated, filled, facts);
-      expect(laid.cache_long.unknown_reason).toEqual(stated.cache_long.unknown_reason);
+      expect(laid.max_output.unknown_reason).toEqual(stated.max_output.unknown_reason);
       expect(withoutPi(laid, facts)).toEqual(stated);
+    }
+  });
+
+  it("lays no cache lifetime of pi's: a lifetime pi alone states stays Unknown, and pi stands beside none", () => {
+    for (const { safe, facts } of withBlocks(piFixtures()[1]!)) {
+      const filled: PiStatements = { date: PI_DAY, input_window: null, max_output: null, cache_short: 300, cache_long: 3600, price: null };
+      const laid = layPi(safe, filled, facts);
+      expect(laid.cache_short).toEqual(safe.cache_short);
+      expect(laid.cache_long).toEqual(safe.cache_long);
+      expect([...laid.cache_short.sources, ...laid.cache_long.sources].some((item) => item.source === "pi.dev")).toBe(false);
     }
   });
 
@@ -742,14 +753,15 @@ describe("10. layPi and withoutPi", () => {
     layAll(catalog);
     const safe = (ref: string) => ext(catalog[ref.split("/")[0]!]!.models[ref.split("/")[1]!]!).safe;
     expect(safe("lab/bare").input_window).toMatchObject({ value: 128000, source: "pi.dev", date: PI_DAY, scope: "window", agreement: "single", window_tokens: null });
-    expect(safe("lab/bare").cache_short).toMatchObject({ value: 0, source: "pi.dev" });
+    // pi's lifetime of 0 is not laid: no source of the bare entry states a lifetime.
+    expect(safe("lab/bare").cache_short).toMatchObject({ value: null, source: null, sources: [] });
     expect(safe("lab/bare").price).toMatchObject({ source: "pi.dev", agreement: "single", sources: [{ source: "pi.dev", input: 1, output: 2, cache_read: 0.1, cache_write: null, tiers: [] }] });
     // pricing is pi's price whole, read back by priceParts; a summary's fields follow.
     const bare = ext(catalog.lab!.models.bare!);
     expect(bare.pricing).toMatchObject({ coverage: "partial", billing: "per_use", evidence: [{ kind: "listed", url: "https://pi.dev/api/models", date: PI_DAY }] });
     expect(priceParts(bare.pricing)).toMatchObject({ input: 1, output: 2, cache_read: 0.1, cache_write: null, tiers: [] });
     expect(bare.limits.input_window).toMatchObject({ tokens: 128000, basis: "documented", source: "pi.dev", bound: "limit", scope: "window", date: PI_DAY });
-    expect(bare.cache.lifetime.short).toMatchObject({ safe_s: 0, basis: "documented", source: "pi.dev" });
+    expect(bare.cache.lifetime.short).toMatchObject({ safe_s: null, basis: "none", source: null });
     const summary = buildIndex(catalog, "v", "2026-11-20T00:00:00Z", "2026-11-20T00:00:00Z").entries.find((entry) => entry.ref === "lab/bare")!;
     expect([summary.max_output, summary.price_in, summary.price_out, summary.input_window.tokens]).toEqual([8192, 1, 2, 128000]);
     // The zero model: pi's 4,096 where models.dev's limits of 0 state nothing.
@@ -765,11 +777,11 @@ describe("10. layPi and withoutPi", () => {
     expect(safeBreaks(catalog)).toEqual([]);
   });
 
-  it("does not fill a withheld value, and a withheld value warns beside pi's", () => {
+  it("does not fill a withheld value, and a withheld value warns beside the other sources, never beside a lifetime of pi's", () => {
     const { catalog } = fixtureWithPi({ overrides: [override(["m"], { capabilities: { cache: { explicit: { ttl: null } } } })] });
     layAll(catalog);
     expect(ext(catalog.lab!.models.m!).safe.cache_short).toMatchObject({ value: null, source: "providers.dev", agreement: "differ" });
-    expect(ext(catalog.lab!.models.m!).safe.cache_short.sources.map((item) => item.source)).toEqual(["providers.dev", "models.dev", "pi.dev"]);
+    expect(ext(catalog.lab!.models.m!).safe.cache_short.sources.map((item) => item.source)).toEqual(["providers.dev", "models.dev"]);
     expect(ext(catalog.lab!.models.m!).cache.lifetime.short).toMatchObject({ safe_s: null, basis: "none" });
   });
 

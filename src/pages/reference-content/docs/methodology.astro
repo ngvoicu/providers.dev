@@ -75,7 +75,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>providers.dev</strong>: a correction with its evidence, or the value of an entry providers.dev adds.</li>
       <li><strong>The provider's documentation</strong>: what the entry's own provider states on its pages, with the page and the day it was read.</li>
       <li><strong>models.dev</strong>: the entry as imported.</li>
-      <li><strong>pi.dev</strong>: Pi's catalog, where it lists the entry.</li>
+      <li><strong>pi.dev</strong>: Pi's catalog, where it lists the entry: for a limit and the price, never for a cache lifetime.</li>
     </ol>
     <p>
       Where no source states one, the value is <em>Unknown</em>. A price is taken whole from one source, never mixed: a part one source lacks, a cache-read price say, is not
@@ -323,8 +323,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       output limit, release date) is from the first of the same sources that states it, and its hover text names that source. A list is not a set of entries: nothing of it is
       written into an entry's limits or into a safe value. Where an entry states no context window or no output limit of its own, its row on the provider's page shows
       the listing's figure for the model instead of Unknown, with the mark of the list it is from (<em>vendor list</em>), and its hover text says it is the list's figure,
-      not an evaluation's. The entry's own value always comes first, and where the entry has a measured input window the vendor's window is not shown at all; the API and the
-      entry's own page keep the entry's values only. The date of a list is the day it was read, or the day of the import; a list read by the discovery or stated by
+      not an evaluation's. The entry's own value always comes first, and where the entry has a measured input window the vendor's window is not shown at all. The
+      entry's own page keeps the entry's values only, and names the listing's figure under <em>Used by</em>: the readings at <code>/api/v2/readings/{"{provider}"}</code>
+      give it to clients for a limit the entry leaves unknown, labelled <code>listing</code> in <code>limit_notes</code> with the list's date. It is the one place where
+      what clients receive is not the entry's page, and the build checks, entry by entry, that it is the only one. The date of a list is the day it was read, or the day of the import; a list read by the discovery or stated by
       providers.dev is marked stale like other providers.dev evidence. Where the vendor's own list attaches plan names to a model, they are shown as it writes them; never prices,
       allowances or quotas.
     </p>
@@ -336,7 +338,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li><strong>Additions</strong>: providers and entries that models.dev does not have.</li>
       <li><strong>Corrections</strong>: single fields set on upstream entries. They take precedence.</li>
     </ol>
-    <p>Pi's catalog is a fourth input that sets no field of an entry and stands last: what it states is published under <code>evidence.pi_values</code> (with <code>?expand=evidence</code>), and its limits, prices and lifetimes are the last source of the safe values (see <a href="#pi">Pi's catalog</a>).</p>
+    <p>Pi's catalog is a fourth input that sets no field of an entry and stands last: what it states is published under <code>evidence.pi_values</code> (with <code>?expand=evidence</code>), and its limits and prices are the last source of the safe values, and its cache lifetimes are none (see <a href="#pi">Pi's catalog</a>).</p>
     <p>A correction is a patch applied field by field:</p>
   </div>
   <div class="scroll max-w-[62rem]">
@@ -384,9 +386,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       lists is not an entry.
     </p>
     <p>
-      Pi is the last of the four sources of a value (see <a href="#safe-values">One value per quantity</a>). Its context window, maximum output, prices and cache lifetimes
+      Pi is the last of the sources of a value (see <a href="#safe-values">One value per quantity</a>). Its context window, maximum output and prices
       become the value of an entry only where no other source states one; there the page names pi.dev as the value's source, as the API does. Where Pi
-      states a value otherwise than another source, the value's Source column and its warning show Pi's figure beside the others'. Pi's figures are never written into <code>limit</code>,{" "}
+      states a value otherwise than another source, the value's Source column and its warning show Pi's figure beside the others'. Its cache lifetimes are no
+      source of a value: no client is given a lifetime only Pi states, so no page shows one; they stay in the entry's Pi values, compared with the value. Pi's figures are never written into <code>limit</code>,{" "}
       <code>cost</code> or <code>capabilities</code>, and no value another source states changes with or without Pi's data.
     </p>
     <p>

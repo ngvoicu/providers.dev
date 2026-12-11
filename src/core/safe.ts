@@ -801,14 +801,23 @@ function resettle(safe: SafeValues, numbers: Record<NumberQuantity, SourceValue[
 const NUMBER_QUANTITIES = ["input_window", "max_output", "cache_short", "cache_long"] as const;
 
 /**
+ * The quantities pi.dev is a source of. Not the cache lifetimes (the truth standard, 2026-12-11): no client is given a
+ * lifetime pi.dev alone states (the v2 projection selects no such profile), so a page shows none either. pi's
+ * `prompt_cache` stays in its statements and its pi values (`evidence.pi_values`, the profile's `documented.pi` in v2),
+ * where it is compared with the value, and is never the value nor a statement of it.
+ */
+const PI_QUANTITIES: readonly NumberQuantity[] = ["input_window", "max_output"];
+
+/**
  * pi's statements laid over the safe values of an entry (section 4): pi's item appended to `sources`, last, and each
  * quantity settled again by the one rule. So the value changes only where no other source states anything, and
- * agreement only moves towards `differ`. pi states no price on a subscription entry. Pure; returns a new object.
+ * agreement only moves towards `differ`. pi states no price on a subscription entry, and no cache lifetime anywhere
+ * (`PI_QUANTITIES`). Pure; returns a new object.
  */
 export function layPi(safe: SafeValues, statements: PiStatements, facts: PiLayFacts): SafeValues {
   const numbers = Object.fromEntries(NUMBER_QUANTITIES.map((quantity) => {
     const own = safe[quantity].sources.filter((item) => item.source !== "pi.dev");
-    const pi = statements[quantity];
+    const pi = PI_QUANTITIES.includes(quantity) ? statements[quantity] : null;
     return [quantity, pi === null ? own : [...own, statement("pi.dev", { value: pi, scope: quantity === "input_window" ? "window" : null, date: statements.date })]];
   })) as Record<NumberQuantity, SourceValue[]>;
   const price = safe.price.sources.filter((item) => item.source !== "pi.dev");

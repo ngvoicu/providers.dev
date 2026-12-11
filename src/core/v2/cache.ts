@@ -50,14 +50,30 @@ export function projectControl(control: RequestControl | undefined, apis: readon
   return { support: control.support, default: defaults, options };
 }
 
-export const isVercelFable = (provider: string, model: string): boolean => provider === "vercel" && model === "anthropic/claude-fable-5.2";
+/**
+ * The request facts an option's settings put on the wire, where the contract names them: a top-level `caching` field
+ * in the body is `request_option` "caching:auto" (its value "auto") or "caching:other" (src/core/v2/wire-facts.ts reads
+ * the same field back from a request). The regime of the option holds only for a request that carries them: what the
+ * option's `when` gives is where it may be asked for, its settings what the request then sends.
+ */
+function settingFacts(settings: readonly OptionJSON["settings"][number][]): Predicate {
+  const caching = settings.find((setting) => setting.location === "body" && setting.scope === "request" && setting.path === "/caching");
+  return caching ? { request_option: caching.value === "auto" ? "caching:auto" : "caching:other" } : {};
+}
+
+/**
+ * Whether the request control is advisory: every option says so (`attributes.advisory`, authored with the source that
+ * states it). A request an option does not hold for is not refused; it gets the control's default. So the default is
+ * the regime of every request no option's regime takes, not only of a request that leaves the field out.
+ */
+const isAdvisory = (control: RequestControl | undefined): boolean =>
+  (control?.options?.length ?? 0) > 0 && control!.options!.every((option) => option.attributes?.advisory === true);
 
 export function cacheOf(provider: string, model: string, x: ModelExtension, apis: readonly string[], generatedAt: string) {
   const original = x.request_controls.items.find((item) => item.id === "cache.retention");
   const controls = projectControl(original, apis, generatedAt);
   const { lifetime, documented, evaluations } = x.cache;
   const noCache = documented.support === "unsupported";
-  const vercel = isVercelFable(provider, model);
   const profiles: CacheJSON["profiles"] = {};
   const kinds = new Map<string, { kind: RetentionProfile; nominal: number | null }>();
   const declared = lifetime.lifetimes.filter((item) => item.basis === "documented");
@@ -72,7 +88,6 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
       kinds.set(hintId(value), { kind, nominal: typeof nominal === "number" ? nominal : null });
     }
   }
-  if (vercel) kinds.set("1h", { kind: "long", nominal: 3600 });
   for (const kind of ["short", "long"] as const) {
     const safe = x.safe[kind === "short" ? "cache_short" : "cache_long"];
     if (![...kinds.values()].some((item) => item.kind === kind) && (safe.value !== null || (kind === "short" && documented.support === "supported"))) {
@@ -111,7 +126,6 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
       const run = members.find((member) => member.client === client);
       return run ? [{ client, label: run.client_label, kind: run.client_kind }] : [];
     }).sort((a, b) => compareCodePoints(a.client, b.client));
-    const approvedHour = vercel && id === "1h";
     const pi = id === reportId ? x.pi?.values.find(({ field }) => field === `prompt_cache.${kind}`) : undefined;
     const primary = safe.source === "measured" || id !== reportId ? null : safe;
     const rely_on_s = binding?.safe_s ?? primary?.value ?? nominal;
@@ -120,8 +134,8 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
       rely_on_s,
       evaluation_count: runs.length,
       stamp: binding ? { source: "measured", date: binding.date } : {
-        source: primary?.source ?? declaration?.source ?? (approvedHour ? "provider-docs" : null),
-        date: primary?.date ?? declaration?.date ?? (approvedHour ? "2026-12-04" : null),
+        source: primary?.source ?? declaration?.source ?? null,
+        date: primary?.date ?? declaration?.date ?? null,
       },
       documented: {
         documented: nominal ?? (id === reportId ? selection.documented_s : null),
@@ -147,15 +161,19 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
   if (!noCache) {
     for (const option of controls.options ?? []) {
       if (!option.profile || !Object.hasOwn(profiles, option.profile)) continue;
-      regimes.push({ when: { ...option.when, cache_hint: option.value }, value: option.profile });
+      regimes.push({ when: { ...option.when, ...settingFacts(option.settings), cache_hint: option.value }, value: option.profile });
     }
+    // An advisory control: every request no option's regime takes gets the default, whatever lifetime it asks for.
+    const advisory = isAdvisory(original) && defaultId !== null && Object.hasOwn(profiles, defaultId);
     const controlledHints = new Set((controls.options ?? []).map((option) => option.profile));
-    for (const id of kinds.keys()) {
+    for (const id of advisory ? [] : kinds.keys()) {
       if (id === "implicit" || controlledHints.has(id) || !declared.some((item) => item.documented_as && hintId(item.documented_as) === id)) continue;
       regimes.push({ when: { cache_hint: id }, value: id });
     }
-    if (defaultId && Object.hasOwn(profiles, defaultId) && profiles[defaultId]!.stamp.source !== "pi.dev") {
-      const when = original?.support === "supported" || regimes.length > 0 ? { cache_hint: "none" } : {};
+    // A profile's stamp is never pi.dev: pi.dev states no safe lifetime (src/core/safe.ts, `layPi`), and a declared
+    // lifetime is providers.dev's or models.dev's.
+    if (defaultId && Object.hasOwn(profiles, defaultId)) {
+      const when = advisory ? {} : original?.support === "supported" || regimes.length > 0 ? { cache_hint: "none" } : {};
       regimes.push({ when, value: defaultId });
     }
   }
@@ -178,17 +196,6 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
         }, value });
       }
     }
-  }
-  if (vercel) {
-    const option: OptionJSON = {
-      value: "1h", profile: "1h", when: { api: "responses" },
-      settings: [
-        { location: "body", path: "/caching", scope: "request", value: "auto" },
-        { location: "body", path: "/cache_ttl", scope: "request", value: "1h" },
-      ],
-    };
-    Object.assign(controls, { support: "supported", default: [{ when: {}, value: "5m" }], options: [option] });
-    regimes.splice(0, regimes.length, { when: { api: "responses", request_option: "caching:auto", cache_hint: "1h" }, value: "1h" }, { when: {}, value: "5m" });
   }
   return {
     controls,

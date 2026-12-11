@@ -94,6 +94,10 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
     expect(used).toContain("Paired to Pi. Pi's provider-02 provider (API key, login), model lab/model-4 . pi-cache-keeper writes the values below into Pi's models.json for it.");
     expect(used).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked Not the value above: the page shows 500,000 tokens");
     expect(used).toContain("No request is given this lifetime: no rule of cache.regimes selects it");
+    // The one difference the API allows: a limit the page leaves Unknown, filled from the provider's listing, says so.
+    const blank = { ...entry.summary, safe: { ...entry.summary.safe, input_window: { ...entry.summary.safe.input_window, value: null, source: null, date: null, sources: [] } } };
+    const listed = text(sectionOf(entryHtml({ summary: blank, provider: entry.provider, model: entry.entry, today, cache_ages_s: CACHE_AGES_S, usedBy: { reading: paired } }), "used-by"));
+    expect(listed).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked The page shows Unknown: no source of a safe value states one. Clients get the provider's own model listing's figure, labelled listing ; a listing is not a source of a safe value");
     // Without the readings (a build without /api/v2): the tools and what they read, no values.
     const bare = text(sectionOf(render(), "used-by"));
     expect(bare).toContain("pi-cache-keeper");
@@ -166,6 +170,29 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
     const html = page("google/gemini-4-live-translate");
     expect(tiles(html)).toContain(`Cache lifetime, short No cache models.dev · ${short.date} · imported`);
     expect(cacheRows(html)).toContain(`No cache models.dev · ${short.date} Imported, not checked`);
+  });
+
+  it("vercel/anthropic/claude-fable-5.2: the hour on the page as in the readings, and the advisory control that asks for it", () => {
+    const html = page("vercel/anthropic/claude-fable-5.2");
+    expect(tiles(html)).toContain("Cache lifetime, long 1 h providers.dev · 2026-12-04");
+    expect(cacheRows(html)).toContain("1 h providers.dev · 2026-12-04 Stated with evidence Only source");
+    const used = text(sectionOf(html, "used-by"));
+    expect(used).toContain('Cache lifetime, long cache.profiles["1h"].rely_on_s 1 h providers.dev · 2026-12-04 Stated with evidence');
+    expect(used).not.toContain("Not the value above");
+    expect(text(sectionOf(html, "cache"))).toContain("Advisory: a request it does not hold for gets the default");
+  });
+
+  it("github-copilot/claude-opus-5.5: no lifetime from pi.dev, on the page as in the readings", () => {
+    const html = page("github-copilot/claude-opus-5.5");
+    expect(tiles(html)).toContain("Cache lifetime, short Unknown — Cache lifetime, long Unknown —");
+    expect(text(sectionOf(html, "used-by"))).toContain("Cache lifetime, short cache.short_profile Unknown — Cache lifetime, long cache.long_profile Unknown —");
+  });
+
+  it("devin/gpt-6-2-sol: Unknown limits on the page, and Used by names the listing's figures the readings give", () => {
+    const used = text(sectionOf(page("devin/gpt-6-2-sol"), "used-by"));
+    // The listing's date is the day of the last sync, so any date passes.
+    expect(used).toMatch(/Context window limits\.input_window 1,050,000 tokens Provider's model listing · \d{4}-\d{2}-\d{2} Imported, not checked The page shows Unknown/);
+    expect(used).toMatch(/Maximum output limits\.max_output 128,000 tokens Provider's model listing · \d{4}-\d{2}-\d{2} Imported, not checked The page shows Unknown/);
   });
 
   it("prints no bare Source: Unknown under Price on any of them", () => {

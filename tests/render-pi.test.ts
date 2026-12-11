@@ -134,8 +134,9 @@ describe("pi's catalog on an entry's page and in a row", () => {
     // nolimit: models.dev states no limit and no price; zero: its limits are 0, which states none (Vercel's Grok Voice).
     expect(values(page("nolimit"))).toContain("Context window 272,000 tokens Maximum output 128,000 tokens Price $1 / $4 Input / output, per 1M tokens");
     expect(values(page("zero"))).toContain("Context window 4,096 tokens Maximum output 4,096 tokens");
-    // full: models.dev documents no lifetime; pi's two are the values.
-    expect(values(page("full"))).toContain("Cache lifetime, short 5 min Cache lifetime, long 1 h");
+    // full: models.dev documents no lifetime, and pi's two are not values: pi.dev is no source of a cache lifetime
+    // (the truth standard, 2026-12-11; no client is given one), so the page says Unknown, as the API does.
+    expect(values(page("full"))).toContain("Cache lifetime, short Unknown Cache lifetime, long Unknown");
     for (const model of ["nolimit", "zero", "full"]) expect(values(page(model)), model).not.toMatch(/pi\.dev|pi's|\bpi\b/);
     // The truth standard (2026-12-11): beside each value, its source. pi's figure is named pi.dev, with its date and
     // its trust word, as any other source is; it is not marked otherwise.

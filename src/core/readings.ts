@@ -135,10 +135,16 @@ function askedFor(control: RequestControl | undefined, value: string | null): As
   return { value, selected: true, retention_s: typeof seconds === "number" ? seconds : null, profile: profile === "short" || profile === "long" ? profile : null };
 }
 
-/** The value a request that carries none asks for: the control's default, else none. */
+/**
+ * The value a request that carries none asks for: the control's default, else none. A default no option of the control
+ * offers (an advisory control whose one option asks for another lifetime) is what a request gets by naming nothing:
+ * none here, so the short profile, as on an entry with no control.
+ */
 function defaultValue(control: RequestControl | undefined): string | null {
   const value = control?.default?.value;
-  return value === null || value === undefined ? null : String(value);
+  if (value === null || value === undefined) return null;
+  const text = String(value);
+  return (control?.options ?? []).some((option) => option.value !== null && String(option.value) === text) ? text : null;
 }
 
 /** The cache-write price among rates keyed by lifetime and one not keyed, for the lifetime asked (R5). */
@@ -208,6 +214,10 @@ function lifetimesOf(summary: Summary): LifetimeOf[] {
   const seen = new Map<string, Asked>();
   for (const option of control?.options ?? []) {
     if (option.value === null) continue;
+    // An advisory option (`attributes.advisory`) gives its lifetime only where its regime holds (v2 `cache.regimes`: the
+    // request format and the request's own facts); elsewhere the request silently gets the default. A reading here
+    // cannot say where, so the option is not offered as a lifetime: no request could rely on it.
+    if (option.attributes?.advisory === true) continue;
     const value = String(option.value);
     const asked = askedFor(control, value);
     const held = seen.get(value);

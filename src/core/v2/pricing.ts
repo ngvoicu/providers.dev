@@ -177,7 +177,6 @@ export interface CompilePriceOptions {
   generatedAt: string;
   loginTiers: readonly LoginTier[] | null;
   writes?: ReadonlyMap<string, string>;
-  vercelFable?: boolean;
   globalScope?: boolean;
 }
 
@@ -255,11 +254,7 @@ function compileRuleSet(
   }
 
   const textSlots = [...slots.values()].filter(isText);
-  let text = materialize(textSlots, updates, options, guardTiers).map(({ when, value }) => ({ when, value: textCard(textSlots, value, writes) }));
-  if (options.vercelFable) {
-    // The approved contract adds the independently stated hour rate to the route's five-minute quote.
-    text = text.map(({ when, value }) => ({ when, value: { ...value, cache_write: { ...value.cache_write, "1h": when.batch === true ? null : 16 } } }));
-  }
+  const text = materialize(textSlots, updates, options, guardTiers).map(({ when, value }) => ({ when, value: textCard(textSlots, value, writes) }));
   const group = new Map<string, Slot[]>();
   for (const slot of slots.values()) {
     if (isText(slot)) continue;

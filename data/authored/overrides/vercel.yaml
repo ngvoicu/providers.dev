@@ -1,28 +1,45 @@
 # What a request can ask of the prompt cache for Claude models at Vercel AI Gateway.
-# Vercel's request control applies to entries with both documented lifetimes.
+# Vercel's request control applies to entries with both documented lifetimes (the `select` rule below).
 provider: vercel
 rules:
-  # Fable 5.2's 1h cache_ttl requires Responses with top-level caching: "auto".
-  # Spec 2's conditional regimes can express this case.
+  # Fable 5.2's two lifetimes: five minutes by default, one hour where a Responses request sets cache_ttl "1h" together
+  # with top-level caching: "auto". Both are stated here, so the entry's page and /api/v2/readings/vercel give the same
+  # hour; the `select` rule below gives the request control that asks for it. Nothing about this entry is written into
+  # the API's projection (src/core/v2/cache.ts).
   - models: [anthropic/claude-fable-5.2]
     set:
       capabilities:
-        cache: { explicit: { ttl: ["5m"] } }
+        cache: { explicit: { ttl: ["5m", "1h"] } }
+    reason: >-
+      Vercel documents a five-minute default lifetime for Claude cache entries, and a one-hour lifetime a Responses
+      request asks for with cache_ttl "1h" and top-level caching: "auto".
+    evidence:
+      - kind: documented
+        url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching#cache-lifetime
+        date: "2026-12-04"
+        note: >-
+          Cache lifetime: 'Anthropic cache entries expire after five minutes by default. [...] you can request a
+          one-hour lifetime with the cache_ttl field on the Responses API'. 'The field accepts 5m (five minutes) or 1h
+          (one hour).' 'The field has no effect unless you also set caching: 'auto' at the top level of the same
+          request'.
+  - models: [anthropic/claude-fable-5.2]
+    set:
       cost:
         text:
           input:
-            cache: { write: { "5m": 10 } }
+            cache: { write: { "5m": 10, "1h": 16 } }
     reason: >-
-      Vercel documents a five-minute default for Claude cache writes and lists Fable 5.2 writes at $10 per million tokens.
+      Vercel lists Fable 5.2 cache writes at $10 per million tokens, the five-minute write; a one-hour write takes
+      Anthropic's stated one-hour rate, $16 per million tokens, as Vercel passes Anthropic's Claude rates through.
     evidence:
       - kind: documented
         url: https://vercel.com/ai-gateway/models/anthropic/claude-fable-5.2
         date: "2026-12-04"
         note: Vercel lists $8 per million standard input tokens and $10 per million cache writes on the model page.
       - kind: documented
-        url: https://vercel.com/docs/ai-gateway/models-and-providers/automatic-caching#cache-lifetime
-        date: "2026-12-04"
-        note: Anthropic cache entries expire after five minutes by default.
+        url: https://platform.claude.com/docs/en/about-claude/pricing
+        date: "2026-12-02"
+        note: Model pricing, Claude Fable 5.2 - $8 input, $10 five-minute cache writes, $16 one-hour cache writes, $0.20 cache hits per million tokens.
   - models: [anthropic/claude-fable-5.2, anthropic/claude-sonnet-5.5]
     default_effort: high
     reason: Vercel gives the default effort in its comparison of the Claude models available through AI Gateway.
@@ -36,6 +53,10 @@ rules:
     reason: Vercel gives the default effort in its comparison of the Claude models available through AI Gateway.
     evidence: *claudeEffort
 
+  # The one-hour option is the only one a request asks for: five minutes is the default. Where the request is not a
+  # Responses request, or does not set caching: "auto" with the option's cache_ttl, it gets the default: the field is
+  # advisory (`advisory: true`), never refused. The option's settings are what a request sends for it; top-level
+  # caching: "auto" is also a fact of the request the hour holds for (request_option "caching:auto" in v2).
   - select: { cache_mode: explicit, cache_ttl: ["5m", "1h"] }
     reason: Vercel's prompt caching page names the field that asks for the 1-hour cache, and where it applies.
     evidence: &source
@@ -55,22 +76,14 @@ rules:
         bindings:
           - { location: body, path: /cache_ttl, scope: request }
         options:
-          - value: "5m"
-            attributes: { retention_s: 300, profile: short }
-            settings:
-              - { location: body, path: /caching, scope: request, value: auto }
-              - { location: body, path: /cache_ttl, scope: request, value: "5m" }
-            when: null
           - value: "1h"
-            attributes: { retention_s: 3600, profile: long }
+            attributes: { retention_s: 3600, profile: long, advisory: true }
             settings:
               - { location: body, path: /caching, scope: request, value: auto }
               - { location: body, path: /cache_ttl, scope: request, value: "1h" }
             when: { kind: predicate, field: request.endpoint, op: eq, value: /v1/responses }
         default: { value: "5m" }
-        conditions:
-          - "Documented for the Responses API, and only together with caching: 'auto' at the top level of the same request."
-          - The field is advisory. Where the lifetime is not supported the default is used, with a warning in the response.
+        conditions: []
         evidence: *source
   # ---- Release date of GPT-Image-2.6 Flare and Sunburst: OpenAI's changelog dates their release November 4, 2026;
   # models.dev gives 2026-10-28. The lab's date is the release date at every provider that serves the model.

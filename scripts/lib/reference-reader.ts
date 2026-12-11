@@ -255,11 +255,15 @@ function retentionControl(summary: Summary | undefined): Control | undefined {
 export function askedLifetime(summary: unknown, situation: Pick<Situation, "lifetime">, adds: Record<string, string> | null = {}): Asked {
   if (adds === null) return { value: null, selected: false, retention_s: null, profile: null };
   const control = retentionControl(summary as Summary | undefined);
-  const fromDefault = control?.default && control.default.value !== null && control.default.value !== undefined ? String(control.default.value) : null;
+  // A default no option offers (an advisory control whose one option asks for another lifetime): a request that names
+  // nothing gets it, and it is read as no value, the short profile.
+  const stated = control?.default && control.default.value !== null && control.default.value !== undefined ? String(control.default.value) : null;
+  const fromDefault = stated !== null && (control?.options ?? []).some((one) => one.value !== null && String(one.value) === stated) ? stated : null;
   const value = adds["cache.retention"] ?? situation.lifetime ?? fromDefault;
   if (value === null) return { value: null, selected: true, retention_s: null, profile: "short" };
-  // An option whose value is null is what a request sends when it names none: no value selects it.
-  const option = (control?.options ?? []).find((one) => one.value !== null && String(one.value) === value);
+  // An option whose value is null is what a request sends when it names none: no value selects it. An advisory option
+  // (`attributes.advisory`) holds only where its regime does, which a reading cannot say: nothing relies on it.
+  const option = (control?.options ?? []).find((one) => one.value !== null && String(one.value) === value && one.attributes?.advisory !== true);
   if (!option) return { value, selected: false, retention_s: null, profile: null };
   const seconds = option.attributes?.retention_s;
   const profile = option.attributes?.profile;

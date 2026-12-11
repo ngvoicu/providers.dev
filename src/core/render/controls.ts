@@ -39,7 +39,9 @@ export function requestControlTable(controls: RequestControl[], what = "Request 
       const value = option.value === null ? "leave the field out" : `<code>${e(jsonText(option.value))}</code>`;
       // The exact fields an option is sent with, where they are more than the field itself: a companion field or header.
       const sent = (option.settings ?? []).length > 1 ? option.settings!.map((setting) => `${fieldOf(setting)}${setting.location === "header" ? ": " : "="}${jsonText(setting.value)}`).join(", ") : "";
-      return `<div>${name}${value}${sent ? `<div class="hint"><code>${e(sent)}</code></div>` : ""}${option.when ? `<div class="hint">${e(conditionText(option.when))}</div>` : ""}</div>`;
+      // An advisory option (`attributes.advisory`, as its source states): where it does not hold, the request gets the default, never an error.
+      const advisory = option.attributes?.advisory === true ? '<div class="hint">Advisory: a request it does not hold for gets the default</div>' : "";
+      return `<div>${name}${value}${sent ? `<div class="hint"><code>${e(sent)}</code></div>` : ""}${option.when ? `<div class="hint">${e(conditionText(option.when))}</div>` : ""}${advisory}</div>`;
     }).join("") || absent;
     const conditions = [control.when ? conditionText(control.when) : "", ...control.conditions].filter(Boolean).map(e).join("<br>") || (control.support === "unknown" ? UNKNOWN : "None recorded");
     return `<tr><th scope="row">${e(CONTROL_LABEL[control.id] ?? control.id)}</th><td data-label="Support">${support}</td><td class="span-row" data-label="Request field">${bindings}</td><td class="span-row" data-label="Accepted values">${options}</td><td data-label="Default">${control.default === null ? absent : control.default.value === null ? "The field left out" : `<code>${e(jsonText(control.default.value))}</code>`}</td><td class="span-row" data-label="Conditions">${conditions}</td></tr>`;

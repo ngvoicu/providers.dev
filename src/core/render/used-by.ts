@@ -145,7 +145,12 @@ function valuesTable(reading: Reading, summary: Pick<Summary, "safe">, today: To
   const safe = summary.safe;
   const limit = (key: "input_window" | "max_output", label: string): string => {
     const note = reading.limit_notes[key];
-    const notes = reading.limits[key] !== safe[key].value ? [notOnPage(safe[key])] : [];
+    // The one difference the API allows itself: a limit the page leaves Unknown, filled from the provider's own model
+    // listing and labelled so (`limit_notes.<field>.source` "listing"; tests/page-api-parity.test.ts).
+    const listing = note.source === "listing" && safe[key].value === null && reading.limits[key] !== null;
+    const notes = listing
+      ? [`<span class="differs">The page shows Unknown: no source of a safe value states one. Clients get the provider's own model listing's figure, labelled <code>listing</code>; a listing is not a source of a safe value</span>`]
+      : reading.limits[key] !== safe[key].value ? [notOnPage(safe[key])] : [];
     return `<tr><th scope="row">${label}<div class="hint"><code>limits.${key}</code></div></th><td data-label="Received">${tokens(reading.limits[key], note.at_least)}</td>${stampCell(note, notes, today, originOf(safe[key]))}</tr>`;
   };
   const priceNotes = reading.pricing.stamp.source !== safe.price.source ? [`<span class="differs">Not the source above: the page's price is from ${e(safe.price.source ?? "no source")}</span>`] : [];

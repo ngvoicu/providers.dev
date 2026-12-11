@@ -1,5 +1,47 @@
 # One safe value from four sources, and a warning where they disagree
 
+> **Superseded in part on 2026-12-11 by the truth standard** (the owner's, for the site, the API and its clients).
+> Read this box first; where the sections below say otherwise, this box holds. The rest of the document is kept as
+> the record of the design it was, its counts and its reasons.
+>
+> **The constitution, as the site now is:**
+>
+> 1. **Five safe quantities**, one value each: the context window (`input_window`), the maximum output, the price
+>    (taken whole from one source), the short and the long cache lifetime. Everything else on an entry (request
+>    controls, cache modes, effort levels, modalities, Pi's catalog record) is a fact with one source, labelled as what
+>    it is.
+> 2. **Five sources, one order** (not four): measured, providers.dev, the provider's documentation (`provider-docs`,
+>    since 1.27.0), models.dev, pi.dev. The first that states a value gives it (`VALUE_SOURCES`, `src/core/safe.ts`).
+>    **pi.dev is no source of a cache lifetime**: its `prompt_cache` stays in its pi values (and a v2 profile's
+>    `documented.pi`), compared with the value, never the value nor a statement of it (`layPi`). A provider's model
+>    listing is no source of a safe value either.
+> 3. **Three trust words**, display words only: *Measured* (providers.dev ran the test); *Stated with evidence*
+>    (providers.dev, the provider's documentation); *Imported, not checked* (models.dev, pi.dev, and a listing).
+> 4. **A value never appears without its origin.** This reverses decision 2 and decision 10 below and rule 1 of section
+>    8: every safe value the page prints, in a tile, a table row and Provenance, has its source and that source's date
+>    beside it, with its trust word, and what every other source states (`pi.dev agrees`, `overrides models.dev: 5 min`).
+>    A value only pi states is named pi.dev like any other. The warning sign stays for real disagreement only
+>    (`agreement: "differ"`), as below. The words are in `src/core/safe-view.ts`.
+> 5. **Used by.** Stock Pi never reads providers.dev. Three tools read `/api/v2/readings/<provider>`, the one client
+>    contract: pi-cache-keeper (writes `contextWindow`, `maxTokens`, `cost` and `promptCache` into Pi's `models.json`
+>    for a model of Pi's own providers), pi-provimux (registers Provimux's models in Pi) and Provimux (Savings
+>    receipts, the Console's model routes, a fallback copy of the readings). Every entry's page names them, its pairing
+>    with Pi's own providers, and the values they receive for it with their stamps (`src/core/render/used-by.ts`). The
+>    paths of `/api/v1` below are retired; the pi-cache-keeper rules of section 9 are replaced by the v2 readings.
+> 6. **The page and the API say the same.** For every entry, each safe value the page prints is the value of
+>    `/api/v2/readings` (`limits`, `pricing.stamp`, the short and the long profile's `rely_on_s` and `stamp`), with the
+>    same source and date. One difference is allowed, labelled in the API itself: a limit the page leaves Unknown that the
+>    reading fills from the provider's model listing, `limit_notes.<field>.source` `"listing"`. No entry is excepted by
+>    name, and nothing about an entry is written into the projection's code: a lifetime, a control or a regime comes
+>    from authored data (`data/authored/overrides/`). `tests/page-api-parity.test.ts` checks every entry of the
+>    published dataset in `npm run check` (`scripts/lib/page-api-parity.ts`).
+>
+> The three differences found on 2026-12-11 and how they closed: X1, `devin/gpt-6-2-astra` and `-sol`, the listing
+> fallback, kept and labelled (rule 6); X2, Vercel's Fable 5.2 hour, once hard-coded in `src/core/v2/cache.ts`, now
+> stated in `data/authored/overrides/vercel.yaml` (both lifetimes, the one-hour price, and an advisory request control
+> whose regime needs the Responses API and top-level `caching: "auto"`), so the page shows the hour too; X3, the four
+> `github-copilot/claude-*` lifetimes only pi.dev stated, gone from the page as they never reached a client (rule 2).
+
 Design for the spec item SBS-01. Written 2026-11-21 against `main` at `ec012af` (API 1.3.0) and pi-cache-keeper
 0.6.1. It continues `design/safe-cache-lifetime.md`, `design/usable-input-window.md`, `design/pi-source.md` and
 `design/pi-merged.md`, and replaces the rule of each of them for the safe value and for what the entry page shows of
