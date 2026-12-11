@@ -1,13 +1,14 @@
 // "Used by" on an entry's page: who reads the entry from providers.dev, and what they receive for it. Stock Pi never
-// calls providers.dev. Three tools do, and only through `/api/v2/readings/<provider>`: pi-cache-keeper (it writes the
-// values of a model of Pi's own providers into Pi's models.json), pi-provimux (it registers the models of Provimux in
+// calls providers.dev. Three tools do, and only through `/api/v2/readings/<provider>`: pi-cache-keeper (it applies
+// eligible values for available models of Pi's own providers), pi-provimux (it registers the models of Provimux in
 // Pi) and Provimux (the gateway). The values are printed as that reading has them, each with its published stamp, and
 // where one is not the value the page shows above, the row says so. Nothing here re-ranks a source or works out a value.
 import type { Summary } from "../entries.ts";
 import { duration, escapeHtml as e, exact, plural, usdUnrounded, type Today } from "../format.ts";
 import { lifetimeWords, originCell, originOf, priceOriginOf, safeText, type Origin } from "../safe-view.ts";
 import { VALUE_SOURCES, type SafeValue, type ValueSource } from "../safe.ts";
-import type { ReadingJSON } from "../v2/contract.ts";
+import type { Predicate, ReadingJSON } from "../v2/contract.ts";
+import { registration } from "../v2/entries.ts";
 
 /** One reading of `/api/v2/readings/<provider>`: an entry, or a model only the provider's listing names. */
 export type Reading = ReadingJSON["readings"][number];
@@ -26,7 +27,7 @@ const TOOLS = [
   {
     name: "pi-cache-keeper",
     kind: "Pi extension, for Pi's own providers",
-    does: "Writes the context window (<code>contextWindow</code>), the maximum output (<code>maxTokens</code>), the price (<code>cost</code>, where all four text rates are known) and the cache lifetimes (<code>promptCache</code>) into Pi's <code>models.json</code>, and drives Pi's cache countdown, compaction and keep-warm from them.",
+    does: "Can write the context window (<code>contextWindow</code>), maximum output (<code>maxTokens</code>), price (<code>cost</code>, where all four text rates are known) and cache lifetimes (<code>promptCache</code>) into Pi's <code>models.json</code>. Uses the readings for Pi's cache countdown, compaction and keep-warm.",
   },
   {
     name: "pi-provimux",
@@ -53,7 +54,7 @@ function pairing(reading: Reading | null): string {
     models.set(key, item);
   }
   const lines = [...models.values()].map((item) => `Pi's <code>${e(item.provider)}</code> provider (${e(item.ways.join(", "))}), model <code>${e(item.model)}</code>`);
-  return `<strong>Paired to Pi.</strong> ${lines.join("; ")}. pi-cache-keeper writes the values below into Pi's <code>models.json</code> for ${lines.length === 1 ? "it" : "them"}.`;
+  return `<strong>Paired to Pi.</strong> ${lines.join("; ")}. When the model is available in Pi and pi-cache-keeper is enabled with model data, it applies eligible values from <code>/api/v2/readings</code>. If a sign-in route reaches several providers, it combines their readings conservatively. The table below shows this entry's own reading.`;
 }
 
 const LISTING = { name: "Provider's model listing", title: "Imported, not checked: the provider's own model listing, which is not a source of a safe value." };
@@ -94,21 +95,45 @@ function card(value: NonNullable<Reading["pricing"]["rates"]["text"][number]["va
   return `Input ${money(value.input)} · Output ${money(value.output)} · Cache read ${money(value.cache_read)}${write} <span class="unit">per 1M tokens</span>`;
 }
 
-/**
- * The price as received: one card where the text price has one rule for every request, else how many rules and by
- * what; the other meters (audio, image, web search) counted after it.
- */
-function priceText(reading: Reading): string {
-  const { text, other } = reading.pricing.rates;
-  const meters = plural(other.length, "other meter");
-  if (text.length === 0) return other.length ? `No text rate; ${meters}: the rates of Price above` : '<span class="unknown">No rate</span>';
-  const only = text[0]!;
-  if (text.length === 1 && Object.keys(only.when).length === 0) {
-    const value = only.value === null ? '<span class="unknown">No text rate</span>' : card(only.value);
-    return other.length ? `${value}; ${meters}: the rates of Price above` : value;
+/** A withheld rate may still be available outside its date range or UTC window. */
+function withheldScope({ date_range, utc_window, context_tokens_gt, ...facts }: Predicate): string {
+  const parts: string[] = [];
+  if (date_range?.from) parts.push(`from ${date_range.from}`);
+  if (date_range?.until) parts.push(`before ${date_range.until}`);
+  if (utc_window) {
+    const time = (minutes: number) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+    const days = utc_window.days.map((day) => ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][day - 1]);
+    parts.push(`${days.join(", ")} ${time(utc_window.start)}–${time(utc_window.end)} UTC`);
   }
+  if (context_tokens_gt !== undefined) parts.push(`above ${exact(context_tokens_gt)} tokens`);
+  for (const [key, value] of Object.entries(facts)) parts.push(`${FACT_WORDS[key] ?? key} = ${value}`);
+  return parts.join(", ");
+}
+
+/** Group meters that are withheld under the same conditions, keeping the unsupported fields beside each meter. */
+function withheldText(withheld: Reading["pricing"]["rates"]["withheld"]): string {
+  const groups = new Map<string, string[]>();
+  for (const { when, meter, fields } of withheld) {
+    const scope = withheldScope(when);
+    const meters = groups.get(scope) ?? [];
+    meters.push(`<code>${e(meter)}</code> (${e(fields.join(", "))})`);
+    groups.set(scope, meters);
+  }
+  return [...groups].map(([scope, meters]) =>
+    `<div class="hint"><strong>Withheld for unsupported conditions.</strong> Clients receive <code>null</code> for ${meters.join(", ")}${scope ? ` — ${e(scope)}` : ""}.</div>`
+  ).join("");
+}
+
+/** One unconditional text card or a count of the rules, followed by any other meters and withheld rates. */
+function priceText(reading: Reading): string {
+  const { text, other, withheld } = reading.pricing.rates;
   const keys = [...new Set(text.flatMap((rule) => Object.keys(rule.when)))].map((key) => FACT_WORDS[key] ?? key);
-  return `${plural(text.length, "text rate rule")}, by ${e(keys.join(", "))}${other.length ? `, and ${meters}` : ""}: the rates of Price above`;
+  const value = text[0]?.value;
+  const rates = keys.length ? `${plural(text.length, "text rate rule")}, by ${e(keys.join(", "))}`
+    : value ? card(value) : `<span class="unknown">${other.length ? "No text rate" : "No rate"}</span>`;
+  const meters = other.length ? ` · ${plural(other.length, "other meter")}` : "";
+  const note = withheld.length ? withheldText(withheld) : keys.length || other.length ? " · See Price above" : "";
+  return rates + meters + note;
 }
 
 /** A cache profile as received: its lifetime, a client's own lifetime, and whether any request is given it. */
@@ -130,14 +155,20 @@ function lifetimeRow(reading: Reading, kind: "short" | "long", page: SafeValue, 
   return `<tr><th scope="row">${label}<div class="hint">${field}</div></th><td data-label="Received">${value}${through}</td>${stampCell(profile.stamp, notes, today, originOf(page))}</tr>`;
 }
 
-/** The effort levels as received: one list where every API has the same, else a list per API. */
+/** Use the same listing fallback as Pi registration. An explicit empty list rules out reasoning. */
 function effortText(reading: Reading): string {
-  const apis = Object.entries(reading.apis);
-  const said = (levels: readonly string[] | null): string => (levels === null || levels.length === 0 ? "None stated" : levels.map((level) => `<code>${e(level)}</code>`).join(", "));
-  if (apis.length === 0) return '<span class="unknown">None stated</span>';
-  const lists = new Set(apis.map(([, api]) => JSON.stringify(api.effort_levels)));
-  if (lists.size === 1) return said(apis[0]![1].effort_levels);
-  return apis.map(([name, api]) => `<div><code>${e(name)}</code>: ${said(api.effort_levels)}</div>`).join("");
+  const forApi = (api: string | null): string => {
+    const levels = registration(reading, reading.offers, api).effort_levels;
+    if (levels === null) return '<span class="unknown">None stated</span>';
+    const value = levels.length ? levels.map((level) => `<code>${e(level)}</code>`).join(", ") : "Reasoning unsupported";
+    const listing = api === null || reading.apis[api]!.effort_levels === null;
+    return listing ? `${value} · ${LISTING.name}` : value;
+  };
+  const apis = Object.keys(reading.apis);
+  if (!apis.length) return forApi(null);
+  const values = apis.map(forApi);
+  if (new Set(values).size === 1) return values[0]!;
+  return apis.map((name, i) => `<div><code>${e(name)}</code>: ${values[i]}</div>`).join("");
 }
 
 /** The values the three tools receive for the entry, as its reading has them. */
@@ -162,7 +193,7 @@ ${limit("max_output", "Maximum output")}
 <tr><th scope="row">Price<div class="hint"><code>pricing.rates</code>, <code>pricing.stamp</code></div></th><td data-label="Received">${priceText(reading)}</td>${stampCell(reading.pricing.stamp, priceNotes, today, priceOriginOf(safe.price))}</tr>
 ${lifetimeRow(reading, "short", safe.cache_short, today)}
 ${lifetimeRow(reading, "long", safe.cache_long, today)}
-${plain("Effort levels", "<code>apis.*.effort_levels</code>", effortText(reading))}
+${plain("Effort levels", "<code>apis.*.effort_levels</code> or <code>offers[].reasoning</code>", effortText(reading))}
 ${plain("Service tiers", "<code>controls.service_tier</code>", tiers || '<span class="unknown">None stated</span>')}
 ${plain("Name", "<code>name</code>", e(reading.name))}
 </tbody></table></div>`;

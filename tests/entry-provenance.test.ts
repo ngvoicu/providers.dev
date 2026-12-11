@@ -15,8 +15,8 @@ import type { Today } from "../src/core/format.ts";
 import type { JsonObject } from "../src/core/merge.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import type { Reading } from "../src/core/render/used-by.ts";
-import { otherSources, shortSourceName, TRUST_OF, TRUST_WORDS } from "../src/core/safe-view.ts";
-import type { SafeValue, SourceValue } from "../src/core/safe.ts";
+import { otherPriceSummary, otherSources, shortSourceName, TRUST_OF, TRUST_WORDS } from "../src/core/safe-view.ts";
+import type { PriceStatement, SafeValue, SourceValue } from "../src/core/safe.ts";
 import type { ReadingJSON } from "../src/core/v2/contract.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
@@ -47,6 +47,17 @@ describe("the words of a value's origin", () => {
     // A window first and a cap inside it later: the cap is the value; the window before it is named, not overridden.
     expect(otherSources(safe("tokens", [item("measured", 1050000, { scope: "window" }), item("models.dev", 922000, { scope: "input" })], 1), today)).toEqual(["Measured: 1,050,000 tokens"]);
     expect(otherSources(safe("tokens", []), today)).toEqual([]);
+  });
+
+  it("attributes only the parts each source disputes, comparing a plain cache write with the default lifetime", () => {
+    const own: PriceStatement = {
+      source: "providers.dev", date: null, evidence_url: null, withheld: false, input: 1, output: 4, cache_read: 0.1,
+      cache_write: null, cache_write_lifetimes: [{ lifetime_s: 300, lifetime_value: null, price: 2 }, { lifetime_s: 3600, lifetime_value: null, price: 3 }], tiers: [],
+    };
+    const imported: PriceStatement = { ...own, source: "models.dev", input: 2, cache_write: 2, cache_write_lifetimes: [] };
+    const pi: PriceStatement = { ...imported, source: "pi.dev", input: 1, output: 6, cache_read: null, cache_write: 3 };
+    expect(otherPriceSummary({ source: own.source, sources: [own, imported, pi], differs: ["input", "output", "cache_write", "other"] }, today))
+      .toEqual(["Differs from models.dev on Input, Other rates", "Differs from pi.dev on Output, Cache write"]);
   });
 });
 
@@ -91,7 +102,10 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
       cache: { ...reading.cache, regimes: [] },
     };
     const used = text(sectionOf(render({ usedBy: { reading: paired } }), "used-by"));
-    expect(used).toContain("Paired to Pi. Pi's provider-02 provider (API key, login), model lab/model-4 . pi-cache-keeper writes the values below into Pi's models.json for it.");
+    expect(used).toContain("Paired to Pi. Pi's provider-02 provider (API key, login), model lab/model-4 .");
+    expect(used).toContain("When the model is available in Pi and pi-cache-keeper is enabled with model data, it applies eligible values from /api/v2/readings");
+    expect(used).toContain("If a sign-in route reaches several providers, it combines their readings conservatively. The table below shows this entry's own reading.");
+    expect(used).not.toContain("writes the values below");
     expect(used).toContain("Context window limits.input_window 1,050,000 tokens Provider's model listing · 2026-11-29 Imported, not checked Not the value above: the page shows 500,000 tokens");
     expect(used).toContain("No request is given this lifetime: no rule of cache.regimes selects it");
     // The one difference the API allows: a limit the page leaves Unknown, filled from the provider's listing, says so.
@@ -102,6 +116,34 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
     const bare = text(sectionOf(render(), "used-by"));
     expect(bare).toContain("pi-cache-keeper");
     expect(bare).not.toContain("What they receive for this entry");
+  });
+
+  it("uses the matching offer for missing API effort levels and distinguishes an empty list from unknown", () => {
+    const mode = { supported: null, min_tokens: null, max_breakpoints: null, targets: null };
+    const api = { effort_default: null, effort_updates: null, effort_levels: null, cache: { implicit: mode, explicit: mode } };
+    const offer = { ...reading.offers[0]!, id: reading.model, entry: { provider: reading.provider, model: reading.model },
+      reasoning: { supported: true, levels: ["low", "max"], budget_min: null, budget_max: null, can_disable: null, dynamic: null, disable_with: null } };
+    const effort = (apis: Reading["apis"], offers: Reading["offers"]) =>
+      sectionOf(render({ usedBy: { reading: { ...reading, apis, offers } } }), "used-by").split("Effort levels")[1]!.split("</tr>")[0]!;
+    const listed = "<code>low</code>, <code>max</code> · Provider's model listing";
+    expect(effort({}, [offer])).toContain(listed);
+    expect(effort({}, [])).toContain("None stated");
+    const mixed = effort({ responses: api, chat: { ...api, effort_levels: [] }, messages: { ...api, effort_levels: ["high"] } }, [offer]);
+    expect(mixed).toContain(`<code>responses</code>: ${listed}`);
+    expect(mixed).toContain("<code>chat</code>: Reasoning unsupported");
+    expect(mixed).toContain("<code>messages</code>: <code>high</code></div>");
+  });
+
+  it("specifies the scope of a withheld rate without losing the price for other requests", () => {
+    const when = { utc_window: { days: [1, 2], start: 60, end: 240 } };
+    const rates: Reading["pricing"]["rates"] = {
+      text: [{ when, value: null }, { when: {}, value: { input: 1, output: 2, cache_read: null, cache_write: {} } }],
+      other: [], withheld: [{ meter: "text.input", when, reason: "unsupported_condition", fields: ["holiday"] }],
+    };
+    const used = text(sectionOf(render({ usedBy: { reading: { ...reading, pricing: { ...reading.pricing, rates } } } }), "used-by"));
+    expect(used).toContain("2 text rate rules, by time of day");
+    expect(used).toContain("Clients receive null for text.input (holiday) — Mon, Tue 01:00–04:00 UTC");
+    expect(used).not.toContain("the rates of Price above");
   });
 
   it("prints no bare Source line under a table: each says what it is the source of", async () => {
@@ -132,6 +174,36 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
   const page = (ref: string): string => readFileSync(built(`entries/${ref}.html`), "utf8");
   const tiles = (html: string): string => text(html.slice(html.indexOf('<div class="tiles'), html.indexOf('<section aria-labelledby="limits">')));
   const cacheRows = (html: string): string => text(html.slice(html.indexOf('<h2 id="cache">'), html.indexOf("<h3>Cache evaluations</h3>")));
+
+  it("reports models.dev price conflicts without assigning the same parts to pi.dev", () => {
+    for (const [ref, parts] of [
+      ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Other rates"],
+      ["openrouter/~google/gemini-pro-latest", "Tiers by size of request"],
+      ["vercel/anthropic/claude-fable-5.2", "Other rates"],
+    ] as const) {
+      const provenance = text(sectionOf(page(ref), "provenance"));
+      expect(provenance, ref).toContain(`Differs from models.dev on ${parts} · pi.dev agrees`);
+      expect(provenance, ref).not.toContain("Differs from models.dev and pi.dev on");
+    }
+  });
+
+  it("identifies each withheld meter and condition, including future restrictions on a subscription reference price", () => {
+    const mini = text(sectionOf(page("minimax/MiniMax-H3-Image"), "used-by"));
+    expect(mini).toContain("Withheld for unsupported conditions. Clients receive null for");
+    for (const meter of ["text.input", "image.input", "image.output"]) expect(mini).toContain(`${meter} (megapixels)`);
+    expect(mini).not.toContain("the rates of Price above");
+    expect(text(sectionOf(page("decisionmodels/s1-vision"), "used-by"))).toContain("Clients receive null for text.input (input_images)");
+    const ultra = text(sectionOf(page("google-ai-ultra/gemini-4-neon"), "used-by"));
+    expect(ultra).toContain("text.input (batch)");
+    expect(ultra).toContain("from 2027-01-12");
+  });
+
+  it("names the Pi sign-in routes for a model absent from Pi's catalog without promising a write", () => {
+    const used = text(sectionOf(page("openai/gpt-6.3-astra"), "used-by"));
+    expect(used).toContain("Pi's openai provider (API key, login), model gpt-6.3-astra");
+    expect(used).toContain("When the model is available in Pi");
+    expect(used).not.toContain("writes the values below");
+  });
 
   it("openrouter/~google/gemini-neon-latest: 5 min from models.dev, imported, with its date, beside the value; Used by names the three tools, and Pi's openrouter pair", () => {
     const short = summaries.get("openrouter/~google/gemini-neon-latest")!.safe.cache_short;
@@ -180,16 +252,26 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
     expect(used).toContain('Cache lifetime, long cache.profiles["1h"].rely_on_s 1 h providers.dev · 2026-12-04 Stated with evidence');
     expect(used).not.toContain("Not the value above");
     expect(text(sectionOf(html, "cache"))).toContain("Advisory: a request it does not hold for gets the default");
+    const price = sectionOf(html, "price");
+    expect(price).toContain('1-hour cache-write price ($16), from <a href="#provenance">the sources in Provenance</a>');
+    expect(price.split('<th scope="row">Cache write</th>')[1]!.split("</tr>")[0]).toContain('href="#provenance"');
+    const evidence = sectionOf(html, "provenance");
+    expect(evidence).toContain('href="https://vercel.com/ai-gateway/models/anthropic/claude-fable-5.2"');
+    expect(evidence).toContain('href="https://platform.claude.com/docs/en/about-claude/pricing"');
+    expect(evidence).toContain("$16 one-hour cache writes");
   });
 
   it("github-copilot/claude-opus-5.5: no lifetime from pi.dev, on the page as in the readings", () => {
     const html = page("github-copilot/claude-opus-5.5");
     expect(tiles(html)).toContain("Cache lifetime, short Unknown — Cache lifetime, long Unknown —");
     expect(text(sectionOf(html, "used-by"))).toContain("Cache lifetime, short cache.short_profile Unknown — Cache lifetime, long cache.long_profile Unknown —");
+    expect(text(sectionOf(html, "pi"))).toContain("Pi's cache lifetimes appear only in the API comparison");
+    expect(html).not.toContain("limit, price or cache lifetime");
   });
 
   it("devin/gpt-6-2-sol: Unknown limits on the page, and Used by names the listing's figures the readings give", () => {
     const used = text(sectionOf(page("devin/gpt-6-2-sol"), "used-by"));
+    expect(used).toContain("low , medium , high , xhigh , max · Provider's model listing");
     // The listing's date is the day of the last sync, so any date passes.
     expect(used).toMatch(/Context window limits\.input_window 1,050,000 tokens Provider's model listing · \d{4}-\d{2}-\d{2} Imported, not checked The page shows Unknown/);
     expect(used).toMatch(/Maximum output limits\.max_output 128,000 tokens Provider's model listing · \d{4}-\d{2}-\d{2} Imported, not checked The page shows Unknown/);

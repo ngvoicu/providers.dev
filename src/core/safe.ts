@@ -549,7 +549,7 @@ export function writesClash(a: Pick<PriceTier, "cache_write" | "cache_write_life
 }
 
 /** The parts of two prices that contradict, in the order of PRICE_PARTS (2.6). */
-function priceClash(a: PriceStatement & { other: unknown[] | null }, b: PriceStatement & { other: unknown[] | null }): PricePart[] {
+export function priceClash(a: PriceStatement & { other: unknown[] | null }, b: PriceStatement & { other: unknown[] | null }): PricePart[] {
   if (a.withheld || b.withheld) {
     const stated = a.withheld ? b : a;
     const out: PricePart[] = [];

@@ -47,15 +47,13 @@ export function piRechecked(meta: MetaPi | undefined): boolean {
   return snapshot ? Date.parse(snapshot.checked_at) > Date.parse(snapshot.fetched_at) : false;
 }
 
-/**
- * The pi.dev mark of an entry pi's catalog also lists (`pi` of a summary): a mark like the models.dev and providers.dev
- * ones beside it, saying what it means in its title, not a link. pi comes last in the order of the sources: where it
- * states a limit, a price or a cache lifetime, the Source column of the entry's page names it as pi.dev, and where its
- * figure contradicts another source's, the value's warning lists it.
- */
+/** The same sourcing rule in the catalog section and the pi.dev badge on entry and list pages. */
+export const PI_SOURCE_NOTE = "The Source column names pi.dev for limits and prices where they apply. Pi's prices, including zero, never replace subscription reference prices. Pi's cache lifetimes appear only in the API comparison and never set a safe lifetime.";
+
+/** The pi.dev mark of an entry Pi's catalog also lists, with its meaning in the title. */
 export function piMark(pi: PiSummary): string {
   const named = pi.match === "alias" ? `, as ${pi.ref}` : "";
-  return `<span class="origin pi" title="${e(`Pi's model catalog (pi.dev) also lists this entry${named}. Imported, not verified by providers.dev. Where it states a limit, price or cache lifetime, the Source column of the entry's page names it.`)}">pi.dev</span>`;
+  return `<span class="origin pi" title="${e(`Pi's model catalog (pi.dev) also lists this entry${named}. Imported, not verified by providers.dev. ${PI_SOURCE_NOTE}`)}">pi.dev</span>`;
 }
 
 /** How a provider's prompt cache is switched on, in plain words. The data and the API keep models.dev's names: implicit, explicit. */

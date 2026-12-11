@@ -11,7 +11,7 @@
 // `src/client/warnings.ts` places it beside its sign and also opens it on hover. In the top layer, a table that scrolls
 // sideways does not clip it.
 import { compactTokens, compactTokensDown, duration, escapeHtml as e, exact, isStale, plural, shortAge, usdUnrounded, type Today } from "./format.ts";
-import { priceAdditions, type PriceAddition, type PricePart, type PriceStatement, type PriceTier, type SafePrice, type SafeQuantity, type SafeValue, type SourceValue, type ValueSource } from "./safe.ts";
+import { priceAdditions, priceClash, type PriceAddition, type PricePart, type PriceStatement, type PriceTier, type SafePrice, type SafeQuantity, type SafeValue, type SourceValue, type ValueSource } from "./safe.ts";
 
 /** The warning's name, on the sign for a screen reader and at the head of its list. */
 export const WARNING = "Not all sources agree";
@@ -150,17 +150,24 @@ export function otherPriceSources(price: Pick<SafePrice, "source" | "sources">, 
 }
 
 /**
- * What the other sources state of the price as a whole, as the API compares them: "pi.dev agrees" where `agreement` is
- * agree; where it is differ, the parts of `differs` ("Differs from pi.dev on Input, Cache read"). "Only source" where
- * no other source states a price.
+ * Compare each source with the chosen price. The published `differs` spans all pairs, and the statements omit
+ * the raw `other` rules. Only two non-Pi sources can identify the pair behind an "other" disagreement.
  */
-export function otherPriceSummary(price: Pick<SafePrice, "source" | "sources" | "agreement" | "differs">, today: Today): string[] {
-  if (price.source === null) return [];
-  const names = price.sources.filter((item) => item.source !== price.source).map((item) => e(shortSourceName(item.source, item.evidence_url, today)));
-  if (names.length === 0) return ["Only source"];
-  if (price.agreement !== "differ") return names.map((name) => `${name} agrees`);
-  const list = names.length === 1 ? names[0]! : `${names.slice(0, -1).join(", ")} and ${names.at(-1)!}`;
-  return [`Differs from ${list} on ${price.differs.map((part) => PART_LABEL[part]).join(", ")}`];
+export function otherPriceSummary(price: Pick<SafePrice, "source" | "sources" | "differs">, today: Today): string[] {
+  const own = price.sources.find((item) => item.source === price.source);
+  if (!own) return [];
+  if (price.sources.length === 1) return ["Only source"];
+  const otherDiffers = price.differs.includes("other");
+  const pairKnown = own.source !== "pi.dev" && price.sources.filter((item) => item.source !== "pi.dev").length === 2;
+  const notes = price.sources.filter((item) => item !== own).map((item) => {
+    const name = e(shortSourceName(item.source, item.evidence_url, today));
+    const parts = priceClash({ ...own, other: null }, { ...item, other: null });
+    if (otherDiffers && pairKnown && item.source !== "pi.dev") parts.push("other");
+    if (parts.length) return `Differs from ${name} on ${parts.map((part) => PART_LABEL[part]).join(", ")}`;
+    return otherDiffers && !pairKnown && item.source !== "pi.dev" ? `${name} agrees on the comparable rates` : `${name} agrees`;
+  });
+  if (otherDiffers && !pairKnown) notes.push("Other rates differ across sources");
+  return notes;
 }
 /** Each safe quantity as a page labels it. The input window is the page's "Context window". */
 export const QUANTITY_LABEL: Readonly<Record<SafeQuantity, string>> = {

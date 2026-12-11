@@ -78,8 +78,11 @@ describe("pi's catalog on the pages", () => {
     expect(section).toContain(`>${changed}</span> in <a href="https://pi.dev/api/models"`);
     expect(html).not.toMatch(/Last checked|last checked|2026-11-21/);
     expect(section).toContain("Not verified by providers.dev");
-    // Pi's figures are on the page as pi.dev in the Source column; the section says so, and no longer "the last source".
-    expect(section).toContain("Where it states a limit, price or cache lifetime, the Source column of Limits, Price and Prompt caching above lists it as pi.dev");
+    // The catalog's promptCache is comparison data only, even when Pi gives both lifetimes.
+    expect(block.prompt_cache).toEqual({ short_s: 300, long_s: 3600 });
+    expect(section).toContain("The Source column names pi.dev for limits and prices where they apply.");
+    expect(section).toContain("Pi&#39;s cache lifetimes appear only in the API comparison and never set a safe lifetime.");
+    expect(html).not.toContain("limit, price or cache lifetime");
     expect(html).not.toContain("last source of each value");
     expect(section).toContain('href="https://pi.dev/models?provider=provider-02"');
     expect(section).toContain("The same provider and model id as this entry.");
@@ -88,7 +91,8 @@ describe("pi's catalog on the pages", () => {
     expect(section).not.toMatch(/id="pi-prices"|Limits and prices|>Cache lifetimes<|No difference/);
     // No difference: the mark in the heading says no more than pi.dev, and no value warns.
     expect(html).not.toContain("warn-sign");
-    expect(head).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.">pi.dev</span>');
+    expect(head).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. The Source column names pi.dev for limits and prices');
+    expect(head).toContain("Pi&#39;s prices, including zero, never replace subscription reference prices.");
     // pi agrees on each value it states: the Source column says so.
     expect(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ")).toMatch(/Context window The most input one request can carry, in tokens [\d,]+ tokens models\.dev · \d{4}-\d\d-\d\d Imported, not checked pi\.dev agrees/);
     expect(head).toMatch(/>pi\.dev<\/span><span class="muted date" title="[^"]*">2026-11-20<\/span>/);

@@ -3,7 +3,7 @@ import { conditionText, instantText } from "../conditions.ts";
 import type { Condition, PricingRule } from "../policy-contract.ts";
 import { duration, entryHref, dayText, escapeHtml as e, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
 import { ratesAt, visibleIntroductory, type RateInEffect } from "../price-at.ts";
-import type { PricePart } from "../safe.ts";
+import { priceAdditions, type PricePart } from "../safe.ts";
 import { originCell, otherPriceSources, priceAdditionsNote, priceOriginOf, priceWarning, warnId, wholePriceWarning } from "../safe-view.ts";
 import type { PublishedEvidence } from "../schema.ts";
 import { UNKNOWN, DASH, IN_PLAN, LISTED_PRICE, ownPrice, FREE, METER_ORDER, meterLabel, meterRank, PERIOD_LABEL, APPLIES_TO, rateHtml, linkedText, shortUrl } from "./words.ts";
@@ -185,9 +185,11 @@ function priceAnswer(summary: Summary, providerName: string, today: Today): stri
         : "";
   // A subscription entry with no price: why there is no API price to count it at.
   const counted = countedLine(summary);
-  // What providers.dev adds to the price that the other sources lack, where it is the price's source.
+  // The first citation need not support the added rate. Provenance gives the correction and all its evidence.
   const ownEvidence = summary.safe.price.sources[0]?.evidence_url ?? null;
-  const adds = priceAdditionsNote(summary.safe.price, ownEvidence ? `<a href="${e(ownEvidence)}" rel="noopener">${e(shortUrl(ownEvidence))}</a>` : "");
+  const citation = pricing.evidence.length > 1 ? '<a href="#provenance">the sources in Provenance</a>'
+    : ownEvidence ? `<a href="${e(ownEvidence)}" rel="noopener">${e(shortUrl(ownEvidence))}</a>` : "";
+  const adds = priceAdditionsNote(summary.safe.price, citation);
   // "Free" alone would hide who it is free for. The API has the terms of an offer in the note of its source and
   // nowhere else: its first sentence stands open beside the answer, the whole note stays folded with the source.
   const terms = free
@@ -248,6 +250,8 @@ function datedMark(state: Exclude<DatedState, null>, after = ""): string {
 export function priceSection(summary: Summary, providerName: string, today: Today, rules: readonly PricingRule[]): string {
   const pricing = summary.pricing;
   const price = summary.safe.price;
+  const origin = priceOriginOf(price);
+  const additions = pricing.evidence.length > 1 ? priceAdditions(price) : [];
   const atPublication = summary.price_at_publication;
   const authoredRules = pricing.rules ?? [];
   const visibleDates = new Set(rules.filter(({ when }) => when !== null).map(({ id }) => id));
@@ -275,7 +279,8 @@ export function priceSection(summary: Summary, providerName: string, today: Toda
       const baseCell = held.size > 0 ? `<td class="num base-rate" data-label="Base rate"><span class="rates">${listed.length ? listed.join("<br>") : absent}</span></td>` : "";
       // Where the rate comes from: the price's source (a price is taken whole from one source), and what the other
       // sources state of the same part; a dash where the row has no rate.
-      const source = inEffect.length ? originCell(priceOriginOf(price), part === "input" || part === "output" || part === "cache_read" || part === "cache_write" ? otherPriceSources(price, part, today) : [], today) : originCell({ source: null, date: null, evidence_url: null }, [], today);
+      const rateOrigin = additions.some((item) => item.part === part) ? { ...origin, evidence_url: "#provenance" } : origin;
+      const source = inEffect.length ? originCell(rateOrigin, part === "input" || part === "output" || part === "cache_read" || part === "cache_write" ? otherPriceSources(price, part, today) : [], today) : originCell({ source: null, date: null, evidence_url: null }, [], today);
       return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}${source}</tr>`;
     })
     .join("");

@@ -256,9 +256,10 @@ describe("pi's catalog on an entry's page and in a row", () => {
     expect(fine).toMatch(/>pi\.dev<\/span><span class="muted date" title="Last changed in Pi&#39;s catalog on this date\.">2026-11-12<\/span>/);
     // The check moves with every publication: it is on the home page's footer only (docs/design/static-at-deploy.md).
     expect(fine).not.toMatch(/Last checked|last checked|unchanged since the fetch|2026-11-14/);
-    // The pi.dev mark says where Pi's figures are on the page: the Source column, not "the last source of each value".
-    expect(fine).toContain("Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.");
-    expect(text(section(fine))).toContain("Where it states a limit, price or cache lifetime, the Source column of Limits, Price and Prompt caching above lists it as pi.dev");
+    expect(fine).not.toContain("limit, price or cache lifetime");
+    expect(text(section(fine))).toContain("The Source column names pi.dev for limits and prices where they apply.");
+    expect(text(section(fine))).toContain("Pi's cache lifetimes appear only in the API comparison and never set a safe lifetime.");
+    expect(text(section(page("plan/sub")))).toContain("Pi's prices, including zero, never replace subscription reference prices.");
     expect(fine).not.toContain("last source of each value");
     expect(fine).not.toContain("failed");
     // A failed import is of the publication, not of the entry: said on the home page's footer only. The page shows the
@@ -348,7 +349,9 @@ describe("pi's catalog on an entry's page and in a row", () => {
 
   it("a row with a block has the pi.dev badge and nothing about differences; a row without one has none", () => {
     const listed = row({ ref: "lab/full", provider: "lab", model: "full", pi: { ref: "lab/full", api: "openai-completions", match: "id", difference_count: 2 } });
-    expect(listed).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. Where it states a limit, price or cache lifetime, the Source column of the entry&#39;s page names it.">pi.dev</span>');
+    expect(listed).toContain('<span class="origin pi" title="Pi&#39;s model catalog (pi.dev) also lists this entry. Imported, not verified by providers.dev. The Source column names pi.dev for limits and prices');
+    expect(listed).toContain('Pi&#39;s cache lifetimes appear only in the API comparison and never set a safe lifetime.">pi.dev</span>');
+    expect(listed).not.toContain("limit, price or cache lifetime");
     expect(listed).not.toContain("<a class=\"origin");
     expect(listed).not.toMatch(/differ|otherwise|agree/i);
     const paired = row({ ref: "lab/full", provider: "lab", model: "full", pi: { ref: "lab-pi/Full", api: "openai-completions", match: "alias", difference_count: 0 } });
