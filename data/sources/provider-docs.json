@@ -508,6 +508,27 @@
      "unreadable": [],
      "warnings": []
     },
+    "gpt-6-3-astra": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
+     "redirected": false,
+     "read": "2026-12-11",
+     "checked": "2026-12-11",
+     "confirmed": "2026-12-11",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "7589e60720ede6414e2bd41992c65ad3dcaffd1eb187bd08d5818e5c9ae832eb",
+     "authored_sha256": "0a2b26f3d8b5fcda84f183e31bad5ed5a6b84fbe6f67a58116c83b68fa81ffc7",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
     "gpt-6-astra": {
      "url": "https://developers.openai.com/api/docs/models/gpt-6-astra",
      "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
@@ -576,18 +597,18 @@
      "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "read": "2026-12-11",
+     "checked": "2026-12-11",
+     "confirmed": "2026-12-11",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c78ae71a88b175dad7559ac2afe9a6eddf60f3ef320c51db43527d22303a6aca",
-     "authored_sha256": "aded5998b9abb883b3c7a8676a130451d2128c28be5de272724ad35947f272c7",
-     "matched_facts": 394,
-     "total_facts": 394,
+     "content_sha256": "d96e48953cb7baeab597b152b6a77feb77782f74f311b81bd426ad4acb2f8b76",
+     "authored_sha256": "7a641ce0d3c5242631fa5b390276888750f2111dfe1c4286bcd3158f152964cd",
+     "matched_facts": 427,
+     "total_facts": 427,
      "differences": [],
      "unreadable": [],
      "warnings": []
@@ -598,15 +619,15 @@
      "final_url": "https://developers.openai.com/api/docs/guides/prompt-caching.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-11",
+     "confirmed": "2026-12-11",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "3bf64f39b928469d39b246cf83d87e2e9e7e529712219c562a93a8fbd24f1698",
-     "authored_sha256": "6fa6d6c51de0ec1cea087bc5af31dae4c31ad058b61ea22e01cca433f54bf7d3",
+     "content_sha256": "68fb0a314e92aa6deabcb9411963cc3fb126b4c252dadaf9e9c911ced46b9c14",
+     "authored_sha256": "e102b043c813b6a7b3b0c3b514a63c73117f6325071b7fa5de98802602cc6503",
      "matched_facts": 6,
      "total_facts": 6,
      "differences": [],
@@ -650,7 +671,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6-astra": {
@@ -667,34 +688,34 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6-astra-healthcare": {
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6-luna": {
@@ -711,27 +732,27 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "default_effort": {
       "page": "gpt-6-luna",
@@ -753,27 +774,27 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "default_effort": {
       "page": "gpt-6-sol",
@@ -795,27 +816,27 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "default_effort": {
       "page": "gpt-6-1-sol",
@@ -827,7 +848,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6.1-terra": {
@@ -844,27 +865,27 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "default_effort": {
       "page": "gpt-6-1-terra",
@@ -886,34 +907,34 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6.2-astra-healthcare": {
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6.2-sol": {
@@ -930,34 +951,71 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
      }
     },
     "gpt-6.2-sol-healthcare": {
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-11"
+     }
+    },
+    "gpt-6.3-astra": {
+     "input_window": {
+      "page": "gpt-6-3-astra",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "max_output": {
+      "page": "gpt-6-3-astra",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "cache_short": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "cache_long": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "min_tokens": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
+     },
+     "max_breakpoints": {
+      "page": "prompt-caching",
+      "status": "confirmed",
+      "confirmed": "2026-12-11"
      }
     }
    }

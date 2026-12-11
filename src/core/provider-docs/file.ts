@@ -115,6 +115,7 @@ export const QUOTED = [
   "default_effort",
   "client_defaults",
   "cache_control",
+  "audio_input",
 ] as const;
 
 export type Quoted = (typeof QUOTED)[number];
@@ -140,6 +141,12 @@ const DocsRecord = z.strictObject({
       us_only: price.refine((text) => Number(text) > 0, "the US-only factor is above 0").optional(),
       regional: price.refine((text) => Number(text) > 0, "the regional factor is above 0").optional(),
       web_search_per_1000: price.optional(),
+      /**
+       * How the page prices audio input: `text` = audio input is billed as input tokens at the text input rates of each
+       * band (input, cached input, cache writes), and every multiplier holds for it as for text. It rests on its quote
+       * (`audio_input`); the page's audio row, where it has one, is checked against the first band.
+       */
+      audio_input: z.literal("text").optional(),
     })
     .optional(),
   cache: z
@@ -214,6 +221,7 @@ export const ProviderDocsFile = z
         needs(record.price.us_only, "us_only", record.price.page, at("price", "us_only"));
         needs(record.price.regional, "regional", record.price.page, at("price", "regional"));
         needs(record.price.web_search_per_1000, "web_search_per_1000", record.price.page, at("price", "web_search_per_1000"));
+        needs(record.price.audio_input, "audio_input", record.price.page, at("price", "audio_input"));
         if (record.price.service_tiers?.some((tier) => tier.before !== undefined || tier.from !== undefined)) {
           needs(true, "tier_schedule", record.price.page, at("price", "service_tiers"));
         }

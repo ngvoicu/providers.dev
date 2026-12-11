@@ -180,7 +180,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -249,7 +250,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -324,7 +326,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -401,7 +404,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -472,7 +476,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -545,7 +550,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -618,7 +624,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -693,7 +700,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -796,7 +804,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -871,7 +880,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -943,7 +953,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1012,7 +1023,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1081,7 +1093,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1162,7 +1175,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1237,7 +1251,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1306,7 +1321,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1387,7 +1403,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1520,7 +1537,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1596,7 +1614,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1665,7 +1684,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1744,7 +1764,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1843,7 +1864,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1942,7 +1964,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1950,6 +1973,78 @@
    "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2026-05-07",
+   "recommended_api": "chat-completions"
+  },
+  "google/gemini-3.5-flash-lite": {
+   "id": "google/gemini-3.5-flash-lite",
+   "name": "Gemini 3.5 Flash Lite",
+   "description": "Fast Gemini model balancing multimodal reasoning, tool use, and cost",
+   "type": "chat",
+   "family": "gemini-flash-lite",
+   "canonical_id": "google/gemini-3.5-flash-lite",
+   "release_date": "2026-07-21",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 2.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://cloud-api.near.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-07-21",
    "recommended_api": "chat-completions"
   },
   "google/gemini-3.8-flash": {
@@ -2013,7 +2108,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2083,7 +2179,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2154,7 +2251,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2225,7 +2323,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2403,7 +2502,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -2478,7 +2578,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -2561,7 +2662,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -2634,7 +2736,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2705,7 +2808,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2713,160 +2817,6 @@
    "open_weights": false,
    "knowledge": "2024-06",
    "last_updated": "2025-04-14",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-5": {
-   "id": "openai/gpt-5",
-   "name": "GPT-5",
-   "description": "Original GPT-5 workhorse for reasoning, coding, writing, and tool workflows",
-   "type": "chat",
-   "family": "gpt",
-   "canonical_id": "openai/gpt-5",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.25,
-      "cache": {
-       "read": 0.125
-      }
-     },
-     "output": {
-      "price": 10
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://cloud-api.near.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions"
-  },
-  "openai/gpt-5-mini": {
-   "id": "openai/gpt-5-mini",
-   "name": "GPT-5 Mini",
-   "description": "Small GPT-5 for responsive agents, coding help, and everyday automation",
-   "type": "chat",
-   "family": "gpt-mini",
-   "canonical_id": "openai/gpt-5-mini",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://cloud-api.near.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05-31",
-   "last_updated": "2025-08-07",
    "recommended_api": "chat-completions"
   },
   "openai/gpt-5-nano": {
@@ -2936,7 +2886,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3013,7 +2964,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3091,7 +3043,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3193,7 +3146,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3271,7 +3225,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3349,7 +3304,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3451,7 +3407,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3553,7 +3510,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3655,7 +3613,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3757,7 +3716,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3835,7 +3795,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3914,7 +3875,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3993,7 +3955,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4071,7 +4034,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4149,7 +4113,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4227,7 +4192,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4235,82 +4201,6 @@
    "open_weights": false,
    "knowledge": "2026-06-01",
    "last_updated": "2026-11-17",
-   "recommended_api": "chat-completions"
-  },
-  "openai/o3": {
-   "id": "openai/o3",
-   "name": "o3",
-   "description": "Deliberate o-series reasoner for hard math, coding, and multi-step analysis",
-   "type": "chat",
-   "family": "o",
-   "canonical_id": "openai/o3",
-   "release_date": "2025-04-16",
-   "limit": {
-    "context": 200000,
-    "output": 100000
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2,
-      "cache": {
-       "read": 0.5
-      }
-     },
-     "output": {
-      "price": 8
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://cloud-api.near.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-06",
-   "last_updated": "2025-04-16",
    "recommended_api": "chat-completions"
   },
   "openai/whisper-large-v3": {
@@ -4493,7 +4383,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4591,7 +4482,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4666,7 +4558,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -4745,7 +4638,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {

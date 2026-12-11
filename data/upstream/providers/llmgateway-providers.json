@@ -71,7 +71,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -146,7 +147,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -228,7 +230,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -307,7 +310,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -380,7 +384,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -450,7 +455,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -527,7 +533,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -546,7 +553,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -604,7 +611,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -613,7 +621,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "alibaba/glm-5.3": {
@@ -677,7 +685,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -744,7 +753,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -831,7 +841,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -923,7 +934,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1017,7 +1029,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1107,7 +1120,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1179,7 +1193,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1245,7 +1260,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1308,7 +1324,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1375,7 +1392,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1439,7 +1457,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1505,7 +1524,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1661,7 +1681,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1744,7 +1765,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1827,7 +1849,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1910,7 +1933,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1997,7 +2021,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2108,7 +2133,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2195,7 +2221,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2270,7 +2297,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2357,7 +2385,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2431,7 +2460,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2518,7 +2548,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2605,7 +2636,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2690,7 +2722,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2781,7 +2814,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2864,7 +2898,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2947,7 +2982,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3032,7 +3068,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3113,7 +3150,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3199,7 +3237,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3282,7 +3321,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3364,7 +3404,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3446,7 +3487,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3529,7 +3571,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3612,7 +3655,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3695,7 +3739,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3778,7 +3823,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3861,7 +3907,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3944,7 +3991,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4030,7 +4078,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4113,7 +4162,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4196,7 +4246,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4282,7 +4333,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4351,7 +4403,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4432,7 +4485,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4518,7 +4572,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4601,7 +4656,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4683,7 +4739,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4765,7 +4822,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4848,7 +4906,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4931,7 +4990,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5013,7 +5073,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5096,7 +5157,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5179,7 +5241,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5262,7 +5325,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5348,7 +5412,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5431,7 +5496,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5514,7 +5580,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5597,7 +5664,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5680,7 +5748,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5766,7 +5835,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5840,7 +5910,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5939,7 +6010,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6013,7 +6085,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6088,7 +6161,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6179,13 +6253,82 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-07-16",
+   "recommended_api": "chat-completions"
+  },
+  "aws-bedrock/mistral-large-2512": {
+   "id": "aws-bedrock/mistral-large-2512",
+   "name": "Mistral Large 3 (AWS Bedrock)",
+   "description": "Mistral's largest general model for enterprise agents, coding, and multilingual reasoning",
+   "type": "chat",
+   "family": "mistral-large",
+   "canonical_id": "mistral/mistral-large-2512",
+   "release_date": "2025-12-02",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2023-10",
+   "last_updated": "2025-12-02",
    "recommended_api": "chat-completions"
   },
   "aws-bedrock/pixtral-large-2502": {
@@ -6317,7 +6460,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6418,7 +6562,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6498,7 +6643,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6578,7 +6724,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6658,7 +6805,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6737,7 +6885,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6817,7 +6966,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6897,7 +7047,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6976,7 +7127,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7056,7 +7208,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7135,7 +7288,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7214,7 +7368,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7282,7 +7437,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7350,7 +7506,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7432,7 +7589,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7518,7 +7676,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7600,7 +7759,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7683,7 +7843,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7766,7 +7927,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7849,7 +8011,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -7935,7 +8098,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8018,7 +8182,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8104,7 +8269,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8175,7 +8341,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8246,7 +8413,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8316,7 +8484,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8387,7 +8556,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8458,7 +8628,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8679,7 +8850,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8756,7 +8928,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8829,7 +9002,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8900,7 +9074,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -8979,7 +9154,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9052,7 +9228,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9128,7 +9305,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9206,7 +9384,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9284,7 +9463,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9362,7 +9542,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9441,7 +9622,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9519,7 +9701,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9597,7 +9780,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9670,7 +9854,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9772,7 +9957,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9853,7 +10039,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -9934,7 +10121,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10015,7 +10203,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10095,7 +10284,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10176,7 +10366,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10257,7 +10448,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10337,7 +10529,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10418,7 +10611,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10498,7 +10692,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10578,7 +10773,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10706,7 +10902,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10838,7 +11035,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -10929,7 +11127,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11003,7 +11202,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11078,7 +11278,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -11160,7 +11361,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11239,7 +11441,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11312,13 +11515,83 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": false,
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "baidu/ernie-5.5-flash-preview": {
+   "id": "baidu/ernie-5.5-flash-preview",
+   "name": "ERNIE 5.5 Flash Preview (Baidu)",
+   "description": "Flagship model for demanding analysis, coding, and production agent workflows",
+   "type": "chat",
+   "family": "ernie",
+   "release_date": "2026-11-11",
+   "limit": {
+    "context": 1048576,
+    "output": 1024000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.28,
+      "cache": {
+       "read": 0.028
+      }
+     },
+     "output": {
+      "price": 1.13
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-11",
    "recommended_api": "chat-completions"
   },
   "baidu/glm-5.1": {
@@ -11386,7 +11659,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -11405,7 +11679,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -11463,7 +11737,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -11472,7 +11747,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "baidu/glm-5.3": {
@@ -11536,7 +11811,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11611,7 +11887,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11691,7 +11968,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11780,7 +12058,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11854,7 +12133,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -11929,7 +12209,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -11949,7 +12230,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1024000,
     "output": 128000
@@ -12007,7 +12288,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -12016,7 +12298,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "bytedance/seed-2-0-code-preview-260328": {
@@ -12089,7 +12371,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12168,7 +12451,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12247,7 +12531,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12326,7 +12611,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12400,7 +12686,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12466,7 +12753,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -12540,7 +12828,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12612,7 +12901,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12628,7 +12918,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 200000,
     "output": 32768
@@ -12686,7 +12976,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -12695,7 +12986,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "canopywave/glm-5.3": {
@@ -12762,7 +13053,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12840,7 +13132,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -12930,7 +13223,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -13024,7 +13318,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13114,7 +13409,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13194,7 +13490,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13280,7 +13577,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13347,7 +13645,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13426,7 +13725,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13499,7 +13799,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13569,13 +13870,91 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-08-14",
+   "recommended_api": "chat-completions"
+  },
+  "cloudflare/inkling-2-small": {
+   "id": "cloudflare/inkling-2-small",
+   "name": "Inkling 2 Small (Cloudflare)",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "consensusprotocol/deepseek-v4-flash": {
@@ -13643,7 +14022,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -13712,7 +14092,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13778,7 +14159,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13841,7 +14223,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13910,7 +14293,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -13981,7 +14365,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14058,75 +14443,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
-   "recommended_api": "chat-completions"
-  },
-  "consensusprotocol/glm-5.3-flash-cybersecurity": {
-   "id": "consensusprotocol/glm-5.3-flash-cybersecurity",
-   "name": "GLM 5.3 Flash Cybersecurity (HeimdaLLM) (consensusprotocol)",
-   "description": "Efficient GLM model for fast reasoning, coding, and agent workflows",
-   "type": "chat",
-   "family": "glm",
-   "release_date": "2026-12-08",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
-     },
-     "output": {
-      "price": 0.3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-12-08",
    "recommended_api": "chat-completions"
   },
   "consensusprotocol/gpt-oss-20b": {
@@ -14190,7 +14514,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14273,7 +14598,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14338,13 +14664,167 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-12-04",
+   "recommended_api": "chat-completions"
+  },
+  "corvex-ai/deepseek-v4.1-flash-1017": {
+   "id": "corvex-ai/deepseek-v4.1-flash-1017",
+   "name": "DeepSeek V4.1 Flash 1017 (corvex-ai)",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.285,
+      "cache": {
+       "read": 0.0057
+      }
+     },
+     "output": {
+      "price": 1.14
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "corvex-ai/deepseek-v4.1-flash-latest": {
+   "id": "corvex-ai/deepseek-v4.1-flash-latest",
+   "name": "DeepSeek V4.1 Flash Latest (corvex-ai)",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.285,
+      "cache": {
+       "read": 0.0057
+      }
+     },
+     "output": {
+      "price": 1.14
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
   "deepinfra/deepseek-v3.2": {
@@ -14403,7 +14883,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14476,7 +14957,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -14551,7 +15033,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14624,7 +15107,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14694,7 +15178,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -14776,7 +15261,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14855,7 +15341,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14928,7 +15415,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -14999,7 +15487,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15070,7 +15559,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15147,7 +15637,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15225,7 +15716,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15304,7 +15796,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15316,7 +15809,7 @@
   "deepinfra/inkling-2-mini": {
    "id": "deepinfra/inkling-2-mini",
    "name": "Inkling 2 Mini (DeepInfra)",
-   "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
    "type": "chat",
    "family": "inkling-mini",
    "canonical_id": "thinkingmachines/inkling-2-mini",
@@ -15379,13 +15872,92 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-20",
+   "recommended_api": "chat-completions"
+  },
+  "deepinfra/inkling-2-small": {
+   "id": "deepinfra/inkling-2-small",
+   "name": "Inkling 2 Small (DeepInfra)",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "deepinfra/ling-3.0-flash": {
@@ -15445,7 +16017,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15518,13 +16091,88 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-09-10",
+   "recommended_api": "chat-completions"
+  },
+  "deepinfra/ling-3.2-flash": {
+   "id": "deepinfra/ling-3.2-flash",
+   "name": "Ling 3.2 Flash (DeepInfra)",
+   "description": "Native multimodal MoE model with 560B total and 25B active parameters for complex visual understanding, multimodal agents, 3D interaction, and medical imaging",
+   "type": "chat",
+   "family": "ling-flash",
+   "canonical_id": "inclusionai/ling-3.2-flash",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0.9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "video"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
   "deepinfra/mimo-v2.6-flash": {
@@ -15606,7 +16254,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15694,7 +16343,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15776,7 +16426,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15850,7 +16501,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -15913,13 +16565,87 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": false,
    "last_updated": "2026-06-01",
+   "recommended_api": "chat-completions"
+  },
+  "deepinfra/nemotron-3.5-super-vl": {
+   "id": "deepinfra/nemotron-3.5-super-vl",
+   "name": "Nemotron 3.5 Super VL (DeepInfra)",
+   "description": "Nemotron multimodal model for visual reasoning and agentic AI workflows",
+   "type": "chat",
+   "family": "nemotron",
+   "release_date": "2026-10-15",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
   "deepinfra/qwen3-vl-235b-a22b-instruct": {
@@ -15984,7 +16710,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16058,7 +16785,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16090,7 +16818,15 @@
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -16132,7 +16868,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16202,7 +16939,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -16281,7 +17019,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16351,7 +17090,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16428,7 +17168,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16500,7 +17241,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16572,7 +17314,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16650,7 +17393,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16727,7 +17471,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16805,7 +17550,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16878,7 +17624,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -16949,7 +17696,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17018,7 +17766,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17093,7 +17842,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17171,13 +17921,91 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-11-16",
+   "recommended_api": "chat-completions"
+  },
+  "fireworks/inkling-2-small": {
+   "id": "fireworks/inkling-2-small",
+   "name": "Inkling 2 Small (Fireworks AI)",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "fireworks/kimi-k3": {
@@ -17260,7 +18088,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17349,7 +18178,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17438,7 +18268,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17518,7 +18349,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17595,7 +18427,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17670,7 +18503,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17741,7 +18575,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -17817,7 +18652,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17893,7 +18729,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -17963,13 +18800,89 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": false,
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "flexai/ergo-1.0": {
+   "id": "flexai/ergo-1.0",
+   "name": "Ergo 1.0 (flexai)",
+   "description": "Open-weights agentic reasoning model for software engineering and long-running professional work",
+   "type": "chat",
+   "family": "ergo",
+   "canonical_id": "amazon/ergo-1.0",
+   "release_date": "2026-12-01",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.8245,
+      "cache": {
+       "read": 0.0291
+      }
+     },
+     "output": {
+      "price": 2.5705
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-05",
+   "last_updated": "2026-12-01",
    "recommended_api": "chat-completions"
   },
   "flexai/gemma-4-26b-a4b-it": {
@@ -18042,7 +18955,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18058,7 +18972,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -18112,7 +19026,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -18121,7 +19036,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "flexai/glm-5.3-flash": {
@@ -18193,7 +19108,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18263,7 +19179,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18349,7 +19266,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18429,13 +19347,100 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-10-19",
+   "recommended_api": "chat-completions"
+  },
+  "flexai/qwen3.5-9b": {
+   "id": "flexai/qwen3.5-9b",
+   "name": "Qwen3.5 9B (flexai)",
+   "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.5-9b",
+   "release_date": "2026-02-23",
+   "limit": {
+    "context": 262144,
+    "output": 32768
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.097,
+      "cache": {
+       "read": 0.01455
+      }
+     },
+     "output": {
+      "price": 0.1455
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/x-matroska",
+     "video/quicktime",
+     "video/x-flv",
+     "video/x-ms-wmv"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-02-23",
    "recommended_api": "chat-completions"
   },
   "flexai/qwen4-35b-a3b": {
@@ -18513,7 +19518,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18617,7 +19623,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18723,7 +19730,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18845,7 +19853,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -18946,7 +19955,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19047,7 +20057,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19147,7 +20158,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19244,7 +20256,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19343,7 +20356,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19443,7 +20457,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19543,7 +20558,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19629,7 +20645,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19733,7 +20750,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19839,7 +20857,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -19961,7 +20980,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20067,7 +21087,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20168,7 +21189,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20269,7 +21291,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20369,7 +21392,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20469,7 +21493,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20566,7 +21591,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20665,7 +21691,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20765,7 +21792,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20865,7 +21893,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -20942,7 +21971,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21000,7 +22030,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21119,7 +22150,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21189,7 +22221,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21260,7 +22293,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21333,7 +22367,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -21414,7 +22449,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21488,7 +22524,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21554,7 +22591,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21630,7 +22668,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21707,7 +22746,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21778,7 +22818,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21848,7 +22889,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21922,7 +22964,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -21993,7 +23036,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22069,7 +23113,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22159,7 +23204,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22231,7 +23277,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22311,7 +23358,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22389,7 +23437,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22463,7 +23512,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22536,7 +23586,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22617,7 +23668,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22697,7 +23749,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22777,7 +23830,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22858,7 +23912,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -22938,7 +23993,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23010,7 +24066,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23079,7 +24136,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23145,7 +24203,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23217,7 +24276,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23289,7 +24349,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23361,7 +24422,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23433,7 +24495,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23515,7 +24578,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23595,7 +24659,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23728,7 +24793,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23799,7 +24865,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -23927,7 +24994,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24003,7 +25071,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24252,7 +25321,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24322,7 +25392,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24393,7 +25464,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24461,7 +25533,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24589,7 +25662,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -24680,7 +25754,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -24774,7 +25849,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -24866,7 +25942,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -24958,7 +26035,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -25048,7 +26126,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25135,7 +26214,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25204,7 +26284,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25278,7 +26359,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -25357,7 +26439,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25433,7 +26516,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25497,7 +26581,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25569,7 +26654,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25643,7 +26729,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25706,7 +26793,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -25722,7 +26810,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 945000,
     "output": 131072
@@ -25780,7 +26868,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -25789,7 +26878,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "morph/glm-5.3": {
@@ -25857,7 +26946,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -25940,7 +27030,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26030,7 +27121,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26122,7 +27214,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26215,7 +27308,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26277,7 +27371,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26351,7 +27446,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26430,7 +27526,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26509,7 +27606,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26582,7 +27680,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26648,7 +27747,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -26715,7 +27815,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26793,7 +27894,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26870,7 +27972,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26889,7 +27992,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -26947,7 +28050,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -26956,7 +28060,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "novita/glm-5.3": {
@@ -27020,7 +28124,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27096,7 +28201,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27167,7 +28273,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27226,7 +28333,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27316,7 +28424,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -27410,7 +28519,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27478,7 +28588,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27549,7 +28660,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27623,7 +28735,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27697,7 +28810,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27769,7 +28883,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27843,7 +28958,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -27927,7 +29043,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28007,7 +29124,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28078,7 +29196,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28149,7 +29268,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28220,7 +29340,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28291,7 +29412,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28506,7 +29628,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28584,7 +29707,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28657,7 +29781,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28735,7 +29860,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28814,7 +29940,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28892,7 +30019,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -28970,7 +30098,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29043,7 +30172,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29145,7 +30275,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29239,7 +30370,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29320,7 +30452,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29401,7 +30534,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29482,7 +30616,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29562,7 +30697,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29643,7 +30779,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29724,7 +30861,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29804,7 +30942,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29885,7 +31024,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -29965,7 +31105,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30045,7 +31186,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30348,7 +31490,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30427,7 +31570,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30506,7 +31650,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30579,7 +31724,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30653,7 +31799,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30728,7 +31875,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -30811,13 +31959,91 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
+   "recommended_api": "chat-completions"
+  },
+  "reka-ai/inkling-2-small": {
+   "id": "reka-ai/inkling-2-small",
+   "name": "Inkling 2 Small (reka-ai)",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "reka-ai/kimi-k3.1-pro": {
@@ -30901,7 +32127,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -30964,7 +32191,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31036,7 +32264,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31126,7 +32355,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31216,7 +32446,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31288,7 +32519,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31359,7 +32591,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -31434,7 +32667,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -31514,7 +32748,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31591,7 +32826,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31662,7 +32898,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31738,7 +32975,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31755,7 +32993,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1024000,
     "output": 128000
@@ -31813,7 +33051,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -31822,7 +33061,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "runware/glm-5.3": {
@@ -31886,7 +33125,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -31966,7 +33206,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32053,7 +33294,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32143,7 +33385,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32215,7 +33458,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32286,7 +33530,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32358,7 +33603,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32435,7 +33681,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32511,7 +33758,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32582,7 +33830,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32653,7 +33902,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32729,7 +33979,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32799,7 +34050,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -32815,7 +34067,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -32873,7 +34125,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -32882,7 +34135,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "scx-ai-gp/glm-5.2-fast": {
@@ -32892,7 +34145,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -32941,13 +34194,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "scx-ai-gp/glm-5.3": {
@@ -33011,7 +34265,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33147,7 +34402,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33222,7 +34478,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33311,7 +34568,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -33405,7 +34663,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33492,7 +34751,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33561,7 +34821,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33646,7 +34907,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33730,7 +34992,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33797,7 +35060,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33870,7 +35134,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -33933,7 +35198,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34007,7 +35273,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -34089,7 +35356,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34168,7 +35436,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34241,7 +35510,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34315,7 +35585,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -34334,7 +35605,7 @@
    "type": "chat",
    "family": "glm-turbo",
    "canonical_id": "zhipuai/glm-5-turbo",
-   "release_date": "2026-03-16",
+   "release_date": "2026-03-15",
    "limit": {
     "context": 200000,
     "output": 128000
@@ -34390,13 +35661,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": false,
-   "last_updated": "2026-03-16",
+   "last_updated": "2026-03-15",
    "recommended_api": "chat-completions"
   },
   "tencent/glm-5.1": {
@@ -34462,7 +35734,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -34481,7 +35754,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 128000
@@ -34539,7 +35812,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -34548,7 +35822,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "tencent/glm-5.3": {
@@ -34614,7 +35888,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34689,7 +35964,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34756,7 +36032,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -34772,7 +36049,7 @@
    "type": "chat",
    "family": "glmv-turbo",
    "canonical_id": "zhipuai/glm-5v-turbo",
-   "release_date": "2026-04-01",
+   "release_date": "2026-04-02",
    "limit": {
     "context": 200000,
     "output": 128000
@@ -34834,13 +36111,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": false,
-   "last_updated": "2026-04-01",
+   "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
   "tencent/hy-mt2-plus": {
@@ -34961,7 +36239,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35039,7 +36318,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35117,7 +36397,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35192,7 +36473,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35282,7 +36564,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -35375,7 +36658,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -35468,7 +36752,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -35562,7 +36847,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35652,7 +36938,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35738,7 +37025,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35824,7 +37112,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35896,7 +37185,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -35976,7 +37266,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36049,7 +37340,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36119,7 +37411,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36196,7 +37489,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36273,7 +37567,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36344,7 +37639,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36476,7 +37772,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36552,7 +37849,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36629,13 +37927,91 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-11-04",
+   "recommended_api": "chat-completions"
+  },
+  "together-ai/inkling-2-small": {
+   "id": "together-ai/inkling-2-small",
+   "name": "Inkling 2 Small (Together AI)",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
   "together-ai/kimi-k3": {
@@ -36711,7 +38087,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36793,7 +38170,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36867,7 +38245,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -36941,7 +38320,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37017,13 +38397,87 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "knowledge": "2026-01-04",
+   "last_updated": "2026-10-15",
+   "recommended_api": "chat-completions"
+  },
+  "together-ai/nemotron-3.5-super-vl": {
+   "id": "together-ai/nemotron-3.5-super-vl",
+   "name": "Nemotron 3.5 Super VL (Together AI)",
+   "description": "Nemotron multimodal model for visual reasoning and agentic AI workflows",
+   "type": "chat",
+   "family": "nemotron",
+   "release_date": "2026-10-15",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
    "last_updated": "2026-10-15",
    "recommended_api": "chat-completions"
   },
@@ -37090,7 +38544,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37172,7 +38627,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37255,7 +38711,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37337,7 +38794,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37417,7 +38875,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37500,7 +38959,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37583,7 +39043,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37666,7 +39127,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37749,7 +39211,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37832,7 +39295,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37915,7 +39379,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -37998,7 +39463,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38075,7 +39541,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38146,7 +39613,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38238,7 +39706,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38335,7 +39804,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38409,7 +39879,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38484,7 +39955,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38549,7 +40021,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38641,7 +40114,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38738,7 +40212,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38836,7 +40311,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38909,7 +40385,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -38983,7 +40460,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39058,7 +40536,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39144,7 +40623,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39229,7 +40709,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39314,7 +40795,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39373,7 +40855,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39439,7 +40922,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39505,7 +40989,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39568,7 +41053,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39631,7 +41117,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39702,7 +41189,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39769,7 +41257,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39841,7 +41330,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39907,7 +41397,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -39973,7 +41464,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -40043,7 +41535,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -40118,7 +41611,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -40195,7 +41689,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -40214,7 +41709,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 128000
@@ -40268,7 +41763,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -40277,7 +41773,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "zai/glm-5.3": {
@@ -40341,7 +41837,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -40417,7 +41914,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -40485,7 +41983,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -40561,7 +42060,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

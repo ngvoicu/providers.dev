@@ -187,7 +187,8 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -274,7 +275,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -366,7 +368,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -480,7 +483,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {

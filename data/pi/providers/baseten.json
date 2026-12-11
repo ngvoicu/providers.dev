@@ -65,7 +65,7 @@
     "low": "low",
     "medium": null,
     "high": "high",
-    "xhigh": "xhigh",
+    "xhigh": null,
     "max": "max"
    },
    "compat": {
@@ -115,7 +115,7 @@
     "low": "low",
     "medium": null,
     "high": "high",
-    "xhigh": "xhigh",
+    "xhigh": null,
     "max": "max"
    },
    "compat": {

@@ -40,21 +40,6 @@ rules:
         url: https://cognition.com/blog/swe-2
         date: "2026-11-25"
         note: 'Dated 2026.09.10: "Today we''re introducing SWE-2, our most advanced coding model yet." and "SWE-2 is available starting today in Devin Desktop and CLI."'
-  - models: [glm-5-2, glm-5-2-1m]
-    set: { release_date: "2026-06-16" }
-    reason: >-
-      Z.ai's release notes and announcement give the day GLM-5.2 was released; the date the entries inherit from
-      models.dev's zhipuai/glm-5.2, 2026-06-13, is three days earlier. Devin lists glm-5-2-1m as "GLM-5.2 High 1M", the
-      same model with its 1M-token context.
-    evidence:
-      - kind: documented
-        url: https://docs.z.ai/release-notes/new-released
-        date: "2026-11-25"
-        note: 'Entry "2026-06-16 GLM-5.2": "Supports 1M lossless context".'
-      - kind: documented
-        url: https://z.ai/blog/glm-5.2
-        date: "2026-11-25"
-        note: 'Dated 2026-06-16: "We''re introducing GLM-5.2, our latest flagship model for long-horizon tasks."'
   - models: [nemotron-3-ultra]
     set: { release_date: "2026-06-04" }
     reason: NVIDIA's Nemotron research page gives the day Nemotron 3 Ultra was released.

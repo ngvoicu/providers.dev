@@ -130,7 +130,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -149,7 +150,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -282,7 +284,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -301,7 +304,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -571,7 +575,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -590,7 +595,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -734,7 +740,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -753,7 +760,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -907,7 +915,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -926,7 +935,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1081,7 +1091,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1100,7 +1111,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1326,12 +1338,13 @@
   "grok-imagine-video": {
    "id": "grok-imagine-video",
    "name": "Grok Imagine Video",
-   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "description": "Video model for text-to-video, image-to-video, video editing and extension with native synchronized audio",
    "type": "video",
    "family": "grok-imagine-video",
+   "canonical_id": "xai/grok-imagine-video",
    "release_date": "2026-01-28",
    "limit": {
-    "context": 1024,
+    "context": 0,
     "output": 0
    },
    "capabilities": {
@@ -1688,7 +1701,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

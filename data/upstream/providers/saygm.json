@@ -57,17 +57,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 8.24,
+      "price": 7.725,
       "cache": {
-       "read": 0.824,
+       "read": 0.7725,
        "write": {
-        "5m": 10.3,
-        "1h": 16.48
+        "5m": 9.65625,
+        "1h": 15.45
        }
       }
      },
      "output": {
-      "price": 41.2
+      "price": 38.625
      }
     }
    },
@@ -93,7 +93,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -154,17 +155,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 8.24,
+      "price": 7.725,
       "cache": {
-       "read": 0.206,
+       "read": 0.193125,
        "write": {
-        "5m": 10.3,
-        "1h": 16.48
+        "5m": 9.65625,
+        "1h": 15.45
        }
       }
      },
      "output": {
-      "price": 41.2
+      "price": 38.625
      }
     }
    },
@@ -194,7 +195,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -255,17 +257,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 6.592,
+      "price": 6.18,
       "cache": {
-       "read": 0.1648,
+       "read": 0.1545,
        "write": {
-        "5m": 8.24,
-        "1h": 13.184
+        "5m": 7.725,
+        "1h": 12.36
        }
       }
      },
      "output": {
-      "price": 32.96
+      "price": 30.9
      }
     }
    },
@@ -295,7 +297,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -352,17 +355,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.824,
+      "price": 0.7725,
       "cache": {
-       "read": 0.0824,
+       "read": 0.07725,
        "write": {
-        "5m": 1.03,
-        "1h": 1.648
+        "5m": 0.965625,
+        "1h": 1.545
        }
       }
      },
      "output": {
-      "price": 4.12
+      "price": 3.8625
      }
     }
    },
@@ -388,7 +391,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -450,12 +454,12 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0824,
+      "price": 0.07725,
       "cache": {
-       "read": 0.00824,
+       "read": 0.007725,
        "write": {
-        "5m": 0.103,
-        "1h": 0.1648
+        "5m": 0.0965625,
+        "1h": 0.1545
        }
       },
       "overrides": [
@@ -465,19 +469,19 @@
           "gt": 100000
          }
         },
-        "price": 0.412,
+        "price": 0.38625,
         "cache": {
-         "read": 0.0412,
+         "read": 0.038625,
          "write": {
-          "5m": 0.515,
-          "1h": 0.824
+          "5m": 0.4828125,
+          "1h": 0.7725
          }
         }
        }
       ]
      },
      "output": {
-      "price": 0.412,
+      "price": 0.38625,
       "overrides": [
        {
         "when": {
@@ -485,7 +489,7 @@
           "gt": 100000
          }
         },
-        "price": 2.06
+        "price": 1.93125
        }
       ]
      }
@@ -513,7 +517,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -574,17 +579,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.12,
+      "price": 3.8625,
       "cache": {
-       "read": 0.412,
+       "read": 0.38625,
        "write": {
-        "5m": 5.15,
-        "1h": 8.24
+        "5m": 4.828125,
+        "1h": 7.725
        }
       }
      },
      "output": {
-      "price": 20.6
+      "price": 19.3125
      }
     }
    },
@@ -610,7 +615,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -671,17 +677,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.12,
+      "price": 3.8625,
       "cache": {
-       "read": 0.412,
+       "read": 0.38625,
        "write": {
-        "5m": 5.15,
-        "1h": 8.24
+        "5m": 4.828125,
+        "1h": 7.725
        }
       }
      },
      "output": {
-      "price": 20.6
+      "price": 19.3125
      }
     }
    },
@@ -707,7 +713,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -768,17 +775,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.12,
+      "price": 3.8625,
       "cache": {
-       "read": 0.412,
+       "read": 0.38625,
        "write": {
-        "5m": 5.15,
-        "1h": 8.24
+        "5m": 4.828125,
+        "1h": 7.725
        }
       }
      },
      "output": {
-      "price": 20.6
+      "price": 19.3125
      }
     }
    },
@@ -804,7 +811,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -865,17 +873,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.296,
+      "price": 3.09,
       "cache": {
-       "read": 0.1648,
+       "read": 0.1545,
        "write": {
-        "5m": 4.12,
-        "1h": 6.592
+        "5m": 3.8625,
+        "1h": 6.18
        }
       }
      },
      "output": {
-      "price": 16.48
+      "price": 15.45
      }
     }
    },
@@ -905,7 +913,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -968,17 +977,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.472,
+      "price": 2.3175,
       "cache": {
-       "read": 0.2472,
+       "read": 0.23175,
        "write": {
-        "5m": 3.09,
-        "1h": 4.944
+        "5m": 2.896875,
+        "1h": 4.635
        }
       }
      },
      "output": {
-      "price": 12.36
+      "price": 11.5875
      }
     }
    },
@@ -1004,7 +1013,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1066,17 +1076,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648,
+      "price": 1.545,
       "cache": {
-       "read": 0.1648,
+       "read": 0.1545,
        "write": {
-        "5m": 2.06,
-        "1h": 3.296
+        "5m": 1.93125,
+        "1h": 3.09
        }
       }
      },
      "output": {
-      "price": 8.24
+      "price": 7.725
      }
     }
    },
@@ -1102,7 +1112,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1163,17 +1174,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648,
+      "price": 1.545,
       "cache": {
-       "read": 0.0824,
+       "read": 0.07725,
        "write": {
-        "5m": 2.06,
-        "1h": 3.296
+        "5m": 1.93125,
+        "1h": 3.09
        }
       }
      },
      "output": {
-      "price": 8.24
+      "price": 7.725
      }
     }
    },
@@ -1203,7 +1214,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1273,7 +1285,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1324,13 +1337,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.43054,
+      "price": 0.40788,
       "cache": {
-       "read": 0.013699
+       "read": 0.012978
       }
      },
      "output": {
-      "price": 1.29162
+      "price": 1.22364
      }
     }
    },
@@ -1351,7 +1364,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1424,7 +1438,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1506,7 +1521,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1588,7 +1604,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1667,7 +1684,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1933,7 +1951,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2022,7 +2041,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2152,7 +2172,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2260,7 +2281,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2368,7 +2390,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2475,7 +2498,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2521,18 +2545,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648,
+      "price": 3.296,
       "cache": {
-       "read": 0.0824
+       "read": 0.1648
       }
      },
      "output": {
-      "price": 8.24
+      "price": 16.48
      }
     },
     "audio": {
      "input": {
-      "price": 1.648
+      "price": 3.296
      }
     }
    },
@@ -2581,7 +2605,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2628,18 +2653,18 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.648,
+      "price": 3.296,
       "cache": {
-       "read": 0.0824
+       "read": 0.1648
       }
      },
      "output": {
-      "price": 8.24
+      "price": 16.48
      }
     },
     "audio": {
      "input": {
-      "price": 1.648
+      "price": 3.296
      }
     }
    },
@@ -2688,7 +2713,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2796,7 +2822,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2904,7 +2931,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3002,6 +3030,94 @@
    "last_updated": "2026-10-06",
    "recommended_api": "generate-content"
   },
+  "gemini-nano-banana-3": {
+   "id": "gemini-nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "medium"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.236
+     },
+     "output": {
+      "price": 6.18
+     }
+    },
+    "image": {
+     "output": {
+      "price": 24.72
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "generate-content": {
+     "base_url": "https://api.saygm.com/v1beta",
+     "sdk": {
+      "aisdk": "@ai-sdk/google",
+      "opencodeai": "@opencode/ai/providers/google"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
+   "recommended_api": "generate-content"
+  },
   "gemma-4-31b-turbo-tee": {
    "id": "gemma-4-31b-turbo-tee",
    "name": "Gemma 4 31B Turbo TEE",
@@ -3067,7 +3183,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3140,7 +3257,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3159,7 +3277,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
     "output": 131072
@@ -3216,7 +3334,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3225,7 +3344,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "glm-5.2-tee": {
@@ -3235,7 +3354,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 65535
@@ -3288,7 +3407,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3297,7 +3417,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "glm-5.3": {
@@ -3364,7 +3484,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3446,7 +3567,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3528,7 +3650,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -3645,7 +3768,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -3662,7 +3786,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3750,7 +3875,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -3767,7 +3893,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3855,7 +3982,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -3872,7 +4000,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3987,7 +4116,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4004,7 +4134,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4104,7 +4235,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4226,7 +4358,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4238,7 +4371,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4360,7 +4494,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4372,7 +4507,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4494,7 +4630,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4506,7 +4643,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4627,7 +4765,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4639,7 +4778,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4761,7 +4901,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4773,7 +4914,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4895,7 +5037,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -4907,7 +5050,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5028,7 +5172,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -5040,7 +5185,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5162,7 +5308,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -5174,7 +5321,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5295,7 +5443,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -5307,7 +5456,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5428,7 +5578,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -5440,7 +5591,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5514,7 +5666,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5600,7 +5753,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -5693,7 +5847,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -5781,7 +5936,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -5873,7 +6029,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -5956,7 +6113,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -5968,7 +6126,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6044,7 +6203,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -6111,7 +6271,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -6200,7 +6361,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -6278,7 +6440,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {

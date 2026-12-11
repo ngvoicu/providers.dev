@@ -72,7 +72,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -209,7 +210,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -283,7 +285,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -357,7 +360,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -431,7 +435,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -505,7 +510,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -642,7 +648,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -716,7 +723,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -751,7 +759,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -790,7 +803,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -825,7 +839,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -864,7 +883,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -899,7 +919,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -938,7 +963,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -973,7 +999,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -1012,7 +1043,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1047,7 +1079,12 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -1086,7 +1123,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1161,7 +1199,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1236,7 +1275,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1311,7 +1351,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1386,7 +1427,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1460,7 +1502,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1535,7 +1578,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1611,7 +1655,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1687,7 +1732,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1762,7 +1808,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1837,7 +1884,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1912,7 +1960,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1986,7 +2035,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2060,7 +2110,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2135,7 +2186,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2211,7 +2263,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2296,19 +2349,21 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-15",
    "recommended_api": "messages"
   },
   "thinkingmachines/Inkling-2-Mini": {
    "id": "thinkingmachines/Inkling-2-Mini",
    "name": "Inkling 2 Mini",
-   "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
    "type": "chat",
    "family": "inkling-mini",
    "canonical_id": "thinkingmachines/inkling-2-mini",
@@ -2331,8 +2386,8 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "high",
@@ -2358,7 +2413,9 @@
     "input": [
      "text",
      "image/png",
-     "image/jpeg"
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -2379,19 +2436,21 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-20",
    "recommended_api": "messages"
   },
   "thinkingmachines/Inkling-2-Mini:peft:262144": {
    "id": "thinkingmachines/Inkling-2-Mini:peft:262144",
    "name": "Inkling 2 Mini",
-   "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
    "type": "chat",
    "family": "inkling-mini",
    "canonical_id": "thinkingmachines/inkling-2-mini",
@@ -2414,8 +2473,8 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "high",
@@ -2441,7 +2500,9 @@
     "input": [
      "text",
      "image/png",
-     "image/jpeg"
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -2462,12 +2523,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-20",
    "recommended_api": "messages"
   },
@@ -2497,8 +2560,8 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "high",
@@ -2524,7 +2587,9 @@
     "input": [
      "text",
      "image/png",
-     "image/jpeg"
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -2545,12 +2610,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-12",
    "recommended_api": "messages"
   },
@@ -2580,8 +2647,8 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true,
      "effort": [
+      "none",
       "low",
       "medium",
       "high",
@@ -2607,7 +2674,9 @@
     "input": [
      "text",
      "image/png",
-     "image/jpeg"
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -2628,12 +2697,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-12",
    "recommended_api": "messages"
   },
@@ -2711,12 +2782,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-30",
    "recommended_api": "messages"
   },
@@ -2794,12 +2867,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-30",
    "recommended_api": "messages"
   },
@@ -2810,6 +2885,7 @@
    "type": "chat",
    "family": "inkling-small",
    "canonical_id": "thinkingmachines/inkling-small",
+   "status": "deprecated",
    "release_date": "2026-07-30",
    "limit": {
     "context": 262144,
@@ -2877,12 +2953,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-30",
    "recommended_api": "messages"
   },
@@ -2961,12 +3039,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-15",
    "recommended_api": "messages"
   },
@@ -2977,6 +3057,7 @@
    "type": "chat",
    "family": "inkling",
    "canonical_id": "thinkingmachines/inkling",
+   "status": "deprecated",
    "release_date": "2026-07-15",
    "limit": {
     "context": 262144,
@@ -3044,12 +3125,14 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-04",
    "last_updated": "2026-07-15",
    "recommended_api": "messages"
   },
@@ -3079,7 +3162,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -3118,7 +3205,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3153,7 +3241,11 @@
     },
     "reasoning": {
      "supported": true,
-     "toggle": true
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
@@ -3192,7 +3284,8 @@
         "tool",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

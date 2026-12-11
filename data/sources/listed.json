@@ -2,7 +2,7 @@
  "schema": 1,
  "providers": {
   "claude-subscription": {
-   "date": "2026-12-01",
+   "date": "2026-12-11",
    "client": "provimux",
    "models": [
     {
@@ -301,7 +301,7 @@
    ]
   },
   "devin": {
-   "date": "2026-11-29",
+   "date": "2026-12-11",
    "client": "provimux",
    "models": [
     {
@@ -612,6 +612,26 @@
      "reasoning": {
       "levels": [
        "high",
+       "max"
+      ]
+     }
+    },
+    {
+     "id": "ergo-1-0",
+     "context_window": 1000000,
+     "max_output": 131072,
+     "input_modalities": [
+      "text"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
        "max"
       ]
      }
@@ -1056,6 +1076,27 @@
      }
     },
     {
+     "id": "gpt-6-3-astra",
+     "context_window": 1050000,
+     "max_output": 128000,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    {
      "id": "gpt-6-astra",
      "context_window": 1000000,
      "max_output": 128000,
@@ -1390,6 +1431,18 @@
      }
     },
     {
+     "id": "swe-2-1-priority",
+     "context_window": 262144,
+     "max_output": 65536,
+     "input_modalities": [
+      "text",
+      "image"
+     ],
+     "output_modalities": [
+      "text"
+     ]
+    },
+    {
      "id": "swe-2-flash",
      "context_window": 262144,
      "max_output": 131072,
@@ -1447,7 +1500,7 @@
    ]
   },
   "openai-codex": {
-   "date": "2026-12-08",
+   "date": "2026-12-11",
    "client": "provimux",
    "models": [
     {
@@ -1626,6 +1679,26 @@
      "input_modalities": [
       "text",
       "image"
+     ],
+     "output_modalities": [
+      "text"
+     ],
+     "reasoning": {
+      "levels": [
+       "low",
+       "medium",
+       "high",
+       "xhigh",
+       "max"
+      ]
+     }
+    },
+    {
+     "id": "gpt-6.3-astra",
+     "input_modalities": [
+      "text",
+      "image",
+      "audio"
      ],
      "output_modalities": [
       "text"

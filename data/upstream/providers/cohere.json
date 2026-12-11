@@ -387,7 +387,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -405,7 +406,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -488,7 +490,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -504,7 +507,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -586,7 +590,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -602,7 +607,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -677,7 +683,8 @@
         "none",
         "required"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -694,7 +701,8 @@
         "none",
         "required"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -840,7 +848,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -856,7 +865,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -927,7 +937,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -943,7 +954,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1016,7 +1028,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1034,7 +1047,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1102,7 +1116,8 @@
       "system_updates": true,
       "tools": {
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1115,7 +1130,8 @@
      "capabilities": {
       "tools": {
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1554,7 +1570,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1574,7 +1591,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1649,7 +1667,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1669,7 +1688,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2195,7 +2215,8 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -2207,7 +2228,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2263,7 +2285,8 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -2275,7 +2298,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2331,7 +2355,8 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -2343,7 +2368,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2399,7 +2425,8 @@
      "capabilities": {
       "system_updates": true,
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -2411,7 +2438,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

@@ -49,6 +49,7 @@ const FLAGSHIP_11_HEADER = [
 const FLAGSHIP_4_HEADER = ["Model", "Input", "Output", "Cached input"] as const;
 const SPECIALIZED_STD_HEADER = ["Category", "Model", "Input", "Output", "Cached input", "30m write", "12h write"] as const;
 const SPECIALIZED_FAST_HEADER = ["Category", "Model", "Input", "Output", "Cached input"] as const;
+const AUDIO_UNDERSTANDING_HEADER = ["Model", "Modality", "Input", "Cached input"] as const;
 const MODEL_TEXT_TOKENS_HEADER = ["Metric", "Price", "Unit"] as const;
 
 const PLAIN_DOLLAR = /^\$(0|[1-9][0-9]*)(?:\.([0-9]{1,6}))?$/;
@@ -336,7 +337,8 @@ function quoteMatchesAuthored(pageId: string, quote: ProviderDocsFile["quotes"][
     for (const [modelId, record] of pageModels) {
       if (record.price?.page === pageId && record.price.regional !== undefined) {
         const upliftPct = Number(((Number(record.price.regional) - 1) * 100).toPrecision(12));
-        const pctMatch = upliftPct > 0 && new RegExp(`\\b${escapeRegExp(String(upliftPct))}%\\s+uplift\\b`, "i").test(normalized);
+        const pct = escapeRegExp(String(upliftPct));
+        const pctMatch = upliftPct > 0 && new RegExp(`(?:\\b${pct}%\\s+uplift\\b|\\badds\\s+${pct}%)`, "i").test(normalized);
         const factorMatch = new RegExp(`\\b${escapeRegExp(record.price.regional)}[x×]`, "i").test(normalized);
         if (!pctMatch && !factorMatch) {
           return `quote for regional does not match ${record.price.regional}x (${upliftPct}% uplift) (${modelId})`;
@@ -567,16 +569,39 @@ function checkOpenAiPage(input: {
       return { table: matching[0]! };
     };
 
+    // A table under its own heading, else under the next heading the page has put it under (since 2026-12-11 the page
+    // gives Batch and Flex one heading, "Batch pricing data", with a sub-heading each, and one Ultrafast table that
+    // holds the promotional rates). The label in every message stays the first heading's.
+    const findUnderFirstHeading = (headings: readonly string[], header: readonly string[]): { table: ExtractedMarkdownTable } | { error: string } => {
+      const first = findUniqueByHeadingAndHeader(headings[0]!, header);
+      if ("table" in first || !first.error.startsWith("missing table under heading")) return first;
+      for (const heading of headings.slice(1)) {
+        if (!tables.some((t) => t.heading?.toLowerCase() === heading.toLowerCase()) && !ragged.some((item) => item.heading?.toLowerCase() === heading.toLowerCase())) continue;
+        return findUniqueByHeadingAndHeader(heading, header);
+      }
+      return first;
+    };
     const std11 = findUniqueByHeadingAndHeader("Standard pricing data", FLAGSHIP_11_HEADER);
     const std4 = findUniqueByHeadingAndHeader("Standard pricing data", FLAGSHIP_4_HEADER);
-    const batch11 = findUniqueByHeadingAndHeader("Batch pricing data", FLAGSHIP_11_HEADER);
-    const flex11 = findUniqueByHeadingAndHeader("Flex pricing data", FLAGSHIP_11_HEADER);
+    const batch11 = findUnderFirstHeading(["Batch pricing data", "Batch"], FLAGSHIP_11_HEADER);
+    const flex11 = findUnderFirstHeading(["Flex pricing data", "Flex"], FLAGSHIP_11_HEADER);
     const fast11 = findUniqueByHeadingAndHeader("Fast pricing data", FLAGSHIP_11_HEADER);
     const ultra11 = findUniqueByHeadingAndHeader("Ultrafast pricing data", FLAGSHIP_11_HEADER);
-    const ultraPromo11 = findUniqueByHeadingAndHeader("Ultrafast promotion pricing data", FLAGSHIP_11_HEADER);
+    const ultraPromo11 = findUnderFirstHeading(["Ultrafast promotion pricing data", "Ultrafast pricing data"], FLAGSHIP_11_HEADER);
     const ultraList11 = findUniqueByHeadingAndHeader("Ultrafast list pricing data", FLAGSHIP_11_HEADER);
     const specStd = findUniqueByHeader("Specialized Standard pricing", SPECIALIZED_STD_HEADER);
     const specFast = findUniqueByHeader("Specialized Fast pricing", SPECIALIZED_FAST_HEADER);
+    const audioUnderstanding = findUniqueByHeader("Audio understanding pricing", AUDIO_UNDERSTANDING_HEADER);
+    // The factor of Standard a dated tier with no table of its own costs, as the page's matched tier_schedule sentence
+    // states it ("Starting March 1, Ultrafast costs 6× the Standard rate"): the last such factor the sentences give.
+    const scheduledFactor = ((): string | null => {
+      let found: string | null = null;
+      pageQuotes.forEach((quote, idx) => {
+        if (quote.states !== "tier_schedule" || quoteMatched.get(idx) !== true) return;
+        for (const match of quote.text.replace(/\s+/g, " ").matchAll(/\b([0-9]+(?:\.[0-9]+)?)\s*(?:×|x|times)\s+the Standard rate\b/gi)) found = match[1]!;
+      });
+      return found;
+    })();
 
     if ("error" in std11) unreadable.push({ target: `${pageId}#Standard pricing data`, reason: std11.error });
     if ("error" in specStd) unreadable.push({ target: `${pageId}#Specialized Standard pricing`, reason: specStd.error });
@@ -711,6 +736,31 @@ function checkOpenAiPage(input: {
         checkDashOrDollar(tableLabel, `${prefix}.long.cache_write.12h`, cells[10]!, longRow.cache_write?.["12h"]);
       };
 
+      // A dated tier whose table the page no longer prints, at the one factor of Standard its sentence states: each
+      // authored price must be that factor of the Standard price of its band, exactly in millionths of a dollar.
+      const checkScheduledRows = (tableLabel: string, prefix: string, rows: readonly { input: string; output: string; cache_read?: string; cache_write?: Record<string, string> }[]): boolean => {
+        if (scheduledFactor === null || rows.length !== price.rows.length) return false;
+        const times = (base: string): string => {
+          const scaled = millionths(base) * millionths(scheduledFactor);
+          const whole = scaled / 1_000_000_000_000n;
+          const fraction = (scaled % 1_000_000_000_000n).toString().padStart(12, "0").slice(0, 6).replace(/0+$/, "").padEnd(2, "0");
+          return `${whole}.${fraction}`;
+        };
+        const label = `${tableLabel} (${scheduledFactor}× Standard, as the page states)`;
+        for (const [index, row] of rows.entries()) {
+          const base = price.rows[index]!;
+          const band = rows.length === 1 ? "" : index === 0 ? ".short" : ".long";
+          checkDollar(label, `${prefix}${band}.input`, formatDollar(times(base.input)), row.input);
+          checkDollar(label, `${prefix}${band}.output`, formatDollar(times(base.output)), row.output);
+          if (row.cache_read !== undefined && base.cache_read !== undefined) checkDollar(label, `${prefix}${band}.cache_read`, formatDollar(times(base.cache_read)), row.cache_read);
+          for (const [ttl, amount] of Object.entries(row.cache_write ?? {})) {
+            const baseWrite = base.cache_write?.[ttl];
+            if (baseWrite !== undefined) checkDollar(label, `${prefix}${band}.cache_write.${ttl}`, formatDollar(times(baseWrite)), amount);
+          }
+        }
+        return true;
+      };
+
       const isFlagship = flagshipRowSet.has(record.row);
       const isSpecialized =
         "table" in specStd &&
@@ -732,7 +782,9 @@ function checkOpenAiPage(input: {
             unreadNotes.push(reason);
             continue;
           }
-          check11ColRow(heading, prefix, flagshipTableOf(heading), st.rows);
+          const tableRes = flagshipTableOf(heading);
+          if ("error" in tableRes && tableRes.error.startsWith("missing table under heading") && st.from !== undefined && checkScheduledRows(heading, prefix, st.rows)) continue;
+          check11ColRow(heading, prefix, tableRes, st.rows);
         }
         // Warn if a flagship model newly appears in Flex or Ultrafast without an authored tier.
         const authoredTiers = new Set((price.service_tiers ?? []).map((st) => st.tier));
@@ -823,6 +875,38 @@ function checkOpenAiPage(input: {
         unreadable.push({ target: `${modelId}#price`, reason });
         warnings.push(reason);
         unreadNotes.push(reason);
+      }
+
+      // Audio input billed as text input: the page's audio row, where it has one, states the first band's input and
+      // cached input ("Prices are per 1M tokens at the Standard rate for short context").
+      if (price.audio_input === "text") {
+        if ("error" in audioUnderstanding) {
+          totalFacts += 1;
+          parts.push("unreadable");
+          if (!recordedTierErrors.has("Audio understanding pricing")) {
+            recordedTierErrors.add("Audio understanding pricing");
+            unreadable.push({ target: `${pageId}#Audio understanding pricing`, reason: audioUnderstanding.error });
+          }
+          unreadNotes.push(audioUnderstanding.error);
+        } else {
+          const matches = audioUnderstanding.table.rows.filter((row) => row[0]!.trim() === record.row && row[1]!.trim().toLowerCase() === "audio");
+          if (matches.length !== 1) {
+            totalFacts += 2;
+            parts.push("unreadable");
+            const reason = matches.length === 0 ? `gone from the page: "${record.row}" (Audio understanding pricing)` : `duplicate rows (${matches.length}) for "${record.row}" (Audio understanding pricing)`;
+            unreadable.push({ target: `${modelId}#price.audio`, reason });
+            if (matches.length === 0) warnings.push(reason);
+            unreadNotes.push(reason);
+          } else {
+            const base = price.rows[0]!;
+            checkDollar("Audio understanding pricing", "audio.input", matches[0]![2]!, base.input);
+            checkDashOrDollar("Audio understanding pricing", "audio.cache_read", matches[0]![3]!, base.cache_read);
+          }
+        }
+        if (quotesOkForState("audio_input") === false) {
+          parts.push("unreadable");
+          unreadNotes.push("audio input quote missing or reworded");
+        }
       }
 
       // Sentences tied to this model's pricing block.

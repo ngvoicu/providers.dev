@@ -37,6 +37,51 @@ rules:
         default: { value: "30m" }
         conditions: []
         evidence: *source
+  # ---- Persistent reasoning on GPT-6.3 Astra: a request field of the Responses API (beta), not an effort level. The
+  # model's reasoning.effort levels stay low, medium, high, xhigh and max; a persistent request leaves reasoning.effort
+  # out. A selection, so that OpenAI's documentation still speaks for the entry (provider-docs/openai.yaml): it names
+  # no correction of the entry, only the request control.
+  - select: { models: [gpt-6.3-astra] }
+    reason: >-
+      OpenAI's persistent reasoning guide names GPT-6.3 Astra and the one request field that turns it on in the Responses
+      API, reasoning.experimental.persistent.deadline "24h", with the hosted clock tool and no reasoning effort.
+    evidence: &persistent
+      - kind: documented
+        url: https://developers.openai.com/api/docs/guides/persistent-reasoning
+        date: "2026-12-11"
+        note: >-
+          "Persistent mode gives GPT-6.3 Astra more time to work on a single task than it would typically spend, even
+          at max reasoning effort." "Persistent reasoning is in beta in the Responses API. The API may change." "When
+          you create a model response, set reasoning.experimental.persistent.deadline to "24h", the only supported
+          value. Include the hosted clock tool and leave reasoning effort unset." "You can use a fixed reasoning effort
+          or persistent reasoning, but not both in the same request." "Persistent reasoning is not supported with the
+          Conversations API, the truncation parameter in the Responses API, or with multi-agent in the Responses API."
+      - kind: documented
+        url: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+        date: "2026-12-11"
+        note: >-
+          "For a fixed reasoning effort, choose low, medium, high, xhigh, or max. Omit reasoning effort when you use
+          persistent reasoning." "In the Responses API, you can send audio directly, use the video understanding tool
+          to inspect a recording, or use persistent reasoning to let Astra work toward a goal across multiple tool
+          calls."
+    request_controls:
+      - id: reasoning.persistent
+        support: supported
+        when: { kind: predicate, field: request.endpoint, op: eq, value: /v1/responses }
+        bindings:
+          - { location: body, path: /reasoning/experimental/persistent/deadline, scope: request }
+        options:
+          - value: "24h"
+            attributes: { deadline_s: 86400 }
+            settings:
+              - { location: body, path: /reasoning/experimental/persistent/deadline, scope: request, value: "24h" }
+            when: null
+        default: { value: null }
+        conditions:
+          - 'Beta in the Responses API ("The API may change"). "24h" is the only supported deadline; a request without it has no persistent reasoning.'
+          - 'The request includes the hosted clock tool ({"type": "clock"}) and leaves reasoning.effort out: a fixed reasoning effort and persistent reasoning cannot be set in the same request.'
+          - Not supported with the Conversations API, the truncation parameter in the Responses API, or multi-agent in the Responses API.
+        evidence: *persistent
   - models: [gpt-6-astra]
     set: { release_date: "2026-09-03" }
     reason: OpenAI's API changelog records the release of GPT-6 Astra on September 3, 2026.

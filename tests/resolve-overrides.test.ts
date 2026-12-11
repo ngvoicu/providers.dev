@@ -105,6 +105,18 @@ describe("resolve: overrides", () => {
     expect(invalid({ select: rule.select })).toBe(false);
     expect(invalid({ select: rule.select, models: ["model-a"], request_controls: [control] })).toBe(false);
     expect(invalid({ request_controls: [control] })).toBe(false);
+
+    // A statement about a request field that is not the cache's selects the models the page names, with no cache
+    // mode: the control reaches them, and the entry is still neither corrected nor evaluated by it.
+    const persistent = { ...control, id: "reasoning.persistent", bindings: [{ location: "body", path: "/reasoning/experimental/persistent/deadline", scope: "request" }], options: [{ value: "24h", attributes: null, settings: null, when: null }], default: { value: null } };
+    const byName = resolve(input([OverrideFileSchema.parse({ provider: "lab", rules: [{ select: { models: ["model-a", "model-gone"] }, request_controls: [persistent], reason: "The page names model-a", evidence }] })]));
+    expect(ext(byName.catalog.lab!.models["model-a"]!).request_controls.items.map((item) => item.id)).toEqual(["cache.retention", "reasoning.persistent", "service_tier"]);
+    expect(summarize("lab", byName.catalog.lab!.models["model-a"]!, 0, PUBLISHED)).toMatchObject({ origin: "upstream", verified: null });
+    expect(ext(byName.catalog.lab!.models["model-b"]!).request_controls.items.map((item) => item.id)).toEqual(["cache.retention", "service_tier"]);
+    expect(byName.issues).toEqual([expect.objectContaining({ level: "warning", code: "orphan-override", target: "lab/model-gone" })]);
+    // With no cache mode, a selection names its models, and selects no lifetimes.
+    expect(invalid({ select: {}, request_controls: [control] })).toBe(false);
+    expect(invalid({ select: { cache_ttl: ["5m"], models: ["model-a"] }, request_controls: [control] })).toBe(false);
   });
 
   it("says why a blank is blank where an override states it, and warns where a value has come since", () => {

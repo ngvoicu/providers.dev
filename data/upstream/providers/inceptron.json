@@ -6,80 +6,6 @@
   "INCEPTRON_API_KEY"
  ],
  "models": {
-  "deepseek-ai/DeepSeek-V4-Flash-0731": {
-   "id": "deepseek-ai/DeepSeek-V4-Flash-0731",
-   "name": "DeepSeek V4 Flash 0731",
-   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash-0731",
-   "release_date": "2026-07-31",
-   "limit": {
-    "context": 1048576,
-    "output": 1048576
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.13,
-      "cache": {
-       "read": 0.027,
-       "write": 0
-      }
-     },
-     "output": {
-      "price": 0.495
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.inceptron.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-07-31",
-   "recommended_api": "chat-completions"
-  },
   "deepseek-ai/DeepSeek-V4.1-Flash-1017": {
    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
    "name": "DeepSeek V4.1 Flash 1017",
@@ -147,7 +73,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -189,14 +116,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.083,
+      "price": 0.9975,
       "cache": {
        "read": 0.16,
        "write": 0
       }
      },
      "output": {
-      "price": 4.8
+      "price": 4.2
      }
     }
    },
@@ -224,7 +151,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -301,7 +229,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -348,14 +277,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1,
+      "price": 0.8,
       "cache": {
        "read": 0.0903,
        "write": 0
       }
      },
      "output": {
-      "price": 2.6
+      "price": 2.47
      }
     }
    },
@@ -376,7 +305,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -422,9 +352,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.12,
       "cache": {
-       "read": 0.045,
+       "read": 0.04,
        "write": 0
       }
      },
@@ -450,7 +380,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {

@@ -269,7 +269,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -284,7 +285,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -302,7 +304,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -376,7 +379,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -391,7 +395,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -409,7 +414,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -482,7 +488,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -497,7 +504,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -515,7 +523,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -588,7 +597,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -603,7 +613,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -621,7 +632,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -694,7 +706,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -709,7 +722,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -727,7 +741,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -800,7 +815,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -815,7 +831,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -833,7 +850,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -921,7 +939,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -936,7 +955,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -954,7 +974,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1048,7 +1069,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1063,7 +1085,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1081,7 +1104,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1165,7 +1189,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1180,7 +1205,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1198,7 +1224,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1288,7 +1315,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -1303,7 +1331,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1321,7 +1350,8 @@
        "choice": [
         "auto"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

@@ -79,7 +79,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {

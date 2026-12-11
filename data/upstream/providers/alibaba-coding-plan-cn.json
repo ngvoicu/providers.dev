@@ -65,7 +65,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -84,7 +85,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -152,7 +154,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -171,7 +174,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -247,7 +251,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -266,7 +271,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -342,7 +348,8 @@
         "none",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -360,7 +367,8 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -440,7 +448,8 @@
         "none",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -458,7 +467,8 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -541,7 +551,8 @@
         "none",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -559,7 +570,8 @@
         "required",
         "tool"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

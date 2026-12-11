@@ -52,14 +52,22 @@ export type AuthoredProvider = z.infer<typeof AuthoredProvider>;
  * Which entries of the provider a rule is about, by what the source documents for them. For a statement about the
  * provider's API rather than about one model: "at this provider, a request sets the cache lifetime with this field".
  */
-export const RuleSelect = z.strictObject({
-  /** The way of caching the entry must be documented to support. */
-  cache_mode: z.enum(["implicit", "explicit"]),
-  /** Lifetimes the entry must document for that mode, all of them, as the source writes them ("5m", "1h"). Left out = any lifetime, or none. */
-  cache_ttl: z.array(z.string().min(1)).min(1).optional(),
-  /** Only among these model ids: where the provider's page names the models its statement holds for. Left out = every entry of the provider. */
-  models: z.array(z.string().min(1)).min(1).optional(),
-});
+export const RuleSelect = z
+  .strictObject({
+    /**
+     * The way of caching the entry must be documented to support. Left out only with `models`: a statement about a
+     * request field that is not the cache's (persistent reasoning), for the models the provider's page names.
+     */
+    cache_mode: z.enum(["implicit", "explicit"]).optional(),
+    /** Lifetimes the entry must document for that mode, all of them, as the source writes them ("5m", "1h"). Left out = any lifetime, or none. */
+    cache_ttl: z.array(z.string().min(1)).min(1).optional(),
+    /** Only among these model ids: where the provider's page names the models its statement holds for. Left out = every entry of the provider. */
+    models: z.array(z.string().min(1)).min(1).optional(),
+  })
+  .superRefine((select, ctx) => {
+    if (select.cache_mode === undefined && select.models === undefined) ctx.addIssue({ code: "custom", path: ["models"], message: "A selection names a cache mode, or the models its statement holds for." });
+    if (select.cache_mode === undefined && select.cache_ttl !== undefined) ctx.addIssue({ code: "custom", path: ["cache_ttl"], message: "Lifetimes are selected for a cache mode: name `cache_mode`." });
+  });
 
 export type RuleSelect = z.infer<typeof RuleSelect>;
 

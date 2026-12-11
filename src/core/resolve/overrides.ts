@@ -146,8 +146,9 @@ export function selectByDocumentation(state: ResolveState): Map<PublishedModel, 
     for (const rule of file.rules) {
       const select = rule.select;
       if (!select || !rule.request_controls) continue;
-      const selectedCaching = `${select.cache_mode} caching${select.cache_ttl ? ` with ${select.cache_ttl.join(", ")}` : ""}`;
+      const selectedCaching = select.cache_mode === undefined ? "the models it names" : `${select.cache_mode} caching${select.cache_ttl ? ` with ${select.cache_ttl.join(", ")}` : ""}`;
       const documents = (model: PublishedModel): boolean => {
+        if (select.cache_mode === undefined) return true;
         const caching = documentedCaching(model);
         const texts = caching.ttl[select.cache_mode];
         return caching.documented.modes[select.cache_mode].support === "supported" && (select.cache_ttl ?? []).every((ttl) => texts?.includes(ttl));

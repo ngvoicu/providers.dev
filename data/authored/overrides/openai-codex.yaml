@@ -31,6 +31,71 @@ rules:
         url: https://developers.openai.com/api/docs/guides/reasoning#change-reasoning-mid-conversation
         date: "2026-12-01"
         note: 'OpenAI''s API guide: "Use configuration_update to increase reasoning effort for difficult work or reduce it for routine follow-ups. [...] On supported GPT-6 and later models, you can update reasoning effort and response format in standard, single-agent mode." It names no list of the supported models.'
+  # ---- The same for GPT-6.3 Astra, added to Codex's bundled model catalog on its release day.
+  - models: [gpt-6.3-astra]
+    set:
+      capabilities: { effort_updates: true }
+    reason: >-
+      OpenAI's Codex client marks GPT-6.3 Astra as accepting a change of reasoning effort within a conversation
+      (supports_reasoning_effort_updates: true in its model catalog), which it has sent by default since Codex CLI
+      0.165.0. models.dev says false.
+    evidence:
+      - kind: documented
+        url: https://github.com/openai/codex/blob/219674a394f68f29af6b2a10225c5bd176c9b74c/codex-rs/models-manager/models.json
+        date: "2026-12-11"
+        note: >-
+          Codex's bundled model catalog as changed on 2026-12-11, "Add GPT-6.3 Astra to the Codex model catalogs"
+          (#67276): slug gpt-6.3-astra, "supports_reasoning_effort_updates": true, "context_window": 272000,
+          "max_context_window": 872000, "default_reasoning_level": "low", supported_reasoning_levels low, medium, high,
+          xhigh, max, ultra ("Maximum reasoning with automatic task delegation") and persistent ("Keep working on
+          long-running tasks"). Ultra and persistent are modes of the Codex client, not reasoning.effort values of the
+          model.
+      - kind: documented
+        url: https://developers.openai.com/codex/changelog
+        date: "2026-12-01"
+        note: 'Codex CLI 0.165.0: "Enabled reasoning effort changes during a conversation by default for supported models. (#56163)".'
+  # ---- Persistent mode with GPT-6.3 Astra in Codex. A mode of the Codex client beside the reasoning slider, not one of
+  # the model's reasoning.effort levels, which stay low to max. What the client sends for it on the plan's backend has
+  # not been seen by providers.dev: the control states that the plan offers it, with no request field.
+  - models: [gpt-6.3-astra]
+    reason: >-
+      OpenAI's Codex pages offer Persistent mode with GPT-6.3 Astra: Codex keeps working toward the goal over several
+      stages, with reasoning effort fixed while it is on. Which request field the Codex client sends for it on the
+      ChatGPT plan's backend is not documented, and providers.dev has not captured it.
+    evidence: &codexPersistent
+      - kind: documented
+        url: https://developers.openai.com/codex/models
+        date: "2026-12-11"
+        note: >-
+          "With GPT-6.3 Astra, use Persistent mode when you want Codex to work through several stages of a task on its
+          own." GPT-6.3 Astra: "Default context in Codex" "272,000 tokens". "To increase the context window for
+          GPT-6.3 Astra or GPT-6.2 Sol in Codex, set model_context_window in config.toml. The setting supports up to
+          872,000 tokens for either model."
+      - kind: documented
+        url: https://learn.chatgpt.com/docs/long-running-work
+        date: "2026-12-11"
+        note: >-
+          "Persistent mode lets Codex keep working toward your goal over time." "Persistent mode can use substantially
+          more tokens on some tasks." "Persistent mode has a dedicated control beside the reasoning slider. Reasoning
+          effort is fixed while it's enabled." "On supported models, /persistent and /goal both turn on Persistent
+          mode."
+      - kind: documented
+        url: https://developers.openai.com/api/docs/guides/persistent-reasoning
+        date: "2026-12-11"
+        note: >-
+          On OpenAI's API (the openai provider, not this plan): reasoning.experimental.persistent.deadline "24h" with
+          the hosted clock tool and no reasoning effort, in beta in the Responses API.
+    request_controls:
+      - id: reasoning.persistent
+        support: supported
+        when: null
+        bindings: null
+        options: null
+        default: null
+        conditions:
+          - Persistent mode of the Codex client (the infinity control beside the reasoning slider, or /persistent and /goal in the CLI), offered with GPT-6.3 Astra. Reasoning effort is fixed while it is on, and it can use substantially more tokens of the plan's usage.
+          - 'The request field the client sends for it on the plan''s backend is not documented and has not been captured: no binding is stated. On OpenAI''s API the field is reasoning.experimental.persistent.deadline "24h".'
+        evidence: *codexPersistent
   - models: [gpt-6-astra]
     set: { release_date: "2026-09-03" }
     reason: >-
@@ -192,8 +257,9 @@ rules:
             note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.
   # ---- Why the long cache lifetime is blank on the other Codex entries: OpenAI documents no cache lifetime for the
   # ChatGPT plan, and no request for a longer lifetime has been sent on these models (only on gpt-6.2-sol,
-  # gpt-6.1-terra, gpt-6.2-astra and gpt-6-luna, above).
-  - models: [gpt-6-astra, gpt-6-sol, gpt-6.1-sol]
+  # gpt-6.1-terra, gpt-6.2-astra and gpt-6-luna, above). gpt-6.3-astra, released 2026-12-11, has not been probed:
+  # its cache.retention stays unknown, not unsupported, until a request is sent.
+  - models: [gpt-6-astra, gpt-6-sol, gpt-6.1-sol, gpt-6.3-astra]
     unknown:
       cache_long: { kind: not_published, text: "OpenAI documents no cache lifetime for the plan, and no request for a longer lifetime has been sent on this model yet." }
     reason: >-

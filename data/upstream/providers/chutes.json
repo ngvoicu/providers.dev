@@ -37,7 +37,7 @@
      "input": {
       "price": 0.85,
       "cache": {
-       "read": 0.032725
+       "read": 0.028475
       }
      },
      "output": {
@@ -62,7 +62,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -104,7 +105,7 @@
      "input": {
       "price": 0.18,
       "cache": {
-       "read": 0.018
+       "read": 0.045
       }
      },
      "output": {
@@ -135,7 +136,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -145,81 +147,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-02-23",
-   "recommended_api": "chat-completions"
-  },
-  "Qwen/Qwen3.5-397B-A17B-TEE": {
-   "id": "Qwen/Qwen3.5-397B-A17B-TEE",
-   "name": "Qwen3.5 397B A17B TEE",
-   "description": "Large open Qwen multimodal MoE for visual agents and long technical tasks",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.5-397b-a17b",
-   "release_date": "2026-02-15",
-   "limit": {
-    "context": 262144,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.45,
-      "cache": {
-       "read": 0.045
-      }
-     },
-     "output": {
-      "price": 3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/bmp",
-     "image/jpeg",
-     "image/png",
-     "image/tiff",
-     "image/webp",
-     "image/heic"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://llm.chutes.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-02-15",
    "recommended_api": "chat-completions"
   },
   "Qwen/Qwen3.6-27B-TEE": {
@@ -285,7 +212,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -350,7 +278,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -388,7 +317,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.034,
+      "price": 0.06,
       "cache": {
        "read": 0.01632
       }
@@ -421,7 +350,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -488,7 +418,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -565,7 +496,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -632,7 +564,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -703,7 +636,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -748,13 +682,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.35,
       "cache": {
-       "read": 0.025
+       "read": 0.049
       }
      },
      "output": {
-      "price": 1.07
+      "price": 1.4
      }
     }
    },
@@ -779,7 +713,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -823,13 +758,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.165,
       "cache": {
-       "read": 0.012
+       "read": 0.076065
       }
      },
      "output": {
-      "price": 0.45
+      "price": 0.55
      }
     }
    },
@@ -850,150 +785,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
    "last_updated": "2026-08-26",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-ai/DeepSeek-V3.2-TEE": {
-   "id": "deepseek-ai/DeepSeek-V3.2-TEE",
-   "name": "DeepSeek V3.2 TEE",
-   "description": "DeepSeek chat model for instruction following, coding, and analysis",
-   "type": "chat",
-   "family": "deepseek",
-   "canonical_id": "deepseek/deepseek-v3.2",
-   "release_date": "2025-12-01",
-   "limit": {
-    "context": 131072,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://llm.chutes.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-07",
-   "last_updated": "2025-12-01",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek-ai/DeepSeek-V4-Flash-0731-TEE": {
-   "id": "deepseek-ai/DeepSeek-V4-Flash-0731-TEE",
-   "name": "DeepSeek V4 Flash 0731 TEE",
-   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash-0731",
-   "release_date": "2026-07-31",
-   "limit": {
-    "context": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.44,
-      "cache": {
-       "read": 0.044
-      }
-     },
-     "output": {
-      "price": 1.32
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://llm.chutes.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
   "deepseek-ai/DeepSeek-V4-Pro-0813": {
@@ -1058,7 +857,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1133,7 +933,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1173,13 +974,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0433,
+      "price": 0.032,
       "cache": {
-       "read": 0.011691
+       "read": 0.00864
       }
      },
      "output": {
-      "price": 0.159
+      "price": 0.117
      }
     }
    },
@@ -1205,7 +1006,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1276,7 +1078,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1284,92 +1087,6 @@
    "open_weights": true,
    "knowledge": "2025-01",
    "last_updated": "2026-04-02",
-   "recommended_api": "chat-completions"
-  },
-  "moonshotai/Kimi-K2.6-TEE": {
-   "id": "moonshotai/Kimi-K2.6-TEE",
-   "name": "Kimi K2.6 TEE",
-   "description": "Multimodal Kimi workhorse for agent loops, coding tasks, and visual context",
-   "type": "chat",
-   "family": "kimi",
-   "canonical_id": "moonshotai/kimi-k2.6",
-   "release_date": "2026-04-20",
-   "limit": {
-    "context": 262144,
-    "output": 65535
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.54,
-      "cache": {
-       "read": 0.054
-      }
-     },
-     "output": {
-      "price": 2.28
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "image/bmp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://llm.chutes.ai/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-01",
-   "last_updated": "2026-04-20",
    "recommended_api": "chat-completions"
   },
   "moonshotai/Kimi-K2.7-Code": {
@@ -1444,7 +1161,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1527,7 +1245,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1571,13 +1290,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.039,
+      "price": 0.06,
       "cache": {
-       "read": 0.0039
+       "read": 0.03
       }
      },
      "output": {
-      "price": 1.25
+      "price": 1.5
      }
     }
    },
@@ -1604,7 +1323,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1616,7 +1336,7 @@
   "thinkingmachines/Inkling-2-Mini-TEE": {
    "id": "thinkingmachines/Inkling-2-Mini-TEE",
    "name": "Inkling 2 Mini TEE",
-   "description": "Looped MoE reasoning model (26.4B total, 3.4B active) for agentic coding, vision, and knowledge work",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
    "type": "chat",
    "family": "inkling-mini",
    "canonical_id": "thinkingmachines/inkling-2-mini",
@@ -1652,7 +1372,7 @@
      "input": {
       "price": 0.0241,
       "cache": {
-       "read": 0.006989
+       "read": 0.0113993
       }
      },
      "output": {
@@ -1678,12 +1398,14 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
    "open_weights": true,
+   "knowledge": "2026-09",
    "last_updated": "2026-11-20",
    "recommended_api": "chat-completions"
   },
@@ -1719,7 +1441,7 @@
      "input": {
       "price": 0.94,
       "cache": {
-       "read": 0.141
+       "read": 0.17014
       }
      },
      "output": {
@@ -1744,7 +1466,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1763,7 +1486,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -1813,7 +1536,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1822,7 +1546,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.2-TEE": {
@@ -1832,7 +1556,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
+   "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
     "output": 65535
@@ -1882,7 +1606,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -1891,7 +1616,7 @@
     }
    },
    "open_weights": true,
-   "last_updated": "2026-06-13",
+   "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
   "zai-org/GLM-5.3": {
@@ -1950,7 +1675,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

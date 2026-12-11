@@ -9,7 +9,7 @@
   "step-3.5-flash": {
    "id": "step-3.5-flash",
    "name": "Step 3.5 Flash",
-   "description": "StepFun flash lane for quick multimodal reasoning and coding assistance",
+   "description": "StepFun flash lane for quick reasoning and coding assistance",
    "type": "chat",
    "family": "step-flash",
    "canonical_id": "stepfun/step-3.5-flash",
@@ -59,7 +59,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -75,7 +76,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -88,7 +90,7 @@
   "step-3.5-flash-2603": {
    "id": "step-3.5-flash-2603",
    "name": "Step 3.5 Flash 2603",
-   "description": "StepFun flash model for efficient multimodal reasoning, coding, and tool use",
+   "description": "StepFun flash model for efficient reasoning, coding, and tool use",
    "type": "chat",
    "family": "step-flash",
    "canonical_id": "stepfun/step-3.5-flash-2603",
@@ -138,7 +140,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -154,12 +157,13 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
    },
-   "open_weights": true,
+   "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
@@ -225,7 +229,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -241,7 +246,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -314,7 +320,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -330,7 +337,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -400,7 +408,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -416,7 +425,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -464,7 +474,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -480,7 +491,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

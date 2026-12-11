@@ -146,8 +146,10 @@ describe("integration against locally built data/published/v2 dataset", () => {
     expect(byRef.get("devin/swe-2-1")?.cells.max_output.status).toBe("explained");
     expect(byRef.get("devin/muse-wonder-1-0")?.cells.price.status).toBe("secondary");
     // `none_documented` long-cache rows stay `explained` (never `not_applicable`).
+    // openai-codex/gpt-6.3-astra (2026-12-11) is one of them: no request for a longer lifetime has been sent on it.
     const noneDoc = allRows.filter((r) => r.cells.cache_long.long_option_state === "none_documented");
-    expect(noneDoc).toHaveLength(39);
+    expect(noneDoc).toHaveLength(40);
+    expect(noneDoc.map((r) => r.ref)).toContain("openai-codex/gpt-6.3-astra");
     // openai-codex/gpt-6-luna refuses the 12-hour lifetime, as gpt-6.2-sol does: unsupported, not none documented.
     expect(byRef.get("openai-codex/gpt-6-luna")?.cells.cache_long.long_option_state).toBe("unsupported");
     for (const row of noneDoc) {

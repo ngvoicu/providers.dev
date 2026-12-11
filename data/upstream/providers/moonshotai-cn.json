@@ -109,7 +109,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -128,7 +129,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -147,7 +149,8 @@
         "tool"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -253,7 +256,8 @@
         "none"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -272,7 +276,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -289,7 +294,8 @@
         "none"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -382,7 +388,8 @@
         "none"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -401,7 +408,8 @@
         "auto"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -418,7 +426,8 @@
         "none"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -544,7 +553,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -565,7 +575,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      }
     },
@@ -583,7 +594,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -708,7 +720,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -729,7 +742,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      }
     },
@@ -747,7 +761,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -859,7 +874,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -880,7 +896,8 @@
        "strict": true,
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      }
     },
@@ -898,7 +915,8 @@
         "required"
        ],
        "strict": true,
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

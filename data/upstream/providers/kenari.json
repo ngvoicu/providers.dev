@@ -41,14 +41,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 12,
+      "price": 11.67,
       "cache": {
-       "read": 1.2,
-       "write": 14.86
+       "read": 1.17,
+       "write": 14.44
       }
      },
      "output": {
-      "price": 57.14
+      "price": 55.56
      }
     }
    },
@@ -74,7 +74,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -119,14 +120,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1714,
+      "price": 0.1667,
       "cache": {
-       "read": 0.0171,
-       "write": 0.2286
+       "read": 0.0167,
+       "write": 0.2222
       }
      },
      "output": {
-      "price": 0.8571
+      "price": 0.8333
      }
     }
    },
@@ -152,7 +153,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -197,14 +199,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.71,
+      "price": 5.56,
       "cache": {
-       "read": 0.5714,
-       "write": 7.43
+       "read": 0.5556,
+       "write": 7.22
       }
      },
      "output": {
-      "price": 29.71
+      "price": 28.89
      }
     }
    },
@@ -230,7 +232,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -275,14 +278,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.71,
+      "price": 5.56,
       "cache": {
-       "read": 0.5714,
-       "write": 7.43
+       "read": 0.5556,
+       "write": 7.22
       }
      },
      "output": {
-      "price": 29.71
+      "price": 28.89
      }
     }
    },
@@ -308,7 +311,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -353,14 +357,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.71,
+      "price": 5.56,
       "cache": {
-       "read": 2.29,
-       "write": 5.71
+       "read": 2.22,
+       "write": 5.56
       }
      },
      "output": {
-      "price": 28.57
+      "price": 27.78
      }
     }
    },
@@ -386,7 +390,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -431,14 +436,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.57,
+      "price": 4.44,
       "cache": {
-       "read": 0.4571,
-       "write": 5.71
+       "read": 0.4444,
+       "write": 5.56
       }
      },
      "output": {
-      "price": 22.86
+      "price": 22.22
      }
     }
    },
@@ -468,7 +473,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -512,14 +518,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.6,
+      "price": 3.5,
       "cache": {
-       "read": 0.36,
-       "write": 4.46
+       "read": 0.35,
+       "write": 4.33
       }
      },
      "output": {
-      "price": 17.71
+      "price": 17.22
      }
     }
    },
@@ -545,7 +551,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -590,14 +597,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.43,
+      "price": 1.39,
       "cache": {
-       "read": 0.5714,
-       "write": 1.71
+       "read": 0.5556,
+       "write": 1.67
       }
      },
      "output": {
-      "price": 7.14
+      "price": 6.94
      }
     }
    },
@@ -623,7 +630,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -668,14 +676,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.8571,
-       "write": 2.86
+       "read": 0.8333,
+       "write": 2.78
       }
      },
      "output": {
-      "price": 11.43
+      "price": 11.11
      }
     }
    },
@@ -705,7 +713,8 @@
         "auto",
         "none"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -750,13 +759,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1857,
+      "price": 0.1806,
       "cache": {
-       "read": 0.0054
+       "read": 0.0053
       }
      },
      "output": {
-      "price": 0.3429
+      "price": 0.3333
      }
     }
    },
@@ -781,7 +790,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -825,13 +835,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1857,
+      "price": 0.1806,
       "cache": {
-       "read": 0.0054
+       "read": 0.0053
       }
      },
      "output": {
-      "price": 0.3429
+      "price": 0.3333
      }
     }
    },
@@ -852,7 +862,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -896,13 +907,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.7143,
+      "price": 0.6944,
       "cache": {
-       "read": 0.0214
+       "read": 0.0208
       }
      },
      "output": {
-      "price": 2.14
+      "price": 2.08
      }
     }
    },
@@ -923,7 +934,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -931,410 +943,6 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-04-24",
-   "recommended_api": "chat-completions"
-  },
-  "gemini-3-1-flash-lite": {
-   "id": "gemini-3-1-flash-lite",
-   "name": "Gemini 3.1 Flash Lite",
-   "description": "Low-latency Gemini model for high-volume multimodal and agent workloads",
-   "type": "chat",
-   "family": "gemini-flash-lite",
-   "canonical_id": "google/gemini-3.1-flash-lite",
-   "release_date": "2026-05-07",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2857,
-      "cache": {
-       "read": 0.0286,
-       "write": 0.0857
-      }
-     },
-     "output": {
-      "price": 1.71
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-05-07",
-   "recommended_api": "chat-completions"
-  },
-  "gemini-3-1-pro": {
-   "id": "gemini-3-1-pro",
-   "name": "Gemini 3.1 Pro Preview",
-   "description": "Reasoning-first Gemini preview for agentic coding and complex problem solving",
-   "type": "chat",
-   "family": "gemini-pro",
-   "canonical_id": "google/gemini-3.1-pro-preview",
-   "release_date": "2026-02-19",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.2,
-      "cache": {
-       "read": 0.12,
-       "write": 0.2229
-      }
-     },
-     "output": {
-      "price": 7.14
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-01",
-   "last_updated": "2026-02-19",
-   "recommended_api": "chat-completions"
-  },
-  "gemini-3-6-flash": {
-   "id": "gemini-3-6-flash",
-   "name": "Gemini 3.6 Flash",
-   "description": "Fast Gemini model balancing multimodal reasoning, tool use, and cost",
-   "type": "chat",
-   "family": "gemini-flash",
-   "canonical_id": "google/gemini-3.6-flash",
-   "status": "deprecated",
-   "release_date": "2026-07-21",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3429,
-      "cache": {
-       "read": 0.0343,
-       "write": 0.0171
-      }
-     },
-     "output": {
-      "price": 1.71
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-03",
-   "last_updated": "2026-07-21",
-   "recommended_api": "chat-completions"
-  },
-  "gemini-3-7-flash": {
-   "id": "gemini-3-7-flash",
-   "name": "Gemini 3.7 Flash",
-   "description": "High-efficiency Gemini model for agentic workflows, coding, and multimodal reasoning",
-   "type": "chat",
-   "family": "gemini-flash",
-   "canonical_id": "google/gemini-3.7-flash",
-   "status": "deprecated",
-   "release_date": "2026-08-13",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3429,
-      "cache": {
-       "read": 0.0343,
-       "write": 0.0171
-      }
-     },
-     "output": {
-      "price": 1.71
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp",
-     "image/heic",
-     "image/heif",
-     "video/mp4",
-     "video/mpeg",
-     "video/mov",
-     "video/avi",
-     "video/x-flv",
-     "video/mpg",
-     "video/webm",
-     "video/wmv",
-     "video/3gpp",
-     "audio/wav",
-     "audio/mp3",
-     "audio/aiff",
-     "audio/aac",
-     "audio/ogg",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/m4a",
-     "audio/l16",
-     "audio/opus",
-     "audio/alaw",
-     "audio/mulaw",
-     "audio/webm",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2026-03",
-   "last_updated": "2026-08-13",
    "recommended_api": "chat-completions"
   },
   "gemini-3-8-flash": {
@@ -1370,14 +978,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3429,
+      "price": 0.3333,
       "cache": {
-       "read": 0.0343,
-       "write": 0.0171
+       "read": 0.0333,
+       "write": 0.0167
       }
      },
      "output": {
-      "price": 1.71
+      "price": 1.67
      }
     }
    },
@@ -1426,7 +1034,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1463,7 +1072,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 20,
+      "price": 19.44444444,
       "unit": "character"
      }
     }
@@ -1525,13 +1134,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 5.03,
+      "price": 4.89,
       "cache": {
-       "read": 0.2514
+       "read": 0.2444
       }
      },
      "output": {
-      "price": 25.14
+      "price": 24.44
      }
     }
    },
@@ -1580,7 +1189,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1624,13 +1234,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.89,
+      "price": 1.83,
       "cache": {
-       "read": 0.0971
+       "read": 0.0944
       }
      },
      "output": {
-      "price": 9.71
+      "price": 9.44
      }
     }
    },
@@ -1679,7 +1289,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1723,13 +1334,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.77,
+      "price": 3.67,
       "cache": {
-       "read": 0.1886
+       "read": 0.1833
       }
      },
      "output": {
-      "price": 18.86
+      "price": 18.33
      }
     }
    },
@@ -1778,7 +1389,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1845,7 +1457,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1907,7 +1520,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -1915,76 +1529,6 @@
    "open_weights": true,
    "knowledge": "2025-04",
    "last_updated": "2026-01-19",
-   "recommended_api": "chat-completions"
-  },
-  "glm-5-2": {
-   "id": "glm-5-2",
-   "name": "GLM-5.2",
-   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
-   "type": "chat",
-   "family": "glm",
-   "canonical_id": "zhipuai/glm-5.2",
-   "release_date": "2026-06-13",
-   "limit": {
-    "context": 1000000,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high",
-      "xhigh"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2857,
-      "cache": {
-       "read": 0.0429
-      }
-     },
-     "output": {
-      "price": 3.43
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": []
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-06-13",
    "recommended_api": "chat-completions"
   },
   "glm-5-3": {
@@ -2021,13 +1565,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2857,
+      "price": 0.2778,
       "cache": {
-       "read": 0.0429
+       "read": 0.0417
       }
      },
      "output": {
-      "price": 3.43
+      "price": 3.33
      }
     }
    },
@@ -2048,7 +1592,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2091,13 +1636,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1143,
+      "price": 0.1111,
       "cache": {
-       "read": 0.0229
+       "read": 0.0222
       }
      },
      "output": {
-      "price": 0.3429
+      "price": 0.3333
      }
     }
    },
@@ -2120,7 +1665,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2190,7 +1736,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2236,14 +1783,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.1944,
       "cache": {
-       "read": 0.02,
-       "write": 0.2571
+       "read": 0.0194,
+       "write": 0.25
       }
      },
      "output": {
-      "price": 1.14
+      "price": 1.11
      }
     }
    },
@@ -2269,7 +1816,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2316,14 +1864,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.97,
+      "price": 2.89,
       "cache": {
-       "read": 1.19,
-       "write": 3.71
+       "read": 1.16,
+       "write": 3.61
       }
      },
      "output": {
-      "price": 17.71
+      "price": 17.22
      }
     }
    },
@@ -2349,7 +1897,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2395,14 +1944,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.2286,
-       "write": 2.86
+       "read": 0.2222,
+       "write": 2.78
       }
      },
      "output": {
-      "price": 11.43
+      "price": 11.11
      }
     }
    },
@@ -2428,7 +1977,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2475,14 +2025,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.14,
+      "price": 1.11,
       "cache": {
-       "read": 0.0571,
-       "write": 1.43
+       "read": 0.0556,
+       "write": 1.39
       }
      },
      "output": {
-      "price": 5.71
+      "price": 5.56
      }
     }
    },
@@ -2508,7 +2058,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2554,14 +2105,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.14,
+      "price": 8.89,
       "cache": {
-       "read": 0.4571,
-       "write": 9.14
+       "read": 0.4444,
+       "write": 8.89
       }
      },
      "output": {
-      "price": 45.71
+      "price": 44.44
      }
     }
    },
@@ -2587,7 +2138,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2632,14 +2184,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.2286,
-       "write": 2.86
+       "read": 0.2222,
+       "write": 2.78
       }
      },
      "output": {
-      "price": 11.43
+      "price": 11.11
      }
     }
    },
@@ -2665,7 +2217,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2711,14 +2264,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 11.43,
+      "price": 11.11,
       "cache": {
-       "read": 1.14,
-       "write": 11.43
+       "read": 1.11,
+       "write": 11.11
       }
      },
      "output": {
-      "price": 57.14
+      "price": 55.56
      }
     }
    },
@@ -2744,7 +2297,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2791,14 +2345,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0.0972,
       "cache": {
-       "read": 0.01,
-       "write": 0.1143
+       "read": 0.0097,
+       "write": 0.1111
       }
      },
      "output": {
-      "price": 0.4857
+      "price": 0.4722
      }
     }
    },
@@ -2824,7 +2378,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2871,14 +2426,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.2286,
-       "write": 2.29
+       "read": 0.2222,
+       "write": 2.22
       }
      },
      "output": {
-      "price": 11.43
+      "price": 11.11
      }
     }
    },
@@ -2904,7 +2459,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -2943,7 +2499,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.00714286
+      "price": 0.00694444
      }
     }
    },
@@ -3002,7 +2558,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.02571429
+      "price": 0.025
      }
     }
    },
@@ -3061,7 +2617,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.03714286
+      "price": 0.03611111
      }
     }
    },
@@ -3120,7 +2676,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.02571429
+      "price": 0.025
      }
     }
    },
@@ -3181,7 +2737,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.03714286
+      "price": 0.03611111
      }
     }
    },
@@ -3248,13 +2804,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.036,
+      "price": 0.035,
       "cache": {
-       "read": 0.0036
+       "read": 0.0035
       }
      },
      "output": {
-      "price": 0.2
+      "price": 0.1944
      }
     }
    },
@@ -3275,7 +2831,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3319,13 +2876,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.036,
+      "price": 0.035,
       "cache": {
-       "read": 0.0037
+       "read": 0.0036
       }
      },
      "output": {
-      "price": 0.1543
+      "price": 0.15
      }
     }
    },
@@ -3346,7 +2903,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3354,69 +2912,6 @@
    "open_weights": true,
    "knowledge": "2024-06",
    "last_updated": "2025-08-05",
-   "recommended_api": "chat-completions"
-  },
-  "gpt-transcribe": {
-   "id": "gpt-transcribe",
-   "name": "GPT-Transcribe",
-   "description": "High-accuracy speech-to-text model for audio files and committed Realtime turns",
-   "type": "transcription",
-   "family": "gpt-transcribe",
-   "canonical_id": "openai/gpt-transcribe",
-   "release_date": "2026-07-28",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "audio": {
-     "input": {
-      "unit": "second",
-      "price": 0.00011429
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "audio/flac",
-     "audio/mpeg",
-     "audio/mp4",
-     "audio/ogg",
-     "audio/wav",
-     "audio/webm",
-     "audio/pcm",
-     "audio/pcmu",
-     "audio/pcma"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-07-28",
    "recommended_api": "chat-completions"
   },
   "grok-4-5": {
@@ -3453,13 +2948,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.3429
+       "read": 0.3333
       }
      },
      "output": {
-      "price": 6.86
+      "price": 6.67
      }
     }
    },
@@ -3482,7 +2977,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3526,13 +3022,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.3429
+       "read": 0.3333
       }
      },
      "output": {
-      "price": 6.86
+      "price": 6.67
      }
     }
    },
@@ -3555,7 +3051,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3599,13 +3096,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.29,
+      "price": 2.22,
       "cache": {
-       "read": 0.3429
+       "read": 0.3333
       }
      },
      "output": {
-      "price": 6.86
+      "price": 6.67
      }
     }
    },
@@ -3628,7 +3125,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3667,7 +3165,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.01714286
+      "price": 0.01666667
      }
     }
    },
@@ -3725,7 +3223,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.05142857
+      "price": 0.05
      }
     }
    },
@@ -3783,7 +3281,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.04285714
+      "price": 0.04166667
      }
     }
    },
@@ -3846,13 +3344,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3429,
+      "price": 0.3333,
       "cache": {
-       "read": 0.0343
+       "read": 0.0333
       }
      },
      "output": {
-      "price": 1.2
+      "price": 1.17
      }
     }
    },
@@ -3877,7 +3375,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -3950,7 +3449,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4031,7 +3531,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4113,7 +3614,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4157,13 +3659,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.09,
+      "price": 1.06,
       "cache": {
-       "read": 0.1429
+       "read": 0.1389
       }
      },
      "output": {
-      "price": 10.86
+      "price": 10.56
      }
     }
    },
@@ -4200,7 +3702,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4242,13 +3745,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.7778,
       "cache": {
-       "read": 0.08
+       "read": 0.0778
       }
      },
      "output": {
-      "price": 8
+      "price": 7.78
      }
     }
    },
@@ -4285,7 +3788,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4376,13 +3880,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1714,
+      "price": 0.1667,
       "cache": {
-       "read": 0.004
+       "read": 0.0039
       }
      },
      "output": {
-      "price": 0.3429
+      "price": 0.3333
      }
     }
    },
@@ -4417,7 +3921,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4481,7 +3986,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4545,7 +4051,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4617,7 +4124,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4661,13 +4169,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1829,
+      "price": 0.1778,
       "cache": {
-       "read": 0.0343
+       "read": 0.0333
       }
      },
      "output": {
-      "price": 0.7429
+      "price": 0.7222
      }
     }
    },
@@ -4696,7 +4204,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4740,13 +4249,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9143,
+      "price": 0.8889,
       "cache": {
-       "read": 0.0571
+       "read": 0.0556
       }
      },
      "output": {
-      "price": 3.43
+      "price": 3.33
      }
     }
    },
@@ -4771,7 +4280,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4816,13 +4326,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1143,
+      "price": 0.1111,
       "cache": {
-       "read": 0.0057
+       "read": 0.0056
       }
      },
      "output": {
-      "price": 0.4571
+      "price": 0.4444
      }
     }
    },
@@ -4845,7 +4355,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4890,13 +4401,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0429,
+      "price": 0.0417,
       "cache": {
        "read": 0.0014
       }
      },
      "output": {
-      "price": 0.1571
+      "price": 0.1528
      }
     }
    },
@@ -4919,7 +4430,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -4990,7 +4502,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5028,7 +4541,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.01142857
+      "price": 0.01111111
      }
     }
    },
@@ -5093,13 +4606,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.14,
+      "price": 1.11,
       "cache": {
-       "read": 0.1143
+       "read": 0.1111
       }
      },
      "output": {
-      "price": 4.57
+      "price": 4.44
      }
     }
    },
@@ -5123,7 +4636,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5167,13 +4681,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1143,
+      "price": 0.1111,
       "cache": {
-       "read": 0.0114
+       "read": 0.0111
       }
      },
      "output": {
-      "price": 0.2286
+      "price": 0.2222
      }
     }
    },
@@ -5200,7 +4714,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5245,13 +4760,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.14,
+      "price": 1.11,
       "cache": {
-       "read": 0.1143
+       "read": 0.1111
       }
      },
      "output": {
-      "price": 4.57
+      "price": 4.44
      }
     }
    },
@@ -5275,7 +4790,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5320,13 +4836,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1143,
+      "price": 0.1111,
       "cache": {
-       "read": 0.0114
+       "read": 0.0111
       }
      },
      "output": {
-      "price": 0.2286
+      "price": 0.2222
      }
     }
    },
@@ -5353,7 +4869,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5391,7 +4908,7 @@
     "video": {
      "output": {
       "unit": "second",
-      "price": 0.01714286
+      "price": 0.01666667
      }
     }
    },
@@ -5451,13 +4968,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4,
+      "price": 3.89,
       "cache": {
-       "read": 0.2
+       "read": 0.1944
       }
      },
      "output": {
-      "price": 20
+      "price": 19.44
      }
     }
    },
@@ -5480,7 +4997,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5522,7 +5040,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.01428571
+      "price": 0.01388889
      }
     }
    },
@@ -5599,7 +5117,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.00857143
+      "price": 0.00833333
      }
     }
    },
@@ -5637,7 +5155,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5645,6 +5164,82 @@
    "open_weights": false,
    "knowledge": "2025-01",
    "last_updated": "2026-06-30",
+   "recommended_api": "images"
+  },
+  "nano-banana-3": {
+   "id": "nano-banana-3",
+   "name": "Nano Banana 3",
+   "description": "Image model for generation and editing with native transparency, layer decomposition, object segmentation, and up to 8K output",
+   "type": "image",
+   "family": "nano-banana",
+   "canonical_id": "google/gemini-nano-banana-3",
+   "release_date": "2026-12-08",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "minimal",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.01944444
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/svg+xml"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://kenari.id/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-08",
    "recommended_api": "images"
   },
   "nano-banana-pro": {
@@ -5680,7 +5275,7 @@
     "image": {
      "output": {
       "unit": "image",
-      "price": 0.02
+      "price": 0.01944444
      }
     }
    },
@@ -5746,13 +5341,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0971,
+      "price": 0.0944,
       "cache": {
-       "read": 0.0097
+       "read": 0.0094
       }
      },
      "output": {
-      "price": 0.48
+      "price": 0.4667
      }
     }
    },
@@ -5773,7 +5368,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5816,13 +5412,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6857,
+      "price": 0.6667,
       "cache": {
-       "read": 0.0686
+       "read": 0.0667
       }
      },
      "output": {
-      "price": 4.29
+      "price": 4.17
      }
     }
    },
@@ -5843,7 +5439,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5910,7 +5507,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -5988,7 +5586,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6030,14 +5629,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.4,
+      "price": 2.33,
       "cache": {
-       "read": 0.2971,
-       "write": 2.97
+       "read": 0.2889,
+       "write": 2.89
       }
      },
      "output": {
-      "price": 6.86
+      "price": 6.67
      }
     }
    },
@@ -6058,7 +5657,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6102,13 +5702,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0943,
+      "price": 0.0917,
       "cache": {
-       "read": 0.0191
+       "read": 0.0186
       }
      },
      "output": {
-      "price": 0.4857
+      "price": 0.4722
      }
     }
    },
@@ -6141,7 +5741,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6211,7 +5812,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6255,13 +5857,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.24,
+      "price": 0.2333,
       "cache": {
-       "read": 0.048
+       "read": 0.0467
       }
      },
      "output": {
-      "price": 1.37
+      "price": 1.33
      }
     }
    },
@@ -6289,7 +5891,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -6297,65 +5900,6 @@
    "open_weights": true,
    "knowledge": "2026-03-01",
    "last_updated": "2026-05-29",
-   "recommended_api": "chat-completions"
-  },
-  "whisper-1": {
-   "id": "whisper-1",
-   "name": "Whisper",
-   "description": "General-purpose speech recognition model for transcription and translation",
-   "type": "transcription",
-   "family": "whisper",
-   "canonical_id": "openai/whisper-1",
-   "release_date": "2023-03-01",
-   "limit": {
-    "context": 0,
-    "output": 0
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "audio": {
-     "input": {
-      "unit": "second",
-      "price": 0.00011429
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "audio/flac",
-     "audio/mpeg",
-     "audio/mp4",
-     "audio/ogg",
-     "audio/wav",
-     "audio/webm"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2023-03-01",
    "recommended_api": "chat-completions"
   },
   "whisper-large-v3-turbo": {
@@ -6387,7 +5931,7 @@
     "audio": {
      "input": {
       "unit": "second",
-      "price": 0.00001
+      "price": 0.00000972
      }
     }
    },

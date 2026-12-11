@@ -97,7 +97,8 @@
       "tools": {
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -112,7 +113,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -124,7 +126,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -215,7 +218,8 @@
       "tools": {
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -230,7 +234,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -242,7 +247,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -340,7 +346,8 @@
       "tools": {
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -355,7 +362,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -367,7 +375,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -462,7 +471,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -477,7 +487,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -489,7 +500,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -500,7 +512,7 @@
   },
   "kimi-for-coding": {
    "id": "kimi-for-coding",
-   "name": "kimi-for-coding",
+   "name": "Kimi K2.8 Preview",
    "description": "Kimi coding model with more efficient thinking and up to 1M context, available through Kimi Code",
    "type": "chat",
    "family": "kimi",
@@ -587,7 +599,8 @@
       "tools": {
        "updates": [
         "add"
-       ]
+       ],
+       "async": false
       }
      },
      "compatibility": {
@@ -602,7 +615,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -614,7 +628,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -700,7 +715,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      },
      "compatibility": {
@@ -715,7 +731,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     },
@@ -727,7 +744,8 @@
      },
      "capabilities": {
       "tools": {
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }

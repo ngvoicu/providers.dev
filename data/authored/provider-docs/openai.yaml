@@ -18,13 +18,16 @@ providers: [openai]
 pages:
   pricing:
     url: https://developers.openai.com/api/docs/pricing
-    read: "2026-12-07"
+    read: "2026-12-11"
   prompt-caching:
     url: https://developers.openai.com/api/docs/guides/prompt-caching
     read: "2026-12-07"
   reasoning:
     url: https://developers.openai.com/api/docs/guides/reasoning
     read: "2026-12-07"
+  gpt-6-3-astra:
+    url: https://developers.openai.com/api/docs/models/gpt-6.3-astra
+    read: "2026-12-11"
   gpt-6-2-astra:
     url: https://developers.openai.com/api/docs/models/gpt-6.2-astra
     read: "2026-12-07"
@@ -50,6 +53,43 @@ pages:
     url: https://developers.openai.com/api/docs/models/chat-latest
     read: "2026-12-07"
 models:
+  # GPT-6.3 Astra (released 2026-12-11). The pricing page prints its Standard, Fast and Batch rows and no Ultrafast or
+  # Flex row; its model page says "GPT-6.3 Astra supports Fast mode but doesn't support Ultrafast mode", and the
+  # pricing page "These models don't support Flex processing". Audio input is billed as input tokens at the text rates
+  # (the pricing page's Audio understanding row and its sentence, `audio_input`). The model page states no default
+  # reasoning effort ("For a fixed reasoning effort, choose low, medium, high, xhigh, or max. Omit reasoning effort when
+  # you use persistent reasoning."), so no `effort` here; persistent reasoning is a request control in
+  # data/authored/overrides/openai.yaml, and never an effort level.
+  gpt-6.3-astra:
+    row: gpt-6.3-astra
+    limits:
+      page: gpt-6-3-astra
+      context_window: 1050000
+      max_input: 922000
+      max_output: 128000
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 8.00, output: 40.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - { prompt_over: 272000, input: 16.00, output: 60.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 16.00, output: 80.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+            - { prompt_over: 272000, input: 32.00, output: 120.00, cache_read: 1.60, cache_write: { 30m: 40.00, 12h: 80.00 } }
+      batch:
+        - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20, cache_write: { 30m: 5.00, 12h: 10.00 } }
+        - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+      regional: 1.1
+      web_search_per_1000: 10
+      audio_input: text
+    cache:
+      page: prompt-caching
+      min_tokens: 1024
+      max_breakpoints: 4
+      lifetimes: [30m, 12h]
+      default: 30m
+
   gpt-6.2-astra:
     row: gpt-6.2-astra
     limits:
@@ -68,7 +108,9 @@ models:
           rows:
             - { prompt_up_to: 272000, input: 16.00, output: 80.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
             - { prompt_over: 272000, input: 32.00, output: 120.00, cache_read: 1.60, cache_write: { 30m: 40.00, 12h: 80.00 } }
-        # Promotion 3x through February 28, 2027, list 6x starting March 1, 2027 (Pacific time on page; plain date matches models.dev).
+        # Promotion 3x through February 28, 2027 (the page's one Ultrafast table since 2026-12-11), list 6x starting March 1,
+        # 2027, which the page states in its tier_schedule sentence and no longer prints as a table (Pacific time on
+        # page; plain date matches models.dev).
         - tier: ultrafast
           label: promotion
           before: "2027-03-01"
@@ -403,21 +445,28 @@ quotes:
   - page: pricing
     states: tier_schedule
     text: >-
-      For GPT-6.2 Astra and GPT-6.2 Sol, Ultrafast costs 3 times the Standard rate through February 28, 2027, and 6
-      times the Standard rate starting March 1, 2027 (Pacific time).
+      Promotional Ultrafast pricing for GPT-6.2 Astra and Sol ends February 28, 2027 (Pacific time). Starting March 1,
+      Ultrafast costs 6× the Standard rate for these models.
   - page: pricing
     states: regional
     text: >-
-      Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5,
-      2026. FedRAMP endpoints are also charged a 10% uplift. Priority processing was renamed Fast mode on July 30, 2026.
+      Regional processing (data residency) adds 10% for models released on or after March 5, 2026. FedRAMP adds 10%.
+      For GPT‑6.3 Astra, the total premium is 10% when both apply. Private Inference adds 40% to standard token rates.
   - page: pricing
     states: web_search_per_1000
     text: "| Web search | Web search (incl. images) | $10.00 / 1k calls + Search content tokens billed at model rates. |"
   - page: pricing
     states: background_discount
     text: >-
-      For GPT‑6.2 Astra, GPT‑6.2 Sol, GPT‑6.1 Terra, and GPT‑6 Luna, model token rates for eligible background requests
-      are 30% below Standard for the 2‑hour completion window and 40% below Standard for the 8‑hour completion window.
+      For GPT‑6.3 Astra, GPT‑6.2 Astra, GPT‑6.2 Sol, GPT‑6.1 Terra, and GPT‑6 Luna, model token rates for eligible
+      background requests are 30% below Standard for the 2‑hour completion window and 40% below Standard for the 8‑hour
+      completion window.
+  - page: pricing
+    states: audio_input
+    text: >-
+      Audio understanding uses about 600 tokens of context per minute. OpenAI bills 20 input tokens per second, or
+      1,200 per minute. This count already includes the 2× audio multiplier. Prices are per 1M tokens at the Standard
+      rate for short context.
   - page: prompt-caching
     states: min_tokens
     text: >-
@@ -480,16 +529,10 @@ not_taken:
       - gpt-5.2
       - gpt-5.2-pro
       - gpt-5.1
-      - gpt-5
-      - gpt-5-mini
-      - gpt-5-nano
-      - gpt-5-pro
       - gpt-4.1
       - gpt-4.1-mini
       - gpt-4o
       - gpt-4o-mini
-      - o3-pro
-      - o3
       - gpt-5.3-codex
       - gpt-5-search-api
     reason: Earlier model families or snapshots left out of the published catalog by data/authored/catalog-rules.yaml; no entry.

@@ -1,5 +1,6 @@
 // Offline, deterministic tests for OpenAI's provider-docs source (`data/authored/provider-docs/openai.yaml`) and
-// strict live-page checker (`src/core/provider-docs/openai.ts`): cell parsers, 11 saved 2026-12-07 fixtures,
+// strict live-page checker (`src/core/provider-docs/openai.ts`): cell parsers, 12 saved fixtures (2026-12-07 and
+// 2026-12-11, the pricing page's new layout and GPT-6.3 Astra),
 // exact `docsCost` parity against imported models.dev OpenAI models, schema/factor refusal guards, surgical
 // `differs` withdrawal (including `max_input` and `30m`/`12h` cache TTLs), HTML fallback, and PDS-03 one-rule
 // compliance with existing hand overrides. Zero network requests.
@@ -146,32 +147,71 @@ describe("OpenAI strict cell parsers and table extractor", () => {
   });
 });
 
-describe("openai.yaml against saved 2026-12-07 fixtures and models.dev parity", () => {
-  it("supportsOpenAiDocsSet matches only openai-docs and confirms all 11 saved pages with zero diffs, unreadable items, or warnings", () => {
+describe("openai.yaml against saved fixtures and models.dev parity", () => {
+  it("supportsOpenAiDocsSet matches only openai-docs and confirms all 12 saved pages with zero diffs, unreadable items, or warnings", () => {
     expect(supportsOpenAiDocsSet(openaiFile)).toBe(true);
-    const result = checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures(), today: "2026-12-07" });
+    const result = checkOpenAiDocsSet({ file: openaiFile, fetched: allOpenAiFixtures(), today: "2026-12-11" });
     const pages = Object.values(result.pages);
-    expect(pages).toHaveLength(11);
+    expect(pages).toHaveLength(12);
     for (const p of pages) {
       expect(p.differences, p.url).toEqual([]);
       expect(p.unreadable, p.url).toEqual([]);
       expect(p.warnings, p.url).toEqual([]);
       expect(p.status, p.url).toBe("confirmed");
       expect(p.outcome, p.url).toBe("confirmed");
-      expect(p.confirmed, p.url).toBe("2026-12-07");
+      expect(p.confirmed, p.url).toBe("2026-12-11");
       expect(p.matched_facts, p.url).toBe(p.total_facts);
     }
     const totalFacts = pages.reduce((sum, p) => sum + p.total_facts, 0);
-    expect(totalFacts).toBe(437);
-    expect(result.values["gpt-6.2-astra"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
-    expect(result.values["gpt-6.2-astra"]?.input_window).toEqual({ page: "gpt-6-2-astra", status: "confirmed", confirmed: "2026-12-07" });
-    expect(result.values["gpt-6.2-astra"]?.cache_long).toEqual({ page: "prompt-caching", status: "confirmed", confirmed: "2026-12-07" });
-    expect(result.values["gpt-6.1-sol"]?.default_effort).toEqual({ page: "gpt-6-1-sol", status: "confirmed", confirmed: "2026-12-07" });
-    expect(result.values["chat-latest"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
-    expect(result.values["gpt-6-astra-healthcare"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-07" });
+    expect(totalFacts).toBe(474);
+    for (const model of ["gpt-6.3-astra", "gpt-6.2-astra"]) {
+      expect(result.values[model]?.price, model).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-11" });
+      expect(result.values[model]?.cache_long, model).toEqual({ page: "prompt-caching", status: "confirmed", confirmed: "2026-12-11" });
+    }
+    expect(result.values["gpt-6.3-astra"]?.input_window).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-11" });
+    expect(result.values["gpt-6.3-astra"]?.max_output).toEqual({ page: "gpt-6-3-astra", status: "confirmed", confirmed: "2026-12-11" });
+    // The model page states no default effort for GPT-6.3 Astra: the record states none.
+    expect(result.values["gpt-6.3-astra"]?.default_effort).toBeUndefined();
+    expect(result.values["gpt-6.2-astra"]?.input_window).toEqual({ page: "gpt-6-2-astra", status: "confirmed", confirmed: "2026-12-11" });
+    expect(result.values["gpt-6.1-sol"]?.default_effort).toEqual({ page: "gpt-6-1-sol", status: "confirmed", confirmed: "2026-12-11" });
+    expect(result.values["chat-latest"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-11" });
+    expect(result.values["gpt-6-astra-healthcare"]?.price).toEqual({ page: "pricing", status: "confirmed", confirmed: "2026-12-11" });
   });
 
-  it("docsCost matches models.dev's imported cost key-for-key across all 12 authored OpenAI models", () => {
+  it("reads the pricing page of 2026-12-11: Batch and Flex under one heading, one Ultrafast table, the list rate as a stated factor, the audio row", () => {
+    const pricingMd = readFileSync(join(OPENAI_FIXTURES, "pricing.md"), "utf8");
+    const pricingUrl = openaiFile.pages.pricing!.url;
+    const check = (file: typeof openaiFile, body = pricingMd) => checkOpenAiDocsSet({ file, fetched: allOpenAiFixtures({ pricing: okMd(pricingUrl, body) }), today: "2026-12-11" });
+    // A Batch cell under the sub-heading "Batch" is read as the batch price.
+    const batch = check(openaiFile, pricingMd.replace("| gpt-6.3-astra | $4.00 | $20.00 |", "| gpt-6.3-astra | $4.50 | $20.00 |"));
+    expect(batch.values["gpt-6.3-astra"]?.price?.status).toBe("differs");
+    expect(batch.values["gpt-6.3-astra"]?.price?.detail).toContain("batch.short.input (Batch pricing data): authored $4.00, live $4.50");
+    expect(batch.values["gpt-6.2-astra"]?.price?.status).toBe("confirmed");
+    // The list rate from March 1, 2027, which the page states as 6× Standard and no longer prints: each authored price is checked.
+    const listOff = structuredClone(openaiFile);
+    const list = listOff.models["gpt-6.2-sol"]!.price!.service_tiers!.find((tier) => tier.label === "list")!;
+    list.rows[0] = { ...list.rows[0]!, input: "13.00" };
+    const listed = check(listOff);
+    expect(listed.values["gpt-6.2-sol"]?.price?.status).toBe("differs");
+    expect(listed.values["gpt-6.2-sol"]?.price?.detail).toContain("ultrafast.list.short.input (Ultrafast list pricing data (6× Standard, as the page states)): authored $13.00, live $12.00");
+    // Without the sentence that states the factor, the list rate cannot be read.
+    const noFactor = check(openaiFile, pricingMd.replace("Starting March 1, Ultrafast costs 6× the Standard rate for these models.", ""));
+    expect(noFactor.values["gpt-6.2-sol"]?.price?.status).toBe("unreadable");
+    expect(noFactor.values["gpt-6.3-astra"]?.price?.status).toBe("confirmed");
+    // Audio input billed as text input: the page's audio row is checked against the first band.
+    const audio = check(openaiFile, pricingMd.replace("| gpt-6.3-astra | Audio | $8.00 | $0.40 |", "| gpt-6.3-astra | Audio | $9.00 | $0.40 |"));
+    expect(audio.values["gpt-6.3-astra"]?.price?.status).toBe("differs");
+    expect(audio.values["gpt-6.3-astra"]?.price?.detail).toContain("audio.input (Audio understanding pricing): authored $8.00, live $9.00");
+    const audioGone = check(openaiFile, pricingMd.replace("| gpt-6.3-astra | Audio | $8.00 | $0.40 |", "| gpt-6.4-astra | Audio | $8.00 | $0.40 |"));
+    expect(audioGone.values["gpt-6.3-astra"]?.price?.status).toBe("unreadable");
+    expect(audioGone.pages.pricing!.warnings).toContain('gone from the page: "gpt-6.3-astra" (Audio understanding pricing)');
+    // An audio price needs its sentence.
+    const { audio_input: _audio, ...withoutAudio } = openaiFile.models["gpt-6.3-astra"]!.price!;
+    expect(ProviderDocsFile.safeParse({ ...openaiFile, quotes: openaiFile.quotes.filter((quote) => quote.states !== "audio_input") }).success).toBe(false);
+    expect(docsCost(withoutAudio)).not.toHaveProperty("cost.audio");
+  });
+
+  it("docsCost matches models.dev's imported cost key-for-key across all 13 authored OpenAI models", () => {
     const ids = Object.keys(openaiFile.models).sort();
     expect(ids).toEqual([
       "chat-latest",
@@ -186,6 +226,7 @@ describe("openai.yaml against saved 2026-12-07 fixtures and models.dev parity", 
       "gpt-6.2-astra-healthcare",
       "gpt-6.2-sol",
       "gpt-6.2-sol-healthcare",
+      "gpt-6.3-astra",
     ]);
     for (const id of ids) {
       const record = openaiFile.models[id]!;
@@ -419,8 +460,8 @@ describe("OpenAI drift detection, unreadable formats, warnings, and HTML fallbac
 
   it("emits warnings for new/gone pricing rows, redirects, and F4 Text tokens cross-check mismatches without breaking confirmation", () => {
     const mutatedPricing = pricingMd.replace(
-      "| o3 | $2.00 | $8.00 | $0.50 |",
-      "| gpt-6.3-nova | $2.00 | $8.00 | $0.50 |",
+      "| gpt-5.1 | $1.25 | $10.00 | $0.125 |",
+      "| gpt-6.3-nova | $1.25 | $10.00 | $0.125 |",
     );
     const movedUrl = "https://developers.openai.com/api/docs/models/gpt-6.2-astra-v2";
     const mutatedAstra = readFileSync(join(OPENAI_FIXTURES, "gpt-6-2-astra.md"), "utf8").replace("| Input | $8 | 1M tokens |", "| Input | $9 | 1M tokens |");
@@ -436,7 +477,7 @@ describe("OpenAI drift detection, unreadable formats, warnings, and HTML fallbac
     expect(checked.pages.pricing!.warnings).toEqual(
       expect.arrayContaining([
         'new on the page: "gpt-6.3-nova" (Standard pricing data)',
-        'gone from the page: "o3" (pricing)',
+        'gone from the page: "gpt-5.1" (pricing)',
       ]),
     );
     expect(checked.pages["gpt-6-2-astra"]!.status).toBe("confirmed");
@@ -474,7 +515,7 @@ describe("OpenAI drift detection, unreadable formats, warnings, and HTML fallbac
 describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsCheck integration", () => {
   it("applies provider-docs to unoverridden entries (and subscription references), silences hand-overridden entries, and withdraws cleanly", () => {
     const dataDir = smallOpenAiDataDir();
-    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-07T15:00:00Z") });
+    const report = publish({ dataDir, rootDir: ROOT, now: () => new Date("2026-12-11T15:00:00Z") });
     expect(report.ok).toBe(true);
     const site = join(dataDir, "published", "site", "data");
     const index = JSON.parse(readFileSync(join(site, "index.json"), "utf8")) as Index;
@@ -510,8 +551,10 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       "gpt-transcribe",
     ]);
 
-    // Unoverridden entries receive provider-docs (and Codex reference entries follow).
+    // Unoverridden entries receive provider-docs (and Codex reference entries follow). With no stored check, each
+    // value has the day its page was read: the pricing page and GPT-6.3 Astra's page 2026-12-11, the others 2026-12-07.
     for (const ref of [
+      "openai/gpt-6.3-astra",
       "openai/gpt-6.2-astra",
       "openai/gpt-6.2-sol",
       "openai/gpt-6-luna",
@@ -521,10 +564,22 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
       "openai/chat-latest",
     ]) {
       const s = index.entries.find((e) => e.ref === ref)!;
-      expect(s.safe.price, ref).toMatchObject({ source: "provider-docs", date: "2026-12-07", agreement: "agree" });
-      expect(s.safe.input_window, ref).toMatchObject({ source: "provider-docs", scope: "input", date: "2026-12-07", agreement: "agree" });
-      expect(s.safe.max_output, ref).toMatchObject({ source: "provider-docs", date: "2026-12-07", agreement: "agree" });
+      const limitsRead = ref === "openai/gpt-6.3-astra" ? "2026-12-11" : "2026-12-07";
+      expect(s.safe.price, ref).toMatchObject({ source: "provider-docs", date: "2026-12-11", agreement: "agree" });
+      expect(s.safe.input_window, ref).toMatchObject({ source: "provider-docs", scope: "input", date: limitsRead, agreement: "agree" });
+      expect(s.safe.max_output, ref).toMatchObject({ source: "provider-docs", date: limitsRead, agreement: "agree" });
     }
+    // GPT-6.3 Astra's documented price is models.dev's, audio input included; its persistent reasoning is a request
+    // control of its own, never an effort level, and the documentation still speaks for the entry (a selection).
+    const astra63 = entries["gpt-6.3-astra"]!.providers_dev;
+    expect(astra63.pricing.rules!.filter((rule) => rule.meter.startsWith("audio.")).length).toBeGreaterThan(0);
+    expect(astra63.request_controls.items.map((item) => item.id)).toEqual(["cache.retention", "reasoning.persistent", "service_tier"]);
+    expect(astra63.request_controls.items.find((item) => item.id === "reasoning.persistent")).toMatchObject({
+      support: "supported",
+      bindings: [{ location: "body", path: "/reasoning/experimental/persistent/deadline", scope: "request" }],
+      options: [{ value: "24h" }],
+    });
+    expect(meta.issues.filter((i) => i.target === "openai/gpt-6.3-astra")).toEqual([]);
     for (const model of ["gpt-6-luna", "gpt-6-sol", "gpt-6.1-sol", "gpt-6.1-terra"]) {
       const s = index.entries.find((e) => e.ref === `openai/${model}`)!;
       expect(s.effort, model).toMatchObject({
@@ -566,17 +621,17 @@ describe("OpenAI end-to-end publish(), surgical withdrawal, and runProviderDocsC
         pricing: okMd(openaiFile.pages.pricing!.url, changedPricing),
         "chat-latest": okMd(openaiFile.pages["chat-latest"]!.url, changedChat),
       }),
-      today: "2026-12-08",
+      today: "2026-12-12",
     });
     const withdrawnDir = smallOpenAiDataDir({ checkFile: { schema: 1, sets: { "openai-docs": checkSet } } });
-    const wReport = publish({ dataDir: withdrawnDir, rootDir: ROOT, now: () => new Date("2026-12-08T12:00:00Z") });
+    const wReport = publish({ dataDir: withdrawnDir, rootDir: ROOT, now: () => new Date("2026-12-12T12:00:00Z") });
     expect(wReport.ok).toBe(true);
     const wIndex = JSON.parse(readFileSync(join(withdrawnDir, "published/site/data/index.json"), "utf8")) as Index;
     expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
     expect(wIndex.entries.find((e) => e.ref === "openai-codex/gpt-6.2-astra")!.safe.price.source).toBe("models.dev");
-    expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-sol")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-08" });
+    expect(wIndex.entries.find((e) => e.ref === "openai/gpt-6.2-sol")!.safe.price).toMatchObject({ source: "provider-docs", date: "2026-12-12" });
     expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.input_window.source).toBe("models.dev");
-    expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-08" });
+    expect(wIndex.entries.find((e) => e.ref === "openai/chat-latest")!.safe.max_output).toMatchObject({ source: "provider-docs", date: "2026-12-12" });
 
     // Generalized 30m/12h TTL withdrawal in applyDocsCheck.
     const ttlSet = structuredClone(checkSet);
@@ -667,7 +722,7 @@ describe("provider-docs-withdrawn on silenced hand-overridden entries", () => {
             "| gpt-6.2-astra-healthcare (short context) | $9.50 | $40.00 |",
           ),
       }),
-      today: "2026-12-08",
+      today: "2026-12-12",
     });
     expect(checkSet.values["gpt-6.2-astra-healthcare"]!.price!.status).toBe("differs");
 
@@ -677,7 +732,7 @@ describe("provider-docs-withdrawn on silenced hand-overridden entries", () => {
       overrides: [openaiOverrides],
       access: { default: "api", default_basis: "test", patterns: [], providers: { openai: { access: "api", basis: "test" } } },
       routes: {},
-      upstreamDate: "2026-12-08",
+      upstreamDate: "2026-12-12",
       providerDocs: [openaiFile],
       providerDocsCheck: { schema: 1, sets: { "openai-docs": checkSet } },
     });

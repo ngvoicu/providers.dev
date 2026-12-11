@@ -87,7 +87,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": false
       }
      }
     }
@@ -189,7 +190,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -296,7 +298,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -397,7 +400,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -499,7 +503,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -606,7 +611,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -708,7 +714,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -816,7 +823,8 @@
         "lark",
         "regex"
        ],
-       "updates": []
+       "updates": [],
+       "async": true
       }
      }
     }
@@ -837,6 +845,114 @@
       "service_tier": "ultrafast",
       "body": {
        "service_tier": "ultrafast"
+      }
+     }
+    }
+   }
+  },
+  "gpt-6.3-astra": {
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/webm",
+     "audio/ogg",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://chatgpt.com/backend-api/codex",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [],
+       "async": true
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "responses",
+   "experimental": {
+    "modes": {
+     "fast": {
+      "service_tier": "priority",
+      "body": {
+       "service_tier": "priority"
       }
      }
     }

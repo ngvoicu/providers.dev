@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-10T14:21:55.110Z",
+ "checked_at": "2026-12-11T20:44:05.319Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-10T14:21:55.110Z",
+   "checked_at": "2026-12-11T20:44:05.319Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -69,7 +69,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1224a066ff876b194bdf88b1e1c504742dbe9e4301bfb9ee61c4ae837a10b5a7",
+     "content_sha256": "723e71f57cc9ba6f3c96ea5de4c09f369375e40f4baf46e14013563951db700d",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 41,
@@ -83,7 +83,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "6b01da11f46aeda93b1d21016a1561a09d480632e5a3dfb23c8db4ad665e700d",
+     "content_sha256": "ea96e73a1d6ca2e97f5c0bb6be5710efad7e7bb61183a964d141af1efc8dc282",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -97,7 +97,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8182856aafa2e126527486f10361b54a1b367b6953d23de0900d41df6f442f0a",
+     "content_sha256": "883c289bae2fcc2c81a719930f7b48dfaa7db4e36477b0491909e1c7c1ea4063",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 3,
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-10T14:21:55.110Z",
+   "checked_at": "2026-12-11T20:44:05.319Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -116,7 +116,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "3db2671fb77eb18b5dd40b6bf3b60346349b6bfb2a3c795ae7747b681bfe06ff",
+     "content_sha256": "db08d3f26b8e9b76db849db72707240cd4011fe87dfa5e43f6a9d267b810e206",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 2,
@@ -130,7 +130,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c29e70fc5b62e24e4951ddd2f76632b7680c10881614104c74d75b7a2dae9a2f",
+     "content_sha256": "2d0e04f86d8b4a1932494e61e26b1b4ef4307c55fe14508c753b4140cbc8aa12",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,
@@ -144,7 +144,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "05faebb066285d571c14baf94b578cf499eb92303baf53fac89ebfe37a409716",
+     "content_sha256": "766ac10e2232f5fa8bd0d073526f0371c40e17f23de971a5f926ae76d1b68a43",
      "status": "unreadable",
      "outcome": "unreadable",
      "matched_facts": 10,
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-10T14:21:55.110Z",
+   "checked_at": "2026-12-11T20:44:05.319Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -163,7 +163,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "bbe28f816e28a5cc4542f393e6128ec9338b6c9b4bf580790285467e20ef5a0e",
+     "content_sha256": "7a14385fcf8bf6111712b6691cda80640155f2302b904658dd49a33e8a6d81c3",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -191,7 +191,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a45d279e6b3cd7855f777030f80f093c9131671a36d682f132fdfff6363c4566",
+     "content_sha256": "1f355ba824a3d16854629bd22ddf1e2550073754127bb126adbc5bcdea4a550a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -205,7 +205,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f0f582c96eabcf9a61e25972ef45651ef16eb4b117902436f0ea49fc559fdf8b",
+     "content_sha256": "3b79c233f90e68c83f233c9c0ea2f3f5f7cbabcdcdb0142ad1622ab44850ac27",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -219,7 +219,21 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c23c02dfce6462202760f8438813fccac22171a9cfa22ea9eeaf5238dbebd5a0",
+     "content_sha256": "87b8bcf6b6101aa7ecfec07198d26ddb70dd7d238fe95ca31e36e3de51fccdd0",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "matched_facts": 4,
+     "total_facts": 4
+    },
+    "gpt-6-3-astra": {
+     "url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+     "fetch_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
+     "final_url": "https://developers.openai.com/api/docs/models/gpt-6.3-astra.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "7589e60720ede6414e2bd41992c65ad3dcaffd1eb187bd08d5818e5c9ae832eb",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -247,7 +261,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "b8ae32391b54f60c1c14026959908bcf7ec0776b53d2f9cf6b1cdcb01da85df8",
+     "content_sha256": "1d7c38089bc23937df0393a39c23b5d4a0a0d3005d414faca6387246d6b1bd38",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -275,11 +289,11 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c78ae71a88b175dad7559ac2afe9a6eddf60f3ef320c51db43527d22303a6aca",
+     "content_sha256": "d96e48953cb7baeab597b152b6a77feb77782f74f311b81bd426ad4acb2f8b76",
      "status": "confirmed",
      "outcome": "confirmed",
-     "matched_facts": 394,
-     "total_facts": 394
+     "matched_facts": 427,
+     "total_facts": 427
     },
     "prompt-caching": {
      "url": "https://developers.openai.com/api/docs/guides/prompt-caching",
@@ -289,7 +303,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "77e0ab07cbdd7394a5c44ae2c82f7aa734748ec418ec7553caf17eacdc497301",
+     "content_sha256": "68fb0a314e92aa6deabcb9411963cc3fb126b4c252dadaf9e9c911ced46b9c14",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 6,
@@ -303,7 +317,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2b8039fe4e89b51fc3c50b411ee50c47855b63940f761cc53f353a28e256d72e",
+     "content_sha256": "c6851ae290513a48367ee0cbb5b94faccb9cf38e45f634ac5d983fde0940fd92",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 1,

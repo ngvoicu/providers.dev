@@ -136,7 +136,7 @@ describe("v2 snapshot schemas", () => {
   it("publishes the independently changed dates of Gemini Flash", () => {
     const summary = index.entries.find(({ provider, model }) => provider === "google" && model === "gemini-3.8-flash")!;
     expect({ changed: summary.changed, verified: summary.verified }).toEqual({
-      changed: { "models.dev": "2026-12-01", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
+      changed: { "models.dev": "2026-12-11", "providers.dev": "2026-11-30", "pi.dev": "2026-11-20" },
       verified: "2026-11-30",
     });
     expect(get("google/gemini-3.8-flash").changed).toEqual(summary.changed);
