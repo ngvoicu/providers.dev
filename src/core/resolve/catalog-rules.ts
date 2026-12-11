@@ -18,10 +18,10 @@ export function versionNextTo(text: string | null | undefined, words: string | r
   const lower = text.toLowerCase();
   const found: { index: number; version: [number, number] }[] = [];
   for (const word of typeof words === "string" ? [words] : words) {
-    const w = escapeRegExp(word);
-    const pair = joined ? new RegExp(`(?<![a-z])${w}[-_ .]?(\\d)(\\d)(?!\\d)`).exec(lower) : null;
-    const after = new RegExp(`(?<![a-z])${w}[-_ .]?(\\d{1,2})(?!\\d)(?:[-_.](\\d)(?![a-z\\d]))?`).exec(lower);
-    const before = new RegExp(`(?<![a-z\\d.])(\\d{1,2})(?:[-_.](\\d))?[-_ .]?${w}(?![a-z])`).exec(lower);
+    const escaped = escapeRegExp(word);
+    const pair = joined ? new RegExp(`(?<![a-z])${escaped}[-_ .]?(\\d)(\\d)(?!\\d)`).exec(lower) : null;
+    const after = new RegExp(`(?<![a-z])${escaped}[-_ .]?(\\d{1,2})(?!\\d)(?:[-_.](\\d)(?![a-z\\d]))?`).exec(lower);
+    const before = new RegExp(`(?<![a-z\\d.])(\\d{1,2})(?:[-_.](\\d))?[-_ .]?${escaped}(?![a-z])`).exec(lower);
     // Two digits together are read where the word's first number is, never further on.
     for (const match of [pair && pair.index === after?.index ? pair : after, before]) {
       if (match) found.push({ index: match.index, version: [Number(match[1]), Number(match[2] ?? 0)] });

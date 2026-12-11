@@ -1,6 +1,6 @@
 // Before step 6 of resolve(): what every entry's sources are read from. The lab's own API entry for a model, the draft
 // record of every entry, the entry as models.dev has it, and what the providers' own documentation states.
-import { documentedCaching, documentedItems } from "../cache.ts";
+import { byCharacters, documentedCaching, documentedItems } from "../cache.ts";
 import { documentedInput, positiveLimit } from "../limits.ts";
 import { isObject, normalizeLimits, type JsonObject } from "../merge.ts";
 import { priceParts } from "../policies.ts";
@@ -54,6 +54,7 @@ export interface EntrySources {
   notApplied: Map<string, Documented>;
 }
 
+/** Read once for the whole catalog, after step 5: what step 6 reads of every entry's sources. */
 export function readEntrySources(state: ResolveState): EntrySources {
   const { input, catalog, issues } = state;
   /**
@@ -68,7 +69,7 @@ export function readEntrySources(state: ResolveState): EntrySources {
     if (!parts || !provider || provExt(provider).access !== "api") return null;
     // The entry of that very id counts whatever canonical model it names itself.
     const serving = Object.values(provider.models).filter((item) => item !== model && isObject(item.cost) && listsPrice(item.cost) && (item.id === parts.model || (typeof item.canonical_id === "string" ? item.canonical_id : `${parts.provider}/${item.id}`) === canonical));
-    const chosen = serving.find((item) => item.id === parts.model) ?? serving.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))[0];
+    const chosen = serving.find((item) => item.id === parts.model) ?? serving.sort((a, b) => byCharacters(a.id, b.id))[0];
     return chosen ? `${parts.provider}/${chosen.id}` : null;
   };
 

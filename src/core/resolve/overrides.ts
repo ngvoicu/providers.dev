@@ -108,9 +108,15 @@ export function foldIntroductoryPrices(state: ResolveState): IntroductoryFolds {
     const unmatched = (why: string): void => {
       issues.push({ level: "warning", code: "introductory-price-unmatched", target: fold.entry, message: `The introductory price data/authored/introductory-prices.yaml names for ${fold.entry} (${JSON.stringify(fold.when)}) was not folded: ${why}. The entry is published with models.dev's price as it is; review the fold.` });
     };
-    if (!model || modelExt(model).origin !== "upstream") { unmatched("the entry is not in the models.dev import"); continue; }
+    if (!model || modelExt(model).origin !== "upstream") {
+      unmatched("the entry is not in the models.dev import");
+      continue;
+    }
     const folded = foldIntroductory(model.cost, fold);
-    if ("problem" in folded) { unmatched(folded.problem); continue; }
+    if ("problem" in folded) {
+      unmatched(folded.problem);
+      continue;
+    }
     // This is providers.dev's correction, so its evidence date is when we wrote or reviewed the fold, not the
     // changing models.dev import date.
     const date = fold.date;
@@ -140,6 +146,7 @@ export function selectByDocumentation(state: ResolveState): Map<PublishedModel, 
     for (const rule of file.rules) {
       const select = rule.select;
       if (!select || !rule.request_controls) continue;
+      const selectedCaching = `${select.cache_mode} caching${select.cache_ttl ? ` with ${select.cache_ttl.join(", ")}` : ""}`;
       const documents = (model: PublishedModel): boolean => {
         const caching = documentedCaching(model);
         const texts = caching.ttl[select.cache_mode];
@@ -154,7 +161,7 @@ export function selectByDocumentation(state: ResolveState): Map<PublishedModel, 
           level: "warning",
           code: "orphan-override",
           target: `${file.provider}/${id}`,
-          message: `A rule for ${file.provider} names ${id}, which ${model ? `does not document ${select.cache_mode} caching${select.cache_ttl ? ` with ${select.cache_ttl.join(", ")}` : ""}` : "is not in the upstream snapshot"}. Reason on file: ${rule.reason}`,
+          message: `A rule for ${file.provider} names ${id}, which ${model ? `does not document ${selectedCaching}` : "is not in the upstream snapshot"}. Reason on file: ${rule.reason}`,
         });
       }
       if (matched.length === 0 && !select.models) {
@@ -162,7 +169,7 @@ export function selectByDocumentation(state: ResolveState): Map<PublishedModel, 
           level: "warning",
           code: "orphan-override",
           target: `${file.provider}#select`,
-          message: `A rule for ${file.provider} selects no entry (${select.cache_mode} caching${select.cache_ttl ? ` with ${select.cache_ttl.join(", ")}` : ""}). Reason on file: ${rule.reason}`,
+          message: `A rule for ${file.provider} selects no entry (${selectedCaching}). Reason on file: ${rule.reason}`,
         });
       }
       for (const model of matched) {

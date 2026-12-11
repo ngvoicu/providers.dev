@@ -122,11 +122,12 @@ export function entryReadings(shared: ReadingsShared, { id, model, ownerParts, i
       if (stated !== undefined && stated !== entryHas) values.push(`${key}: the documentation ${stated}, the entry ${entryHas ?? "unknown"}`);
     }
     const withdrawnDetails = (silenced.withdrawn ?? []).map((dropped) => `${dropped.quantity} (${dropped.detail})`);
-    const comparison = values.length > 0
-      ? `Where ${silenced.file.name} and the published entry differ: ${values.join("; ")}.${withdrawnDetails.length > 0 ? ` The live page also differs from ${silenced.file.id} on ${withdrawnDetails.join("; ")}.` : ""}`
-      : withdrawnDetails.length > 0
-        ? `The authored record in ${silenced.file.id} matches the published entry, but the live page differs on ${withdrawnDetails.join("; ")}.`
-        : `${silenced.file.name} and the published entry state the same values.`;
+    const comparison = ((): string => {
+      const liveDiffers = withdrawnDetails.length > 0 ? ` The live page also differs from ${silenced.file.id} on ${withdrawnDetails.join("; ")}.` : "";
+      if (values.length > 0) return `Where ${silenced.file.name} and the published entry differ: ${values.join("; ")}.${liveDiffers}`;
+      if (withdrawnDetails.length > 0) return `The authored record in ${silenced.file.id} matches the published entry, but the live page differs on ${withdrawnDetails.join("; ")}.`;
+      return `${silenced.file.name} and the published entry state the same values.`;
+    })();
     issues.push({
       level: "notice",
       code: "provider-docs-not-applied",

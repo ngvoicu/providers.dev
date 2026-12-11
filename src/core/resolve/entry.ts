@@ -223,10 +223,10 @@ function entryLimits(
     });
   }
   const verified = newestDate([
-    ...evidence.map((e) => e.date),
-    ...(extension.provenance ?? []).flatMap((p) => p.evidence.map((e) => e.date)),
-    ...own.map((m) => m.date),
-    ...(extension.limits?.measured ?? []).map((m) => m.date ?? undefined),
+    ...evidence.map((source) => source.date),
+    ...(extension.provenance ?? []).flatMap((change) => change.evidence.map((source) => source.date)),
+    ...own.map((evaluation) => evaluation.date),
+    ...(extension.limits?.measured ?? []).map((limit) => limit.date ?? undefined),
   ]);
   return { measuredLimits, fromMeasurement, entryWindow, verified };
 }

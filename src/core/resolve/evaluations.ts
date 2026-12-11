@@ -158,7 +158,7 @@ export function landMeasurements(state: ResolveState, { unmapped, sourceUrl, rul
         // One result per exact age, the control first. An age with no check made has no result.
         results: [
           ...(run.control && run.control.total > 0 ? [cacheResult("control", 0, run.control.warm, run.control.total)] : []),
-          ...(run.checks ?? []).filter((c) => c.total > 0).sort((a, b) => a.age_s - b.age_s).map((c) => cacheResult("timed", c.age_s, c.warm, c.total)),
+          ...(run.checks ?? []).filter((check) => check.total > 0).sort((a, b) => a.age_s - b.age_s).map((check) => cacheResult("timed", check.age_s, check.warm, check.total)),
         ],
         late_excluded: typeof run.late_excluded === "number" ? run.late_excluded : null,
         note: note ?? null,
@@ -273,9 +273,14 @@ export function landMeasurements(state: ResolveState, { unmapped, sourceUrl, rul
       }
       add(model, { kind: "served_lifetime", retention_profile: profileOf(null, model), text: capital(item.text), lifetime_s: item.ttl_s, client: null, client_label: null, runs: runs.map((run) => findingRun(run!)) });
     }
+    // The runs of a finding newest first; the findings of an entry by kind, no_cached_tokens first, then by text.
+    const byKindThenText = (a: CacheFinding, b: CacheFinding): number => {
+      if (a.kind === b.kind) return byCharacters(a.text, b.text);
+      return a.kind === "no_cached_tokens" ? -1 : 1;
+    };
     for (const list of findings.values()) {
       for (const finding of list) finding.runs.sort(newestFirst);
-      list.sort((a, b) => (a.kind === b.kind ? byCharacters(a.text, b.text) : a.kind === "no_cached_tokens" ? -1 : 1));
+      list.sort(byKindThenText);
     }
   }
 

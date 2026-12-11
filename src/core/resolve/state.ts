@@ -53,9 +53,9 @@ export function newState(input: ResolveInput): ResolveState {
   /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
   const priceConditions = new Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>();
   const controlDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["request_controls"]>>();
-  /** providers.dev's statements of why a quantity has no value (an override's `unknown`), with the rule's evidence. */
   /** An override's statement of the default effort (`default_effort`), with its rule's evidence. */
   const effortStatements = new Map<PublishedModel, StatedEffort>();
+  /** providers.dev's statements of why a quantity has no value (an override's `unknown`), with the rule's evidence. */
   const unknownDeclarations = new Map<PublishedModel, Partial<Record<Exclude<SafeQuantity, "price">, { statement: UnknownStatement; evidence: readonly Evidence[] }>>>();
 
   const lookup = (ref: string | null | undefined): PublishedModel | undefined => {
