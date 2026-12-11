@@ -8,7 +8,7 @@
 // match (`.proof:has(#pf-…:checked)`, src/styles/proof.css). Each row, subgroup and group names what it holds in
 // `data-has`, so that a rule needs no look inside it.
 import { entryHref, escapeHtml as e, exact, usd } from "./format.ts";
-import { span } from "./safe-view.ts";
+import { lifetimeWords } from "./safe-view.ts";
 import {
   CELL_STATUSES,
   PROOF_QUANTITIES,
@@ -146,7 +146,7 @@ function sourceFacts(cell: ProofCell): Fact[] {
 
 /** What another source states beside the cell's value, with where and when. */
 function alsoStated(doc: DocumentedEvidence, unit: "tokens" | "seconds"): string {
-  const value = unit === "seconds" ? `${span(doc.value)} (${exact(doc.value)} s)` : `${exact(doc.value)} tokens${doc.scope ? `, ${SCOPE_SHORT[doc.scope]}` : ""}`;
+  const value = unit === "seconds" ? `${lifetimeWords(doc.value, doc.source)} (${exact(doc.value)} s)` : `${exact(doc.value)} tokens${doc.scope ? `, ${SCOPE_SHORT[doc.scope]}` : ""}`;
   const where = doc.evidence_url !== null ? ` · ${outside(doc.evidence_url, host(doc.evidence_url))}` : "";
   const when = doc.provider_docs_page ? ` · ${docsDates(doc.provider_docs_page)}` : doc.date ? ` · ${day(doc.date)}` : "";
   return `${e(value)}, ${e(doc.source_label)}${where}${when}`;

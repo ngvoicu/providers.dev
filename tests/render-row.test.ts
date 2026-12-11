@@ -37,9 +37,15 @@ describe("the safe values in a table row", () => {
     for (const cache of [CASES.opus, CASES.wonder, CASES.none, CASES.unknown]) expect(cell(cache)).not.toContain("warn-sign");
   });
 
-  it("tells not known and does not cache apart: Unknown and No safe lifetime", () => {
+  it("tells not known, does not cache and no safe lifetime apart: Unknown, No cache and No safe lifetime", () => {
     expect(text(cell(CASES.unknown))).toBe("Short Unknown Long Unknown");
-    expect(text(cell(CASES.none))).toBe("Short No safe lifetime Long No safe lifetime");
+    // models.dev's cache = false: a stated 0, the entry does not cache.
+    expect(text(cell(CASES.none))).toBe("Short No cache Long No cache");
+    expect(cell(CASES.none)).toContain('title="No cache: 0 s.">No cache</a>');
+    expect(cell(CASES.none)).not.toContain("No safe lifetime");
+    // A measured 0: no pooled age held.
+    expect(text(cell(CASES.flash))).toBe("Short No safe lifetime Long Unknown");
+    expect(cell(CASES.flash)).toContain('title="No safe lifetime: 0 s.">No safe lifetime</a>');
     // The exact seconds are in the title of each value.
     expect(cell(CASES.opus)).toContain('title="3,600 s.">1 h</a>');
   });

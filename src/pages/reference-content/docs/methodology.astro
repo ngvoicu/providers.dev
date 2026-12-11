@@ -111,7 +111,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <h3>What counts as a statement</h3>
     <ul>
       <li>A source that states nothing has no say: a field that is missing or <code>null</code>, and a limit of 0, which means none stated.</li>
-      <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A lifetime of 0 is shown as <em>No safe lifetime</em>, whatever its source.</li>
+      <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A stated lifetime of 0 is shown as <em>No cache</em>; a measured one, as <em>No safe lifetime</em> (see <a href="#lifetimes">Cache lifetimes</a>).</li>
       <li>Pi writes 0 both for a price it does not charge and for one it has not recorded, so Pi's 0 states nothing. Pi states no price for a subscription entry.</li>
       <li>
         providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method. That is its statement: the value is{" "}
@@ -157,7 +157,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     <ul>
       <li>A missing limit is <em>unknown</em>. It is not zero and not unlimited, and it never matches a minimum filter.</li>
       <li>A missing price is unknown, not free. A missing release date is unknown too, and such an entry never matches the "Released" filter.</li>
-      <li>For caching, models.dev distinguishes <code>cache = false</code> (the entry does not cache) from no <code>cache</code> field (nothing is stated). Both are kept: "No safe lifetime" and "Unknown".</li>
+      <li>For caching, models.dev distinguishes <code>cache = false</code> (the entry does not cache) from no <code>cache</code> field (nothing is stated). Both are kept: "No cache" and "Unknown".</li>
       <li>A field can be published as explicitly unknown where the upstream value does not hold for an access method. The field is then omitted and the reason is recorded.</li>
       <li>
         Every entry page has the same sections, the same tables and the same rows, so that two entries can be read side by side. A row with no value is not left out. It says one of four
@@ -534,13 +534,13 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
     </p>
     <ul>
       <li>
-        A documented lifetime is the lowest the source documents for the profile. Where the provider documents that it does not cache, the lifetime is 0, shown as{" "}
-        <em>No safe lifetime</em>.
+        A documented lifetime is the lowest the source documents for the profile. Where the provider documents that it does not cache, or models.dev states <code>cache = false</code>, the lifetime is 0, shown as{" "}
+        <em>No cache</em>.
       </li>
       <li>
         A measured lifetime is the pooled lifetime of the evaluations that count (see <a href="#pooled-lifetime">The pooled lifetime</a>): the oldest age at which at least
         80 % of their checks, added up, hit. Each evaluation's own lifetime is still shown on its row: the oldest age up to which every one of its checks hit, from the immediate
-        re-send on, where one miss ends it and an older age that hits again does not raise it. A measured 0, also shown as <em>No safe lifetime</em>, means that no pooled age
+        re-send on, where one miss ends it and an older age that hits again does not raise it. A measured 0, shown as <em>No safe lifetime</em>, not <em>No cache</em>, means that no pooled age
         holds: too many checks already missed at the immediate re-send or at the youngest tested ages; later ages may still have hit.
       </li>
       <li>
@@ -596,7 +596,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         Beside the value the API publishes the share of the pooled checks up to it that hit, <code>hit_rate_inside</code>. 0.95 or more means every or nearly every check
         hit. 0.80 to 0.95 means best effort: the cache usually holds that long, not always, and Pi's footer marks such a lifetime with <code>~</code>.
       </li>
-      <li>Where no age holds, the value is 0, shown as <em>No safe lifetime</em>.</li>
+      <li>Where no age holds, the value is 0, shown as <em>No safe lifetime</em>: the entry may still cache, but no age can be relied on.</li>
     </ol>
     <h3 id="proven">Proven lifetimes</h3>
     <p>

@@ -463,10 +463,12 @@ describe("prompt caching on an entry page", () => {
     expect(html).toContain('title="At once: 2 of 2 re-sends served from the cache (100%)">100<small>2/2</small></span>');
   });
 
-  it("tells not known and does not cache apart, and a lifetime of 0 is No safe lifetime whatever its source", () => {
+  it("tells not known and does not cache apart: a stated 0 is No cache, a measured 0 is No safe lifetime", () => {
     expect(bodies(page(CASES.unknown))).toEqual(["profile: Short retention No evaluation", "profile: Long retention No evaluation"]);
     expect(rows(page(CASES.unknown))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one Unknown");
-    expect(rows(page(CASES.none))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No safe lifetime");
+    expect(rows(page(CASES.none))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No cache Cache lifetime, long When the request asks for a longer lifetime No cache");
+    expect(page(CASES.none)).not.toContain("No safe lifetime");
+    expect(rows(page(CASES.flash))).toContain("Cache lifetime, short Without asking for a lifetime, or with the shortest one No safe lifetime");
     expect(bodies(page(CASES.flash))[1]).toMatch(/^item measured counted: No safe lifetime 2026-11-04/);
     expect(section(page(CASES.flash))).not.toContain(">0 s<");
   });

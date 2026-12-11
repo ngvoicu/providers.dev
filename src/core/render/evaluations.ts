@@ -202,7 +202,7 @@ function lifetimeHead(item: CacheLifetimeItem, newer: readonly CacheEvaluation[]
       ? `<span class="stale" title="The newest evaluation, more than ${plural(today.stale_after_days, "day")} ago.">${e(item.date)} · stale</span>`
       : `<span class="muted date" title="The date of the newest evaluation.">${e(item.date)}</span>`;
   const held = newer.map((run) => `<span class="hint held-back">A newer evaluation of ${e(run.date)} is held back.</span>`).join("");
-  return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s)}</span>${date}${held}</td>`;
+  return `<td class="life" data-label="Lifetime"><span class="life-value" title="${exact(item.lifetime_s)} s: the oldest age through which every check hit.">${lifetimeWords(item.lifetime_s, item.basis === "measured" ? "measured" : item.source)}</span>${date}${held}</td>`;
 }
 
 /**

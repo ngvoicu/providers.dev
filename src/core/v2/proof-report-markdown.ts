@@ -2,7 +2,7 @@
 // Pure build-time / static helper suitable for `/docs/proof/index.md`.
 // Contains zero plan allowance or limit-throttling language.
 import { exact } from "../format.ts";
-import { span } from "../safe-view.ts";
+import { lifetimeWords } from "../safe-view.ts";
 import { CELL_STATUSES, type CacheCell, type CellStatus, type DocumentedEvidence, type LimitCell, type PriceCell, type ProofGroupReport, type ProofReport, type ProofRow, type ProviderDocsPageMatch } from "./proof-report/types.ts";
 import { PROOF_QUANTITIES, type ProofQuantity } from "./proof-scope.ts";
 
@@ -132,7 +132,7 @@ function formatDocsDates(page: ProviderDocsPageMatch): string {
 }
 
 function formatDocEvidenceSnippet(doc: DocumentedEvidence, unit: "tokens" | "seconds"): string {
-  const val = unit === "seconds" ? `${span(doc.value)} (${exact(doc.value)} s)` : `${exact(doc.value)} tokens`;
+  const val = unit === "seconds" ? `${lifetimeWords(doc.value, doc.source)} (${exact(doc.value)} s)` : `${exact(doc.value)} tokens`;
   if (doc.source === "provider-docs" && doc.evidence_url !== null) {
     const link = mdLink(doc.source_label, doc.evidence_url);
     const dates = doc.provider_docs_page ? formatDocsDates(doc.provider_docs_page) : (doc.date ? `read ${doc.date}` : "date unknown");

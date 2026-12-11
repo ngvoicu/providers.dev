@@ -182,11 +182,33 @@ describe("the safe values of an entry page", () => {
     expect(html).not.toMatch(/\$0\.0833\b|\$0\.0083\b/);
   });
 
-  it("prints a lifetime of 0 as No safe lifetime and no lifetime as Unknown, whatever the source", () => {
+  it("prints a measured lifetime of 0 as No safe lifetime and no lifetime as Unknown", () => {
     const safe = safeOf(false);
     safe.cache_short = number("seconds", [stated("measured", 0, { client_label: "Requests sent straight to the provider", client_kind: "direct" })], "single");
     safe.cache_long = number("seconds", [], "none");
     expect(text(cells(page(safe)))).toContain("Cache lifetime, short No safe lifetime Cache lifetime, long Unknown");
+    expect(page(safe)).not.toContain("No cache");
+  });
+
+  it.each(["models.dev", "providers.dev", "provider-docs", "pi.dev"] as const)("prints a lifetime of 0 that %s states as No cache, the seconds in its title", (source) => {
+    const safe = safeOf(false);
+    safe.cache_short = number("seconds", [stated(source, 0)], "single");
+    safe.cache_long = number("seconds", [stated(source, 0)], "single");
+    const html = page(safe);
+    expect(text(cells(html))).toContain("Cache lifetime, short No cache Cache lifetime, long No cache");
+    expect(html).toContain('<span title="0 s">No cache</span>');
+    expect(html).not.toContain("No safe lifetime");
+  });
+
+  it("names each source's 0 in a warning's list by what it says: No safe lifetime measured, No cache stated", () => {
+    const safe = safeOf(false);
+    safe.cache_short = number("seconds", [stated("measured", 0, { client_label: "Requests sent straight to the provider", client_kind: "direct" }), stated("models.dev", 0)], "agree");
+    safe.cache_long = number("seconds", [stated("measured", 300, { client_label: "Requests sent straight to the provider", client_kind: "direct" }), stated("models.dev", 0)], "differ");
+    const html = page(safe);
+    expect(text(cells(html))).toContain("Cache lifetime, short No safe lifetime");
+    const at = html.indexOf('id="warn-tile-cache_long"');
+    const list = text(html.slice(at, html.indexOf("</ul>", at)));
+    expect(list).toMatch(/Measured 5 min .*models\.dev No cache/);
   });
 });
 

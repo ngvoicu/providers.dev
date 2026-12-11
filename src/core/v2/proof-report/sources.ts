@@ -241,7 +241,7 @@ export function formatNumericStatementBrief(quantity: Exclude<ProofQuantity, "pr
   if (stmt.withheld) return `${stmt.source}: withheld${stmt.date ? ` (${stmt.date})` : ""}`;
   if (stmt.value === null) return `${stmt.source}: unknown`;
   if (quantity === "cache_short" || quantity === "cache_long") {
-    const base = `${lifetimeWords(stmt.value)} (${exact(stmt.value)} s)`;
+    const base = `${lifetimeWords(stmt.value, stmt.source)} (${exact(stmt.value)} s)`;
     const miss = stmt.below !== null ? `, not relied on from ${span(stmt.below)}` : "";
     return `${stmt.source}: ${base}${miss}${stmt.date ? ` (${stmt.date})` : ""}`;
   }

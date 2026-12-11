@@ -198,8 +198,9 @@ describe("titles and descriptions", () => {
     expect(titles.size).toBe(paths.length);
   });
 
-  it("says the two cache lifetimes as a sentence, unknown as unknown and 0 as none", () => {
-    const life = (value: number | null, differ = false): SafeValue => ({ value, agreement: differ ? "differ" : "agree" }) as unknown as SafeValue;
+  it("says the two cache lifetimes as a sentence, unknown as unknown, a measured 0 as none and a stated 0 as no prompt cache", () => {
+    const life = (value: number | null, differ = false, source: SafeValue["source"] = "measured"): SafeValue => ({ value, agreement: differ ? "differ" : "agree", source }) as unknown as SafeValue;
+    const stated = (value: number, differ = false): SafeValue => life(value, differ, "models.dev");
     expect(cacheWords(life(null), life(null))).toBe("prompt cache lifetime unknown");
     expect(cacheWords(life(null, true), life(null, true))).toBe("prompt cache lifetime unknown (not all sources agree)");
     expect(cacheWords(life(300), life(null))).toBe("prompt cache lifetime 5 min (short), long lifetime unknown");
@@ -210,6 +211,10 @@ describe("titles and descriptions", () => {
     expect(cacheWords(life(0), life(14400))).toBe("prompt cache lifetime none (short) and 4 h (long)");
     expect(cacheWords(life(3600), life(3600))).toBe("prompt cache lifetime 1 h, short and long");
     expect(cacheWords(life(0), life(0))).toBe("prompt cache lifetime none, short and long");
+    // models.dev's cache = false, providers.dev's statement: the entry does not cache, as its tiles say No cache.
+    expect(cacheWords(stated(0), stated(0))).toBe("no prompt cache");
+    expect(cacheWords(stated(0, true), stated(0))).toBe("no prompt cache (not all sources agree)");
+    expect(cacheWords(life(0, false, "providers.dev"), life(0, false, "providers.dev"))).toBe("no prompt cache");
   });
 
   it("leaves out an id that is the name written another way, and puts the provider before a long id", () => {

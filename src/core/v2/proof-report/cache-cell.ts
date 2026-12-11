@@ -211,10 +211,13 @@ function newestBindingRun(profile: CacheProfileJSON | null, runs: readonly Cache
   return members.sort(newestFirst)[0] ?? null;
 }
 
-function formatCacheDisplay(lifetimeS: number | null): string {
+/**
+ * A lifetime in the report's words: "5 min (300 s)"; 0 as "No safe lifetime (0 s)" where it is measured and as "No cache
+ * (0 s)" where a source states that the entry does not cache; null as "Unknown".
+ */
+function formatCacheDisplay(lifetimeS: number | null, source: CellSource | null): string {
   if (lifetimeS === null) return "Unknown";
-  if (lifetimeS === 0) return "No safe lifetime (0 s)";
-  return `${lifetimeWords(lifetimeS)} (${exact(lifetimeS)} s)`;
+  return `${lifetimeWords(lifetimeS, source)} (${exact(lifetimeS)} s)`;
 }
 
 export function buildCacheCell(
@@ -293,13 +296,13 @@ export function buildCacheCell(
   const docSuffix = (): string => {
     if (!documentedEvidence) return "";
     if (documentedEvidence.source === "provider-docs" && documentedEvidence.provider_docs_page !== null) {
-      return `${documentedEvidence.provider_docs_page.set_name} states ${formatCacheDisplay(documentedEvidence.value)} (${docsDateText(documentedEvidence.provider_docs_page, documentedEvidence.date)})`;
+      return `${documentedEvidence.provider_docs_page.set_name} states ${formatCacheDisplay(documentedEvidence.value, documentedEvidence.source)} (${docsDateText(documentedEvidence.provider_docs_page, documentedEvidence.date)})`;
     }
-    return `${documentedEvidence.source_label} states ${formatCacheDisplay(documentedEvidence.value)}${documentedEvidence.date ? ` (${documentedEvidence.date})` : ""}`;
+    return `${documentedEvidence.source_label} states ${formatCacheDisplay(documentedEvidence.value, documentedEvidence.source)}${documentedEvidence.date ? ` (${documentedEvidence.date})` : ""}`;
   };
 
   let status: CellStatus;
-  let displayValue = formatCacheDisplay(lifetimeS);
+  let displayValue = formatCacheDisplay(lifetimeS, source);
   let summary: string;
   let finalSource = source;
   let finalDate = date;

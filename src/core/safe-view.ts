@@ -47,8 +47,17 @@ const METHOD = "/docs/methodology/#safe-values";
 
 /** A span of time, as a lifetime or an age: "2.5 min", "1 h 15 min", "24 h" (never "1 d": caches are counted in hours). */
 export const span = (seconds: number): string => (seconds > 0 && seconds % 86400 === 0 ? shortAge(seconds) : duration(seconds));
-/** A lifetime as a page prints it: 0 is "No safe lifetime", whatever the source; the exact seconds go in a title. */
-export const lifetimeWords = (seconds: number): string => (seconds === 0 ? "No safe lifetime" : span(seconds));
+/**
+ * What a lifetime of 0 says, by its source. Measured: "No safe lifetime", no pooled age held (the entry may still cache).
+ * Stated by any other source (providers.dev, the provider's documentation, models.dev's `cache = false`, pi.dev): "No
+ * cache", the entry does not cache. The value is 0 either way; only the words differ.
+ */
+export const zeroLifetimeWords = (source: string | null): string => (source === "measured" ? "No safe lifetime" : "No cache");
+/**
+ * A lifetime as a page prints it: a span of time, and 0 as `zeroLifetimeWords` of its source ("No safe lifetime"
+ * measured, "No cache" stated); the exact seconds go in a title.
+ */
+export const lifetimeWords = (seconds: number, source: string | null): string => (seconds === 0 ? zeroLifetimeWords(source) : span(seconds));
 
 /**
  * A blank, in words: "Not supported" where providers.dev states that a request for it was refused (`unknown_reason`
@@ -66,24 +75,24 @@ export function blankReason(safe: Pick<SafeValue, "value" | "unknown_reason">): 
   return `<div class="blank-why">${e(safe.unknown_reason.text)}</div>`;
 }
 
-/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No safe lifetime". */
-export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+/** The value of a number quantity, exact, as an entry's page prints it: "at least 921,500 tokens", "5 min", "No cache", "No safe lifetime". */
+export function safeText(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
   if (safe.value === null) return blankText(safe);
-  if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value)}</span>`;
+  if (safe.unit === "seconds") return `<span title="${exact(safe.value)} s">${lifetimeWords(safe.value, safe.source)}</span>`;
   return `${safe.at_least ? '<span class="bound">at least</span> ' : ""}${exact(safe.value)} <span class="unit">tokens</span>`;
 }
 
 /** The value of a number quantity in a list: compact, "≥" and rounded down where it is a lower bound. */
-export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit">): string {
+export function safeCompact(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "source">): string {
   if (safe.value === null) return "Unknown";
-  if (safe.unit === "seconds") return lifetimeWords(safe.value);
+  if (safe.unit === "seconds") return lifetimeWords(safe.value, safe.source);
   return safe.at_least ? `≥ ${compactTokensDown(safe.value)}` : compactTokens(safe.value);
 }
 
-/** The value in words, for a title: "at least 921,500 tokens", "300 s". */
-export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
+/** The value in words, for a title: "at least 921,500 tokens", "300 s", "No cache: 0 s.". */
+export function safeTitle(safe: Pick<SafeValue, "value" | "at_least" | "unit" | "window_tokens" | "source"> & Partial<Pick<SafeValue, "unknown_reason">>): string {
   if (safe.value === null) return safe.unknown_reason ? safe.unknown_reason.text : "Unknown: no source states a value.";
-  if (safe.unit === "seconds") return safe.value === 0 ? "No safe lifetime: 0 s." : `${exact(safe.value)} s.`;
+  if (safe.unit === "seconds") return safe.value === 0 ? `${zeroLifetimeWords(safe.source)}: 0 s.` : `${exact(safe.value)} s.`;
   const note = safe.window_tokens === null ? "" : ` ${windowNote(safe.window_tokens)}.`;
   return `${safe.at_least ? "At least " : ""}${exact(safe.value)} tokens.${note}`;
 }
@@ -126,7 +135,7 @@ const link = (url: string | null, words: string): string => (url ? `<a href="${e
 
 /** What one source states of a number quantity, as its line says it: the value as the cell writes it, "Unknown" where withheld. */
 function sourceLine(item: SourceValue, unit: SafeValue["unit"], shown: boolean, today: Today): string {
-  const value = item.withheld ? "Unknown" : item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
+  const value = item.withheld ? "Unknown" : item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value, item.source) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
   if (item.source === "measured") {
     const below = item.below === null ? "" : unit === "tokens" ? `${exact(item.below)} refused` : `not relied on from ${span(item.below)}`;
     return line(item.source, value, item.date, today, shown, [item.client_label ? e(item.client_label) : "", below, link(item.evidence_url, "Raw result")]);
