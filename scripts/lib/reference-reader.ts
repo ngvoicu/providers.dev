@@ -84,13 +84,11 @@ export interface Values {
   from_listing: Array<"window" | "max_output">;
 }
 
-/** The client id providers.dev's measurements give Pi with pi-provimux, through Provimux (R6). */
-export const PROVIMUX_READER_CLIENT = "agent+cliproxyapi";
-
 export interface ReaderOptions {
   /**
-   * The reader's own client, as the measured items of cache_lifetime.lifetimes name it, for R6. Default: on a Provimux
-   * route Pi with pi-provimux through Provimux; on Pi's own routes none (no proxy, so the safe value).
+   * The reader's own client. Read by no rule: R6 gave a client its own measured lifetime, and since the measured
+   * lifetime is pooled over the clients that count (src/core/pooled.ts) every client relies on the safe value, as the
+   * readings' empty `through` says. Kept so that the comparison of the readings gives both readers the same options.
    */
   client?: string | null;
 }
@@ -105,7 +103,6 @@ interface ServiceTierPrice { value: string; rates: Rate[]; tiers: Tier[]; next_c
 interface PriceAtPublication { rates: Rate[]; next_change: Change | null; tiers?: Tier[]; service_tiers?: ServiceTierPrice[] }
 interface Option { value: unknown; attributes: Record<string, unknown> | null; when: unknown }
 interface Control { id: string; support: string; options: Option[] | null; default: { value: unknown } | null; conditions: string[] }
-interface LifetimeItem { retention_profile: "short" | "long"; basis: "measured" | "documented"; client: string | null; lifetime_s: number }
 interface Statement { source: string; withheld?: boolean; input?: number | null; output?: number | null; cache_read?: number | null; cache_write?: number | null; cache_write_lifetimes?: WriteLifetime[]; tiers: Tier[] | null }
 interface SafePrice { source: string | null; sources: Statement[] }
 /** pricing.introductory (1.21.0): the rates are the list price from list_from; before it the introductory text price applies (R4). */
@@ -126,7 +123,6 @@ interface Summary {
     cache_long: { value: number | null };
     price: SafePrice;
   };
-  cache_lifetime: { lifetimes: LifetimeItem[] };
   request_controls: { items: Control[] };
   pi: { ref: string } | null;
   /** effort (1.28.0) is absent from an older copy: read as nothing stated. */
@@ -366,13 +362,9 @@ function priceOf(summary: Summary, situation: Situation, asked: Asked): PriceVal
   return tiered(price, tiersOf(summary, tierList).tiers, situation, asked);
 }
 
-/** R5 and R6: the seconds to rely on for the profile asked. */
-function lifetimeOf(summary: Summary, asked: Asked, client: string | null): number | null {
+/** R5 and R6: the seconds to rely on for the profile asked, the profile's safe value whatever the reader's client. */
+function lifetimeOf(summary: Summary, asked: Asked): number | null {
   if (!asked.selected || asked.profile === null) return null;
-  if (client) {
-    const own = summary.cache_lifetime.lifetimes.filter((item) => item.basis === "measured" && item.retention_profile === asked.profile && item.client === client);
-    if (own.length > 0) return Math.min(...own.map((item) => item.lifetime_s));
-  }
   return (asked.profile === "short" ? summary.safe.cache_short : summary.safe.cache_long).value;
 }
 
@@ -387,7 +379,7 @@ function longRetention(summary: Summary): { value: string } | null {
 const ACCESS = new Set(["subscription", "api"]);
 
 /** The values of one candidate entry. */
-function memberValues(member: Member, situation: Situation, client: string | null): Values {
+function memberValues(member: Member, situation: Situation): Values {
   const { summary, row } = member;
   const fromListing: Values["from_listing"] = [];
   const listedWindow = row ? (row.max_input ?? row.context_window) : null;
@@ -430,7 +422,7 @@ function memberValues(member: Member, situation: Situation, client: string | nul
     billing: summary.pricing.billing,
     price_from: summary.price_from,
     price: priceOf(summary, situation, asked),
-    lifetime_s: lifetimeOf(summary, asked, client),
+    lifetime_s: lifetimeOf(summary, asked),
     long_retention: longRetention(summary),
     effort_updates: ofApi ? ofApi.updates : (summary.effort?.updates ?? null),
     default_effort: ofApi ? ofApi.default : (summary.effort?.default ?? null),
@@ -534,12 +526,11 @@ export function entriesOf(data: Dataset, route: Route): string[] {
 }
 
 /** The values of section 1 for one route in one situation, by R1 to R8. */
-export function read(data: Dataset, route: Route, situation: Situation, options: ReaderOptions = {}): Values {
+export function read(data: Dataset, route: Route, situation: Situation, _options: ReaderOptions = {}): Values {
   const ix = indexOf(data);
   const members = route.kind === "provimux" ? gatewayMembers(ix, route) : piMembers(ix, route);
   if (members.length === 0) return { ...UNKNOWN, price: { ...NO_PRICE } };
-  const client = options.client !== undefined ? options.client : route.kind === "provimux" ? PROVIMUX_READER_CLIENT : null;
-  const all = members.map((member) => memberValues(member, situation, client));
+  const all = members.map((member) => memberValues(member, situation));
   const [one] = all;
   return all.length === 1 && one ? one : combine(all);
 }

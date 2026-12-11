@@ -112,11 +112,11 @@ describe("resolve: measurements", () => {
       expect(lifetime.short).toMatchObject({ safe_s: 300, evaluations: 1 });
     });
 
-    it("reads groundtruth's reading of each run and walks no check of its own: there is one number, and no lifetime-differs", () => {
+    it("reads groundtruth's reading of each run for its item, and the pooled lifetime off the checks: no lifetime-differs", () => {
       const runs: ObservedFile = {
         ...observed,
         cache: [
-          // The checks alone would give 600; groundtruth's 300 is what is published.
+          // The checks alone give 600: the pooled lifetime. groundtruth's 300 is the run's own, published on its item.
           run("read", [{ age_s: 300, warm: 3, total: 3 }, { age_s: 600, warm: 3, total: 3 }], { all_warm_through_s: 300, first_miss_s: null }),
           // A run that does not count gives no lifetime, whatever its checks.
           run("held", [{ age_s: 300, warm: 3, total: 3 }], { counts: false, all_warm_through_s: null, why_not: "thin", thin_ages_s: [300], stands: false, options: { reasoning: "low" } }),
@@ -125,7 +125,7 @@ describe("resolve: measurements", () => {
       const { catalog, issues } = resolve(input([], { observed: runs, routes, labels: directLabel, additions: [login] }));
       const cache = ext(catalog.lab!.models["model-a"]!).cache;
       expect(cache.lifetime.lifetimes.map((item) => [item.evaluation_ids, item.lifetime_s])).toEqual([[["read"], 300]]);
-      expect(cache.lifetime.short).toMatchObject({ safe_s: 300, evaluations: 1 });
+      expect(cache.lifetime.short).toMatchObject({ safe_s: 600, evaluations: 1 });
       expect(cache.evaluations.find((item) => item.id === "held")).toMatchObject({ counts: false, lifetime_s: null, why_not: "thin", thin_ages_s: [300], stands: false });
       expect(issues.filter((issue) => (issue.code as string) === "lifetime-differs")).toEqual([]);
     });
@@ -237,23 +237,26 @@ describe("resolve: measurements", () => {
         const cache = entry(model).cache;
         expect(lifetimeRuleBreaks(cache.lifetime, cache.evaluations, cache.documented, "subscription"), model).toEqual([]);
       }
-      // A2: 0, first miss at once; the entry stays CX2's 20 minutes.
-      expect(items("astra")).toEqual([["agent-gateway-2026-11-27/A2", 0, 0, false], ["own-clients-2026-11-23/CX2", 1200, 1500, true]]);
-      expect(value("astra")).toEqual([1200, "own-clients-2026-11-23/CX2"]);
-      // DV13 and DV16: 0, first miss at once, the entry's value.
-      expect(value("argon")).toEqual([0, "own-clients-2026-11-24/DV13"]);
+      // A2: 0, first miss at once; on a login it pools with CX2 (one setting): 2 of 3 at once, then 20 of 21 to 20
+      // minutes and 8 of 9 at 25 and 30: 30 minutes, from no single evaluation.
+      expect(items("astra")).toEqual([["agent-gateway-2026-11-27/A2", 0, 0, true], ["own-clients-2026-11-23/CX2", 1200, 1500, true]]);
+      expect(value("astra")).toEqual([1800, null]);
+      expect(entry("astra").cache.lifetime.short).toMatchObject({ safe_s: 1800, clients: 2, evaluations: 2, date: "2026-11-27", first_miss_s: 0 });
+      // DV13: 0 on its own (1 of 2 at once); pooled, 4 of 5 to 2.5 minutes and 7 of 8 to 5: 5 minutes. DV16: 0 either way.
+      expect(value("argon")).toEqual([300, "own-clients-2026-11-24/DV13"]);
       expect(items("wonder")).toEqual([["own-clients-2026-11-24/DV16", 0, 0, true]]);
-      // CL4: 0 at once, for comparison; CX6 gives 2.5 min.
-      expect(items("luna")).toEqual([["logins-long-2026-11-17/CL4", 0, 0, false], ["own-clients-2026-11-24/CX6", 150, 300, true]]);
-      expect(value("luna")).toEqual([150, "own-clients-2026-11-24/CX6"]);
-      // Sol: CX3 held back and published; H1 of 2026-11-07 stands: 5 min, first miss 15 min.
+      expect(value("wonder")).toEqual([0, "own-clients-2026-11-24/DV16"]);
+      // CL4 (no options) and CX6 (reasoning low) are two settings, each pooled alone: CL4's 5 of 8 gives 0, the lower.
+      expect(items("luna")).toEqual([["logins-long-2026-11-17/CL4", 0, 0, true], ["own-clients-2026-11-24/CX6", 150, 300, true]]);
+      expect(value("luna")).toEqual([0, "logins-long-2026-11-17/CL4"]);
+      // Sol: CX3 held back and published; H1 of 2026-11-07 stands and pools alone: 5 of 6 from 15 to 30 minutes, 30 min.
       expect(entry("sol").cache.evaluations.map((run) => [run.id, run.counts, run.stands, run.why_not])).toEqual([
         ["own-clients-2026-11-24/CX3", false, false, "thin"],
         ["harness-2026-11-07/H1", true, true, null],
       ]);
       expect(items("sol")).toEqual([["harness-2026-11-07/H1", 300, 900, true]]);
-      expect(value("sol")).toEqual([300, "harness-2026-11-07/H1"]);
-      expect(entry("sol").cache.lifetime.short).toMatchObject({ safe_s: 300, date: "2026-11-07", first_miss_s: 900 });
+      expect(value("sol")).toEqual([1800, "harness-2026-11-07/H1"]);
+      expect(entry("sol").cache.lifetime.short).toMatchObject({ safe_s: 1800, date: "2026-11-07", first_miss_s: 900 });
       // Nemotron: two rows of the Devin CLI, one per setting; the lowest (reasoning medium) is the value.
       const nemotron = entry("nemotron").cache.lifetime.lifetimes.filter((item) => item.basis === "measured");
       expect(nemotron.map((item) => [item.request_settings, item.lifetime_s, item.chosen]).sort((a, b) => Number(a[1]) - Number(b[1]))).toEqual([[{ reasoning: "medium" }, 0, true], [{ reasoning: "none" }, 43200, true]]);
@@ -480,7 +483,8 @@ describe("resolve: measurements", () => {
         ["long", "measured", "60m", "gateway", "cache_control.ttl"],
       ]);
       expect(a.lifetimes[2]).toMatchObject({ client_label: "Straight to the provider", evaluation_ids: ["z", "ä"], lifetime_s: 150 });
-      expect(records(forward)["lab/model-c"]!.short).toMatchObject({ documented_s: 60, measured_s: 0, safe_s: 0, clients: 2 });
+      // 1m and 60s are two values asked, each pooled alone; the lower pool, g's (cold at 30 s), gives the value.
+      expect(records(forward)["lab/model-c"]!.short).toMatchObject({ documented_s: 60, measured_s: 0, safe_s: 0, clients: 1 });
       expect(records(backward)).toEqual(records(forward));
       expect(records(otherLocale)).toEqual(records(forward));
     });

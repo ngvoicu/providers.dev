@@ -33,6 +33,7 @@ import { addResults, cacheResult, documentedCache, emptyCacheLifetime, RETENTION
 import type { Index, Summary } from "../src/core/entries.ts";
 import { controlsOf, pricingOf } from "../src/core/policies.ts";
 import { emptyInputWindow, type InputWindow } from "../src/core/limits.ts";
+import { activePool, bindingPool, pooledLifetime, type Pool } from "../src/core/pooled.ts";
 import { countingKind, emptySafeValues, layPi, measuredLifetime, measuredWindow, mirror, piStatements, SAFE_QUANTITIES, safeNumber, VALUE_SOURCES, type EntryAccess, type SafeValue, type SafeValues, type SourceValue } from "../src/core/safe.ts";
 import { priceParts } from "../src/core/policies.ts";
 import { ext, type Catalog, type MeasuredLimit, type Meta, type ModelExtension, type ObservedRun, type PiAliases, type UpstreamCatalog } from "../src/core/schema.ts";
@@ -211,12 +212,18 @@ export function finishWindow(record: InputWindow, context: number | null = null)
   return mirror(extension).limits.input_window;
 }
 
+/**
+ * The access of the entry a cache record was made for, where a test does not say: a login where a chosen item is of
+ * another kind than direct (only a login counts an own client or a proxy), else an API key, on which the same runs pool.
+ */
+const accessOfRecord = (record: CacheLifetimeRecord): EntryAccess =>
+  record.lifetimes.some((item) => item.chosen && item.client_kind !== null && item.client_kind !== "direct") ? "subscription" : "api";
+
 /** The safe values of the two lifetime profiles of a cache record, as the build makes them of an entry with no other source. */
-export function lifetimeSafe(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[]): Pick<SafeValues, "cache_short" | "cache_long"> {
+export function lifetimeSafe(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[], access: EntryAccess = accessOfRecord(record)): Pick<SafeValues, "cache_short" | "cache_long"> {
   const safe = emptySafeValues();
   for (const [profile, key] of [["short", "cache_short"], ["long", "cache_long"]] as const) {
-    const kind = record.lifetimes.find((item) => item.retention_profile === profile && item.chosen)?.client_kind ?? null;
-    const measured = measuredLifetime(evaluations, profile, kind);
+    const measured = measuredLifetime(evaluations, profile, access, record[profile].documented_s);
     const own = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "documented");
     const lowest = own.reduce<(typeof own)[number] | null>((best, item) => (best === null || item.lifetime_s < best.lifetime_s ? item : best), null);
     const sources = [...(measured ? [measured] : []), ...(lowest ? [stated(lowest.source, lowest.lifetime_s, lowest.date)] : [])];
@@ -226,17 +233,18 @@ export function lifetimeSafe(record: CacheLifetimeRecord, evaluations: readonly 
 }
 
 /** A cache lifetime record with the safe value of each profile, the same way (`finishWindow`). */
-export function finishLifetime(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[]): CacheLifetimeRecord {
+export function finishLifetime(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[], access?: EntryAccess): CacheLifetimeRecord {
   const extension = extensionOf({ cache: { ...NO_CACHE, lifetime: record } });
-  Object.assign(extension.safe, lifetimeSafe(record, evaluations));
+  Object.assign(extension.safe, lifetimeSafe(record, evaluations, access));
   return mirror(extension).cache.lifetime;
 }
 
 /**
  * What always holds for the cache lifetime record of an entry (section 2.6 of design/safe-cache-lifetime.md, with the
  * rule of design/sources-side-by-side.md), checked from the record, the entry's evaluations, its documented caching
- * and its access. Written apart from `cacheLifetime` and `safeValues`: the counting rules (`readRun`), which kind counts
- * and the test for "contradicted" are redone here. Returns the rules that fail, empty when all hold.
+ * and its access. Written apart from `cacheLifetime` and `safeValues`: the counting rules (`readRun`), which kinds may
+ * pool and the test for "contradicted" are redone here. The pooled value itself is src/core/pooled.ts's, tested on its
+ * own (tests/pooled.test.ts): the record is checked against the pool it gives. Returns the rules that fail, empty when all hold.
  */
 export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: readonly CacheEvaluation[], documented: CacheDocumentation, access: EntryAccess = "api"): string[] {
   const broken: string[] = [];
@@ -249,50 +257,62 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
   };
   // An evaluation is in a lifetime where it counts and stands; what it counts for is groundtruth's, checked below.
   const counts = (evaluation: CacheEvaluation): boolean => evaluation.counts && evaluation.stands;
-  const counted = evaluations.filter(counts);
   const byId = new Map(evaluations.map((evaluation) => [evaluation.id, evaluation]));
   for (const profile of RETENTION_PROFILES) {
     const p = record[profile];
     const docs = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "documented");
     const all = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "measured");
-    // Which kind counts (2.3), redone: the first of the entry's order among the kinds measured.
+    // The pool (src/core/pooled.ts): the runs that pool, and the one the value rests on.
+    const runsOf = evaluations.filter((run) => run.retention_profile === profile);
+    const active = activePool(runsOf, access).active;
+    const pooled = new Set(active.map((run) => run.id));
+    const binding: Pool | null = bindingPool(pooledLifetime(runsOf, access, p.documented_s).pools);
+    // Which kinds may pool (2.3), redone: on a login every kind, on any other access direct only; a run pools only where it counts.
     const order = access === "subscription" ? ["own_client", "direct", "proxy"] : ["direct"];
-    const kind = order.find((k) => all.some((item) => item.client_kind === k)) ?? null;
-    const measured = all.filter((item) => kind !== null && item.client_kind === kind);
-    fail(`${profile} 0 chosen`, all.every((item) => item.chosen === measured.includes(item)) && docs.every((item) => !item.chosen && item.client_kind === null));
-    fail(`${profile} 0 countingKind`, countingKind(access, all.map((item) => item.client_kind)) === kind);
+    fail(`${profile} 0 pool`, active.every((run) => run.counts && run.lifetime_s !== null && run.client_kind !== null && order.includes(run.client_kind)));
+    fail(`${profile} 0 chosen`, all.every((item) => item.chosen === item.evaluation_ids.some((id) => pooled.has(id))) && docs.every((item) => !item.chosen && item.client_kind === null));
     fail(`${profile} 1 documented_s`, p.documented_s === min(docs.map((item) => item.lifetime_s)));
-    fail(`${profile} 2 measured_s`, p.measured_s === min(measured.map((item) => item.lifetime_s)));
-    fail(`${profile} 2 sums`, p.evaluations === measured.reduce((sum, item) => sum + item.evaluations, 0) && p.checks === measured.reduce((sum, item) => sum + item.checks, 0) && p.hits === measured.reduce((sum, item) => sum + item.hits, 0));
-    fail(`${profile} 2 clients`, p.clients === new Set(measured.map((item) => item.client)).size);
-    fail(`${profile} 2 ages`, p.tested_from_s === min(measured.map((item) => item.tested_from_s)) && p.first_miss_s === min(measured.map((item) => item.first_miss_s)));
+    fail(`${profile} 2 measured_s`, p.measured_s === (binding?.safe_s ?? null));
+    // The binding pool's runs, and its sums redone from their results.
+    const members = binding ? runsOf.filter((run) => binding.evaluation_ids.includes(run.id)) : [];
+    const results = members.flatMap((run) => run.results);
+    fail(`${profile} 2 members`, members.length === (binding?.evaluation_ids.length ?? 0) && members.every((run) => pooled.has(run.id)));
+    fail(`${profile} 2 sums`, p.evaluations === members.length && p.checks === results.reduce((sum, result) => sum + result.checks, 0) && p.hits === results.reduce((sum, result) => sum + result.hits, 0));
+    fail(`${profile} 2 clients`, p.clients === new Set(members.map((run) => run.client)).size);
+    fail(`${profile} 2 ages`, p.tested_from_s === min(results.filter((result) => result.age_s > 0 && result.checks > 0).map((result) => result.age_s)) && p.first_miss_s === (binding?.first_miss_s ?? null));
     const none = p.basis === "none";
     // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
     const fromPi = p.source === "pi.dev";
     // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
     // does, and documented items in lifetimes[] stay what the entry's own fields state (docs/design/provider-docs-source.md, D3).
     const fromDocs = p.source === "provider-docs";
-    fail(`${profile} 3 none`, [p.safe_s === null, p.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (docs.length + measured.length === 0)));
-    if (fromPi) fail(`${profile} 3 pi`, p.basis === "documented" && p.safe_s !== null && docs.length + measured.length === 0);
+    fail(`${profile} 3 none`, [p.safe_s === null, p.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (docs.length === 0 && binding === null)));
+    if (fromPi) fail(`${profile} 3 pi`, p.basis === "documented" && p.safe_s !== null && docs.length === 0 && binding === null);
     if (fromDocs) fail(`${profile} 3 provider-docs`, p.basis === "documented" && p.safe_s !== null && p.measured_s === null && p.date !== null);
     if (p.basis === "documented" && !fromPi && !fromDocs) {
       const first = docs.find((item) => item.lifetime_s === p.documented_s);
       fail(`${profile} 4 documented`, p.documented_s !== null && p.safe_s === p.documented_s && first !== undefined && p.source === first.source && p.date === first.date);
     }
     if (p.basis === "measured") {
-      const runs = counted.filter((run) => run.retention_profile === profile && measured.some((item) => item.evaluation_ids.includes(run.id)));
-      fail(`${profile} 5 measured`, p.measured_s !== null && p.safe_s === p.measured_s && p.source === "providers.dev" && runs.some((run) => run.date === p.date && run.lifetime_s === p.measured_s));
+      const newest = members.map((run) => run.date).sort().at(-1) ?? null;
+      fail(`${profile} 5 measured`, p.measured_s !== null && p.safe_s === p.measured_s && p.source === "providers.dev" && p.date === newest);
     }
     // The first source that states a value gives it: a measurement that counts, else the documentation.
     if (!fromPi && !fromDocs) fail(`${profile} 7 order`, p.basis === (p.measured_s !== null ? "measured" : p.documented_s !== null ? "documented" : "none"));
     const both = p.documented_s !== null && p.measured_s !== null;
     fail(`${profile} 8 inside`, (p.checks_inside !== null && p.hits_inside !== null) === both && (!both || (p.hits_inside! <= p.checks_inside! && p.checks_inside! <= p.checks)));
-    if (p.first_miss_s !== null) fail(`${profile} 9 first miss`, p.first_miss_s > (p.measured_s ?? -1) || (p.first_miss_s === 0 && p.measured_s === 0));
-    // documented_status (2.5), redone: set where a lifetime above 0 is documented and one is measured by a kind that
-    // counts; contradicted where every check still hit after it, or a check missed at an age it covers.
+    if (both) {
+      const inside = results.filter((result) => result.age_s <= p.documented_s!);
+      fail(`${profile} 8 inside sums`, p.checks_inside === inside.reduce((sum, result) => sum + result.checks, 0) && p.hits_inside === inside.reduce((sum, result) => sum + result.hits, 0));
+    }
+    // A miss at the first miss, and every check hit at every younger age of the pool.
+    if (p.first_miss_s !== null) fail(`${profile} 9 first miss`, results.some((result) => result.age_s === p.first_miss_s && result.hits < result.checks) && results.every((result) => result.age_s >= p.first_miss_s! || result.hits === result.checks));
+    // documented_status (2.5), redone: set where a lifetime above 0 is documented and one is measured by a run that
+    // pools; contradicted where the pooled lifetime is above it, or it reaches an age the pool does not (`below_s`).
     const S = p.documented_s;
     const judged = S !== null && S > 0 && p.measured_s !== null;
-    const contradicted = judged && (S! < p.measured_s! || (p.first_miss_s !== null && S! >= p.first_miss_s));
+    const below = binding?.below_s ?? null;
+    const contradicted = judged && (S! < p.measured_s! || (below !== null && S! >= below));
     fail(`${profile} 2.5 status`, p.documented_status === (judged ? (contradicted ? "contradicted" : "not_contradicted") : null));
   }
   for (const item of record.lifetimes.filter((entry) => entry.basis === "measured")) {
@@ -443,6 +463,13 @@ export function safeBreaks(catalog: Catalog): string[] {
         return sequence.find((kind) => list.includes(kind)) ?? null;
       };
       const chosenWindow = x.limits.input_window.measurements.filter((item) => item.chosen);
+      // The pool of each lifetime profile (src/core/pooled.ts): the runs that pool, and the one the measured value rests on.
+      const poolOf = (profile: "short" | "long") => {
+        const runs = x.cache.evaluations.filter((run) => run.retention_profile === profile);
+        const binding = bindingPool(pooledLifetime(runs, x.access, x.cache.lifetime[profile].documented_s).pools);
+        return { active: new Set(activePool(runs, x.access).active.map((run) => run.id)), binding, members: binding ? runs.filter((run) => binding.evaluation_ids.includes(run.id)) : [] };
+      };
+      const pools = { cache_short: poolOf("short"), cache_long: poolOf("long") };
       // The kind that gives each number quantity a measured value, redone from the evaluations.
       const counting: Record<string, string | null> = {
         input_window: kinds(x.access, x.limits.input_window.measurements.map((item) => item.client_kind)),
@@ -480,13 +507,22 @@ export function safeBreaks(catalog: Catalog): string[] {
         fail(where("5 agreement"), q.agreement === (q.sources.length === 0 ? "none" : q.sources.length === 1 ? "single" : differ ? "differ" : "agree"));
         // 6. pi.dev only where it is alone.
         fail(where("6 pi"), q.source !== "pi.dev" || q.sources.length === 1);
-        // 9. A measured item names the measurement, of the kind that counts; every other item names none.
+        // 9. A measured item names the measurement, of the kind that counts; every other item names none. A measured
+        // lifetime is its pool's: the evaluation where the pool has one, the client where it has one, else none.
+        const pool = quantity === "cache_short" || quantity === "cache_long" ? pools[quantity] : null;
         for (const candidate of q.sources) {
-          if (candidate.source === "measured") fail(where("9 measured"), candidate.client !== null && candidate.client_label !== null && candidate.client_kind !== null && candidate.client_kind === counting[quantity] && candidate.evidence_url !== null && (quantity.startsWith("cache") ? candidate.evaluation_id !== null : candidate.evaluation_id === null));
+          if (candidate.source === "measured" && pool) {
+            const { binding, members } = pool;
+            const run = members.length === 1 ? members[0]! : null;
+            const client = binding?.clients.length === 1 ? members.find((member) => member.client === binding.clients[0])! : null;
+            fail(where("9 measured"), binding !== null && candidate.value === binding.safe_s && candidate.below === binding.below_s && candidate.date === binding.date && !candidate.at_least
+              && candidate.evaluation_id === (run?.id ?? null) && candidate.evidence_url === (run?.source ?? null)
+              && candidate.client === (client?.client ?? null) && candidate.client_label === (client?.client_label ?? null) && candidate.client_kind === (client?.client_kind ?? null));
+          } else if (candidate.source === "measured") fail(where("9 measured"), candidate.client !== null && candidate.client_label !== null && candidate.client_kind !== null && candidate.client_kind === counting[quantity] && candidate.evidence_url !== null && candidate.evaluation_id === null);
           else fail(where("9 others"), candidate.client === null && candidate.client_label === null && candidate.client_kind === null && candidate.evaluation_id === null && candidate.below === null && !candidate.at_least);
           fail(where("9 withheld"), !candidate.withheld || (candidate.source === "providers.dev" && candidate.value === null));
         }
-        fail(where("9 measured present"), q.sources.some((candidate) => candidate.source === "measured") === (counting[quantity] !== null && (quantity !== "input_window" || chosenWindow.length > 0)));
+        fail(where("9 measured present"), q.sources.some((candidate) => candidate.source === "measured") === (pool ? pool.binding !== null : counting[quantity] !== null && (quantity !== "input_window" || chosenWindow.length > 0)));
         // 10. window_tokens above the value, on the input window only.
         fail(where("10 window_tokens"), q.window_tokens === null || (quantity === "input_window" && q.value !== null && q.window_tokens > q.value));
       }
@@ -524,8 +560,9 @@ export function safeBreaks(catalog: Catalog): string[] {
         const value = safe[key];
         fail(`5.2 ${profile}`, p.safe_s === value.value && p.basis === basisOf(value) && p.source === sourceOf(value) && p.date === (value.value === null ? null : value.date));
         const measured = value.sources.find((candidate) => candidate.source === "measured");
-        fail(`5.2 ${profile} measured_s`, p.measured_s === (measured?.value ?? null) && p.first_miss_s === (measured?.below ?? null));
-        fail(`5.2 ${profile} chosen`, x.cache.lifetime.lifetimes.filter((item) => item.retention_profile === profile).every((item) => item.chosen === (item.basis === "measured" && item.client_kind !== null && item.client_kind === counting[key])));
+        const { active, binding } = pools[key];
+        fail(`5.2 ${profile} measured_s`, p.measured_s === (measured?.value ?? null) && p.first_miss_s === (binding?.first_miss_s ?? null));
+        fail(`5.2 ${profile} chosen`, x.cache.lifetime.lifetimes.filter((item) => item.retention_profile === profile).every((item) => item.chosen === (item.basis === "measured" && item.evaluation_ids.some((id) => active.has(id)))));
       }
     }
   }

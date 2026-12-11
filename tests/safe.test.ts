@@ -163,30 +163,41 @@ describe("3. which measurement counts", () => {
     expect(safe("unk/m").cache_short).toMatchObject({ value: 300, source: "models.dev" });
   });
 
-  it("on a login, the vendor's own client wins whichever is lower; else direct; else a proxy; per quantity and per profile", () => {
+  it("on a login, the lifetimes pool every kind, per profile; the limits take the vendor's own client, else direct, else a proxy", () => {
     const own = build({ cache: [run("v", "login/m", "vendor-cli", [[1800, 3, 3]]), run("p", "login/m", "cliproxyapi", [[150, 0, 3]]), run("pl", "login/m", "cliproxyapi", [[3600, 3, 3]], { options: { ttl: "1h" } })] });
-    expect(own.safe("login/m").cache_short).toMatchObject({ value: 1800, source: "measured", sources: [{ client: "vendor-cli", client_kind: "own_client", client_label: "The vendor's CLI" }, { source: "models.dev", value: 300 }] });
-    // The long profile: only the proxy measured it, so the proxy counts there.
-    expect(own.safe("login/m").cache_long).toMatchObject({ value: 3600, source: "measured", sources: [{ client: "cliproxyapi", client_kind: "proxy" }] });
-    const direct = build({ cache: [run("d", "login/m", "direct", held(10)), run("p", "login/m", "cliproxyapi", [[150, 0, 3]])] });
+    // The vendor's CLI and the proxy pool: 0 2/2 · 150 0/3 · 1800 3/3, half after the control: 0, from two clients.
+    expect(own.safe("login/m").cache_short).toMatchObject({ value: 0, source: "measured", sources: [{ client: null, client_kind: null, client_label: null, evaluation_id: null, below: 150 }, { source: "models.dev", value: 300 }] });
+    // The long profile: only the proxy measured it, one run: named.
+    expect(own.safe("login/m").cache_long).toMatchObject({ value: 3600, source: "measured", sources: [{ client: "cliproxyapi", client_kind: "proxy", evaluation_id: "pl" }] });
+    const vendor = build({ cache: [run("v", "login/m", "vendor-cli", [[1800, 3, 3]])] });
+    expect(vendor.safe("login/m").cache_short).toMatchObject({ value: 1800, sources: [{ client: "vendor-cli", client_kind: "own_client", client_label: "The vendor's CLI" }, { source: "models.dev" }] });
+    const direct = build({ cache: [run("d", "login/m", "direct", held(10))], limits: [limit("login/m", "direct", { context: 900000 }), limit("login/m", "cliproxyapi", { context: 1000000, output: 32000 })] });
     expect(direct.safe("login/m").cache_short).toMatchObject({ value: 600, sources: [{ client_kind: "direct" }, { source: "models.dev" }] });
+    expect(direct.safe("login/m").input_window).toMatchObject({ value: 900000, source: "measured", sources: [{ client_kind: "direct" }] });
     const proxy = build({ cache: [run("p", "login/m", "cliproxyapi", [[150, 0, 3]])], limits: [limit("login/m", "cliproxyapi", { context: 1000000, output: 32000 })] });
     expect(proxy.safe("login/m").cache_short).toMatchObject({ value: 0, sources: [{ client_kind: "proxy", below: 150 }, { source: "models.dev" }], agreement: "differ" });
     expect(proxy.safe("login/m").input_window).toMatchObject({ value: 1000000, scope: "window", source: "measured", sources: [{ client_kind: "proxy", evaluation_id: null }] });
     expect(proxy.safe("login/m").max_output).toMatchObject({ value: 32000, source: "measured", sources: [{ client_kind: "proxy" }] });
   });
 
-  it("within the kind, the lowest, of several evaluations and clients; the statement names the evaluation", () => {
+  it("pools the evaluations of one setting; the statement names the evaluation where the pool has one, the client where it has one", () => {
+    const measured = { source: "measured", withheld: false, at_least: false, scope: null };
+    // 0 3/3 · 300 3/3 · 450 0/3 · 600 3/3 · 750 0/3 · 1200 3/3 · 1350 0/3: every check hit to 5 minutes, half after it.
     const { safe } = build({ cache: [run("a", "lab/m", "direct", held(10)), run("b", "lab/m", "direct-b", held(5), { date: "2026-11-08" }), run("c", "lab/m", "direct", held(20))] });
-    expect(safe("lab/m").cache_short.sources[0]).toEqual({
-      source: "measured", value: 300, withheld: false, at_least: false, below: 450, scope: null, date: "2026-11-08",
+    expect(safe("lab/m").cache_short.sources[0]).toEqual({ ...measured, value: 300, below: 450, date: "2026-11-10", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null });
+    const one = build({ cache: [run("b", "lab/m", "direct-b", held(5), { date: "2026-11-08" })] });
+    expect(one.safe("lab/m").cache_short.sources[0]).toEqual({
+      ...measured, value: 300, below: 450, date: "2026-11-08",
       evidence_url: `${REPO}/blob/main/results/b.json`, client: "direct-b", client_label: "Another direct probe", client_kind: "direct", evaluation_id: "b",
     });
+    // One client, two evaluations: 0 2/2 · 600 3/3 · 750 0/3 · 1200 3/3 · 1350 0/3: 600, the client named, no evaluation.
+    const oneClient = build({ cache: [run("a", "lab/m", "direct", held(10)), run("c", "lab/m", "direct", held(20))] });
+    expect(oneClient.safe("lab/m").cache_short.sources[0]).toEqual({ ...measured, value: 600, below: 750, date: "2026-11-10", evidence_url: null, client: "direct", client_label: "Requests sent straight to the provider", client_kind: "direct", evaluation_id: null });
   });
 
-  it("names the newest among equal values, then the first by id", () => {
+  it("dates a pooled statement by its newest evaluation", () => {
     const { safe } = build({ cache: [run("z", "lab/m", "direct", held(5), { date: "2026-11-01" }), run("y", "lab/m", "direct", held(5), { date: "2026-11-05" }), run("x", "lab/m", "direct", held(5), { date: "2026-11-05" })] });
-    expect(safe("lab/m").cache_short.sources[0]).toMatchObject({ evaluation_id: "x", date: "2026-11-05" });
+    expect(safe("lab/m").cache_short.sources[0]).toMatchObject({ value: 300, evaluation_id: null, date: "2026-11-05" });
   });
 
   it("feeds nothing with a client that has no kind", () => {

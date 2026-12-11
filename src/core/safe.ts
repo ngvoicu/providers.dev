@@ -3,8 +3,9 @@
 // source states beside it. Worked out once, when the data is built; `mirror` copies it into the records that carried
 // the safe values before (`limits.input_window`, `cache.lifetime`). A page prints `safe` and applies no rule.
 // Pure: no file, no network, no clock. Imports nothing of pi's.
-import { evaluationLifetime, givesLifetime, byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
+import { byCharacters, type CacheEvaluation, type RetentionProfile } from "./cache.ts";
 import { windowContradicts, type DocumentedField, type InputWindowMeasurement } from "./limits.ts";
+import { bindingPool, pooledLifetime } from "./pooled.ts";
 import { pricingOfPi } from "./policies.ts";
 import type { PiBlock } from "./pi.ts";
 import type { MeasuredLimit, ModelExtension } from "./schema.ts";
@@ -33,20 +34,23 @@ export interface SourceValue {
   withheld: boolean;
   /** A measured lower bound: the real value is this or more. */
   at_least: boolean;
-  /** Measured: the smallest value seen to fail (an input refused, an age with a miss). Null = none seen, and on every other source. */
+  /**
+   * Measured: the smallest value seen to fail (an input refused; for a lifetime, the youngest pooled age above the value,
+   * 0 where the control fails). Null = none seen, and on every other source.
+   */
   below: number | null;
   /** Input window only: a cap on the input, or a window input and output share. Null on every other quantity. */
   scope: "input" | "window" | null;
   date: string | null;
   /** providers.dev: the evidence it rests on. provider-docs: the page that states it. Measured: the raw result of the evaluation it names. Null on the two catalogs. */
   evidence_url: string | null;
-  /** Measured: the public id of the client the evaluation went through. Null on every other source. */
+  /** Measured: the public id of the client the evaluation went through; for a lifetime, null where its pool has several clients. Null on every other source. */
   client: string | null;
   /** Measured: that client's public label. */
   client_label: string | null;
   /** Measured: that client's kind (2.3). */
   client_kind: ClientKind | null;
-  /** Measured: the id of the cache evaluation that gives the value. Null for a limit evaluation, which has none, and on every other source. */
+  /** Measured: the id of the cache evaluation that gives the value; null where its pool has several. Null for a limit evaluation, which has none, and on every other source. */
   evaluation_id: string | null;
 }
 
@@ -228,30 +232,29 @@ export function measuredOutput(access: EntryAccess, limits: readonly MeasuredLim
 }
 
 /**
- * The measured statement of one lifetime profile: over the counted evaluations of the profile made with a client of
- * `kind` that count and stand (groundtruth's counting rules: `counts`, `stands`), the lowest lifetime, never a lower
- * bound; `below` the youngest age with a miss among them. It names the evaluation with the lowest value, among equals
- * the newest, then the first by id. Null = no kind, or no counted evaluation of it.
+ * The measured statement of one lifetime profile: the pooled lifetime (src/core/pooled.ts) of the entry's evaluations
+ * of the profile, the value of the pool it rests on (`bindingPool`), never a lower bound; `below` that pool's youngest
+ * age above the value (0 where its control fails, null where no older age was checked); `date` its newest member's.
+ * It names the evaluation and its raw result where the pool has one run, and the client where it has one client; null
+ * where it has more. `documentedOfKind` is the profile's documented lifetime (`SafeLifetime.documented_s`). Null = no
+ * pool: no evaluation of the profile counts on the entry's `access`.
  */
-export function measuredLifetime(evaluations: readonly CacheEvaluation[], profile: RetentionProfile, kind: ClientKind | null): SourceValue | null {
-  if (kind === null) return null;
-  const counted = evaluations.flatMap((evaluation) => {
-    if (evaluation.retention_profile !== profile || evaluation.client_kind !== kind || !givesLifetime(evaluation)) return [];
-    const lifetime = evaluationLifetime(evaluation);
-    return lifetime ? [{ evaluation, lifetime }] : [];
-  });
-  if (counted.length === 0) return null;
-  const named = [...counted].sort((a, b) => a.lifetime.safe_s - b.lifetime.safe_s || byCharacters(b.evaluation.date, a.evaluation.date) || byCharacters(a.evaluation.id, b.evaluation.id))[0]!;
-  const misses = counted.map((member) => member.lifetime.first_miss_s).filter((age): age is number => age !== null);
+export function measuredLifetime(evaluations: readonly CacheEvaluation[], profile: RetentionProfile, access: EntryAccess, documentedOfKind: number | null): SourceValue | null {
+  const own = evaluations.filter((evaluation) => evaluation.retention_profile === profile);
+  const binding = bindingPool(pooledLifetime(own, access, documentedOfKind).pools);
+  if (binding === null) return null;
+  const members = own.filter((evaluation) => binding.evaluation_ids.includes(evaluation.id));
+  const run = binding.evaluation_ids.length === 1 ? members[0] : undefined;
+  const client = binding.clients.length === 1 ? members.find((evaluation) => evaluation.client === binding.clients[0]) : undefined;
   return statement("measured", {
-    value: named.lifetime.safe_s,
-    below: misses.length > 0 ? Math.min(...misses) : null,
-    date: named.evaluation.date,
-    evidence_url: named.evaluation.source,
-    client: named.evaluation.client,
-    client_label: named.evaluation.client_label,
-    client_kind: named.evaluation.client_kind,
-    evaluation_id: named.evaluation.id,
+    value: binding.safe_s,
+    below: binding.below_s,
+    date: binding.date,
+    evidence_url: run?.source ?? null,
+    client: client?.client ?? null,
+    client_label: client?.client_label ?? null,
+    client_kind: client?.client_kind ?? null,
+    evaluation_id: run?.id ?? null,
   });
 }
 

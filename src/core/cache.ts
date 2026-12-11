@@ -3,7 +3,8 @@
 // A page formats these values; it does not add them up, work out a percentage or decide what is supported.
 // No dependencies beyond the JSON helpers: this file also runs in the browser.
 import { isObject, type Json, type JsonObject } from "./merge.ts";
-import { countingKind, type ClientKind, type EntryAccess } from "./safe.ts";
+import { activePool, bindingPool, pooledLifetime } from "./pooled.ts";
+import type { ClientKind, EntryAccess } from "./safe.ts";
 
 /**
  * The ages every table of results by age has a column for, in seconds since the prompt was cached: the ladder every
@@ -304,7 +305,10 @@ export interface CacheLifetimeItem {
   results: CacheResult[] | null;
   /** Measured: the kind of its client. Null on a documented item, and for a client without a kind. */
   client_kind: ClientKind | null;
-  /** True where the item is measured and of the kind that gives the measured statement of its profile. False on every other. */
+  /**
+   * True where the item is measured and one of its evaluations is in the pool its profile's measured lifetime is worked
+   * out from (`activePool`, src/core/pooled.ts). False on every other.
+   */
   chosen: boolean;
 }
 
@@ -660,8 +664,9 @@ function measuredItem(members: readonly { evaluation: CacheEvaluation; lifetime:
 
 /**
  * The cache lifetime record of an entry: the documented items, a measured item per client and request setting, in
- * one ordered list, each measured item marked `chosen` where its client is of the kind that counts for its profile
- * (`countingKind`), and per profile the documented and the measured lifetime, the latter over the chosen items only.
+ * one ordered list, each measured item marked `chosen` where one of its evaluations is in its profile's pool
+ * (`activePool`, src/core/pooled.ts), and per profile the documented and the measured lifetime, the latter the pooled
+ * lifetime of the pool the value rests on (`bindingPool`), with that pool's counts.
  * The safe value of a profile is not chosen here: `safeValues` (src/core/safe.ts) does, and `mirror` writes it.
  */
 export function cacheLifetime(
@@ -695,42 +700,43 @@ export function cacheLifetime(
       byCharacters(a.asked_by, b.asked_by) ||
       byCharacters(a.setting_id, b.setting_id),
   );
-  // Which kind counts, per profile (design/sources-side-by-side.md, 2.3): the items of the others stay, not chosen.
+  // Which runs pool, per profile (src/core/pooled.ts): an item is chosen where one of its evaluations is in the pool;
+  // the items of the others stay, not chosen.
+  const ofProfile = (profile: RetentionProfile): CacheEvaluation[] => evaluations.filter((evaluation) => evaluation.retention_profile === profile);
   for (const profile of RETENTION_PROFILES) {
-    const own = measured.filter((item) => item.retention_profile === profile);
-    const kind = countingKind(access, own.map((item) => item.client_kind));
-    for (const item of own) item.chosen = kind !== null && item.client_kind === kind;
+    const active = new Set(activePool(ofProfile(profile), access).active.map((evaluation) => evaluation.id));
+    for (const item of measured) if (item.retention_profile === profile) item.chosen = item.evaluation_ids.some((id) => active.has(id));
   }
   const docs = documentedItems(caching, sourceOf);
   const lifetimes = RETENTION_PROFILES.flatMap((profile) => [...docs, ...measured].filter((item) => item.retention_profile === profile));
 
   const safe = (profile: RetentionProfile): SafeLifetime => {
     const own = docs.filter((item) => item.retention_profile === profile);
-    const items = measured.filter((item) => item.retention_profile === profile && item.chosen);
-    const ids = new Set(items.flatMap((item) => item.evaluation_ids));
-    const runs = counted.filter((member) => ids.has(member.evaluation.id) && member.evaluation.retention_profile === profile);
     const documentedS = lowest(own.map((item) => item.lifetime_s));
-    const measuredS = lowest(items.map((item) => item.lifetime_s));
+    // The pool the measured lifetime rests on, and its counts: the same pool `measuredLifetime` (src/core/safe.ts) states.
+    const binding = bindingPool(pooledLifetime(ofProfile(profile), access, documentedS).pools);
     const record = emptySafeLifetime();
     record.documented_s = documentedS;
+    if (binding === null) return record;
+    const measuredS = binding.safe_s;
     record.measured_s = measuredS;
-    record.clients = new Set(items.map((item) => item.client)).size;
-    record.evaluations = items.reduce((sum, item) => sum + item.evaluations, 0);
-    record.checks = items.reduce((sum, item) => sum + item.checks, 0);
-    record.hits = items.reduce((sum, item) => sum + item.hits, 0);
-    record.tested_from_s = lowest(items.map((item) => item.tested_from_s));
-    record.first_miss_s = lowest(items.map((item) => item.first_miss_s));
-    if (documentedS !== null && measuredS !== null) {
-      const inside = runs.flatMap((run) => run.evaluation.results).filter((result) => result.age_s <= documentedS);
-      record.checks_inside = inside.reduce((sum, result) => sum + result.checks, 0);
-      record.hits_inside = inside.reduce((sum, result) => sum + result.hits, 0);
+    record.clients = binding.clients.length;
+    record.evaluations = binding.evaluation_ids.length;
+    record.checks = binding.checks;
+    record.hits = binding.hits;
+    record.tested_from_s = binding.ages.find((age) => age.age_s > 0)?.age_s ?? null;
+    record.first_miss_s = binding.first_miss_s;
+    if (documentedS !== null) {
+      const inside = binding.ages.filter((age) => age.age_s <= documentedS);
+      record.checks_inside = inside.reduce((sum, age) => sum + age.checks, 0);
+      record.hits_inside = inside.reduce((sum, age) => sum + age.hits, 0);
     }
     // Whether the measurement that counts contradicts the documented lifetime (design/sources-side-by-side.md, 2.5):
-    // every check still hit after it, or a check missed at an age it covers. Published where a lifetime above 0 is
-    // documented and one is measured. The safe value is not chosen here: `safeValues` does, and `mirror` copies it.
-    if (documentedS !== null && documentedS > 0 && measuredS !== null) {
-      const firstMiss = record.first_miss_s;
-      record.documented_status = documentedS < measuredS || (firstMiss !== null && documentedS >= firstMiss) ? "contradicted" : "not_contradicted";
+    // the pooled lifetime is above it, or it reaches an age the pool does not (`below_s`). Published where a lifetime
+    // above 0 is documented and one is measured. The safe value is not chosen here: `safeValues` does, and `mirror` copies it.
+    if (documentedS !== null && documentedS > 0) {
+      const below = binding.below_s;
+      record.documented_status = documentedS < measuredS || (below !== null && documentedS >= below) ? "contradicted" : "not_contradicted";
     }
     return record;
   };

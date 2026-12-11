@@ -1,6 +1,8 @@
 // The cache lifetime record (design/safe-cache-lifetime.md, sections 2 to 5 and the worked examples of section 10),
-// with the safe value of each profile by the rule of design/sources-side-by-side.md (2.3 to 2.5): the most direct
-// measurement first, then the documented lifetime. Every evaluation is written out here, as the published dataset of
+// with the safe value of each profile by the rule of design/sources-side-by-side.md (2.4, 2.5): the measurement first,
+// then the documented lifetime. The measured value is the pooled lifetime (src/core/pooled.ts): the checks of the runs
+// that count on the entry's access (on a login every kind, on an API key direct only) added up age by age, and the
+// oldest age at which at least 80 % of them hit. Every evaluation is written out here, as the published dataset of
 // 2026-11-15 has it; nothing is read from data/.
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -109,7 +111,7 @@ const fromImport = (): { source: LifetimeSource; date: string | null } => IMPORT
 const docs = (cache: unknown) => documentedCaching({ capabilities: { cache } } as JsonObject);
 /** The record with the safe value of each profile, as the build makes it of an entry with no other source. */
 const lifetimeOf = (documented: ReturnType<typeof docs>, runs: CacheEvaluation[], sourceOf: (mode: CacheMode | null) => { source: LifetimeSource; date: string | null } = fromImport, access: EntryAccess = "api"): CacheLifetimeRecord =>
-  finishLifetime(cacheLifetime(documented, runs, sourceOf, access), runs);
+  finishLifetime(cacheLifetime(documented, runs, sourceOf, access), runs, access);
 
 /** A documented item, every key written. */
 const documentedOf = (profile: RetentionProfile, lifetime: number, mode: CacheMode | null, text: string | null, from: { source: LifetimeSource; date: string | null } = IMPORT): CacheLifetimeItem => ({
@@ -313,27 +315,29 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     return record;
   };
 
-  it("1. openai-codex/gpt-6.1-sol: three clients, nothing documented; the vendor's own client counts: 300 measured", () => {
+  it("1. openai-codex/gpt-6.1-sol: three clients on a login, nothing documented; all three pool: 7200 measured", () => {
+    // Pooled: 0 3/3 · 300 9/9 · 900 7/9 · 1800 8/9 · 3600 7/9 · 7200 8/9 · 10800 3/3 · 14400 6/9 and less. The monotone
+    // rate holds 33 of 39 (85 %) from 15 minutes to 3 hours; 3 hours has 3 checks, short of the 6 a far age past a miss needs.
     const record = check(docs({ implicit: true }), [H1, H2, X1], LOGIN);
     expect(record).toEqual({
-      short: profileOf({ safe_s: 300, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 300, clients: 1, evaluations: 1, checks: 31, hits: 19, tested_from_s: 300, first_miss_s: 900 }),
+      short: profileOf({ safe_s: 7200, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 7200, clients: 3, evaluations: 3, checks: 96, hits: 63, tested_from_s: 300, first_miss_s: 900 }),
       long: NOTHING,
       proofs: [], lifetimes: [
-        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 1800, evaluation_ids: [H2.id], checks: 31, hits: 21, tested_from_s: 300, first_miss_s: 3600, results: H2.results, chosen: false }),
-        measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 300, evaluation_ids: [X1.id], checks: 34, hits: 23, tested_from_s: 300, first_miss_s: 900, results: X1.results, chosen: false }),
+        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 1800, evaluation_ids: [H2.id], checks: 31, hits: 21, tested_from_s: 300, first_miss_s: 3600, results: H2.results }),
+        measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 300, evaluation_ids: [X1.id], checks: 34, hits: 23, tested_from_s: 300, first_miss_s: 900, results: X1.results }),
         measuredOf({ client: "codex-cli", date: "2026-11-07", lifetime_s: 300, evaluation_ids: [H1.id], checks: 31, hits: 19, tested_from_s: 300, first_miss_s: 900, results: H1.results }),
       ],
     });
   });
 
-  it("2. meta-subscription/muse-wonder-1.0: the vendor's client never hit, 0 measured; long from the proxy, the only kind measured", () => {
+  it("2. meta-subscription/muse-wonder-1.0: the vendor's client never hit, and pooled with the proxies' runs no age reaches 80 %: 0 measured; long from the proxy", () => {
     const record = check(documentedCaching({}), [M2, H5, H6, L4], LOGIN);
     expect(record).toEqual({
-      short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 0, clients: 1, evaluations: 1, checks: 22, hits: 0, tested_from_s: 150, first_miss_s: 0 }),
+      short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-07", measured_s: 0, clients: 3, evaluations: 3, checks: 66, hits: 37, tested_from_s: 150, first_miss_s: 0 }),
       long: profileOf({ safe_s: 14400, basis: "measured", source: "providers.dev", date: "2026-11-10", measured_s: 14400, clients: 1, evaluations: 1, checks: 10, hits: 4, tested_from_s: 14400, first_miss_s: 43200 }),
       proofs: [], lifetimes: [
-        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 7200, evaluation_ids: [H6.id], checks: 22, hits: 22, tested_from_s: 150, first_miss_s: null, results: H6.results, chosen: false }),
-        measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 600, evaluation_ids: [L4.id], checks: 22, hits: 15, tested_from_s: 150, first_miss_s: 900, results: L4.results, chosen: false }),
+        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-07", lifetime_s: 7200, evaluation_ids: [H6.id], checks: 22, hits: 22, tested_from_s: 150, first_miss_s: null, results: H6.results }),
+        measuredOf({ client: "cliproxyapi", date: "2026-11-06", lifetime_s: 600, evaluation_ids: [L4.id], checks: 22, hits: 15, tested_from_s: 150, first_miss_s: 900, results: L4.results }),
         measuredOf({ client: "muse-code", date: "2026-11-07", lifetime_s: 0, evaluation_ids: [H5.id], checks: 22, hits: 0, tested_from_s: 150, first_miss_s: 0, results: H5.results }),
         measuredOf({ ...long24h, client: "agent+cliproxyapi", date: "2026-11-10", lifetime_s: 14400, evaluation_ids: [M2.id], checks: 10, hits: 4, tested_from_s: 14400, first_miss_s: 43200, results: M2.results }),
       ],
@@ -382,7 +386,7 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(record.long).toEqual(profileOf({ safe_s: 14400, basis: "measured", source: "providers.dev", date: "2026-11-10", measured_s: 14400, clients: 1, evaluations: 1, checks: 25, hits: 16, tested_from_s: 300, first_miss_s: 28800 }));
   });
 
-  it("5. anthropic/claude-opus-5-5: two runs through the proxy on an API-key entry count for nothing; on a login, a miss inside the hour contradicts it", () => {
+  it("5. anthropic/claude-opus-5-5: two runs through the proxy on an API-key entry count for nothing; on a login they pool: 5 of 6 at 30 minutes holds, and the hour is not contradicted", () => {
     const documented = docs({ explicit: { ttl: ["5m", "1h"], min_tokens: 512, max_breakpoints: 4, targets: ["tools", "system", "messages"] } });
     const item = measuredOf({
       ...long1h, client: "cliproxyapi", date: "2026-11-04", lifetime_s: 600, evaluation_ids: [K1beta.id, K1nobeta.id], checks: 20, hits: 13, tested_from_s: 600, first_miss_s: 1800,
@@ -394,7 +398,8 @@ describe("cacheLifetime: the worked examples of section 10", () => {
       proofs: [], lifetimes: [documentedOf("short", 300, "explicit", "5m"), documentedOf("long", 3600, "explicit", "1h"), { ...item, chosen: false }],
     });
     const login = check(documented, [K1beta, K1nobeta], LOGIN);
-    expect(login.long).toEqual({ safe_s: 600, basis: "measured", source: "providers.dev", date: "2026-11-04", documented_s: 3600, measured_s: 600, documented_status: "contradicted", clients: 1, evaluations: 2, checks: 20, hits: 13, checks_inside: 14, hits_inside: 13, tested_from_s: 600, first_miss_s: 1800 });
+    // Pooled: 0 2/2 · 600 6/6 · 1800 5/6 · 3900 0/6. Nothing was checked between 30 and 65 minutes: the hour is not contradicted.
+    expect(login.long).toEqual({ safe_s: 1800, basis: "measured", source: "providers.dev", date: "2026-11-04", documented_s: 3600, measured_s: 1800, documented_status: "not_contradicted", clients: 1, evaluations: 2, checks: 20, hits: 13, checks_inside: 14, hits_inside: 13, tested_from_s: 600, first_miss_s: 1800 });
     expect(login.lifetimes[2]).toEqual(item);
   });
 
@@ -444,13 +449,13 @@ describe("cacheLifetime: the worked examples of section 10", () => {
     expect(check(documentedCaching({}), [D9], LOGIN).short).toEqual(profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-04", measured_s: 0, clients: 1, evaluations: 1, checks: 16, hits: 5, tested_from_s: 150, first_miss_s: 150 }));
   });
 
-  it("12. devin/nemotron-3-5-super: two request shapes per client; the Devin CLI counts", () => {
+  it("12. devin/nemotron-3-5-super: two request shapes per client; on a login both clients pool, half of every age hits: 0", () => {
     const record = check(documentedCaching({}), [N1c, N1p, D11c, D11p], LOGIN);
     expect(record).toEqual({
-      short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-09", measured_s: 0, clients: 1, evaluations: 2, checks: 14, hits: 11, tested_from_s: 120, first_miss_s: 0 }),
+      short: profileOf({ safe_s: 0, basis: "measured", source: "providers.dev", date: "2026-11-09", measured_s: 0, clients: 2, evaluations: 4, checks: 28, hits: 14, tested_from_s: 120, first_miss_s: 0 }),
       long: NOTHING,
       proofs: [], lifetimes: [
-        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-09", lifetime_s: 0, evaluation_ids: [N1p.id, D11p.id].sort(), checks: 14, hits: 3, tested_from_s: 120, first_miss_s: 0, results: results("c 1/2 · 120: 2/2 · 300: 0/2 · 900: 0/2 · 1800: 0/2 · 3600: 0/2 · 7200: 0/2"), chosen: false }),
+        measuredOf({ client: "agent+cliproxyapi", date: "2026-11-09", lifetime_s: 0, evaluation_ids: [N1p.id, D11p.id].sort(), checks: 14, hits: 3, tested_from_s: 120, first_miss_s: 0, results: results("c 1/2 · 120: 2/2 · 300: 0/2 · 900: 0/2 · 1800: 0/2 · 3600: 0/2 · 7200: 0/2") }),
         measuredOf({ client: "devin-cli", date: "2026-11-09", lifetime_s: 0, evaluation_ids: [N1c.id, D11c.id].sort(), checks: 14, hits: 11, tested_from_s: 120, first_miss_s: 0, results: results("c 1/2 · 120: 0/2 · 300: 2/2 · 900: 2/2 · 1800: 2/2 · 3600: 2/2 · 7200: 2/2") }),
       ],
     });
@@ -482,14 +487,18 @@ describe("cacheLifetime: which kind of client counts (design/sources-side-by-sid
     expect(lifetimeOf(fiveMinutes, [run("own", "codex-cli", "c 1/1 · 150: 0/3")]).short).toMatchObject({ safe_s: 300, basis: "documented", measured_s: null });
   });
 
-  it("on a login, the vendor's own client wins whichever is lower; then direct; then a proxy; per profile", () => {
+  it("on a login, every kind pools: the own client's, the direct and the proxy's checks are added up; per profile", () => {
     const own = run("own", "codex-cli", "c 1/1 · 300: 3/3 · 1800: 3/3");
     const proxy = run("proxy", "cliproxyapi", "c 1/1 · 150: 0/3");
     const proxyLong = run("proxy-long", "cliproxyapi", "c 1/1 · 3600: 3/3", long1h);
-    const record = lifetimeOf(documentedCaching({}), [own, proxy, proxyLong], fromImport, LOGIN);
+    const both = lifetimeOf(documentedCaching({}), [own, proxy], fromImport, LOGIN);
+    // 0 2/2 · 150 0/3 · 300 3/3 · 1800 3/3: the monotone rate after the miss is 6 of 9, below 80 %: 0.
+    expect([both.short.safe_s, both.short.clients, both.short.evaluations]).toEqual([0, 2, 2]);
+    expect(both.lifetimes.filter((item) => item.basis === "measured").map((item) => [item.client, item.chosen])).toEqual([["cliproxyapi", true], ["codex-cli", true]]);
+    const record = lifetimeOf(documentedCaching({}), [own, proxyLong], fromImport, LOGIN);
     expect([record.short.safe_s, record.short.measured_s, record.long.safe_s]).toEqual([1800, 1800, 3600]);
-    expect(lifetimeRuleBreaks(record, [own, proxy, proxyLong], documentedCaching({}).documented, LOGIN)).toEqual([]);
-    expect(lifetimeOf(documentedCaching({}), [run("direct", "direct", "c 1/1 · 600: 3/3"), proxy], fromImport, LOGIN).short.safe_s).toBe(600);
+    expect(lifetimeRuleBreaks(record, [own, proxyLong], documentedCaching({}).documented, LOGIN)).toEqual([]);
+    expect(lifetimeOf(documentedCaching({}), [run("direct", "direct", "c 1/1 · 600: 3/3 · 900: 3/3")], fromImport, LOGIN).short.safe_s).toBe(900);
     expect(lifetimeOf(documentedCaching({}), [proxy], fromImport, LOGIN).short.safe_s).toBe(0);
   });
 
@@ -517,10 +526,8 @@ describe("cacheLifetime: documented_status, the test of design/sources-side-by-s
 
   it("contradicted: a check missed at an age the documented lifetime covers; the measured value is the safe one", () => {
     expect(status(fiveMinutes, [R5])).toEqual({ short: "contradicted", long: null, basis: ["measured", "none"] });
-    // The youngest miss of the counted evaluations, though another run confirms the documentation.
+    // Pooled with a run that confirms the documentation, half of the checks at 2.5 minutes hit: the pool stops at 0.
     expect(status(fiveMinutes, [R5, R4]).short).toBe("contradicted");
-    // One missed check of three at 30 minutes, inside an hour: fewer than half no longer matters.
-    expect(status(docs({ explicit: { ttl: ["5m", "1h"] } }), [K1beta, K1nobeta], LOGIN)).toEqual({ short: null, long: "contradicted", basis: ["documented", "measured"] });
   });
 
   it("contradicted: every check still hit after the documented lifetime", () => {
@@ -529,6 +536,9 @@ describe("cacheLifetime: documented_status, the test of design/sources-side-by-s
 
   it("not_contradicted: held through it and missed after it, or checked only up to it", () => {
     expect(status(fiveMinutes, [L1b, R4])).toEqual({ short: "not_contradicted", long: null, basis: ["measured", "none"] });
+    // One missed check of six at 30 minutes on a login holds 30 minutes (5 of 6); nothing was checked between it and 65
+    // minutes, so the hour is not contradicted.
+    expect(status(docs({ explicit: { ttl: ["5m", "1h"] } }), [K1beta, K1nobeta], LOGIN)).toEqual({ short: null, long: "not_contradicted", basis: ["documented", "measured"] });
     expect(status(fiveMinutes, [evaluation("to-it", "direct", "2026-11-01", "c 1/1 · 150: 3/3")]).short).toBe("not_contradicted");
     // Held at 30 minutes, missed at 65, nothing checked between, beside an hour: the long profile of OpenRouter's Opus.
     const opus = evaluation("an-opus-1h", "direct", "2026-11-04", "c 1/1 · 1800: 3/3 · 3900: 0/3", long1h);
@@ -592,11 +602,11 @@ describe("cacheLifetime: the rules", () => {
     expect(lifetimeRuleBreaks(record, runs, documented.documented)).toEqual([]);
   });
 
-  it("makes two items of two settings in one profile, and the lowest of them is the profile's", () => {
+  it("makes two items of two settings in one profile, and the lowest of them is the profile's, with its pool's counts", () => {
     const runs = [twoMinutes("a", "direct", "c 1/1 · 3600: 3/3 · 7200: 0/3", long1h), twoMinutes("b", "direct", "c 1/1 · 3600: 3/3 · 43200: 3/3", long24h)];
     const record = lifetimeOf(documentedCaching({}), runs);
     expect(record.lifetimes.map((item) => [item.value, item.lifetime_s])).toEqual([["1h", 3600], ["24h", 43200]]);
-    expect(record.long).toMatchObject({ safe_s: 3600, basis: "measured", measured_s: 3600, clients: 1, evaluations: 2 });
+    expect(record.long).toMatchObject({ safe_s: 3600, basis: "measured", measured_s: 3600, clients: 1, evaluations: 1, checks: 7, hits: 4, first_miss_s: 7200 });
     expect(record.short).toEqual(NOTHING);
   });
 
@@ -610,15 +620,15 @@ describe("cacheLifetime: the rules", () => {
     expect(lifetimeOf(documentedCaching({}), runs.slice(0, 2))).toEqual(emptyCacheLifetime());
   });
 
-  it("combines two evaluations of one client with different ages by the minimum, and adds their results up", () => {
+  it("combines two evaluations of one client with different ages: the item by the minimum, the profile by the pooled checks", () => {
     const early = twoMinutes("early", "direct", "c 1/1 · 120: 3/3");
     const late = twoMinutes("late", "direct", "c 1/1 · 300: 3/3 · 900: 3/3 · 1800: 1/3");
     const record = lifetimeOf(documentedCaching({}), [early, late]);
     expect(record.lifetimes).toEqual([
       measuredOf({ client: "direct", date: "2026-11-01", lifetime_s: 120, evaluation_ids: ["early", "late"], checks: 14, hits: 12, tested_from_s: 120, first_miss_s: 1800, results: results("c 2/2 · 120: 3/3 · 300: 3/3 · 900: 3/3 · 1800: 1/3") }),
     ]);
-    // Walked over the sums, the item would give 900; the value is the minimum of the evaluations, 120.
-    expect(record.short).toMatchObject({ safe_s: 120, measured_s: 120, first_miss_s: 1800, tested_from_s: 120 });
+    // The item keeps the minimum of its evaluations, 120; the profile's value is read off the summed checks: 900.
+    expect(record.short).toMatchObject({ safe_s: 900, measured_s: 900, first_miss_s: 1800, tested_from_s: 120, evaluations: 2, checks: 14, hits: 12 });
     expect(lifetimeRuleBreaks(record, [early, late], documentedCaching({}).documented)).toEqual([]);
   });
 
@@ -678,7 +688,8 @@ describe("cacheLifetime: the rules", () => {
     const items = two.lifetimes.map((item) => [item.evaluation_ids, item.lifetime_s, item.request_settings]);
     expect(items).toHaveLength(2);
     expect(items).toEqual(expect.arrayContaining([[["K1-nobeta"], 1800, { ttl: "1h" }], [["K1-beta"], 600, { ttl: "1h", beta: "extended-cache-ttl" }]]));
-    expect(two.long).toMatchObject({ safe_s: 600, evaluations: 2 });
+    // Each setting pools alone; the lower pool, the one with the beta header (2 of 3 at 30 minutes), gives the value.
+    expect(two.long).toMatchObject({ safe_s: 600, evaluations: 1, checks: 7, first_miss_s: 1800 });
     // Of one setting, the evaluation that stands gives the item; a newer one held back is in none.
     const older = twoMinutes("H1", "codex-cli", "c 1/1 · 150: 3/3 · 300: 3/3 · 900: 1/3", { date: "2026-11-07" });
     const newer = twoMinutes("CX3", "codex-cli", "c 1/1 · 150: 1/1 · 300: 1/1 · 450: 1/1 · 600: 1/3", { date: "2026-11-24" });
@@ -699,7 +710,7 @@ describe("cacheLifetime: the rules", () => {
       ["cache_control.ttl", "1h", "direct", ["by-ttl"], 3600],
       ["prompt_cache_retention", "1h", "direct", ["by-retention"], 1800],
     ]);
-    expect(record.long).toMatchObject({ safe_s: 1800, clients: 1, evaluations: 2 });
+    expect(record.long).toMatchObject({ safe_s: 1800, clients: 1, evaluations: 1 });
     expect(lifetimeRuleBreaks(record, [ttl, retention], documentedCaching({}).documented)).toEqual([]);
   });
 

@@ -52,8 +52,9 @@ export function publishCatalog(shared: EntryShared): Catalog {
       const { declared, evidence, cache } = entryCache(shared, { model, declaration, extension, importedDate, caching, ref, documented, retention, own, requestControls, docsOwn });
       const { measuredLimits, fromMeasurement, entryWindow, verified } = entryLimits(shared, { model, extension, evidence, importedDate, ref, own });
       const { ownerParts, importedOwner, ownDates } = entryOwnDates(shared, { id, model, declared, extension, priced, reference });
-      const { contextOf, kindOf, docsPricing, documentedReading, documentedAt, importedReading, silenced } = entryReadings(shared, { id, model, ownerParts, importedOwner, extension, reference, ownPrice, fromMeasurement, cache, docsOwn, ref, pricing, documented });
-      const safe = entrySafe(shared, { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, kindOf, contextOf, ref });
+      const { contextOf, docsPricing, documentedReading, documentedAt, importedReading, silenced } = entryReadings(shared, { id, model, ownerParts, importedOwner, extension, reference, ownPrice, fromMeasurement, cache, docsOwn, ref, pricing, documented });
+      const documentedLifetimes = { short: cache.lifetime.short.documented_s, long: cache.lifetime.long.documented_s };
+      const safe = entrySafe(shared, { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref });
       // The effort (src/core/effort.ts): the switch as the entry states it; the default by a hand correction, the
       // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
       // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
@@ -237,12 +238,14 @@ type SafeInputs = { model: PublishedModel }
   & Pick<EntryPrice, "pricing" | "pricedRef">
   & Pick<EntryLimits, "fromMeasurement" | "entryWindow" | "measuredLimits">
   & Pick<OwnDates, "ownDates" | "importedOwner">
-  & Pick<EntryReadings, "importedReading" | "documentedReading" | "documentedAt" | "kindOf" | "contextOf">;
+  & Pick<EntryReadings, "importedReading" | "documentedReading" | "documentedAt" | "contextOf">
+  // The documented lifetime of each profile (part 4's `cache.lifetime`), for the pooled measured lifetime.
+  & { documentedLifetimes: { short: number | null; long: number | null } };
 
 /** Part 8: the safe values of the entry, with why a quantity has no value where providers.dev states it. */
 function entrySafe(
   shared: Pick<EntryShared, "issues" | "unknownDeclarations" | "upstreamChangedDate">,
-  { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, kindOf, contextOf, ref }: SafeInputs,
+  { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref }: SafeInputs,
 ): SafeValues {
   const { issues, unknownDeclarations, upstreamChangedDate } = shared;
   const safe = safeValues({
@@ -258,8 +261,8 @@ function entrySafe(
     measured: {
       input_window: measuredWindow(entryWindow.measurements),
       max_output: measuredOutput(extension.access, measuredLimits),
-      cache_short: measuredLifetime(own, "short", kindOf("short")),
-      cache_long: measuredLifetime(own, "long", kindOf("long")),
+      cache_short: measuredLifetime(own, "short", extension.access, documentedLifetimes.short),
+      cache_long: measuredLifetime(own, "long", extension.access, documentedLifetimes.long),
     },
     context: contextOf,
   });

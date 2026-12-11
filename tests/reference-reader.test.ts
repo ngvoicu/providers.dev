@@ -3,7 +3,9 @@
 // version 1, the file /reading-examples.json served until API 1.25.1 and kept as it was in
 // tests/fixtures/reading-examples-v1.json, with the one value step 5's lists change, the nine of the lists and the four of
 // the effort), and
-// the edges of R4's introductory price, of R5's unknown adds and of R8's accounts.
+// the edges of R4's introductory price, of R5's unknown adds and of R8's accounts. Since the measured lifetime is pooled
+// (src/core/pooled.ts), R6 gives every client the safe value: the examples that read a client's own lifetime give it,
+// asserted (R6_POOLED); the fixture keeps the values as they were served.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -17,13 +19,39 @@ const file = JSON.parse(readFileSync(join(ROOT, "tests", "fixtures", "reading-ex
 const testing = "the reference reader";
 const { entriesOf, read, UNKNOWN } = reading;
 const RULES = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8"];
+/**
+ * The examples whose lifetime R6 read from the measured items of the reader's own client (Pi with pi-provimux, through
+ * Provimux): the lifetime the fixture gives, and the profile's safe value the reader gives now that no client's own
+ * lifetime is read. Every other value of them is unchanged.
+ */
+const R6_POOLED: Record<string, { was: number; now: number }> = {
+  "r2-r6-answered-through-provimux": { was: 240, now: 300 },
+  "r8-one-entry-on-two-accounts": { was: 240, now: 300 },
+  "r8-one-entry-on-two-accounts-after-an-answer": { was: 240, now: 300 },
+  "r5-codex-login-adds-nothing": { was: 0, now: 1200 },
+  "r8-levels-item-by-item": { was: 240, now: 300 },
+  "r8-same-items-other-order": { was: 240, now: 300 },
+  "r8-only-none-in-common": { was: 240, now: 300 },
+  "r8-same-ref-twice-in-one-account": { was: 240, now: 300 },
+  "r8-effort-the-one-they-all-state": { was: 240, now: 300 },
+  "r8-effort-one-states-none": { was: 240, now: 300 },
+};
 
 describe("the worked examples over the summaries, version 4", () => {
   for (const example of file.examples) {
     it(`${example.id}: ${example.says}`, () => {
-      assert.deepEqual(read(file.dataset, example.route, example.situation), example.values);
+      const pooled = R6_POOLED[example.id];
+      if (pooled) assert.equal(example.values.lifetime_s, pooled.was);
+      assert.deepEqual(read(file.dataset, example.route, example.situation), pooled ? { ...example.values, lifetime_s: pooled.now } : example.values);
     });
   }
+
+  it("R6 reads no client's own lifetime: the examples it changes exist, and give the safe value whatever the client", () => {
+    for (const id of Object.keys(R6_POOLED)) assert.ok(file.examples.some((example) => example.id === id), id);
+    for (const example of file.examples) {
+      for (const client of [null, "agent+cliproxyapi", "pi"]) assert.equal(read(file.dataset, example.route, example.situation, { client }).lifetime_s, read(file.dataset, example.route, example.situation).lifetime_s, `${example.id} ${client}`);
+    }
+  });
 
   it("every rule has an example, and every example names the rules it shows", () => {
     assert.equal(file.version, 4);
@@ -102,7 +130,8 @@ describe(`R8: one entry named on two accounts, on ${testing}`, () => {
     for (const accounts of [[login, key], [key, login]]) {
       const values = read(file.dataset, routeOf(accounts), at);
       assert.deepEqual(values.entries, ["acme/acme-large"]);
-      assert.equal(values.lifetime_s, 240);
+      // The safe 300 s of the key's short profile against the login's 3600 s of the long.
+      assert.equal(values.lifetime_s, 300);
       assert.equal(values.price.cache_write, 4);
     }
   });

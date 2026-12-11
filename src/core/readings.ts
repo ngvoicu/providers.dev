@@ -37,6 +37,10 @@ export interface ReadingLifetime {
   retention_s: number | null;
   profile: "short" | "long" | null;
   rely_on_s: number | null;
+  /**
+   * A client's own lifetime where it differs from rely_on_s. Always empty: the measured lifetime is pooled over the
+   * clients that count (src/core/pooled.ts), and no client is published apart.
+   */
   through: Array<{ client: string; rely_on_s: number }>;
   ask: Array<{ endpoints: string[] | null; settings: ReadingSetting[] }>;
 }
@@ -181,19 +185,13 @@ interface LifetimeOf { item: ReadingLifetime; asked: Asked }
 /**
  * R5 and R6: one item for a request that carries no value (the control's default, else the short profile with no
  * seconds), and one per value of the control's options, in their order. The seconds to rely on are the safe value of
- * the profile; `through` gives, for each proxy client measured, the lowest lifetime it measured for that profile.
+ * the profile; `through` is empty: the measured value is pooled over the clients that count (src/core/pooled.ts) and
+ * no client's own lifetime is published apart.
  */
 function lifetimesOf(summary: Summary): LifetimeOf[] {
   const control = retentionControl(summary);
   const of = (value: string | null, asked: Asked): LifetimeOf => {
     const profile = asked.selected ? asked.profile : null;
-    const through = new Map<string, number>();
-    if (profile !== null) {
-      for (const one of summary.cache_lifetime.lifetimes) {
-        if (one.basis !== "measured" || one.retention_profile !== profile || one.client === null || one.client_kind !== "proxy") continue;
-        through.set(one.client, Math.min(through.get(one.client) ?? Infinity, one.lifetime_s));
-      }
-    }
     return {
       asked,
       item: {
@@ -201,7 +199,7 @@ function lifetimesOf(summary: Summary): LifetimeOf[] {
         retention_s: asked.selected ? asked.retention_s : null,
         profile,
         rely_on_s: profile === null ? null : (profile === "short" ? summary.safe.cache_short : summary.safe.cache_long).value,
-        through: [...through].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([client, rely_on_s]) => ({ client, rely_on_s })),
+        through: [],
         ask: value === null ? [] : askOf(control, value),
       },
     };
