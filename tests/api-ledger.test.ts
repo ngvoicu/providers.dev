@@ -138,7 +138,7 @@ describe("api-ledger", () => {
       "/api/v2/entries/acme/vendor%2Fbeta%3Afree",
       "/api/v2/entries?q=a&sort=name&limit=200",
       "/api/v2/entries?limit=201",
-      "/data/v2/abcd1234-2026-12-08T000000.000Z/twins/0.pack",
+      "/DATA/v2/abcd1234-2026-12-08T000000.000Z/openapi.json",
       "/api/v1/meta",
       "/llms.txt",
       "/data/NOTICE.txt",

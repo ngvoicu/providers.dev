@@ -6,10 +6,9 @@ import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bundleCheck, bundleFailureMessage, bundleWarningCommand, countFiles, countLine, countSummary, largestTwinPack, measureBundleDir, stopMessage, twinPackWarningCommand, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
+import { bundleCheck, bundleFailureMessage, bundleWarningCommand, countFiles, countLine, countSummary, measureBundleDir, stopMessage, verdictOf, warningCommand, type BundleSize } from "./lib/count-files.ts";
 import { ROOT } from "./lib/files.ts";
 import { uncoveredFiles, uncoveredMessage } from "./lib/worker-first.ts";
-import { TWIN_PACK_WARN } from "../src/core/twin-packs.ts";
 
 const at = process.argv.indexOf("--dist");
 const dist = at > 0 ? process.argv[at + 1]! : join(ROOT, "dist");
@@ -65,14 +64,13 @@ function bundle(): BundleOutcome {
 }
 
 const count = countFiles(dist);
-const largestPack = largestTwinPack(dist);
 const verdict = verdictOf(count.total);
 const measured: BundleOutcome = verdict === "stop"
   ? { ok: false, skipped: true, reason: "not measured: the build stops" }
   : bundle();
 const size: BundleSize | string = measured.ok ? measured.size : measured.reason;
-console.log(countLine(count, size, largestPack));
-if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size, largestPack));
+console.log(countLine(count, size));
+if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, countSummary(count, size));
 if (measured.ok) {
   const check = bundleCheck(measured.size, publishedEntries());
   for (const warning of check.warnings) {
@@ -92,7 +90,6 @@ if (measured.ok) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n> ${message}\n`);
   process.exitCode = 1;
 }
-if (largestPack !== null && largestPack >= TWIN_PACK_WARN) console.log(twinPackWarningCommand(largestPack));
 if (verdict === "warn") console.log(warningCommand(count.total));
 if (verdict === "stop") {
   const message = stopMessage(count.total);

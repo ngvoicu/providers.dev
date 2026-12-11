@@ -13,7 +13,6 @@ import { FIXED_PAGES } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
-import { isPacked, packOf, packPath, readTwin, TWIN_PACKS } from "../src/core/twin-packs.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -87,6 +86,7 @@ describe("a page whose address another page has", () => {
     expect(existsSync(join(site, "entries/provider-00/lab/model-0.md.html"))).toBe(true);
     expect(existsSync(join(site, "entries/provider-00/lab/model-0.html"))).toBe(true);
     expect(existsSync(join(site, "entries/provider-00/lab/model-0.md"))).toBe(false);
+    expect(existsSync(join(site, "entries/provider-00/lab/model-0.md.md"))).toBe(true);
     expect(existsSync(join(site, "entries/provider-00/model-1.html.html"))).toBe(false);
     expect(readFileSync(join(site, "entries/provider-00/model-1.html"), "utf8")).not.toContain("Model 1 page");
     expect(readFileSync(join(site, "entries/provider-00/Model-3.html"), "utf8")).toContain("Model 3 shouting");
@@ -124,31 +124,15 @@ describe("the built site", () => {
     ]) expect([file, existsSync(join(site, file))]).toEqual([file, false]);
   });
 
-  it("answers every page and twin at its address with its file or packed bytes, as Cloudflare serves the site, and has as many as the publication counts", async () => {
+  it("answers every page and twin at its address with its file, as Cloudflare serves the site, and has as many as the publication counts", async () => {
     const { pages, taken } = sitePages(index);
     expect(pages.length).toBe(FIXED_PAGES.length + meta.counts.providers + meta.counts.models + meta.counts.entries - taken.filter((item) => item.kind === "page").length);
     const served = edge(site);
-    const generation = v2Generation(meta);
-    const packCache = new Map<number, Uint8Array>();
-    const loadPack = (n: number): Uint8Array => {
-      let bytes = packCache.get(n);
-      if (!bytes) {
-        bytes = readFileSync(join(site, packPath(generation, n)));
-        packCache.set(n, bytes);
-      }
-      return bytes;
-    };
     const differ: string[] = [];
     for (const page of pages) {
-      const answer = await served.fetch(new Request(`https://providers.dev${page.address}`));
-      if (answer.status !== 200 || await answer.text() !== readFileSync(join(site, page.file), "utf8")) differ.push(`${page.address}: ${answer.status}`);
-      if (page.twin) {
-        const twinAnswer = await served.fetch(new Request(`https://providers.dev${page.twin.address}`));
-        const expected = isPacked(page.twin.address)
-          ? Buffer.from(readTwin(loadPack(packOf(page.twin.address)), page.twin.address)!.markdown).toString("utf8")
-          : readFileSync(join(site, page.twin.file), "utf8");
-        if (isPacked(page.twin.address) && existsSync(join(site, page.twin.file))) differ.push(`${page.twin.address}: packed twin also written as file`);
-        if (twinAnswer.status !== 200 || await twinAnswer.text() !== expected) differ.push(`${page.twin.address}: ${twinAnswer.status}`);
+      for (const file of page.twin ? [page, page.twin] : [page]) {
+        const answer = await served.fetch(new Request(`https://providers.dev${file.address}`));
+        if (answer.status !== 200 || await answer.text() !== readFileSync(join(site, file.file), "utf8")) differ.push(`${file.address}: ${answer.status}`);
       }
     }
     expect(differ).toEqual([]);
@@ -176,10 +160,9 @@ describe("the built site", () => {
 
   // docs/design/static-at-deploy.md, section 6, "What stays after the switch": the same data built at two instants of
   // one day gives the same files; only the home page and its twin differ, which name the publication.
-  it("gives every file byte-equal when the same data is built at another instant, including twin pack contents, except the home page", async () => {
-    const secondPub = await published(SECOND);
+  it("gives every file byte-equal when the same data is built at another instant, but the home page's and v2's timestamped folder", async () => {
     const again = tempDataDir();
-    await buildSite(secondPub, again, { now: () => new Date(SECOND) });
+    await buildSite(await published(SECOND), again, { now: () => new Date(SECOND) });
     const stable = (dir: string) => files(dir).filter((file) => !file.startsWith("data/v2/"));
     const ours = stable(site);
     expect(stable(again).sort()).toEqual([...ours].sort());
@@ -187,49 +170,6 @@ describe("the built site", () => {
     // _headers and public data files stay byte-equal: the publication time is on the home page, /api/v2/meta, and data/v2/<generation>/.
     expect(ours).toEqual(expect.arrayContaining(["_headers", "llms.txt", "data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks/working-day.json"]));
     expect(differing.sort()).toEqual(["index.html", "index.html.md"]);
-    // The 128 twin packs carry identical bytes across instants even under a new v2 generation folder.
-    const secondMeta = JSON.parse(readFileSync(join(secondPub, "site", "data", "meta.json"), "utf8")) as Meta;
-    const genA = v2Generation(meta);
-    const genB = v2Generation(secondMeta);
-    for (let n = 0; n < TWIN_PACKS; n++) {
-      expect(readFileSync(join(site, packPath(genA, n))).equals(readFileSync(join(again, packPath(genB, n)))), `pack ${n}`).toBe(true);
-    }
-  }, 120_000);
-
-  it("writes 128 packs with empty indexes for unused buckets and matches loose twin files byte-for-byte across all three families", async () => {
-    const pub = await published(FIRST);
-    const looseDir = tempDataDir();
-    await buildSite(pub, looseDir, { now: () => new Date(FIRST), packedTwins: [] });
-    const packedDir = tempDataDir();
-    const allFamilies = ["/entries/", "/providers/", "/models/"];
-    const report = await buildSite(pub, packedDir, { now: () => new Date(FIRST), packedTwins: allFamilies });
-    const { pages } = sitePages(index);
-    const expectedPacked = pages.filter((page) => page.twin && isPacked(page.twin.address, allFamilies));
-    const expectedFiles = pages.filter((page) => page.twin && !isPacked(page.twin.address, allFamilies));
-    expect(report.packed).toBe(expectedPacked.length);
-    expect(report.twins).toBe(expectedFiles.length);
-    expect(report.largest_pack).toBeGreaterThan(0);
-
-    const generation = v2Generation(meta);
-    for (let n = 0; n < TWIN_PACKS; n++) {
-      expect(existsSync(join(packedDir, packPath(generation, n))), `pack ${n}`).toBe(true);
-    }
-    for (const page of expectedPacked) {
-      expect(existsSync(join(packedDir, page.twin!.file)), page.twin!.file).toBe(false);
-      const pack = readFileSync(join(packedDir, packPath(generation, packOf(page.twin!.address))));
-      const found = readTwin(pack, page.twin!.address);
-      expect(found, page.twin!.address).not.toBeNull();
-      expect(Buffer.compare(found!.markdown, readFileSync(join(looseDir, page.twin!.file)))).toBe(0);
-    }
-    // Taken twin (/entries/provider-00/lab/model-0.md) is owned by another entry's HTML page and never enters a pack.
-    const takenAddr = "/entries/provider-00/lab/model-0.md";
-    expect(readTwin(readFileSync(join(packedDir, packPath(generation, packOf(takenAddr)))), takenAddr)).toBeNull();
-    // That entry's own twin (.md.md) IS in its pack.
-    const ownTwin = "/entries/provider-00/lab/model-0.md.md";
-    expect(readTwin(readFileSync(join(packedDir, packPath(generation, packOf(ownTwin)))), ownTwin)).not.toBeNull();
-    for (const page of expectedFiles) {
-      expect(existsSync(join(packedDir, page.twin!.file)), page.twin!.file).toBe(true);
-    }
   }, 120_000);
 });
 
@@ -278,7 +218,6 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   const firstSite = tempDataDir();
   await buildSite(firstPublished, firstSite, { now: firstNow });
   const firstIndex = JSON.parse(readFileSync(join(firstPublished, "site", "data", "index.json"), "utf8")) as Index;
-  const firstMeta = JSON.parse(readFileSync(join(firstPublished, "site", "data", "meta.json"), "utf8")) as Meta;
 
   const entry = (index: Index, ref: string) => index.entries.find((item) => item.ref === ref)!;
   expect(entry(firstIndex, "openai/gpt-stable").effort.default_from).toEqual({ source: "models.dev", date: "2026-11-22", evidence_url: "https://models.dev" });
@@ -294,7 +233,6 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   const secondSite = tempDataDir();
   await buildSite(secondPublished, secondSite, { now: secondNow });
   const secondIndex = JSON.parse(readFileSync(join(secondPublished, "site", "data", "index.json"), "utf8")) as Index;
-  const secondMeta = JSON.parse(readFileSync(join(secondPublished, "site", "data", "meta.json"), "utf8")) as Meta;
 
   expect(entry(secondIndex, "provider-02/lab/model-4").changed["models.dev"]).toBe("2026-11-23");
   expect(entry(secondIndex, "openai/gpt-stable").effort.default_from).toEqual(entry(firstIndex, "openai/gpt-stable").effort.default_from);
@@ -302,12 +240,6 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
 
   const pages = sitePages(firstIndex).pages;
   expect(sitePages(secondIndex).pages.map((page) => page.address).sort()).toEqual(pages.map((page) => page.address).sort());
-  const twinBytes = (site: string, snapshot: Meta, twin: { address: string; file: string }): Buffer => {
-    if (!isPacked(twin.address)) return readFileSync(join(site, twin.file));
-    const found = readTwin(readFileSync(join(site, packPath(v2Generation(snapshot), packOf(twin.address)))), twin.address);
-    if (!found) throw new Error(`Missing packed twin ${twin.address}`);
-    return Buffer.from(found.markdown);
-  };
   const changedPages = new Set(["/entries/provider-02/lab/model-4", "/providers/provider-02/", "/models/lab/model-4/"]);
   const familyPages = pages.filter((page) => page.address.startsWith("/entries/") || page.address.startsWith("/providers/") || page.address.startsWith("/models/"));
   const htmlChanged: string[] = [];
@@ -317,7 +249,7 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
     if (htmlDiffers) htmlChanged.push(page.address);
     expect(htmlDiffers, page.address).toBe(changedPages.has(page.address));
     if (!page.twin) continue;
-    const twinsDiffer = !twinBytes(firstSite, firstMeta, page.twin).equals(twinBytes(secondSite, secondMeta, page.twin));
+    const twinsDiffer = !readFileSync(join(firstSite, page.twin.file)).equals(readFileSync(join(secondSite, page.twin.file)));
     if (twinsDiffer) twinChanged.push(page.twin.address);
     expect(twinsDiffer, page.twin.address).toBe(changedPages.has(page.address));
   }
@@ -326,11 +258,4 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
 
   expect(readFileSync(join(firstSite, "index.html")).equals(readFileSync(join(secondSite, "index.html")))).toBe(false);
   expect(readFileSync(join(firstSite, "index.html.md")).equals(readFileSync(join(secondSite, "index.html.md")))).toBe(false);
-  const changedPacks = [...Array(TWIN_PACKS).keys()].filter((n) =>
-    !readFileSync(join(firstSite, packPath(v2Generation(firstMeta), n))).equals(readFileSync(join(secondSite, packPath(v2Generation(secondMeta), n)))),
-  );
-  const expectedPacks = new Set(
-    familyPages.filter((page) => changedPages.has(page.address) && page.twin && isPacked(page.twin.address)).map((page) => packOf(page.twin!.address)),
-  );
-  expect(changedPacks).toEqual([...expectedPacks].sort((a, b) => a - b));
 }, 120_000);

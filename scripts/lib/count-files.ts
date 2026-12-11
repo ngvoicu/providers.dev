@@ -1,6 +1,7 @@
-// The file count of a build (docs/design/static-at-deploy.md, "The file count"). Cloudflare takes at most 20,000 files
-// per version of a Worker on the Free plan. The count is of the files a deploy would upload: every file under dist/
-// but the three Wrangler reads and does not upload (.assetsignore, _headers, _redirects) and what .assetsignore names.
+// The file count of a build (docs/design/static-at-deploy.md, "The file count"). Cloudflare takes at most 100,000
+// files per version of a Worker on the Workers Paid plan. The count is of the files a deploy would upload: every file
+// under dist/ but the three Wrangler reads and does not upload (.assetsignore, _headers, _redirects) and what
+// .assetsignore names.
 // Each run states the count; from FILES_WARN it warns, and at FILES_STOP the build fails, before any test or deploy.
 import { existsSync, lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, matchesGlob } from "node:path";
@@ -8,11 +9,11 @@ import { gzipSync } from "node:zlib";
 import { PI_CACHE_KEEPER } from "../../src/core/pi-cache-keeper-site.ts";
 import { PROVIMUX } from "../../src/core/provimux-site.ts";
 import { TEAMVSSOLO } from "../../src/core/teamvssolo-site.ts";
-import { TWIN_PACK_STOP, TWIN_PACK_WARN } from "../../src/core/twin-packs.ts";
 
-export const FILES_LIMIT = 20_000;
-export const FILES_STOP = 19_500;
-export const FILES_WARN = 18_000;
+/** Cloudflare's static asset files per Worker version on Workers Paid; the build warns from FILES_WARN and stops at FILES_STOP. */
+export const FILES_LIMIT = 100_000;
+export const FILES_STOP = 95_000;
+export const FILES_WARN = 80_000;
 
 /** The parts a count is stated in. */
 export const PARTS = ["pages", "twins", "data", "product sites", "other"] as const;
@@ -206,33 +207,14 @@ export function bundleFailureMessage(reason: string): string {
   return `The Worker's bundle could not be measured (${reason}). Nothing was deployed: inspect the Wrangler dry-run output or pass --no-bundle only for offline file-count checks ${DESIGN_REF}.`;
 }
 
-const TWIN_PACK_FILE = /^data\/v2\/[^/]+\/twins\/(?:0|[1-9][0-9]*)\.pack$/;
-
-/** The size in bytes of the largest twin pack under `dist`, or null when the build wrote no packs. */
-export function largestTwinPack(dist: string): number | null {
-  let largest: number | null = null;
-  for (const path of uploadedFiles(dist)) {
-    if (!TWIN_PACK_FILE.test(path)) continue;
-    const size = lstatSync(join(dist, path)).size;
-    if (largest === null || size > largest) largest = size;
-  }
-  return largest;
-}
-
-/** The warning from TWIN_PACK_WARN, as a GitHub workflow command. */
-export function twinPackWarningCommand(bytes: number): string {
-  return `::warning title=Twin pack size::Largest twin pack is ${kib(bytes)} (warning from ${kib(TWIN_PACK_WARN)}; build stops at ${kib(TWIN_PACK_STOP)} — raise TWIN_PACKS).`;
-}
-
 /** The line every run writes. */
-export function countLine(count: FileCount, bundle: BundleSize | string, largestPack?: number | null): string {
+export function countLine(count: FileCount, bundle: BundleSize | string): string {
   const parts = PARTS.map((part) => `${part} ${n(count.parts[part])}`).join(", ");
-  const pack = largestPack !== undefined && largestPack !== null ? ` Largest twin pack: ${kib(largestPack)}.` : "";
-  return `File count: ${n(count.total)} files of ${n(FILES_LIMIT)}, ${n(FILES_LIMIT - count.total)} left (${parts}). The Worker's bundle: ${bundleSaid(bundle)}.${pack}`;
+  return `File count: ${n(count.total)} files of ${n(FILES_LIMIT)}, ${n(FILES_LIMIT - count.total)} left (${parts}). The Worker's bundle: ${bundleSaid(bundle)}.`;
 }
 
 /** The run's summary on GitHub, as markdown. */
-export function countSummary(count: FileCount, bundle: BundleSize | string, largestPack?: number | null): string {
+export function countSummary(count: FileCount, bundle: BundleSize | string): string {
   const rows = PARTS.map((part) => `| ${part[0]!.toUpperCase()}${part.slice(1)} | ${n(count.parts[part])} |`);
   return [
     "### File count",
@@ -245,7 +227,6 @@ export function countSummary(count: FileCount, bundle: BundleSize | string, larg
     `| **Total** | **${n(count.total)}** |`,
     "",
     `The Worker's bundle: ${bundleSaid(bundle)}.`,
-    ...(largestPack !== undefined && largestPack !== null ? [`Largest twin pack: ${kib(largestPack)}.`] : []),
     "",
   ].join("\n");
 }
@@ -257,5 +238,5 @@ export function warningCommand(total: number): string {
 
 /** Why the build stops at FILES_STOP: plain words, the count, and that the owner decides. */
 export function stopMessage(total: number): string {
-  return `This build has ${n(total)} files. Cloudflare's Free plan takes ${n(FILES_LIMIT)} per deploy, and this build stops at ${n(FILES_STOP)}. Nothing was deployed: the live site stays as it is. The owner must decide what to do (docs/design/static-at-deploy.md, "The file count").`;
+  return `This build has ${n(total)} files. Cloudflare's Workers Paid plan takes ${n(FILES_LIMIT)} per deploy, and this build stops at ${n(FILES_STOP)}. Nothing was deployed: the live site stays as it is. The owner must decide what to do (docs/design/static-at-deploy.md, "The file count").`;
 }

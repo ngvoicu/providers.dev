@@ -18,8 +18,6 @@ import { siteWorker } from "../worker/app.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { askApi, buildSite, builtPage, depsFrom, type Deps, fetchReturning, fixtureUpstream, ROOT, runPagesOfBuild, tempDataDir, writeAuthored } from "./helpers.ts";
 import { pageFiles } from "../src/core/site-files.ts";
-import { isPacked, packOf, packPath, readTwin } from "../src/core/twin-packs.ts";
-import { v2Generation } from "../src/core/v2/routes.ts";
 
 const shell = `<html><head><title>${MARK.title}</title>${MARK.head}</head><body><nav>${MARK.nav}</nav><main>${MARK.html}</main><footer>${MARK.dataset}</footer></body></html>`;
 const now = () => new Date("2026-11-14T12:00:00Z");
@@ -128,31 +126,11 @@ function checkSitemaps(files: Map<string, string>, meta: Meta, models: number, r
 
 /** The sitemaps a build wrote at the root of its folder. */
 const read = (dir: string) => new Map(readdirSync(dir).filter((name) => SITEMAP_PATH.test(`/${name}`)).map((name) => [name, readFileSync(join(dir, name), "utf8")]));
-/** Every address the sitemaps name that has no page file, or no markdown twin (in its pack when packed, or as a file). */
-const unbuilt = (dir: string, meta: Meta, addresses: readonly string[]): string[] => {
-  const generation = v2Generation(meta);
-  const packs = new Map<number, Uint8Array | null>();
-  const hasPackedTwin = (address: string): boolean => {
-    const n = packOf(address);
-    let pack = packs.get(n);
-    if (pack === undefined) {
-      const file = join(dir, packPath(generation, n));
-      pack = existsSync(file) ? readFileSync(file) : null;
-      packs.set(n, pack);
-    }
-    return pack !== null && readTwin(pack, address) !== null;
-  };
-  return addresses.flatMap((loc) => {
-    const { page, twin } = pageFiles(loc.slice("https://providers.dev".length));
-    const missing: string[] = [];
-    if (!existsSync(join(dir, page.file))) missing.push(page.address);
-    const twinBuilt = isPacked(twin.address)
-      ? !existsSync(join(dir, twin.file)) && hasPackedTwin(twin.address)
-      : existsSync(join(dir, twin.file));
-    if (!twinBuilt) missing.push(twin.address);
-    return missing;
-  });
-};
+/** Every address the sitemaps name that has no page file or no markdown file in the build. */
+const unbuilt = (dir: string, addresses: readonly string[]): string[] => addresses.flatMap((loc) => {
+  const { page, twin } = pageFiles(loc.slice("https://providers.dev".length));
+  return [page, twin].filter((file) => !existsSync(join(dir, file.file))).map((file) => file.address);
+});
 
 describe("sitemaps", () => {
   let site: string;
@@ -164,7 +142,7 @@ describe("sitemaps", () => {
   it("list every page of the publication once, at the canonical address the page itself states, each built with its twin", async () => {
     const files = read(site);
     expect(files).toEqual(sitemapFiles(deps.index as Index));
-    expect(unbuilt(site, deps.meta, [...files.values()].flatMap((text) => (text.includes("<urlset") ? locs(text) : [])))).toEqual([]);
+    expect(unbuilt(site, [...files.values()].flatMap((text) => (text.includes("<urlset") ? locs(text) : [])))).toEqual([]);
     const models = (await (await api("/api/v1/models?limit=1")).json() as { total: number }).total;
     const all = checkSitemaps(files, deps.meta, models);
     // Every address answers 200 with itself as canonical, and is indexed.
@@ -215,7 +193,7 @@ describe("sitemaps", () => {
     expect(meta.counts.models).toBeGreaterThan(0);
     const files = read(built);
     const all = checkSitemaps(files, meta, meta.counts.models, runPagesOfBuild(built).length);
-    expect(unbuilt(built, meta, all)).toEqual([]);
+    expect(unbuilt(built, all)).toEqual([]);
     if (xmllint) for (const name of files.keys()) execFileSync("xmllint", ["--noout", join(built, name)]);
   });
 });

@@ -1,6 +1,10 @@
 # Markdown twins without a file each
 
-Status: proposed on 2026-12-07, for the chief and the owner to decide (the table below). Spec `pdev-dynamic-twins`,
+Status: Retired. On Workers Paid (100,000 static files per version) every markdown twin is emitted directly as a
+plain static file beside its page and served without the Worker; the packs, their build and the Worker's reading of
+them are gone, and remain recoverable from git history. The positive-only `run_worker_first` list of section 5 stays.
+
+History: proposed on 2026-12-07, for the chief and the owner to decide (the table below). Spec `pdev-dynamic-twins`,
 item `PDTW-01`. Written against `main` at `283d4bb`, the dataset `3008841231c61bcf` built on 2026-12-07 (6,825
 entries, 316 providers, 554 models), Wrangler 4.161.0, and Cloudflare's pages as they were served on 2026-12-07.
 Nothing here is built. It follows `docs/design/static-at-deploy.md` and changes two things that note fixed: where a

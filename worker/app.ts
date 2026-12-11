@@ -1,7 +1,6 @@
-// The Worker serves the API and /data/, redirects, product sites, Worker-first pages (passed through from built
-// files), and packed markdown twins read out of 128 private shard files under /data/v2/<generation>/twins/
-// (docs/design/static-at-deploy.md; docs/design/dynamic-markdown-twins.md). Cloudflare serves existing files under the
-// six file-first folders directly without invoking the Worker; missing addresses fall through to the Worker
+// The Worker serves the API and /data/, redirects, product sites, and Worker-first pages (passed through from built
+// files) (docs/design/static-at-deploy.md). Cloudflare serves existing files under the six file-first folders,
+// markdown twins included, directly without invoking the Worker; missing addresses fall through to the Worker
 // (`not_found_handling: "none"`). It renders no page.
 //
 // The API answers from the index in the Worker's own bundle (src/core/bundle.ts), loaded when the isolate starts
@@ -10,16 +9,15 @@
 import { API_CATALOG_TYPE, apiCatalog, CONTENT_SIGNAL, linkHeader, MARKDOWN_TYPE, markdownHref, prefersMarkdown } from "../src/core/agents.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { PUBLICATION_CACHE } from "../src/core/cache-control.ts";
-import { etagMatches, type ApiData, type AssetBinding } from "../src/core/http.ts";
+import type { ApiData, AssetBinding } from "../src/core/http.ts";
 import { isPage, RETRY_AFTER_S, SITE, SITEMAP_PATH, withPublication } from "../src/core/site.ts";
 import { movedToPiCacheKeeper, PI_CACHE_KEEPER } from "../src/core/pi-cache-keeper-site.ts";
 import { isSitePage, siteRoute, type ProductSite } from "../src/core/product-site.ts";
 import { movedToProvimux, PROVIMUX } from "../src/core/provimux-site.ts";
 import { pageRoute } from "../src/core/served-pages.ts";
 import { movedToTeamVsSolo, TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
-import { isPacked, packOf, packPath, readTwin, twinAddress } from "../src/core/twin-packs.ts";
 import { handleCatalogEntries, handlePublicData, handleV2, isV2, retiredV1Response, type readingDirectory } from "../src/core/v2/api.ts";
-import { INTERNAL_CATALOG_ENTRIES, isPrivateV2Asset, isRetiredV1, normalizeAssetPath, v2Generation } from "../src/core/v2/routes.ts";
+import { INTERNAL_CATALOG_ENTRIES, isPrivateV2Asset, isRetiredV1, normalizeAssetPath } from "../src/core/v2/routes.ts";
 import type { Meta } from "../src/core/schema.ts";
 
 export interface Env { ASSETS: AssetBinding }
@@ -129,41 +127,6 @@ async function servedPage(request: Request, env: Env, meta: Meta): Promise<Respo
 }
 
 /**
- * A packed markdown twin's answer (docs/design/dynamic-markdown-twins.md, section 6), or null where the path names
- * none so the caller goes on to `servedPage`. The pack path is built strictly from the bundle's generation and an
- * integer `0..TWIN_PACKS-1` (never visitor text). No Worker cache (`caches.default`) is used.
- */
-async function packedTwin(request: Request, data: ApiData): Promise<Response | null> {
-  const url = new URL(request.url);
-  const twin = twinAddress(url.pathname);
-  if (!twin || !isPacked(twin.address)) return null;
-  if (request.method !== "GET" && request.method !== "HEAD") {
-    return new Response(null, { status: 405, headers: { Allow: "GET, HEAD" } });
-  }
-  const path = packPath(v2Generation(data.meta), packOf(twin.address));
-  const asset = await data.asset(path);
-  if (!asset) throw new Error(`Missing twin pack ${path}.`);
-  const found = readTwin(new Uint8Array(await asset.arrayBuffer()), twin.address);
-  if (!found) return null;
-  if (url.pathname !== twin.address) {
-    return new Response(null, { status: 307, headers: { Location: `${twin.address}${url.search}` } });
-  }
-  const etag = `"${found.etag}"`;
-  const headers = new Headers({
-    "Content-Type": MARKDOWN_TYPE,
-    "Content-Length": String(found.markdown.byteLength),
-    "Cache-Control": PUBLICATION_CACHE,
-    ETag: etag,
-    Link: linkHeader(SITE, [{ href: twin.page, rel: "canonical" }]),
-    "X-Content-Type-Options": "nosniff",
-    "Content-Signal": CONTENT_SIGNAL,
-    "X-Dataset-Version": data.meta.dataset_version,
-  });
-  if (etagMatches(request, etag)) return new Response(null, { status: 304, headers });
-  return new Response(request.method === "HEAD" ? null : found.markdown, { status: 200, headers });
-}
-
-/**
  * The API's data for one request: the bundle, and the build's files through ASSETS. A file missing is null; a read
  * that fails otherwise is an error, answered 503 below.
  */
@@ -253,8 +216,6 @@ async function answer(request: Request, env: Env, bundle: () => BundleData, dire
       return new Response(request.method === "HEAD" ? null : body, { headers });
     }
     if (data) return await handlePublicData(request, snapshot);
-    const twin = await packedTwin(request, snapshot);
-    if (twin) return twin;
     return await servedPage(request, env, snapshot.meta);
   } catch {
     // A temporary failure: 503 with Retry-After, never cached.

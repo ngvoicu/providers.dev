@@ -41,7 +41,7 @@ for path in "/" "/api/v2/meta" "/index.html.md" "/providers/openrouter/index.htm
 done
 ```
 
-Also spot-check an affected entry twin (`/entries/<provider>/<model>.md`) when rolling back a page or pack change.
+Also spot-check an affected entry twin (`/entries/<provider>/<model>.md`) when rolling back a page or twin change.
 Remember that downstream caches may honor the advertised `300s` TTL (`stale-while-revalidate` up to an hour).
 
 ## 4. Revert `main` so `Publish` does not re-deploy the bad commit

@@ -1,5 +1,5 @@
 // The file count of a build (scripts/lib/count-files.ts, scripts/count-files.ts) on made-up folders: what is counted,
-// in which part, and the three ranges: stated only below 18,000, a warning from 18,000, a failed build at 19,500.
+// in which part, and the three ranges: stated only below 80,000, a warning from 80,000, a failed build at 95,000.
 import { spawnSync } from "node:child_process";
 import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -8,8 +8,8 @@ import {
   BUNDLE_CODE_STOP, BUNDLE_CODE_WARN, BUNDLE_GZIP_WARN,
   BUNDLE_LIMIT, BUNDLE_STOP, BUNDLE_WARN, bundleCheck, bundleFailureMessage, bundleLevel, bundleVerdictOf,
   bundleWarningCommand, countFiles, countLine, countSummary, FILES_LIMIT, FILES_STOP, FILES_WARN,
-  foreignInputs, gzipOfModules, ignoredBy, largestTwinPack, measureBundleDir, stopMessage,
-  twinPackWarningCommand, verdictOf, warningCommand, type BundleSize,
+  foreignInputs, gzipOfModules, ignoredBy, measureBundleDir, stopMessage,
+  verdictOf, warningCommand, type BundleSize,
 } from "../scripts/lib/count-files.ts";
 import { ROOT, tempDataDir } from "./helpers.ts";
 
@@ -36,7 +36,7 @@ function run(dir: string): { status: number | null; stdout: string; stderr: stri
 
 describe("the file count", () => {
   it("has its three numbers in one place", () => {
-    expect([FILES_WARN, FILES_STOP, FILES_LIMIT]).toEqual([18_000, 19_500, 20_000]);
+    expect([FILES_WARN, FILES_STOP, FILES_LIMIT]).toEqual([80_000, 95_000, 100_000]);
   });
 
   it("counts what a deploy uploads: not _headers, _redirects, .assetsignore or what it names, and no folder", () => {
@@ -89,31 +89,31 @@ describe("the file count", () => {
     expect(() => ignoredBy("!keep.json", "keep.json")).toThrow(/negated/);
   });
 
-  it("states a count under 18,000 and nothing more; warns from 18,000; fails the build at 19,500 with the count and the owner's decision", { timeout: 120_000 }, () => {
+  it("states a count under 80,000 and nothing more; warns from 80,000; fails the build at 95,000 with the count and the owner's decision", { timeout: 120_000 }, () => {
     const dir = join(tempDataDir(), "dist");
     fillTo(dir, 0, FILES_WARN - 1);
     expect(verdictOf(countFiles(dir).total)).toBe("ok");
     let result = run(dir);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("File count: 17,999 files of 20,000, 2,001 left (pages 17,999, twins 0, data 0, product sites 0, other 0).");
+    expect(result.stdout).toContain("File count: 79,999 files of 100,000, 20,001 left (pages 79,999, twins 0, data 0, product sites 0, other 0).");
     expect(result.stdout).not.toContain("::warning");
-    expect(result.summary).toContain("**17,999 files** of Cloudflare's 20,000 per deploy: 2,001 left.");
+    expect(result.summary).toContain("**79,999 files** of Cloudflare's 100,000 per deploy: 20,001 left.");
 
     fillTo(dir, FILES_WARN - 1, FILES_WARN);
     result = run(dir);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
+    expect(result.stdout).toContain("::warning title=File count::80,000 files of 100,000. The build stops at 95,000.");
 
     fillTo(dir, FILES_WARN, FILES_STOP - 1);
     result = run(dir);
     expect(result.status).toBe(0);
-    expect(result.stdout).toContain("::warning title=File count::19,499 files of 20,000.");
+    expect(result.stdout).toContain("::warning title=File count::94,999 files of 100,000.");
 
     fillTo(dir, FILES_STOP - 1, FILES_STOP);
     result = run(dir);
     expect(result.status).toBe(1);
     expect(result.stdout).not.toContain("::warning");
-    expect(result.stderr).toContain("This build has 19,500 files. Cloudflare's Free plan takes 20,000 per deploy, and this build stops at 19,500. Nothing was deployed: the live site stays as it is. The owner must decide what to do (docs/design/static-at-deploy.md, \"The file count\").");
+    expect(result.stderr).toContain("This build has 95,000 files. Cloudflare's Workers Paid plan takes 100,000 per deploy, and this build stops at 95,000. Nothing was deployed: the live site stays as it is. The owner must decide what to do (docs/design/static-at-deploy.md, \"The file count\").");
     expect(result.stdout).toContain(`::error title=File count::${stopMessage(FILES_STOP)}`);
     expect(result.summary).toContain(`> ${stopMessage(FILES_STOP)}`);
   });
@@ -121,10 +121,10 @@ describe("the file count", () => {
   it("says the same in the log and the summary, the bundle included", () => {
     const count = { total: 1549, parts: { pages: 1, twins: 0, data: 1450, "product sites": 70, other: 28 } };
     const bundle: BundleSize = { bytes: 1_215_713, gzip: 231_150, code: 61_440, data: 1_154_273, foreign: [] };
-    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 20,000, 18,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB gzipped, 60 KiB code).");
+    expect(countLine(count, bundle)).toBe("File count: 1,549 files of 100,000, 98,451 left (pages 1, twins 0, data 1,450, product sites 70, other 28). The Worker's bundle: 1,187 KiB of 65,536 (226 KiB gzipped, 60 KiB code).");
     expect(countSummary(count, bundle)).toContain("| **Total** | **1,549** |");
     expect(countSummary(count, "the dry run of wrangler deploy failed")).toContain("The Worker's bundle: not measured (the dry run of wrangler deploy failed).");
-    expect(warningCommand(18_000)).toBe("::warning title=File count::18,000 files of 20,000. The build stops at 19,500.");
+    expect(warningCommand(80_000)).toBe("::warning title=File count::80,000 files of 100,000. The build stops at 95,000.");
   });
 
   it("gates uncompressed (56/64 MiB), code (96/128 KiB), and node_modules, with soft-only gzip observability warnings", () => {
@@ -204,21 +204,6 @@ describe("the file count", () => {
     expect(measured.bytes).toBe(measured.code + measured.data);
     expect(measured.gzip).toBe(gzipOfModules([repeated, Buffer.from("export default {};\n")]));
     expect(measured.foreign).toEqual(["node_modules/zod/index.js"]);
-  });
-
-  it("reports the largest twin pack in the file-count line and summary when packs exist", () => {
-    const dir = join(tempDataDir(), "dist");
-    write(dir, "entries/p/m.html", "<html></html>");
-    expect(largestTwinPack(dir)).toBeNull();
-    write(dir, "data/v2/gen-1/twins/0.pack", "x".repeat(4096));
-    write(dir, "data/v2/gen-1/twins/127.pack", "x".repeat(12_288));
-    expect(largestTwinPack(dir)).toBe(12_288);
-    const count = countFiles(dir);
-    expect(count).toEqual({ total: 3, parts: { pages: 1, twins: 0, data: 2, "product sites": 0, other: 0 } });
-    const bundle: BundleSize = { bytes: 1_024 * 1024, gzip: 256 * 1024, code: 64 * 1024, data: 960 * 1024, foreign: [] };
-    expect(countLine(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
-    expect(countSummary(count, bundle, 12_288)).toContain("Largest twin pack: 12 KiB.");
-    expect(twinPackWarningCommand(1024 * 1024)).toContain("raise TWIN_PACKS");
   });
 
   it("fails closed when wrangler deploy --dry-run fails unless --no-bundle is passed", () => {

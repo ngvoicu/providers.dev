@@ -221,29 +221,28 @@ export function ledgerRequests(published: string, dist?: string): string[] {
     "/api/v2/unknown-route",
   ]) add(bad);
 
-  // Private /data/v2/** & traversal addresses (scripts/lib/twin-security.ts).
+  // Private /data/v2/** & traversal addresses (tests/twin-security.test.ts).
   for (const priv of [
     "/data/v2/meta.json",
     "/data/v2/examples.json",
     `/data/v2/${gen}/openapi.json`,
-    `/data/v2/${gen}/twins/0.pack`,
-    `/DATA/v2/${gen}/twins/0.pack`,
-    `/data/v2/${gen}/twins/0.pack/`,
-    `/data/v2/${gen}/twins/0.pack%00`,
-    `/data/v2/${gen}/twins/0.pack%3f`,
-    `/data;x/v2/${gen}/twins/0.pack`,
-    `/%64ata/v2/${gen}/twins/0.pack`,
-    `/data%2fv2/${gen}/twins/0.pack`,
-    `//data/v2/${gen}/twins/0.pack`,
-    `/entries/../data/v2/${gen}/twins/0.pack`,
-    `/entries/%2e%2e/data/v2/${gen}/twins/0.pack`,
-    `/entries/..%2fdata/v2/${gen}/twins/0.pack`,
-    `/entries/..%2f..%2fdata/v2/${gen}/twins/0.pack`,
-    `/entries/%2e%2e%2fdata/v2/${gen}/twins/0.pack`,
-    `/entries/%252e%252e/data/v2/${gen}/twins/0.pack`,
-    `/entries/%25252e%25252e/data/v2/${gen}/twins/0.pack`,
-    `/entries/..\\data/v2/${gen}/twins/0.pack`,
-    `/entries/..%5cdata/v2/${gen}/twins/0.pack`,
+    `/DATA/v2/${gen}/openapi.json`,
+    `/data/v2/${gen}/openapi.json/`,
+    `/data/v2/${gen}/openapi.json%00`,
+    `/data/v2/${gen}/openapi.json%3f`,
+    `/data;x/v2/${gen}/openapi.json`,
+    `/%64ata/v2/${gen}/openapi.json`,
+    `/data%2fv2/${gen}/openapi.json`,
+    `//data/v2/${gen}/openapi.json`,
+    `/entries/../data/v2/${gen}/openapi.json`,
+    `/entries/%2e%2e/data/v2/${gen}/openapi.json`,
+    `/entries/..%2fdata/v2/${gen}/openapi.json`,
+    `/entries/..%2f..%2fdata/v2/${gen}/openapi.json`,
+    `/entries/%2e%2e%2fdata/v2/${gen}/openapi.json`,
+    `/entries/%252e%252e/data/v2/${gen}/openapi.json`,
+    `/entries/%25252e%25252e/data/v2/${gen}/openapi.json`,
+    `/entries/..\\data/v2/${gen}/openapi.json`,
+    `/entries/..%5cdata/v2/${gen}/openapi.json`,
     "/site-shell/",
     "/%73ite-shell/",
     "/reference-content/docs/api.json",
@@ -265,7 +264,7 @@ export function ledgerRequests(published: string, dist?: string): string[] {
     "/data/meta.json",
   ]) add(retired);
 
-  // Crawl, notice, licences, packed twin samples.
+  // Crawl, notice, licences, twin samples (files around the Worker: it answers them 404).
   add("/llms.txt");
   add("/data/NOTICE.txt");
   add("/data/LICENSE-models.dev.txt");

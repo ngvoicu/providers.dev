@@ -2,7 +2,9 @@
 
 Status: built. Designed 2026-11-28 against `main` at `bca7339`; tasks 1 to 6 (section 7) live on 2026-11-29. The README
 says how the site is built and served now.
-Updated by `docs/design/dynamic-markdown-twins.md`: dataset markdown twins move into 128 private packs under `/data/v2/<generation>/twins/`, and `wrangler.jsonc` uses a positive-only `run_worker_first` list with `not_found_handling: "none"`.
+Updated by `docs/design/dynamic-markdown-twins.md`: `wrangler.jsonc` uses a positive-only `run_worker_first` list with
+`not_found_handling: "none"`. That note's packed twins are retired: on Workers Paid (100,000 static files per version,
+section 3) every markdown twin is again a plain static file beside its page, served without the Worker.
 
 The other design notes of this repository are in `design/`. This one is at the path its brief named.
 
@@ -29,7 +31,8 @@ this reaches Free's 20,000 files between January and March 2027 and that it then
   answers are passed through from files, never parsed and written again.
 - **A page carries nothing that changes with every publication**: no dataset version, no publication time, no "last
   checked". Those stay on the home page and in `/api/v1/meta`.
-- **The file count is watched** by the build: stated in every run, a warning from 18,000, a failed build at 19,500.
+- **The file count is watched** by the build: stated in every run, a warning from 80,000, a failed build at 95,000
+  (on Workers Paid; 18,000 and 19,500 while the site was on Free).
 - **Data files: 1,449 today, about 1,090 after.** One snapshot, no snapshot folder, no pointer.
 
 Total after, on today's data: **about 16,070 files**, 3,930 under the limit.
@@ -237,6 +240,9 @@ Nothing of the API is dropped. Its structure (`structure/api-v1.json`) does not 
 
 ## 3. Workers Free's limits
 
+The account is on Workers Paid since 2026-12: the Paid column holds, 100,000 static files per version. Requests to
+static files stay free and unmetered, so a page or twin served from a file costs no Worker request.
+
 Cloudflare, "Limits" (`https://developers.cloudflare.com/workers/platform/limits/`, page dated 2026-11-25), read
 2026-11-28:
 
@@ -308,21 +314,24 @@ about 80 files a day at the rate seen, about 44 at the year's average of 600 ent
 
 A batch can move the count fast: +212 entries came in three days (2026-11-22 to 25).
 
+Those were the gates of the Free plan. On Workers Paid they are 80,000, 95,000 and 100,000, and every markdown twin is
+a file again: at 80 files a day from 17,803 files (2026-12-11), the warning is more than two years away.
+
 **The watch** (`scripts/count-files.ts`, the last step of `npm run build`, so it runs in `Publish`, in `Check` and on
 a laptop alike):
 
 - It counts the files under `dist/` that a deploy would upload: all but `_headers`, `.assetsignore` and what
   `.assetsignore` names.
 - Every run states the count: in the log and in the run's summary, with its parts (pages, twins, data, product
-  sites, other), what is left under 20,000, and the size of the Worker's bundle.
-- **From 18,000** it writes a GitHub warning: "N files of 20,000. The build stops at 19,500."
-- **At 19,500** it fails the build, before any test or deploy, with:
+  sites, other), what is left under 100,000, and the size of the Worker's bundle.
+- **From 80,000** it writes a GitHub warning: "N files of 100,000. The build stops at 95,000."
+- **At 95,000** it fails the build, before any test or deploy, with:
 
-  > This build has N files. Cloudflare's Free plan takes 20,000 per deploy, and this build stops at 19,500. Nothing
-  > was deployed: the live site stays as it is. The owner must decide what to do
+  > This build has N files. Cloudflare's Workers Paid plan takes 100,000 per deploy, and this build stops at 95,000.
+  > Nothing was deployed: the live site stays as it is. The owner must decide what to do
   > (docs/design/static-at-deploy.md, "The file count").
 
-- The three numbers are constants in one place: `FILES_LIMIT = 20_000`, `FILES_STOP = 19_500`, `FILES_WARN = 18_000`.
+- The three numbers are constants in one place: `FILES_LIMIT = 100_000`, `FILES_STOP = 95_000`, `FILES_WARN = 80_000`.
 
 What a failed build means: from that run on, no publication goes out, the scheduled runs fail four times a day, and
 the live site keeps the last publication until the owner decides. The import of that run is not committed either,
@@ -441,7 +450,7 @@ export interface BuiltPage { address: string; html: string; markdown: string }
 export function renderPage(address: string, deps: PageDeps): Promise<BuiltPage>;
 
 // scripts/lib/count-files.ts
-export const FILES_LIMIT = 20_000, FILES_STOP = 19_500, FILES_WARN = 18_000;
+export const FILES_LIMIT = 100_000, FILES_STOP = 95_000, FILES_WARN = 80_000;
 export function countFiles(dist: string): { total: number; parts: Record<string, number> };
 ```
 
@@ -467,7 +476,7 @@ deploy. The job's `timeout-minutes` goes from 20 to 30.
 
 ### The workflow
 
-No step is added or removed. `npm run build` does more, and fails at 19,500 files.
+No step is added or removed. `npm run build` does more, and fails at 95,000 files.
 
 - **The scheduled imports**: unchanged. `data/upstream`, `data/sources`, `data/pi` are committed as today.
 - **The deploy gate** (`scripts/lib/deploy-gate.ts`): unchanged but for one rule, for the stale marks (section 1): a

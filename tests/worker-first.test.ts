@@ -18,7 +18,7 @@ describe("worker-first routing gate", () => {
     expect(fileAddresses("404.html").sort()).toEqual(["/404", "/404.html"]);
     expect(fileAddresses("docs/api/index.html").sort()).toEqual(["/docs/api", "/docs/api/", "/docs/api/index.html"]);
     expect(fileAddresses("robots.txt")).toEqual(["/robots.txt"]);
-    expect(fileAddresses("data/v2/gen/twins/0.pack")).toEqual(["/data/v2/gen/twins/0.pack"]);
+    expect(fileAddresses("data/v2/gen/openapi.json")).toEqual(["/data/v2/gen/openapi.json"]);
   });
 
   it("passes when every file outside FILES_FIRST is covered by WORKER_FIRST and ignores _headers/.assetsignore", () => {
@@ -38,7 +38,7 @@ describe("worker-first routing gate", () => {
     write(dir, "evidence/index.html");
     write(dir, "calculator/index.html");
     write(dir, "calculator/index.html.md");
-    write(dir, "data/v2/gen/twins/0.pack");
+    write(dir, "data/v2/gen/openapi.json");
     write(dir, "provimux/index.html");
     write(dir, "site-shell/index.html");
     write(dir, "reference-content/docs/api/index.html");
