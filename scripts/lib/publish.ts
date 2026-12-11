@@ -13,6 +13,7 @@ import { BUNDLE_FILES, bundleParts } from "../../src/core/bundle.ts";
 import { openapi } from "../../src/core/openapi.ts";
 import { facets, listCorrections, listEvaluations } from "../../src/core/resources.ts";
 import { resolve } from "../../src/core/resolve.ts";
+import { PI_CATALOG_URL, piListedBasis } from "../../src/core/resolve/baseline.ts";
 import { layPi, mirror } from "../../src/core/safe.ts";
 import { layCounted } from "../../src/core/reference.ts";
 import {
@@ -253,6 +254,24 @@ export function publish(input: PublishOptions): PublishReport {
       mirror(extension);
     }
   }
+  // An entry added because Pi's catalog lists it for its plan (`piListedBasis`) and not evaluated there rests on Pi
+  // alone: where Pi's part does not pair it (Pi no longer lists it, or Pi's part is unread), the build says so.
+  const piUnpaired: Issue[] = [];
+  for (const addition of additions) {
+    if (addition.access !== "subscription") continue;
+    for (const authored of addition.models) {
+      const model = catalog[addition.id]?.models[authored.id];
+      if (!model || !piListedBasis(authored) || pi.entries.has(`${addition.id}/${authored.id}`)) continue;
+      const extension = ext(model);
+      if (extension.cache.evaluations.length > 0 || extension.limits.measured.length > 0) continue;
+      piUnpaired.push({
+        level: "warning",
+        code: "entry-not-listed",
+        target: `${addition.id}/${authored.id}`,
+        message: `${addition.id}/${authored.id} rests on Pi's catalog listing it for this plan (${PI_CATALOG_URL}), and Pi's part of this build does not list it there. Remove the entry, or evaluate it.`,
+      });
+    }
+  }
   // Pi's statements may have given a referenced entry its safe price: the deprecated counted prices are copied again.
   layCounted(catalog);
   const withPi = (index: Index): Index => {
@@ -265,7 +284,7 @@ export function publish(input: PublishOptions): PublishReport {
   // Each of Pi's providers with the providers.dev providers it is: from Pi's catalog as the fence let it through, the
   // authored table and the import's own match. Nothing of it is written into an entry.
   const piTable = piProviders({ facts: pi.providers, file: piProvidersFile, aliases: piAliases, catalog: new Set(Object.keys(catalog)) });
-  const issues = [...resolved, ...pi.issues, ...piTable.issues];
+  const issues = [...resolved, ...pi.issues, ...piUnpaired, ...piTable.issues];
 
   // The private report is pi's file, so its write goes through the guard, the one use of it in this module, and
   // before meta.json, so that a failure is a warning in it. Beside the published data, not under site/: never

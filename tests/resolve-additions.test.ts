@@ -179,6 +179,31 @@ describe("resolve: an entry added to a subscription has a basis", () => {
     }
   });
 
+  it("adds a model Pi's catalog lists for the plan, opted into on a provider that cites Pi: the API list price as a reference, no cache", () => {
+    const pi: Evidence[] = [{ kind: "listed", url: "https://pi.dev/api/models", date: "2026-12-11", note: "Pi's catalog lists listed-model for vendor." }];
+    const priced = upstream();
+    priced.lab!.models["model-a"]!.cost = { text: { input: { price: 3, cache: { read: 0.15 } }, output: { price: 15 } } };
+    priced.lab!.models["model-a"]!.capabilities = { cache: { implicit: { min_tokens: 4096 } } };
+    const piVendor = (models: AuthoredProvider["models"], cites = true): AuthoredProvider => ({ ...vendor(models), evidence: cites ? [...evidence, ...pi] : evidence });
+    const authored = { id: "listed-model", inherits: "lab/model-a", fields: { capabilities: { reasoning: { supported: true, effort: ["low", "high"] } } }, evidence: pi };
+    const { catalog, issues } = resolve(input([], { upstream: priced, additions: [piVendor([authored])] }));
+    expect(issues.filter((issue) => issue.target.startsWith("vendor/"))).toEqual([]);
+    const model = catalog.vendor!.models["listed-model"]!;
+    expect(model).toMatchObject({ name: "Model A", canonical_id: "lab/model-a", capabilities: { reasoning: { effort: ["low", "high"] } } });
+    expect(ext(model).pricing).toMatchObject({ billing: "reference", reference_ref: "lab/model-a" });
+    expect(summarize("vendor", model, 0, PUBLISHED)).toMatchObject({ price_in: 3, price_out: 15, price_from: "lab/model-a" });
+    // Nothing of the API entry's caching: the plan's cache is unknown until it is evaluated there.
+    expect((model.capabilities as { cache?: unknown }).cache).toBeUndefined();
+    expect(ext(model).cache.documented.modes.implicit.support).toBe("unknown");
+    expect(ext(model).safe.cache_short.value).toBeNull();
+    // The provider opts in by citing Pi's catalog itself; a model naming no API entry is judged by the other rules.
+    for (const provider of [piVendor([authored], false), piVendor([{ id: "listed-model", evidence: pi }])]) {
+      const refused = resolve(input([], { upstream: priced, additions: [provider] }));
+      expect(refused.catalog.vendor!.models["listed-model"]).toBeUndefined();
+      expect(refused.issues).toContainEqual(expect.objectContaining({ level: "error", code: "entry-without-basis", target: "vendor/listed-model" }));
+    }
+  });
+
   it("keeps an entry evaluated on the subscription without a price, and does not judge an API provider's", () => {
     const evaluated = resolve(input([], { additions: [vendor([{ id: "run", inherits: "lab/model-a", evidence: [{ ...evidence[0]!, kind: "measured" }] }])] }));
     expect(evaluated.catalog.vendor!.models.run).toBeDefined();

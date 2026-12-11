@@ -6,13 +6,14 @@ access_basis: >-
   Reached with a Google AI Ultra sign-in on the Gemini API's per-user-quota Interactions endpoint
   (interactions:createPerUserQuota), not with a Gemini API key.
 note: >-
-  Entries are for the models evaluated on this access method. Models that Pi's catalog lists for this plan but that
-  were not evaluated are shown below them, without prices or cache data. Limits and cache behaviour are not copied
-  from the Gemini API entries.
+  Entries are for the models Pi's catalog lists for this plan. Their rates are the Gemini API's list price for the same
+  model, as a reference: the plan's usage is included, not billed per token. Context, output limit, input kinds and
+  reasoning levels are what Pi's catalog states for the plan. Cache behaviour is unknown until it is evaluated on this
+  access method: nothing of the Gemini API entries' caching is copied.
 evidence:
   - kind: listed
     url: https://pi.dev/api/models
-    date: "2026-12-10"
+    date: "2026-12-11"
     note: >-
       Pi's catalog lists google-ai-ultra ("Google AI Ultra plan") with 4 models (gemini-3.5-flash-lite,
       gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon) on api google-interactions at
@@ -23,3 +24,75 @@ evidence:
     note: >-
       Google's sign-in guide linked from Pi's subscription documentation for using Gemini models on the Google AI
       Ultra plan's monthly allowance rather than a billed Gemini API key.
+# The four models Pi's catalog lists for the plan (`piListedBasis` in src/core/resolve/baseline.ts): each names the
+# Gemini API entry whose list price it refers to (`inherits`, which also gives who the model is), and states, as its
+# fields, only what Pi's catalog states for the plan: the input kinds (`input`), the reasoning levels a request sends
+# (the values of `thinkingLevelMap` that are not null) and the endpoint (`api: google-interactions`, `baseUrl`). Pi's
+# context window and output limit (`contextWindow`, `maxTokens`) reach the entries as Pi's own statements when Pi's part
+# is laid, with Pi as their source. No cache field: Pi's catalog states none for the plan, and the Gemini API's are not
+# the plan's. Pi's zero costs are the plan's placeholder, not a price.
+models:
+  - id: gemini-4-neon
+    inherits: google/gemini-4-neon
+    fields:
+      modalities: { input: [text, image] }
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
+      api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
+      recommended_api: interactions
+    evidence:
+      - kind: listed
+        url: https://pi.dev/api/models
+        date: "2026-12-11"
+        note: >-
+          Pi's catalog, provider google-ai-ultra, model gemini-4-neon ("Gemini 4 Neon"): api google-interactions,
+          baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true, thinkingLevelMap off null, minimal
+          null, low "low", medium "medium", high "high", xhigh "xhigh", max null; input text, image; contextWindow
+          1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+  - id: gemini-4-hydrogen
+    inherits: google/gemini-4-hydrogen
+    fields:
+      modalities: { input: [text, image] }
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high, xhigh] } }
+      api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
+      recommended_api: interactions
+    evidence:
+      - kind: listed
+        url: https://pi.dev/api/models
+        date: "2026-12-11"
+        note: >-
+          Pi's catalog, provider google-ai-ultra, model gemini-4-hydrogen ("Gemini 4 Hydrogen"): api
+          google-interactions, baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true,
+          thinkingLevelMap off null, minimal null, low "low", medium "medium", high "high", xhigh "xhigh", max null;
+          input text, image; contextWindow 1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+  - id: gemini-4-carbon
+    inherits: google/gemini-4-carbon
+    fields:
+      modalities: { input: [text, image] }
+      capabilities: { reasoning: { supported: true, effort: [low, medium, high] } }
+      api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
+      recommended_api: interactions
+    evidence:
+      - kind: listed
+        url: https://pi.dev/api/models
+        date: "2026-12-11"
+        note: >-
+          Pi's catalog, provider google-ai-ultra, model gemini-4-carbon ("Gemini 4 Carbon"): api google-interactions,
+          baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true, thinkingLevelMap off null, minimal
+          null, low "low", medium "medium", high "high", xhigh null, max null; input text, image; contextWindow
+          1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.
+  - id: gemini-3.5-flash-lite
+    inherits: google/gemini-3.5-flash-lite
+    fields:
+      modalities: { input: [text, image] }
+      capabilities: { reasoning: { supported: true, effort: [minimal, low, medium, high] } }
+      api: { interactions: { base_url: https://generativelanguage.googleapis.com/v1beta } }
+      recommended_api: interactions
+    evidence:
+      - kind: listed
+        url: https://pi.dev/api/models
+        date: "2026-12-11"
+        note: >-
+          Pi's catalog, provider google-ai-ultra, model gemini-3.5-flash-lite ("Gemini 3.5 Flash-Lite"): api
+          google-interactions, baseUrl https://generativelanguage.googleapis.com/v1beta, reasoning true,
+          thinkingLevelMap off null, minimal "minimal", low "low", medium "medium", high "high", xhigh null, max null;
+          input text, image; contextWindow 1048576; maxTokens 65536; cost input 0, output 0, cacheRead 0, cacheWrite 0.

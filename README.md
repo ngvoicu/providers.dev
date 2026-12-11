@@ -415,6 +415,15 @@ rates are also written to `cost` when they fit the models.dev cost shape. A pric
 not name (any more) is left out with a warning. A model the vendor lists without a price has no entry. Devin's
 priced models are in `data/authored/providers/devin.yaml`.
 
+The third basis is Pi's catalog, opted into model by model (`piListedBasis`): a model whose own evidence is `listed` at
+`https://pi.dev/api/models`, that names the API entry whose list price it refers to (`inherits`) and declares no price,
+on a provider whose own evidence cites Pi's catalog too. Its rates are that API list price as a reference (billing
+included); it takes nothing of the API entry's cache or limits. Its fields state only what Pi's catalog states for the
+plan (input kinds, reasoning levels, endpoint); Pi's context window and output limit reach it as Pi's own statements
+when Pi's part is laid, and its cache stays unknown until it is evaluated there. When Pi's part does not pair such an
+entry (Pi stopped listing it), the build warns (`entry-not-listed`). The Google AI Ultra plan's models are in
+`data/authored/providers/google-ai-ultra.yaml`.
+
 **Devin's models page is a check, not a source** (the owner, 2026-11-30). The Devin prices published are the
 hand-checked ones above, and only those; the page can never change a published price, name or rule. Every
 `npm run build` (so every `Publish` run) reads `https://docs.devin.ai/desktop/models` right after `npm run data`

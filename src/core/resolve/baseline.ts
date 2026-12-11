@@ -43,21 +43,44 @@ export function siteOf(url: string | undefined): string | null {
   }
 }
 
+/** Pi's model catalog: the one address a Pi-listed entry cites (`piListedBasis`). */
+export const PI_CATALOG_URL = "https://pi.dev/api/models";
+
+/**
+ * Whether an entry rests on Pi's catalog listing the model for its plan: `listed` evidence of its own whose address is
+ * Pi's catalog, on an entry that names the API entry whose list price it refers to (`inherits`) and declares no price
+ * of its own. Such an entry has the API list price as a reference, no cache or limit of the API entry, and what Pi's
+ * catalog states laid over it once Pi's part is read (scripts/lib/publish.ts checks there that Pi still lists it).
+ */
+export function piListedBasis(model: Pick<AuthoredModel, "inherits" | "pricing" | "evidence">): boolean {
+  return model.inherits !== undefined && model.pricing === undefined && model.evidence.some((item) => item.kind === "listed" && item.url === PI_CATALOG_URL);
+}
+
 /**
  * Whether an entry providers.dev adds by hand to a subscription provider may exist, and why not. One rule:
  * an entry on a subscription is there because the model was evaluated on it (an evaluation of this provider and id in
  * the measurement file, or `measured` evidence of its own), or because the vendor's own model list names it and the
  * vendor's own page states its price: a `pricing` declaration billed `per_use`, with rules, and `documented` evidence
- * on the site of the provider's `doc`. A model the vendor lists without a price on its own page has no entry; it stays
- * in the listing. Null = the entry may exist. An API provider's added entries are not judged here.
+ * on the site of the provider's `doc`; or because Pi's catalog lists the model for the plan (`piListedBasis`, opted
+ * into model by model on a provider whose own evidence cites Pi's catalog too), with the API list price it names as a
+ * reference. A model the vendor lists without a price on its own page has no entry; it stays in the listing. Null =
+ * the entry may exist. An API provider's added entries are not judged here.
  */
 export function entryBasis(
-  addition: Pick<AuthoredProvider, "id" | "access" | "doc">,
-  model: Pick<AuthoredModel, "id" | "pricing" | "evidence">,
+  addition: Pick<AuthoredProvider, "id" | "access" | "doc" | "evidence">,
+  model: Pick<AuthoredModel, "id" | "inherits" | "pricing" | "evidence">,
   context: { evaluated: boolean; listed: readonly string[] | undefined },
 ): { level: "error" | "warning"; code: "entry-without-basis" | "entry-not-listed"; message: string } | null {
   if (addition.access !== "subscription") return null;
   if (context.evaluated || model.evidence.some((item) => item.kind === "measured")) return null;
+  if (piListedBasis(model)) {
+    if (addition.evidence.some((item) => item.kind === "listed" && item.url === PI_CATALOG_URL)) return null;
+    return {
+      level: "error",
+      code: "entry-without-basis",
+      message: `${addition.id}/${model.id} rests on Pi's catalog (${PI_CATALOG_URL}), and the provider's own evidence does not cite Pi's catalog as listing its models.`,
+    };
+  }
   const site = siteOf(addition.doc);
   const pricing = model.pricing;
   const priced = pricing?.billing === "per_use" && (pricing.rules?.length ?? 0) > 0;
