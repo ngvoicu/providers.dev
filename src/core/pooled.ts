@@ -456,8 +456,10 @@ const droppedBy = (own: Counts, rest: Counts): boolean =>
  * clients. Per window: the timed ages every run of the window checked (an age one run skipped is not common, even where
  * another run of the same client checked it); per client, its hits and checks over those ages against the other
  * clients'. A client is proven lower where one window gives p < `parity_p` and a drop of `parity_drop` or more; its
- * value is then the pooled lifetime of its own runs in the pool. Client id -> that value, keys in code point order; {}
- * = no client is proven lower.
+ * value is then the pooled lifetime of its own runs in the pool, published only where it is below the pool's own
+ * (`safe_s`): a client proven lower is never given a lifetime as long as the route's or longer, so a reader that takes
+ * a client's own value never relies on more than the route's. Client id -> that value, keys in code point order; {}
+ * = no client is proven lower with a lifetime of its own below the pool's.
  */
 export function degradedClients(active: readonly CacheEvaluation[], pool: Pool, documentedS: number | null): Record<string, number> {
   const ids = new Set(pool.evaluation_ids);
@@ -490,5 +492,11 @@ export function degradedClients(active: readonly CacheEvaluation[], pool: Pool, 
       if (droppedBy(own, rest) && belowParity(own, rest)) lower.add(client);
     }
   }
-  return Object.fromEntries([...lower].sort(compareCodePoints).map((client) => [client, poolValue(pooledAges(members.filter((run) => run.client === client)), documentedS).safe_s]));
+  const out: Record<string, number> = {};
+  for (const client of [...lower].sort(compareCodePoints)) {
+    const clientSafe = poolValue(pooledAges(members.filter((run) => run.client === client)), documentedS).safe_s;
+    // Only a strictly shorter lifetime: one at or above the pool's would let the "lower" client rely on more.
+    if (clientSafe < pool.safe_s) out[client] = clientSafe;
+  }
+  return out;
 }

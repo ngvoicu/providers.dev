@@ -1231,6 +1231,74 @@ describe("subscription price_from, cache_proofs, pending notes, disagreements, a
     assertSummaryInvariants(report);
   });
 
+  it("links a pooled cache cell's raw result to the newest run of the pool its value is read from, never to a retired run", () => {
+    // As openai-codex/gpt-6.2-sol: four runs pool into 30 min and name no raw result of their own; a gateway run from
+    // before 22 November 2026 is retired, and its raw result is the proof's first in character order.
+    const retired = makeCacheRun("a-old/GS1", { client: "cliproxyapi", client_label: "groundtruth's probe, through Provimux", client_kind: "proxy", date: "2026-11-17", lifetime_s: 0, first_miss_s: 150, results: [{ kind: "control", age_s: 0, hits: 1, checks: 1, hit_rate_pct: 100 }, { kind: "timed", age_s: 150, hits: 1, checks: 3, hit_rate_pct: 33.33 }] });
+    const own = makeCacheRun("b-own/CX1", { client: "codex-cli", client_label: "OpenAI's Codex CLI", client_kind: "own_client", date: "2026-11-24", lifetime_s: 150 });
+    const gw = makeCacheRun("parity/sol-gw", { client: "agent+cliproxyapi", client_label: "Pi via Provimux", client_kind: "proxy", date: "2026-12-03" });
+    const pi = makeCacheRun("parity/sol-pi", { client: "pi", client_label: "Pi", client_kind: "direct", date: "2026-12-03" });
+    const runs = [gw, pi, own, retired];
+    const row = (run: typeof pi, counts: boolean) => ({
+      client: run.client, label: run.client_label, kind: run.client_kind, date: run.date, seconds: run.lifetime_s!, counts,
+      checks: run.results.reduce((sum, item) => sum + item.checks, 0), hits: run.results.reduce((sum, item) => sum + item.hits, 0), first_miss_s: run.first_miss_s, asked: null,
+    });
+    const entryOf = (met: boolean) => makeEntry(
+      "acme",
+      "pooled-cache",
+      {
+        access: "subscription",
+        controls: {
+          "cache.retention": { support: "unsupported", default: [], options: [] },
+          service_tier: { support: "unknown", default: [], options: null },
+        },
+        cache: {
+          support: "yes",
+          short_profile: "implicit",
+          long_profile: null,
+          profiles: {
+            implicit: {
+              retention_s: null, rely_on_s: 1800, evaluation_count: 4, stamp: { source: "measured", date: "2026-12-03" },
+              documented: { documented: null, status: null, pi: null, pi_standing: "silent" }, measured_with: [], through: {},
+              checks: [row(gw, true), row(pi, true), row(own, true), row(retired, false)], hit_rate_inside: 0.83,
+            },
+          },
+          regimes: [],
+        },
+      },
+      {
+        statements: [
+          { quantity: "cache_short", when: {}, statement: { source: "measured", value: 1800, withheld: false, at_least: false, below: 2700, scope: null, date: "2026-12-03", evidence_url: null, client: null, client_label: null, client_kind: null, evaluation_id: null } },
+        ],
+      },
+      {
+        cache: runs,
+        cache_proofs: [
+          {
+            retention_profile: "short", route: "acme-login", route_label: "Acme login", parameter: null, value: null, met, met_by: met ? [gw.id, pi.id, own.id] : [],
+            clients_present: [{ client: "codex-cli", client_label: "OpenAI's Codex CLI" }], clients_missing: met ? [] : [{ client: "pi", client_label: "Pi" }], not_applicable: [],
+            evaluation_ids: runs.map((run) => run.id),
+          },
+        ],
+      },
+    );
+    const cellOf = (met: boolean) => buildProofReport(
+      { meta: makeMeta(), entries: [entryOf(met)] },
+      ProofScopeSchema.parse({ groups: [{ id: "acme", title: "Acme", entries: [{ ref: "acme/pooled-cache" }] }] }),
+    ).groups[0]!.rows[0]!.cells.cache_short;
+    const unproven = cellOf(false);
+    expect(unproven.status).toBe("explained");
+    expect(unproven.proof?.evidence_urls[0]).toBe(retired.source);
+    // The newest date of the pool, then the highest id: sol-pi, not the retired GS1 the proof lists first.
+    expect(unproven.evidence_url).toBe(pi.source);
+    expect(unproven.date).toBe("2026-12-03");
+    // Proven: the same run, of the statement's date, where the statement names none.
+    const proven = cellOf(true);
+    expect(proven.status).toBe("proved");
+    expect(proven.evidence_url).toBe(pi.source);
+    expect(proven.date).toBe("2026-12-03");
+  });
+
   it("escapes special markdown characters safely and renders byte-identical deterministic output", () => {
     expect(escapeMdCell("A | B\n<script>alert(1)</script>")).toBe("A \\| B &lt;script&gt;alert(1)&lt;/script&gt;");
 

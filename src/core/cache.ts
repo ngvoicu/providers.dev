@@ -306,8 +306,9 @@ export interface CacheLifetimeItem {
   /** Measured: the kind of its client. Null on a documented item, and for a client without a kind. */
   client_kind: ClientKind | null;
   /**
-   * True where the item is measured and one of its evaluations is in the pool its profile's measured lifetime is worked
-   * out from (`activePool`, src/core/pooled.ts). False on every other.
+   * True where the item is measured and one of its evaluations is in an active pool of its profile (`activePool`,
+   * src/core/pooled.ts), of whatever request setting: the measured lifetime comes from the lowest of those pools
+   * (`bindingPool`), so a chosen item of another setting feeds no check into it. False on every other.
    */
   chosen: boolean;
 }
@@ -700,8 +701,8 @@ export function cacheLifetime(
       byCharacters(a.asked_by, b.asked_by) ||
       byCharacters(a.setting_id, b.setting_id),
   );
-  // Which runs pool, per profile (src/core/pooled.ts): an item is chosen where one of its evaluations is in the pool;
-  // the items of the others stay, not chosen.
+  // Which runs pool, per profile (src/core/pooled.ts): an item is chosen where one of its evaluations is in an active
+  // pool, of any request setting, not only the binding one the value comes from; the items of the others stay, not chosen.
   const ofProfile = (profile: RetentionProfile): CacheEvaluation[] => evaluations.filter((evaluation) => evaluation.retention_profile === profile);
   for (const profile of RETENTION_PROFILES) {
     const active = new Set(activePool(ofProfile(profile), access).active.map((evaluation) => evaluation.id));

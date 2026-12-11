@@ -1,5 +1,6 @@
 import type { LifetimeProof } from "../../cache.ts";
 import { exact } from "../../format.ts";
+import { compareCodePoints } from "../../pooled.ts";
 import { lifetimeWords } from "../../safe-view.ts";
 import { runReasons } from "../../render/run-reasons.ts";
 import type { PendingNoteConfig } from "../proof-scope.ts";
@@ -138,6 +139,35 @@ function buildCacheProofDetail(
   };
 }
 
+type CacheRunJSON = V2EvaluationsJSON["cache"][number];
+type CacheProfileJSON = ExpandedV2Entry["entry"]["cache"]["profiles"][string];
+
+/** What a profile's check row (`checks[]`) states of one run, as one text: the published row has no run id. */
+const checkKey = (row: { client: string; kind: string | null; date: string | null; seconds: number; checks: number; hits: number; first_miss_s: number | null; asked: { parameter: string; value: string } | null }): string =>
+  JSON.stringify([row.client, row.kind, row.date, row.seconds, row.checks, row.hits, row.first_miss_s, row.asked?.parameter ?? null, row.asked?.value ?? null]);
+
+/**
+ * The newest run of the pool a profile's measured value is read from (the binding pool): a run of the kind whose check
+ * row the profile marks `counts` (client, kind, date, own lifetime, checks, hits, first miss and lifetime asked, as
+ * src/core/v2/cache.ts writes the row), the newest date first, then the highest id. A run whose row a check not counted
+ * shares is passed over, so a retired run is never taken for a pooled one. Null = no such run.
+ */
+function newestBindingRun(profile: CacheProfileJSON | null, runs: readonly CacheRunJSON[]): CacheRunJSON | null {
+  if (profile === null) return null;
+  const counted = new Set(profile.checks.filter((row) => row.counts).map(checkKey));
+  const other = new Set(profile.checks.filter((row) => !row.counts).map(checkKey));
+  const members = runs.filter((run) => {
+    if (run.lifetime_s === null) return false;
+    const key = checkKey({
+      client: run.client, kind: run.client_kind, date: run.date, seconds: run.lifetime_s,
+      checks: run.results.reduce((sum, item) => sum + item.checks, 0), hits: run.results.reduce((sum, item) => sum + item.hits, 0),
+      first_miss_s: run.first_miss_s, asked: run.parameter && run.value ? { parameter: run.parameter, value: run.value } : null,
+    });
+    return counted.has(key) && !other.has(key);
+  });
+  return members.sort((a, b) => compareCodePoints(b.date, a.date) || compareCodePoints(b.id, a.id))[0] ?? null;
+}
+
 function formatCacheDisplay(lifetimeS: number | null): string {
   if (lifetimeS === null) return "Unknown";
   if (lifetimeS === 0) return "No safe lifetime (0 s)";
@@ -176,7 +206,10 @@ export function buildCacheCell(
   const documentedS = documentedEvidence?.value ?? profile?.documented.documented ?? profile?.retention_s ?? null;
   const source: CellSource | null = profile?.stamp.source ?? primaryStmt?.source ?? null;
   const date: string | null = profile?.stamp.date ?? primaryStmt?.date ?? null;
-  const evidenceUrl: string | null = primaryStmt?.evidence_url ?? proof?.evidence_urls[0] ?? null;
+  // A pooled measured value of several runs names no raw result of its own: the newest run of the pool it is read from
+  // does, never a run left out of the pool (`proof.evidence_urls` holds the proof's runs, retired ones included).
+  const bindingRun = source === "measured" ? newestBindingRun(profile, runsForKind) : null;
+  const evidenceUrl: string | null = primaryStmt?.evidence_url ?? bindingRun?.source ?? proof?.evidence_urls[0] ?? null;
   const providerDocsPage =
     source === "provider-docs" ? matchProviderDocsPage(evidenceUrl, meta.provider_docs, entry.provider) : null;
   const sourceLabel = labelForSource(source, providerDocsPage);
@@ -232,7 +265,8 @@ export function buildCacheCell(
     // Keep finalDate and finalUrl paired to the same measurement record; all qualifying URLs stay in `proof.evidence_urls`.
     if (measuredStmt !== null) {
       finalDate = measuredStmt.date;
-      finalUrl = measuredStmt.evidence_url;
+      // A pooled statement of several runs: the pool's newest run, where it is of the statement's date.
+      finalUrl = measuredStmt.evidence_url ?? (bindingRun !== null && bindingRun.date === measuredStmt.date ? bindingRun.source : null);
     } else {
       finalDate = proof.measured_date ?? date;
       finalUrl = builtProof?.latestRunUrl ?? proof.evidence_urls[0] ?? evidenceUrl;

@@ -634,12 +634,39 @@ describe("degradedClients", () => {
     const binding = bindingPool(pooled.pools)!;
     return degradedClients(activePool(runs, "subscription").active, binding, documentedS);
   };
+  /**
+   * A run of another client from another raw result, in the same pool: no window of its own (one client), it only holds
+   * the pool's lifetime above the lower arm's own, which a client's value must be below to be published.
+   */
+  const lift = (rows: readonly Row[]) => run("other/lift", rows, { client: "direct", source: "https://example.test/results/other/lift.jsonl" });
 
   it("names a client one window proves lower (p < 0.01 and a drop of 0.2 or more), with its own pooled lifetime", () => {
-    const runs = [arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, 6, 6], [300, 0, 6]]), arm("w/pi", "pi", [[0, 1, 1], [150, 6, 6], [300, 6, 6]])];
-    // At 150 and 300: 6/12 against 12/12, p = 0.0069, drop 0.5. The gateway's own pool holds through 150.
+    const runs = [arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, 6, 6], [300, 0, 6]]), arm("w/pi", "pi", [[0, 1, 1], [150, 6, 6], [300, 6, 6]]), lift([[0, 1, 1], [300, 24, 24]])];
+    // At 150 and 300: 6/12 against 12/12, p = 0.0069, drop 0.5. The pool holds through 300 (30 of 36 at 300), the
+    // gateway's own runs through 150.
     expect(fisherLess(6, 12, 12, 12)).toBeLessThan(0.01);
+    expect(bindingPool(pooledLifetime(runs, "subscription", null).pools)!.safe_s).toBe(300);
     expect(degraded(runs)).toEqual({ "agent+cliproxyapi": 150 });
+  });
+
+  it("publishes only a lifetime strictly below the pool's: a client proven lower whose own runs hold as long or longer gets none", () => {
+    // Pi hits every check to 5 min and misses every one after; the gateway misses at 5 min and hits every one after.
+    // Over the five shared timed ages Pi is lower (12/30 against 24/30, p = 0.001665, drop 0.4), but the pool holds only
+    // to 2.5 min (6 of 12 at each older age) and Pi's own runs to 5 min: through.pi = 300 would rely on more than the
+    // route's 150.
+    const ages = [0, 150, 300, 450, 600, 900];
+    const rows = (hits: readonly number[]): Row[] => ages.map((age, at) => [age, hits[at]!, age === 0 ? 1 : 6]);
+    const pi = arm("w/pi", "pi", rows([1, 6, 6, 0, 0, 0]));
+    const gw = arm("w/gw", "gateway", rows([1, 6, 0, 6, 6, 6]));
+    const binding = bindingPool(pooledLifetime([pi, gw], "subscription", null).pools)!;
+    expect(binding.safe_s).toBe(150);
+    expect(fisherLess(12, 30, 24, 30)).toBeCloseTo(0.001665, 6);
+    expect(poolValue(ages.map((age_s, at) => ({ age_s, hits: [1, 6, 6, 0, 0, 0][at]!, checks: age_s === 0 ? 1 : 6 })), null).safe_s).toBe(300);
+    expect(degradedClients(activePool([pi, gw], "subscription").active, binding, null)).toEqual({});
+    // A client whose own runs hold less than the pool is published: Pi misses from 2.5 min on, the pool holds to 15 min.
+    const shorter = [arm("w/pi", "pi", rows([1, 0, 0, 0, 0, 0])), arm("w/gw", "gateway", rows([1, 6, 6, 6, 6, 6])), lift(ages.map((age) => [age, age === 0 ? 1 : 24, age === 0 ? 1 : 24]))];
+    expect(bindingPool(pooledLifetime(shorter, "subscription", null).pools)!.safe_s).toBe(900);
+    expect(degraded(shorter)).toEqual({ pi: 0 });
   });
 
   it("needs the arms to share one source", () => {
@@ -673,7 +700,7 @@ describe("degradedClients", () => {
   it("takes a drop of exactly 0.2 in whole numbers (0.6 − 0.4 is 0.19999999999999996 in floating point)", () => {
     expect(0.6 - 0.4).toBeLessThan(0.2);
     expect(fisherLess(400, 1000, 600, 1000)).toBeLessThan(0.01);
-    const runs = [arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, 400, 1000]]), arm("w/pi", "pi", [[0, 1, 1], [150, 600, 1000]])];
+    const runs = [arm("w/gw", "agent+cliproxyapi", [[0, 1, 1], [150, 400, 1000]]), arm("w/pi", "pi", [[0, 1, 1], [150, 600, 1000]]), lift([[0, 1, 1], [150, 8000, 8000]])];
     expect(degraded(runs)).toEqual({ "agent+cliproxyapi": 0 });
   });
 
@@ -688,10 +715,11 @@ describe("degradedClients", () => {
     // too: 24/30 against 48/48, a drop of exactly 0.2 at p = 1305/564509.
     const a1 = arm("w/a1", "a", [[0, 1, 1], [150, 12, 12], [300, 0, 6]]);
     const b = arm("w/b", "b", [[0, 1, 1], [150, 12, 12], [300, 36, 36]]);
+    const held = lift([[0, 1, 1], [300, 30, 30]]);
     expect(fisherLess(24, 30, 48, 48)).toBeLessThan(0.01);
-    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12]]), b])).toEqual({});
-    // Once a2 checks 300 too, 300 is common: 24/36 against 48/48, p 1.1e-5.
-    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12], [300, 0, 6]]), b])).toEqual({ a: 150 });
+    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12]]), b, held])).toEqual({});
+    // Once a2 checks 300 too, 300 is common: 24/36 against 48/48, p 1.1e-5. The pool holds through 300, a through 150.
+    expect(degraded([a1, arm("w/a2", "a", [[0, 1, 1], [150, 12, 12], [300, 0, 6]]), b, held])).toEqual({ a: 150 });
   });
 
   it("keeps the drop exact past 2^53: 71,285,715/100,000,001 against 91,285,843/100,000,141 drops just under 0.2", () => {

@@ -362,6 +362,53 @@ describe("prompt caching on an entry page", () => {
     expect(html).not.toMatch(/comes from Requests sent through/);
   });
 
+  it("marks Counts only the rows of the setting the value comes from: another setting pooled on its own is For comparison, apart from a retired run (devin/glm-5-3)", () => {
+    // devin/glm-5-3, a login: DV9d (reasoning low, the daemon) holds to 10 min, DV9 (reasoning low alone) every check to
+    // 2 h. Two request settings, two pools: the value is the lower, DV9d's. A gateway run from before 22 November 2026
+    // is retired. v1 `chosen` is true on both pooled rows; only DV9d contributed a check to the value.
+    const modern = { client_kind: "own_client" as const, prompt_tokens: 24_000 };
+    const low = { reasoning: "low" };
+    const daemon = { devin: { process_model: "daemon" }, reasoning: "low" };
+    const dv9 = run("own-clients-2026-11-23/DV9", "devin-cli", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3], [1800, 3, 3], [3600, 3, 3], [7200, 3, 3]], { ...modern, date: "2026-11-23", request_settings: low });
+    const dv9d = run("own-clients-2026-11-24/DV9d", "devin-cli", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3], [900, 0, 3]], { ...modern, date: "2026-11-24", request_settings: daemon });
+    const gateway = run("harness-2026-11-10/H9", "agent+cliproxyapi", "short", [[0, 1, 1], [300, 3, 3], [900, 0, 3]], { date: "2026-11-10", request_settings: low });
+    // Under Other evaluations: an older run of each setting that is pooled without standing for it.
+    const dv8 = run("own-clients-2026-11-22/DV8", "devin-cli", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3]], { ...modern, date: "2026-11-22", request_settings: low, stands: false });
+    const dv8d = run("own-clients-2026-11-22/DV8d", "devin-cli", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3]], { ...modern, date: "2026-11-22", request_settings: daemon, stands: false });
+    const cache = cacheOf(undefined, [dv9, dv9d, gateway, dv8, dv8d], "subscription");
+    const chosen = (id: string): boolean => cache.lifetime.lifetimes.find((item) => item.evaluation_ids.includes(id))!.chosen;
+    expect([dv9.id, dv9d.id, gateway.id].map(chosen)).toEqual([true, true, false]);
+    const html = section(page(cache, "subscription"));
+    const rows = bodies(html);
+    expect(rows[0]).toMatch(/^profile: Short retention Every check hit up to 10 min\. The first miss came at 15 min\. The lowest of 2 settings: devin\.process_model daemon, reasoning low\. Measured · Requests sent through devin-cli · 2026-11-24 /);
+    const row = (id: string): string => rows.find((body) => body.includes(` ${id} `))!;
+    // The setting the value comes from first, marked Counts; the other pooled setting and the retired run after it, quieter.
+    expect(rows.filter((body) => body.startsWith("item measured")).map((body) => body.split(":")[0])).toEqual(["item measured counted", "item measured not-counted", "item measured not-counted"]);
+    expect(row(dv9d.id)).toMatch(/^item measured counted: 10 min 2026-11-24 Requests sent through devin-cli · devin\.process_model daemon, reasoning low Counts /);
+    expect(row(dv9.id)).toMatch(/^item measured not-counted: 2 h 2026-11-23 Requests sent through devin-cli · reasoning low For comparison The value above comes from Requests sent through devin-cli /);
+    expect(row(gateway.id)).toMatch(/^item measured not-counted: 5 min 2026-11-10 Requests sent through agent\+cliproxyapi For comparison /);
+    // Each chip says in its title which it is: the pool of the value, another setting, a run left out of every pool.
+    const item = (id: string): string => html.split("<tbody ").find((part) => part.includes(`<code>${id}</code>`))!;
+    expect(item(dv9d.id)).toContain('<span class="chip counted" title="One of the evaluations the value is pooled from.">Counts</span>');
+    expect(item(dv9.id)).toContain('<span class="chip not-counted" title="Another request setting with a higher pooled lifetime; the lowest setting gives the value.">For comparison</span>');
+    expect(item(gateway.id)).toContain('<span class="chip not-counted" title="Shown for comparison, not pooled into the value: gateway run from before 22 November 2026.">For comparison</span>');
+    expect(item(dv9.id)).not.toContain(">Counts</span>");
+    // Other evaluations: DV8d is in the pool of the value, Counts; DV8 is pooled with DV9's setting only, no mark.
+    const others = html.split('<tbody class="item others">')[1]!.split("</tbody>")[0]!;
+    expect(text(others)).toContain("own-clients-2026-11-22/DV8d 2026-11-22 Counts Lab API key");
+    expect(text(others)).toMatch(/own-clients-2026-11-22\/DV8 2026-11-22 Lab API key/);
+    expect(count(others, ">Counts</span>")).toBe(1);
+    expect(count(html, ">Counts</span>")).toBe(2);
+    // A setting pooled to the same lifetime as the value's: the tie goes to one setting, the one the band names, and the
+    // other's title says the lifetime is the same, not higher.
+    const tie = run(dv9.id, "devin-cli", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3], [900, 0, 3]], { ...modern, date: "2026-11-23", request_settings: low });
+    const tied = section(page(cacheOf(undefined, [tie, dv9d, gateway, dv8, dv8d], "subscription"), "subscription"));
+    expect(bodies(tied)[0]).toContain("The lowest of 2 settings: devin.process_model daemon, reasoning low.");
+    const tiedItem = (id: string): string => tied.split("<tbody ").find((part) => part.includes(`<code>${id}</code>`))!;
+    expect(tiedItem(dv9d.id)).toContain(">Counts</span>");
+    expect(tiedItem(tie.id)).toContain('<span class="chip not-counted" title="Another request setting with the same pooled lifetime; the value comes from one setting, the one named above.">For comparison</span>');
+  });
+
   it("marks Counts an evaluation under Other evaluations that is pooled without standing for its setting, and none that is in no pool", () => {
     const older = run("lab-direct/D1", "direct", "short", [[0, 1, 1], [300, 3, 3], [600, 3, 3]], { stands: false });
     const newer = run("lab-direct/D2", "direct", "short", [[0, 1, 1], [300, 3, 3], [600, 2, 3]], { date: "2026-11-10" });

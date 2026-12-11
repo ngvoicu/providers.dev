@@ -86,15 +86,19 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         (Provimux, with plain requests from groundtruth's probe, or with Pi and its extension pi-provimux on top).
       </li>
       <li>
-        On an entry reached with an API key, only requests sent straight to the provider count. On a subscription login, the vendor's own client counts first; where it measured
-        nothing, requests sent straight to the provider; where none of those either, a proxy. A run in which the vendor's own client reported no cached token on any reply
-        measured nothing: it is no evaluation, and the entry's page says so with its runs. Measurements of the other kinds stay published on the entry's page, marked{" "}
-        <em>For comparison</em> with what sets the value instead, and give no value.
+        On an entry reached with an API key, only requests sent straight to the provider count, for limits and cache lifetimes alike. For a measured limit on a
+        subscription login, the vendor's own client counts first; where it measured nothing, requests sent straight to the provider; where none of those either, a proxy.
+        Measurements of the other kinds stay published on the entry's page, marked <em>For comparison</em> with what sets the value instead, and give no value.
       </li>
       <li>
-        This is decided for each quantity, and for each cache lifetime on its own. Within the kind that counts, the lowest value counts, and the warning names the measurement
-        it is: its client, its date and its raw result. A cache lifetime is pooled instead: on a subscription login every kind of client counts side by side, and the value is
-        read off their checks added together (see <a href="#pooled-lifetime">The pooled lifetime</a>); the warning names the client and the raw result where the pool holds one.
+        For a limit this is decided for each quantity on its own. Within the kind that counts, the lowest value counts, and the warning names the measurement it is: its
+        client, its date and its raw result.
+      </li>
+      <li>
+        A cache lifetime has no such order. On a subscription login the vendor's own client, requests sent straight to the provider and a proxy all count, side by side,
+        and the value is read off their checks added together (see <a href="#pooled-lifetime">The pooled lifetime</a>, which says which runs are pooled and which are
+        left out); the warning names the client and the raw result where the pool holds one. A run in which the vendor's own client reported no cached token on any reply
+        measured nothing: it is no evaluation, and the entry's page says so with its runs.
       </li>
       <li>
         A measured context window is the window the route names, or else the largest input it was seen to accept, below a refusal or read to the end. That one is a lower bound,
@@ -503,7 +507,7 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       every evaluation that counts with the same request, whatever its client (see <a href="#pooled-lifetime">The pooled lifetime</a>). The entry's page lists every
       evaluation, with its client, request settings, counts and raw result. An evaluation that checked no age and whose control hit shows that the prompt was cached and nothing about
       how long: it is listed under <em>Other evaluations</em> and is in no lifetime. An evaluation that counts without being the one that stands for its client and setting is
-      listed there too, marked <em>Counts</em> where it is pooled.
+      listed there too, marked <em>Counts</em> where it is in the pool the value is read from.
     </p>
     <p>
       Every number on these pages is in the API as published, counts, percentages and lifetimes alike; a page formats it and works out nothing of its own.
@@ -561,9 +565,10 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> says first, for each retention profile whose value is
       measured, what that value rests on: where every pooled check hit up to the value, that and the age of the pool's first miss; where some missed, how many of the pooled
       checks hit up to the value, over how many evaluations, and up to which age every one of them hit; then the client that measured it, or how many evaluations and clients
-      were pooled, and the date. It then lists the lifetime each client held with each request setting, with its checks and its results by age: those pooled into the value
-      first, marked <em>Counts</em>; then the others, marked <em>For comparison</em>, with why they are not pooled (replaced by a newer run, a prompt below 10,000 tokens, a
-      gateway run from before 22 November 2026, not sent straight to the provider) and the client or source the value comes from instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and
+      were pooled, and the date. It then lists the lifetime each client held with each request setting, with its checks and its results by age: those in the pool the value
+      is read from first, marked <em>Counts</em>; then the others, marked <em>For comparison</em>, with why: another request setting, pooled on its own to the same
+      lifetime or a higher one (the value comes from one setting, the lowest), or why they are not pooled (replaced by a newer run, a prompt below 10,000 tokens, a gateway run from before 22 November 2026,
+      not sent straight to the provider), and the client or source the value comes from instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and
       with the runs and raw results it rests on, a vendor's own client whose runs reported no cached token (the Devin CLI on Devin's GPT models, where Pi through Provimux reads
       cache hits on the same account), and the one lifetime a provider serves a model with (Devin serves the 5-minute cache on its Claude models). Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
       are in the hover text and in the API.

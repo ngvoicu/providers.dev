@@ -3,7 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildProofReport, DEFAULT_PROOF_SCOPE, renderProofReportMarkdown, type ProofReport } from "../src/core/v2/proof-report.ts";
+import { buildProofReport, DEFAULT_PROOF_SCOPE, renderProofReportMarkdown, type ExpandedV2Entry, type ProofReport } from "../src/core/v2/proof-report.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { ROOT } from "./helpers.ts";
 import { assertSummaryInvariants, FORBIDDEN_WORDS } from "./proof-report-fixtures.ts";
@@ -153,6 +153,30 @@ describe("integration against locally built data/published/v2 dataset", () => {
     for (const row of noneDoc) {
       expect(row.cells.cache_long.status, row.ref).toBe("explained");
       expect(row.cells.cache_long.display_value, row.ref).toBe("None documented");
+    }
+  });
+
+  it("links a pooled cache cell's raw result to a run of the pool its value is read from, never to a retired run", () => {
+    const entries = dataset.entries as ReadonlyMap<string, ExpandedV2Entry>;
+    // openai-codex/gpt-6.2-sol and gpt-6-luna: four runs pool into 30 min; GS1 and CL4 (gateway runs from before
+    // 22 November 2026) are retired, though each is the first raw result of its proof in character order.
+    for (const [ref, retired, newest] of [
+      ["openai-codex/gpt-6.2-sol", "logins-gpt-6-2-2026-11-17/GS1", "parity-2026-12-03-codex-sol-gw/sol-pi"],
+      ["openai-codex/gpt-6-luna", "logins-long-2026-11-17/CL4", "parity-2026-12-02-codex/luna-pi"],
+    ] as const) {
+      const cell = byRef.get(ref)!.cells.cache_short;
+      const record = entries.get(ref)!;
+      const runs = record.evaluations.cache;
+      const source = (id: string): string => runs.find((run) => run.id === id)!.source;
+      expect(cell.source, ref).toBe("measured");
+      expect(cell.proof?.evidence_urls[0], ref).toBe(source(retired));
+      expect(cell.evidence_url, ref).not.toBe(source(retired));
+      expect(cell.evidence_url, ref).toBe(source(newest));
+      // The run it names is one the profile marks as counting, of the value's date.
+      const run = runs.find((item) => item.id === newest)!;
+      const profile = record.entry.cache.profiles[record.entry.cache.short_profile!]!;
+      expect(profile.checks.some((row) => row.counts && row.client === run.client && row.date === run.date), ref).toBe(true);
+      expect(cell.date, ref).toBe(run.date);
     }
   });
 

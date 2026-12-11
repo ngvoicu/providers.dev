@@ -226,7 +226,7 @@ const noteRow = (run: CacheEvaluation, columns: readonly Column[]): string =>
 /**
  * One evaluation under its lifetime: the run, its settings, the raw result, and its own results by age; then its note,
  * on a row of its own. Both are out of sight until the lifetime is opened; an evaluation in no lifetime is always shown,
- * and marked Counts where it is in a pool all the same (`chip`).
+ * and marked Counts where it is in the pool the value is read from all the same (`chip`).
  */
 function runRow(run: CacheEvaluation, today: Today, columns: readonly Column[], chip = ""): string {
   const settings = settingsText(run.request_settings);
@@ -266,11 +266,24 @@ function retiredWords(why: RetiredWhy, access: Summary["access"]): string {
   }
 }
 
+/** The title of a row whose evaluations are pooled, under another request setting than the one the value comes from. */
+const OTHER_SETTING_TITLE = "Another request setting with a higher pooled lifetime; the lowest setting gives the value.";
+
+/** The same, where that setting's pooled lifetime equals the value: the tie went to the setting the band names. */
+const SAME_SETTING_TITLE = "Another request setting with the same pooled lifetime; the value comes from one setting, the one named above.";
+
 /**
- * The chip of a row shown for comparison, its title naming why none of its evaluations is in the pool (`retired` of
- * `pooledLifetime`). The page decides nothing: it reads the reasons the pool gives.
+ * The chip of a row shown for comparison, none of whose evaluations is in the pool the value is read from (`binding`):
+ * where one of them is in another pool of the profile (another request setting, pooled on its own), its title says
+ * so; else it names why none is pooled (`retired` of `pooledLifetime`). The page decides nothing: it reads the pools
+ * and the reasons `pooledLifetime` gives.
  */
-function forComparison(ids: readonly string[], pooled: Pooled, access: Summary["access"]): string {
+function forComparison(ids: readonly string[], pooled: Pooled, binding: Pool | null, access: Summary["access"]): string {
+  const other = pooled.pools.find((pool) => pool !== binding && pool.evaluation_ids.some((id) => ids.includes(id)));
+  if (other) {
+    const title = binding !== null && other.safe_s === binding.safe_s ? SAME_SETTING_TITLE : OTHER_SETTING_TITLE;
+    return `<span class="chip not-counted" title="${e(title)}">For comparison</span>`;
+  }
   const whys = [...new Set(pooled.retired.filter((run) => ids.includes(run.id)).map((run) => retiredWords(run.why, access)))];
   const title = `Shown for comparison, not pooled into the value${whys.length > 0 ? `: ${andList(whys)}` : ""}.`;
   return `<span class="chip not-counted" title="${e(title)}">For comparison</span>`;
@@ -282,16 +295,22 @@ export const FOR_COMPARISON_LIMIT = '<span class="chip not-counted" title="Publi
 interface ProfileValue {
   /** The profile's pools and the runs left out of them (`pooledLifetime`). */
   pooled: Pooled;
+  /** The pool the value is read from (`bindingPool` of `pooled.pools`): the lowest of them. Null = none. */
+  binding: Pool | null;
   /** The entry's access, which says why a run's kind is left out. */
   access: Summary["access"];
   /** The line under an evaluation shown for comparison. */
   from: string;
 }
 
+/** Whether one of a row's evaluations is in the pool the value is read from: the row is then marked Counts. */
+const inBinding = (ids: readonly string[], binding: Pool | null): boolean => binding !== null && ids.some((id) => binding.evaluation_ids.includes(id));
+
 /**
  * The lifetime one client held with one request setting, on one row: the lifetime and its date, the client and whether
- * it counts (`chosen`: Counts, else For comparison and why it is not pooled), the setting where one was sent, the first
- * miss and the checks, and its results by age. The row opens onto the rest, out of sight until then: the ages it was tested from and those without a column, then each
+ * it counts (one of its evaluations is in the pool the value is read from: Counts; else For comparison, and why: another
+ * request setting pooled on its own, or why it is not pooled; `chosen` is true on both kinds of pooled row), the setting
+ * where one was sent, the first miss and the checks, and its results by age. The row opens onto the rest, out of sight until then: the ages it was tested from and those without a column, then each
  * evaluation with its settings, raw result, own results by age and note.
  */
 function itemRows(item: CacheLifetimeItem, siblings: readonly CacheLifetimeItem[], evaluations: readonly CacheEvaluation[], value: ProfileValue, today: Today, columns: readonly Column[]): string {
@@ -310,34 +329,38 @@ function itemRows(item: CacheLifetimeItem, siblings: readonly CacheLifetimeItem[
   const more = [sent ? "" : "No lifetime asked for", item.tested_from_s === null ? "No timed check" : `Tested from ${span(item.tested_from_s)}`, e(other)].filter(Boolean).join(" · ");
   const notes = runs.filter((run) => run.note).length;
   const opens = `${plural(item.evaluations, "evaluation")} · ${notes === 0 ? "" : notes === 1 ? "note and " : "notes and "}raw result${runs.length > 1 ? "s" : ""}`;
-  const chip = item.chosen ? COUNTS : forComparison(item.evaluation_ids, value.pooled, value.access);
-  const from = item.chosen ? "" : `<div class="hint value-from">${value.from}</div>`;
+  const counts = inBinding(item.evaluation_ids, value.binding);
+  const chip = counts ? COUNTS : forComparison(item.evaluation_ids, value.pooled, value.binding, value.access);
+  const from = counts ? "" : `<div class="hint value-from">${value.from}</div>`;
   const what = `<strong class="client">${e(item.client_label ?? item.client ?? "")}</strong>${setting} ${chip}${from}<div class="hint">${[sent, miss, checks].filter(Boolean).join(" · ")}</div>${unchecked}<details class="runs"><summary>${opens}</summary></details>`;
   const results = item.results ?? [];
-  return `<tbody class="item measured${item.chosen ? " counted" : " not-counted"}"><tr>${lifetimeHead(item, newer, today)}<td class="through" data-label="Client">${what}</td>${heatCells(results, columns)}</tr><tr class="run-more"><td colspan="${2 + columns.length}">${more}</td></tr>${runs.map((run) => runRow(run, today, columns)).join("")}</tbody>`;
+  return `<tbody class="item measured${counts ? " counted" : " not-counted"}"><tr>${lifetimeHead(item, newer, today)}<td class="through" data-label="Client">${what}</td>${heatCells(results, columns)}</tr><tr class="run-more"><td colspan="${2 + columns.length}">${more}</td></tr>${runs.map((run) => runRow(run, today, columns)).join("")}</tbody>`;
 }
 
 /**
  * The cache evaluations of an entry, one table for all. Per retention profile: first what its value rests on, where a
- * measurement gives it; then the lifetime each client held with each request setting, one short row each, those whose
- * evaluations are pooled into the value (`chosen`) first, marked Counts, then the others marked For comparison, with
- * why they are not pooled and what sets the value instead, and drawn quieter. The pools are `pooledLifetime`'s
- * (src/core/pooled.ts), read for display only: the value they rest on is the API's. A row opens onto its evaluations,
- * their notes and raw results; an evaluation in no row that is pooled all the same is marked Counts under Other
- * evaluations. Both profiles on every entry. The age columns are the published ones (`cache_ages_s` of /api/v1/meta). What the ages and the cells are is said to a screen reader by the heading over
+ * measurement gives it; then the lifetime each client held with each request setting, one short row each, those with an
+ * evaluation in the pool the value is read from (`bindingPool`) first, marked Counts, then the others marked For
+ * comparison, with why (another request setting with a pooled lifetime of its own, or why they are not pooled) and what
+ * sets the value instead, and drawn quieter. `chosen` is wider: it is true on every row with an evaluation in any pool
+ * of the profile. The pools are `pooledLifetime`'s (src/core/pooled.ts), read for display only: the value they rest on
+ * is the API's. A row opens onto its evaluations, their notes and raw results; an evaluation in no row that is in the
+ * pool the value is read from all the same is marked Counts under Other evaluations. Both profiles on every entry. The age columns are the published ones (`cache_ages_s` of /api/v1/meta). What the ages and the cells are is said to a screen reader by the heading over
  * the ages, and in sight by the legend under the table: one sample cell and its words.
  */
 export function evaluationsTable(cache: EntryCache, safe: Record<RetentionProfile, SafeValue>, access: Summary["access"], today: Today, ages: CacheAges): string {
   const record = cache.lifetime;
   const columns = columnsOf(ages);
-  // Every evaluation in a pool of either profile: under Other evaluations, such a one is marked Counts.
+  // Every evaluation in the pool either profile's value is read from: under Other evaluations, such a one is marked Counts.
   const inPool = new Set<string>();
   const body = RETENTION_PROFILES.map((profile) => {
     const measured = record.lifetimes.filter((item) => item.retention_profile === profile && item.basis === "measured");
-    const ordered = [...measured.filter((item) => item.chosen), ...measured.filter((item) => !item.chosen)];
     const pooled = pooledLifetime(cache.evaluations.filter((run) => run.retention_profile === profile), access, record[profile].documented_s);
-    for (const pool of pooled.pools) for (const id of pool.evaluation_ids) inPool.add(id);
-    const value: ProfileValue = { pooled, access, from: valueFrom(safe[profile], "The value", today) };
+    const binding = bindingPool(pooled.pools);
+    for (const id of binding?.evaluation_ids ?? []) inPool.add(id);
+    const counts = (item: CacheLifetimeItem): boolean => inBinding(item.evaluation_ids, binding);
+    const ordered = [...measured.filter(counts), ...measured.filter((item) => !counts(item))];
+    const value: ProfileValue = { pooled, binding, access, from: valueFrom(safe[profile], "The value", today) };
     const findings = cache.findings.filter((finding) => finding.retention_profile === profile);
     const proofs = record.proofs.filter((proof) => proof.retention_profile === profile);
     return profileRow(profile, ordered, cache.evaluations, safe[profile], access, columns, today, pooled, findings, proofs) + ordered.map((item) => itemRows(item, measured, cache.evaluations, value, today, columns)).join("");
