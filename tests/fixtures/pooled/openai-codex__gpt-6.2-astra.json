@@ -1,0 +1,441 @@
+{
+  "entry": "openai-codex/gpt-6.2-astra",
+  "profile": "implicit",
+  "retention_profile": "short",
+  "access": "subscription",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "agent-gateway-2026-11-27/A2",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "agent+cliproxyapi",
+      "client_label": "Pi with pi-provimux, through Provimux",
+      "date": "2026-11-27",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 2,
+          "hit_rate_pct": 50
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2100,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 3300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3900,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        }
+      ],
+      "late_excluded": 0,
+      "note": "Continues A1, whose control was cold: its control counts here, so the chain's control is 1 of 2. Ages 25, 35, 55 and 65 minutes and 2 hours, around the documented 30 minutes; not from 2.5 minutes. Warm at random from 35 minutes on. Each sample its own session and block, resumed once; a check counts only when one login of the intended kind answered its priming and itself (answered_by holds the labels of the gateway's account markers).",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/agent-gateway-2026-11-27/A2.jsonl",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": "1.6.0",
+        "pi_extension": "pi-provimux",
+        "pi_provimux": "105.0.7",
+        "provimux": "8.1.7-pmx.3",
+        "cliproxyapi": null,
+        "transport": "sse",
+        "cache_warming": "off"
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 0,
+      "tested_from_s": 1500,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7b4908b4d0bf",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 2870,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "old_gateway: through Provimux 8.1.7-pmx.3, older than 8.1.8",
+          "size_below_realistic: 2,870 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through codex-cli meets the bar",
+          "client_missing: no run through pi meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "logins-gpt-6-2-2026-11-17/GA1",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "cliproxyapi",
+      "client_label": "groundtruth's probe, through Provimux",
+      "date": "2026-11-17",
+      "request_settings": {},
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "plain probe 0.3.3 through CLIProxyAPI (build ngvoicu-local-4c071f30, process of 18:38:51 local), made as logins-2026-11-17/LC3 (no option, 2,500-token prefix, standard schedule, 3 samples per age, 2 primes at a time), pinned to the Codex login by a temporary alias probe/gpt-6.2-astra on that login only (/v1/models?include=accounts lists only the Codex login for it; the plain id also has an OpenAI API key); every answer's X-CPA-AUTH-KIND was oauth. Unlike LC3: no large request went to the login before or during the run, and the two models were not primed at the same moment (Astra started once Sol had finished priming); the login's request counter rose by exactly the runs' own requests, so nothing else used it meanwhile, and the OpenAI API key's stayed at 0. Released by OpenAI on 2026-11-17. The published 0 means that there is no tested age through which every check hit, not that this route does not cache. GS1 and GA1 each missed 1 of 3 at 2.5 minutes (LC1, LC3 and LC4 had missed there too that afternoon): early misses also occurred without a large request before the priming and without two models priming at once. That does not rule out every kind of load, and it says nothing certain about the misses of the earlier models. Their cause is not established.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/logins-gpt-6-2-2026-11-17/GA1-2026-11-17T21-27-51.json",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": "0.3.3",
+        "client": null,
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 150,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "d827049039f8",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": null,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_a_client_people_use: cliproxyapi is not a client people use on codex-subscription (only codex-cli, pi, pi+cliproxyapi)",
+          "before_2026-11-24: measured on 2026-11-17",
+          "old_gateway: through CLIProxyAPI (before Provimux, 2026-11-22)",
+          "versions_not_recorded: provimux",
+          "size_not_established: the run records its control's priming at 2,750 tokens; its checks' prompts at 2,653 to 2,725 tokens; not its samples' primings (the TypeScript probe writes no usage for them), so the size its samples were primed at is not established",
+          "client_missing: no run through codex-cli meets the bar",
+          "client_missing: no run through pi meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "own-clients-2026-11-23/CX2",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "codex-cli",
+      "client_label": "OpenAI's Codex CLI",
+      "date": "2026-11-23",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 14400,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 28800,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 43200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "37 of 51 timed checks warm: every check warm through 20 minutes, 2 of 3 at 25 minutes, 3 of 3 at 2 hours, all three cold at 4, 8 and 12 hours. The first night's harness recorded wall-clock ages only.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/own-clients-2026-11-23/CX2.jsonl",
+      "client_kind": "own_client",
+      "tools": {
+        "probe": null,
+        "client": "0.171.0",
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 1200,
+      "first_miss_s": 1500,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 24248,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "before_2026-11-24: measured on 2026-11-23",
+          "client_missing: no run through codex-cli meets the bar",
+          "client_missing: no run through pi meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}

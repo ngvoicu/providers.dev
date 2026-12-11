@@ -1,0 +1,231 @@
+{
+  "entry": "devin/kimi-k3",
+  "profile": "implicit",
+  "retention_profile": "short",
+  "access": "subscription",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "cpa-8.0.53/D6",
+      "route": "devin",
+      "route_label": "Devin subscription",
+      "client": "cliproxyapi",
+      "client_label": "groundtruth's probe, through Provimux",
+      "date": "2026-11-04",
+      "request_settings": {},
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 0,
+          "checks": 1,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": null,
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/cpa-8.0.53/D6-2026-11-04T17-57-56.json",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": "0.1.0",
+        "client": null,
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 0,
+      "tested_from_s": null,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "d827049039f8",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": null,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_a_client_people_use: cliproxyapi is not a client people use on devin (only devin-cli, pi+cliproxyapi)",
+          "before_2026-11-24: measured on 2026-11-04",
+          "old_gateway: through CLIProxyAPI (before Provimux, 2026-11-22)",
+          "versions_not_recorded: provimux",
+          "stopped_at_cold_control: its control did not meet the warm threshold, so it ended there and primed no sample",
+          "client_missing: no run through devin-cli meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "own-clients-2026-11-23/DV15",
+      "route": "devin",
+      "route_label": "Devin subscription",
+      "client": "devin-cli",
+      "client_label": "The Devin CLI",
+      "date": "2026-11-23",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": null,
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/own-clients-2026-11-23/DV15.jsonl",
+      "client_kind": "own_client",
+      "tools": {
+        "probe": null,
+        "client": "3000.14.30821",
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 3000,
+      "first_miss_s": 3600,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 20452,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "before_2026-11-24: measured on 2026-11-23",
+          "size_below_realistic: 20,452 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through devin-cli meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}

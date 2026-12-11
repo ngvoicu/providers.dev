@@ -1,0 +1,288 @@
+{
+  "entry": "devin/deepseek-v4-1-flash-1017",
+  "profile": "implicit",
+  "retention_profile": "short",
+  "access": "subscription",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "devin-repeat-2026-11-10/D8r",
+      "route": "devin",
+      "route_label": "Devin subscription",
+      "client": "agent+cliproxyapi",
+      "client_label": "Pi with pi-provimux, through Provimux",
+      "date": "2026-11-10",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 5,
+          "checks": 5,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 5,
+          "checks": 5,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 5,
+          "checks": 5,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 5,
+          "checks": 5,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 5,
+          "checks": 5,
+          "hit_rate_pct": 100
+        }
+      ],
+      "late_excluded": 0,
+      "note": "5 samples per age, primed and checked within seconds of each other, so they are not independent",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/devin-repeat-2026-11-10/D8r.jsonl",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": null,
+        "pi_extension": "pi-cliproxyapi-provider",
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": "8.0.53",
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 7200,
+      "first_miss_s": null,
+      "tested_from_s": 300,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "9536ad471ff2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 13627,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "before_2026-11-24: measured on 2026-11-10",
+          "old_gateway: through CLIProxyAPI 8.0.53, before Provimux",
+          "versions_not_recorded: pi, pi_provimux",
+          "size_below_realistic: 13,627 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through devin-cli meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "own-clients-2026-11-23/DV8",
+      "route": "devin",
+      "route_label": "Devin subscription",
+      "client": "devin-cli",
+      "client_label": "The Devin CLI",
+      "date": "2026-11-23",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 14400,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 28800,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 43200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "27 of 51 timed checks warm, mixed from 2.5 minutes (1 of 3), none at 7.5 minutes, 2 of 3 at 4 hours, all three cold at 8 and 12 hours: intermittent, the samples do not support a single expiry time. The first night's harness recorded wall-clock ages only.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/own-clients-2026-11-23/DV8.jsonl",
+      "client_kind": "own_client",
+      "tools": {
+        "probe": null,
+        "client": "3000.14.30821",
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 150,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 21297,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "before_2026-11-24: measured on 2026-11-23",
+          "size_below_realistic: 21,297 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through devin-cli meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}

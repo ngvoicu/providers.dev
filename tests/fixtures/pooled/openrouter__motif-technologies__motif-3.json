@@ -1,0 +1,168 @@
+{
+  "entry": "openrouter/motif-technologies/motif-3",
+  "profile": "implicit",
+  "retention_profile": "short",
+  "access": "api",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "openrouter-2026-11-18/motif-technologies--motif-3",
+      "route": "openrouter",
+      "route_label": "OpenRouter API key",
+      "client": "direct",
+      "client_label": "groundtruth's probe, straight to the provider",
+      "date": "2026-11-18",
+      "request_settings": {},
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        }
+      ],
+      "late_excluded": 0,
+      "note": null,
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/openrouter-2026-11-18/motif-technologies--motif-3-2026-11-18T09-48-31.json",
+      "client_kind": "direct",
+      "tools": {
+        "probe": "0.3.4",
+        "client": null,
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 150,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "d827049039f8",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": null,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_a_client_people_use: direct is not a client people use on openrouter (only pi, pi+cliproxyapi)",
+          "before_2026-11-24: measured on 2026-11-18",
+          "size_not_established: the run records its control's priming at 2,196 tokens; its checks' prompts at 2,158 to 2,227 tokens; not its samples' primings (the TypeScript probe writes no usage for them), so the size its samples were primed at is not established",
+          "client_missing: no run through pi meets the bar",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}

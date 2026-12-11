@@ -1,0 +1,648 @@
+{
+  "entry": "openai-codex/gpt-6-luna",
+  "profile": "implicit",
+  "retention_profile": "short",
+  "access": "subscription",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "gpt6-2026-11-11/G2",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "agent+cliproxyapi",
+      "client_label": "Pi with pi-provimux, through Provimux",
+      "date": "2026-11-11",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": null,
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/gpt6-2026-11-11/G2.jsonl",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": null,
+        "pi_extension": "pi-cliproxyapi-provider",
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": "8.0.53",
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 300,
+      "first_miss_s": 900,
+      "tested_from_s": 300,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "9536ad471ff2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 11651,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "stale: measured on 2026-11-11, before 2026-11-24; parity-2026-12-02-codex/luna-gw replaces it",
+          "before_2026-11-24: measured on 2026-11-11",
+          "old_gateway: through CLIProxyAPI 8.0.53, before Provimux",
+          "versions_not_recorded: pi, pi_provimux",
+          "size_below_realistic: 11,651 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": "parity-2026-12-02-codex/luna-gw"
+    },
+    {
+      "id": "logins-long-2026-11-17/CL4",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "cliproxyapi",
+      "client_label": "groundtruth's probe, through Provimux",
+      "date": "2026-11-17",
+      "request_settings": {},
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 2,
+          "hit_rate_pct": 50
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "probe 0.3.3 through CLIProxyAPI, the request of LC4 with ages out to 24 h (the long schedule plus 24 h). The probe sent prompt_cache_retention \"24h\" (OpenAI's extended retention, as a client asking for the long cache sends it); CLIProxyAPI deletes it before the Codex login, so the login received the plain request, recorded with no option. Proof: the Codex translator deletes prompt_cache_options and prompt_cache_retention from every OpenAI Responses request (commits 2ab25eae \"strip unsupported prompt_cache_options from OpenAI Responses requests\", #4915, and 2005788f \"filter out prompt_cache_retention in OpenAI->Codex responses request conversion\", #5068; codex_executor_request.go: \"OAuth and SIWC credentials reject prompt_cache_options, so they keep the translator's removal\"), and at 18:23 local the login answered 200 to prompt_cache_retention \"bogus-retention\" and prompt_cache_options.ttl \"bogus-ttl\" while it refused an unknown field with 400 \"Unsupported parameter\" (fields-codex.jsonl). Pinned to the Codex login by a temporary alias probe/gpt-6-luna on that login only (/v1/models?include=accounts lists only the Codex login for it; the plain id also has an OpenAI API key); every answer's X-CPA-AUTH-KIND was oauth, and the OpenAI API key's counter stayed at 0. Served by build ngvoicu-local-c52243ab (process of 18:09:07 local) until the owner restarted the proxy at 18:38:51 local, build ngvoicu-local-4c071f30 (the same plus one commit for the WebSocket auth-kind event, nothing in this request path) after that. Its control missed completely (0 of 2,659 tokens read from cache, at 3 s and again at 10 s), so it ended there with no check: it continues LC4 with that missed control only, by the chief's decision, and Luna was not started again. The published 0 means that there is no tested age through which every check hit, not that this route does not cache. Early misses also occurred without a large request before the priming and without two models priming at once: GS1 and GA1 (logins-gpt-6-2-2026-11-17, GPT-6.2 Sol and Astra) each missed 1 of 3 at 2.5 minutes. That does not rule out every kind of load, and it says nothing certain about the misses of the earlier models. Their cause is not established.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/logins-long-2026-11-17/CL4-2026-11-17T16-31-23.json",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": "0.3.3",
+        "client": null,
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 0,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "d827049039f8",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": null,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_a_client_people_use: cliproxyapi is not a client people use on codex-subscription (only codex-cli, pi, pi+cliproxyapi)",
+          "before_2026-11-24: measured on 2026-11-17",
+          "old_gateway: through CLIProxyAPI (before Provimux, 2026-11-22)",
+          "versions_not_recorded: provimux",
+          "stopped_at_cold_control: its control did not meet the warm threshold, so it ended there and primed no sample; the checks published with it are those of logins-2026-11-17/LC4, which it continues",
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "own-clients-2026-11-24/CX6",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "codex-cli",
+      "client_label": "OpenAI's Codex CLI",
+      "date": "2026-11-24",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 1,
+          "checks": 3,
+          "hit_rate_pct": 33.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 2,
+          "checks": 3,
+          "hit_rate_pct": 66.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 14400,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 28800,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 43200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "22 of 51 timed checks warm: 3 of 3 at 2.5 minutes, 2 of 3 at 5 minutes, last hits 2 of 3 at 50 minutes, all three cold from 60 minutes through 12 hours.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/own-clients-2026-11-24/CX6.jsonl",
+      "client_kind": "own_client",
+      "tools": {
+        "probe": null,
+        "client": "0.171.0",
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 150,
+      "first_miss_s": 300,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 22199,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "size_below_realistic: 22,199 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "parity-2026-12-02-codex/luna-gw",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "agent+cliproxyapi",
+      "client_label": "Pi with pi-provimux, through Provimux",
+      "date": "2026-12-02",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 11,
+          "checks": 12,
+          "hit_rate_pct": 91.67
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 12,
+          "checks": 12,
+          "hit_rate_pct": 100
+        }
+      ],
+      "late_excluded": 0,
+      "note": "A cache-parity window on the Codex login (docs/cache-parity.md; results/parity-2026-12-02-codex): the Codex CLI, Pi direct (openai-codex) and Pi through a scratch Provimux 8.1.8-pmx.3 side by side in the same rounds, one login for every arm, Pi's extensions pinned to the released pi-provimux 105.0.12 and pi-cache-keeper 0.12.1, each sample its own new session primed at about 24,000 tokens, reasoning low, no lifetime asked (the plan documents none), checked once at 5 or 30 minutes. Two ages only: a floor, not the value; the Codex CLI ladder of the same day (own-clients-2026-12-02) is denser. Warm 11 of 12 at 5 minutes and 12 of 12 at 30; undecided against the Codex CLI (12 rounds).",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/parity-2026-12-02-codex/codex-luna.jsonl",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": "1.7.0",
+        "pi_extension": "pi-provimux",
+        "pi_provimux": "105.0.12",
+        "provimux": "8.1.8-pmx.3",
+        "cliproxyapi": null,
+        "transport": "sse",
+        "cache_warming": "off"
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 300,
+      "tested_from_s": 300,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 24000,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "parity-2026-12-02-codex/luna-own",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "codex-cli",
+      "client_label": "OpenAI's Codex CLI",
+      "date": "2026-12-02",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 2,
+          "hit_rate_pct": 50
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 10,
+          "checks": 12,
+          "hit_rate_pct": 83.33
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 10,
+          "checks": 12,
+          "hit_rate_pct": 83.33
+        }
+      ],
+      "late_excluded": 0,
+      "note": "A cache-parity window on the Codex login (docs/cache-parity.md; results/parity-2026-12-02-codex): the Codex CLI, Pi direct (openai-codex) and Pi through a scratch Provimux 8.1.8-pmx.3 side by side in the same rounds, one login for every arm, Pi's extensions pinned to the released pi-provimux 105.0.12 and pi-cache-keeper 0.12.1, each sample its own new session primed at about 24,000 tokens, reasoning low, no lifetime asked (the plan documents none), checked once at 5 or 30 minutes. Two ages only: a floor, not the value; the Codex CLI ladder of the same day (own-clients-2026-12-02) is denser. The first control missed, a second in a new session hit. Warm 10 of 12 at 5 minutes and 10 of 12 at 30.",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/parity-2026-12-02-codex/codex-luna.jsonl",
+      "client_kind": "own_client",
+      "tools": {
+        "probe": null,
+        "client": "0.172.0",
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 0,
+      "first_miss_s": 0,
+      "tested_from_s": 300,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": false,
+      "added_by_proxy": {},
+      "prompt_tokens": 24000,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_standing: another run of its setting gives the value",
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "parity-2026-12-02-codex/luna-pi",
+      "route": "codex-subscription",
+      "route_label": "ChatGPT plan through the Codex login",
+      "client": "pi",
+      "client_label": "Pi, straight to the provider",
+      "date": "2026-12-02",
+      "request_settings": {
+        "reasoning": "low"
+      },
+      "retention_profile": "short",
+      "parameter": null,
+      "value": null,
+      "asked_by": null,
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 12,
+          "checks": 12,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 12,
+          "checks": 12,
+          "hit_rate_pct": 100
+        }
+      ],
+      "late_excluded": 0,
+      "note": "A cache-parity window on the Codex login (docs/cache-parity.md; results/parity-2026-12-02-codex): the Codex CLI, Pi direct (openai-codex) and Pi through a scratch Provimux 8.1.8-pmx.3 side by side in the same rounds, one login for every arm, Pi's extensions pinned to the released pi-provimux 105.0.12 and pi-cache-keeper 0.12.1, each sample its own new session primed at about 24,000 tokens, reasoning low, no lifetime asked (the plan documents none), checked once at 5 or 30 minutes. Two ages only: a floor, not the value; the Codex CLI ladder of the same day (own-clients-2026-12-02) is denser. Warm 12 of 12 at 5 and 30 minutes; undecided against the Codex CLI (12 rounds, no round where Pi missed).",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/parity-2026-12-02-codex/codex-luna.jsonl",
+      "client_kind": "direct",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": "1.7.0",
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": "sse",
+        "cache_warming": "off"
+      },
+      "counts": true,
+      "lifetime_s": 1800,
+      "first_miss_s": null,
+      "tested_from_s": 300,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "7eead084a0a2",
+      "stands": true,
+      "added_by_proxy": {},
+      "prompt_tokens": 24000,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "client_missing: no run through codex-cli meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}

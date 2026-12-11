@@ -1,0 +1,273 @@
+{
+  "entry": "meta-subscription/muse-wonder-1.0",
+  "profile": "long",
+  "retention_profile": "long",
+  "access": "subscription",
+  "documented_of_kind": null,
+  "about": "Every published evaluation of this retention kind on the entry, verbatim from data/published/v2/evaluations as built from observed.json sha256 72f4a5da5ff1bda5 (2026-12-11).",
+  "evaluations": [
+    {
+      "id": "logins-long-2026-11-17/ML3",
+      "route": "meta-subscription",
+      "route_label": "Muse Code subscription key on Meta's Model API",
+      "client": "cliproxyapi",
+      "client_label": "groundtruth's probe, through Provimux",
+      "date": "2026-11-17",
+      "request_settings": {
+        "prompt_cache_retention": "24h"
+      },
+      "retention_profile": "long",
+      "parameter": "prompt_cache_retention",
+      "value": "24h",
+      "asked_by": "proxy",
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 2,
+          "checks": 2,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 150,
+          "hits": 6,
+          "checks": 6,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 300,
+          "hits": 6,
+          "checks": 6,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 450,
+          "hits": 6,
+          "checks": 6,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 900,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 1800,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 2400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3000,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 3600,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 4500,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 5400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 7200,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 14400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 43200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "continues LM3 (warm in all its checks to 2 h), planned at 4, 8, 12 and 24 h, made as it was: the plain probe, no body extra; CLIProxyAPI's payload rule for muse-* adds prompt_cache_retention \"24h\" to every request to the Meta login. muse-* ids have one account, the Meta login (/v1/models?include=accounts); every answer's X-CPA-AUTH-KIND was oauth. The probe also checks at 2.5, 5 and 7.5 min (always), which adds samples to those ages of LM3. Served by build ngvoicu-local-c52243ab (process of 18:09:07 local) until the owner restarted the proxy at 18:38:51 local, build ngvoicu-local-4c071f30 (the same plus one commit for the WebSocket auth-kind event, nothing in this request path) after that. Cut off: all three 8-hour checks failed after their retries (HTTP 504 from CLIProxyAPI between 02:32 and 02:58 local on 2026-11-18: its lookup of Meta's API host timed out), and the Mac was restarted at 10:16 local on 2026-11-18, before the 24-hour check, which ended the run. The run file is the probe's progress file as the restart left it (status \"running\"), unchanged. A check that errored counts neither warm nor cold, so this run has data at 2.5, 5, 7.5 min, 4 h and 12 h, none at 8 h or 24 h. LM3 and this run are published together, as one evaluation, whatever they show (decided on 2026-11-17, before any of this run's later checks).",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/logins-long-2026-11-17/ML3-2026-11-17T16-31-45.partial.json",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": "0.3.3",
+        "client": null,
+        "pi": null,
+        "pi_extension": null,
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": null,
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 14400,
+      "first_miss_s": 43200,
+      "tested_from_s": 150,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "4816b7b57601",
+      "stands": true,
+      "added_by_proxy": {
+        "prompt_cache_retention": "24h"
+      },
+      "prompt_tokens": null,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "not_a_client_people_use: cliproxyapi is not a client people use on meta-subscription (only muse-code, pi+cliproxyapi)",
+          "before_2026-11-24: measured on 2026-11-17",
+          "old_gateway: through CLIProxyAPI (before Provimux, 2026-11-22)",
+          "versions_not_recorded: provimux",
+          "size_not_established: the run records its control's priming at 2,618 tokens; its checks' prompts at 2,596 to 2,692 tokens; not its samples' primings (the TypeScript probe writes no usage for them), so the size its samples were primed at is not established",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    },
+    {
+      "id": "meta-24h-2026-11-10/M2",
+      "route": "meta-subscription",
+      "route_label": "Muse Code subscription key on Meta's Model API",
+      "client": "agent+cliproxyapi",
+      "client_label": "Pi with pi-provimux, through Provimux",
+      "date": "2026-11-10",
+      "request_settings": {
+        "prompt_cache_retention": "24h",
+        "reasoning": "low"
+      },
+      "retention_profile": "long",
+      "parameter": "prompt_cache_retention",
+      "value": "24h",
+      "asked_by": "proxy",
+      "results": [
+        {
+          "kind": "control",
+          "age_s": 0,
+          "hits": 1,
+          "checks": 1,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 14400,
+          "hits": 3,
+          "checks": 3,
+          "hit_rate_pct": 100
+        },
+        {
+          "kind": "timed",
+          "age_s": 43200,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        },
+        {
+          "kind": "timed",
+          "age_s": 86400,
+          "hits": 0,
+          "checks": 3,
+          "hit_rate_pct": 0
+        }
+      ],
+      "late_excluded": 0,
+      "note": "No age under 4 h was tested in this run; prompt_cache_retention \"24h\" added to every request by a CLIProxyAPI configuration rule, not by the coding agent; Meta's prompt caching page documents this setting for the Responses API of its Model API, and its Muse Code subscription page does not mention it",
+      "source": "https://github.com/ngvoicu/groundtruth/blob/main/results/meta-24h-2026-11-10/M2.jsonl",
+      "client_kind": "proxy",
+      "tools": {
+        "probe": null,
+        "client": null,
+        "pi": null,
+        "pi_extension": "pi-cliproxyapi-provider",
+        "pi_provimux": null,
+        "provimux": null,
+        "cliproxyapi": "8.0.53",
+        "transport": null,
+        "cache_warming": null
+      },
+      "counts": true,
+      "lifetime_s": 14400,
+      "first_miss_s": 43200,
+      "tested_from_s": 14400,
+      "why_not": null,
+      "thin_ages_s": [],
+      "unchecked_documented_age_s": null,
+      "unchecked_between_s": null,
+      "setting_id": "0d31cc68aacb",
+      "stands": true,
+      "added_by_proxy": {
+        "prompt_cache_retention": "24h"
+      },
+      "prompt_tokens": 13370,
+      "proof": {
+        "met": false,
+        "reasons": [
+          "before_2026-11-24: measured on 2026-11-10",
+          "old_gateway: through CLIProxyAPI 8.0.53, before Provimux",
+          "versions_not_recorded: pi, pi_provimux",
+          "size_below_realistic: 13,370 tokens, the bar is 24,000 within 3%",
+          "client_missing: no run through pi+cliproxyapi meets the bar"
+        ]
+      },
+      "replaced_by": null
+    }
+  ]
+}
