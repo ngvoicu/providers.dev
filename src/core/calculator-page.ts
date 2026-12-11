@@ -126,7 +126,7 @@ ${setting("batch", "Batch request")}
 </fieldset>
 <fieldset class="calc-group"><legend>Cache lifetime</legend>
 ${choice("basis", "Lifetime used", [["measured", "Measured (safe)", "The lifetime providers.dev says to rely on."], ["documented", "Documented", "The lifetime the provider's documentation states."]], DEFAULT_BASIS)}
-<label class="field" hidden>Client<select name="through"></select><span class="hint">A lifetime measured through one client, where the entry has one.</span></label>
+<label class="field" hidden>Client<select name="through"></select><span class="hint">A lower lifetime for one client, shown only where a side-by-side measurement proved that client lower.</span></label>
 </fieldset>
 <div class="calc-actions"><button type="button" class="button" id="calc-copy" data-copy="">Copy link</button><button type="button" class="button" id="calc-reset">Reset numbers</button></div>
 </form>
@@ -157,7 +157,7 @@ ${choice("basis", "Lifetime used", [["measured", "Measured (safe)", "The lifetim
 <pre>cost = (c × read + w × write + u × input + o × output) / 1,000,000</pre>
 <p>The four prices come from one row of the entry's <code>pricing.rates.text</code>: the first whose conditions hold for the request settings and for the request's own input size, <var>c</var> + <var>w</var> + <var>u</var>. A size tier therefore reprices the whole request. The write price is the one published for the lifetime. Sums are exact decimals; a total is rounded only where it is shown, and its exact value is in the cell's hover text.</p>
 <h3 id="method-lifetime">Hit or miss</h3>
-<p>The first turn is a miss. A later turn is a hit when the lifetime <var>L</var> is above zero and the gap before it is at most <var>L</var>. On the measured basis <var>L</var> is the entry's <code>rely_on_s</code>, or the lifetime measured through the chosen client where the entry has one; on the documented basis it is <code>documented.documented</code>. Neither stands in for the other. Where the measured lifetime is below the documented one, the results say so and show both totals.</p>
+<p>The first turn is a miss. A later turn is a hit when the lifetime <var>L</var> is above zero and the gap before it is at most <var>L</var>. On the measured basis <var>L</var> is the entry's <code>rely_on_s</code>, or, for a client that a side-by-side measurement proved lower, the lower lifetime the entry publishes for it (<code>through</code>); on the documented basis it is <code>documented.documented</code>. Neither stands in for the other. Where the measured lifetime is below the documented one, the results say so and show both totals.</p>
 <p>Which lifetime a request gets is decided by what the client asks for, and a gateway can change it. <a href="${PROVIMUX_SITE}/">Provimux</a> keeps the longer lifetime a client asks for and adds cache markers where a client sent none.</p>
 <h3 id="method-keep-warm">Keep warm</h3>
 <p>A ping is sent every <var>I</var> seconds of a gap:</p>

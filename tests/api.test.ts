@@ -639,7 +639,7 @@ describe("HTTP behaviour", () => {
     const section = document["x-guide"].find((item) => item.id === "cache-lifetimes");
     expect(section?.title).toBe("Cache lifetimes");
     const text = section!.paragraphs.join(" ");
-    for (const words of ["lifetimes", "safe_s", "documented_s", "measured_s", "one missed check is enough", "hits_inside of checks_inside", "lowest over the chosen items", "safe.cache_short", "kind that counts", "client_kind", "chosen", "null", "not a guarantee", "documented_status", "not_contradicted"]) expect(text).toContain(words);
+    for (const words of ["lifetimes", "safe_s", "documented_s", "measured_s", "a single missed check is no longer enough", "hits_inside of checks_inside", "lowest over the chosen items", "safe.cache_short", "kind that counts", "client_kind", "chosen", "null", "not a guarantee", "documented_status", "not_contradicted"]) expect(text).toContain(words);
     expect(text).not.toContain("fewer than half");
     // documented_status is required and nullable: the two values of the rule, or null.
     const status = schemas.SafeLifetime as unknown as { required: string[]; properties: { documented_status: unknown } };

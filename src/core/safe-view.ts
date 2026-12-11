@@ -128,7 +128,7 @@ const link = (url: string | null, words: string): string => (url ? `<a href="${e
 function sourceLine(item: SourceValue, unit: SafeValue["unit"], shown: boolean, today: Today): string {
   const value = item.withheld ? "Unknown" : item.value === null ? "Unknown" : unit === "seconds" ? lifetimeWords(item.value) : `${item.at_least ? "at least " : ""}${exact(item.value)} tokens`;
   if (item.source === "measured") {
-    const below = item.below === null ? "" : unit === "tokens" ? `${exact(item.below)} refused` : `first miss at ${span(item.below)}`;
+    const below = item.below === null ? "" : unit === "tokens" ? `${exact(item.below)} refused` : `not relied on from ${span(item.below)}`;
     return line(item.source, value, item.date, today, shown, [item.client_label ? e(item.client_label) : "", below, link(item.evidence_url, "Raw result")]);
   }
   return line(item.source, value, item.date, today, shown, [link(item.evidence_url, "Evidence")], item.evidence_url);

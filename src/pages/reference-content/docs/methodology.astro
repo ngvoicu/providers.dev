@@ -93,13 +93,15 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
       <li>
         This is decided for each quantity, and for each cache lifetime on its own. Within the kind that counts, the lowest value counts, and the warning names the measurement
-        it is: its client, its date and its raw result.
+        it is: its client, its date and its raw result. A cache lifetime is pooled instead: on a subscription login every kind of client counts side by side, and the value is
+        read off their checks added together (see <a href="#pooled-lifetime">The pooled lifetime</a>); the warning names the client and the raw result where the pool holds one.
       </li>
       <li>
         A measured context window is the window the route names, or else the largest input it was seen to accept, below a refusal or read to the end. That one is a lower bound,
         shown as <em>at least</em> (≥ in the lists, rounded down, never up), and it is the value also where a later source states more. A measured maximum output is the lowest
-        output limit a measurement read. A measured cache lifetime is, for each evaluation, the oldest age up to which every check hit, from the immediate re-send on (see{" "}
-        <a href="#lifetimes">Cache lifetimes</a>).
+        output limit a measurement read. A measured cache lifetime is the pooled lifetime: the oldest age at which at least 80 % of the pooled checks hit (see{" "}
+        <a href="#pooled-lifetime">The pooled lifetime</a>). Each evaluation's own lifetime, the oldest age up to which every one of its checks hit, from the immediate
+        re-send on, is still shown on its row (see <a href="#lifetimes">Cache lifetimes</a>).
       </li>
     </ul>
     <h3>What counts as a statement</h3>
@@ -129,8 +131,8 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         for sizes: a refused size is the probe's own count, and routes add tokens of their own;
       </li>
       <li>
-        a measured lifetime and a stated one, when every check still hit after the stated lifetime, or when a check missed at an age the stated lifetime covers. One miss is
-        enough: it already lowers the measured value;
+        a measured lifetime and a stated one, when the pooled checks still held after the stated lifetime (the measured value is above it), or when the stated lifetime reaches
+        an age the pool does not hold. A single miss is not enough: the pooled lifetime holds where at least 80 % of the checks hit;
       </li>
       <li>a value providers.dev publishes as unknown on purpose, and a value a later source states;</li>
       <li>
@@ -497,9 +499,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <em>Unknown</em> until its own page says it. Requested settings stay visible in evaluations even when support is unknown. The results show observed behavior, not a guaranteed lifetime.
     </p>
     <p>
-      The evaluations of one client with one request setting are added up by exact age; the results of different clients are never added together. The entry's page lists every
+      On the entry's page the evaluations of one client with one request setting are added up by exact age, one row per client; the measured value adds up the checks of
+      every evaluation that counts with the same request, whatever its client (see <a href="#pooled-lifetime">The pooled lifetime</a>). The entry's page lists every
       evaluation, with its client, request settings, counts and raw result. An evaluation that checked no age and whose control hit shows that the prompt was cached and nothing about
-      how long: it is listed under <em>Other evaluations</em> and is in no lifetime.
+      how long: it is listed under <em>Other evaluations</em> and is in no lifetime. An evaluation that counts without being the one that stands for its client and setting is
+      listed there too, marked <em>Counts</em> where it is pooled.
     </p>
     <p>
       Every number on these pages is in the API as published, counts, percentages and lifetimes alike; a page formats it and works out nothing of its own.
@@ -530,13 +534,14 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         <em>No safe lifetime</em>.
       </li>
       <li>
-        A measured lifetime is, for each evaluation, the oldest age up to which every check hit, from the immediate re-send on: one miss ends it, and an older age that hits
-        again does not raise it. Within the kind of client that counts, the lowest across evaluations. A measured 0, also shown as <em>No safe lifetime</em>, means that a check already
-        missed at the immediate re-send or at the youngest tested age; later ages may still have hit.
+        A measured lifetime is the pooled lifetime of the evaluations that count (see <a href="#pooled-lifetime">The pooled lifetime</a>): the oldest age at which at least
+        80 % of their checks, added up, hit. Each evaluation's own lifetime is still shown on its row: the oldest age up to which every one of its checks hit, from the immediate
+        re-send on, where one miss ends it and an older age that hits again does not raise it. A measured 0, also shown as <em>No safe lifetime</em>, means that no pooled age
+        holds: too many checks already missed at the immediate re-send or at the youngest tested ages; later ages may still have hit.
       </li>
       <li>
-        Where a client was evaluated with more than one request setting (two reasoning levels, say), each setting is a lifetime of its own, and the value is the lowest of them;
-        the band names the setting it comes from.
+        Where evaluations were made with more than one request setting (two reasoning levels, say), each setting is pooled on its own, and the value is the lowest of the
+        pools; the band names the setting it comes from.
       </li>
       <li>Where no source states a lifetime it is not known and is shown as <em>Unknown</em>, never as 0.</li>
     </ul>
@@ -547,23 +552,50 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       with fewer, all served, says nothing: it neither holds nor ends the lifetime. One check that missed is a miss, whatever the count. An evaluation whose youngest ages all have
       too few checks is <em>Held back</em>: it gives no lifetime, not 0, and its results stay on the page under <em>Other evaluations</em>. Where it is the newest evaluation of
       its client and setting, the newest one of that setting that counts gives the lifetime instead, and its row says that a newer evaluation is held back. Two marks under a
-      lifetime say where it may be short because an age was not checked; the lifetime is published all the same, since every check hit up to it. <em>1 h was not checked</em>: a
+      client's lifetime say where that lifetime may be short because an age was not checked; it is shown all the same, since every one of its checks hit up to it, and the
+      pooled value is read off the checks that were made. <em>1 h was not checked</em>: a
       lifetime the provider documents, between the oldest age that held and the first that missed. <em>Nothing was checked between 5 min and 1 h</em>: the next age checked after
       the lifetime is more than <span data-meta="counting_rules_sparse_ratio"><code>sparse_ratio</code></span> times the lifetime.
     </p>
     <p>
       On an entry's page the <em>Prompt caching</em> table gives the two lifetimes. Under it, <em>Cache evaluations</em> says first, for each retention profile whose value is
-      measured, what that value rests on: the age up to which every check of the evaluation that gives it hit and the age of that evaluation's first miss, then the client that measured it and the date. It then lists the
-      lifetime each client held with each request setting, with its checks and its results by age: those of the kind that counts first, the one that gives the value marked{" "}
-      <em>Sets the value</em> and any other of its kind <em>Counts too</em>; then the others, marked <em>For comparison</em> with the client or source the value comes from
-      instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and
+      measured, what that value rests on: where every pooled check hit up to the value, that and the age of the pool's first miss; where some missed, how many of the pooled
+      checks hit up to the value, over how many evaluations, and up to which age every one of them hit; then the client that measured it, or how many evaluations and clients
+      were pooled, and the date. It then lists the lifetime each client held with each request setting, with its checks and its results by age: those pooled into the value
+      first, marked <em>Counts</em>; then the others, marked <em>For comparison</em>, with why they are not pooled (replaced by a newer run, a prompt below 10,000 tokens, a
+      gateway run from before 22 November 2026, not sent straight to the provider) and the client or source the value comes from instead, and drawn fainter. Where no evaluation counts, the band says why in one line. Under its answer the band also gives, in the words of the measurements file and
       with the runs and raw results it rests on, a vendor's own client whose runs reported no cached token (the Devin CLI on Devin's GPT models, where Pi through Provimux reads
       cache hits on the same account), and the one lifetime a provider serves a model with (Devin serves the 5-minute cache on its Claude models). Each opens onto its evaluations. Lifetimes are shown in minutes and hours (<em>5 min</em>, <em>24 h</em>); the exact seconds
       are in the hover text and in the API.
     </p>
+    <h3 id="pooled-lifetime">The pooled lifetime</h3>
+    <p>
+      A measured cache lifetime is not the lifetime of one evaluation. The evaluations that count are pooled and the value is read off their checks added together, so that
+      neither one unlucky check nor one lucky run sets it:
+    </p>
+    <ol>
+      <li>
+        Which evaluations are pooled: those that count by the counting rules and give a lifetime. On a subscription login every kind of client counts (the vendor's own tool,
+        requests sent straight to the provider, a proxy); on an API key only requests sent straight to the provider. A run that a newer one replaces leaves the pool. Once a run
+        made on or after 22 November 2026 with a prompt of 12,000 tokens or more is in it, a run with a prompt under 10,000 tokens and a gateway run from before 22 November
+        2026 leave it too. A run left out stays on the entry's page, marked <em>For comparison</em> with why.
+      </li>
+      <li>The checks of the pooled evaluations are added up age by age, the immediate re-send included.</li>
+      <li>
+        The value is the oldest age up to which at least 80 % of the checks hit. The hit rate is fitted so that it never rises with age: where an older age hit more often
+        than a younger one, the two are counted together. An age needs at least 2 checks; past 30 minutes, an age that no documented lifetime covers needs 6 once a check
+        has missed at it or at a younger age. And at least 80 % of all the checks up to the value must have hit.
+      </li>
+      <li>Each request setting (the lifetime asked for, the reasoning level and the rest) is pooled on its own, and the lowest of their values is the measured lifetime.</li>
+      <li>
+        Beside the value the API publishes the share of the pooled checks up to it that hit, <code>hit_rate_inside</code>. 0.95 or more means every or nearly every check
+        hit. 0.80 to 0.95 means best effort: the cache usually holds that long, not always, and Pi's footer marks such a lifetime with <code>~</code>.
+      </li>
+      <li>Where no age holds, the value is 0, shown as <em>No safe lifetime</em>.</li>
+    </ol>
     <h3 id="proven">Proven lifetimes</h3>
     <p>
-      Under what a retention's value rests on, each band says on one line, for each lifetime its evaluations asked for (or none asked), whether it is <em>Proven</em>. A measured
+      Under what a retention's value rests on, each band says on one line, for each lifetime its evaluations asked for (or the default, none requested), whether it is <em>Proven</em> or <em>Not proven yet</em>, and links to this proof bar. A measured
       lifetime is proven when all of these hold:
     </p>
     <ul>
@@ -584,12 +616,14 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       </li>
     </ul>
     <p>
-      Where a lifetime is not proven, the line names the clients it has not yet been measured through by this bar ("not yet measured by the bar through Pi
-      via Provimux"). Where the bar cannot ask for a client (the Devin CLI reports no cached tokens on Devin's GPT models), the line says so. What one evaluation lacks is
+      The proof bar judges each evaluation by its own lifetime, every check hit (<code>all_warm_through_s</code>), not by the pooled one, so a value can be published from
+      pooled evidence and still be <em>Not proven yet</em>. Where a lifetime is not proven, the line names the clients through which no measurement meets the bar yet
+      ("Not proven yet · Default lifetime (none requested): no measurement through Pi via Provimux meets the proof bar yet."). Where the bar cannot ask for a client (the
+      Devin CLI reports no cached tokens on Devin's GPT models), the line says it is not required through that client. What one evaluation lacks is
       never said of the lifetime: each evaluation's row says whether that run meets the bar and, where it does not, its own reasons (measured before 24 November 2026,
-      prompt size not established, replaced by a newer run, and so on). A run can meet the individual requirements and still not meet the bar, when another required
-      client still lacks a qualifying run; its row says so ("This run meets the individual requirements. Another required client still lacks a qualifying run."), and the
-      line above names the client. The results repository decides this for every run and value, and the site shows it as
+      prompt size could not be confirmed, replaced by a newer run, and so on). A run can meet the individual requirements and still not make the value proven, when another
+      required client still lacks a qualifying run; its row says so ("This run is good on its own. The lifetime stays unproven until every required client has a run like
+      it."), and the line above names the client. The results repository decides this for every run and value, and the site shows it as
       given; on an entry requested with <code>?expand=evaluations</code>, the API publishes it as <code>evaluations.cache_proofs</code> (one item per access method and lifetime asked) and as <code>proof</code> (with <code>prompt_tokens</code> and <code>replaced_by</code>) on each item of <code>evaluations.cache</code>. Measured limits carry no proof. Each evaluation's row
       also gives the size of the prompt it cached and the versions of what sent it. Not proven does not mean wrong: the value is measured as shown, and has not yet been shown
       through every client this way. The lifetimes that meet the bar today, and what each of the others still lacks, are listed on <a href="/docs/proof/">How we know</a>.

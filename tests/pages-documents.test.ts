@@ -26,7 +26,7 @@ describe("API response boundary", () => {
       "the client's own system prompt and tool definitions included", "it is what the route accepts, the client's own prompt and tools included, not what is left after them",
       "<strong>Measured</strong>", "<strong>providers.dev</strong>", "<strong>models.dev</strong>", "<strong>pi.dev</strong>",
       "only requests sent straight to the provider count", "the vendor's own client counts first", "<em>For comparison</em> with what sets the value instead",
-      "says first, for each retention profile whose value is measured, what that value rests on", "<em>Sets the value</em>", "<em>Counts too</em>", "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations", "reported no cached token on any reply measured nothing: it is no evaluation", "Devin serves the 5-minute cache on its Claude models",
+      "says first, for each retention profile whose value is measured, what that value rests on", "first, marked <em>Counts</em>", '<h3 id="pooled-lifetime">The pooled lifetime</h3>', "Where no evaluation counts, the band says why in one line", "Each opens onto its evaluations", "reported no cached token on any reply measured nothing: it is no evaluation", "Devin serves the 5-minute cache on its Claude models",
       "A price is taken whole from one source, never mixed", "Pi's 0 states nothing", "the cap is the value",
       "at or below 99 %", "at or above 101 %", "A source that states nothing does not disagree", "prices agree only when exactly equal",
       "<code>source_conflicts</code>", "<code>disagree</code>", "<code>limits.input_window</code>", "rounded down, never up",
@@ -34,7 +34,7 @@ describe("API response boundary", () => {
       "A window a route names is its total.", "become the value of an entry only where no other source states one",
     ]) expect(source, words).toContain(words);
     // The rules the safe values replaced, and pi's standings, are gone; pi does give a safe value.
-    for (const gone of ["Pi's data enters no safe value", "<em>Documentation contradicted</em>", "the lowest decides", "<strong>Pi agrees</strong>", "in two figures only", "<code>limit.context</code> and nothing else"]) expect(source, gone).not.toContain(gone);
+    for (const gone of ["Sets the value", "Counts too", "Pi's data enters no safe value", "<em>Documentation contradicted</em>", "the lowest decides", "<strong>Pi agrees</strong>", "in two figures only", "<code>limit.context</code> and nothing else"]) expect(source, gone).not.toContain(gone);
     expect(source).not.toContain("limit-value");
   });
 

@@ -85,22 +85,22 @@ const statedScope = z.enum(["input", "window"]).nullable();
 
 const agreement = z
   .enum(["agree", "differ", "single", "none"])
-  .describe("none = no source states anything. single = one does. agree = two or more, and no two contradict each other. differ = at least two contradict each other: the website shows a warning. Two numbers contradict where they are not equal, except: a cap on the input contradicts a window only where it is above it; a measured input window contradicts a stated one by the test of documented_status (a window named below it or other than a stated window, a refusal at or below 99 %, an input accepted at or above 101 %), so a lower bound below a larger stated value does not; a measured lifetime m with its first miss f contradicts a stated lifetime S where S is below m or S is at or above f; providers.dev withholding contradicts every later stated value, and a measurement contradicts no withheld one. Prices contradict per part.");
+  .describe("none = no source states anything. single = one does. agree = two or more, and no two contradict each other. differ = at least two contradict each other: the website shows a warning. Two numbers contradict where they are not equal, except: a cap on the input contradicts a window only where it is above it; a measured input window contradicts a stated one by the test of documented_status (a window named below it or other than a stated window, a refusal at or below 99 %, an input accepted at or above 101 %), so a lower bound below a larger stated value does not; a measured lifetime m, the pooled lifetime, with below b, the youngest pooled age above it, contradicts a stated lifetime S where S is below m or S is at or above b; providers.dev withholding contradicts every later stated value, and a measurement contradicts no withheld one. Prices contradict per part.");
 
 export const SourceValueSchema = z
   .strictObject({
-    source: valueSource.describe("measured = providers.dev's own evaluations of the entry, the most direct that exist. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. provider-docs (since 1.27.0) = the documentation of the entry's own provider, read by providers.dev into a dated file, with the page in evidence_url; never a reseller's, and on a subscription entry only the price of the API entry it refers to; /api/v2/meta lists the sets of pages (provider_docs). models.dev = the entry as imported. pi.dev = Pi's catalog."),
-    value: z.number().min(0).nullable().describe("The number the source states: tokens or seconds. 0 is a value for a lifetime (no cache to rely on). Null exactly where withheld."),
+    source: valueSource.describe("measured = providers.dev's own evaluations of the entry: for a limit, the most direct that exist; for a cache lifetime, the pooled lifetime of those that count. providers.dev = a correction of the imported entry, or a value of an entry providers.dev adds, with evidence. provider-docs (since 1.27.0) = the documentation of the entry's own provider, read by providers.dev into a dated file, with the page in evidence_url; never a reseller's, and on a subscription entry only the price of the API entry it refers to; /api/v2/meta lists the sets of pages (provider_docs). models.dev = the entry as imported. pi.dev = Pi's catalog."),
+    value: z.number().min(0).nullable().describe("The number the source states: tokens or seconds. A measured lifetime is the pooled lifetime: the oldest age at which at least 80 % of the pooled checks hit, the rate never rising with age. 0 is a value for a lifetime (no safe lifetime: no pooled age holds). Null exactly where withheld."),
     withheld: z.boolean().describe("True on providers.dev where it publishes the value as unknown on purpose, against a value models.dev states. False on every other item."),
     at_least: z.boolean().describe("A measured lower bound: the real value is this or more. False on every other item."),
-    below: z.number().min(0).nullable().describe("Measured: the smallest value seen to fail, an input refused or the youngest age with a cache miss. Null = none seen, and on every other source."),
+    below: z.number().min(0).nullable().describe("Measured: the smallest value seen to fail: an input refused; for a lifetime, the youngest pooled age above the value, the age it is not relied on from (0 where the immediate re-send fails). Null = none seen (no older age was checked), and on every other source."),
     scope: statedScope.describe("Input window only: input = a cap on the input alone; window = a window input and output share. Null on every other quantity."),
-    date: date.nullable().describe("measured: the day of the evaluation it names. providers.dev: the newest evidence of the corrections that touch the fields read, or of the entry it adds. provider-docs: the day the page was read (since 1.27.0). models.dev: when its record for this entry last changed. pi.dev: when Pi's record for this entry last changed. Null = no date."),
-    evidence_url: HttpUrl.nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the value (since 1.27.0). measured: the raw result of the evaluation it names. Null on the two catalogs."),
-    client: z.string().nullable().describe("Measured: the public id of the client the evaluation went through. Null on every other source."),
-    client_label: z.string().nullable().describe("Measured: its public label. Null on every other source."),
-    client_kind: clientKind.describe("Measured: its kind. Null on every other source."),
-    evaluation_id: z.string().nullable().describe("Measured: the id of the cache evaluation that gives the value, as in /evaluations/cache. Null for a limit evaluation, which has no id, and on every other source."),
+    date: date.nullable().describe("measured: the day of the evaluation it names; for a lifetime, the newest day of the evaluations pooled. providers.dev: the newest evidence of the corrections that touch the fields read, or of the entry it adds. provider-docs: the day the page was read (since 1.27.0). models.dev: when its record for this entry last changed. pi.dev: when Pi's record for this entry last changed. Null = no date."),
+    evidence_url: HttpUrl.nullable().describe("providers.dev: the evidence that gives its date. provider-docs: the page that states the value (since 1.27.0). measured: the raw result of the evaluation it names, null for a lifetime pooled from several. Null on the two catalogs."),
+    client: z.string().nullable().describe("Measured: the public id of the client the evaluation went through; for a lifetime, null where its pool holds several clients. Null on every other source."),
+    client_label: z.string().nullable().describe("Measured: its public label, null with client. Null on every other source."),
+    client_kind: clientKind.describe("Measured: its kind, null with client. Null on every other source."),
+    evaluation_id: z.string().nullable().describe("Measured: the id of the cache evaluation that gives the value, as in /evaluations/cache; null where the pool the lifetime rests on holds several. Null for a limit evaluation, which has no id, and on every other source."),
   })
   .describe("What one source states of one quantity. Since 1.4.0.") satisfies z.ZodType<SourceValue>;
 
@@ -115,7 +115,7 @@ export const UnknownReasonSchema = z
 
 export const SafeValueSchema = z
   .strictObject({
-    value: z.number().min(0).nullable().describe("The safe value: the statement of the first source in sources (measured, providers.dev, provider-docs since 1.27.0, models.dev, pi.dev) that makes one. Input window only: where that is a window and a later source states a cap on the input not above it, the cap. Null = no source states one, or providers.dev withholds it."),
+    value: z.number().min(0).nullable().describe("The safe value: the statement of the first source in sources (measured, providers.dev, provider-docs since 1.27.0, models.dev, pi.dev) that makes one; a measured lifetime is the pooled lifetime. Input window only: where that is a window and a later source states a cap on the input not above it, the cap. Null = no source states one, or providers.dev withholds it."),
     unit: z.enum(["tokens", "seconds"]),
     at_least: z.boolean().describe("The value is a measured lower bound: the real value is this or more."),
     scope: statedScope.describe("Input window only: whether the value is a cap on the input or a window input and output share. Null on every other quantity, and with no value."),
@@ -176,7 +176,7 @@ export const SafeValuesSchema = z
   .strictObject({
     input_window: SafeValueSchema.describe("The most input one request can carry on the entry, in tokens. input_window.tokens of the record carries the same value."),
     max_output: SafeValueSchema.describe("The most tokens one response can hold. max_output of the summary carries the same value."),
-    cache_short: SafeValueSchema.describe("Seconds a cached prompt can be relied on where the request asks for no lifetime or the shortest one. cache_lifetime.short.safe_s carries the same value."),
+    cache_short: SafeValueSchema.describe("Seconds a cached prompt can be relied on where the request asks for no lifetime or the shortest one; measured, the pooled lifetime, up to which at least 80 % of the pooled checks hit. cache_lifetime.short.safe_s carries the same value."),
     cache_long: SafeValueSchema.describe("The same where the request asks for a longer lifetime. cache_lifetime.long.safe_s carries the same value."),
     price: SafePriceSchema,
     differing: z.array(z.enum(["input_window", "max_output", "cache_short", "cache_long", "price"])).describe("The quantities whose agreement is differ, in this order. Empty = no warning on the entry."),

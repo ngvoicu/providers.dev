@@ -244,10 +244,13 @@ export const andList = (items: readonly string[]): string => (items.length < 2 ?
 
 /**
  * What sets a value instead of an evaluation shown for comparison, in one line: the client of the measured statement
- * of the safe value ("The value above comes from OpenAI's Codex CLI"), else the source the value comes from.
+ * of the safe value ("The value above comes from OpenAI's Codex CLI"); a measured lifetime that names no client is
+ * pooled from the evaluations of several (src/core/pooled.ts), marked Counts on the page; else the source the value
+ * comes from.
  */
 export function valueFrom(safe: SafeValue, what: string, today: Today): string {
   const measured = safe.source === "measured" ? safe.sources.find((item) => item.source === "measured" && item.value !== null) : undefined;
+  if (measured && safe.unit === "seconds" && measured.client === null && measured.client_label === null) return `${what} above is pooled from the evaluations marked Counts`;
   if (measured) return `${what} above comes from ${e(measured.client_label ?? measured.client ?? "a client whose name is not recorded")}`;
   if (safe.source === null) return `${what} above is Unknown: no source states one`;
   const stated = safe.sources.find((item) => item.source === safe.source);

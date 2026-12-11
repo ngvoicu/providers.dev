@@ -242,7 +242,7 @@ export function formatNumericStatementBrief(quantity: Exclude<ProofQuantity, "pr
   if (stmt.value === null) return `${stmt.source}: unknown`;
   if (quantity === "cache_short" || quantity === "cache_long") {
     const base = `${lifetimeWords(stmt.value)} (${exact(stmt.value)} s)`;
-    const miss = stmt.below !== null ? `, first miss at ${span(stmt.below)}` : "";
+    const miss = stmt.below !== null ? `, not relied on from ${span(stmt.below)}` : "";
     return `${stmt.source}: ${base}${miss}${stmt.date ? ` (${stmt.date})` : ""}`;
   }
   const bound = stmt.at_least ? "≥ " : "";

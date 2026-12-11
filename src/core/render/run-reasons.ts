@@ -44,10 +44,10 @@ export function runReasons(reasons: readonly string[]): string[] {
       case "client_missing":
         break;
       case "not_a_client_people_use":
-        say(0, "sent by groundtruth's probe (no client people use)");
+        say(0, "sent by our test probe, not by a client people use");
         break;
       case "not_measured":
-        say(0, "not measured");
+        say(0, "worked out, not measured");
         break;
       case "before_2026-11-24":
         say(1, "measured before 24 November 2026");
@@ -56,38 +56,38 @@ export function runReasons(reasons: readonly string[]): string[] {
         say(2, "through a gateway older than Provimux 8.1.8");
         break;
       case "versions_not_recorded":
-        say(3, "versions not recorded");
+        say(3, "client versions not recorded");
         break;
       case "size_not_recorded":
         say(4, "prompt size not recorded");
         break;
       case "size_not_established":
-        say(4, "prompt size not established");
+        say(4, "prompt size could not be confirmed");
         break;
       case "size_below_realistic": {
         const bar = /the bar is ([\d,]+)/.exec(words)?.[1];
-        say(5, bar ? `a prompt below ${bar} tokens` : "a prompt below the realistic size");
+        say(5, bar ? `prompt smaller than the required ${bar} tokens` : "prompt smaller than the required size");
         break;
       }
       case "size_above_realistic": {
         const bar = /the bar is ([\d,]+)/.exec(words)?.[1];
-        say(5, bar ? `a prompt above ${bar} tokens` : "a prompt above the realistic size");
+        say(5, bar ? `prompt larger than the required ${bar} tokens` : "prompt larger than the required size");
         break;
       }
       case "stopped_at_cold_control":
-        say(6, "a control that was not warm (no sample primed)");
+        say(6, "the immediate re-send missed, so no sample started from a warm cache");
         break;
       case "counting_rules":
-        say(6, "held back by the counting rules");
+        say(6, "not counted under the counting rules");
         break;
       case "not_standing":
-        say(6, words === "another run of its setting gives the value" ? "another evaluation of its setting gives the value" : words || "not the evaluation that gives its setting's value");
+        say(6, words === "another run of its setting gives the value" ? "a newer or fuller run of the same setting is used instead" : words || "not the evaluation that gives its setting's value");
         break;
       case "thin_ages":
-        say(7, "too few checks at some ages");
+        say(7, "fewer than 2 checks at some ages");
         break;
       case "ages_jump":
-        say(8, words ? reasonAges(words) : "a jump between the ages checked");
+        say(8, words ? reasonAges(words) : "a gap between the ages checked");
         break;
       case "documented_age_unchecked":
         say(9, words ? `${reasonAges(words)} not checked` : "a documented lifetime not checked");
@@ -107,36 +107,40 @@ export function runReasons(reasons: readonly string[]): string[] {
   return [...said.entries()].sort(([a], [b]) => a - b).flatMap(([, texts]) => [...texts]);
 }
 
+/** The proof bar, named on every proof line as a link to where the methodology states it. */
+const PROOF_BAR = '<a href="/docs/methodology/#proven">proof bar</a>';
+
 /**
  * Whether one measured value of a retention is proven, on one plain line (`proofs` of the entry's lifetime record,
- * since 1.29.0): the lifetime asked, then proven with the clients that show it, or not proven with the clients people
- * use that have no run meeting the bar. What one run lacks is on that run's row (`runLabel`), never here. The bar is
- * said once, in the methodology. Nothing is decided here.
+ * since 1.29.0): the lifetime requested (or the default), then proven with the clients whose measurements meet the
+ * proof bar, or not proven yet with the clients people use that have no measurement meeting it, then the clients it
+ * is not required through. What one run lacks is on that run's row (`runLabel`), never here. The bar is stated once, in
+ * the methodology, and the line links to it. Nothing is decided here.
  */
 export function proofLine(proof: LifetimeProof): string {
   const seconds = proof.value === null ? undefined : lifetimeSeconds(proof.value);
-  const asked = proof.value === null ? "No lifetime asked" : `${seconds === undefined ? proof.value : span(seconds)} asked`;
-  const head = `<span class="proof-mark ${proof.met ? "proven" : "unproven"}">${proof.met ? "Proven" : "Not proven"}</span> · ${e(asked)}`;
+  const asked = proof.value === null ? "Default lifetime (none requested)" : `Requested lifetime ${seconds === undefined ? proof.value : span(seconds)}`;
+  const head = `<span class="proof-mark ${proof.met ? "proven" : "unproven"}">${proof.met ? "Proven" : "Not proven yet"}</span> · ${e(asked)}`;
   const text = proof.met
-    ? `measured by the bar through ${andList(proof.clients_present.map(proofClient))}`
+    ? `measurements through ${e(andList(proof.clients_present.map(proofClient)))} meet the ${PROOF_BAR}.`
     : proof.clients_missing.length > 0
-      ? `not yet measured by the bar through ${andList(proof.clients_missing.map(proofClient))}`
-      : "no evaluation of it meets the bar";
-  const none = proof.not_applicable.length > 0 ? ` (not asked of ${orList(proof.not_applicable.map((item) => `${proofClient(item)}: ${item.why}`))})` : "";
-  return `<div class="proof-line" title="The bar a value must meet to be proven is in the methodology. Each evaluation below says whether it meets it.">${head}: ${e(text + none)}.</div>`;
+      ? `no measurement through ${e(andList(proof.clients_missing.map(proofClient)))} meets the ${PROOF_BAR} yet.`
+      : `no measurement meets the ${PROOF_BAR} yet.`;
+  const none = proof.not_applicable.length > 0 ? ` Not required through ${e(orList(proof.not_applicable.map((item) => `${proofClient(item)}: ${item.why}`)))}.` : "";
+  return `<div class="proof-line">${head}: ${text}${none}</div>`;
 }
 
 /**
- * One run's own label, as the measurements file gives it (`proof` of the evaluation, since 1.29.0): it meets the bar,
- * or it does not and why, in its own reasons. A run whose only reason is a client the lifetime lacks says so without
- * naming that client: the lifetime's line names it. No label where the file states none.
+ * One run's own label, as the measurements file gives it (`proof` of the evaluation, since 1.29.0): it meets the proof
+ * bar, or it is below it and why, in its own reasons. A run whose only reason is a client the lifetime lacks says it is
+ * good on its own without naming that client: the lifetime's line names it. No label where the file states none.
  */
 export function runLabel(run: CacheEvaluation): string {
   if (!run.proof) return "";
-  if (run.proof.met) return '<div class="run-proof"><span class="proof-mark proven">Meets the bar</span></div>';
+  if (run.proof.met) return '<div class="run-proof"><span class="proof-mark proven">Meets the proof bar</span></div>';
   const own = runReasons(run.proof.reasons);
-  const why = own.length > 0 ? own.join(", ") : "This run meets the individual requirements. Another required client still lacks a qualifying run.";
-  return `<div class="run-proof"><span class="proof-mark unproven">Doesn't meet the bar</span>: ${e(why)}</div>`;
+  const why = own.length > 0 ? own.join(", ") : "This run is good on its own. The lifetime stays unproven until every required client has a run like it.";
+  return `<div class="run-proof"><span class="proof-mark unproven">Below the proof bar</span>: ${e(why)}</div>`;
 }
 
 /**

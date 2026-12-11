@@ -32,7 +32,7 @@ describe("the safe values in a table row", () => {
     expect(flash).toContain('<button type="button" class="warn-sign" popovertarget="warn-p/m-cache_short" aria-label="Not all sources agree: Cache lifetime, short">');
     const at = flash.indexOf('<div class="warn-tip"');
     const list = flash.slice(at, flash.indexOf("</div>", at));
-    expect(list.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("Not all sources agree Cache lifetime, short Measured No safe lifetime (the value on this page) 2026-11-04 Requests sent through direct · first miss at 2.5 min · Raw result models.dev 5 min 2026-11-15 How a value is chosen");
+    expect(list.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim()).toBe("Not all sources agree Cache lifetime, short Measured No safe lifetime (the value on this page) 2026-11-04 Requests sent through direct · not relied on from 2.5 min · Raw result models.dev 5 min 2026-11-15 How a value is chosen");
     // Where the sources agree, or one states the value, no warning.
     for (const cache of [CASES.opus, CASES.wonder, CASES.none, CASES.unknown]) expect(cell(cache)).not.toContain("warn-sign");
   });
