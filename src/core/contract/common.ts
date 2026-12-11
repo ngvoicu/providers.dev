@@ -31,7 +31,7 @@ export const clientKind = z
 
 export const chosen = z
   .boolean()
-  .describe("True where the item is of the kind of client that gives the measured value of its quantity (on an API-key entry direct; on a login own_client, else direct, else proxy). False on every other item, and on a documented one: an item that is not chosen is evidence and feeds nothing. Since 1.4.0.");
+  .describe("True where the item feeds the measured value of its quantity. On a measured limit: the item is of the kind of client that gives that value (on an API-key entry direct; on a login own_client, else direct, else proxy). On a measured cache lifetime: one of its evaluations is in the pool the measured lifetime of its profile rests on, the runs that count pooled by request (see measured_s; on a login own_client, direct and proxy alike). False on every other item, and on a documented one: an item that is not chosen is evidence and feeds nothing. Since 1.4.0.");
 
 export const ProvenanceSchema = z
   .strictObject({
