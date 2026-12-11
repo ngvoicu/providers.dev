@@ -50,6 +50,7 @@ providers:
           date: "2026-11-29"
           note: 'baseUrl "https://api.individual.githubcopilot.com"; a token from COPILOT_GITHUB_TOKEN, or the OAuth sign-in "GitHub Copilot" (isSubscription: true).'
   google: { api_key: import }
+  google-ai-ultra: { api_key: none, login: import }
   google-vertex: { api_key: import }
   groq: { api_key: import }
   huggingface: { api_key: import }

@@ -115,6 +115,7 @@ export const DEFAULT_ROUTE_LABELS: Readonly<Record<string, string>> = {
   devin: "Devin",
   google: "Gemini API",
   antigravity: "Antigravity",
+  "google-ai-ultra": "Google AI Ultra plan",
 };
 
 /** Default reliability proof scope covering core labs, active Devin entries, and recent releases. */
@@ -221,8 +222,8 @@ export const DEFAULT_PROOF_SCOPE: ProofScope = ProofScopeSchema.parse({
     {
       id: "google",
       title: "Google",
-      providers: ["google", "antigravity"],
-      note: "Postponed by owner — Gemini API and Antigravity cells do not block green.",
+      providers: ["google", "antigravity", "google-ai-ultra"],
+      note: "Postponed by owner — Gemini API, Antigravity, and Google AI Ultra cells do not block green.",
     },
   ],
   pending_notes: [

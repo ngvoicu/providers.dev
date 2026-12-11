@@ -9,3 +9,5 @@ claude-subscription: { provider: claude-subscription }
 codex-subscription: { provider: openai-codex }
 devin: { provider: devin }
 antigravity: { provider: antigravity }
+google-api: { provider: google }
+google-ai-ultra: { provider: google-ai-ultra }

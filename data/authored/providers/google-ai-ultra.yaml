@@ -1,0 +1,25 @@
+id: google-ai-ultra
+name: Google AI Ultra plan
+doc: https://ai.dev/connect
+access: subscription
+access_basis: >-
+  Reached with a Google AI Ultra sign-in on the Gemini API's per-user-quota Interactions endpoint
+  (interactions:createPerUserQuota), not with a Gemini API key.
+note: >-
+  Entries are for the models evaluated on this access method. Models that Pi's catalog lists for this plan but that
+  were not evaluated are shown below them, without prices or cache data. Limits and cache behaviour are not copied
+  from the Gemini API entries.
+evidence:
+  - kind: listed
+    url: https://pi.dev/api/models
+    date: "2026-12-10"
+    note: >-
+      Pi's catalog lists google-ai-ultra ("Google AI Ultra plan") with 4 models (gemini-3.5-flash-lite,
+      gemini-4-carbon, gemini-4-hydrogen, gemini-4-neon) on api google-interactions at
+      https://generativelanguage.googleapis.com/v1beta and zero per-token costs.
+  - kind: documented
+    url: https://ai.dev/connect
+    date: "2026-12-10"
+    note: >-
+      Google's sign-in guide linked from Pi's subscription documentation for using Gemini models on the Google AI
+      Ultra plan's monthly allowance rather than a billed Gemini API key.
