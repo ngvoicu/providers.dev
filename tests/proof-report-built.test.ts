@@ -147,7 +147,9 @@ describe("integration against locally built data/published/v2 dataset", () => {
     expect(byRef.get("devin/muse-wonder-1-0")?.cells.price.status).toBe("secondary");
     // `none_documented` long-cache rows stay `explained` (never `not_applicable`).
     const noneDoc = allRows.filter((r) => r.cells.cache_long.long_option_state === "none_documented");
-    expect(noneDoc).toHaveLength(40);
+    expect(noneDoc).toHaveLength(39);
+    // openai-codex/gpt-6-luna refuses the 12-hour lifetime, as gpt-6.2-sol does: unsupported, not none documented.
+    expect(byRef.get("openai-codex/gpt-6-luna")?.cells.cache_long.long_option_state).toBe("unsupported");
     for (const row of noneDoc) {
       expect(row.cells.cache_long.status, row.ref).toBe("explained");
       expect(row.cells.cache_long.display_value, row.ref).toBe("None documented");

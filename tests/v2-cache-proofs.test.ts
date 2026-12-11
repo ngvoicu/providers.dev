@@ -519,7 +519,7 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
     expect(methodHtml).toContain("prompt_tokens");
     expect(methodHtml).toContain("replaced_by");
     expect(methodHtml).toContain("Measured limits carry no proof.");
-    expect(methodHtml).toContain("This run meets the individual requirements. Another required client still lacks a qualifying run.");
+    expect(methodHtml).toContain("This run is good on its own. The lifetime stays unproven until every required client has a run like it.");
     expect(methodHtml).not.toContain("in the lifetime record of every entry");
 
     const methodMd = readFileSync(join(dist, "docs/methodology/index.html.md"), "utf8");
@@ -529,7 +529,7 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
       const solHtml = readFileSync(join(dist, "entries/openai/gpt-6.2-sol.html"), "utf8");
       const solMd = readFileSync(join(dist, "entries/openai/gpt-6.2-sol.md"), "utf8");
       for (const content of [solHtml, solMd]) {
-        expect(content).toContain("This run meets the individual requirements. Another required client still lacks a qualifying run.");
+        expect(content).toContain("This run is good on its own. The lifetime stays unproven until every required client has a run like it.");
         expect(content).toContain("24,000-token prompt");
         expect(content).toContain("Prompt size not established");
       }
