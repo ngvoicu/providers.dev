@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { evaluate, frame, resolveChosen } from "../src/core/calc.ts";
-import { Facts, Meta, One, ProviderReadings, type EntryJSON } from "../src/core/v2/contract.ts";
+import { Facts, Meta, One, ProviderReadings, type EntryJSON, type ReadingJSON } from "../src/core/v2/contract.ts";
 import * as pricing from "../src/core/v2/pricing.ts";
 import { evaluateReading } from "../src/core/v2/readings.ts";
 import * as rules from "../src/core/v2/rules.ts";
@@ -80,6 +80,35 @@ describe("2. one evaluator across every entry of the built publication", () => {
   const meta = Meta.parse(JSON.parse(readFileSync(join(published, "v2/meta.json"), "utf8")));
   const generatedAt = meta.generated_at;
   const providerSchema = One(ProviderReadings);
+  type ReadingOf = ReadingJSON["readings"][number];
+
+  /** The EntryJSON-compatible view of a reading (identical pricing, cache, apis, recommended_api, source_conflicts). */
+  const entryOf = (reading: ReadingOf): EntryJSON => ({
+    provider: reading.provider,
+    model: reading.model,
+    name: reading.name,
+    canonical_id: reading.canonical_id,
+    type: reading.type,
+    family: reading.family,
+    release_date: reading.release_date,
+    access: reading.access,
+    limits: reading.limits,
+    limit_notes: reading.limit_notes,
+    modalities: reading.modalities,
+    recommended_api: reading.recommended_api,
+    apis: reading.apis,
+    controls: reading.controls,
+    pricing: reading.pricing,
+    cache: reading.cache,
+    source_conflicts: reading.source_conflicts,
+    client_drift: reading.client_drift,
+    description: null,
+    status: null,
+    origin: "upstream",
+    verified: null,
+    changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },
+    evaluation_count: 0,
+  });
 
   it("matches evaluateReading on card, write price, profile, lifetime and billing for all 6,825 entries", () => {
     const providerFiles = readdirSync(join(published, "v2/readings")).sort();
@@ -92,33 +121,7 @@ describe("2. one evaluator across every entry of the built publication", () => {
       for (const reading of parsed.data.readings) {
         if (!reading.entry) continue;
         checkedEntries += 1;
-        // Build the EntryJSON-compatible view (identical pricing, cache, apis, recommended_api, source_conflicts).
-        const entry: EntryJSON = {
-          provider: reading.provider,
-          model: reading.model,
-          name: reading.name,
-          canonical_id: reading.canonical_id,
-          type: reading.type,
-          family: reading.family,
-          release_date: reading.release_date,
-          access: reading.access,
-          limits: reading.limits,
-          limit_notes: reading.limit_notes,
-          modalities: reading.modalities,
-          recommended_api: reading.recommended_api,
-          apis: reading.apis,
-          controls: reading.controls,
-          pricing: reading.pricing,
-          cache: reading.cache,
-          source_conflicts: reading.source_conflicts,
-          client_drift: reading.client_drift,
-          description: null,
-          status: null,
-          origin: "upstream",
-          verified: null,
-          changed: { "models.dev": null, "providers.dev": null, "pi.dev": null },
-          evaluation_count: 0,
-        };
+        const entry = entryOf(reading);
         const fr = frame(entry);
         const chosen = resolveChosen(fr, {}).chosen;
         // Pick two representative input sizes: one ordinary and any entry-specific boundary + 1.
@@ -173,5 +176,36 @@ describe("2. one evaluator across every entry of the built publication", () => {
     }
     expect(checkedEntries).toBe(meta.counts.entries);
     expect(checkedStrategies).toBeGreaterThan(400);
+  });
+
+  it("agrees with evaluateReading on a client's own through lifetime where a profile has one", () => {
+    // Since 2.3.0 a profile names a client in through only where a side-by-side window proves it lower, and none is
+    // proven today: one is set here, on Claude Opus 5.5's two profiles, so that the path stays checked.
+    const parsed = providerSchema.parse(JSON.parse(readFileSync(join(published, "v2/readings/anthropic.json"), "utf8")));
+    const reading = structuredClone(parsed.data.readings.find((row) => row.entry && row.model === "claude-opus-5-5")!);
+    for (const profile of Object.values(reading.cache.profiles)) {
+      if (profile.rely_on_s !== null && profile.rely_on_s > 0) profile.through = { "lab-client": Math.floor(profile.rely_on_s / 2) };
+    }
+    const entry = entryOf(reading);
+    const fr = frame(entry);
+    expect(fr.through).toEqual(["lab-client"]);
+    const ev = evaluate(entry, generatedAt, {
+      workload: { prompt: 10000, fresh: 500, output: 100, turns: 2, burst: 1, within_s: 60, gap_s: 10, growth: "fixed" },
+      chosen: resolveChosen(fr, {}).chosen,
+      basis: "measured",
+      through: "lab-client",
+      at: generatedAt,
+    });
+    let checked = 0;
+    for (const s of ev.strategies) {
+      if (!s.id.startsWith("cache:") || s.state !== "known") continue;
+      const ref = evaluateReading(reading, { ...s.facts, input_tokens: 10500 }, generatedAt, "lab-client");
+      const profile = reading.cache.profiles[s.profile!]!;
+      expect(ref.rely_on_s, s.id).toBe(profile.through["lab-client"]);
+      expect(s.lifetime?.seconds, s.id).toBe(ref.rely_on_s);
+      expect(s.lifetime?.through, s.id).toBe("lab-client");
+      checked += 1;
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 });

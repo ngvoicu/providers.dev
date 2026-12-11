@@ -106,7 +106,9 @@ export const Check = O({ client: S, label: Str, kind: z.enum(["proxy","direct","
   asked: O({ parameter: S, value: S }).nullable() })
 export const Profile = O({ retention_s: Num, rely_on_s: Num, evaluation_count: N, stamp: Stamp,
   documented: Comparison, measured_with: z.array(O({ client:S, label:Str,
-    kind:z.enum(["proxy","direct","own_client"]).nullable() })), through: z.record(S, N), checks: z.array(Check) })
+    kind:z.enum(["proxy","direct","own_client"]).nullable() })), through: z.record(S, N), checks: z.array(Check),
+  hit_rate_inside: z.number().min(0).max(1).nullable().optional()
+    .describe("Since 2.3.0. Of the checks at ages up to rely_on_s in the evaluations the value is pooled from, the share that hit, the control included. 0.95 or more: every or nearly every check hit. Below 0.95: best effort. Null: the lifetime is not measured, or is 0.") })
 export const Cache = O({ support: Badge, short_profile: Str, long_profile: Str, profiles: z.record(S, Profile), regimes: Table(Str) })
 export const Mode = O({ supported: z.boolean().nullable(), min_tokens: Num, max_breakpoints: Num,
   targets: z.array(S).nullable() })

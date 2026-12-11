@@ -16,7 +16,6 @@ import {
   Cache, Controls, Entry, EntrySummary, Evidence, Evaluations, Meta, One, Page, Pricing,
   ProviderDetail, ProviderHeader, ProviderReadings, Reading, Snapshot, When,
 } from "../src/core/v2/contract.ts";
-import { cacheOf } from "../src/core/v2/cache.ts";
 import { entryBuilder, expandEntry, offerOf, parseExpand, piInput, registration } from "../src/core/v2/entries.ts";
 import type { RawPrice } from "../src/core/v2/pricing.ts";
 import { writePrice } from "../src/core/v2/pricing.ts";
@@ -228,8 +227,8 @@ describe("v2 selected pricing, controls and limits", () => {
     const api = get("openai/gpt-6-astra");
     expect(codex.apis.responses?.effort_updates).toBe(true);
     expect(codex.pricing.reference).toEqual({ status: "known", ref: "openai/gpt-6-astra", rates: api.pricing.rates });
-    expect(quote(codex, { api: "responses" })).toEqual({ billing: "included", rates: [10, 50, 1, 12.5], retention: null, rely: 300 });
-    expect(codex.cache.profiles.implicit?.through["agent+cliproxyapi"]).toBe(7200);
+    expect(quote(codex, { api: "responses" })).toEqual({ billing: "included", rates: [10, 50, 1, 12.5], retention: null, rely: 1200 });
+    expect(codex.cache.profiles.implicit?.through).toEqual({});
     expect(quote(codex, { api: "responses", service_tier: "flex", input_tokens: 272001 }).rates).toEqual([null, null, null, null]);
     expect(quote(api, { api: "responses", service_tier: "flex", input_tokens: 272001, cache_hint: "30m" }).rates).toEqual([10, 37.5, 1, 12.5]);
   });
@@ -426,119 +425,9 @@ describe("v2 claims and catalog coverage", () => {
       });
     }
     expect(quote(model, { api: "messages", cache_hint: "claude:subagent-default", billing_mode: null }).rates).toEqual([8, 40, 0.2, 10]);
-    expect(model.cache.profiles["1h"]?.through["agent+cliproxyapi"]).toBe(3600);
+    expect(model.cache.profiles["1h"]?.through).toEqual({});
     expect(model.cache.profiles["1h"]?.rely_on_s).toBe(3600);
-  });
-
-  it("drops an older non-qualifying item in through only when a strictly newer qualifying item has no contradicting miss", () => {
-    const base = structuredClone(ext(catalog["claude-subscription"]!.models["claude-fable-5-2"]!));
-    const hour = (patch: (x: typeof base) => void) => {
-      const clone = structuredClone(base);
-      patch(clone);
-      return cacheOf("claude-subscription", "claude-fable-5-2", clone, ["messages"], meta.generated_at).cache.profiles["1h"]!.through["agent+cliproxyapi"];
-    };
-    const gwItem = (
-      id: string,
-      date: string | null,
-      lifetime_s: number,
-      first_miss_s: number | null,
-      proof: { met: boolean; reasons: string[] } | null,
-    ) => {
-      const templateItem = base.cache.lifetime.lifetimes.find((item) => item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")!;
-      const templateRun = base.cache.evaluations.find((run) => run.id === templateItem.evaluation_ids[0])!;
-      return {
-        item: { ...structuredClone(templateItem), date, lifetime_s, first_miss_s, setting_id: `setting-${id}`, evaluation_ids: [id] },
-        run: { ...structuredClone(templateRun), id, date: date ?? "", lifetime_s, first_miss_s, setting_id: `setting-${id}`, proof },
-      };
-    };
-    const withGw = (pairs: ReturnType<typeof gwItem>[]) => hour((x) => {
-      x.cache.lifetime.lifetimes = [
-        ...x.cache.lifetime.lifetimes.filter((item) => !(item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")),
-        ...pairs.map((pair) => pair.item),
-      ];
-      x.cache.evaluations = [
-        ...x.cache.evaluations.filter((run) => !(run.retention_profile === "long" && run.client === "agent+cliproxyapi")),
-        ...pairs.map((pair) => pair.run),
-      ];
-    });
-    // Fable 1h: older non-qualifying 3300s (first_miss_s 3900 > 3600) + newer met 3600s -> 3600.
-    expect(withGw([
-      gwItem("old", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old", "size_below_realistic: 7k", "documented_age_unchecked: 1h"] }),
-      gwItem("new", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3600);
-    // Individually qualifying (client_missing only) supersedes older non-qualifying item with positive lifetime and no miss.
-    expect(withGw([
-      gwItem("old", "2026-11-18", 600, null, { met: false, reasons: ["before_2026-11-24: old"] }),
-      gwItem("new", "2026-12-05", 3600, 3900, { met: false, reasons: ["client_missing: other client"] }),
-    ])).toBe(3600);
-    // Case A: older met 3600s + newer non-qualifying 300s (miss at 600s) -> 300.
-    expect(withGw([
-      gwItem("older-met", "2026-11-27", 3600, 3900, { met: true, reasons: [] }),
-      gwItem("newer-miss", "2026-12-05", 300, 600, { met: false, reasons: ["size_above_realistic: 35k"] }),
-    ])).toBe(300);
-    // Case B: 300s marked `stale: ... replaces it` whose replacer does not stand + other old-gateway 3600s -> 300.
-    expect(withGw([
-      gwItem("replaced-orphan", "2026-11-11", 300, 3900, { met: false, reasons: ["stale: old; missing-run replaces it", "before_2026-11-24: old"] }),
-      gwItem("other-old-gw", "2026-11-27", 3600, 3900, { met: false, reasons: ["old_gateway: old"] }),
-    ])).toBe(300);
-    // Case C: met 3600s + proof: null 300s -> 300 (never silently drop unlabelled proof: null runs).
-    expect(withGw([
-      gwItem("unlabelled", "2026-11-27", 300, 3900, null),
-      gwItem("newer-met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(300);
-    // Case D: stale 0s control miss + newer non-stale, non-qualifying 43200s -> 0.
-    expect(withGw([
-      gwItem("cold-control", "2026-11-09", 0, 0, { met: false, reasons: ["before_2026-11-24: old"] }),
-      gwItem("newer-nonqual", "2026-12-03", 43200, null, { met: false, reasons: ["size_above_realistic: 35k"] }),
-    ])).toBe(0);
-    // Case E: two met runs (3300s and 3600s) -> 3300.
-    expect(withGw([
-      gwItem("met-a", "2026-11-27", 3300, 3900, { met: true, reasons: [] }),
-      gwItem("met-b", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    // Equal-date tie: keep conservative minimum.
-    expect(withGw([
-      gwItem("same-day-old", "2026-12-05", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("same-day-met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    // Missing or invalid ISO dates: never drop; keep conservative minimum.
-    expect(withGw([
-      gwItem("no-date", null, 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    expect(withGw([
-      gwItem("bad-date", "2026-02-30", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    expect(withGw([
-      gwItem("old", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("met-no-date", null, 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    // 0s item with null first_miss_s: never drop; keep 0.
-    expect(withGw([
-      gwItem("zero-null-miss", "2026-11-27", 0, null, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(0);
-    // Older non-qualifying item with a miss at or below q.lifetime_s (3600 <= 3600): keep conservative minimum.
-    expect(withGw([
-      gwItem("miss-at-3600", "2026-11-27", 3300, 3600, { met: false, reasons: ["old_gateway: old"] }),
-      gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] }),
-    ])).toBe(3300);
-    // Older non-qualifying item with no recorded evaluations: keep conservative minimum.
-    expect(hour((x) => {
-      const older = gwItem("empty-evals", "2026-11-27", 3300, 3900, { met: false, reasons: ["old_gateway: old"] });
-      older.item.evaluation_ids = [];
-      const newer = gwItem("met", "2026-12-05", 3600, 3900, { met: true, reasons: [] });
-      x.cache.lifetime.lifetimes = [
-        ...x.cache.lifetime.lifetimes.filter((item) => !(item.basis === "measured" && item.retention_profile === "long" && item.client === "agent+cliproxyapi")),
-        older.item,
-        newer.item,
-      ];
-      x.cache.evaluations = [
-        ...x.cache.evaluations.filter((run) => !(run.retention_profile === "long" && run.client === "agent+cliproxyapi")),
-        newer.run,
-      ];
-    })).toBe(3300);
+    expect(model.cache.profiles["1h"]?.hit_rate_inside).toBe(1);
   });
 
   it("falls back to the exact listing for the 37 models without an API map", () => {

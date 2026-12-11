@@ -1,7 +1,8 @@
 import type { z } from "zod";
-import { durationSeconds, type CacheEvaluation, type CacheLifetimeItem, type RetentionProfile } from "../cache.ts";
+import { durationSeconds, type CacheEvaluation, type RetentionProfile } from "../cache.ts";
 import type { Json } from "../merge.ts";
 import type { RequestControl } from "../policy-contract.ts";
+import { activePool, bindingPool, compareCodePoints, degradedClients, hitRateInside, poolDocumentedS, pooledLifetime, type Pooled } from "../pooled.ts";
 import type { ModelExtension } from "../schema.ts";
 import { durationId, scopesOf } from "./conditions.ts";
 import { type Cache, type Control, type Option, type Predicate, type Profile } from "./contract.ts";
@@ -51,73 +52,10 @@ export function projectControl(control: RequestControl | undefined, apis: readon
 
 export const isVercelFable = (provider: string, model: string): boolean => provider === "vercel" && model === "anthropic/claude-fable-5.2";
 
-const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/** Validated `YYYY-MM-DD` calendar day, or `null` when absent or unparseable. */
-function isoDay(value: string | null): string | null {
-  if (value === null || !ISO_DAY.test(value)) return null;
-  const parsed = Date.parse(`${value}T00:00:00Z`);
-  return Number.isNaN(parsed) || new Date(parsed).toISOString().slice(0, 10) !== value ? null : value;
-}
-
-const isQualifyingProof = (proof: NonNullable<CacheEvaluation["proof"]>): boolean =>
-  proof.met || (proof.reasons.length > 0 && proof.reasons.every((reason) => reason.startsWith("client_missing:")));
-
-const noMissAtOrBelow = (evaluation: CacheEvaluation, itemLifetimeS: number, targetS: number): boolean =>
-  evaluation.first_miss_s !== null
-    ? evaluation.first_miss_s > targetS
-    : itemLifetimeS > 0 && evaluation.lifetime_s !== null && evaluation.lifetime_s > 0;
-
-/**
- * Filter one client's standing measured items for a profile before taking `Math.min`.
- *
- * Every standing item is kept except when an item `d` is strictly superseded by another standing
- * item `q` of the same `(profile, client)` satisfying all four conditions:
- * 1. `q` individually qualifies (at least one resolved evaluation, every evaluation has non-null
- *    `proof` with `proof.met` or non-empty `proof.reasons` containing only `client_missing:`).
- * 2. `d` does not individually qualify (none of its evaluations qualifies), and every evaluation
- *    of `d` resolves with non-null `proof` metadata (unlabelled `proof: null` items are kept).
- * 3. Both `d.date` and `q.date` are valid ISO `YYYY-MM-DD` dates with `d.date < q.date`.
- * 4. `d` has at least one evaluation, and every evaluation of `d` recorded no miss at or below
- *    `q.lifetime_s` (`first_miss_s > q.lifetime_s`, or `first_miss_s === null` with `lifetime_s > 0`).
- *
- * Because every qualifying `q` is retained, the resulting minimum never exceeds `q.lifetime_s` and
- * therefore never rises to or past any miss recorded by a dropped item.
- */
-function activeClientItems(
-  clientItems: readonly CacheLifetimeItem[],
-  evalById: ReadonlyMap<string, CacheEvaluation>,
-): readonly CacheLifetimeItem[] {
-  if (clientItems.length <= 1) return clientItems;
-  const inspected = clientItems.map((item) => {
-    const day = isoDay(item.date);
-    const resolved = item.evaluation_ids.map((id) => evalById.get(id));
-    const complete = resolved.length > 0 && resolved.every((ev): ev is CacheEvaluation => ev !== undefined && ev.proof !== null);
-    const evals = complete ? resolved : null;
-    const qualifies = evals !== null && evals.every((ev) => isQualifyingProof(ev.proof!));
-    const hasAnyQualifying = evals !== null && evals.some((ev) => isQualifyingProof(ev.proof!));
-    return { item, day, evals, qualifies, hasAnyQualifying };
-  });
-  const qualifiers = inspected.filter((entry) => entry.qualifies && entry.day !== null);
-  if (qualifiers.length === 0) return clientItems;
-  return inspected
-    .filter((d) => {
-      if (d.hasAnyQualifying || d.evals === null || d.day === null) return true;
-      const superseded = qualifiers.some((q) =>
-        q.item !== d.item &&
-        d.day! < q.day! &&
-        d.evals!.every((ev) => noMissAtOrBelow(ev, d.item.lifetime_s, q.item.lifetime_s)),
-      );
-      return !superseded;
-    })
-    .map((entry) => entry.item);
-}
-
 export function cacheOf(provider: string, model: string, x: ModelExtension, apis: readonly string[], generatedAt: string) {
   const original = x.request_controls.items.find((item) => item.id === "cache.retention");
   const controls = projectControl(original, apis, generatedAt);
   const { lifetime, documented, evaluations } = x.cache;
-  const evalById = new Map(evaluations.map((run) => [run.id, run]));
   const noCache = documented.support === "unsupported";
   const vercel = isVercelFable(provider, model);
   const profiles: CacheJSON["profiles"] = {};
@@ -146,35 +84,44 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
   const long_profile = [...kinds].find(([, item]) => item.kind === "long")?.[0] ?? null;
   const defaultValue = original?.default?.value;
   const defaultId = typeof defaultValue === "string" ? hintId(defaultValue) : short_profile;
+  // The pooled lifetime of each retention kind (src/core/pooled.ts), worked out once over the kind's published runs;
+  // each profile takes the pools of its own requests below. `active` = the runs in a pool, for the parity windows.
+  const poolsOf = (kind: RetentionProfile): { pooled: Pooled; active: CacheEvaluation[] } => {
+    const ofKind = evaluations.filter((run) => run.retention_profile === kind);
+    return { pooled: pooledLifetime(ofKind, x.access, lifetime[kind].documented_s), active: activePool(ofKind, x.access).active };
+  };
+  const pooledOf: Record<RetentionProfile, ReturnType<typeof poolsOf>> = { short: poolsOf("short"), long: poolsOf("long") };
   for (const [id, { kind, nominal }] of kinds) {
     const reportId = kind === "short" ? short_profile : long_profile;
     const declaration = declared.find((item) => item.documented_as && hintId(item.documented_as) === id);
     const safe = x.safe[kind === "short" ? "cache_short" : "cache_long"];
     const selection = lifetime[kind];
-    const items = lifetime.lifetimes.filter((item) => item.basis === "measured" && item.retention_profile === kind &&
-      (item.value ? hintId(item.value) === id || (id === long_profile && !kinds.has(hintId(item.value))) : id === (kind === "short" ? defaultId : long_profile)));
-    const runs = evaluations.filter((run) => run.retention_profile === kind &&
-      (run.value ? hintId(run.value) === id || (id === long_profile && !kinds.has(hintId(run.value))) : id === (kind === "short" ? defaultId : long_profile)));
-    const through: ProfileJSON["through"] = Object.fromEntries([...new Set(items.flatMap(({ client }) => client ? [client] : []))].map((client) => {
-      const best = [...activeClientItems(items.filter((item) => item.client === client), evalById)]
-        .sort((a, b) => a.lifetime_s - b.lifetime_s || (b.date ?? "").localeCompare(a.date ?? ""))[0]!;
-      return [client, best.lifetime_s];
-    }));
-    const measured = new Map(items.flatMap((item) => item.chosen && item.client !== null
-      ? [[item.client, { client: item.client, label: item.client_label, kind: item.client_kind }] as const] : []));
-    const winning = items.filter(({ chosen }) => chosen)
-      .sort((a, b) => a.lifetime_s - b.lifetime_s || (b.date ?? "").localeCompare(a.date ?? ""))[0];
+    // A run or a pool of this kind belongs to the profile of the lifetime it asked for; one that asked none, to the
+    // default profile (short) or the long one (long); one that asked a value no profile has, to the long one.
+    const ofProfile = (value: string | null): boolean =>
+      value ? hintId(value) === id || (id === long_profile && !kinds.has(hintId(value))) : id === (kind === "short" ? defaultId : long_profile);
+    const runs = evaluations.filter((run) => run.retention_profile === kind && ofProfile(run.value));
+    // The pool the profile's value rests on: the lowest pooled lifetime of its requests (`bindingPool`).
+    const { pooled, active } = pooledOf[kind];
+    const binding = bindingPool(pooled.pools.filter((pool) => ofProfile(pool.value)));
+    const members = binding === null ? [] : active.filter((run) => binding.evaluation_ids.includes(run.id));
+    // Only a client a side-by-side window proves lower gets a lifetime of its own (`degradedClients`); {} = none is.
+    const through: ProfileJSON["through"] = binding ? degradedClients(active, binding, poolDocumentedS(binding.value, selection.documented_s)) : {};
+    const measured_with = (binding?.clients ?? []).flatMap((client) => {
+      const run = members.find((member) => member.client === client);
+      return run ? [{ client, label: run.client_label, kind: run.client_kind }] : [];
+    }).sort((a, b) => compareCodePoints(a.client, b.client));
     const approvedHour = vercel && id === "1h";
     const pi = id === reportId ? x.pi?.values.find(({ field }) => field === `prompt_cache.${kind}`) : undefined;
     const primary = safe.source === "measured" || id !== reportId ? null : safe;
-    const rely_on_s = winning?.lifetime_s ?? primary?.value ?? nominal;
+    const rely_on_s = binding?.safe_s ?? primary?.value ?? nominal;
     profiles[id] = {
       retention_s: nominal,
       rely_on_s,
       evaluation_count: runs.length,
-      stamp: {
-        source: winning ? "measured" : primary?.source ?? declaration?.source ?? (approvedHour ? "provider-docs" : null),
-        date: winning?.date ?? primary?.date ?? declaration?.date ?? (approvedHour ? "2026-12-04" : null),
+      stamp: binding ? { source: "measured", date: binding.date } : {
+        source: primary?.source ?? declaration?.source ?? (approvedHour ? "provider-docs" : null),
+        date: primary?.date ?? declaration?.date ?? (approvedHour ? "2026-12-04" : null),
       },
       documented: {
         documented: nominal ?? (id === reportId ? selection.documented_s : null),
@@ -182,15 +129,18 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
         pi: pi?.pi ?? null,
         pi_standing: pi?.standing ?? "silent",
       },
-      measured_with: [...measured.values()], through,
-      checks: runs.flatMap((run) => run.client_kind === "proxy" && run.lifetime_s !== null ? [{
+      measured_with, through,
+      // One row per run of the profile with a lifetime, whatever its client kind; `counts`: the run is in the pool the
+      // value rests on.
+      checks: runs.flatMap((run) => run.lifetime_s !== null ? [{
         client: run.client, label: run.client_label, kind: run.client_kind, date: run.date,
-        seconds: run.lifetime_s, counts: run.counts,
+        seconds: run.lifetime_s, counts: binding !== null && binding.evaluation_ids.includes(run.id),
         checks: run.results.reduce((sum, item) => sum + item.checks, 0),
         hits: run.results.reduce((sum, item) => sum + item.hits, 0),
         first_miss_s: run.first_miss_s,
         asked: run.parameter && run.value ? { parameter: run.parameter, value: run.value } : null,
       }] : []),
+      hit_rate_inside: hitRateInside(binding),
     };
   }
   const regimes: Rule<string | null>[] = [];

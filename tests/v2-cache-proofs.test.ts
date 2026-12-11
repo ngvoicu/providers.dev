@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -7,9 +8,11 @@ import { cacheLifetime, cacheResult, documentedCaching, staleReplacement, type C
 import { MeasuredLimitSchema } from "../src/core/contract.ts";
 import { SITE } from "../src/core/crawl.ts";
 import { resolve } from "../src/core/resolve.ts";
+import type { EntryAccess } from "../src/core/safe.ts";
 import { ext, ObservedFile, type Catalog, type MeasuredLimit, type ObservedFile as ObservedFileType } from "../src/core/schema.ts";
 import { readingDirectory } from "../src/core/v2/api.ts";
-import { Entry, Evaluations, Examples, One } from "../src/core/v2/contract.ts";
+import { cacheOf } from "../src/core/v2/cache.ts";
+import { Entry, Evaluations, Examples, One, Profile } from "../src/core/v2/contract.ts";
 import { evaluationsOf } from "../src/core/v2/entries.ts";
 import { openapi, OPENAPI_BUDGET } from "../src/core/v2/openapi.ts";
 import { V2_PATHS, v2Generation } from "../src/core/v2/routes.ts";
@@ -231,12 +234,109 @@ describe("v2 cache proof projection (API 2.2.0)", () => {
   });
 });
 
+describe("v2 cache profile on the pooled lifetime (API 2.3.0)", () => {
+  const WINDOW = "https://example.com/results/window.json";
+  /** The implicit profile cacheOf gives an entry with these runs, checked against the strict Profile schema. */
+  function implicitProfile(runs: CacheEvaluation[], access: EntryAccess) {
+    const lifetime = cacheLifetime(documentedCaching({}), runs, () => ({ source: "models.dev", date: "2026-12-01" }), access);
+    const x = extensionOf({ access, cache: { ...NO_CACHE, documented: { ...NO_CACHE.documented, support: "supported" }, evaluations: runs, lifetime } });
+    const profile = cacheOf("lab", "model-a", x, ["responses"], "2026-12-11T00:00:00Z").cache.profiles.implicit!;
+    expect(Object.hasOwn(profile, "hit_rate_inside")).toBe(true);
+    return Profile.parse(profile);
+  }
+  const own = (id: string, more: Partial<CacheEvaluation>) =>
+    makeRun(id, { client: "codex", client_label: "The Codex CLI", client_kind: "own_client", prompt_tokens: 24000, ...more });
+  const gateway = (id: string, more: Partial<CacheEvaluation>) =>
+    makeRun(id, { client: "gw", client_label: "Pi through a gateway", client_kind: "proxy", prompt_tokens: 24000, ...more });
+  const ladder = (...ages: [number, number, number][]) => [cacheResult("control", 0, 1, 1), ...ages.map(([age, hits, checks]) => cacheResult("timed", age, hits, checks))];
+
+  it("rests rely_on_s, hit_rate_inside, stamp and measured_with on the binding pool, across clients", () => {
+    // Each run alone holds 300 s (a miss at 600 s); pooled, 600 s has 18 of 20 (0.9) and 0 to 600 s 40 of 42 (0.9524).
+    const runs = [
+      own("w/own", { source: WINDOW, results: ladder([300, 10, 10], [600, 9, 10], [900, 2, 10]) }),
+      makeRun("w/pi", { source: WINDOW, prompt_tokens: 24000, results: ladder([300, 10, 10], [600, 9, 10], [900, 3, 10]) }),
+      gateway("old/gw", { date: "2026-11-10", prompt_tokens: null, results: ladder([300, 4, 4], [600, 4, 4], [900, 4, 4], [1200, 0, 4]) }),
+    ];
+    expect(runs.map((run) => run.lifetime_s)).toEqual([300, 300, 900]);
+    const profile = implicitProfile(runs, "subscription");
+    expect(profile).toMatchObject({
+      rely_on_s: 600,
+      hit_rate_inside: 0.9524,
+      evaluation_count: 3,
+      stamp: { source: "measured", date: "2026-12-05" },
+      through: {},
+      measured_with: [
+        { client: "codex", label: "The Codex CLI", kind: "own_client" },
+        { client: "pi", label: "Pi, straight to the provider", kind: "direct" },
+      ],
+    });
+  });
+
+  it("publishes a checks row for every run with a lifetime, whatever its client kind, counts marking the binding pool's runs", () => {
+    const runs = [
+      own("w/own", { source: WINDOW, results: ladder([300, 10, 10], [600, 9, 10], [900, 2, 10]) }),
+      makeRun("w/pi", { source: WINDOW, prompt_tokens: 24000, results: ladder([300, 10, 10], [600, 9, 10], [900, 3, 10]) }),
+      // Retired: a gateway run from before 2026-11-22 once a modern run exists.
+      gateway("old/gw", { date: "2026-11-10", prompt_tokens: null, results: ladder([300, 4, 4], [600, 4, 4], [900, 4, 4], [1200, 0, 4]) }),
+      // No lifetime (no timed check): no row.
+      makeRun("w/bare", { results: [cacheResult("control", 0, 1, 1)] }),
+    ];
+    expect(runs[3]!.lifetime_s).toBeNull();
+    const rows = implicitProfile(runs, "subscription").checks;
+    expect(rows.map(({ client, kind, seconds, counts, hits, checks }) => ({ client, kind, seconds, counts, hits, checks }))).toEqual([
+      { client: "codex", kind: "own_client", seconds: 300, counts: true, hits: 22, checks: 31 },
+      { client: "pi", kind: "direct", seconds: 300, counts: true, hits: 23, checks: 31 },
+      { client: "gw", kind: "proxy", seconds: 900, counts: false, hits: 13, checks: 17 },
+    ]);
+
+    // Two request settings pool apart; the lower one binds, and only its run counts.
+    const settings = [
+      makeRun("s/plain", { results: ladder([300, 4, 4], [600, 4, 4]) }),
+      makeRun("s/keyed", { request_settings: { prompt_cache_key: "k" }, results: ladder([300, 4, 4], [600, 0, 4]) }),
+    ];
+    const split = implicitProfile(settings, "api");
+    expect(split).toMatchObject({ rely_on_s: 300, hit_rate_inside: 1, measured_with: [{ client: "pi" }] });
+    expect(split.checks.map(({ seconds, counts }) => ({ seconds, counts }))).toEqual([{ seconds: 600, counts: false }, { seconds: 300, counts: true }]);
+  });
+
+  it("keeps through empty unless a side-by-side window proves a client lower", () => {
+    const window = (gw: [number, number, number][]) => [
+      own("p/own", { source: WINDOW, results: ladder([300, 20, 20], [600, 20, 20]) }),
+      makeRun("p/pi", { source: WINDOW, prompt_tokens: 24000, results: ladder([300, 10, 10], [600, 10, 10]) }),
+      gateway("p/gw", { source: WINDOW, results: ladder(...gw) }),
+    ];
+    // Same window, no drop: nobody is proven lower.
+    expect(implicitProfile(window([[300, 10, 10], [600, 9, 10]]), "subscription").through).toEqual({});
+    // 6 of 20 against 60 of 60 in one window (p far below 0.01, a drop of 0.7): the gateway gets its own lifetime, 0.
+    const degraded = implicitProfile(window([[300, 4, 10], [600, 2, 10]]), "subscription");
+    expect(degraded.through).toEqual({ gw: 0 });
+    // The pooled value still rests on all three: 0 to 600 s, 69 of 83.
+    expect(degraded).toMatchObject({ rely_on_s: 600, hit_rate_inside: 0.8313 });
+    // Apart, in separate raw results, the same runs form no window.
+    const apart = window([[300, 4, 10], [600, 2, 10]]).map((run) => ({ ...run, source: `https://example.com/results/${run.id}.json` }));
+    expect(implicitProfile(apart, "subscription").through).toEqual({});
+  });
+
+  it("gives hit_rate_inside null where the pooled lifetime is 0 or nothing is measured", () => {
+    const zero = implicitProfile([makeRun("z/pi", { results: ladder([300, 0, 4], [600, 0, 4]) })], "api");
+    expect(zero).toMatchObject({ rely_on_s: 0, hit_rate_inside: null, stamp: { source: "measured" }, through: {} });
+    expect(zero.checks.map(({ seconds, counts }) => ({ seconds, counts }))).toEqual([{ seconds: 0, counts: true }]);
+
+    // An API-key entry with only a gateway run: no pool, nothing measured; the run keeps its row, not counted.
+    const unpooled = implicitProfile([gateway("u/gw", { results: ladder([300, 4, 4], [600, 4, 4]) })], "api");
+    expect(unpooled).toMatchObject({ rely_on_s: null, hit_rate_inside: null, stamp: { source: null, date: null }, measured_with: [], through: {} });
+    expect(unpooled.checks.map(({ client, counts }) => ({ client, counts }))).toEqual([{ client: "gw", counts: false }]);
+
+    expect(implicitProfile([], "api")).toMatchObject({ rely_on_s: null, hit_rate_inside: null, evaluation_count: 0, checks: [], through: {} });
+  });
+});
+
 describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility", () => {
   it("exposes named LifetimeProof and EvaluationProof components in OpenAPI 3.1 without widening Reading or EntrySummary", async () => {
     const generated = openapi();
     await validateV2Openapi(generated);
-    expect(generated.info.version).toBe("2.2.0");
-    expect(v2Doc.info.version).toBe("2.2.0");
+    expect(generated.info.version).toBe("2.3.0");
+    expect(v2Doc.info.version).toBe("2.3.0");
     expect(Buffer.byteLength(JSON.stringify(generated), "utf8")).toBeLessThanOrEqual(OPENAPI_BUDGET);
 
     const schemas = v2Doc.components.schemas as Record<string, { properties?: Record<string, unknown>; required?: string[] }>;
@@ -273,6 +373,9 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
     expect(schemas.Reading!.properties).not.toHaveProperty("cache_proofs");
     expect(schemas.Profile!.properties).not.toHaveProperty("proof");
     expect(schemas.Profile!.properties).not.toHaveProperty("proofs");
+    // 2.3.0 adds one optional key to Profile, and nothing else anywhere.
+    expect(schemas.Profile!.properties).toHaveProperty("hit_rate_inside");
+    expect(schemas.Profile!.required).not.toContain("hit_rate_inside");
   });
 
   it("matches all 26 proof.met runs and replaced_by links across the published v2 snapshot with zero limit proofs", () => {
@@ -398,9 +501,15 @@ describe("published /api/v2/ cache proofs, OpenAPI 3.1 schema, and compatibility
   });
 
   it("keeps pinned examples.json (346 worked cases) untouched and compatible", () => {
-    const fixture = Examples.parse(JSON.parse(readFileSync(join(ROOT, "data/examples/examples.json"), "utf8")));
+    const bytes = readFileSync(join(ROOT, "data/examples/examples.json"));
+    expect(createHash("sha256").update(bytes).digest("hex")).toBe("1dd9f9abdd5982848c42a9da0c39e0ea74bf5631688770bef1063aafdfc4c4a1");
+    const fixture = Examples.parse(JSON.parse(bytes.toString("utf8")));
     expect(fixture.contract_version).toBe(2);
     expect(fixture.cases).toHaveLength(346);
+    // Written before 2.3.0: no profile has hit_rate_inside, and the strict Profile still takes every one of them.
+    const profiles = fixture.providers.flatMap(({ readings }) => readings.flatMap(({ cache }) => Object.values(cache.profiles)));
+    expect(profiles.length).toBeGreaterThan(0);
+    expect(profiles.filter((profile) => Object.hasOwn(profile, "hit_rate_inside"))).toEqual([]);
   });
 
   it("renders v2 proof paths on the methodology page and plain-word proof lines in built HTML and .md twins", () => {
