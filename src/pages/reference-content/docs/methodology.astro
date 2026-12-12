@@ -40,8 +40,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
         <strong>The provider's documentation.</strong> What the entry's own provider states on its pages, such as Anthropic's pricing page and the page of each model, read by
         providers.dev into a dated file, each value with its page and the day it was read. A page names it by the provider ("Anthropic's documentation"); the API
         calls it <code>provider-docs</code>. It speaks for the provider's own entries, never for another provider that serves the same model, and gives a subscription
-        entry only the price of the API entry its price refers to. It speaks only for an entry nobody at providers.dev corrected by hand: where providers.dev holds
-        any correction of an entry, the documentation states nothing of that entry, and the build notes each value where the two differ. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.
+        entry only the price of the API entry its price refers to. A hand correction normally blocks the whole documentation record for that entry, and the build flags
+        differences between the record and the published entry. Notes alone do not block the record. Neither do rules that select the entries covered by a request setting.
+        If the record explicitly keeps a correction for a field it leaves blank, providers.dev can use that correction alongside the documented values. <a href="/api/v2/meta"><code>/api/v2/meta</code></a> lists the pages under <code>provider_docs</code>.
       </li>
       <li><span class="origin upstream">models.dev</span> <strong>Imported.</strong> Copied from models.dev and not independently checked. Its date is when models.dev's record for that entry last changed. An entry unchanged since providers.dev's first models.dev snapshot carries 2026-11-13.</li>
       <li><span class="origin pi">pi.dev</span> <strong>Pi's catalog.</strong> What the model catalog of the coding agent Pi states for an entry, imported and not independently checked (see <a href="#pi">Pi's catalog</a>). Its date is when Pi's record for that entry last changed. An entry unchanged since providers.dev's first Pi snapshot carries 2026-11-20.</li>
@@ -164,10 +165,11 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>A field can be published as explicitly unknown where the upstream value does not hold for an access method. The field is then omitted and the reason is recorded.</li>
       <li>
         Every entry page has the same sections, the same tables and the same rows, so that two entries can be read side by side. A row with no value is not left out. It says one of four
-        things: <em>Unknown</em> (no source gives the value), <em>Unsupported</em> (a source says the entry cannot do it), <em>Not evaluated</em> (providers.dev has not measured it) or{" "}
+        things: <em>Unknown</em> (no source gives the value or providers.dev deliberately withholds a limit), <em>Unsupported</em> (a source says the entry cannot do it), <em>Not evaluated</em> (providers.dev has not measured it) or{" "}
         <em>Not applicable</em> (the field has no meaning for this entry). A subscription entry with no API price to refer to says <em>In plan</em>: there is no price per token.
         A list with nothing in it says so in words, such as <em>No corrections</em> or <em>No evidence</em>.
-        Where providers.dev knows why a context window, maximum output or cache lifetime is unknown (the provider publishes none, it has not been measured yet, or a request for it was refused), the page says so under the value, with the reason in the API (<code>limit_notes.*.reason</code>). Where the request for a lifetime was refused, the page shows <em>Not supported</em>.
+        Where providers.dev knows why a context window, maximum output or cache lifetime is unknown, the page gives the reason under the value.
+        In the API, <code>limit_notes.*.reason</code> covers only the input window and maximum output. Where a request for a cache lifetime was refused, the page shows <em>Not supported</em>.
       </li>
       <li>
         The API follows the same rule. Every object providers.dev publishes has all of its fields on every entry: an unknown value is <code>null</code>, never a missing field

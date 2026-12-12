@@ -387,7 +387,7 @@ export function proofHtml(report: ProofReport): string {
   const contents = [["proof-glance", "At a glance"], ["proof-checks", "The checks behind the table"], ["proof-statuses", "What each status means"], ...report.groups.map((group) => [group.id, `${group.title} (${exact(group.rows.length)})`] as const)];
   return `<div class="proof"><header class="prose"><h1>${PROOF_TITLE}</h1>
 <p class="lead !mt-3">One table: every model in scope on each of its routes, with its price, its limits and its cache lifetimes. Each cell gives the value, what it rests on, the day that was read, confirmed or measured, and a link to it. A cell is marked proved only where its evidence meets the bar; every other cell says what it is instead.</p>
-<p class="hint mt-3">Dataset <code>${e(report.dataset_version)}</code> · <a href="/#dataset">Version and publication</a> · <a href="${PROOF}index.html.md">This page as markdown</a> · made from <a href="/docs/api/">the public API</a>, <code>/api/v2/entries/{provider}/{model}?expand=evidence,evaluations</code></p></header>
+<p class="hint mt-3">Dataset <code>${e(report.dataset_version)}</code> · <a href="/#dataset">Version and publication</a> · <a href="${PROOF}index.html.md">This page as markdown</a> · Values come from <a href="/docs/api/">the public API</a>, including <code>/api/v2/entries/{provider}/{model}?expand=evidence,evaluations</code>. At build time, providers.dev adds explanations for unknown cache lifetimes and a stored comparison of Devin prices where available.</p></header>
 <nav class="toc toc-inline" aria-label="On this page"><p>On this page</p>${contents.map(([id, label]) => `<a href="#${e(id)}">${e(label)}</a>`).join("")}</nav>
 ${glanceHtml(report)}
 ${checksHtml(report)}
