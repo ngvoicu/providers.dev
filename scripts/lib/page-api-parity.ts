@@ -21,9 +21,10 @@
 import type { Summary } from "../../src/core/entries.ts";
 import type { SafeValue } from "../../src/core/safe.ts";
 import type { ReadingJSON } from "../../src/core/v2/contract.ts";
-import { billingDifference, emptyPriceParity, priceValueDifferences, pricingDifferences, renderedPriceDifferences, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
+import { checkPrintedValue, withoutWarnings } from "./rendered-values.ts";
+import { baseRequest, billingDifference, cacheDifferences, emptyPriceParity, priceValueDifferences, pricingDifferences, renderedPriceDifferences, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
 
-export { pagePricing, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
+export { pageTables, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
 
 type Reading = ReadingJSON["readings"][number];
 export const PARITY_QUANTITIES = ["input_window", "max_output", "price", "cache_short", "cache_long"] as const;
@@ -55,7 +56,7 @@ export interface ParityReport {
   listing: ListingFallback[];
   /** The entries the page says "No cache" for, each a reading with cache.support "no". */
   no_cache: number;
-  /** The price rate by rate (scripts/lib/price-parity.ts): what was compared, and each allowed null, counted. */
+  /** Rate-by-rate comparisons, with numeric results and nulls counted separately. */
   price: PriceParity;
   /** Every other difference: none is allowed. */
   differences: ParityDifference[];
@@ -65,10 +66,13 @@ export interface ParityReport {
 export interface ParityOptions {
   /** The publication time (`generated_at`): the instant the requests are made at. Without it no rate is compared. */
   generatedAt?: string;
-  /** Per ref, the `pricing` the page's own entry compiles to (`pagePricing`): the reading's must be it, row for row. */
+  /** Per ref, the `pricing` the page's own entry compiles to (`pageTables`): the reading's must be it, row for row. */
   pricing?: ReadonlyMap<string, ReadingPricing>;
+  cache?: ReadonlyMap<string, Reading["cache"]>;
+  authored?: ReadonlyMap<string, PricePage["pricing"]>;
   /** The entry's page as it is rendered (src/core/render/entry.ts), given its reading: its printed figures are read back. */
   page?: (summary: PageSummary, reading: Reading) => string | null;
+  markdown?: (summary: PageSummary, reading: Reading, html?: string | null) => string | null;
 }
 
 /** A summary as the checks read it: the five safe values, and where it has them, the price the page prints. */
@@ -100,14 +104,30 @@ export function pageApiParity(summaries: ReadonlyMap<string, PageSummary>, provi
         differ(ref, "entry", "no entry", "an entry reading");
         continue;
       }
+      const before = report.differences.length;
+      const listing = report.listing.length;
+      const html = options.page?.(summary, reading) ?? null;
+      const markdown = options.markdown?.(summary, reading, html) ?? null;
+      if (options.page && !html) differ(ref, "entry", "missing HTML", "an entry reading");
+      if (options.markdown && !markdown) differ(ref, "entry", "missing Markdown", "an entry reading");
       compareLimits(report, ref, summary, reading, differ);
+      compareLifetimes(report, ref, summary, reading, differ);
+      if (html) {
+        const text = withoutWarnings(html);
+        for (const quantity of ["input_window", "max_output", "cache_short", "cache_long"] as const) {
+          checkPrintedValue(text, markdown, quantity, summary.safe[quantity], reading, (field, printed, expected) => differ(ref, quantity, printed, expected, field));
+        }
+      }
       const price = summary.safe.price;
       const stamp = reading.pricing.stamp;
-      const before = report.differences.length;
       if (price.source !== stamp.source || price.date !== stamp.date) differ(ref, "price", `${price.source ?? "no source"}, ${price.date ?? "no date"}`, `pricing.stamp ${stamp.source ?? "no source"}, ${stamp.date ?? "no date"}`);
-      comparePrice(report, summary, reading, options, differ);
-      if (report.differences.length === before) report.same.price += 1;
-      compareLifetimes(report, ref, summary, reading, differ);
+      comparePrice(report, summary, reading, options, html, markdown, differ);
+      const differences = report.differences.slice(before);
+      const fallbacks = report.listing.slice(listing);
+      for (const quantity of PARITY_QUANTITIES) {
+        if (differences.some((item) => item.quantity === quantity || item.quantity === "entry")) continue;
+        if (!fallbacks.some((item) => item.quantity === quantity)) report.same[quantity] += 1;
+      }
     }
   }
   for (const ref of summaries.keys()) if (!seen.has(ref)) differ(ref, "entry", "an entry", "no entry reading");
@@ -120,7 +140,7 @@ type Differ = (ref: string, quantity: ParityDifference["quantity"], page: string
  * The price rate by rate (scripts/lib/price-parity.ts): the reading's pricing against the page entry's compiled one,
  * the page's rules against the API's tables at every request, and the rendered page's figures against the API's.
  */
-function comparePrice(report: ParityReport, summary: PageSummary, reading: Reading, options: ParityOptions, differ: Differ): void {
+function comparePrice(report: ParityReport, summary: PageSummary, reading: Reading, options: ParityOptions, html: string | null, markdown: string | null, differ: Differ): void {
   const ref = summary.ref;
   const expected = options.pricing?.get(ref);
   if (options.pricing) {
@@ -132,13 +152,23 @@ function comparePrice(report: ParityReport, summary: PageSummary, reading: Readi
     }
   }
   if (options.generatedAt === undefined || !pricedPage(summary)) return;
+  const cache = options.cache?.get(ref);
+  if (options.cache && !cache) differ(ref, "price", "missing cache decisions", "cache.regimes");
+  if (expected && cache) {
+    const count = (write: number | null) => void (report.price[write === null ? "null_writes" : "cache_writes"] += 1);
+    for (const item of cacheDifferences({ cache, pricing: expected }, reading, baseRequest(summary, options.generatedAt), count)) differ(ref, "price", item.page, item.api, item.field);
+  }
   const billing = billingDifference(summary, reading);
   if (billing) differ(ref, "price", billing.page, billing.api, billing.field);
-  for (const item of priceValueDifferences(summary, reading, options.generatedAt, (category) => void (report.price[category] += 1))) differ(ref, "price", item.page, item.api, item.field);
-  const html = options.page?.(summary, reading);
+  for (const item of priceValueDifferences(summary, reading, options.generatedAt, (category, api) => {
+    report.price.requests += 1;
+    report.price[api === null ? "nulls" : "numeric"][category] += 1;
+  })) differ(ref, "price", item.page, item.api, item.field);
   if (!html) return;
   report.price.rendered += 1;
-  for (const item of renderedPriceDifferences(html, summary, reading, options.generatedAt, () => void (report.price.figures += 1))) differ(ref, "price", item.page, item.api, item.field);
+  if (markdown) report.price.markdown += 1;
+  const countFigure = (md = false) => void (report.price[md ? "markdown_figures" : "figures"] += 1);
+  for (const item of renderedPriceDifferences(html, summary, reading, options.generatedAt, countFigure, markdown, options.authored?.get(ref))) differ(ref, "price", item.page, item.api, item.field);
 }
 
 function compareLimits(report: ParityReport, ref: string, summary: Pick<Summary, "safe">, reading: Reading, differ: Differ): void {
@@ -152,8 +182,7 @@ function compareLimits(report: ParityReport, ref: string, summary: Pick<Summary,
       continue;
     }
     const same = safe.value === value && (value === null || (note.source === safe.source && note.date === safe.date && note.at_least === safe.at_least));
-    if (same) report.same[quantity] += 1;
-    else differ(ref, quantity, said(safe.value, safe.source, safe.date), `limits.${quantity} ${said(value, note.source, note.date)}`);
+    if (!same) differ(ref, quantity, said(safe.value, safe.source, safe.date), `limits.${quantity} ${said(value, note.source, note.date)}`);
   }
 }
 
@@ -167,8 +196,7 @@ function compareLifetimes(report: ParityReport, ref: string, summary: Pick<Summa
     const value = profile?.rely_on_s ?? null;
     const stamp = profile?.stamp ?? { source: null, date: null };
     const same = safe.value === value && (value === null || (stamp.source === safe.source && stamp.date === safe.date));
-    if (same) report.same[quantity] += 1;
-    else differ(ref, quantity, said(safe.value, safe.source, safe.date), `cache.profiles[${JSON.stringify(id)}].rely_on_s ${said(value, stamp.source, stamp.date)}`);
+    if (!same) differ(ref, quantity, said(safe.value, safe.source, safe.date), `cache.profiles[${JSON.stringify(id)}].rely_on_s ${said(value, stamp.source, stamp.date)}`);
     // pi.dev states no safe lifetime (src/core/safe.ts, layPi): neither the page nor a profile may name it.
     if (safe.source === "pi.dev") differ(ref, quantity, `a lifetime from pi.dev: ${said(safe.value, safe.source, safe.date)}`, "pi.dev is no source of a cache lifetime");
     // "No cache" on the page is a reading that does not cache, and only that.

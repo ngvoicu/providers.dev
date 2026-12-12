@@ -4,7 +4,7 @@
 //
 // 1. The tables. The reading's `pricing` (each row of each rate table in its order, with its condition and its value;
 //    the billing table; the reference and its rates; the stamp; the conditions) is the pricing the page's own entry
-//    compiles to (`pagePricing`, src/core/v2/entries.ts). A rate changed, a row moved, dropped or added, a withheld
+//    compiles to (`pageTables`, src/core/v2/entries.ts). A rate changed, a row moved, dropped or added, a withheld
 //    meter, a billing or a reference that is not the entry's: each is a difference, named by its row.
 // 2. The values. The page's own rules (`pricing.rules`, the rules its Price section prints), read in their listed order
 //    as the page reads them (a set replaces the rate of its charge in its unit, a multiply scales it), give at a request
@@ -13,28 +13,31 @@
 //    request of every row of every rate table of the reading and of every rule of the page (batch or not, each service
 //    tier, each region, a context just above each threshold, each cache write lifetime, each dated change). The
 //    charges: text input, output, cache read, every cache write lifetime, and every other charge in its own unit.
-//    A different number is a difference. A null where the page has a figure is allowed only where the API says why:
-//    a withheld meter that covers the request; a request a subscription's login cannot make (batch, a region, a
-//    service tier its controls do not offer); a service tier no rule of the charge names; before the list day of an
-//    introductory price, a charge the page states no introductory price of. Each is counted, none is excepted by name.
+//    A withheld meter, a request a login cannot make, and an introductory charge the page does not state are
+//    counted separately, by whether the API returns a number or null. Cache writes and lifetimes are also
+//    checked through the client evaluator with the API, option and hint that select each regime.
 // 3. The page. The figures the entry page prints (its price tile and answer, its table of rates, each conditional
 //    rate that is the whole price of the request its condition describes, whose API list price it is, what Used by
-//    says is withheld) are read back out of the page's HTML and compared with the API at the same request.
+//    says is withheld) are read back out of HTML and Markdown. Reference prices use the API list tables.
+//    When the API withholds a rate, the display is checked against the authored tariff.
 //
 // Pure: it reads what it is given. Run by tests/page-api-parity.test.ts and by `npm run compare:readings`.
 import { durationSeconds } from "../../src/core/cache.ts";
 import { conditionText } from "../../src/core/conditions.ts";
 import type { Summary } from "../../src/core/entries.ts";
 import { duration, entryHref, escapeHtml } from "../../src/core/format.ts";
-import { holdsAt, visiblePricingRules } from "../../src/core/price-at.ts";
-import { covers, product } from "../../src/core/policies.ts";
+import { holdsAt, ratesAt, visiblePricingRules } from "../../src/core/price-at.ts";
+import { covers, lifetimeKey, product } from "../../src/core/policies.ts";
 import type { Condition, PricingRule } from "../../src/core/policy-contract.ts";
-import { METER_ORDER, meterLabel, rateHtml } from "../../src/core/render/words.ts";
-import type { Catalog } from "../../src/core/schema.ts";
-import { durationId } from "../../src/core/v2/conditions.ts";
+import { METER_ORDER, meterLabel, meterRank, PERIOD_LABEL, rateHtml } from "../../src/core/render/words.ts";
+import { ext, type Catalog } from "../../src/core/schema.ts";
+import { durationId, scopesOf } from "../../src/core/v2/conditions.ts";
 import type { Predicate, ReadingJSON } from "../../src/core/v2/contract.ts";
 import { entryBuilder } from "../../src/core/v2/entries.ts";
-import { match, REQUEST_OPTIONS, select, structuralKey } from "../../src/core/v2/select.ts";
+import { evaluateReading } from "../../src/core/v2/readings.ts";
+import { intersect } from "../../src/core/v2/rules.ts";
+import { match, REQUEST_OPTIONS, select, structuralKey, writePrice } from "../../src/core/v2/select.ts";
+import { between, markdownCell, markdownTile, plain, tileValue, withoutWarnings } from "./rendered-values.ts";
 
 type Reading = ReadingJSON["readings"][number];
 export type ReadingPricing = Reading["pricing"];
@@ -52,33 +55,27 @@ export interface PriceDifference {
   api: string;
 }
 
-/** The price checks over all entries, counted. */
+/** Classify charges by the API result first. A login may not request a region even when its table returns a number. */
+const categories = () => ({ same: 0, withheld: 0, not_requestable: 0, tier_unstated: 0, introductory: 0, unstated: 0, unordered: 0, different: 0 });
+type PriceCount = keyof ReturnType<typeof categories>;
+
 export interface PriceParity {
-  /** Entries whose served `pricing` is, row for row, the pricing the page's own entry compiles to (check 1). */
   tables: number;
-  /** Charges compared at a request (check 2): one per request and charge. */
   requests: number;
-  /** Of them, the same figure on the page and in the API (null on both counts: no rate on either). */
-  same: number;
-  /** A figure the API withholds, where a withheld meter of the reading covers the request (null, labelled). */
-  withheld: number;
-  /** A request a subscription's login cannot make: batch, a region, or a service tier its controls do not offer. */
-  not_requestable: number;
-  /** A service tier that no rule of the charge names: the page reads the base rate, the API leaves it unknown. */
-  tier_unstated: number;
-  /** Before the list day of an introductory price: a charge the page states no introductory price of. */
-  introductory: number;
-  /** A rule the page cannot read (its condition reads what no request fact says), and no figure in the API either. */
-  unstated: number;
-  /** Rules whose order the source does not establish (`rule_order` null): the page states no combined figure. */
-  unordered: number;
-  /** Rendered entry pages read back (check 3), and the figures read off them. */
+  numeric: ReturnType<typeof categories>;
+  nulls: ReturnType<typeof categories>;
+  /** Real client evaluations, separate from the per-charge comparisons of the tables. */
+  cache_writes: number;
+  null_writes: number;
   rendered: number;
   figures: number;
+  markdown: number;
+  markdown_figures: number;
 }
 
 export const emptyPriceParity = (): PriceParity => ({
-  tables: 0, requests: 0, same: 0, withheld: 0, not_requestable: 0, tier_unstated: 0, introductory: 0, unstated: 0, unordered: 0, rendered: 0, figures: 0,
+  tables: 0, requests: 0, numeric: categories(), nulls: categories(), cache_writes: 0, null_writes: 0,
+  rendered: 0, figures: 0, markdown: 0, markdown_figures: 0,
 });
 
 // ---- 1. The tables
@@ -87,16 +84,21 @@ export const emptyPriceParity = (): PriceParity => ({
  * The `pricing` /api/v2/readings must serve for each entry, by ref: what the page's own entry (the entry its page is
  * made from, /api/v1/entries/<ref>) compiles to, as the publication compiles it (src/core/v2/entries.ts).
  */
-export function pagePricing(catalog: Catalog, generatedAt: string, datasetVersion: string): Map<string, ReadingPricing> {
+export function pageTables(catalog: Catalog, generatedAt: string, datasetVersion: string) {
   const build = entryBuilder(catalog, { contract_version: 2, dataset_version: datasetVersion, generated_at: generatedAt });
   const pricing = new Map<string, ReadingPricing>();
+  const cache = new Map<string, Reading["cache"]>();
+  const authored = new Map<string, PricePage["pricing"]>();
   for (const [provider, { models }] of Object.entries(catalog)) {
     for (const model of Object.values(models)) {
       const { data } = build({ provider, model, listing: null, listedAt: null });
-      pricing.set(`${provider}/${model.id}`, JSON.parse(JSON.stringify(data.pricing)) as ReadingPricing);
+      const ref = `${provider}/${model.id}`;
+      pricing.set(ref, JSON.parse(JSON.stringify(data.pricing)) as ReadingPricing);
+      cache.set(ref, data.cache);
+      authored.set(ref, ext(model).pricing);
     }
   }
-  return pricing;
+  return { pricing, cache, authored };
 }
 
 const said = (value: unknown): string => (value === undefined ? "nothing" : JSON.stringify(value));
@@ -134,19 +136,19 @@ const meterKey = (meter: Rates["other"][number]): string => `${meter.meter} (${m
 
 function ratesDifferences(field: string, page: Rates, api: Rates, push: (item: PriceDifference) => void): void {
   tableDifferences(`${field}.text`, page.text, api.text, cardParts, push);
-  const ours = new Map(page.other.map((meter) => [meterKey(meter), meter]));
-  const theirs = new Map(api.other.map((meter) => [meterKey(meter), meter]));
-  for (const key of [...new Set([...ours.keys(), ...theirs.keys()])]) {
-    const a = ours.get(key);
-    const b = theirs.get(key);
-    if (!a || !b) push({ field: `${field}.other ${key}`, page: a ? `${a.rates.length} rows` : "no such charge", api: b ? `${b.rates.length} rows` : "no such charge" });
-    else tableDifferences(`${field}.other ${key}`, a.rates, b.rates, (value) => ({ value }), push);
+  for (const key of new Set([...page.other, ...api.other].map(meterKey))) {
+    const ours = page.other.filter((meter) => meterKey(meter) === key);
+    const theirs = api.other.filter((meter) => meterKey(meter) === key);
+    if (ours.length !== 1 || theirs.length !== 1) {
+      push({ field: `${field}.other ${key} meter count`, page: said(ours.length), api: said(theirs.length) });
+      continue;
+    }
+    tableDifferences(`${field}.other ${key}`, ours[0]!.rates, theirs[0]!.rates, (value) => ({ value }), push);
   }
-  const withheld = (rates: Rates): Map<string, string> => new Map(rates.withheld.map((item) => [structuralKey(item), `${item.meter} ${whenText(item.when)} (${item.fields.join(", ")})`]));
+  const withheld = (rates: Rates) => rates.withheld.map(structuralKey).sort();
   const a = withheld(page);
   const b = withheld(api);
-  for (const [key, text] of a) if (!b.has(key)) push({ field: `${field}.withheld`, page: `withheld ${text}`, api: "not withheld" });
-  for (const [key, text] of b) if (!a.has(key)) push({ field: `${field}.withheld`, page: "not withheld", api: `withheld ${text}` });
+  if (structuralKey(a) !== structuralKey(b)) push({ field: `${field}.withheld`, page: said(page.withheld), api: said(api.withheld) });
 }
 
 /** Check 1: the differences of the served pricing from the pricing the page's own entry compiles to. */
@@ -176,6 +178,7 @@ export type PriceRequest = {
   input_tokens: number;
   at: string;
   cache_hint: string;
+  api?: string;
   request_option?: (typeof REQUEST_OPTIONS)[number];
   billing_mode?: string;
 };
@@ -327,6 +330,7 @@ function rowRequest(base: PriceRequest, when: Predicate, generatedAt: string): P
   if (when.service_tier !== undefined) request.service_tier = when.service_tier;
   if (when.batch !== undefined) request.batch = when.batch;
   if (when.region !== undefined) request.region = when.region;
+  if (when.api !== undefined) request.api = when.api;
   if (when.cache_hint !== undefined) request.cache_hint = when.cache_hint;
   if (when.request_option !== undefined) request.request_option = when.request_option;
   if (when.billing_mode !== undefined) request.billing_mode = when.billing_mode;
@@ -337,6 +341,55 @@ function rowRequest(base: PriceRequest, when: Predicate, generatedAt: string): P
     request.at = at;
   }
   return request;
+}
+
+/**
+ * A write depends on which regime actually wins, not simply the presence of a keyed rate or named profile.
+ * Exercise the entry's compiled decisions and the served ones at the same requests, crossing compatible price
+ * rows with the regime guards. Include bare hints (including keyed writes) as well as options sent on the wire.
+ */
+export function cacheDifferences(page: Pick<Reading, "pricing" | "cache">, reading: Reading, base: PriceRequest, count: (write: number | null) => void): PriceDifference[] {
+  const found: PriceDifference[] = [];
+  tableDifferences("cache.regimes", page.cache.regimes, reading.cache.regimes, (profile) => ({ profile }), (item) => found.push(item));
+  const requests = new Map<string, PriceRequest>();
+  const rows = [...page.pricing.rates.text, ...reading.pricing.rates.text];
+  const guards: Predicate[] = [{}, ...page.cache.regimes.map(({ when }) => when), ...reading.cache.regimes.map(({ when }) => when)];
+  for (const hint of new Set(rows.flatMap(({ value }) => Object.keys(value?.cache_write ?? {})))) {
+    if (hint !== "*") guards.push({ cache_hint: hint });
+  }
+  const writes = rows.filter(({ value }) => Object.keys(value?.cache_write ?? {}).length > 0);
+  const needsOption = guards.some((item) => item.request_option) || writes.some(({ when }) => when.request_option);
+  for (const guard of guards) {
+    for (const row of [{ when: {} }, ...writes]) {
+      const when = intersect(guard, row.when);
+      if (!when) continue;
+      const request = rowRequest(base, when, base.at);
+      if (!request) continue;
+      const apis = request.api ? [request.api] : Object.keys(reading.apis);
+      const options = request.request_option || !needsOption ? [request.request_option] : [undefined, ...REQUEST_OPTIONS];
+      for (const api of apis.length ? apis : [undefined]) {
+        for (const option of options) {
+          const facts = { ...request, ...(api && { api }), ...(option && { request_option: option }) };
+          requests.set(structuralKey(facts), facts);
+        }
+      }
+    }
+  }
+  for (const facts of requests.values()) {
+    const id = select(page.cache.regimes, facts);
+    const profile = id === null ? undefined : page.cache.profiles[id];
+    const write = select(page.pricing.rates.text, facts, (card) => writePrice(card, id ?? "*"));
+    const api = evaluateReading(reading, facts, base.at);
+    count(api.price[3] ?? null);
+    for (const [field, a, b] of [
+      ["text.cache_write", write, api.price[3]],
+      ["retention_s", profile?.retention_s ?? null, api.retention_s],
+      ["rely_on_s", profile?.rely_on_s ?? null, api.rely_on_s],
+    ] as const) {
+      if (a !== b) found.push({ field: `evaluateReading ${requestText(facts, base.at)} ${field}`, page: said(a), api: said(b) });
+    }
+  }
+  return found;
 }
 
 /** The request a condition of the page describes: the base request with what its parts name (the first of an `any`). */
@@ -440,9 +493,7 @@ function ended(condition: Condition | null, generatedAt: string): boolean {
  * Check 2 over one entry: the page's figure of every charge at every request against the API's. `count` counts each
  * charge compared in its category; the differences are returned.
  */
-export type PriceCount = Exclude<keyof PriceParity, "tables" | "rendered" | "figures">;
-
-export function priceValueDifferences(page: PricePage, reading: Reading, generatedAt: string, count: (category: PriceCount) => void): PriceDifference[] {
+export function priceValueDifferences(page: PricePage, reading: Reading, generatedAt: string, record: (category: PriceCount, api: number | null) => void): PriceDifference[] {
   const found: PriceDifference[] = [];
   const pricing = page.pricing;
   const rules = pricing.rules ?? [];
@@ -494,8 +545,8 @@ export function priceValueDifferences(page: PricePage, reading: Reading, generat
 
   for (const request of requests.values()) {
     for (const charge of slots.values()) {
-      count("requests");
       const api = apiValue(reading.pricing.rates, charge, request);
+      const count = (category: PriceCount) => record(category, api);
       // A subscription's login: no batch, no region of its own, only the service tiers its controls offer.
       const login = page.access === "subscription";
       if (login && ((reference && request.region !== "global") || (api === null && (request.batch || (request.service_tier !== "standard" && !offered.has(request.service_tier)))))) {
@@ -511,7 +562,10 @@ export function priceValueDifferences(page: PricePage, reading: Reading, generat
         const stated = charge.meter === "text.input" && isText(charge) ? intro.price_in : charge.meter === "text.output" && isText(charge) ? intro.price_out : undefined;
         if (stated === undefined || request.service_tier !== "standard" || request.batch || request.region !== "global" || request.input_tokens !== 0) count("introductory");
         else if (stated === api) count("same");
-        else found.push({ field: `request ${requestText(request, generatedAt)} ${slotName(charge)}`, page: `${said(stated)} (introductory price)`, api: said(api) });
+        else {
+          count("different");
+          found.push({ field: `request ${requestText(request, generatedAt)} ${slotName(charge)}`, page: `${said(stated)} (introductory price)`, api: said(api) });
+        }
         continue;
       }
       // A reference price's write under a profile the page does not key: the page's default lifetime.
@@ -522,7 +576,10 @@ export function priceValueDifferences(page: PricePage, reading: Reading, generat
       else if (api === null && withheld.some((item) => covers(item.meter, charge.meter) && match(item.when, request) !== false)) count("withheld");
       else if (api === null && ours.state === "undetermined") count("unstated");
       else if (api === null && request.service_tier !== "standard" && !rules.some((rule) => covers(rule.meter, charge.meter) && tiersNamed(rule.when).has(request.service_tier))) count("tier_unstated");
-      else found.push({ field: `request ${requestText(request, generatedAt)} ${slotName(charge)}`, page: ours.state === "determined" ? said(ours.value) : `${said(ours.value)} (a rule reads what the request does not say)`, api: said(api) });
+      else {
+        count("different");
+        found.push({ field: `request ${requestText(request, generatedAt)} ${slotName(charge)}`, page: ours.state === "determined" ? said(ours.value) : `${said(ours.value)} (a rule reads what the request does not say)`, api: said(api) });
+      }
     }
   }
   return found;
@@ -544,7 +601,7 @@ function figuresOf(cell: string): Shown[] {
   return cell.split("<br>").flatMap((item) => {
     const lifetime = /· ([^<]+) lifetime/.exec(item)?.[1] ?? null;
     const unit = /<span class="muted">(\/ [^<]+|· unit unknown)<\/span>/.exec(item)?.[1] ?? null;
-    if (item.includes(">Free<")) return [{ amount: 0, unit, lifetime }];
+    if (item.includes(">Free<") || item.startsWith("Free<")) return [{ amount: 0, unit, lifetime }];
     const usd = /^\$([0-9,]*\.?[0-9]+)/.exec(item.trim());
     if (usd) return [{ amount: Number(usd[1]!.replaceAll(",", "")), unit, lifetime }];
     const other = /^([^<$]+?) (-?[0-9][0-9.e+-]*) </.exec(item.trim());
@@ -557,16 +614,6 @@ function unitWords(slot: Pick<Slot, "currency" | "unit" | "per">): string | null
   const html = rateHtml({ amount: 1, currency: slot.currency, unit: slot.unit === null ? null : { name: slot.unit, quantity: slot.per } });
   return /<span class="muted">(\/ [^<]+|· unit unknown)<\/span>/.exec(html)?.[1] ?? null;
 }
-
-/** The page's words without its warnings: a warning's popover holds the other sources' figures, not the page's. */
-const withoutWarnings = (html: string): string => html.replace(/<button type="button" class="warn-sign"[\s\S]*?<\/button><div class="warn-tip"[\s\S]*?<p class="warn-foot">[\s\S]*?<\/p><\/div>/g, "");
-
-const between = (html: string, start: string, end: string): string | null => {
-  const at = html.indexOf(start);
-  if (at === -1) return null;
-  const stop = html.indexOf(end, at + start.length);
-  return stop === -1 ? null : html.slice(at + start.length, stop);
-};
 
 /** The meter a label names: every meter the page can show a row of. */
 function meterOf(label: string, meters: Iterable<string>): string | null {
@@ -602,14 +649,16 @@ function outsideWindows(rates: Rates, at: string): string {
 }
 
 /**
- * Check 3 over one entry: the figures its rendered page prints, read back out of its HTML, against the API at the
- * request each figure stands for. `figure` counts each figure read and compared.
+ * Check 3 over one entry: HTML figures against the API at the request each stands for, and Markdown cells
+ * against those figures. Count the two formats separately: one cell may hold multiple charges.
  */
-export function renderedPriceDifferences(html: string, page: PricePage, reading: Reading, generatedAt: string, figure: () => void): PriceDifference[] {
+export function renderedPriceDifferences(html: string, page: PricePage, reading: Reading, generatedAt: string, figure: (markdown?: boolean) => void, markdown: string | null = null, authored = page.pricing): PriceDifference[] {
   const found: PriceDifference[] = [];
   const text = withoutWarnings(html);
-  const { rates } = reading.pricing;
-  const intro = page.pricing.introductory && page.pricing.introductory.list_from > generatedAt.slice(0, 10) ? page.pricing.introductory : null;
+  const reference = reading.pricing.reference;
+  // The page quotes the API's list, including regions and tiers the login's own table cannot offer.
+  const rates = page.pricing.billing === "reference" && reference?.status === "known" && reference.rates ? reference.rates : reading.pricing.rates;
+  const intro = authored.introductory && authored.introductory.list_from > generatedAt.slice(0, 10) ? authored.introductory : null;
   // The page prints the price from the list day of an introductory price that has not ended (the API's price that
   // day), and the price of a request no conditional rate applies to: at an hour outside every window of the tables.
   const listDay = intro ? `${intro.list_from}T00:00:00.000Z` : generatedAt;
@@ -618,11 +667,28 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
   const meters = new Set([...rates.other.map((meter) => meter.meter), ...(page.pricing.rules ?? []).map((rule) => rule.meter)]);
   const textSlot = (meter: string, key: string | null = null): Slot => ({ meter, currency: "USD", unit: "token", per: 1_000_000, key });
   const held = (meter: string, request: PriceRequest): boolean => rates.withheld.some((item) => covers(item.meter, meter) && match(item.when, request) !== false);
-  const compare = (field: string, ours: number | null, api: number | null, meter: string, request: PriceRequest = base): void => {
+  const authoredBase = ratesAt(authored, Date.parse(generatedAt));
+  const compare = (field: string, ours: number | null, api: number | null, meter: string, request: PriceRequest = base, standalone?: number): void => {
     figure();
-    // A figure the API withholds for this request, and says so, is not a different figure.
-    if (ours !== api && !(api === null && held(meter, request))) found.push({ field: `rendered ${field}`, page: said(ours), api: said(api) });
+    // The client must receive null for an unsupported condition. The printed tariff still has an authored amount.
+    const withheld = api === null && held(meter, request);
+    const expected = withheld ? standalone ?? authoredBase.find((rate) => rate.meter === meter)?.amount ?? null : api;
+    if (ours !== expected) found.push({ field: `rendered ${field}${withheld ? " (authored, withheld)" : ""}`, page: said(ours), api: said(expected) });
   };
+  // Check each corresponding Markdown cell independently of the converter. The HTML figure itself is checked
+  // against the API below. Ignore layout spacing between inline spans but keep the units and charge names.
+  const md = (field: string, cell: string | null | undefined, fragment: string) => {
+    if (markdown === null) return;
+    figure(true);
+    const expected = plain(fragment.replaceAll("<br>", " "));
+    if (cell?.replace(/<br>|\s/g, "") !== expected.replace(/\s/g, "")) {
+      found.push({ field: `Markdown ${field}`, page: cell ?? "missing", api: expected });
+    }
+  };
+  const priceLines = between(markdown ?? "", "## Price\n\n", "\n### Request controls")?.split("\n") ?? [];
+  const priceTile = tileValue(text, "Price");
+  if (priceTile === null) found.push({ field: "rendered price tile", page: "missing", api: "price" });
+  else md("price tile", markdownTile(markdown ?? "", "Price"), priceTile);
 
   // The price tile at the top of the page: text input and output per 1M tokens ("$3 / $15", a dash for none), or Free.
   const either = '(\\$[0-9.,]+|<span class="muted">–</span>)';
@@ -632,10 +698,11 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     const free = tile[1] === undefined;
     compare(`price tile input${free ? " (Free)" : ""}`, free ? 0 : figureOf(tile[1]), apiValue(rates, textSlot("text.input"), base), "text.input");
     compare(`price tile output${free ? " (Free)" : ""}`, free ? 0 : figureOf(tile[2]), apiValue(rates, textSlot("text.output"), base), "text.output");
-  }
+  } else if (page.price_in !== null || page.price_out !== null) found.push({ field: "rendered price tile", page: "unreadable", api: "text price" });
 
   // The answer of the Price section: text input and output, Free, or no price per token.
   const answer = between(text, '<div class="price-now">', '</div>');
+  if (answer !== null) md("price answer", priceLines[0], answer);
   if (answer === null) found.push({ field: "rendered price answer", page: "no price answer on the page", api: "a price" });
   else if (answer.includes('<span class="side">')) {
     for (const side of ["input", "output"] as const) {
@@ -651,9 +718,43 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     compare("price answer output (none per token)", null, apiValue(rates, textSlot("text.output"), base), "text.output");
   }
 
+  if (page.price_in === null && page.price_out === null) {
+    const other = authoredBase.filter((rate) => rate.lifetime_s === null && rate.lifetime_value === null).sort((a, b) => meterRank(a.meter) - meterRank(b.meter))[0];
+    if (other) {
+      const { meter, currency, unit } = other;
+      const slot = { meter, currency, unit: unit?.name ?? null, per: unit?.quantity ?? null, key: null };
+      const label = meterLabel(meter);
+      for (const [location, cell] of [["tile", priceTile], ["answer", answer]] as const) {
+        const shown = figuresOf(cell?.replace(/^<span(?: class="amount")?>/, "") ?? "")[0];
+        const field = `price ${location} ${label} ${unitWords(slot)}`;
+        if (!shown || shown.unit !== unitWords(slot)) found.push({ field: `rendered ${field}`, page: cell ? plain(cell) : "missing", api: "expected charge and unit" });
+        else compare(field, shown.amount, apiValue(rates, slot, base), meter);
+      }
+    }
+  }
+  if (intro) {
+    const now = baseRequest(page, generatedAt);
+    const before = between(text, '<div class="intro-note">Introductory ', "</div>");
+    const line = between(text, '<p class="price-whose price-intro">', "</p>");
+    md("introductory tile", markdown?.split("\n").find((value) => value.startsWith("  Introductory ")), "Introductory " + before);
+    md("introductory answer", priceLines.find((value) => value.includes("introductory price:")), line ?? "");
+    const tilePair = /^(\$[\d.,]+|—) \/ (\$[\d.,]+|—) until /.exec(before ?? "");
+    const answerPair = /introductory price: (\$[\d.,]+|–) input · (\$[\d.,]+|–) output until /.exec(plain(line ?? ""));
+    for (const [location, pair] of [["tile", tilePair], ["answer", answerPair]] as const) {
+      if (!pair) {
+        found.push({ field: `rendered introductory ${location}`, page: "missing or unreadable", api: "introductory price" });
+        continue;
+      }
+      for (const [meter, index] of [["text.input", 1], ["text.output", 2]] as const) {
+        compare(`introductory ${location} ${meter}`, figureOf(pair[index]), apiValue(rates, textSlot(meter), now), meter, now);
+      }
+    }
+  }
+
   // The table of rates: every charge's rate in effect, in its unit, each rate of a cache lifetime keyed by it. Each
   // figure is the API's charge of the same meter, unit and lifetime at the request no conditional rate applies to.
   const table = between(text, '<table class="facts pairs price-rates', "</table>") ?? "";
+  if (!table) found.push({ field: "rendered rates table", page: "missing", api: "a table of charges" });
   const slotsOf = (meter: string): Slot[] => [
     ...(TEXT.includes(meter) ? [textSlot(meter)] : []),
     ...rates.other.filter((item) => item.meter === meter).map((item) => ({ meter, currency: item.currency, unit: item.unit, per: item.per, key: null })),
@@ -666,6 +767,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
       found.push({ field: `rendered rates table row ${label}`, page: "a row the check cannot read", api: "-" });
       continue;
     }
+    md(`rates table ${label}`, markdownCell(priceLines.find((line) => line.startsWith(`| ${label} |`))), cell);
     const shown = figuresOf(cell);
     const slots = slotsOf(meter);
     if (shown.length === 0) {
@@ -674,7 +776,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
       continue;
     }
     for (const item of shown) {
-      const slot = slots.find((one) => item.unit === null || unitWords(one) === item.unit);
+      const slot = slots.find((one) => item.unit === null ? item.amount === 0 : unitWords(one) === item.unit);
       const field = `rates table ${label}${item.lifetime ? ` (${item.lifetime} lifetime)` : ""}${item.unit ? ` ${item.unit}` : ""}`;
       if (!slot) {
         figure();
@@ -684,61 +786,94 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
       const keys = slot.meter === "text.cache_write" ? [...new Set(rates.text.flatMap((one) => Object.keys(one.value?.cache_write ?? {})))]
         : [...new Set(rates.other.flatMap((one) => one.rates.flatMap((rule) => (rule.when.cache_hint ? [rule.when.cache_hint] : []))))];
       const key = keyOfWords(item.lifetime, keys);
-      // A reference price's lifetime that a subscription's login is not given: the API keys writes by the login's profiles.
-      if (key !== null && !keys.includes(key) && page.pricing.billing === "reference") continue;
       compare(field, item.amount, apiValue(rates, { ...slot, key }, base), meter);
     }
   }
 
-  // Each conditional rate that is the whole price of the request its condition describes (no rule of another
-  // condition applies to the charge there too): the API's price at that request. The rows are read as the page groups
-  // them, by the condition it prints (the rules as they stand from the publication on, a cache lifetime of a condition
-  // named with its charge).
+  // Match each printed condition to the authored rules, including the hint under a peak/off-peak label.
+  // Free-form notes precede the rate rows. They describe the rates above and have no charges of their own.
   const conditional = between(text, '<table class="facts conditional', "</table>") ?? "";
-  const rows = new Map<string, { when: Condition; ids: Set<string> }>();
-  for (const rule of visiblePricingRules(page.pricing.rules, Date.parse(generatedAt))) {
-    if (rule.when === null) continue;
-    const parts = rule.when.kind === "all" ? rule.when.conditions.filter((part) => !(part.kind === "predicate" && part.op === "eq" && (part.field === "cache.retention_s" || part.field === "cache.retention_value"))) : [rule.when];
-    const shown: Condition | null = parts.length === 0 ? null : parts.length === 1 ? parts[0]! : { kind: "all", conditions: parts };
-    if (shown === null) continue;
+  const rows = new Map<string, { when: Condition; rules: PricingRule[] }>();
+  for (const rule of visiblePricingRules(authored.rules, Date.parse(generatedAt))) {
+    if (rule.when === null || lifetimeKey(rule)) continue;
+    const parts = rule.when.kind === "all" ? rule.when.conditions.filter((when) => !lifetimeKey({ operation: rule.operation, when })) : [rule.when];
+    const shown: Condition = parts.length === 1 ? parts[0]! : { kind: "all", conditions: parts };
     const label = escapeHtml(conditionText(shown));
-    const row = rows.get(label) ?? { when: shown, ids: new Set<string>() };
-    row.ids.add(rule.id);
+    const row = rows.get(label) ?? { when: shown, rules: [] };
+    row.rules.push(rule);
     rows.set(label, row);
   }
-  const rules = page.pricing.rules ?? [];
   const keys = [...new Set(rates.text.flatMap((row) => Object.keys(row.value?.cache_write ?? {})))];
   const hints = [...new Set(rates.other.flatMap((meter) => meter.rates.flatMap((row) => (row.when.cache_hint ? [row.when.cache_hint] : []))))];
-  for (const group of conditional.split('<tbody><tr class="group').slice(1)) {
-    const label = between(group, '<th scope="rowgroup">', "</th>")?.replace(/ <span class="chip dated[\s\S]*$/, "");
-    const row = label === undefined ? undefined : rows.get(label);
-    if (!row) continue;
+  const groups = conditional.split('<tbody><tr class="group').slice(1);
+  const mdStart = priceLines.findIndex((line) => line.startsWith("| Condition | Rates |"));
+  for (const [index, group] of groups.entries()) {
+    const header = between(group, '<th scope="rowgroup">', "</th>") ?? "";
+    const cell = between(group, '<td class="rates-cell span-row">', "</td>") ?? "";
+    if (index < authored.conditions.length && cell === "The rates above") continue;
+    const label = between(header, '<div class="hint">', "</div>") ?? header.replace(/ <span class="chip dated[\s\S]*$/, "");
+    const row = rows.get(label);
+    const unreadable = (what: string) => found.push({ field: `rendered conditional rate "${label}"`, page: what, api: "expected a readable rate row" });
+    if (!row) {
+      unreadable("unrecognized condition");
+      continue;
+    }
+    rows.delete(label);
+    const period = row.rules.find((rule) => rule.period)?.period;
+    if (period && between(header, "<strong>", "</strong>") !== PERIOD_LABEL[period]) unreadable("wrong period label");
+    md(`conditional rate "${label}"`, markdownCell(priceLines[mdStart + 2 + index]), cell);
     const request = conditionRequest(baseRequest(page, listDay), row.when, generatedAt);
-    // A threshold or tier is printed on its own. A simultaneous off-peak multiplier would hide it from the check below.
     const fields = fieldsRead(row.when);
-    if (!fields.has("utc_hours") && !fields.has("utc_days")) request.at = outsideWindows(rates, request.at);
-    // A reference price's region: a subscription's login names none (its reading has no region).
-    if (page.pricing.billing === "reference" && request.region !== "global") continue;
-    for (const item of (between(group, '<td class="rates-cell span-row">', "</td>") ?? "").split('<span class="rate-charge">').slice(1)) {
+    if (fields.has("utc_hours") || fields.has("utc_days")) {
+      const instant = scopesOf(row.when, Object.keys(reading.apis), listDay)
+        .map(({ when }) => when.utc_window && instantOf(when, listDay))
+        .find((at) => at && holds(row.when, { ...request, at }, null) !== false);
+      if (!instant) {
+        unreadable("no in-window request");
+        continue;
+      }
+      request.at = instant;
+    } else request.at = outsideWindows(rates, request.at);
+
+    // Check cardinality as well as values. A factor without a base amount is itself the displayed figure.
+    const expected = row.rules.flatMap((rule) => (rule.resulting_rates ?? [rule]).map((rate) => ({ rule, rate })));
+    for (const item of cell.split('<span class="rate-charge">').slice(1)) {
       const charge = /^([^<(]+?)(?: \(([^)]+)\))?<\/span>/.exec(item);
-      const amount = figuresOf(item.slice(item.indexOf('<span class="rate-amount">') + '<span class="rate-amount">'.length))[0]?.amount;
+      const words = item.split('<span class="rate-amount">')[1] ?? "";
       const meter = charge ? meterOf(charge[1]!, meters) : null;
-      if (!charge || meter === null || amount === undefined) continue;
-      // The charge in the unit of the row's own rule: the rate it sets, or the rate its multiplier makes.
-      const rate = rules.flatMap((rule) => (!row.ids.has(rule.id) ? [] : rule.operation === "set" ? (rule.meter === meter ? [rule] : []) : (rule.resulting_rates ?? []).filter((item) => item.meter === meter)))[0];
-      if (!rate) continue;
+      const at = expected.findIndex(({ rate }) => rate.meter === meter);
+      if (!charge || meter === null || at < 0) {
+        unreadable("unknown charge");
+        continue;
+      }
+      const { rule, rate } = expected.splice(at, 1)[0]!;
+      const field = `conditional rate "${label}" ${charge[1]}${charge[2] ? ` (${charge[2]})` : ""} at ${requestText(request, generatedAt)}`;
+      if (rule.operation === "multiply" && !rule.resulting_rates) {
+        const factor = /^× ([\d.]+)</.exec(words)?.[1];
+        if (factor === undefined) unreadable(`unreadable factor for ${meter}`);
+        else compare(field + " factor", Number(factor), rule.amount, meter, request);
+        continue;
+      }
+      const shown = figuresOf(words)[0];
+      if (!shown) {
+        unreadable(`unreadable amount for ${meter}`);
+        continue;
+      }
       const unit = { meter, currency: rate.currency, unit: rate.unit?.name ?? null, per: rate.unit?.quantity ?? null };
       const slot: Slot = { ...unit, key: charge[2] === undefined ? null : keyOfWords(charge[2], isText(unit) ? keys : hints) };
-      if (!applying(page.pricing, slot, request).every((rule) => row.ids.has(rule.id))) continue;
+      // A standalone row is the result before simultaneous conditions combine. Where the API can only quote
+      // the combination, check the displayed individual rate against its authored rule instead.
+      const combined = applying(authored, slot, request).some((other) => !row.rules.some(({ id }) => id === other.id));
       const api = apiValue(rates, slot, request);
-      if (api === null && page.access === "subscription") continue;
-      compare(`conditional rate "${label}" ${charge[1]}${charge[2] ? ` (${charge[2]})` : ""} at ${requestText(request, generatedAt)}`, amount, api, meter, request);
+      if (combined) compare(field + " (standalone)", shown.amount, rate.amount, meter, request);
+      else compare(field, shown.amount, api, meter, request, rate.amount);
     }
+    for (const { rate } of expected) unreadable(`missing charge ${rate.meter}`);
   }
+  for (const label of rows.keys()) found.push({ field: `rendered conditional rate "${label}"`, page: "missing condition", api: "a rate row" });
 
   // Whose price it is: the API entry a subscription's reference price is the list price of, on the page and in the
   // API. An own price names none (its reading may still name the API entry of the same model, to compare with).
-  const reference = reading.pricing.reference;
   const named = /API list prices of <a href="([^"]+)"><code>([^<]+)<\/code><\/a>, as a reference/.exec(text);
   const listed = page.pricing.billing === "reference" && reference?.status === "known" ? escapeHtml(reference.ref) : null;
   figure();
@@ -746,7 +881,7 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     found.push({ field: "rendered reference", page: named ? `API list prices of ${named[2]}` : "no reference price", api: reference?.status === "known" ? `pricing.reference.ref ${reference.ref}` : `pricing.reference ${said(reference)}` });
   }
   // What the page says is withheld (Used by): every withheld meter of the reading, with its fields.
-  for (const item of rates.withheld) {
+  for (const item of reading.pricing.rates.withheld) {
     figure();
     if (!text.includes(`<code>${escapeHtml(item.meter)}</code> (${escapeHtml(item.fields.join(", "))})`)) found.push({ field: `rendered withheld ${item.meter}`, page: "not said to be withheld", api: `withheld (${item.fields.join(", ")})` });
   }

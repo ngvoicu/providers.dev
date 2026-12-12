@@ -4,15 +4,18 @@
 // renders it (src/core/render/entry.ts), with its section Used by over a given reading.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { fromBundle, summariesOf } from "../../src/core/bundle.ts";
+import { BUNDLE_FILES, fromBundle, summariesOf } from "../../src/core/bundle.ts";
 import type { ProviderSummary, Summary } from "../../src/core/entries.ts";
+import { entryHref } from "../../src/core/format.ts";
+import { htmlToMarkdown } from "../../src/core/markdown.ts";
+import { SITE } from "../../src/core/site.ts";
 import type { JsonObject } from "../../src/core/merge.ts";
 import { entryHtml } from "../../src/core/render/entry.ts";
 import type { Catalog } from "../../src/core/schema.ts";
 import type { ReadingJSON } from "../../src/core/v2/contract.ts";
 import { readBundle } from "./bundle-files.ts";
 import type { ParityOptions, PageSummary } from "./page-api-parity.ts";
-import { pagePricing } from "./price-parity.ts";
+import { pageTables } from "./price-parity.ts";
 
 type Reading = ReadingJSON["readings"][number];
 
@@ -30,7 +33,7 @@ export interface PagePublication {
 
 /** Whether `published` holds what the entry pages are made from: the bundle, the v2 readings and the entries. */
 export const isPagePublication = (published: string): boolean =>
-  ["bundle", join("v2", "readings"), join("v2", "meta.json"), join("site", "data", "entries"), join("site", "data", "index.json")].every((part) => existsSync(join(published, part)));
+  ["bundle", ...Object.values(BUNDLE_FILES).map((name) => join("bundle", name)), join("v2", "readings"), join("v2", "meta.json"), join("site", "data", "entries"), join("site", "data", "index.json")].every((part) => existsSync(join(published, part)));
 
 /** A built publication (`data/published`, or a fixture's) as its entry pages read it. */
 export function readPagePublication(published: string): PagePublication {
@@ -54,12 +57,15 @@ export function readPagePublication(published: string): PagePublication {
     const model = catalog[full.provider]?.models[full.model];
     return provider && model ? entryHtml({ summary: full, provider, model, today, cache_ages_s: meta.cache_ages_s, usedBy: { reading } }) : null;
   };
+  // Same main content and converter as pageMarkdown in src/core/pages.ts. Exclude the folded raw entry.
+  const markdown = (summary: PageSummary, reading: Reading, html = page(summary, reading)): string | null =>
+    html && htmlToMarkdown(html, { base: SITE + entryHref(summary.ref), omit: (title) => title === "Show the full entry as published" });
   return {
     dataset_version: meta.dataset_version,
     generated_at: meta.generated_at,
     summaries,
     readings,
     catalog,
-    options: { generatedAt: meta.generated_at, pricing: pagePricing(catalog as unknown as Catalog, meta.generated_at, meta.dataset_version), page },
+    options: { generatedAt: meta.generated_at, ...pageTables(catalog as unknown as Catalog, meta.generated_at, meta.dataset_version), page, markdown },
   };
 }

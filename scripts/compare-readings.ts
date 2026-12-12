@@ -124,6 +124,11 @@ function compareAgainst(served: readonly ReadingJSON[], baseline: readonly Readi
 
 async function main(): Promise<number> {
   const sourceDir = args.dir ? resolve(args.dir) : args.built ? join(ROOT, "data", "published", "v2") : undefined;
+  const pageDir = args.page ? resolve(args.page) : sourceDir && (args.built || isPagePublication(dirname(sourceDir))) ? dirname(sourceDir) : undefined;
+  if (pageDir && !isPagePublication(pageDir)) {
+    log(`compare:readings: ${args.built ? "--built" : "--page"} requires a complete page publication (bundle, v2, site/data/entries and index) at ${pageDir}`);
+    return 1;
+  }
   const answers = sourceDir
     ? loadV2Published(sourceDir)
     : await fetchV2Answers({ ...(args.api ? { baseUrl: args.api } : {}) });
@@ -216,10 +221,8 @@ async function main(): Promise<number> {
   }
 
   // The entry pages: every entry's price, rate by rate, at every request, and every figure its page prints.
-  const pageDir = args.page ? resolve(args.page) : sourceDir && isPagePublication(dirname(sourceDir)) ? dirname(sourceDir) : undefined;
   let page: { entries: number; price: PriceParity } | null = null;
   if (pageDir) {
-    if (!isPagePublication(pageDir)) throw new Error(`${pageDir} is not a built publication with entry pages (bundle, v2, site/data/entries)`);
     const pages = readPagePublication(pageDir);
     if (pages.dataset_version !== answers.meta.dataset_version || pages.generated_at !== answers.meta.generated_at) {
       push({ scope: "page", target: pageDir, field: "dataset", expected: `${pages.dataset_version} of ${pages.generated_at}`, got: `${answers.meta.dataset_version} of ${answers.meta.generated_at}` });
@@ -267,7 +270,12 @@ async function main(): Promise<number> {
   if (args.against) console.log(`  against:  ${againstProviders} providers compared, ${counts.against} differences`);
   if (page) {
     const { price } = page;
-    console.log(`  page:     ${page.entries} entry pages vs readings, rate by rate: ${price.tables} pricing tables as the page's entry compiles them; ${price.requests} charges at a request (${price.same} the same, allowed nulls: ${price.withheld} withheld, ${price.not_requestable} not requestable on a login, ${price.tier_unstated} tier no rule names, ${price.introductory} before an introductory list day, ${price.unstated} unstated on both, ${price.unordered} unordered); ${price.figures} printed figures on ${price.rendered} rendered pages; ${counts.page} differences`);
+    const breakdown = (counts: PriceParity["numeric"]) => `${Object.values(counts).reduce((a, b) => a + b, 0)} (${Object.entries(counts).map(([name, count]) => `${name} ${count}`).join(", ")})`;
+    console.log(`  page:     ${page.entries} entry pages vs readings, ${price.tables} matching pricing tables, ${price.requests} charges, ${counts.page} differences`);
+    console.log(`    numeric API results: ${breakdown(price.numeric)}`);
+    console.log(`    null API results:    ${breakdown(price.nulls)}`);
+    console.log(`    evaluated cache writes: ${price.cache_writes} numeric, ${price.null_writes} null`);
+    console.log(`    price checks: ${price.figures} on ${price.rendered} HTML pages, ${price.markdown_figures} on ${price.markdown} Markdown pages`);
   } else if (pageDir) console.log(`  page:     ${counts.page} differences`);
   console.log(`total differences: ${totalDifferences}`);
   for (const one of differences) {
