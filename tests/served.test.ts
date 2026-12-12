@@ -2,11 +2,13 @@
 // paths reach the Worker, and what a search engine reads, by name: each page's canonical link, robots meta, title and
 // description; the sitemaps and every address in them answering 200 with its file; robots.txt; a missing address
 // answering 404 with noindex. On the fixture, built as `npm run build` builds it, and on the build in dist/ where there is one.
-import { copyFileSync, existsSync, readFileSync } from "node:fs";
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
+import { compiledArticles } from "../scripts/lib/build-pages.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
+import { ARTICLES_COMPILED, finishArticle, type Article, type ArticleSource } from "../src/core/articles.ts";
 import type { BundleData } from "../src/core/bundle.ts";
 import { SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { WORKDAY } from "../src/core/workday-view.ts";
@@ -19,7 +21,7 @@ import { sitePages } from "../src/core/site-files.ts";
 import { TEAMVSSOLO } from "../src/core/teamvssolo-site.ts";
 import { siteWorker } from "../worker/app.ts";
 import { edge } from "./edge.ts";
-import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild, runPagesOfBuild } from "./helpers.ts";
+import { buildSite, builtFrom, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored, indexOfBuild, runPagesOfBuild } from "./helpers.ts";
 
 const NOW = "2026-11-22T12:00:00Z";
 const unescape = (text: string): string => text.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
@@ -79,8 +81,13 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
   const site = edge(root);
   const get = (path: string, init: RequestInit = {}): Promise<Response> => site.fetch(new Request(`${SITE}${path}`, init));
   const problems: string[] = [];
-  // The fixed pages, the runs of the working-day benchmark, then the providers, the models and the entries.
-  const { pages } = sitePages(index, runPagesOfBuild(root));
+  // The articles as the build compiled them (a draft only in a build made with drafts), by their records.
+  const articles = compiledArticles(root);
+  // The fixed pages, the articles' and the runs of the working-day benchmark, then the providers, the models and the
+  // entries: the pages as the build places them.
+  const { pages } = sitePages(index, [...articles.map((article) => `/articles/${article.slug}/`), ...runPagesOfBuild(root)]);
+  // A draft, where there is one, is built and never to be indexed.
+  const drafts = new Set(articles.filter((article) => article.draft || article.published === null).map((article) => `/articles/${article.slug}/`));
 
   // Every page: 200 with its file; its canonical is its own address, no robots meta; a title and a description,
   // the same as its markdown twin's.
@@ -94,8 +101,8 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
     const title = /<title>([^<]*)<\/title>/.exec(html)?.[1];
     const description = /<meta name="description" content="([^"]*)"/.exec(html)?.[1];
     if (canonical !== `${SITE}${page.address}`) problems.push(`${page.address}: canonical ${canonical}`);
-    // No page says noindex, but the working-day benchmark's while it is not listed (WORKDAY_LISTED): the meta and the header.
-    const hidden = !WORKDAY_LISTED && page.address.startsWith(WORKDAY);
+    // No page says noindex, but the working-day benchmark's while it is not listed (WORKDAY_LISTED) and a draft: the meta and the header.
+    const hidden = (!WORKDAY_LISTED && page.address.startsWith(WORKDAY)) || drafts.has(page.address);
     if (robots !== (hidden ? "noindex" : undefined)) problems.push(`${page.address}: robots ${robots}`);
     if (response.headers.get("X-Robots-Tag") !== (hidden ? "noindex" : null)) problems.push(`${page.address}: X-Robots-Tag ${response.headers.get("X-Robots-Tag")}`);
     if (!title || !description) problems.push(`${page.address}: no title or description`);
@@ -121,8 +128,17 @@ async function seoProblems(root: string, index: Index): Promise<string[]> {
     if (response.status !== 200 || response.headers.get("Content-Type") !== "application/xml; charset=utf-8" || text !== readFileSync(join(root, file), "utf8")) problems.push(`${file}: ${response.status}, not its file`);
     listed.push(...[...text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!));
   }
-  // Every page, but the working-day benchmark's while it is not listed (WORKDAY_LISTED): built, and in no sitemap.
-  const addresses = pages.filter((page) => WORKDAY_LISTED || !page.address.startsWith(WORKDAY)).map((page) => `${SITE}${page.address}`);
+  // Every page, but the working-day benchmark's while it is not listed (WORKDAY_LISTED) and the drafts: built, and in
+  // no sitemap. The articles come last, in a sitemap of their own: each published one that is built, the newest
+  // publication first, then by title.
+  const articlePages = new Set(articles.map((article) => `/articles/${article.slug}/`));
+  const built = new Set(pages.map((page) => page.address));
+  const published = articles.filter((article) => !article.draft && article.published !== null && built.has(`/articles/${article.slug}/`))
+    .sort((a, b) => (a.published! < b.published! ? 1 : a.published! > b.published! ? -1 : a.title.localeCompare(b.title)));
+  const addresses = [
+    ...pages.filter((page) => (WORKDAY_LISTED || !page.address.startsWith(WORKDAY)) && !articlePages.has(page.address)).map((page) => `${SITE}${page.address}`),
+    ...published.map((article) => `${SITE}/articles/${article.slug}/`),
+  ];
   if (JSON.stringify(listed) !== JSON.stringify(addresses)) problems.push(`the sitemaps list ${listed.length} addresses, the pages are ${addresses.length}, or not in order`);
 
   // robots.txt: every crawler welcome, and the sitemap named.
@@ -173,6 +189,90 @@ describe("what a search engine reads, on the fixture", () => {
     const postMiss = await served.fetch(new Request(`${SITE}/entries/no-such/model`, { method: "POST" }));
     expect([postMiss.status, postMiss.headers.get("Allow")]).toEqual([405, "GET, HEAD"]);
   });
+});
+
+// A build made with drafts, with articles: two published (one changed after its publication) and a draft. An article
+// is a page like the others, and the published ones are listed last; the draft is built, not to be indexed, in no sitemap.
+describe("what a search engine reads, on the fixture with articles", () => {
+  const article = (slug: string, title: string, more: Partial<ArticleSource>): Article => finishArticle({ slug, title, description: `What ${title.toLowerCase()} is about.`, lead: title, html: "<p>The text.</p>", ...more });
+  const ARTICLES = [
+    article("changed-after", "Changed after", { published: "2026-11-02", updated: "2026-11-20", changes: [{ date: "2026-11-20", text: "A total corrected." }] }),
+    article("published-later", "Published later", { published: "2026-11-05" }),
+    article("a-draft", "A draft", { draft: true, published: null }),
+  ];
+  let root: string;
+  let index: Index;
+  beforeAll(async () => {
+    const dataDir = tempDataDir();
+    await sync({ dataDir, fetch: fetchReturning(JSON.stringify(fixtureUpstream())) });
+    writeAuthored(dataDir);
+    expect(publish({ dataDir, rootDir: ROOT, now: () => new Date(NOW), v2: true }).errors).toEqual([]);
+    root = tempDataDir();
+    mkdirSync(join(root, ARTICLES_COMPILED), { recursive: true });
+    for (const one of ARTICLES) writeFileSync(join(root, ARTICLES_COMPILED, `${one.slug}.json`), JSON.stringify(one));
+    await buildSite(join(dataDir, "published"), root, { now: () => new Date(NOW) });
+    copyFileSync(join(ROOT, "public", "robots.txt"), join(root, "robots.txt"));
+    index = indexOfBuild(root);
+  }, 120_000);
+
+  it("finds every page, the articles too, at its address with its canonical, title and description; the published articles last in the sitemaps, the draft in none", async () => {
+    expect(await seoProblems(root, index)).toEqual([]);
+    // What the checks were given: the three articles built, and the two published ones, the newest first, in the last sitemap.
+    expect(ARTICLES.map((one) => existsSync(join(root, "articles", one.slug, "index.html")) && existsSync(join(root, "articles", one.slug, "index.html.md")))).toEqual([true, true, true]);
+    expect(readFileSync(join(root, "sitemap.xml"), "utf8").split("\n").at(-3)).toBe(`<sitemap><loc>${SITE}/sitemap-articles.xml</loc></sitemap>`);
+    expect([...readFileSync(join(root, "sitemap-articles.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])).toEqual([`${SITE}/articles/published-later/`, `${SITE}/articles/changed-after/`]);
+  }, 120_000);
+
+  it("reports an article left out of the sitemaps, listed before the other pages or a draft listed, and an article page or twin that is not right", async () => {
+    // A copy of the build, so the other tests read it as built.
+    const copy = tempDataDir();
+    cpSync(root, copy, { recursive: true });
+    builtFrom.set(copy, builtFrom.get(root)!);
+    /** The problems found once each `before` of the files, which must be there, is its `after`; the files are then put back. */
+    const tampered = async (...changes: [file: string, before: string, after: string][]): Promise<string[]> => {
+      const kept = new Map<string, string>();
+      try {
+        for (const [file, before, after] of changes) {
+          const path = join(copy, file);
+          const text = readFileSync(path, "utf8");
+          if (!kept.has(path)) kept.set(path, text);
+          expect([file, before, text.includes(before)]).toEqual([file, before, true]);
+          writeFileSync(path, text.replace(before, after));
+        }
+        return await seoProblems(copy, index);
+      } finally {
+        for (const [path, text] of kept) writeFileSync(path, text);
+      }
+    };
+    // The pages the sitemaps list: all the build placed but the draft and, while it is not listed, the working-day benchmark's.
+    const listed = sitePages(index, [...ARTICLES.map((one) => `/articles/${one.slug}/`), ...runPagesOfBuild(copy)]).pages
+      .filter((page) => page.address !== "/articles/a-draft/" && (WORKDAY_LISTED || !page.address.startsWith(WORKDAY))).length;
+    const wrong = (count: number) => `the sitemaps list ${count} addresses, the pages are ${listed}, or not in order`;
+    const articlesLine = `<sitemap><loc>${SITE}/sitemap-articles.xml</loc></sitemap>\n`;
+    const pagesLine = `<sitemap><loc>${SITE}/sitemap-pages.xml</loc></sitemap>\n`;
+    // An article left out, a draft listed, the articles' sitemap not named, or named first: every address there, in another order.
+    expect(await tampered(["sitemap-articles.xml", `<url><loc>${SITE}/articles/published-later/</loc><lastmod>2026-11-05</lastmod></url>\n`, ""])).toEqual([wrong(listed - 1)]);
+    expect(await tampered(["sitemap-articles.xml", "</urlset>", `<url><loc>${SITE}/articles/a-draft/</loc><lastmod>2026-11-05</lastmod></url>\n</urlset>`])).toEqual([wrong(listed + 1)]);
+    expect(await tampered(["sitemap.xml", articlesLine, ""])).toEqual([wrong(listed - 2)]);
+    expect(await tampered(["sitemap.xml", articlesLine, ""], ["sitemap.xml", pagesLine, `${articlesLine}${pagesLine}`])).toEqual([wrong(listed)]);
+    // A provider left out: the other pages are checked as strictly as before.
+    const provider = /<url><loc>[^<]+<\/loc><\/url>\n/.exec(readFileSync(join(copy, "sitemap-providers.xml"), "utf8"))![0];
+    expect(await tampered(["sitemap-providers.xml", provider, ""])).toEqual([wrong(listed - 1)]);
+    // A draft whose page and headers do not say noindex, an article's twin and an article's page that name another address.
+    expect(await tampered(
+      ["articles/a-draft/index.html", '<meta name="robots" content="noindex">', ""],
+      ["_headers", "/articles/a-draft/*\n  X-Robots-Tag: noindex\n", ""],
+      ["articles/changed-after/index.html.md", `canonical: ${SITE}/articles/changed-after/\n`, `canonical: ${SITE}/articles/\n`],
+      ["articles/published-later/index.html", `<link rel="canonical" href="${SITE}/articles/published-later/"`, `<link rel="canonical" href="${SITE}/articles/changed-after/"`],
+    )).toEqual([
+      "/articles/a-draft/: robots undefined",
+      "/articles/a-draft/: X-Robots-Tag null",
+      "/articles/changed-after/index.html.md: 200, not the page's title, description and canonical",
+      `/articles/published-later/: canonical ${SITE}/articles/changed-after/`,
+    ]);
+    // Put back, nothing is wrong.
+    expect(await seoProblems(copy, index)).toEqual([]);
+  }, 600_000);
 });
 
 describe("what a search engine reads, on the build in dist/", () => {
