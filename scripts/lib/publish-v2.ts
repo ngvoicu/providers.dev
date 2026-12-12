@@ -11,6 +11,7 @@ import { One, ProviderReadings, type EntryJSON } from "../../src/core/v2/contrac
 import { apiGuide } from "../../src/core/v2/api-guide.ts";
 import { openapiBytes } from "./openapi-v2.ts";
 import { buildMeta } from "../../src/core/v2/meta.ts";
+import { CACHE_REASONS_FILE, cacheReasonsOf } from "./proof-cache.ts";
 
 interface EntryAssets {
   entries: [string, EntryJSON][];
@@ -73,6 +74,7 @@ export function writeV2Snapshot(directory: string, catalog: Catalog, index: Inde
   const direct = buildMeta(meta, Object.keys(catalog), listings, pi, entries.filter((entry) => entry.evaluation_count > 0).length);
   write(["meta.json"], direct);
   write(["promotion-notes.json"], promotionNotes);
+  write([CACHE_REASONS_FILE], cacheReasonsOf(index));
   writeFileSync(join(directory, "openapi.json"), openapiBytes());
   writeFileSync(join(directory, "docs-api.txt"), apiGuide());
 }

@@ -171,11 +171,24 @@ function comparePrice(report: ParityReport, summary: PageSummary, reading: Readi
   for (const item of renderedPriceDifferences(html, summary, reading, options.generatedAt, countFigure, markdown, options.authored?.get(ref))) differ(ref, "price", item.page, item.api, item.field);
 }
 
+/**
+ * providers.dev withholds the limit on purpose: the statement the page's safe value is from is providers.dev's, marked
+ * withheld, with no number. That blank is providers.dev's statement, not a gap: no listing figure may stand for it.
+ */
+function withheldOnPage(safe: Pick<SafeValue, "value" | "source" | "sources">): boolean {
+  const from = safe.sources.find((item) => item.source === safe.source);
+  return safe.value === null && safe.source === "providers.dev" && from !== undefined && from.withheld && from.value === null;
+}
+
 function compareLimits(report: ParityReport, ref: string, summary: Pick<Summary, "safe">, reading: Reading, differ: Differ): void {
   for (const quantity of ["input_window", "max_output"] as const) {
     const safe = summary.safe[quantity];
     const value = reading.limits[quantity];
     const note = reading.limit_notes[quantity];
+    if (safe.value === null && value !== null && note.source === "listing" && withheldOnPage(safe)) {
+      differ(ref, quantity, `withheld on purpose (${said(safe.value, safe.source, safe.date)})`, `limits.${quantity} ${said(value, note.source, note.date)}`);
+      continue;
+    }
     if (safe.value === null && value !== null && note.source === "listing") {
       // The allowed difference, labelled: the page has no safe value, and the reading says where its figure is from.
       report.listing.push({ ref, quantity, value, date: note.date });

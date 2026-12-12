@@ -165,6 +165,34 @@ describe("the page and the API on a fixture's publication", () => {
     const unlabelled = data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, max_output: 4096 } })) }));
     expect(pageApiParity(summaries, unlabelled).differences.filter((item) => item.ref === ref).map((item) => item.quantity)).toEqual(["max_output"]);
   });
+
+  it("never allows a listing figure for a limit providers.dev withholds on purpose, whichever limit, and allows the withholding left unknown", () => {
+    const provider = data.readings.find((one) => one.readings.some((reading) => reading.entry))!;
+    const reading = provider.readings.find((one) => one.entry)!;
+    const ref = `${reading.provider}/${reading.model}`;
+    const summary = data.summaries.get(ref)!;
+    const withholding = { source: "providers.dev" as const, value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", client: null, client_label: null, client_kind: null, evaluation_id: null };
+    const imported = { ...withholding, source: "models.dev" as const, value: 4096, withheld: false, date: "2026-12-11", evidence_url: null };
+    for (const quantity of ["input_window", "max_output"] as const) {
+      const withheld = { ...summary.safe[quantity], value: null, at_least: false, scope: null, source: "providers.dev" as const, date: "2026-12-12", agreement: "differ" as const, sources: [withholding, quantity === "input_window" ? { ...imported, scope: "window" as const } : imported] };
+      const summaries = new Map(data.summaries).set(ref, { ...summary, safe: { ...summary.safe, [quantity]: withheld } });
+      const served = (value: number | null, source: "listing" | "providers.dev" | null) => data.readings.map((one) => (one !== provider ? one : { ...one, readings: one.readings.map((item) => (item !== reading ? item : { ...item, limits: { ...item.limits, [quantity]: value }, limit_notes: { ...item.limit_notes, [quantity]: { source, date: "2026-12-12", at_least: false, reason: null } } })) }));
+      // Filled from the listing, labelled as such: a difference, and no allowed fallback.
+      const refilled = pageApiParity(summaries, served(4096, "listing"));
+      expect(refilled.listing.filter((item) => item.ref === ref), quantity).toEqual([]);
+      expect(refilled.differences.filter((item) => item.ref === ref).map((item) => item.quantity), quantity).toEqual([quantity]);
+      // Left unknown, as the page shows it: the same.
+      const left = pageApiParity(summaries, served(null, "providers.dev"));
+      expect(left.differences.filter((item) => item.ref === ref), quantity).toEqual([]);
+      expect(left.same[quantity], quantity).toBe(left.entries);
+      // A blank that is no selected withholding (the marker off, or another source's statement selected) keeps the fallback.
+      for (const blank of [{ ...withheld, sources: [{ ...withholding, withheld: false }] }, { ...withheld, source: null, date: null, sources: [] }, { ...withheld, source: "models.dev" as const }]) {
+        const report = pageApiParity(new Map(data.summaries).set(ref, { ...summary, safe: { ...summary.safe, [quantity]: blank } }), served(4096, "listing"));
+        expect(report.listing, quantity).toEqual([{ ref, quantity, value: 4096, date: "2026-12-12" }]);
+        expect(report.differences.filter((item) => item.ref === ref), quantity).toEqual([]);
+      }
+    }
+  });
 });
 
 const published = join(ROOT, "data", "published");

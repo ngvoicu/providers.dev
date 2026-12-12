@@ -510,3 +510,26 @@ Each line is one worker. Sunday 6 December is the proof report.
   accepted only where it gives every authored price of every band exactly, and where the amount the site publishes for
   each (`product`) is the authored amount, digit for digit. Bands must rise (each bound above the one before), and one
   fast price for a model priced in several bands is refused.
+
+## Annotations and independent corrections (2026-12-12)
+
+The resolver now distinguishes a note from a correction. `price_conditions` stays with the selected price and
+its evidence. `unknown` explains a blank. Neither blocks the provider's documentation. If another rule corrects
+a value, or a note shares its rule with a correction, that correction still wins. The September 3 release date
+on `openai/gpt-6-astra` still blocks its documentation record, including the price used by subscriptions.
+
+A documentation record can explicitly leave two fields to hand corrections using `retain_overrides`.
+
+- `max_output` retains a positive `set.limit.output` on its own. Google Carbon keeps its synchronous cap of
+  65,536 tokens, and a quote guards the cap on the model page.
+- `explicit_cache` retains `set.capabilities.cache.explicit: false` paired with the unsupported
+  `cache.retention` control. Implicit caching has no guaranteed lifetime today.
+
+The file cannot supply the retained field. Any additional correction still blocks the record. The resolver
+checks each named rule as written before applying any live-page withdrawal.
+
+The Google checker reads model and paid-tier tables from AI Studio's Markdown pages. It checks each tier
+separately, including the search and cache-read charges. The non-batch write schedule requires quotes from
+both pricing and caching. The compiler applies the dated input override before tier multipliers and copies
+the same input rules to audio when billed at the token rate. The saved fixtures and drift tests are in
+`tests/fixtures/provider-docs/google/` and `tests/provider-docs-google.test.ts`.

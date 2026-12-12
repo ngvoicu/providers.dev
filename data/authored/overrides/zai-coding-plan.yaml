@@ -1,0 +1,14 @@
+provider: zai-coding-plan
+rules:
+  - models: [glm-5.4]
+    price_reference: zai/glm-5.4
+    reason: Compare included usage with Z.AI's USD API for the same model. Keep the shared Zhipu model identity.
+    evidence:
+      - kind: documented
+        url: https://docs.z.ai/devpack/overview
+        date: "2026-12-12"
+        note: The Z.AI Coding Plan includes GLM-5.4 on all plans.
+      - kind: documented
+        url: https://docs.z.ai/guides/overview/pricing
+        date: "2026-12-12"
+        note: Z.AI lists USD 1.40 per million input tokens, 0.26 for cached input and 4.40 for output for GLM-5.4.

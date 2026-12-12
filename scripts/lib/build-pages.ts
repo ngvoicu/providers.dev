@@ -25,6 +25,7 @@ import { INTERNAL_CATALOG_ENTRIES, V2_ASSETS, V2_PATHS, v2Generation } from "../
 import type { WorkdayBenchmark } from "../../src/core/workday.ts";
 import { readJsonIfExists } from "./files.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
+import { loadCacheReasons } from "./proof-cache.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
 
@@ -230,7 +231,8 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
     : [];
   if (proofCss.length > 1) throw new Error(`Expected at most one proof stylesheet in ${astroDir}, found ${proofCss.join(", ")}.`);
   const proofStylesheet = proofCss.length === 1 ? `/_astro/${proofCss[0]}` : undefined;
-  const pageDeps: PageDeps = { api, promotionNotes, ...(devinCheck ? { devinCheck } : {}), shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
+  const cacheReasons = loadCacheReasons(join(published, "v2"));
+  const pageDeps: PageDeps = { api, promotionNotes, cacheReasons, ...(devinCheck ? { devinCheck } : {}), shell: async () => new Response(shell), articles: async () => articles, site: SITE, now: options.now ?? (() => new Date()), workdayListed: options.workdayListed ?? WORKDAY_LISTED, ...(proofStylesheet ? { proofStylesheet } : {}) };
   const write = (file: string, text: string): void => {
     const path = join(dist, file);
     mkdirSync(dirname(path), { recursive: true });

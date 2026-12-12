@@ -1,13 +1,13 @@
 // Before step 6 of resolve(): what every entry's sources are read from. The lab's own API entry for a model, the draft
 // record of every entry, the entry as models.dev has it, and what the providers' own documentation states.
-import { byCharacters, documentedCaching, documentedItems } from "../cache.ts";
+import { byCharacters, documentedCaching, documentedItems, lifetimeSeconds } from "../cache.ts";
 import { documentedInput, positiveLimit } from "../limits.ts";
 import { isObject, normalizeLimits, type JsonObject } from "../merge.ts";
 import { priceParts } from "../policies.ts";
 import type { Pricing } from "../policy-contract.ts";
 import { activePageCheck, applyDocsCheck, docsEntry, type DocsRecord, type ProviderDocsFile, type ProviderDocsSetCheck } from "../provider-docs.ts";
 import type { Dated, EntryReading } from "../safe.ts";
-import type { PublishedModel } from "../schema.ts";
+import type { OverrideRule, PublishedModel } from "../schema.ts";
 import { listsPrice, modelExt, provExt, splitRef, type DraftModel, type ResolveState } from "./state.ts";
 
 /** What the providers' own documentation states of one entry, and the set and record it is read from. */
@@ -19,6 +19,14 @@ export const newestSource = (sources: readonly { date?: string | null; url: stri
   for (const source of sources) if (source.date && (best.date === null || source.date > best.date)) best = { date: source.date, evidence_url: source.url };
   return best;
 };
+/**
+ * The lifetimes of a documentation entry compiled from a record the live check withdrew a lifetime of, by the profile
+ * the authored record gives each (`applyDocsCheck`'s `lifetimes`). The compiled entry lists only the lifetime left,
+ * and read by position that one would become the short lifetime: a remaining hour would stand for the 5-minute default.
+ * A withdrawn profile states nothing, so the next source gives it; the other keeps its authored value.
+ */
+const profiledLifetimes = new WeakMap<JsonObject, { cache_short: number | null; cache_long: number | null }>();
+
 /** One reading of an entry (design/sources-side-by-side.md, 2.3). Without an entry, every quantity states nothing. */
 export const readingOf = (model: JsonObject | undefined, fromMeasurement: readonly string[], pricing: Pricing | null): EntryReading => {
   const limit = model && isObject(model.limit) ? model.limit : {};
@@ -29,12 +37,13 @@ export const readingOf = (model: JsonObject | undefined, fromMeasurement: readon
     const values = items.filter((item) => item.retention_profile === profile).map((item) => item.lifetime_s);
     return values.length > 0 ? Math.min(...values) : null;
   };
+  const profiled = model ? profiledLifetimes.get(model) : undefined;
   const parts = pricing ? priceParts(pricing) : null;
   return {
     input_window: window ? { value: window.tokens, field: window.field } : null,
     max_output: output,
-    cache_short: lowestOf("short"),
-    cache_long: lowestOf("long"),
+    cache_short: profiled ? profiled.cache_short : lowestOf("short"),
+    cache_long: profiled ? profiled.cache_long : lowestOf("long"),
     price: parts && pricing ? { parts, rules: pricing.rules } : null,
   };
 };
@@ -52,6 +61,24 @@ export interface EntrySources {
   importedOf: (providerId: string, model: PublishedModel) => JsonObject | undefined;
   documentedBy: Map<string, Documented>;
   notApplied: Map<string, Documented>;
+}
+
+// Price conditions and explanations for blanks annotate the value selected below. A correction still
+// blocks the whole record, even if it restates the import or shares a rule with an annotation. The
+// only exceptions are explicitly retained fields that this record does not supply (Gemini 4).
+function blocksDocumentation(rule: OverrideRule, record: DocsRecord): boolean {
+  const { models: _models, reason: _reason, evidence: _evidence, price_conditions: _notes, unknown: _unknown,
+    set, request_controls: controls, ...other } = rule;
+  if (Object.keys(other).length) return true;
+  if (!set && !controls) return false;
+  if (!set || Object.keys(set).length !== 1) return true;
+  if (record.retain_overrides?.includes("max_output") && record.limits?.max_output === undefined &&
+      !controls && isObject(set.limit) && Object.keys(set.limit).length === 1 && positiveLimit(set.limit.output)) return false;
+  const capabilities = set.capabilities;
+  return !(record.retain_overrides?.includes("explicit_cache") && !record.cache &&
+    isObject(capabilities) && Object.keys(capabilities).length === 1 &&
+    isObject(capabilities.cache) && Object.keys(capabilities.cache).length === 1 && capabilities.cache.explicit === false &&
+    controls?.length === 1 && controls[0]!.id === "cache.retention" && controls[0]!.support === "unsupported");
 }
 
 /** Read once for the whole catalog, after step 5: what step 6 reads of every entry's sources. */
@@ -89,13 +116,16 @@ export function readEntrySources(state: ResolveState): EntrySources {
   // What the providers' own documentation states (docs/design/provider-docs-source.md): each record of a set compiled
   // once into an entry of the models.dev v2 shape, read by `readingOf` like the imported and the published entry. A
   // record whose price `docsCost` refuses fails the build, naming the model. A set speaks for its own providers only.
-  // The one rule beside a hand correction: the documentation speaks only for an entry no one corrected by hand. Where
-  // the overrides hold anything at all for an entry (a rule that names it, whatever the rule says), the documentation
-  // states nothing of it: no value, no source, no cache field, no price for the entries that refer to its price. It is
-  // decided from the override files as written (`input.overrides`), never from what a merge made of them; a `select`
-  // rule names no entry and declares a request control only. The build prints one notice for such an entry instead.
+  // Decide from the rules as written, before withdrawal and independent of what a merge made of them.
+  // A select rule declares a provider-wide request control and names no entry.
   const documentedBy = new Map<string, Documented>();
-  const handCorrected = new Set(input.overrides.flatMap((file) => file.rules.flatMap((rule) => (rule.models ?? []).map((modelId) => `${file.provider}/${modelId}`))));
+  const named = new Map<string, OverrideRule[]>();
+  for (const { provider, rules } of input.overrides) {
+    for (const rule of rules) for (const id of rule.models ?? []) {
+      const ref = `${provider}/${id}`;
+      named.set(ref, [...(named.get(ref) ?? []), rule]);
+    }
+  }
   const notApplied = new Map<string, Documented>();
   for (const file of input.providerDocs ?? []) {
     const setCheck = input.providerDocsCheck?.sets[file.id];
@@ -125,11 +155,15 @@ export function readEntrySources(state: ResolveState): EntrySources {
       }
       const checked = applyDocsCheck(file, modelId, authoredRecord, setCheck);
       const compiled = checked.withdrawn.length > 0 ? docsEntry(checked.record) : compiledAuthored;
+      if (checked.withdrawn.some((item) => item.quantity === "cache_short" || item.quantity === "cache_long")) {
+        const seconds = (text: string | null): number | null => (text === null ? null : lifetimeSeconds(text) ?? null);
+        profiledLifetimes.set(compiled.entry, { cache_short: seconds(checked.lifetimes.short), cache_long: seconds(checked.lifetimes.long) });
+      }
       for (const provider of file.providers) {
         const ref = `${provider}/${modelId}`;
         if (!catalog[provider]?.models[modelId]) {
           issues.push({ level: "warning", code: "provider-docs-orphan", target: ref, message: `${file.id} has a record for ${modelId}, and ${provider} has no such entry. Remove the record, or name its rows under not_taken.` });
-        } else if (handCorrected.has(ref)) {
+        } else if (named.get(ref)?.some((rule) => blocksDocumentation(rule, authoredRecord))) {
           notApplied.set(ref, { file, modelId, authored: authoredRecord, record: authoredRecord, entry: compiledAuthored.entry, withdrawn: checked.withdrawn, ...(setCheck ? { check: setCheck } : {}) });
           for (const dropped of checked.withdrawn) {
             issues.push({
@@ -140,7 +174,7 @@ export function readEntrySources(state: ResolveState): EntrySources {
             });
           }
         } else {
-          documentedBy.set(ref, { file, modelId, authored: authoredRecord, record: checked.record, entry: compiled.entry, ...(setCheck ? { check: setCheck } : {}) });
+          documentedBy.set(ref, { file, modelId, authored: authoredRecord, record: checked.record, entry: compiled.entry, withdrawn: checked.withdrawn, ...(setCheck ? { check: setCheck } : {}) });
           for (const dropped of checked.withdrawn) {
             issues.push({
               level: "warning",

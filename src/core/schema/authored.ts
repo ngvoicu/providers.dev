@@ -101,6 +101,8 @@ export const OverrideRule = z
      * as `pricing.conditions`, with the rule's evidence among the price's, and shown with the conditional rates. It
      * changes no rate.
      */
+    /** Select a paid API's complete price for a subscription sharing its canonical model. */
+    price_reference: z.string().regex(/^[^/\s]+\/\S+$/).optional(),
     price_conditions: z.array(z.string().min(1).max(400)).min(1).optional(),
     request_controls: RequestControlDeclarationsSchema.optional(),
     /** True removes the entries from the published catalog (a tombstone). */
@@ -122,7 +124,7 @@ export const OverrideRule = z
   .superRefine((rule, ctx) => {
     if ((rule.models === undefined) === (rule.select === undefined)) ctx.addIssue({ code: "custom", message: "A rule names its entries with `models` or selects them with `select`: exactly one of the two." });
     // A correction changes what is published for an entry, so it names the entry. A selection follows the catalog.
-    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.price_conditions !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined || rule.default_effort !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
+    if (rule.select && (rule.set !== undefined || rule.exclude !== undefined || rule.pricing !== undefined || rule.price_reference !== undefined || rule.price_conditions !== undefined || rule.cache_retention !== undefined || rule.unknown !== undefined || rule.default_effort !== undefined)) ctx.addIssue({ code: "custom", path: ["select"], message: "A `select` rule declares `request_controls` only. A correction, an exclusion or a price names its entries with `models`." });
     if (rule.select && !rule.request_controls?.length) ctx.addIssue({ code: "custom", path: ["request_controls"], message: "A `select` rule needs `request_controls`." });
   });
 

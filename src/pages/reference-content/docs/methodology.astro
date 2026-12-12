@@ -116,8 +116,9 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       <li>A cache lifetime of 0 (the entry does not cache) and a listed price of 0 are statements. A stated lifetime of 0 is shown as <em>No cache</em>; a measured one, as <em>No safe lifetime</em> (see <a href="#lifetimes">Cache lifetimes</a>).</li>
       <li>Pi writes 0 both for a price it does not charge and for one it has not recorded, so Pi's 0 states nothing. Pi states no price for a subscription entry.</li>
       <li>
-        providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method. That is its statement: the value is{" "}
-        <em>Unknown</em>, no later source fills it, and the warning shows what the others state.
+        providers.dev can publish a value as unknown on purpose, where the imported one does not hold for an access method, or where the provider's own page gives the input
+        limit by mode only, with no one limit for every request (Alibaba's Qwen4-Max). That is its statement: the value is{" "}
+        <em>Unknown</em>, no later source fills it, not even a model listing, and the warning shows what the others state.
       </li>
       <li>A subscription entry's price is the API list price of the same model: the statements of providers.dev, the provider's documentation and models.dev are those of that API entry.</li>
     </ul>
@@ -321,11 +322,12 @@ const words = (text: string): string => escapeHtml(text).replace(/`([^`]+)`/g, "
       list names it. The API names, per model, the lists that have it, and the page marks them in the model's sources, each with its list's date. An entry carries the mark of the
       vendor's own list where that list names it: <em>subscription</em> where it was read through a subscription login. Each value of a model without an entry (context window,
       output limit, release date) is from the first of the same sources that states it, and its hover text names that source. A list is not a set of entries: nothing of it is
-      written into an entry's limits or into a safe value. Where an entry states no context window or no output limit of its own, its row on the provider's page shows
-      the listing's figure for the model instead of Unknown, with the mark of the list it is from (<em>vendor list</em>), and its hover text says it is the list's figure,
+      written into an entry's limits or into a safe value. Where an entry states no context window or no output limit of its own, and providers.dev does not withhold it on
+      purpose, its row on the provider's page shows the listing's figure for the model instead of Unknown, with the mark of the list it is from (<em>vendor list</em>), and its hover text says it is the list's figure,
       not an evaluation's. The entry's own value always comes first, and where the entry has a measured input window the vendor's window is not shown at all. The
       entry's own page keeps the entry's values only, and names the listing's figure under <em>Used by</em>: the readings at <code>/api/v2/readings/{"{provider}"}</code>
-      give it to clients for a limit the entry leaves unknown, labelled <code>listing</code> in <code>limit_notes</code> with the list's date. It is the one place where
+      give it to clients for a limit the entry leaves unknown, labelled <code>listing</code> in <code>limit_notes</code> with the list's date, never for one providers.dev withholds on
+      purpose. It is the one place where
       what clients receive is not the entry's page, and the build checks, entry by entry, that it is the only one. The date of a list is the day it was read, or the day of the import; a list read by the discovery or stated by
       providers.dev is marked stale like other providers.dev evidence. Where the vendor's own list attaches plan names to a model, they are shown as it writes them; never prices,
       allowances or quotas.

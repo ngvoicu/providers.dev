@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { HttpUrl } from "../http-url.ts";
-import type { ProviderDocsFile } from "./file.ts";
+import type { ProviderDocsFile, Quoted } from "./file.ts";
 import { isoDate, pageId } from "./file.ts";
 
 /** What a check of the live page last found (the /api/v2/meta contract enum). Until the check runs, every page is `unchecked`. */
@@ -170,8 +170,18 @@ export function authoredPageSha256(file: ProviderDocsFile, id: string): string {
   for (const modelId of Object.keys(file.models).sort()) {
     const record = file.models[modelId]!;
     const slice: Record<string, unknown> = {};
-    if (record.limits?.page === id) slice.limits = record.limits;
-    if (record.price?.page === id) {
+    // A changed supporting page or quote also invalidates the dependent withdrawal and confirmation.
+    const support = (key: string, states?: Quoted) => ({
+      page: file.pages[key], quotes: file.quotes.filter((quote) => quote.page === key && (!states || quote.states === states)),
+    });
+    if (record.limits?.page === id || record.limits?.max_output_page === id) {
+      slice.limits = record.limits;
+      if (record.limits.max_output_page) slice.maximum = support(record.limits.max_output_page);
+    }
+    if (record.retention?.page === id) slice.retention = record.retention;
+    if (record.price?.page === id || record.price?.web_search_page === id) {
+      if (record.price.web_search_page) slice.search = support(record.price.web_search_page);
+      if (record.price.scheduled_cache_write) slice.batchExemption = support("caching", "tier_schedule");
       slice.price = record.price;
       hasPricing = true;
     }

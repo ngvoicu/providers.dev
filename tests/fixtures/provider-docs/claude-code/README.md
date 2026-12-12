@@ -1,6 +1,6 @@
-# Claude Code's documentation, as served on 2026-12-07
+# Claude Code's documentation, as served on 2026-12-12
 
-The markdown each page serves at its address with `.md` added, read on 2026-12-07 (UTC), byte for byte:
+The markdown each page serves at its address with `.md` added, read on 2026-12-12 (UTC), byte for byte:
 
 | File | Page |
 |---|---|

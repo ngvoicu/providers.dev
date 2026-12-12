@@ -246,7 +246,7 @@ function formatCacheCellMd(cell: CacheCell): string {
 
   if (cell.proof !== null && !cell.proof.met && cell.proof.unmet_reasons.length > 0) {
     parts.push(`Unmet: ${escapeMdCell(cell.proof.unmet_reasons.join("; "))}`);
-  } else if (cell.status === "explained" && cell.pending_note === null && cell.source_label === null && cell.evidence_url === null) {
+  } else if (cell.status === "explained" && cell.pending_note === null && (cell.lifetime_s === null || (cell.source_label === null && cell.evidence_url === null))) {
     parts.push(escapeMdCell(cell.summary));
   }
   if (cell.disagreement_note !== null) parts.push(`⚠ ${escapeMdCell(cell.disagreement_note)}`);

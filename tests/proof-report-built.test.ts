@@ -3,6 +3,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { ext, type PublishedModel } from "../src/core/schema.ts";
 import { buildProofReport, DEFAULT_PROOF_SCOPE, renderProofReportMarkdown, type ExpandedV2Entry, type ProofReport } from "../src/core/v2/proof-report.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
 import { ROOT } from "./helpers.ts";
@@ -154,7 +155,37 @@ describe("integration against locally built data/published/v2 dataset", () => {
     expect(byRef.get("openai-codex/gpt-6-luna")?.cells.cache_long.long_option_state).toBe("unsupported");
     for (const row of noneDoc) {
       expect(row.cells.cache_long.status, row.ref).toBe("explained");
-      expect(row.cells.cache_long.display_value, row.ref).toBe("None documented");
+      expect(row.cells.cache_long.display_value, row.ref).toBe("Unknown");
+    }
+  });
+
+  it("explains all 20 unknown short lifetimes without assigning seconds, using each resolved entry's own reason", () => {
+    const models = {
+      devin: [
+        "deepseek-v4-flash", "gemini-3-5-flash", "gemini-3-6-flash", "gemini-3-7-flash", "gemini-3-8-flash",
+        "glm-5-2", "glm-5-2-1m", "glm-5-3-flash", "gpt-6-2-astra", "gpt-6-2-sol", "gpt-6-sol", "grok-4-6",
+        "kimi-k2-6", "kimi-k2-7", "nemotron-3-ultra", "swe-1-6", "swe-1-7", "swe-2-1-lightning", "swe-2-flash",
+      ],
+      "openai-codex": ["gpt-6.3-astra"],
+    };
+    expect(Object.values(models).flat()).toHaveLength(20);
+    for (const [provider, ids] of Object.entries(models)) {
+      const dir = join(ROOT, "data/published/site/data/entries", provider);
+      const resolved = new Map(readdirSync(dir).flatMap((file) =>
+        Object.entries(JSON.parse(readFileSync(join(dir, file), "utf8")) as Record<string, PublishedModel>)));
+      for (const model of ids) {
+        const ref = `${provider}/${model}`;
+        const { safe } = ext(resolved.get(model)!);
+        for (const quantity of ["cache_short", "cache_long"] as const) {
+          const { value, unknown_reason } = safe[quantity];
+          expect(value, ref).toBeNull();
+          expect(unknown_reason?.kind, ref).toBe(quantity === "cache_short" ? "not_evaluated" : "not_published");
+          expect(byRef.get(ref)?.cells[quantity], ref).toMatchObject({
+            status: "explained", lifetime_s: null, display_value: "Unknown", summary: unknown_reason!.text,
+            date: unknown_reason!.date, evidence_url: unknown_reason!.evidence_url,
+          });
+        }
+      }
     }
   });
 

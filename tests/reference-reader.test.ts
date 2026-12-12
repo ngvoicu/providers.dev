@@ -179,3 +179,70 @@ describe(`R5: a gateway that cannot say what it adds (adds null), on ${testing}`
     }
   });
 });
+
+describe(`R7: a limit providers.dev withholds on purpose, on ${testing}`, () => {
+  // acme/acme-small has no safe window: the listing's 120,000 fills it. acme-plan/acme-old has no safe output: the
+  // listing's 16,000 fills it. Each is made a blank providers.dev states (a withholding), or another kind of blank.
+  const at: Situation = { input_tokens: 0, lifetime: null, service_tier: null, at: "2027-01-10T06:00:00.000Z" };
+  const small: Route = { kind: "pi_key", pi_provider: "acme", pi_model: "acme-small" };
+  const old: Route = { kind: "pi_login", pi_provider: "acme", pi_model: "acme-old" };
+  type Limit = Record<string, unknown>;
+  const withholding = (more: Limit = {}) => ({ source: "providers.dev", value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", ...more });
+  const imported = (value: number, more: Limit = {}) => ({ source: "models.dev", value, withheld: false, at_least: false, below: null, scope: null, date: "2026-12-11", evidence_url: null, ...more });
+  const measured = (value: number) => ({ source: "measured", value, withheld: false, at_least: true, below: null, scope: "input", date: "2026-12-01", evidence_url: "https://example.com/result" });
+  /** The dataset with one summary's safe limit replaced. */
+  const withSafe = (ref: string, quantity: "input_window" | "max_output", safe: Limit): Dataset => ({
+    ...file.dataset,
+    summaries: (file.dataset.summaries as Array<{ ref: string; safe: Record<string, unknown> }>).map((one) => (one.ref !== ref ? one : { ...one, safe: { ...one.safe, [quantity]: safe } })),
+  });
+  const statedWithheld = (more: Limit = {}): Limit => ({ value: null, source: "providers.dev", sources: [withholding(more), imported(128000, { scope: "window" })] });
+
+  it("keeps a withheld window and a withheld output unknown: no listing figure, nothing marked as listed", () => {
+    const window = read(withSafe("acme/acme-small", "input_window", statedWithheld()), small, at);
+    assert.equal(window.window, null);
+    assert.deepEqual(window.from_listing, []);
+    // Nothing else changes.
+    assert.deepEqual({ ...window, window: 120000, from_listing: ["window"] }, read(file.dataset, small, at));
+    const output = read(withSafe("acme-plan/acme-old", "max_output", { value: null, source: "providers.dev", sources: [withholding(), imported(16000)] }), old, at);
+    assert.equal(output.max_output, null);
+    assert.deepEqual(output.from_listing, []);
+    assert.equal(output.window, 100000);
+  });
+
+  it("still fills every other blank from the listing: unknown, older copies and markers that are not a selected withholding", () => {
+    const fills = (safe: Limit): void => {
+      const values = read(withSafe("acme/acme-small", "input_window", safe), small, at);
+      assert.deepEqual([values.window, values.from_listing], [120000, ["window"]], JSON.stringify(safe));
+    };
+    // The fixture's own copy, older than 1.4.0: the value alone.
+    fills({ value: null });
+    // Nothing stated.
+    fills({ value: null, source: null, sources: [] });
+    // providers.dev's blank not marked withheld.
+    fills({ value: null, source: "providers.dev", sources: [withholding({ withheld: false })] });
+    // A marker on another source than providers.dev.
+    fills({ value: null, source: "models.dev", sources: [withholding({ source: "models.dev" })] });
+    // A withholding listed beside a safe value from no source, or from another source than the one withheld.
+    fills({ value: null, source: null, sources: [withholding()] });
+    fills({ value: null, source: "models.dev", sources: [withholding(), { ...imported(128000), value: null }] });
+    // A withheld statement that states a number is no withholding.
+    fills({ value: null, source: "providers.dev", sources: [withholding({ value: 128000 })] });
+  });
+
+  it("reads a known safe value before a withholding, and a measurement first", () => {
+    const known = read(withSafe("acme/acme-small", "input_window", { value: 128000, source: "models.dev", sources: [withholding(), imported(128000, { scope: "window" })] }), small, at);
+    assert.deepEqual([known.window, known.from_listing], [128000, []]);
+    const first = read(withSafe("acme/acme-small", "input_window", { value: 90000, source: "measured", sources: [measured(90000), withholding(), imported(128000, { scope: "window" })] }), small, at);
+    assert.deepEqual([first.window, first.from_listing], [90000, []]);
+  });
+
+  it("gives a model with no entry its listing's limits whatever an entry withholds", () => {
+    // acme-tiny is listed by acme and has no summary: only its row gives a limit.
+    const tiny = { id: "acme-tiny", entry: null, context_window: 64000, max_input: null, max_output: 8000, input_modalities: ["text"], reasoning: null };
+    const listed = (data: Dataset): Dataset => ({ ...data, listings: (data.listings as Array<{ provider: string; models: unknown[] | null }>).map((one) => (one.provider !== "acme" ? one : { ...one, models: [...(one.models ?? []), tiny] })) });
+    const route: Route = { kind: "pi_key", pi_provider: "acme", pi_model: "acme-tiny" };
+    const before = read(listed(file.dataset), route, at);
+    assert.deepEqual([before.entries, before.window, before.max_output, before.from_listing], [[], 64000, 8000, ["window", "max_output"]]);
+    assert.deepEqual(read(listed(withSafe("acme/acme-small", "input_window", statedWithheld())), route, at), before);
+  });
+});

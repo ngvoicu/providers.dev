@@ -1005,11 +1005,13 @@ describe("the contract", () => {
     expect(broken).toEqual([]);
 
     // The input window record of every entry keeps the rules of section 2.6 of design/usable-input-window.md, redone
-    // from the published entry alone: its limit, limits.from_measurement and limits.measured.
+    // from the published entry alone: its limit, limits.from_measurement, limits.measured and safe.input_window (which
+    // the record copies, which holds the documented statement, and from which alone a withholding is read).
     const windowBreaks = Object.entries(exported).flatMap(([id, provider]) =>
       Object.entries(provider.models).flatMap(([modelId, entry]) => {
-        const limits = (entry.providers_dev as unknown as ModelExtension).limits;
-        return inputWindowRuleBreaks(limits.input_window, (entry as { limit?: unknown }).limit, limits.from_measurement, limits.measured, (entry.providers_dev as unknown as ModelExtension).access).map((rule) => `${id}/${modelId}: ${rule}`);
+        const extension = entry.providers_dev as unknown as ModelExtension;
+        const limits = extension.limits;
+        return inputWindowRuleBreaks(limits.input_window, (entry as { limit?: unknown }).limit, limits.from_measurement, limits.measured, extension.access, extension.safe.input_window).map((rule) => `${id}/${modelId}: ${rule}`);
       }),
     );
     expect(windowBreaks).toEqual([]);

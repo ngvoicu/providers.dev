@@ -279,7 +279,10 @@ export function priceSection(summary: Summary, providerName: string, today: Toda
       const baseCell = held.size > 0 ? `<td class="num base-rate" data-label="Base rate"><span class="rates">${listed.length ? listed.join("<br>") : absent}</span></td>` : "";
       // Where the rate comes from: the price's source (a price is taken whole from one source), and what the other
       // sources state of the same part; a dash where the row has no rate.
-      const rateOrigin = additions.some((item) => item.part === part) ? { ...origin, evidence_url: "#provenance" } : origin;
+      const search = meter === "web_search" && origin.source === "provider-docs"
+        ? pricing.evidence.find((item) => item.url.endsWith("/model-studio/web-search")) : undefined;
+      const rateOrigin = search ? { ...origin, evidence_url: search.url, date: search.date }
+        : additions.some((item) => item.part === part) ? { ...origin, evidence_url: "#provenance" } : origin;
       const source = inEffect.length ? originCell(rateOrigin, part === "input" || part === "output" || part === "cache_read" || part === "cache_write" ? otherPriceSources(price, part, today) : [], today) : originCell({ source: null, date: null, evidence_url: null }, [], today);
       return `<tr><th scope="row">${e(meterLabel(meter))}</th><td class="num"><span class="safe-cell">${warning}<span class="rates">${inEffect.length ? inEffect.join("<br>") : absent}</span></span></td>${baseCell}${source}</tr>`;
     })

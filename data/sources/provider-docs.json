@@ -1,6 +1,311 @@
 {
  "schema": 1,
  "sets": {
+  "alibaba-docs": {
+   "id": "alibaba-docs",
+   "pages": {
+    "ali-35b": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "a1e9cf8b828e7e1eed042dd6454b04b1d0917f83e30eb52723b36c5136cdf63f",
+     "authored_sha256": "e36388b5d8f17ca1f9128b22780b5538cfc749dc01e1070825905dcedcc4637f",
+     "matched_facts": 6,
+     "total_facts": 6,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-cache": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "6f68aaae08bfb75e5589a082532ed41f3a9a188c0196bbe9d5ef0c4b71c89ad1",
+     "authored_sha256": "ef8538bbd751e9483ce62ebbda3098ded2d8a3307ab35bb83eed2ddb8f216f81",
+     "matched_facts": 16,
+     "total_facts": 16,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-decision": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "dbbcea4c7b4ea8d8d7bd9ab25a68bd4042cd91dc19e0e1843f17025123b2ea4e",
+     "authored_sha256": "17378ee1addf85767a9d57c10e58a9dc642f1aa50ac0fd0f8488fbe113ee900c",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-glm": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/glm-5-4.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "7c43702b5143c643cc6733d5976c94ba95e2defdfadd5d9b778e06244d71c98d",
+     "authored_sha256": "725d14c942275b30e695124dbcfbbe7ab2f4a283a8c8d7ce5a3ad60d5e49efc8",
+     "matched_facts": 6,
+     "total_facts": 6,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-happy": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/happywan",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "7b2bff44824d5b0e94893b347059592a023fc4f16a50a2eb991ecb412bc7618e",
+     "authored_sha256": "c9696aecf8650183f6b524dded5f00a2325101a4b1e4521cc04cd6e6eac9fb12",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-max": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "f7250e8c53aded755d7de259b97abb2ad40494d105db1ce0058fcbf2892302d8",
+     "authored_sha256": "8173baef000c4176a69d9467667d3fa7533da6a412aa7469d4e611b55a1eb84b",
+     "matched_facts": 5,
+     "total_facts": 5,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-prime": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/happywan-prime.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "7276077e4f75638cdaab6c2be072891e6887a226e606d0c5977dd8d0924d31ec",
+     "authored_sha256": "8beba712d96642a15e7782b3324d637484e34749fcaa1191d7ccb04832bc2e77",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "ali-search": {
+     "url": "https://www.alibabacloud.com/help/en/model-studio/web-search",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/web-search.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown;charset=UTF-8",
+     "format": "markdown",
+     "content_sha256": "c58fbb164b8fcbcf62dd493ea7b46643a403ce63740933930d6912991143610d",
+     "authored_sha256": "c282cbff742aa35cae14fce20348a18145236cb8165055032ccb167b568ff1a7",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "qwen-cache": {
+     "url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4",
+     "fetch_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
+     "final_url": "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5a188d477ff3393cde8d357657d87a754b12339390c9f12d4ef447ace4d7ea35",
+     "authored_sha256": "503b45e838cbb05381cd03ca02fe75e1cbbc0459554738b84266435898eff4ca",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "qwen-pricing": {
+     "url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing",
+     "fetch_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
+     "final_url": "https://docs.qwencloud.com/developer-guides/getting-started/pricing.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "9ec275f9fede523b2521e4d252cce3ddb178a666188ae4b14e4a62aecd1ab962",
+     "authored_sha256": "410dd5d1fc0c34a880af9d865c77c4b00a199c3d59413fac2e1b86d021449b36",
+     "matched_facts": 7,
+     "total_facts": 7,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "decision-model": {
+     "input_window": {
+      "page": "ali-decision",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "glm-5.4": {
+     "input_window": {
+      "page": "ali-glm",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "ali-glm",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "ali-glm",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "qwen4-35b-a3b": {
+     "price": {
+      "page": "ali-35b",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "cache_short": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "cache_long": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "min_tokens": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_breakpoints": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "qwen4-max": {
+     "input_window": {
+      "page": "ali-max",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "ali-max",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "qwen-pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "cache_short": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "cache_long": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "min_tokens": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_breakpoints": {
+      "page": "ali-cache",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    }
+   }
+  },
   "anthropic-docs": {
    "id": "anthropic-docs",
    "pages": {
@@ -331,16 +636,16 @@
      "fetch_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
      "final_url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
      "redirected": false,
-     "read": "2026-12-07",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f243b5a10b78bc7f52ac303a7806eac4602e70fbd31e9c1a0f462793a4a0fba3",
-     "authored_sha256": "aa95cd37c9bbf0723f2fb6c8a222f9d0bbc2776af5acfff26f4cfec48028243f",
+     "content_sha256": "6ae79fd218fc1ac03b30731a6223c1359c9b712a7317be2e4d50eb8ef04cebc4",
+     "authored_sha256": "7878231e92dd4413dcb1cb6797da18bfd4534160deb7a177b4b803b0f5de9849",
      "matched_facts": 2,
      "total_facts": 2,
      "differences": [],
@@ -352,16 +657,16 @@
      "fetch_url": "https://code.claude.com/docs/en/model-config.md",
      "final_url": "https://code.claude.com/docs/en/model-config.md",
      "redirected": false,
-     "read": "2026-12-07",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8b1565b2169d60cf49291d9d714093dcb4373207622073abf92016c087f489ec",
-     "authored_sha256": "f9a7a80d64aba445a3e131f68aac5c7894bcf00a3e9765a1248256d1e6811064",
+     "content_sha256": "2d0e04f86d8b4a1932494e61e26b1b4ef4307c55fe14508c753b4140cbc8aa12",
+     "authored_sha256": "32b8f6882d148391bd86c8f8ac1d238fdaa6402a0a4ceabb857a1e40a3a0c54c",
      "matched_facts": 1,
      "total_facts": 1,
      "differences": [],
@@ -373,32 +678,568 @@
      "fetch_url": "https://code.claude.com/docs/en/prompt-caching.md",
      "final_url": "https://code.claude.com/docs/en/prompt-caching.md",
      "redirected": false,
-     "read": "2026-12-07",
-     "checked": "2026-12-10",
-     "confirmed": "2026-12-07",
-     "status": "unreadable",
-     "outcome": "unreadable",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "05faebb066285d571c14baf94b578cf499eb92303baf53fac89ebfe37a409716",
-     "authored_sha256": "e241790a44b6e1a4a2ca251fd662f6986eda563cd68b310d803673ce3e05315d",
-     "matched_facts": 10,
+     "content_sha256": "766ac10e2232f5fa8bd0d073526f0371c40e17f23de971a5f926ae76d1b68a43",
+     "authored_sha256": "b936720edbe46b4d3c7810d467f99bed3ed092b0ced2e4bcc0d0e72b71638459",
+     "matched_facts": 11,
      "total_facts": 11,
      "differences": [],
-     "unreadable": [
-      {
-       "target": "claude-code-docs#prompt-caching:quote[2]",
-       "reason": "quote missing or reworded for request_controls.cache.retention#client_defaults (client_defaults): \"| Request bucket | Claude subscription, within plan usage | Usage credits, API key, or cl…\"",
-       "control": "request_controls.cache.retention#client_defaults"
-      }
-     ],
-     "warnings": [
-      "control request_controls.cache.retention#client_defaults: sentence changed or missing on prompt-caching"
-     ]
+     "unreadable": [],
+     "warnings": []
     }
    },
    "values": {}
+  },
+  "google-docs": {
+   "id": "google-docs",
+   "pages": {
+    "caching": {
+     "url": "https://aistudio.google.com/docs/caching",
+     "fetch_url": "https://aistudio.google.com/docs/caching.md",
+     "final_url": "https://aistudio.google.com/docs/caching.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "868ea7f7e27d2fcb16d3c70487303280a059d334b7fb3e33f6d6cfa79a86e18f",
+     "authored_sha256": "9177f1eb2c0d2f768b6aca2310df3a7438d04db9ac43a9519ce5ff3994897d67",
+     "matched_facts": 3,
+     "total_facts": 3,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-4-carbon": {
+     "url": "https://aistudio.google.com/docs/models/gemini-4-carbon",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "61e2ccb63a420c34c48bfd0b49294f4abef5cb32a9f3f5764a98b6687882976e",
+     "authored_sha256": "eeb2dd08bd134c4f374311083246ce67b4a939465f7c14811c9b866c8e95fd94",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-4-hydrogen": {
+     "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "e910d7c10b185a85404f6a6a39da36dc300930f2898f15aacfd8822e87fb439b",
+     "authored_sha256": "6b057a1745d543e5ff8bb4b2e6c550d345b784c19cd4428d3edf623e66388f18",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-4-live": {
+     "url": "https://aistudio.google.com/docs/models/gemini-4-live",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "7bcc4e5169843df06add948d0ecf5f05d18e7053edfbf82c975260857f2fac4c",
+     "authored_sha256": "42c17e25eb01d5ed72f2e95c93b09d4203bbf71fba59a7bcf3d01355ead41024",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-4-live-translate": {
+     "url": "https://aistudio.google.com/docs/models/gemini-4-live-translate",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-live-translate.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "1c0097b80504eb96cbcf5f50026ce56448c0efa59fa9fb0f64a7c2498717cfd0",
+     "authored_sha256": "e9a37872ee317ea5afb54015877cf801065f7d48e7de99c1f1166c2014699697",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-4-neon": {
+     "url": "https://aistudio.google.com/docs/models/gemini-4-neon",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "e302597b2698b97f09a263d83fbcdfe2aff72b310be8dd18aa410d747f08d43c",
+     "authored_sha256": "ad1d72ab3fea2e95b3143b2de0303c3b6bf9366a7f9de3837d2ebe5c9f942db1",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-decision-1": {
+     "url": "https://aistudio.google.com/docs/models/gemini-decision-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-decision-1.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "fd5a3d53cf91baff4aabcc51bb3e05ed8493ca0314995240402a782a80e4f4ae",
+     "authored_sha256": "f3f75569ad97b3d1e05e3050c206d75e4c432d5fa85c583f3bed980906900268",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-nano-banana-3": {
+     "url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-nano-banana-3.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "f047c5eed13aaeebdd3feae18397fe22075abe0080886900a1a3d844bfe4865f",
+     "authored_sha256": "67848726fbb9977b267b8121b416738dae0c19338af5371fe9bacad662131326",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-omni-flash": {
+     "url": "https://aistudio.google.com/docs/models/gemini-omni-flash",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-omni-flash.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "b301678477e75b3babecf3bc0404ca996ae82768a3aad79de4075b4fbb0654a7",
+     "authored_sha256": "22bfca1f600b0cf02b4492187388a473c14462d910e14a29d4772491939c4b2c",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-transcribe-1": {
+     "url": "https://aistudio.google.com/docs/models/gemini-transcribe-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-1.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "a7d5476e3355934a890bf94d8a0fcffa66ca20ed65a3fe0f6f298a0031544d56",
+     "authored_sha256": "cf1f7a2b861d5b3d8ce854abfdb34ac42d2c5dc416ec513aa4c090afb78a0b48",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "gemini-transcribe-live-1": {
+     "url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1",
+     "fetch_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
+     "final_url": "https://aistudio.google.com/docs/models/gemini-transcribe-live-1.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "5bbd862538d5c85aaf6a8483a92e5c58e202219f365ea519e172c9acb44467c4",
+     "authored_sha256": "36002919359c4983f1c0d63d74f84b04563b010a5708d535b369266a5be37df0",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "pricing": {
+     "url": "https://aistudio.google.com/docs/pricing",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
+     "final_url": "https://aistudio.google.com/docs/pricing.md",
+     "redirected": false,
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "67972ed3c51956a349d29d6b90467f875a23e776657930753cd12a8b93bf6602",
+     "authored_sha256": "c80a623794dcc6b106eded4a229850a740506ba966385ebc4d8ad2b3283efaf9",
+     "matched_facts": 57,
+     "total_facts": 57,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "thinking": {
+     "url": "https://aistudio.google.com/docs/thinking",
+     "fetch_url": "https://aistudio.google.com/docs/thinking.md",
+     "final_url": "https://aistudio.google.com/docs/thinking.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "7d4faa82a89444dd58435db71233bcab2b830a31bd07884f275c14d9a1f1d652",
+     "authored_sha256": "f343688d04aec3cd9b9657f20ee5037733e74776f239c0b3ebcccd4536eed872",
+     "matched_facts": 8,
+     "total_facts": 8,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "gemini-4-carbon": {
+     "input_window": {
+      "page": "gemini-4-carbon",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "default_effort": {
+      "page": "thinking",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-4-hydrogen": {
+     "input_window": {
+      "page": "gemini-4-hydrogen",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-4-hydrogen",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "default_effort": {
+      "page": "thinking",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-4-live": {
+     "input_window": {
+      "page": "gemini-4-live",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-4-live",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "default_effort": {
+      "page": "gemini-4-live",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-4-live-translate": {
+     "input_window": {
+      "page": "gemini-4-live-translate",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-4-neon": {
+     "input_window": {
+      "page": "gemini-4-neon",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-4-neon",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "default_effort": {
+      "page": "thinking",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-decision-1": {
+     "input_window": {
+      "page": "gemini-decision-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-nano-banana-3": {
+     "input_window": {
+      "page": "gemini-nano-banana-3",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-nano-banana-3",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "default_effort": {
+      "page": "thinking",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-omni-1.2-flash": {
+     "input_window": {
+      "page": "gemini-omni-flash",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-omni-flash",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-transcribe-1": {
+     "input_window": {
+      "page": "gemini-transcribe-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-transcribe-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "gemini-transcribe-live-1": {
+     "input_window": {
+      "page": "gemini-transcribe-live-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "gemini-transcribe-live-1",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    }
+   }
+  },
+  "meta-docs": {
+   "id": "meta-docs",
+   "pages": {
+    "meta-cache": {
+     "url": "https://dev.meta.ai/docs/prompt-caching",
+     "fetch_url": "https://dev.meta.ai/docs/prompt-caching.md",
+     "final_url": "https://dev.meta.ai/docs/prompt-caching.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "43ff511f4e2aaa0dc2e15ef787400c24d19e6069477302089635ec326ddb816d",
+     "authored_sha256": "e1b444a0006cef283a16832b7e3ee43b47d5d490954765e6579f3810ce5fb836",
+     "matched_facts": 5,
+     "total_facts": 5,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "meta-ember": {
+     "url": "https://dev.meta.ai/docs/muse-ember",
+     "fetch_url": "https://dev.meta.ai/docs/muse-ember.md",
+     "final_url": "https://dev.meta.ai/docs/muse-ember.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "af21e5f3a1c89bbb6614b9685da24e7e7c2aa2fd52dee97130ff207eaabfcfbd",
+     "authored_sha256": "26ce6af599ba3cef7eeb495cffcdfe7b390daf0d962fa0bb0640b6004dcc7021",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "meta-prices": {
+     "url": "https://dev.meta.ai/docs/pricing-rate-limits",
+     "fetch_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+     "final_url": "https://dev.meta.ai/docs/pricing-rate-limits.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "0193e22f76040ef88d8213f89141b8cda33cdac1e2a61e3eb50d783ffc91e062",
+     "authored_sha256": "3434a3cea1b6cef13f96ba190a04901ed1a0b9968889e0ff163a6c0800fe9e15",
+     "matched_facts": 16,
+     "total_facts": 16,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "muse-ember-1.0": {
+     "input_window": {
+      "page": "meta-ember",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "meta-ember",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "meta-prices",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "muse-ember-1.1": {
+     "input_window": {
+      "page": "meta-ember",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "meta-ember",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "price": {
+      "page": "meta-prices",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    }
+   }
   },
   "openai-docs": {
    "id": "openai-docs",
@@ -597,18 +1438,18 @@
      "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-11",
-     "checked": "2026-12-11",
-     "confirmed": "2026-12-11",
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "d96e48953cb7baeab597b152b6a77feb77782f74f311b81bd426ad4acb2f8b76",
-     "authored_sha256": "7a641ce0d3c5242631fa5b390276888750f2111dfe1c4286bcd3158f152964cd",
-     "matched_facts": 427,
-     "total_facts": 427,
+     "content_sha256": "2301e924118d49f37bc8260114bde9bef306e20ba1676746f84f9ac4d80bebde",
+     "authored_sha256": "c0a254e17325aada00524555d17adac482a2a9aa8a900a5305a7b3491aba6aa9",
+     "matched_facts": 428,
+     "total_facts": 428,
      "differences": [],
      "unreadable": [],
      "warnings": []
@@ -671,7 +1512,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      }
     },
     "gpt-6-astra": {
@@ -688,7 +1529,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -715,7 +1556,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      }
     },
     "gpt-6-luna": {
@@ -732,7 +1573,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -774,7 +1615,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -816,7 +1657,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -848,7 +1689,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      }
     },
     "gpt-6.1-terra": {
@@ -865,7 +1706,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -907,7 +1748,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -934,7 +1775,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      }
     },
     "gpt-6.2-sol": {
@@ -951,7 +1792,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -978,7 +1819,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      }
     },
     "gpt-6.3-astra": {
@@ -995,7 +1836,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-11"
+      "confirmed": "2026-12-12"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1016,6 +1857,278 @@
       "page": "prompt-caching",
       "status": "confirmed",
       "confirmed": "2026-12-11"
+     }
+    }
+   }
+  },
+  "zai-docs": {
+   "id": "zai-docs",
+   "pages": {
+    "zai-53": {
+     "url": "https://docs.z.ai/guides/vlm/glm-5.3-flash",
+     "fetch_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
+     "final_url": "https://docs.z.ai/guides/vlm/glm-5.3-flash.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "ece4d55d9e75fb4e8c0283376462f95c7e9de4b346ac7f884c1e8e4cc21f5d56",
+     "authored_sha256": "a107efa06d9012f1d248a40a889b95f3642d5a702256d5deafddd6ad976df03b",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zai-54": {
+     "url": "https://docs.z.ai/guides/llm/glm-5.4",
+     "fetch_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+     "final_url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "46893a840cf386e5080d6d17cd12af4b4c4504841070f80d9325184845e08cb1",
+     "authored_sha256": "9a3fc70e992f2b607e55b7b7e0a644f4b079426059a56c2d6ef7e8b81ac292c2",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zai-api": {
+     "url": "https://docs.z.ai/api-reference/llm/chat-completion",
+     "fetch_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+     "final_url": "https://docs.z.ai/api-reference/llm/chat-completion.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "2cf60811c44afca09d2ccb1bce6587ed94ea48a7348c5ec88e9b1fb99b77e81c",
+     "authored_sha256": "e7609b5b5f16497186646dc57f6d278916502df76f2f8425a4111f175cb5f824",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zai-cache": {
+     "url": "https://docs.z.ai/guides/capabilities/cache",
+     "fetch_url": "https://docs.z.ai/guides/capabilities/cache.md",
+     "final_url": "https://docs.z.ai/guides/capabilities/cache.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "3de8e576ee9ae056124907aff30af53dc98e39b39a06e7eda3da97cfc07ad567",
+     "authored_sha256": "8d36f38aab395486abc99a8e5fdeba9e95a53e8d78778ff8f5756a4dbd562759",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zai-plan": {
+     "url": "https://docs.z.ai/devpack/overview",
+     "fetch_url": "https://docs.z.ai/devpack/overview.md",
+     "final_url": "https://docs.z.ai/devpack/overview.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "33f50cb5054aadae62885ae52577aa2757d7dcfbc54f00068896132f7919e838",
+     "authored_sha256": "c90e42d6d7c14850608b258bf0daa91541380af6d73c2df074a6944ae91712b7",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zai-pricing": {
+     "url": "https://docs.z.ai/guides/overview/pricing",
+     "fetch_url": "https://docs.z.ai/guides/overview/pricing.md",
+     "final_url": "https://docs.z.ai/guides/overview/pricing.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "0ccdc6c751c893488104cfff4575add3a5ddd8f2235479789e1d1487497420fd",
+     "authored_sha256": "64cb55aabd6002a35a0d009f094d8d317be36f25994743cf0da9fb51dc07f637",
+     "matched_facts": 5,
+     "total_facts": 5,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "glm-5.3-flashx-legal": {
+     "input_window": {
+      "page": "zai-53",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "zai-53",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "glm-5.4": {
+     "input_window": {
+      "page": "zai-54",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "zai-54",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    }
+   }
+  },
+  "zhipuai-docs": {
+   "id": "zhipuai-docs",
+   "pages": {
+    "zhipu-api": {
+     "url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8",
+     "fetch_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
+     "final_url": "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "16be7a490329c3c48d5548647aab08f2179a2e64096ef73650fb9412cecff07c",
+     "authored_sha256": "c39a42e9e6736dc0bdf5f3a869509df37c5ec1e43aa0a79461919558f96154c6",
+     "matched_facts": 2,
+     "total_facts": 2,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zhipu-cache": {
+     "url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/capabilities/cache.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "56e8bb9d34e0ddd5ddd2022935255742e53d4afe4b01b09ac3180009039c7467",
+     "authored_sha256": "a472ead48cbdecaaaba69c21d2951643b002bff09bf13141395cfcd97af4af51",
+     "matched_facts": 1,
+     "total_facts": 1,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zhipu-models": {
+     "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/start/model-overview.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "77f8b1b6991a3f2e6bcd8c8ca1e880c2894297e218dfcecfe8d2a585f3306c51",
+     "authored_sha256": "695ea270b85622e3ea655f3d2722dd58fbc0eaf6946ebee6fc0812ca73def9c7",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    },
+    "zhipu-pricing": {
+     "url": "https://docs.bigmodel.cn/cn/guide/start/pricing",
+     "fetch_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
+     "final_url": "https://docs.bigmodel.cn/cn/guide/start/pricing.md",
+     "redirected": false,
+     "read": "2026-12-12",
+     "checked": "2026-12-12",
+     "confirmed": "2026-12-12",
+     "status": "confirmed",
+     "outcome": "confirmed",
+     "http_status": 200,
+     "content_type": "text/markdown; charset=utf-8",
+     "format": "markdown",
+     "content_sha256": "8eec145238af85adadb9c8e6ce9c86dde89c5f069e16015818c3cfb51c2477f0",
+     "authored_sha256": "8232162716ce785ac06ae1eaab74835adb1474b980b44fa0799638abe96618a8",
+     "matched_facts": 4,
+     "total_facts": 4,
+     "differences": [],
+     "unreadable": [],
+     "warnings": []
+    }
+   },
+   "values": {
+    "glm-5.3-flashx-legal": {
+     "input_window": {
+      "page": "zhipu-models",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "zhipu-models",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     }
+    },
+    "glm-5.4": {
+     "input_window": {
+      "page": "zhipu-models",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
+     },
+     "max_output": {
+      "page": "zhipu-models",
+      "status": "confirmed",
+      "confirmed": "2026-12-12"
      }
     }
    }

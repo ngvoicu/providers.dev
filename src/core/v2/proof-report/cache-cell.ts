@@ -292,7 +292,8 @@ export function buildCacheCell(
     runsForKind.length > 0 ||
     proofsForKind.length > 0 ||
     statements.some((item) => item.source === "measured");
-  const pending = hasMeasurement ? null : matchPendingNote(ref, entry.provider, quantity, pendingNotes);
+  const reason = lifetimeS === null && !hasMeasurement ? record.cache_reasons?.[quantity] : null;
+  const pending = hasMeasurement || reason ? null : matchPendingNote(ref, entry.provider, quantity, pendingNotes);
   const docSuffix = (): string => {
     if (!documentedEvidence) return "";
     if (documentedEvidence.source === "provider-docs" && documentedEvidence.provider_docs_page !== null) {
@@ -331,27 +332,17 @@ export function buildCacheCell(
     const dateText = finalDate ? ` (${finalDate})` : "";
     const conflictText = hasConflict && disagreementNote ? ` Warning: ${disagreementNote}` : "";
     summary = `Proven across ${arms}${tokText}${dateText}.${conflictText}`;
-  } else if (kind === "long" && !hasAnySignal) {
-    // 2a. Reserve `not_applicable` strictly for unsupported routes and non-text modalities.
-    // `none_documented` (`cache.retention` support unknown) stays `explained` so unknowns never inflate green rows.
-    if (longOptionState === "unsupported") {
-      status = "not_applicable";
-      displayValue = "Not applicable";
-      summary = "Long cache retention is not supported on this route.";
-    } else if (longOptionState === "not_applicable") {
-      status = "not_applicable";
-      displayValue = "Not applicable";
-      summary = `${entry.type} model; cache retention not applicable.`;
-    } else {
-      status = "explained";
-      displayValue = "None documented";
-      summary = "No long cache retention option is documented or measured on this route.";
-    }
-  } else if (kind === "short" && isNonText && !hasAnySignal) {
-    // 2b. Non-text model with no caching signal at all.
+  } else if (longOptionState === "unsupported") {
+    // 2. Only unsupported routes and non-text modalities are inapplicable.
     status = "not_applicable";
     displayValue = "Not applicable";
-    summary = `${entry.type} model; text prompt caching not applicable.`;
+    summary = "Long cache retention is not supported on this route.";
+  } else if (isNonText && !hasAnySignal) {
+    status = "not_applicable";
+    displayValue = "Not applicable";
+    summary = kind === "short"
+      ? `${entry.type} model; text prompt caching not applicable.`
+      : `${entry.type} model; cache retention not applicable.`;
   } else if (primaryStmt?.withheld) {
     if (hasConflict) {
       status = "disagrees";
@@ -392,6 +383,18 @@ export function buildCacheCell(
     status = "disagrees";
     const baseSummary = `Live check of ${setText} reports differs (${docsDateText(providerDocsPage, date)}).`;
     summary = pending !== null ? `${baseSummary} ${pending.note}` : baseSummary;
+  } else if (reason) {
+    // The citation explains a blank. It supplies no lifetime, even on a known profile.
+    status = "explained";
+    summary = reason.text;
+    finalSource = "providers.dev";
+    finalDate = reason.date;
+    finalUrl = reason.evidence_url;
+    finalDocsPage = null;
+  } else if (longOptionState === "none_documented") {
+    status = "explained";
+    displayValue = "None documented";
+    summary = "No long cache retention option is documented or measured on this route.";
   } else if (source === "models.dev" || source === "pi.dev" || source === "listing") {
     // Never upgrade a second-hand catalog cell to `explained` when a pending note is attached; show the note alongside `secondary`.
     status = "secondary";

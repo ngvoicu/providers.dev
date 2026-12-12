@@ -17,17 +17,22 @@ import {
 import { canonicalDocUrl, detectBotChallenge, type FetchedDocPage } from "../../src/core/provider-docs/page-text.ts";
 import { checkProviderDocsSet, supportsProviderDocsSet } from "../../src/core/provider-docs/anthropic.ts";
 import { checkOpenAiDocsSet, supportsOpenAiDocsSet } from "../../src/core/provider-docs/openai.ts";
+import { checkGoogleDocsSet } from "../../src/core/provider-docs/google.ts";
+import { checkTableDocsSet, tableDocsSets } from "../../src/core/provider-docs/model-tables.ts";
 import { pretty, sha256, writeFileAtomic } from "./files.ts";
 
 const isSupportedDocsSet = (file: ProviderDocsFile): boolean =>
-  supportsProviderDocsSet(file) || supportsOpenAiDocsSet(file);
+  supportsProviderDocsSet(file) || supportsOpenAiDocsSet(file) || file.id === "google-docs" || tableDocsSets.has(file.id);
 
 const checkDocsSet = (input: {
   file: ProviderDocsFile;
   fetched: Readonly<Record<string, FetchedDocPage>>;
   today: string;
-}): ProviderDocsSetCheck =>
-  supportsOpenAiDocsSet(input.file) ? checkOpenAiDocsSet(input) : checkProviderDocsSet(input);
+}): ProviderDocsSetCheck => {
+  if (input.file.id === "google-docs") return checkGoogleDocsSet(input);
+  if (tableDocsSets.has(input.file.id)) return checkTableDocsSet(input);
+  return supportsOpenAiDocsSet(input.file) ? checkOpenAiDocsSet(input) : checkProviderDocsSet(input);
+};
 
 /** Refuse doc responses above 4 MB (prompt-caching.md is ~156 KB). */
 export const DOCS_MAX_BYTES = 4 * 1024 * 1024;

@@ -90,6 +90,57 @@ describe("the readings of the build's dataset", () => {
     expect(result.differences).toBeGreaterThan(0);
     expect(result.first[0]!.route.startsWith(priced.ref)).toBe(true);
   });
+
+  // A limit providers.dev withholds on purpose: the statement its summary's safe value is from is providers.dev's,
+  // marked withheld, with no number. The listing's figure never fills it, in the readings or in the reference reader.
+  const LIMITS = [["input_window", "window"], ["max_output", "max_output"]] as const;
+  const withholds = (safe: Summary["safe"]["input_window"]): boolean => {
+    const from = safe.sources.find((item) => item.source === safe.source);
+    return safe.value === null && safe.source === "providers.dev" && from !== undefined && from.withheld && from.value === null;
+  };
+  const listedFigure = (summary: Summary, quantity: "input_window" | "max_output"): number | null => {
+    const rows = data.listings.find((one) => one.provider === summary.provider)?.models ?? [];
+    const row = rows.find((one) => one.entry?.provider === summary.provider && one.entry.model === summary.model) ?? rows.find((one) => one.id === summary.model);
+    if (!row) return null;
+    return quantity === "input_window" ? (row.max_input ?? row.context_window) : row.max_output;
+  };
+  const entryReading = (readings: readonly ProviderReadings[], ref: string): Reading =>
+    readings.flatMap((one) => one.readings).find((one) => one.entry && one.ref === ref)!;
+
+  it("keep a limit providers.dev withholds on purpose unknown, and a reading that fills it from the listing is a difference", () => {
+    const withheld = data.index.entries.flatMap((summary) => LIMITS.filter(([quantity]) => withholds(summary.safe[quantity])).map(([quantity, key]) => ({ summary, quantity, key, listed: listedFigure(summary, quantity) })));
+    for (const { summary, key } of withheld) expect(entryReading(data.readings, summary.ref)[key], `${summary.ref} ${key}`).toMatchObject({ value: null, from: null });
+    // Where the listing has a figure for it (today's dataset has one), filling it is found on the entry's routes.
+    const fillable = withheld.filter((one) => one.listed !== null);
+    expect(fillable.length).toBeGreaterThan(0);
+    for (const { summary, key, listed } of fillable) {
+      const changed = structuredClone(data.readings);
+      Object.assign(entryReading(changed, summary.ref)[key], { value: listed, from: "listing" });
+      const result = compareReadings(data.dataset, changed, data.piModels);
+      expect(result.differences, `${summary.ref} ${key}`).toBeGreaterThan(0);
+      expect(result.first.every((one) => one.reference.entries.includes(summary.ref) && one.readings.entries.includes(summary.ref)), `${summary.ref} ${key}`).toBe(true);
+    }
+  });
+
+  it("stop filling an ordinary blank from the listing only where the summary states a withholding", () => {
+    // An entry whose limit the listing fills: its summary made to withhold that limit. The reference reader then reads
+    // it unknown: the reading that still fills it is a difference, and the reading that leaves it unknown is not.
+    const filled = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.window.from === "listing")!;
+    expect(filled).toBeDefined();
+    const summaries = data.index.entries.map((summary) => (summary.ref !== filled.ref ? summary : {
+      ...summary,
+      safe: { ...summary.safe, input_window: { ...summary.safe.input_window, value: null, source: "providers.dev" as const, date: "2026-12-12", sources: [{ source: "providers.dev" as const, value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", client: null, client_label: null, client_kind: null, evaluation_id: null }, ...summary.safe.input_window.sources] } },
+    }));
+    const dataset = { ...data.dataset, summaries };
+    const still = compareReadings(dataset, data.readings, data.piModels);
+    expect(still.differences).toBeGreaterThan(0);
+    expect(still.first.every((one) => one.reference.entries.includes(filled.ref) && one.reference.window === null && one.readings.window === filled.window.value)).toBe(true);
+    const left = structuredClone(data.readings);
+    Object.assign(entryReading(left, filled.ref).window, { value: null, from: null });
+    const result = compareReadings(dataset, left, data.piModels);
+    expect(result.first).toEqual([]);
+    expect(result.differences).toBe(0);
+  });
 });
 
 // ---- what the build chooses

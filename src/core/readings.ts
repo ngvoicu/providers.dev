@@ -14,7 +14,7 @@ import type { Listing, ListingModel } from "./listings.ts";
 import type { PiProvider } from "./pi-providers.ts";
 import type { Condition, RequestControl } from "./policy-contract.ts";
 import { priceAtPublication, type PriceAtPublication, type RateInEffect } from "./price-at.ts";
-import type { CacheWriteLifetime, PriceTier } from "./safe.ts";
+import { withheldOnPurpose, type CacheWriteLifetime, type PriceTier, type SafeValue } from "./safe.ts";
 
 /** Where a reading's limit is from: the safe value, or the provider's listing where the entry has none (R7). */
 export interface ReadingLimit {
@@ -324,10 +324,12 @@ function listingRow(rows: readonly ListingModel[], provider: string, model: stri
   return rows.find((row) => row.entry?.provider === provider && row.entry.model === model) ?? rows.find((row) => row.id === model) ?? null;
 }
 
-function limitOf(safe: { value: number | null; at_least: boolean; unknown_reason: { text: string } | null } | null, listed: number | null): ReadingLimit {
+function limitOf(safe: Pick<SafeValue, "value" | "at_least" | "source" | "sources"> & { unknown_reason: { text: string } | null } | null, listed: number | null): ReadingLimit {
   if (safe && safe.value !== null) return { value: safe.value, from: "safe", at_least: safe.at_least, unknown_reason: null };
   const reason = safe?.unknown_reason?.text ?? null;
-  return listed !== null ? { value: listed, from: "listing", at_least: false, unknown_reason: reason } : { value: null, from: null, at_least: false, unknown_reason: reason };
+  // A limit providers.dev withholds on purpose is no gap: the listing's figure never replaces it.
+  const fill = safe && withheldOnPurpose(safe) ? null : listed;
+  return fill !== null ? { value: fill, from: "listing", at_least: false, unknown_reason: reason } : { value: null, from: null, at_least: false, unknown_reason: reason };
 }
 
 const accepted = (row: ListingModel | null): Pick<Reading, "reasoning_levels" | "input_kinds"> => ({

@@ -50,6 +50,7 @@ export function resolve(input: ResolveInput): ResolveResult {
   issues.push(
     ...layReferences({
       catalog: sorted,
+      priceReferences: state.priceReferences,
       statements: input.noReference,
       ruledOut,
       excluded: new Map(exclusions.filter((item) => item.kind === "entry").map((item) => [item.target, item.reason])),

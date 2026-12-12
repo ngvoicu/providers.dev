@@ -271,3 +271,16 @@ rules:
         url: https://developers.openai.com/codex/models
         date: "2026-11-30"
         note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.
+  - models: [gpt-6.3-astra]
+    unknown:
+      cache_short: { kind: not_evaluated, text: "OpenAI documents no cache lifetime for the plan, and the lifetime on this model has not been measured yet." }
+    reason: The measurements file has no cache evaluation of GPT-6.3 Astra on Codex, and OpenAI states no cache lifetime for the ChatGPT plan.
+    evidence:
+      - kind: measured
+        url: https://github.com/ngvoicu/groundtruth/blob/main/observed.json
+        date: "2026-12-11"
+        note: The measurements file checked on this day has no cache evaluation of GPT-6.3 Astra on Codex.
+      - kind: documented
+        url: https://developers.openai.com/codex/models
+        date: "2026-11-30"
+        note: Codex's models page, read on this day, says nothing of prompt caching or a cache lifetime.

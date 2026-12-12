@@ -31,7 +31,8 @@ import type { Meta } from "./schema.ts";
 import type { DevinPageCheckSnapshot } from "./devin-check.ts";
 import type { EntryJSON, ReadingJSON } from "./v2/contract.ts";
 import { proofDataset } from "./v2/proof-api.ts";
-import { buildProofReport } from "./v2/proof-report.ts";
+import { buildProofReport, DEFAULT_PROOF_SCOPE } from "./v2/proof-report.ts";
+import type { CacheReasons } from "./v2/proof-report/types.ts";
 import { INTERNAL_CATALOG_ENTRIES } from "./v2/routes.ts";
 
 export interface PageDeps {
@@ -50,6 +51,8 @@ export interface PageDeps {
   proofStylesheet?: string;
   /** Optional stored Devin live-page check snapshot (`data/sources/devin-page-check.json`). */
   devinCheck?: DevinPageCheckSnapshot | null;
+  /** Authored explanations for unknown lifetimes from the same publication as the API. */
+  cacheReasons?: Readonly<Record<string, CacheReasons>>;
 }
 /**
  * A page: its title, description and body, its canonical address (built from the ids the API returns, never from the
@@ -280,7 +283,7 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // "How we know": the proof report, built here from the API's answers (src/core/v2/proof-api.ts). It prints the
         // dataset's version and no publication time, so the file changes only when the data does.
         const about = proofMeta({ title: PROOF_TITLE, description: PROOF_DESCRIPTION });
-        const dataset = await proofDataset(deps.api);
+        const dataset = await proofDataset(deps.api, DEFAULT_PROOF_SCOPE, deps.cacheReasons);
         view = { ...about, html: proofHtml(buildProofReport(deps.devinCheck ? { ...dataset, devin_check: deps.devinCheck } : dataset)), canonical: PROOF, ...(deps.proofStylesheet ? { stylesheet: deps.proofStylesheet } : {}), ld: documentGraph(absolute(PROOF), about, PROOF_TITLE, true) };
       } else if (path.startsWith("/docs/") && (DOCUMENTS as readonly string[]).includes(path.slice("/docs/".length)) && path !== "/docs/support" && path !== `/docs/${WORKDAY_DOCUMENT}`) {
         // The support document is in the API; its page is on provimux.providers.dev (the Worker sends /support/ there).

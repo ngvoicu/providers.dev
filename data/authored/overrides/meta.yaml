@@ -57,3 +57,12 @@ rules:
           "By default a cached prefix lives in memory and is evicted under pressure or after inactivity." "in_memory":
           "Keep the cache in memory (the default behavior). Fastest access; evicted under memory pressure." "24h":
           "Request extended retention, keeping the cached prefix active for longer, up to 24 hours."
+  - models: [muse-ember-1.1]
+    price_conditions:
+      - "Meta lists these standard rates after a free Model API promotion from December 8 through December 15, 2026 at 11:59 pm Pacific time."
+    reason: Meta's rate table distinguishes the standard price from a time-limited promotion.
+    evidence:
+      - kind: documented
+        url: https://dev.meta.ai/docs/pricing-rate-limits
+        date: "2026-12-12"
+        note: "The Muse Ember 1.1 Model API promotion ends at 11:59 pm Pacific time on December 15, 2026."

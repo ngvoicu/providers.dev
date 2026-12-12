@@ -1,0 +1,156 @@
+id: alibaba-docs
+name: "Alibaba Cloud Model Studio documentation (Singapore International)"
+providers: [alibaba]
+pages:
+  ali-max: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-max", read: "2026-12-12" }
+  qwen-pricing: { url: "https://docs.qwencloud.com/developer-guides/getting-started/pricing", read: "2026-12-12" }
+  ali-cache: { url: "https://www.alibabacloud.com/help/en/model-studio/explicit-cache-qwen4", read: "2026-12-12" }
+  qwen-cache: { url: "https://docs.qwencloud.com/developer-guides/run-and-scale/explicit-cache-qwen4", read: "2026-12-12" }
+  ali-35b: { url: "https://www.alibabacloud.com/help/en/model-studio/qwen4-35b-a3b", read: "2026-12-12" }
+  ali-search: { url: "https://www.alibabacloud.com/help/en/model-studio/web-search", read: "2026-12-12" }
+  ali-decision: { url: "https://www.alibabacloud.com/help/en/model-studio/decision-model-stable", read: "2026-12-12" }
+  ali-glm: { url: "https://www.alibabacloud.com/help/en/model-studio/glm-5-4", read: "2026-12-12" }
+  ali-happy: { url: "https://www.alibabacloud.com/help/en/model-studio/happywan", read: "2026-12-12" }
+  ali-prime: { url: "https://www.alibabacloud.com/help/en/model-studio/happywan-prime", read: "2026-12-12" }
+models:
+  qwen4-max:
+    row: qwen4-max
+    # The page states the input and output caps by mode inside the 1M context: no one input cap holds for every
+    # request, so the record states no input window, the context is never read as input, and providers.dev withholds
+    # the one usable input with this page as evidence. Each cap is checked. The maximum output is the largest, thinking
+    # mode's.
+    limits:
+      page: ali-max
+      context_window: 1000000
+      max_output: 262144
+      modes:
+        non-thinking: { max_input: 991808, max_output: 131072 }
+        thinking: { max_input: 983616, max_output: 262144 }
+    retention:
+      page: ali-cache
+      endpoints: [/compatible-mode/v1/chat/completions, /compatible-mode/v1/responses, /apps/anthropic/v1/messages]
+      default: null
+      explicit_default: "5m"
+    cache: { page: ali-cache, min_tokens: 1024, max_breakpoints: 4, lifetimes: ["5m", "1h"] }
+    # Compile writes under cache.explicit and preserve implicit reads.
+    price:
+      explicit_cache: true
+      page: qwen-pricing
+      rows: [{ input: 1.50, output: 4.50, cache_read: 0.075, cache_write: { "5m": 1.875, "1h": 3 } }]
+      web_search_per_1000: 10
+  qwen4-35b-a3b:
+    row: qwen4-35b-a3b
+    # 991K and 256K are rounded. A context-only limits row would replace the narrower imported input cap.
+    retention:
+      page: ali-cache
+      endpoints: [/compatible-mode/v1/chat/completions, /compatible-mode/v1/responses, /apps/anthropic/v1/messages]
+      default: null
+      explicit_default: "5m"
+    cache: { page: ali-cache, min_tokens: 1024, max_breakpoints: 4, lifetimes: ["5m", "1h"] }
+    price:
+      explicit_cache: true
+      page: ali-35b
+      web_search_page: ali-search
+      web_search_per_1000: 10
+      rows: [{ input: 0.06, output: 0.36, cache_read: 0.003, cache_write: { "5m": 0.075, "1h": 0.12 } }]
+  decision-model:
+    row: decision-model
+    limits: { page: ali-decision, context_window: 268288 }
+    # Only the input price is stated. Keep the existing price source.
+  glm-5.4:
+    row: glm-5.4
+    limits: { page: ali-glm, context_window: 1048576, max_output: 131072 }
+    price: { page: ali-glm, rows: [{ input: 1.4, output: 4.4, cache_read: 0.28 }] }
+quotes:
+  - { page: qwen-pricing, states: web_search_per_1000, text: "| Web Search | \\$10 |" }
+  - { page: ali-search, states: web_search_per_1000, text: "International deployment scope: Singapore" }
+  - { page: ali-search, states: web_search_per_1000, text: "\\$10.00" }
+  - { page: qwen-cache, states: cache_control, text: "`qwen4-max`, `qwen4-35b-a3b`", control: "request_controls.cache.retention" }
+  - { page: qwen-cache, states: cache_control, text: "Without cache parameters, the implicit cache is used.", control: "request_controls.cache.retention" }
+  - { page: ali-cache, states: cache_control, text: "TTL applies only to explicit cache.", control: "request_controls.cache.retention" }
+  - { page: ali-cache, states: cache_control, text: "The default is `5m`.", control: "request_controls.cache.retention" }
+  - { page: ali-cache, states: lifetimes, text: "TTL can only be `5m` or `1h`." }
+  - { page: ali-cache, states: min_tokens, text: "at least 1,024 tokens." }
+  - { page: ali-cache, states: max_breakpoints, text: "last 4 valid breakpoints." }
+  - { page: ali-happy, states: price_conditions, text: 'the input and output unit prices are determined by the resolution of the output video.' }
+  - { page: ali-prime, states: price_conditions, text: 'the input and output unit prices are determined by the resolution of the output video.' }
+  - { page: ali-cache, states: cache_control, text: '/compatible-mode/v1/chat/completions' }
+  - { page: ali-cache, states: cache_control, text: '/compatible-mode/v1/responses' }
+  - { page: ali-cache, states: cache_control, text: '/apps/anthropic/v1/messages' }
+unrecorded:
+  "ZHIPU/GLM-5.2": "No verified record for this model yet."
+  "ZHIPU/GLM-5.3": "No verified record for this model yet."
+  "deepseek-v4-flash-0731": "No verified record for this model yet."
+  "deepseek-v4-pro": "No verified record for this model yet."
+  "deepseek-v4-pro-0813": "No verified record for this model yet."
+  "deepseek-v4.1-flash": "No verified record for this model yet."
+  "deepseek-v4.1-flash-1017": "No verified record for this model yet."
+  "glm-5.1": "No verified record for this model yet."
+  "glm-5.2": "No verified record for this model yet."
+  "glm-5.3": "No verified record for this model yet."
+  "glm-5.3-prime": "No verified record for this model yet."
+  "happyhorse-1.0-i2v": "No verified record for this model yet."
+  "happyhorse-1.0-r2v": "No verified record for this model yet."
+  "happyhorse-1.0-t2v": "No verified record for this model yet."
+  "happyhorse-1.0-video-edit": "No verified record for this model yet."
+  "happyhorse-1.1-i2v": "No verified record for this model yet."
+  "happyhorse-1.1-r2v": "No verified record for this model yet."
+  "happyhorse-1.1-t2v": "No verified record for this model yet."
+  "happywan": "Per-second video billing depends on output resolution. Hold for a video price schema."
+  "happywan-prime": "Per-second video billing depends on output resolution. Hold for a video price schema."
+  "kimi-k2.7-code": "No verified record for this model yet."
+  "kimi-k3": "No verified record for this model yet."
+  "kimi-k3.1-pro": "No verified record for this model yet."
+  "kimi-k3.1-pro-prime": "No verified record for this model yet."
+  "kimi/kimi-k3": "No verified record for this model yet."
+  "mindlab/macaron-v1-tall": "No verified record for this model yet."
+  "mindlab/macaron-v1.1-coding-venti": "No verified record for this model yet."
+  "mindlab/macaron-v1.1-venti": "No verified record for this model yet."
+  "mindlab/macaron-v1.1-venti-pro": "No verified record for this model yet."
+  "qwen-audio-3.0-asr-flash": "No verified record for this model yet."
+  "qwen-audio-3.0-tts-flash": "No verified record for this model yet."
+  "qwen-audio-3.0-tts-plus": "No verified record for this model yet."
+  "qwen-audio-3.1-asr-flash": "No verified record for this model yet."
+  "qwen-audio-3.1-asr-flash-filetrans": "No verified record for this model yet."
+  "qwen-audio-3.1-tts-flash": "No verified record for this model yet."
+  "qwen-audio-3.1-tts-next": "No verified record for this model yet."
+  "qwen-audio-3.1-tts-plus": "No verified record for this model yet."
+  "qwen-flash-character": "No verified record for this model yet."
+  "qwen-image-2.0": "No verified record for this model yet."
+  "qwen-image-2.0-pro": "No verified record for this model yet."
+  "qwen-image-2.1-pro": "No verified record for this model yet."
+  "qwen-image-2.1-turbo": "No verified record for this model yet."
+  "qwen-image-3.0": "No verified record for this model yet."
+  "qwen-image-3.0-pro": "No verified record for this model yet."
+  "qwen-plus-character": "No verified record for this model yet."
+  "qwen3-rerank": "No verified record for this model yet."
+  "qwen3.5-122b-a10b": "No verified record for this model yet."
+  "qwen3.5-27b": "No verified record for this model yet."
+  "qwen3.5-35b-a3b": "No verified record for this model yet."
+  "qwen3.5-397b-a17b": "No verified record for this model yet."
+  "qwen3.5-flash": "No verified record for this model yet."
+  "qwen3.5-omni-flash": "No verified record for this model yet."
+  "qwen3.5-omni-plus": "No verified record for this model yet."
+  "qwen3.5-plus": "No verified record for this model yet."
+  "qwen3.6-27b": "No verified record for this model yet."
+  "qwen3.6-35b-a3b": "No verified record for this model yet."
+  "qwen3.6-flash": "No verified record for this model yet."
+  "qwen3.6-plus": "No verified record for this model yet."
+  "qwen3.7-flash": "No verified record for this model yet."
+  "qwen3.7-max": "No verified record for this model yet."
+  "qwen3.7-plus": "No verified record for this model yet."
+  "qwen3.7-text-embedding": "No verified record for this model yet."
+  "qwen3.8-2.4t-a95b": "No verified record for this model yet."
+  "qwen3.8-27b": "No verified record for this model yet."
+  "qwen3.8-flash": "No verified record for this model yet."
+  "qwen3.8-max": "No verified record for this model yet."
+  "qwen3.8-max-0902": "No verified record for this model yet."
+  "qwen3.8-omni-flash": "No verified record for this model yet."
+  "wan2.7-i2v": "No verified record for this model yet."
+  "wan2.7-image": "No verified record for this model yet."
+  "wan2.7-image-pro": "No verified record for this model yet."
+  "wan2.7-r2v": "No verified record for this model yet."
+  "wan2.7-t2v": "No verified record for this model yet."
+  "wan2.7-videoedit": "No verified record for this model yet."
+  "wan3.0-video": "No verified record for this model yet."
+  "wan3.0-video-prime": "No verified record for this model yet."

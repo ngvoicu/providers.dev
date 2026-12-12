@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import type { DevinPageCheckSnapshot } from "../../devin-check.ts";
+import type { UnknownReason } from "../../safe.ts";
 import type { EntryJSON, Evidence, Evaluations, Meta, ProviderHeader, ReadingJSON } from "../contract.ts";
 import type { PostponedNotice, ProofQuantity, RouteNote } from "../proof-scope.ts";
 
@@ -17,11 +18,15 @@ export type ProviderDocsPageSnapshot = ProviderDocsSetSnapshot["pages"][number];
 
 export type ProviderDocsPageStatus = ProviderDocsPageSnapshot["status"];
 
+/** Resolved explanations for blank cache values, kept with the build and off the v2 wire. */
+export type CacheReasons = Record<"cache_short" | "cache_long", UnknownReason | null>;
+
 /** An expanded v2 entry record: core entry plus its evidence and evaluations shards. */
 export interface ExpandedV2Entry {
   entry: EntryJSON;
   evidence: V2EvidenceJSON;
   evaluations: V2EvaluationsJSON;
+  cache_reasons?: CacheReasons | undefined;
 }
 
 /** Pure in-memory v2 dataset input to `buildProofReport`. Zero filesystem or network access. */

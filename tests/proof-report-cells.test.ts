@@ -6,6 +6,20 @@ import { escapeMdCell } from "../src/core/v2/proof-report-markdown.ts";
 import { assertSummaryInvariants, FORBIDDEN_WORDS, makeCacheRun, makeEntry, makeMeta } from "./proof-report-fixtures.ts";
 
 describe("subscription price_from, cache_proofs, pending notes, disagreements, and recent detection", () => {
+  it("keeps an unknown short lifetime missing even when an authored reason explains the long one", () => {
+    const entry = makeEntry("acme", "unmeasured");
+    const reason = { kind: "not_published", text: "No long lifetime published.", date: "2026-12-01", evidence_url: "https://acme.example/cache" } as const;
+    entry.cache_reasons = { cache_short: null, cache_long: reason };
+    const scope = ProofScopeSchema.parse({
+      groups: [{ id: "acme", title: "Acme", entries: [{ ref: "acme/unmeasured" }] }],
+    });
+    const report = buildProofReport({ meta: makeMeta(), entries: [entry] }, scope);
+    const { cache_short, cache_long } = report.groups[0]!.rows[0]!.cells;
+    expect(cache_short).toMatchObject({ status: "missing", display_value: "Unknown", lifetime_s: null });
+    expect(cache_long).toMatchObject({ status: "explained", display_value: "Unknown", lifetime_s: null, summary: reason.text });
+    expect(renderProofReportMarkdown(report)).toContain(reason.text);
+  });
+
   it("handles subscription price_from inheritance vs per-use subscription and in-plan entries", () => {
     const meta = makeMeta({
       provider_docs: [

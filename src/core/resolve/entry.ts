@@ -15,6 +15,7 @@ import { inputWindow, windowMeasurement, type DocumentedField, type InputWindow,
 import type { Json } from "../merge.ts";
 import { controlsOf } from "../policies.ts";
 import { docsEffort } from "../provider-docs.ts";
+import { docsModeLimits } from "../provider-docs/apply-check.ts";
 import { measuredLifetime, measuredOutput, measuredWindow, mirror, safeValues, type SafeQuantity, type SafeValues } from "../safe.ts";
 import {
   NS,
@@ -54,7 +55,7 @@ export function publishCatalog(shared: EntryShared): Catalog {
       const { ownerParts, importedOwner, ownDates } = entryOwnDates(shared, { id, model, declared, extension, priced, reference });
       const { contextOf, docsPricing, documentedReading, documentedAt, importedReading, silenced } = entryReadings(shared, { id, model, ownerParts, importedOwner, extension, reference, ownPrice, fromMeasurement, cache, docsOwn, ref, pricing, documented });
       const documentedLifetimes = { short: cache.lifetime.short.documented_s, long: cache.lifetime.long.documented_s };
-      const safe = entrySafe(shared, { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref });
+      const safe = entrySafe(shared, { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref, docsOwn });
       // The effort (src/core/effort.ts): the switch as the entry states it; the default by a hand correction, the
       // provider's documentation, models.dev. Where the documentation and the entry state two defaults, the
       // documentation's is published and the build says so. A documentation not applied (a hand override) states none.
@@ -240,14 +241,21 @@ type SafeInputs = { model: PublishedModel }
   & Pick<OwnDates, "ownDates" | "importedOwner">
   & Pick<EntryReadings, "importedReading" | "documentedReading" | "documentedAt" | "contextOf">
   // The documented lifetime of each profile (part 4's `cache.lifetime`), for the pooled measured lifetime.
-  & { documentedLifetimes: { short: number | null; long: number | null } };
+  & { documentedLifetimes: { short: number | null; long: number | null } }
+  & Pick<EntryContext, "docsOwn">;
 
 /** Part 8: the safe values of the entry, with why a quantity has no value where providers.dev states it. */
 function entrySafe(
   shared: Pick<EntryShared, "issues" | "unknownDeclarations" | "upstreamChangedDate">,
-  { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref }: SafeInputs,
+  { model, extension, importedReading, fromMeasurement, pricing, documentedReading, documentedAt, ownDates, importedDate, importedOwner, pricedRef, entryWindow, measuredLimits, own, documentedLifetimes, contextOf, ref, docsOwn }: SafeInputs,
 ): SafeValues {
   const { issues, unknownDeclarations, upstreamChangedDate } = shared;
+  // Where the provider's own page states the input cap by mode only, providers.dev withholds the one usable input,
+  // with that page and its date, and says why (docsModeLimits). Never on a subscription entry: the API's pages state
+  // none of its limits.
+  const modes = docsOwn && extension.access !== "subscription"
+    ? docsModeLimits(docsOwn.file, docsOwn.modelId, docsOwn.authored, docsOwn.withdrawn ?? [], docsOwn.check)
+    : null;
   const safe = safeValues({
     access: extension.access,
     imported: importedReading,
@@ -265,6 +273,7 @@ function entrySafe(
       cache_long: measuredLifetime(own, "long", extension.access, documentedLifetimes.long),
     },
     context: contextOf,
+    ...(modes ? { withheld: { input_window: { date: modes.date, evidence_url: modes.evidence_url } } } : {}),
   });
   // Why a quantity has no value, where providers.dev states it: beside the blank on the page. A statement on a
   // quantity some source gives a value is not published, and the build says so: the value has come since.
@@ -275,6 +284,10 @@ function entrySafe(
     }
     const source = newestSource(declared.evidence);
     safe[quantity].unknown_reason = { kind: declared.statement.kind, text: declared.statement.text, date: source.date, evidence_url: source.evidence_url };
+  }
+  // The input withheld for want of one cap for every mode: the page publishes none (an override's reason comes first).
+  if (modes && safe.input_window.value === null && safe.input_window.unknown_reason === null) {
+    safe.input_window.unknown_reason = { kind: "not_published", text: modes.text, date: modes.date, evidence_url: modes.evidence_url };
   }
   return safe;
 }

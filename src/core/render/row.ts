@@ -3,6 +3,7 @@ import type { CatalogRow } from "../catalog-row.ts";
 import type { Summary } from "../entries.ts";
 import { entryHref, escapeHtml as e, introductoryWords, ORIGIN_LABEL, ORIGIN_TITLE, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
+import { withheldOnPurpose } from "../safe.ts";
 import { warnId, wholePriceWarning } from "../safe-view.ts";
 import { UNKNOWN, DASH, IN_PLAN, ACCESS_LABEL, copyButton, dateTag, importedChangedTitle, piMark, ageText, listValue, lifetimeCell, level, said, type CacheAges, columnsOf, inColumn, type RetentionSetting, retentionWord, retentionSaid, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml } from "./words.ts";
 
@@ -59,9 +60,10 @@ export interface RowListed { note: string; source: string; fill: { input_window:
  * A limit in a row: the entry's own safe value; where it has none, what the provider's listing states of the model,
  * with the list's mark (a provider's page only). The entry's own value always comes first. A measured input window is
  * never displaced: where the entry has one, its safe value is that, and the listing states no window for it (API 1.6.1).
+ * A limit providers.dev withholds on purpose is no gap: the listing never fills it.
  */
 function limitCell(entry: Pick<Summary, "ref" | "safe">, quantity: "input_window" | "max_output", href: string, today: Today, listed: RowListed | undefined): string {
-  const fill = listed?.fill[quantity] ?? null;
+  const fill = withheldOnPurpose(entry.safe[quantity]) ? null : listed?.fill[quantity] ?? null;
   if (entry.safe[quantity].value === null && fill !== null) return `<span class="safe-cell listed-fill">${fill}</span>`;
   return listValue(entry, quantity, href, today);
 }

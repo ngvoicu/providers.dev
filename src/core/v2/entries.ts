@@ -8,7 +8,7 @@ import { ext, type Catalog, type IntroductoryFold, type ModelExtension, type Pub
 import { cacheOf, projectControl } from "./cache.ts";
 import { Offer, Entry, EntrySummary, Evidence, Evaluations, ProviderHeader, type Api, type Mode, type Pricing, type Predicate, type Snapshot } from "./contract.ts";
 import { compileRates, currentOriginal, defaultWriteId, type RawPrice, type RateTables } from "./pricing.ts";
-import { SAFE_QUANTITIES } from "../safe.ts";
+import { SAFE_QUANTITIES, withheldOnPurpose } from "../safe.ts";
 import type { Expansion } from "./routes.ts";
 export { parseExpand } from "./routes.ts";
 import { flagsOf } from "./safe.ts";
@@ -188,8 +188,9 @@ export function entryBuilder(catalog: Catalog, snapshot: SnapshotJSON, upstream?
     // of a safe value states, filled from the provider's own model listing and labelled so, `limit_notes.<field>.source`
     // "listing" with the listing's date. A listing is not a source of a safe value; the entry's page says Unknown and
     // names the listing's figure under Used by; tests/page-api-parity.test.ts allows this difference and no other.
-    const listedInput = tokens(listing?.max_input) ?? tokens(listing?.context_window);
-    const listedOutput = tokens(listing?.max_output);
+    // A limit providers.dev withholds on purpose is no gap to fill: the listing never replaces it (withheldOnPurpose).
+    const listedInput = withheldOnPurpose(window) ? null : tokens(listing?.max_input) ?? tokens(listing?.context_window);
+    const listedOutput = withheldOnPurpose(output) ? null : tokens(listing?.max_output);
     const note = (safe: typeof window, fallback: number | null): EntryJSON["limit_notes"]["input_window"] => ({
       source: safe.value === null && fallback !== null ? "listing" : safe.source,
       date: safe.value === null && fallback !== null ? listedAt : safe.date,

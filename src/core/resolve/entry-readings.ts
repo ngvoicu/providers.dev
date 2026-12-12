@@ -69,6 +69,11 @@ export function entryReadings(shared: ReadingsShared, { id, model, ownerParts, i
   const docsPricing = docsPriced && docsPriceAt?.evidence_url && docsPriced.entry.cost !== undefined
     ? pricingOf(docsPriced.entry, extension.access, reference, [{ kind: "documented", url: docsPriceAt.evidence_url, date: docsPriceAt.date, note: docsNote(docsPriced, reference) }])
     : null;
+  const searchPage = docsPriced?.record.price?.web_search_page;
+  if (docsPricing && docsPriced && searchPage) {
+    const page = docsPriced.file.pages[searchPage]!;
+    docsPricing.evidence.push({ kind: "documented", url: page.url, date: page.read, note: "The web search rate per 1,000 calls for the International deployment in Singapore." });
+  }
   const ownReading = docsOwn && extension.access !== "subscription" ? readingOf(docsOwn.entry, [], null) : null;
   const documentedReading: EntryReading | null =
     ownReading || docsPricing

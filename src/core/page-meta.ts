@@ -12,7 +12,7 @@ import type { ProviderSummary, Summary } from "./entries.ts";
 import { dayText, exact, introductoryWords, plural, usdUnrounded as dollars } from "./format.ts";
 import type { CanonicalModel, Page } from "./resources.ts";
 import { span } from "./safe-view.ts";
-import type { SafeValue } from "./safe.ts";
+import { withheldOnPurpose, type SafeValue } from "./safe.ts";
 import type { Meta } from "./schema.ts";
 
 export interface PageMeta {
@@ -322,12 +322,23 @@ export function priceWords(summary: Pick<Summary, "price_in" | "price_out" | "pr
   return `price ${dollars(summary.price_in)} / ${dollars(summary.price_out)} per 1M input / output tokens${dated}${whose}${warning}${conditional}`;
 }
 
+/**
+ * The input a request can carry, as the entry's tile shows it. Where providers.dev withholds that value on purpose and
+ * the entry states its total context window (limit.context), the two are said apart: the total is shared by input and
+ * output, and is no input limit.
+ */
+function windowWords(summary: Pick<Summary, "safe" | "context">): string {
+  const input = summary.safe.input_window;
+  if (withheldOnPurpose(input) && summary.context !== null) return `total context window ${exact(summary.context)} tokens, usable input unknown${disagree(input)}`;
+  return `context window ${tokens(input)}`;
+}
+
 /** An entry's description: its five safe values as its tiles show them. */
 function entryDescription(summary: Summary, label: string, at: number): string {
   const safe = summary.safe;
   const price = priceWords(summary, at);
   const facts = [
-    `context window ${tokens(safe.input_window)}`,
+    windowWords(summary),
     `maximum output ${tokens(safe.max_output)}`,
     ...(price ? [price] : []),
     cacheWords(safe.cache_short, safe.cache_long),

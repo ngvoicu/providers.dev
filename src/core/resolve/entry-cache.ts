@@ -1,6 +1,7 @@
 // Step 6 of resolve(), one entry, part 4: the evidence of the entry, and its cache record.
 import {
   cacheLifetime,
+  durationSeconds,
   lifetimeSeconds,
   type CacheDocumentation,
   type CacheEvaluation,
@@ -10,7 +11,8 @@ import {
   type EntryCache,
   type LifetimeSource,
 } from "../cache.ts";
-import type { RequestControls } from "../policy-contract.ts";
+import type { Condition, RequestControl, RequestControls } from "../policy-contract.ts";
+import type { DocsRecord } from "../provider-docs.ts";
 import type { Evidence, PublishedModel } from "../schema.ts";
 import type { Evaluated } from "./evaluations.ts";
 import type { Documented } from "./sources.ts";
@@ -105,15 +107,65 @@ export function entryCache(shared: CacheShared, { model, declaration, extension,
   // The documentation's authored lifetimes and default are checked against the entry's retention control, which stays
   // the override it is (D5): where the two part, the build fails, naming both. Checked before live-page withdrawal so
   // a withdrawn lifetime never breaks the deploy.
-  const authoredDocsCache = docsOwn?.authored.cache;
-  if (authoredDocsCache && (authoredDocsCache.lifetimes || authoredDocsCache.default)) {
-    for (const control of requestControls.items.filter((item) => item.id === "cache.retention")) {
-      const options = (control.options ?? []).map((option) => option.value);
-      const parts: string[] = [];
-      if (authoredDocsCache.lifetimes && JSON.stringify([...authoredDocsCache.lifetimes].sort()) !== JSON.stringify([...options].map(String).sort())) parts.push(`lifetimes ${authoredDocsCache.lifetimes.join(", ")} against the options ${options.map(String).join(", ")}`);
-      if (authoredDocsCache.default && control.default?.value !== authoredDocsCache.default) parts.push(`default ${authoredDocsCache.default} against ${String(control.default?.value ?? "none")}`);
-      if (parts.length > 0) issues.push({ level: "error", code: "provider-docs-control", target: `${ref}#request_controls.cache.retention`, message: `${docsOwn!.file.id} and the cache.retention control of ${ref} part: ${parts.join("; ")}. Correct one of the two.` });
-    }
+  if (docsOwn) {
+    const parts = retentionDifferences(docsOwn.authored, requestControls.items.find((item) => item.id === "cache.retention"));
+    if (parts.length) issues.push({ level: "error", code: "provider-docs-control", target: `${ref}#request_controls.cache.retention`, message: `${docsOwn.file.id} and the cache.retention control of ${ref} part: ${parts.join("; ")}. Correct one of the two.` });
   }
   return { declared, evidence, cache };
+}
+
+// null is unrestricted. A condition we cannot expand must never silently count as unrestricted.
+function endpoints(when: Condition | null): string[] | null {
+  if (!when) return null;
+  if (when.kind !== "predicate" || when.field !== "request.endpoint") return [];
+  const paths = when.op === "eq" ? [when.value] : when.op === "in" && Array.isArray(when.value) ? when.value : [];
+  return paths.every((p): p is string => typeof p === "string" && p.startsWith("/")) ? paths : [];
+}
+
+/** Compare each API independently. Two formats can spell the same option with different request settings. */
+export function retentionDifferences({ cache, retention }: DocsRecord, control?: RequestControl): string[] {
+  if (!retention && !cache?.lifetimes && !cache?.default) return [];
+  const hints = retention?.hints;
+  const ttls = [...(cache?.lifetimes ?? [])].sort((a, b) => durationSeconds(a)! - durationSeconds(b)!);
+  const expected = hints ? [hints.short, hints.long] : ttls;
+  const label = (hints ? "hints " : "lifetimes ") + expected.join(", ");
+  if (control?.support !== "supported" || !control.options?.length) return [label + " against absent or unsupported options"];
+  const parts: string[] = [];
+  const scope = endpoints(control.when);
+  const options = control.options.map((option) => ({ option, paths: endpoints(option.when) }));
+  if (scope?.length === 0 || options.some(({ paths }) => paths?.length === 0)) return [label + " against an unknown endpoint condition"];
+  const scoped = new Set(options.flatMap(({ paths }) => paths ?? []));
+  const applicable = scope ?? [...scoped];
+  if (scope && [...scoped].some((path) => !scope.includes(path))) parts.push("options outside the control's endpoint scope");
+  if (retention) {
+    const stated = retention.endpoints;
+    if (applicable.length !== stated.length || stated.some((path) => !applicable.includes(path)) || (!scope && options.some(({ paths }) => !paths))) {
+      parts.push(`endpoints ${stated.join(", ")} against ${applicable.join(", ") || "unscoped"}`);
+    }
+  }
+  for (const path of applicable.length ? applicable : ["all endpoints"]) {
+    const group = options.filter(({ paths }) => !paths || paths.includes(path)).map(({ option }) => option);
+    if (!expected.length) continue;
+    if (group.length !== expected.length || expected.some((value) => group.filter((o) => o.value === value).length !== 1)) {
+      parts.push(`${label} against the options ${group.map((o) => String(o.value)).join(", ")} on ${path}`);
+      continue;
+    }
+    for (const { value, attributes } of group) {
+      const seconds = hints ? undefined : durationSeconds(value);
+      const profile = value === expected[0] ? "short" : "long";
+      if (retention && (attributes?.explicit_default === true) !== (value === retention.explicit_default)) {
+        parts.push(`explicit default ${retention.explicit_default ?? "none"} against ${String(value)} on ${path}`);
+      }
+      if (attributes?.retention_s !== seconds || attributes?.profile !== profile) {
+        parts.push(`${String(value)} (${profile}, ${seconds ?? "no duration"}) against ${JSON.stringify(attributes)} on ${path}`);
+      }
+    }
+  }
+  for (const stated of [cache?.default, retention?.default]) {
+    if (stated === undefined) continue;
+    if (stated === null ? control.default !== null : control.default?.value !== stated || !options.some(({ option }) => option.value === stated)) {
+      parts.push(`default ${stated ?? "none"} against ${String(control.default?.value ?? "none")}`);
+    }
+  }
+  return parts;
 }

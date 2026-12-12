@@ -1,0 +1,41 @@
+id: zai-docs
+name: "Z.AI developer documentation"
+providers: [zai]
+pages:
+  zai-54: { url: "https://docs.z.ai/guides/llm/glm-5.4", read: "2026-12-12" }
+  zai-53: { url: "https://docs.z.ai/guides/vlm/glm-5.3-flash", read: "2026-12-12" }
+  zai-pricing: { url: "https://docs.z.ai/guides/overview/pricing", read: "2026-12-12" }
+  zai-api: { url: "https://docs.z.ai/api-reference/llm/chat-completion", read: "2026-12-12" }
+  zai-cache: { url: "https://docs.z.ai/guides/capabilities/cache", read: "2026-12-12" }
+  zai-plan: { url: "https://docs.z.ai/devpack/overview", read: "2026-12-12" }
+models:
+  glm-5.4:
+    row: GLM-5.4
+    limits: { page: zai-54, context_window: 1000000, max_output: 131072, max_output_page: zai-api }
+  glm-5.3-flashx-legal:
+    row: GLM-5.3-FlashX-Legal
+    limits: { page: zai-53, context_window: 1000000, max_output: 131072, max_output_page: zai-api }
+# Guard native price rows without replacing the imported USD schedule or its wildcard zero write.
+# Free storage does not establish a write rate.
+quotes:
+  - { page: zai-cache, states: cache_control, text: "Implicit caching" }
+  - { page: zai-cache, states: cache_control, text: "New content tokens: Billed at standard prices" }
+  - { page: zai-plan, states: price_conditions, text: 'All plans support GLM-5.4' }
+  - { page: zai-pricing, states: price_conditions, text: 'All prices are in USD.' }
+  - { page: zai-pricing, states: price_conditions, text: 'Prices per 1M tokens.' }
+  - { page: zai-pricing, states: price_conditions, text: '| Model | Input | Cached Input | Cached Input Storage | Output |' }
+  - { page: zai-pricing, states: price_conditions, text: '| GLM-5.4 | \$1.4 | \$0.26 | Limited-time Free | \$4.4 |' }
+  - { page: zai-pricing, states: price_conditions, text: '| GLM-5.3-FlashX-Legal | \$0.37 | \$0.075 | Limited-time Free | \$1.25 |' }
+unrecorded:
+  "glm-4.7-flash": "No verified record for this model yet."
+  "glm-4.7-flashx": "No verified record for this model yet."
+  "glm-5": "No verified record for this model yet."
+  "glm-5-turbo": "No verified record for this model yet."
+  "glm-5.1": "No verified record for this model yet."
+  "glm-5.2": "No verified record for this model yet."
+  "glm-5.3": "No verified record for this model yet."
+  "glm-5.3-flash": "No verified record for this model yet."
+  "glm-5.3-flashx": "No verified record for this model yet."
+  "glm-5v-turbo": "No verified record for this model yet."
+  "glm-image": "No verified record for this model yet."
+  "glm-ocr": "No verified record for this model yet."

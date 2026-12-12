@@ -1,0 +1,330 @@
+# Google's Gemini Developer API. Model pages give the token limits, the pricing page gives the paid USD
+# rates, and the caching page confirms the Batch exemption. The AI Studio URLs serve Markdoc at <url>.md.
+# Only complete prices are published. Multimodal prices with separate output meters stay with models.dev.
+id: google-docs
+name: Google's documentation
+providers: [google]
+pages:
+  pricing:
+    url: https://aistudio.google.com/docs/pricing
+    read: "2026-12-12"
+  caching:
+    url: https://aistudio.google.com/docs/caching
+    read: "2026-12-12"
+  thinking:
+    url: https://aistudio.google.com/docs/thinking
+    read: "2026-12-12"
+  gemini-4-carbon:
+    url: https://aistudio.google.com/docs/models/gemini-4-carbon
+    read: "2026-12-12"
+  gemini-4-neon:
+    url: https://aistudio.google.com/docs/models/gemini-4-neon
+    read: "2026-12-12"
+  gemini-4-hydrogen:
+    url: https://aistudio.google.com/docs/models/gemini-4-hydrogen
+    read: "2026-12-12"
+  gemini-4-live:
+    url: https://aistudio.google.com/docs/models/gemini-4-live
+    read: "2026-12-12"
+  gemini-4-live-translate:
+    url: https://aistudio.google.com/docs/models/gemini-4-live-translate
+    read: "2026-12-12"
+  gemini-decision-1:
+    url: https://aistudio.google.com/docs/models/gemini-decision-1
+    read: "2026-12-12"
+  gemini-nano-banana-3:
+    url: https://aistudio.google.com/docs/models/gemini-nano-banana-3
+    read: "2026-12-12"
+  gemini-omni-flash:
+    url: https://aistudio.google.com/docs/models/gemini-omni-flash
+    read: "2026-12-12"
+  gemini-transcribe-1:
+    url: https://aistudio.google.com/docs/models/gemini-transcribe-1
+    read: "2026-12-12"
+  gemini-transcribe-live-1:
+    url: https://aistudio.google.com/docs/models/gemini-transcribe-live-1
+    read: "2026-12-12"
+
+models:
+  # The hand correction supplies Carbon's synchronous output cap. Guard its quote below.
+  # Explicit caches and retention controls stay disabled by overrides/google.yaml. The implicit cache
+  # has no guaranteed lifetime today. The upcoming write charge is conditional on both date and Batch.
+  gemini-4-carbon:
+    row: Gemini 4 Carbon
+    retain_overrides: [max_output, explicit_cache]
+    limits:
+      page: gemini-4-carbon
+      context_window: 1048576
+    price:
+      page: pricing
+      rows:
+        - { input: 4.00, output: 20.00, cache_read: 0.20 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { input: 7.20, output: 36.00, cache_read: 0.36 }
+        - tier: flex
+          rows:
+            - { input: 2.00, output: 10.00, cache_read: 0.10 }
+      batch:
+        - { input: 2.00, output: 10.00, cache_read: 0.10 }
+      web_search_per_1000: 14
+      audio_input: text
+      scheduled_cache_write: { from: "2027-01-12", input_factor: 1.25, exclude_batch: true }
+    effort:
+      page: thinking
+      default: medium
+
+  gemini-4-neon:
+    row: Gemini 4 Neon
+    retain_overrides: [explicit_cache]
+    limits:
+      page: gemini-4-neon
+      context_window: 1048576
+      max_output: 65536
+    price:
+      page: pricing
+      rows:
+        - { input: 3.00, output: 15.00, cache_read: 0.15 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { input: 5.40, output: 27.00, cache_read: 0.27 }
+        - tier: flex
+          rows:
+            - { input: 1.50, output: 7.50, cache_read: 0.075 }
+      batch:
+        - { input: 1.50, output: 7.50, cache_read: 0.075 }
+      web_search_per_1000: 14
+      audio_input: text
+      scheduled_cache_write: { from: "2027-01-12", input_factor: 1.25, exclude_batch: true }
+    effort:
+      page: thinking
+      default: high
+
+  gemini-4-hydrogen:
+    row: Gemini 4 Hydrogen
+    retain_overrides: [explicit_cache]
+    limits:
+      page: gemini-4-hydrogen
+      context_window: 1048576
+      max_output: 65536
+    price:
+      page: pricing
+      rows:
+        - { input: 1.50, output: 7.50, cache_read: 0.075 }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { input: 2.70, output: 13.50, cache_read: 0.135 }
+        - tier: flex
+          rows:
+            - { input: 0.75, output: 3.75, cache_read: 0.0375 }
+      batch:
+        - { input: 0.75, output: 3.75, cache_read: 0.0375 }
+      web_search_per_1000: 14
+      audio_input: text
+      scheduled_cache_write: { from: "2027-01-12", input_factor: 1.25, exclude_batch: true }
+    effort:
+      page: thinking
+      default: high
+
+  # The Decisions API returns probabilities and generates zero output tokens. The positive token limit
+  # field cannot represent zero. Keep the imported limit and record the absence of an output charge.
+  gemini-decision-1:
+    row: Gemini Decision 1
+    limits:
+      page: gemini-decision-1
+      context_window: 262144
+    price:
+      page: pricing
+      rows:
+        - { input: 0.10, output: 0 }
+
+  gemini-transcribe-1:
+    row: Gemini Transcribe 1
+    limits:
+      page: gemini-transcribe-1
+      context_window: 1048576
+      max_output: 262144
+    price:
+      page: pricing
+      rows:
+        - { input: 1.25, output: 7.50 }
+      audio_input: text
+
+  gemini-transcribe-live-1:
+    row: Gemini Transcribe Live 1
+    limits:
+      page: gemini-transcribe-live-1
+      context_window: 32768
+      max_output: 8192
+    price:
+      page: pricing
+      rows:
+        - { input: 2.50, output: 15.00 }
+      audio_input: text
+
+  gemini-4-live:
+    row: Gemini 4 Live
+    limits:
+      page: gemini-4-live
+      context_window: 131072
+      max_output: 65536
+    effort:
+      page: gemini-4-live
+      default: minimal
+
+  # The input budget agrees. Google lists 32,768 output tokens, twice the imported 16,384. Leave the
+  # disputed output cap and audio-only price with the import pending a separate review.
+  gemini-4-live-translate:
+    row: Gemini 4 Live Translate
+    limits:
+      page: gemini-4-live-translate
+      context_window: 16384
+
+  gemini-nano-banana-3:
+    row: Gemini Nano Banana 3
+    limits:
+      page: gemini-nano-banana-3
+      context_window: 131072
+      max_output: 65536
+    effort:
+      page: thinking
+      default: medium
+
+  gemini-omni-1.2-flash:
+    row: Gemini Omni 1.2 Flash
+    limits:
+      page: gemini-omni-flash
+      context_window: 131072
+      max_output: 65536
+
+quotes:
+  - page: gemini-4-carbon
+    states: max_output
+    control: limit.output
+    text: "Max output 65,536 (default synchronous) / up to 1,048,576 (with long decode)"
+  - page: gemini-4-live
+    states: default_effort
+    control: effort.default
+    text: "Fast default mode (omit `thinking_level` or set `MINIMAL`)"
+  - page: pricing
+    states: tier_schedule
+    text: >-
+      Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier's base input rate. In
+      exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount
+      (0.05x).
+  - page: caching
+    states: tier_schedule
+    text: >-
+      Batch API: Batch jobs are not part of this change and continue to use free implicit caching with no cache-write
+      charges for now.
+  - page: pricing
+    states: web_search_per_1000
+    text: >-
+      5,000 free search requests per month (shared across all Gemini 3 and newer models), then $14 per 1,000 requests
+      (subject to a daily cap of 1,500 requests per day).
+  - page: pricing
+    states: audio_input
+    text: >-
+      Every token the model processes is counted and billed, including thinking tokens and internal tool system
+      instructions and function declarations when using grounding.
+  - page: caching
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "All Gemini 4 models support implicit caching only."
+  - page: caching
+    states: cache_control
+    control: request_controls.cache.retention
+    text: "Implicit caching is opportunistic and offers no guaranteed retention window or cost savings."
+  - page: thinking
+    states: default_effort
+    control: effort.default
+    text: "| gemini-4-carbon | On (medium) | low, medium, high |"
+  - page: thinking
+    states: default_effort
+    control: effort.default
+    text: "| gemini-4-neon | On (high) | low, medium, high, xhigh |"
+  - page: thinking
+    states: default_effort
+    control: effort.default
+    text: "| gemini-4-hydrogen | On (high) | low, medium, high, xhigh |"
+  - page: thinking
+    states: default_effort
+    control: effort.default
+    text: "| gemini-nano-banana-3 | On (medium) | minimal, medium, high |"
+
+not_taken:
+  - rows:
+      - Gemini 4 Argon
+      - Gemini 3.8 Flash
+      - Gemini 3.6 Flash
+      - Gemini 3.5 Transcribe
+      - Gemini 3.5 Transcribe Live
+      - Gemini 3.5 Flash-Lite
+      - Gemini 3.8 Live, Gemini 3.8 Live Extended Thinking, and Gemini 3.1 Flash Live Preview
+      - Gemini 3.5 Live Translate
+      - Gemini 3.1 Flash-Lite
+      - Gemini 3.1 Pro Preview
+      - Gemini Nano Banana 2.1
+      - Gemini 3.1 Flash Image (Nano Banana 2)
+      - Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite)
+      - Gemini 3.8 Flash TTS
+      - Gemini 3.8 Flash-Lite TTS
+      - Gemini 3.1 Flash TTS Preview
+      - Gemini 3 Flash Preview
+      - Gemini 3 Pro Image (Nano Banana Pro)
+      - Gemini 2.5 Flash-Lite
+      - Gemini 2.5 Flash Native Audio (Live API)
+      - Gemini 2.5 Flash Image (Nano Banana)
+      - Gemini 2.5 Flash Preview TTS
+      - Gemini 2.5 Pro Preview TTS
+      - Lyria 3.5
+      - Lyria 3
+      - Gemini Embedding 2
+      - Gemini Embedding
+      - Gemini Robotics ER 2 Preview
+      - Gemini Robotics ER 2 Streaming Preview
+      - Gemma 4
+    reason: Earlier releases, retired models and open weights outside the November and December releases covered here.
+  - rows:
+      - Genie 4
+    reason: World streaming with a separate video meter and no published token window.
+
+unrecorded:
+  deep-research-max-preview-04-2026: Earlier agentic research preview; published from models.dev.
+  deep-research-preview-04-2026: Earlier agentic research preview; published from models.dev.
+  gemini-3-pro-image: Earlier image generation model with image output meter; published from models.dev.
+  gemini-3.1-flash-image: Earlier image generation model with image output meter; published from models.dev.
+  gemini-3.1-flash-lite: Earlier model with hand effort override in data/authored/overrides/google.yaml.
+  gemini-3.1-flash-lite-image: Earlier image generation model with image output meter; published from models.dev.
+  gemini-3.1-flash-live-preview: Earlier Live API multimodal preview; published from models.dev.
+  gemini-3.1-flash-tts-preview: Earlier TTS preview; published from models.dev.
+  gemini-3.1-pro-preview: Earlier preview model with mixed Flex/Batch cache discount rules; published from models.dev.
+  gemini-3.1-pro-preview-customtools: Earlier custom-tools preview endpoint; published from models.dev.
+  gemini-3.5-flash-lite: Earlier model; published from models.dev.
+  gemini-3.5-live-translate-preview: Earlier Live API translation preview; published from models.dev.
+  gemini-3.5-transcribe: Earlier transcription model; published from models.dev.
+  gemini-3.5-transcribe-live: Earlier Live API transcription model; published from models.dev.
+  gemini-3.6-flash: Earlier model with folded introductory pricing in data/authored/introductory-prices.yaml.
+  gemini-3.8-flash: Earlier model with folded introductory pricing in data/authored/introductory-prices.yaml.
+  gemini-3.8-flash-lite-tts: Earlier TTS model with folded introductory pricing; published from models.dev.
+  gemini-3.8-flash-tts: Earlier TTS model with folded introductory pricing; published from models.dev.
+  gemini-3.8-live: Earlier Live API audio/video model; published from models.dev.
+  gemini-3.8-live-extended-thinking: Earlier Live API audio/video model; published from models.dev.
+  gemini-4-argon: October release with its own output and cache corrections in overrides/google.yaml.
+  gemini-embedding-2: Earlier multimodal embedding model; published from models.dev.
+  gemini-flash-latest: Rolling alias with folded introductory pricing; published from models.dev.
+  gemini-flash-lite-latest: Rolling alias; published from models.dev.
+  gemini-nano-banana-2.1: Earlier image generation model; published from models.dev.
+  gemini-omni-1.1-flash: Deprecated video generation model; published from models.dev.
+  gemini-pro-latest: Rolling alias with hand cost override in data/authored/overrides/google.yaml.
+  gemini-robotics-er-2-preview: Earlier robotics preview with folded introductory pricing; published from models.dev.
+  gemini-robotics-er-2-streaming-preview: Earlier robotics Live preview with folded introductory pricing; published from models.dev.
+  gemma-4-26b-a4b-it: Earlier open-weight model (Free tier only on Gemini API); published from models.dev.
+  gemma-4-31b-it: Earlier open-weight model (Free tier only on Gemini API); published from models.dev.
+  genie-4: Real-time world-streaming model (page states stream/session limits only, no token window, plus image/video token meters); hand cache override in data/authored/overrides/google.yaml.
+  lyria-3-clip-preview: Earlier music generation preview; published from models.dev.
+  lyria-3-pro-preview: Earlier music generation preview; published from models.dev.
+  lyria-3.5: Earlier music generation model; published from models.dev.

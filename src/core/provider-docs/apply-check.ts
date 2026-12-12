@@ -52,6 +52,40 @@ export function docsEffort(file: ProviderDocsFile, record: DocsRecord, setCheck?
   return at.date && at.evidence_url ? { value: record.effort.default, date: at.date, evidence_url: at.evidence_url } : null;
 }
 
+/** providers.dev's decision to withhold an entry's one usable input, with its evidence and the reason it publishes. */
+export interface DocsModeLimits {
+  /** The page of the limits and the date of its input facts (D6): the last day the check confirmed them, else `read`. */
+  date: string | null;
+  evidence_url: string;
+  /** Why the input is unknown, in one or two sentences: the context and each mode's caps the check still stands by. */
+  text: string;
+}
+
+/**
+ * Where a record's page states the input cap by mode only (`limits.modes`, with more than one input cap), no single
+ * usable input holds for every request, and providers.dev withholds it. Read from the authored record: a cap the live
+ * page contradicts never lifts the decision, since a page that still states caps by mode never makes the whole window
+ * usable as input. A quantity the check withdrew leaves its numbers out of the text, and its date is never advanced.
+ * Null where the record states no caps by mode.
+ */
+export function docsModeLimits(file: ProviderDocsFile, modelId: string, authored: DocsRecord, withdrawn: readonly WithdrawnQuantity[], setCheck?: ProviderDocsSetCheck): DocsModeLimits | null {
+  const limits = authored.limits;
+  const modes = Object.entries(limits?.modes ?? {});
+  if (!limits || new Set(modes.map(([, caps]) => caps.max_input)).size < 2) return null;
+  const at = docsDates(file, authored, setCheck, modelId).input_window;
+  if (at.evidence_url === null) return null;
+  const gone = new Set(withdrawn.map((item) => item.quantity));
+  const input = !gone.has("input_window");
+  const output = !gone.has("max_output");
+  const tokens = (value: number): string => value.toLocaleString("en-US");
+  const each = modes.map(([mode, caps]) =>
+    [input ? tokens(caps.max_input) + " input" : null, output ? tokens(caps.max_output) + " output" : null].filter(Boolean).join(" and ") + " tokens in " + mode + " mode");
+  const list = each.length > 2 ? each.slice(0, -1).join(", ") + ", and " + each.at(-1) : each.join(", and ");
+  const window = input && limits.context_window !== undefined ? "Within a " + tokens(limits.context_window) + "-token context window it gives " : "It gives ";
+  const text = file.name + " publishes no input limit that holds in every mode." + (input || output ? " " + window + list + "." : "");
+  return { date: at.date, evidence_url: at.evidence_url, text };
+}
+
 export interface WithdrawnQuantity {
   quantity: CheckQuantity;
   page: string;
@@ -59,19 +93,34 @@ export interface WithdrawnQuantity {
   detail: string;
 }
 
+/** The lifetimes of a record by profile: the shortest is short, and the longest, where it states two or more, long. */
+export interface DocsLifetimes {
+  short: string | null;
+  long: string | null;
+}
+
+/** The profile of each authored lifetime (`DocsLifetimes`), decided in seconds whatever the order they are written in. */
+export function docsLifetimes(record: DocsRecord): DocsLifetimes {
+  const sorted = [...(record.cache?.lifetimes ?? [])].sort((a, b) => (durationSeconds(a) ?? 0) - (durationSeconds(b) ?? 0));
+  return { short: sorted[0] ?? null, long: sorted.length > 1 ? sorted.at(-1)! : null };
+}
+
 /**
  * Apply an active live-page check to one authored model record (D7): any quantity whose live page unambiguously states
  * another value (`differs`) is withdrawn so the next source (models.dev) takes over until a person updates the file.
  * `unreadable` (including fetch errors) and `unchecked` leave every authored value intact.
+ * `lifetimes` keeps the authored profile of each lifetime that stands: a lifetime left alone by a withdrawal is never
+ * read again by its position in the shorter list (a remaining hour is still the long profile, not the short one).
  */
 export function applyDocsCheck(
   file: ProviderDocsFile,
   modelId: string,
   record: DocsRecord,
   setCheck?: ProviderDocsSetCheck,
-): { record: DocsRecord; withdrawn: WithdrawnQuantity[] } {
+): { record: DocsRecord; withdrawn: WithdrawnQuantity[]; lifetimes: DocsLifetimes } {
+  const authoredLifetimes = docsLifetimes(record);
   const values = setCheck?.values[modelId];
-  if (!values) return { record, withdrawn: [] };
+  if (!values) return { record, withdrawn: [], lifetimes: authoredLifetimes };
   const isDiffers = (quantity: CheckQuantity, page: string | undefined): ProviderDocsValueCheck | null => {
     if (!page) return null;
     const item = values[quantity];
@@ -88,18 +137,21 @@ export function applyDocsCheck(
     });
   };
   let next: DocsRecord = record;
+  let lifetimes = authoredLifetimes;
   const clone = (): DocsRecord => (next === record ? { ...record } : next);
 
   if (record.limits) {
     let limits = record.limits;
+    // Caps by mode are input and output facts of the record: a page that contradicts one withdraws that quantity.
+    const modes = record.limits.modes !== undefined;
     const dropWindow =
-      record.limits.context_window !== undefined || record.limits.max_input !== undefined
+      record.limits.context_window !== undefined || record.limits.max_input !== undefined || modes
         ? isDiffers("input_window", record.limits.page)
         : null;
-    const dropOutput = record.limits.max_output !== undefined ? isDiffers("max_output", record.limits.page) : null;
+    const dropOutput = record.limits.max_output !== undefined || modes ? isDiffers("max_output", record.limits.page) : null;
     if (dropWindow) {
       note("input_window", record.limits.page, dropWindow);
-      const { context_window: _w, max_input: _i, ...rest } = limits;
+      const { context_window: _w, max_input: _i, modes: _m, ...rest } = limits;
       limits = rest;
     }
     if (dropOutput) {
@@ -109,7 +161,7 @@ export function applyDocsCheck(
     }
     if (limits !== record.limits) {
       next = clone();
-      if (limits.context_window === undefined && limits.max_input === undefined && limits.max_output === undefined) delete next.limits;
+      if (limits.context_window === undefined && limits.max_input === undefined && limits.max_output === undefined && limits.modes === undefined) delete next.limits;
       else next.limits = limits;
     }
   }
@@ -127,9 +179,7 @@ export function applyDocsCheck(
     let cache = record.cache;
     const dropMin = record.cache.min_tokens !== undefined ? isDiffers("min_tokens", record.cache.page) : null;
     const dropBp = record.cache.max_breakpoints !== undefined ? isDiffers("max_breakpoints", record.cache.page) : null;
-    const sortedTtls = [...(record.cache.lifetimes ?? [])].sort((a, b) => (durationSeconds(a) ?? 0) - (durationSeconds(b) ?? 0));
-    const shortTtl = sortedTtls[0];
-    const longTtl = sortedTtls.length > 1 ? sortedTtls.at(-1) : undefined;
+    const { short: shortTtl, long: longTtl } = authoredLifetimes;
     const dropShort = shortTtl ? isDiffers("cache_short", record.cache.page) : null;
     const dropLong = longTtl ? isDiffers("cache_long", record.cache.page) : null;
     if (dropMin) {
@@ -148,6 +198,7 @@ export function applyDocsCheck(
       const remaining = (cache.lifetimes ?? []).filter((ttl) => !((dropShort && ttl === shortTtl) || (dropLong && ttl === longTtl)));
       const { lifetimes: _l, ...rest } = cache;
       cache = remaining.length > 0 ? { ...rest, lifetimes: remaining } : rest;
+      lifetimes = { short: dropShort ? null : shortTtl, long: dropLong ? null : longTtl };
     }
     if (cache !== record.cache) {
       next = clone();
@@ -165,5 +216,5 @@ export function applyDocsCheck(
     }
   }
 
-  return { record: next, withdrawn };
+  return { record: next, withdrawn, lifetimes };
 }

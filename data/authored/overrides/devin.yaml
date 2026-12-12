@@ -919,6 +919,8 @@ rules:
       - glm-5-3-flash
       - gpt-6-1-sol
       - gpt-6-1-terra
+      - gpt-6-2-astra
+      - gpt-6-2-sol
       - gpt-6-astra
       - gpt-6-luna
       - gpt-6-sol
@@ -963,6 +965,8 @@ rules:
       - glm-5-2
       - glm-5-2-1m
       - glm-5-3-flash
+      - gpt-6-2-astra
+      - gpt-6-2-sol
       - gpt-6-sol
       - grok-4-6
       - kimi-k2-6

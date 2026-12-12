@@ -116,6 +116,8 @@ export const QUOTED = [
   "client_defaults",
   "cache_control",
   "audio_input",
+  "price_conditions",
+  "max_output",
 ] as const;
 
 export type Quoted = (typeof QUOTED)[number];
@@ -123,12 +125,24 @@ export type Quoted = (typeof QUOTED)[number];
 const DocsRecord = z.strictObject({
   /** The model's name in the pages' tables. */
   row: z.string().min(1),
+  /** Leave these fields entirely to the existing correction while sourcing other, disjoint quantities. */
+  retain_overrides: z.array(z.enum(["max_output", "explicit_cache"])).min(1).optional(),
   limits: z
     .strictObject({
       page: pageId,
+      /** Numeric maximum corroborating the model card's rounded output limit. */
+      max_output_page: pageId.optional(),
       context_window: z.int().positive().optional(),
       max_input: z.int().positive().optional(),
       max_output: z.int().positive().optional(),
+      /**
+       * The input and output caps a page states by request mode inside its context window (Qwen4-Max: the plain row
+       * and thinking mode). Each is checked on the page. No cap holds for every request, so the record states no input
+       * window, not these caps and not the context either, and providers.dev withholds the entry's one usable input
+       * with the page as its evidence (`docsModeLimits`).
+       */
+      modes: z.record(z.string().regex(/^[a-z][a-z-]*$/, "A mode is lower case words joined by hyphens"),
+        z.strictObject({ max_input: z.int().positive(), max_output: z.int().positive() })).optional(),
     })
     .optional(),
   price: z
@@ -138,9 +152,18 @@ const DocsRecord = z.strictObject({
       fast: z.strictObject({ input: price, output: price }).optional(),
       service_tiers: z.array(ServiceTier).min(1).optional(),
       batch: z.array(BatchRow).min(1).optional(),
+      /** Non-batch implicit cache writes as a multiple of the service tier's input price. */
+      scheduled_cache_write: z.strictObject({
+        from: isoDate.refine((value) => Number.isFinite(boundMs(value)), "Invalid cache-write start date"),
+        input_factor: price.refine((text) => Number(text) > 0, "The cache-write multiplier must be positive"),
+        exclude_batch: z.literal(true),
+      }).optional(),
       us_only: price.refine((text) => Number(text) > 0, "the US-only factor is above 0").optional(),
       regional: price.refine((text) => Number(text) > 0, "the regional factor is above 0").optional(),
       web_search_per_1000: price.optional(),
+      web_search_page: pageId.optional(),
+      /** Both modes have the same read rate. Only explicit requests pay for writes. */
+      explicit_cache: z.literal(true).optional(),
       /**
        * How the page prices audio input: `text` = audio input is billed as input tokens at the text input rates of each
        * band (input, cached input, cache writes), and every multiplier holds for it as for text. It rests on its quote
@@ -149,6 +172,14 @@ const DocsRecord = z.strictObject({
       audio_input: z.literal("text").optional(),
     })
     .optional(),
+  /** Request options are separate from cache lifetimes. A hint promises no duration. */
+  retention: z.strictObject({
+    page: pageId,
+    endpoints: z.array(z.string().startsWith("/")).min(1),
+    default: z.string().min(1).nullable(),
+    explicit_default: ttlKey.optional(),
+    hints: z.strictObject({ short: z.string().min(1), long: z.string().min(1) }).optional(),
+  }).optional(),
   cache: z
     .strictObject({
       page: pageId,
@@ -208,6 +239,40 @@ export const ProviderDocsFile = z
     for (const [id, record] of Object.entries(file.models)) {
       const at = (...rest: (string | number)[]): (string | number)[] => ["models", id, ...rest];
       if (record.limits) page(record.limits.page, at("limits", "page"));
+      const modes = record.limits?.modes;
+      if (modes) {
+        const caps = Object.values(modes);
+        const context = record.limits!.context_window;
+        const output = record.limits!.max_output;
+        if (file.id !== "alibaba-docs" || id !== "qwen4-max" || new Set(caps.map((cap) => cap.max_input)).size < 2 || context === undefined || record.limits!.max_input !== undefined ||
+            caps.some((cap) => cap.max_input > context) || (output !== undefined && output !== Math.max(...caps.map((cap) => cap.max_output)))) {
+          ctx.addIssue({ code: "custom", path: at("limits", "modes"), message: "Caps by mode sit inside a stated context window, with more than one input cap and none for every request; a maximum output is the largest mode's. Only the Qwen4-Max reader checks them." });
+        }
+      }
+      if (record.limits?.max_output_page) {
+        page(record.limits.max_output_page, at("limits", "max_output_page"));
+        if (!record.limits.max_output || !["zai-docs", "zhipuai-docs"].includes(file.id)) {
+          ctx.addIssue({ code: "custom", path: at("limits", "max_output_page"), message: "Only GLM output limits use a second numeric maximum." });
+        }
+      }
+      if (record.retention) {
+        page(record.retention.page, at("retention", "page"));
+        needs(true, "cache_control", record.retention.page, at("retention"));
+        if (record.retention.hints ? record.cache?.lifetimes || record.cache?.default : !record.cache?.lifetimes) {
+          ctx.addIssue({ code: "custom", path: at("retention"), message: "State retention hints or numeric cache lifetimes, never both." });
+        }
+        const conditional = record.retention.explicit_default;
+        if (conditional && (record.retention.default !== null || !record.cache?.lifetimes?.includes(conditional))) {
+          ctx.addIssue({ code: "custom", path: at("retention"), message: "The explicit-only default needs a documented TTL and no unconditional default." });
+        }
+        if (conditional && !file.quotes.some((quote) => quote.page === record.retention?.page && quote.states === "cache_control" && quote.text.includes("The default is `" + conditional + "`."))) {
+          ctx.addIssue({ code: "custom", path: at("retention"), message: "Quote the explicit cache's conditional default on its source page." });
+        }
+      }
+      if (record.retain_overrides?.includes("max_output") && record.limits?.max_output !== undefined ||
+          record.retain_overrides?.includes("explicit_cache") && record.cache !== undefined) {
+        ctx.addIssue({ code: "custom", path: at("retain_overrides"), message: "A retained override must be left out of the documentation record." });
+      }
       if (record.cache) {
         page(record.cache.page, at("cache", "page"));
         for (const key of ["min_tokens", "max_breakpoints", "default", "lifetimes"] as const) needs(record.cache[key], key, record.cache.page, at("cache", key));
@@ -218,10 +283,32 @@ export const ProviderDocsFile = z
       }
       if (record.price) {
         page(record.price.page, at("price", "page"));
+        if (file.id === "alibaba-docs" || file.id === "meta-docs") {
+          const qwen = id.startsWith("qwen4-");
+          const { rows, web_search_per_1000, web_search_page, explicit_cache, page: _page, ...unsupported } = record.price;
+          if (Object.keys(unsupported).length || Boolean(explicit_cache) !== qwen ||
+              Boolean(web_search_per_1000) !== (qwen || file.id === "meta-docs") ||
+              Boolean(web_search_page) !== (id === "qwen4-35b-a3b") ||
+              rows.length !== (id === "muse-ember-1.0" ? 2 : 1) ||
+              rows.some((row) => row.cache_read === undefined || row.cache_write_5m !== undefined ||
+                (qwen ? Object.keys(row.cache_write ?? {}).sort().join(",") !== "1h,5m" : row.cache_write !== undefined))) {
+            ctx.addIssue({ code: "custom", path: at("price"), message: "The complete price must match the model's documented bands, cache modes, write lifetimes and search meter." });
+          }
+        }
         needs(record.price.us_only, "us_only", record.price.page, at("price", "us_only"));
         needs(record.price.regional, "regional", record.price.page, at("price", "regional"));
-        needs(record.price.web_search_per_1000, "web_search_per_1000", record.price.page, at("price", "web_search_per_1000"));
+        const searchPage = record.price.web_search_page;
+        if (searchPage) page(searchPage, at("price", "web_search_page"));
+        if ((searchPage && !record.price.web_search_per_1000) || ((searchPage || record.price.explicit_cache) && file.id !== "alibaba-docs")) {
+          ctx.addIssue({ code: "custom", path: at("price"), message: "Only Alibaba checks explicit cache pricing and a separate search rate page." });
+        }
+        needs(record.price.web_search_per_1000, "web_search_per_1000", searchPage ?? record.price.page, at("price", "web_search_per_1000"));
         needs(record.price.audio_input, "audio_input", record.price.page, at("price", "audio_input"));
+        needs(record.price.scheduled_cache_write, "tier_schedule", record.price.page, at("price", "scheduled_cache_write"));
+        if (record.price.scheduled_cache_write) {
+          if (file.id !== "google-docs") ctx.addIssue({ code: "custom", path: at("price", "scheduled_cache_write"), message: "Only the Gemini checker reads scheduled non-batch writes." });
+          needs(true, "tier_schedule", "caching", at("price", "scheduled_cache_write", "exclude_batch"));
+        }
         if (record.price.service_tiers?.some((tier) => tier.before !== undefined || tier.from !== undefined)) {
           needs(true, "tier_schedule", record.price.page, at("price", "service_tiers"));
         }

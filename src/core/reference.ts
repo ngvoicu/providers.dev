@@ -8,7 +8,7 @@
 // `api_twin` and `counted_price` (API 1.18.0) are deprecated mirrors of the reference price: `api_twin` names
 // reference_ref again, `counted_price` copies the safe.price of that entry. No second choice is made here.
 import { clone, type Json } from "./merge.ts";
-import { NS, type ApiTwin, type ApiTwinUnknown, type Issue, type ModelExtension, type NoReference, type PublishedEvidence, type PublishedModel, type PublishedProvider } from "./schema.ts";
+import { NS, type Evidence, type ApiTwin, type ApiTwinUnknown, type Issue, type ModelExtension, type NoReference, type PublishedEvidence, type PublishedModel, type PublishedProvider } from "./schema.ts";
 
 type Catalog = Record<string, PublishedProvider>;
 
@@ -28,6 +28,7 @@ function newest(evidence: readonly Pick<PublishedEvidence, "url" | "date">[]): {
 
 export interface ReferenceContext {
   catalog: Catalog;
+  priceReferences?: ReadonlyMap<PublishedModel, { ref: string; evidence: Evidence[] }>;
   statements: NoReference | undefined;
   /** Entries a catalog-wide rule left out, by ref, with the rule's id. */
   ruledOut: ReadonlyMap<string, string>;
@@ -64,7 +65,9 @@ export function layReferences(context: ReferenceContext): Issue[] {
       const stated = statements.get(ref);
       if (stated) used.add(ref);
       if (extension.access === "subscription" && billing === "reference" && target !== null) {
-        twin = { id: target, basis: extension.inherited?.from === target ? "authored" : "canonical_id", ...canonicalSource(model, context.upstreamDate) };
+        const authored = context.priceReferences?.get(model);
+        twin = authored ? { id: target, basis: "authored", ...newest(authored.evidence) } :
+          { id: target, basis: extension.inherited?.from === target ? "authored" : "canonical_id", ...canonicalSource(model, context.upstreamDate) };
         if (stated) issues.push({ level: "warning", code: "no-reference-redundant", target: ref, message: `${ref} has the reference price of ${target}; the statement in data/authored/no-reference.yaml of why it has none is not used. Remove it.` });
       } else if (extension.access === "subscription" && billing === "not_applicable") {
         const canonical = typeof model.canonical_id === "string" ? model.canonical_id : null;

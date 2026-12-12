@@ -123,7 +123,19 @@ describe("the effort the build publishes", () => {
     expect(index!.entries.filter((one) => !FIRST_PARTY_APIS.has(one.provider) && one.effort.default_from?.source === "models.dev").map((one) => one.ref)).toEqual([]);
     expect(effort("opencode-go/kimi-k3.1-pro")).toMatchObject({ default: null, default_from: null });
     expect(effort("moonshotai/kimi-k3.1-pro")).toMatchObject({ default: "max", default_from: { source: "models.dev" } });
-    expect(effort("google/gemini-4-neon")).toMatchObject({ default: "high", default_from: { source: "models.dev" } });
+    expect(effort("google/gemini-3.8-flash")).toMatchObject({ default: "medium", default_from: { source: "models.dev" } });
+  });
+
+  it.skipIf(!index)("cites the Google page that states each Gemini default", () => {
+    for (const [model, level] of Object.entries({
+      "gemini-4-neon": "high", "gemini-4-hydrogen": "high", "gemini-4-carbon": "medium",
+      "gemini-nano-banana-3": "medium", "gemini-4-live": "minimal",
+    })) {
+      const path = model === "gemini-4-live" ? "models/gemini-4-live" : "thinking";
+      expect(effort(`google/${model}`), model).toMatchObject({
+        default: level, default_from: { source: "provider-docs", evidence_url: `https://aistudio.google.com/docs/${path}` },
+      });
+    }
   });
 
   it.skipIf(!index)("gives each OpenAI default its own model's page, and each plan default its plan's page", () => {

@@ -105,6 +105,11 @@ interface Option { value: unknown; attributes: Record<string, unknown> | null; w
 interface Control { id: string; support: string; options: Option[] | null; default: { value: unknown } | null; conditions: string[] }
 interface Statement { source: string; withheld?: boolean; input?: number | null; output?: number | null; cache_read?: number | null; cache_write?: number | null; cache_write_lifetimes?: WriteLifetime[]; tiers: Tier[] | null }
 interface SafePrice { source: string | null; sources: Statement[] }
+/**
+ * A limit's safe value: the value, and (since 1.4.0) the source it is from and every source's statement. A copy older
+ * than 1.4.0 has the value alone: it withholds nothing.
+ */
+interface SafeLimit { value: number | null; source?: string | null; sources?: Array<{ source: string; value: number | null; withheld?: boolean }> }
 /** pricing.introductory (1.21.0): the rates are the list price from list_from; before it the introductory text price applies (R4). */
 interface Introductory { list_from: string; until: string; price_in: number | null; price_out: number | null }
 interface Summary {
@@ -117,8 +122,8 @@ interface Summary {
   pricing: { billing: Values["billing"]; introductory?: Introductory | null };
   price_at_publication: PriceAtPublication;
   safe: {
-    input_window: { value: number | null };
-    max_output: { value: number | null };
+    input_window: SafeLimit;
+    max_output: SafeLimit;
     cache_short: { value: number | null };
     cache_long: { value: number | null };
     price: SafePrice;
@@ -382,18 +387,29 @@ function longRetention(summary: Summary): { value: string } | null {
 
 const ACCESS = new Set(["subscription", "api"]);
 
+/**
+ * R7's exception: providers.dev publishes the limit as unknown on purpose (the methodology's "unknown on purpose"). The
+ * statement the safe value is from is providers.dev's, marked withheld, with no number: that blank is providers.dev's
+ * statement, and the listing's figure does not fill it. Read from the summary's own facts; any other blank is a gap.
+ */
+function withheld(safe: SafeLimit | undefined): boolean {
+  if (!safe || safe.value !== null || safe.source !== "providers.dev" || !Array.isArray(safe.sources)) return false;
+  const from = safe.sources.find((item) => item.source === safe.source);
+  return from !== undefined && from.withheld === true && from.value === null;
+}
+
 /** The values of one candidate entry. */
 function memberValues(member: Member, situation: Situation): Values {
   const { summary, row } = member;
   const fromListing: Values["from_listing"] = [];
   const listedWindow = row ? (row.max_input ?? row.context_window) : null;
   let window = summary?.safe.input_window.value ?? null;
-  if (window === null && listedWindow !== null) {
+  if (window === null && listedWindow !== null && !withheld(summary?.safe.input_window)) {
     window = listedWindow;
     fromListing.push("window");
   }
   let maxOutput = summary?.safe.max_output.value ?? null;
-  if (maxOutput === null && row?.max_output != null) {
+  if (maxOutput === null && row?.max_output != null && !withheld(summary?.safe.max_output)) {
     maxOutput = row.max_output;
     fromListing.push("max_output");
   }

@@ -1,7 +1,7 @@
 // The source provider-docs beside a hand correction, and its prices, each case through publish(): a small data folder
 // with models.dev's real Anthropic import, the real Anthropic override and the real
 // data/authored/provider-docs/anthropic.yaml, changed as each case says (docs/design/provider-docs-source.md, "As built").
-// 1. The one rule: the documentation speaks only for an entry no one corrected by hand. An entry the overrides name
+// 1. The one rule: the documentation speaks only for an entry no one corrected by hand. An entry the overrides correct
 //    gets nothing from it (no value, no source, no cache field), and the build prints one notice for it.
 // 2. Which source states a value is decided as before the documentation came (0b2bf2a): the inputs of the second
 //    review, on an entry the documentation does not speak for, give what that code gave.
@@ -151,11 +151,13 @@ describe("1. the documentation speaks only for an entry no one corrected by hand
     expect(notApplied(meta)[0]!.message).toContain("min_tokens: the documentation 512, the entry unknown");
   });
 
-  it("any rule that names the entry is a hand override, one that changes nothing included", () => {
+  it("a price condition stays beside the documented price, with its own evidence", () => {
     const { report, summary, entry, meta } = built({ rules: [{ price_conditions: ["A sentence the test states."] }] });
     expect(report.errors).toEqual([]);
-    silent(summary!, entry!);
-    expect(notApplied(meta).map((issue) => issue.message)).toEqual([`provider-docs not applied to ${REF}: it has a hand override. Anthropic's documentation and the published entry state the same values.`]);
+    expect(summary!.safe.price.source).toBe("provider-docs");
+    expect(entry!.pricing.conditions).toEqual(["A sentence the test states."]);
+    expect(entry!.pricing.evidence.map((item) => item.url)).toContain(evidence[0]!.url);
+    expect(notApplied(meta)).toEqual([]);
   });
 
   it("an entry with no override gets the documentation as before, and no notice", () => {
@@ -171,6 +173,12 @@ describe("1b. an entry with a hand override is published exactly as without its 
   // The invariant of the one rule: value for value and source for source, the entry, its summary and its reading equal
   // the build whose documentation file has no record of the entry; the one difference is the build's notice.
   const cases: Record<string, Case> = {
+    "a separate price note cannot cancel a date correction": {
+      rules: [{ price_conditions: ["Subject to an offer."] }, { set: { release_date: "2026-09-03" } }],
+    },
+    "a price note in the same rule as a corrected rate": {
+      rules: [{ price_conditions: ["Introductory."], set: { cost: { text: { input: { price: 3 } } } } }],
+    },
     "price and output null by hand, absent from the import": {
       imported: (opus) => {
         delete opus.cost;

@@ -15,9 +15,9 @@ import {
   type InputWindowMeasurement,
   type LimitSource,
 } from "../src/core/limits.ts";
-import type { EntryAccess } from "../src/core/safe.ts";
+import type { EntryAccess, SafeValue, SourceValue } from "../src/core/safe.ts";
 import type { MeasuredLimit } from "../src/core/schema.ts";
-import { finishWindow, inputWindowRuleBreaks } from "./helpers.ts";
+import { finishedWindow, finishWindow, inputWindowRuleBreaks } from "./helpers.ts";
 
 type Evaluation = Omit<MeasuredLimit, "input_read"> & { input_read?: number | null };
 
@@ -413,5 +413,114 @@ describe("inputWindow: order, sources and what does not count", () => {
     const first = emptyInputWindow();
     first.measurements.push({} as InputWindowMeasurement);
     expect(emptyInputWindow().measurements).toEqual([]);
+  });
+});
+
+describe("the rules of 2.6 beside a limit providers.dev withholds on purpose, read from the published safe value", () => {
+  // An entry whose provider states a total context of 1,000,000 tokens and no usable input that holds for every request:
+  // providers.dev's withholding is the statement the safe value selects, models.dev's window stays documented beside it.
+  const LIMIT = { context: 1000000, output: 262144 };
+  const EVIDENCE = "https://example.com/docs/model-limits";
+  const withholding = (more: Partial<SourceValue> = {}): SourceValue => ({
+    source: "providers.dev", value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: EVIDENCE,
+    client: null, client_label: null, client_kind: null, evaluation_id: null, ...more,
+  });
+  type Made = { record: InputWindow; safe: SafeValue };
+  const made = (limit: unknown = LIMIT, measured: Evaluation[] = [], more: SourceValue[] = [withholding()], access: EntryAccess = "api"): Made =>
+    finishedWindow(inputWindow(limit, [], measured, IMPORTED, access), more);
+  const breaks = (one: Made, limit: unknown = LIMIT, measured: Evaluation[] = [], access: EntryAccess = "api"): string[] =>
+    inputWindowRuleBreaks(one.record, limit, [], measured, access, one.safe);
+  const BLANK = { tokens: null, basis: "none", bound: null, scope: null, source: null, date: null } as const;
+
+  it("keeps the documented window beside the withheld value: the record is none, every rule holds", () => {
+    const one = made();
+    expect(one.safe).toMatchObject({ value: null, source: "providers.dev", date: "2026-12-12", agreement: "differ", sources: [withholding(), { source: "models.dev", value: 1000000, scope: "window" }] });
+    expect(one.record).toEqual({ ...BLANK, documented_tokens: 1000000, documented_field: "limit.context", documented_source: "models.dev", documented_date: "2026-11-15", documented_status: null, ...NOTHING_MEASURED });
+    expect(breaks(one)).toEqual([]);
+    // The same record with no published safe value beside it is a blank with nothing behind it.
+    expect(inputWindowRuleBreaks(one.record, LIMIT, [], [])).toEqual(["1 none", "8 documented only"]);
+  });
+
+  it("holds every rule for an ordinary entry read with its safe value, and for nothing known", () => {
+    expect(breaks(made(LIMIT, [], []))).toEqual([]);
+    expect(breaks(made({ context: 1050000, input: 922000 }, [], []), { context: 1050000, input: 922000 })).toEqual([]);
+    // No limit at all (null: undefined would be the default limit here).
+    const nothing = made(null, [], []);
+    expect(nothing.record).toEqual(emptyInputWindow());
+    expect(breaks(nothing, null)).toEqual([]);
+    // providers.dev's withholding with nothing documented beside it: none, as a blank.
+    const alone = made(null);
+    expect(alone.record).toEqual(emptyInputWindow());
+    expect(alone.safe).toMatchObject({ value: null, source: "providers.dev", agreement: "single" });
+    expect(breaks(alone, null)).toEqual([]);
+  });
+
+  it("fails a blank beside a documented value that no withholding selects", () => {
+    const ordinary = made(LIMIT, [], []);
+    const blank = { ...ordinary.record, ...BLANK };
+    expect(breaks({ record: blank, safe: ordinary.safe })).toEqual(expect.arrayContaining(["1 none", "8 documented only", "S value"]));
+    // A safe value made null with no withholding: still unsubstantiated.
+    expect(breaks({ record: blank, safe: { ...ordinary.safe, value: null, scope: null } })).toEqual(expect.arrayContaining(["1 none", "8 documented only"]));
+    // A withholding that is listed but not the statement the safe value selects.
+    const listed = made();
+    expect(breaks({ record: listed.record, safe: { ...listed.safe, source: "models.dev" } })).toEqual(expect.arrayContaining(["1 none", "8 documented only"]));
+  });
+
+  it("fails a wrong or missing withholding marker", () => {
+    // providers.dev's statement not marked withheld: a null that withholds nothing.
+    const unmarked = made(LIMIT, [], [withholding({ withheld: false })]);
+    expect(unmarked.safe).toMatchObject({ value: null, source: "providers.dev" });
+    expect(breaks(unmarked)).toEqual(expect.arrayContaining(["1 none", "8 documented only"]));
+    const one = made();
+    const marked = (statement: SourceValue, rest = one.safe.sources.slice(1)): Made => ({ record: one.record, safe: { ...one.safe, source: statement.source, date: statement.date, sources: [statement, ...rest] } });
+    // The marker on another source than providers.dev, on a statement with a number, or with no evidence.
+    expect(breaks(marked(withholding({ source: "models.dev" })))).toContain("W statement");
+    expect(breaks(marked(withholding({ value: 1000000 })))).toContain("W statement");
+    expect(breaks(marked(withholding({ scope: "window" })))).toContain("W statement");
+    expect(breaks(marked(withholding({ evidence_url: null })))).toContain("W statement");
+    expect(breaks(marked(withholding({ date: null })))).toContain("W statement");
+    // Selected, but not first: a statement stands before it.
+    expect(breaks({ record: one.record, safe: { ...one.safe, sources: [...one.safe.sources].reverse() } })).toContain("W selected");
+    // A safe value that gives a number while its selected statement withholds.
+    expect(breaks({ record: one.record, safe: { ...one.safe, value: 1000000, scope: "window" } })).toEqual(expect.arrayContaining(["W selected", "S value"]));
+  });
+
+  it("fails a withheld value filled again: from the documented window, or by a later source", () => {
+    const one = made();
+    const refilled = { ...one.record, tokens: 1000000, basis: "documented", bound: "limit", scope: "window", source: "models.dev", date: "2026-11-15" } as const;
+    expect(breaks({ record: refilled, safe: one.safe })).toEqual(expect.arrayContaining(["W record", "S value"]));
+    // Only the copy is filled: the record's mirror fields alone.
+    expect(breaks({ record: { ...one.record, source: "models.dev" }, safe: one.safe })).toEqual(expect.arrayContaining(["W record", "1 none"]));
+    expect(breaks({ record: { ...one.record, basis: "documented" }, safe: one.safe })).toEqual(expect.arrayContaining(["W record", "8 documented only"]));
+  });
+
+  it("fails wrong documented metadata beside a withheld value, against the entry's limit and the published statements", () => {
+    const one = made();
+    const wrong = (more: Partial<InputWindow>): string[] => breaks({ record: { ...one.record, ...more }, safe: one.safe });
+    expect(wrong({ documented_tokens: 991808 })).toEqual(expect.arrayContaining(["4 documented value", "4 documented statement"]));
+    expect(wrong({ documented_field: "limit.input" })).toEqual(expect.arrayContaining(["4 documented value", "4 documented statement"]));
+    expect(wrong({ documented_source: "providers.dev" })).toEqual(["4 documented statement"]);
+    expect(wrong({ documented_date: "2026-12-12" })).toEqual(["4 documented statement"]);
+    expect(wrong({ documented_tokens: null, documented_field: null, documented_source: null, documented_date: null })).toEqual(expect.arrayContaining(["4 documented value"]));
+    // The entry's own limit is read, not the record: another limit is another documented value.
+    expect(breaks(one, { context: 2000000 })).toEqual(["4 documented value"]);
+    expect(breaks(one, { context: 1000000, input: 991808 })).toEqual(["4 documented value"]);
+  });
+
+  it("keeps a measurement that counts first: measured, with the withholding after it, and fails a withholding selected before it", () => {
+    const measured = [evaluation({ input_accepted: 900000, input_refused: 950000 })];
+    const first = made(LIMIT, measured);
+    expect(first.safe.sources.map((item) => item.source)).toEqual(["measured", "providers.dev", "models.dev"]);
+    expect(first.record).toMatchObject({ tokens: 900000, basis: "measured", bound: "at_least", source: "providers.dev", measured_tokens: 900000, documented_tokens: 1000000, documented_status: "contradicted" });
+    expect(breaks(first, LIMIT, measured)).toEqual([]);
+    // A record and safe value that withhold while that measurement counts.
+    const withheld = made();
+    const record = { ...withheld.record, measurements: first.record.measurements, measured_tokens: 900000, measured_bound: "at_least", measured_kind: "bracket", measured_refused: 950000, measured_date: "2026-11-08", clients: 1, evaluations: 1, documented_status: "contradicted" } as const;
+    expect(breaks({ record, safe: withheld.safe }, LIMIT, measured)).toEqual(expect.arrayContaining(["W not measured", "8 measured first"]));
+    // A measurement of a kind that does not count on an API key (a proxy) leaves the withholding the value.
+    const proxy = [evaluation({ ...CLIPROXY, input_accepted: 900000, input_refused: 950000 })];
+    const stands = made(LIMIT, proxy);
+    expect(stands.record).toMatchObject({ ...BLANK, measured_tokens: null, evaluations: 0 });
+    expect(breaks(stands, LIMIT, proxy)).toEqual([]);
   });
 });

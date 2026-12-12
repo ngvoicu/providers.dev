@@ -11,13 +11,13 @@ providers: [claude-subscription]
 pages:
   prompt-caching:
     url: https://code.claude.com/docs/en/prompt-caching
-    read: "2026-12-07"
+    read: "2026-12-12"
   model-config:
     url: https://code.claude.com/docs/en/model-config
-    read: "2026-12-07"
+    read: "2026-12-12"
   llm-gateway-protocol:
     url: https://code.claude.com/docs/en/llm-gateway-protocol
-    read: "2026-12-07"
+    read: "2026-12-12"
 models: {}
 quotes:
   - page: prompt-caching
@@ -33,7 +33,7 @@ quotes:
   - page: prompt-caching
     states: client_defaults
     control: request_controls.cache.retention#client_defaults
-    text: "| Request bucket | Claude subscription, within plan usage | Usage credits, API key, or cloud provider |"
+    text: "| Request bucket | Claude subscription, within plan usage | Usage credits past your plan's limit, API key, or cloud provider |"
   - page: prompt-caching
     states: client_defaults
     control: request_controls.cache.retention#client_defaults

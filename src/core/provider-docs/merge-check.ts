@@ -156,9 +156,8 @@ export function mergeDocsCheckFile(
         const pageId = fresh?.page ?? prev?.page;
         if (!pageId || !Object.hasOwn(nextSet.pages, pageId)) continue;
         const sameAuthored = prev !== undefined && prev.page === pageId && sameAuthoredPage.get(pageId) === true;
-        if (stuckPages.has(pageId) && sameAuthored) {
-          mergedModel[quantity] = prev;
-        } else if (sameAuthored && prev.status === "differs" && (fresh === undefined || isInconclusive(fresh.status))) {
+        // A supporting page may still contradict a value while the primary page is unavailable.
+        if (sameAuthored && (stuckPages.has(pageId) || prev.status === "differs") && (!fresh || isInconclusive(fresh.status))) {
           mergedModel[quantity] = prev;
         } else if (!fresh) {
           continue;

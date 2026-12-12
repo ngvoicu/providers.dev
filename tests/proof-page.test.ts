@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { publishedApi } from "../scripts/lib/build-pages.ts";
 import { loadProofDataset } from "../scripts/lib/proof-dataset.ts";
+import { loadCacheReasons } from "../scripts/lib/proof-cache.ts";
 import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
@@ -19,9 +20,38 @@ import { htmlText, markdownText } from "./page-text.ts";
 
 /** No word about what a plan allows or how much of it is used. */
 const FORBIDDEN_WORDS = /\b(quota|rate[- ]?limit\w*|utili[sz]\w*|exhaust\w*|reset\w*)\b/i;
+// Meta puts "rate-limits" in its pricing address. Exempt only the two exact evidence links
+// printed in each format, so prose, other addresses and attributes still get checked.
+const metaPricing = "https://dev.meta.ai/docs/pricing-rate-limits";
+const htmlProse = (html: string) => html
+  .replaceAll(`<a class="plong" href="${metaPricing}" rel="noopener">${metaPricing}</a>`, " dev.meta.ai ")
+  .replaceAll(`<a href="${metaPricing}" rel="noopener">dev.meta.ai</a>`, " dev.meta.ai ");
+const markdownProse = (markdown: string) => markdown
+  .replaceAll(`[${metaPricing}](${metaPricing})`, " dev.meta.ai ")
+  .replaceAll(`[dev.meta.ai](${metaPricing})`, " dev.meta.ai ");
+
+it("only exempts Meta's exact evidence links from the plan wording check", () => {
+  const link = `<a class="plong" href="${metaPricing}" rel="noopener">${metaPricing}</a>`;
+  const markdown = `[${metaPricing}](${metaPricing})`;
+  expect(htmlProse(link)).not.toMatch(FORBIDDEN_WORDS);
+  expect(markdownProse(markdown)).not.toMatch(FORBIDDEN_WORDS);
+  for (const suffix of ["-extra", "/other", "?other"]) {
+    expect(htmlProse(link.replaceAll(metaPricing, metaPricing + suffix))).toMatch(FORBIDDEN_WORDS);
+    expect(markdownProse(markdown.replaceAll(metaPricing, metaPricing + suffix))).toMatch(FORBIDDEN_WORDS);
+  }
+  expect(markdownProse(markdown.replaceAll("dev.meta.ai", "other.example"))).toMatch(FORBIDDEN_WORDS);
+  expect(htmlProse(`<p title="Plan rate limits">${link}</p>`)).toMatch(FORBIDDEN_WORDS);
+  expect(htmlProse(link.replace("<a ", '<a title="Plan rate-limits" '))).toMatch(FORBIDDEN_WORDS);
+  expect(htmlProse(`${link} quota`)).toMatch(FORBIDDEN_WORDS);
+  expect(markdownProse(`Rate limits ${markdown}`)).toMatch(FORBIDDEN_WORDS);
+  expect(markdownProse(`[Rate limits](${metaPricing})`)).toMatch(FORBIDDEN_WORDS);
+  expect(htmlProse(`<span title="${metaPricing}">source</span>`)).toMatch(FORBIDDEN_WORDS);
+  expect(markdownProse(metaPricing)).toMatch(FORBIDDEN_WORDS);
+});
 
 const dist = join(ROOT, "dist");
 const published = join(ROOT, "data/published");
+const cacheReasons = loadCacheReasons(join(published, "v2"));
 const { whole, pinned } = scopeProviders(DEFAULT_PROOF_SCOPE);
 const report = buildProofReport(loadProofDataset(join(published, "v2"), { providers: [...whole, ...pinned.keys()] }), DEFAULT_PROOF_SCOPE);
 const rows = report.groups.flatMap((group) => group.rows);
@@ -42,7 +72,7 @@ describe("the report behind the page", () => {
   it("is the same made from the API's answers as from the published folder", async () => {
     const { api, devinCheck } = publishedApi(published, dist);
     const asked: string[] = [];
-    const apiDataset = await proofDataset((path) => { asked.push(path); return api(path); });
+    const apiDataset = await proofDataset((path) => { asked.push(path); return api(path); }, DEFAULT_PROOF_SCOPE, cacheReasons);
     const viaApi = buildProofReport(devinCheck ? { ...apiDataset, devin_check: devinCheck } : apiDataset, DEFAULT_PROOF_SCOPE);
     expect(viaApi).toEqual(report);
     // Public addresses only, each of the API: what a reader can ask for too.
@@ -156,7 +186,7 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
     expect(page.includes(proofHtml(report))).toBe(true);
     const { api, devinCheck } = publishedApi(published, dist);
     const shell = readFileSync(join(dist, "site-shell/index.html"), "utf8");
-    const made = await renderPage(PROOF, { api, ...(devinCheck ? { devinCheck } : {}), shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
+    const made = await renderPage(PROOF, { api, cacheReasons, ...(devinCheck ? { devinCheck } : {}), shell: () => Promise.resolve(new Response(shell)), site: SITE, now: () => new Date() });
     expect(made.status).toBe(200);
     expect(made.markdown === markdown).toBe(true);
     // What the page says, the twin says: the words outside tables, and each table cell by cell.
@@ -274,11 +304,12 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
   });
 
   it("says nothing about what a plan allows, on the page or in its twin", () => {
-    const text = page.replace(/<[^>]+>/g, " ");
+    const checked = htmlProse(page);
+    const text = checked.replace(/<[^>]+>/g, " ");
     expect(FORBIDDEN_WORDS.exec(text)?.[0]).toBeUndefined();
-    expect(FORBIDDEN_WORDS.exec(markdown)?.[0]).toBeUndefined();
+    expect(FORBIDDEN_WORDS.exec(markdownProse(markdown))?.[0]).toBeUndefined();
     // Attributes are read aloud and copied too.
-    expect(FORBIDDEN_WORDS.exec(page)?.[0]).toBeUndefined();
+    expect(FORBIDDEN_WORDS.exec(checked)?.[0]).toBeUndefined();
     expect(page).not.toMatch(/\bcredits\b/i);
     expect(markdown).not.toMatch(/\bcredits\b/i);
   });

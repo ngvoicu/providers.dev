@@ -202,14 +202,23 @@ const stated = (source: "providers.dev" | "models.dev", value: number, date: str
  * entry's published limit.context, for `window_tokens`.
  */
 export function finishWindow(record: InputWindow, context: number | null = null): InputWindow {
+  return finishedWindow(record, [], context).record;
+}
+
+/**
+ * finishWindow with the published safe value beside the record, and the statements of other sources the build lays
+ * beside them (`more`: a withholding of providers.dev, a provider-docs value).
+ */
+export function finishedWindow(record: InputWindow, more: readonly SourceValue[] = [], context: number | null = null): { record: InputWindow; safe: SafeValue } {
   const measured = measuredWindow(record.measurements);
   const sources = [
     ...(measured ? [measured.statement] : []),
+    ...more,
     ...(record.documented_tokens !== null && record.documented_source !== null ? [stated(record.documented_source, record.documented_tokens, record.documented_date, record.documented_field === "limit.input" ? "input" : "window")] : []),
   ];
   const extension = extensionOf({ limits: { measured: [], from_measurement: [], input_window: record } });
   extension.safe.input_window = safeNumber("input_window", sources, measured?.items ?? [], context);
-  return mirror(extension).limits.input_window;
+  return { record: mirror(extension).limits.input_window, safe: extension.safe.input_window };
 }
 
 /**
@@ -347,6 +356,12 @@ export function lifetimeRuleBreaks(record: CacheLifetimeRecord, evaluations: rea
  * `limits.from_measurement`, `limits.measured` and access. Written apart from `inputWindow` and `safeValues`: the
  * documented input (3.1), what each evaluation gives (3.3), which kind counts (2.3) and the test for "contradicted"
  * (4.2) are redone here. Returns the rules that fail, empty when all hold.
+ *
+ * `safe`, where given, is the entry's published safe.input_window: the record copies its value, its statements hold
+ * the documented value the record names, and a value providers.dev withholds on purpose (docs/design/provider-docs-source.md,
+ * the methodology's "unknown on purpose") is read from it alone, never from the record: the statement it selects is
+ * providers.dev's, first, marked withheld, with no number and with its evidence, and no measurement that counts stands
+ * before it. Only then is the record none beside a documented value. Without it, such a record breaks rules 1 and 8.
  */
 export function inputWindowRuleBreaks(
   record: InputWindow,
@@ -354,6 +369,7 @@ export function inputWindowRuleBreaks(
   fromMeasurement: readonly string[],
   measured: readonly (Omit<MeasuredLimit, "input_read"> & { input_read?: number | null })[],
   access: EntryAccess = "api",
+  safe: SafeValue | null = null,
 ): string[] {
   const broken: string[] = [];
   const fail = (rule: string, holds: boolean): void => {
@@ -378,13 +394,32 @@ export function inputWindowRuleBreaks(
   const kind = order.find((k) => counted.some((e) => e.client_kind === k)) ?? null;
   const chosen = r.measurements.filter((item) => item.chosen);
   fail("0 chosen", r.measurements.every((item) => item.chosen === (kind !== null && item.client_kind === kind)));
+  // providers.dev's deliberate withholding, from the published safe value: the statement it selects is marked withheld.
+  const selected = safe ? safe.sources.find((item) => item.source === safe.source) : undefined;
+  const withheld = selected?.withheld === true;
+  if (safe && selected && withheld) {
+    fail("W statement", selected.source === "providers.dev" && selected.value === null && selected.scope === null && !selected.at_least && selected.below === null && selected.date !== null && selected.evidence_url !== null);
+    fail("W selected", safe.sources[0] === selected && safe.value === null && !safe.at_least && safe.scope === null && safe.window_tokens === null && safe.date === selected.date);
+    // A measurement that counts comes first (design/sources-side-by-side.md, 2.4): it is never withheld.
+    fail("W not measured", kind === null && safe.sources.every((item) => item.source !== "measured"));
+    fail("W record", r.tokens === null && r.basis === "none" && r.bound === null && r.scope === null && r.source === null && r.date === null);
+  }
+  if (safe) {
+    fail("S value", r.tokens === safe.value);
+    // The documented value is a statement of the safe value: its source's own, with its number, scope and date.
+    if (r.documented_tokens !== null) {
+      const statement = safe.sources.find((item) => item.source === r.documented_source && !item.withheld);
+      fail("4 documented statement", statement !== undefined && statement.value === r.documented_tokens && statement.scope === (r.documented_field === "limit.input" ? "input" : "window") && statement.date === r.documented_date);
+    }
+  }
   const none = r.basis === "none";
   // pi.dev gives the value only where nothing documented or measured states one (design/sources-side-by-side.md, 4).
   const fromPi = r.source === "pi.dev";
   // The provider's documentation is a statement beside the entry, as Pi's is: it gives the value where no measurement
   // does, and documented_* stay what the entry's own limit states (docs/design/provider-docs-source.md, D3).
   const fromDocs = r.source === "provider-docs";
-  fail("1 none", [r.tokens === null, r.bound === null && r.scope === null && r.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (r.documented_tokens === null && r.measured_tokens === null)));
+  // None exactly where nothing is documented or measured, or where providers.dev withholds the value on purpose.
+  fail("1 none", [r.tokens === null, r.bound === null && r.scope === null && r.source === null].every((value) => value === none) && (fromPi || fromDocs || none === (withheld || (r.documented_tokens === null && r.measured_tokens === null))));
   if (fromPi) fail("2 pi", r.basis === "documented" && r.tokens !== null && r.bound === "limit" && r.scope === "window" && r.documented_tokens === null && r.measured_tokens === null);
   if (fromDocs) fail("2 provider-docs", r.basis === "documented" && r.tokens !== null && r.bound === "limit" && r.scope !== null && r.measured_tokens === null && r.date !== null);
   if (r.basis === "documented" && !fromPi && !fromDocs) {
@@ -431,7 +466,8 @@ export function inputWindowRuleBreaks(
     const capped = r.measured_kind === "window" && r.documented_field === "limit.input" && r.documented_tokens! <= r.measured_tokens;
     fail("8 measured first", r.basis === (capped ? "documented" : "measured"));
   }
-  if (r.documented_tokens !== null && r.measured_tokens === null) fail("8 documented only", r.basis === "documented");
+  // Documented and not measured: the documented value, unless providers.dev withholds it on purpose.
+  if (r.documented_tokens !== null && r.measured_tokens === null) fail("8 documented only", r.basis === (withheld ? "none" : "documented"));
   for (const item of r.measurements) {
     const where = `9 ${item.client} ${item.route}`;
     if (item.accepted !== null && item.refused !== null) fail(`${where} accepted below refused`, item.accepted < item.refused);

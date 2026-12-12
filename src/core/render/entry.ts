@@ -3,7 +3,7 @@ import { pricingCitationView, type PromotionNote } from "../introductory.ts";
 import { calculatorHref, entryHref, escapeHtml as e, exact, introductoryWords, modelHref, priceDisplayTime, usdUnrounded, type Today } from "../format.ts";
 import type { JsonObject } from "../merge.ts";
 import { visibleIntroductory, visiblePricingRules } from "../price-at.ts";
-import type { SafeQuantity } from "../safe.ts";
+import { withheldOnPurpose, type SafeQuantity } from "../safe.ts";
 import { blankReason, originCell, originLine, originOf, otherPriceSummary, otherSources, priceOriginOf, QUANTITY_LABEL, safeText, safeWarning, warnId, wholePriceWarning, windowNote } from "../safe-view.ts";
 import { NS, type MetaPi, type ModelExtension } from "../schema.ts";
 import { UNKNOWN, DASH, muted, IN_PLAN, ACCESS_LABEL, copyButton, type CacheAges, LISTED_PRICE, OWN_PRICE, ownPrice, FREE, meterLabel, meterRank, rateHtml, evidenceList, show, sourceOf } from "./words.ts";
@@ -38,13 +38,30 @@ export interface EntryView {
   usedBy?: UsedBy;
 }
 
-/** What each safe quantity is, under its label in its table: the same words on every entry. */
+/** Default explanation under each safe quantity's label. */
 const QUANTITY_HINT = {
   input_window: "The most input one request can carry, in tokens",
   max_output: "The most one response can hold. A maximum, not a default",
   cache_short: "Without asking for a lifetime, or with the shortest one",
   cache_long: "When the request asks for a longer lifetime",
 } as const;
+
+/**
+ * Whether the maximum output depends on the request's mode: providers.dev withholds the one usable input because the
+ * page publishes no input limit for every mode (`unknown_reason` not_published, with the withholding's own evidence),
+ * and the maximum output is the provider's documentation on that very page, the largest of its modes. The reason under
+ * the context window gives each mode's limits. Nothing else marks it: another source of the output, or another page.
+ */
+function modeDependentOutput(safe: Summary["safe"]): boolean {
+  const input = safe.input_window;
+  const reason = input.unknown_reason;
+  if (reason?.kind !== "not_published" || reason.evidence_url === null || !withheldOnPurpose(input)) return false;
+  const withheld = input.sources.find((item) => item.source === input.source);
+  const output = safe.max_output.sources.find((item) => item.source === safe.max_output.source);
+  return withheld?.evidence_url === reason.evidence_url && safe.max_output.source === "provider-docs" && safe.max_output.value !== null && output?.evidence_url === reason.evidence_url;
+}
+
+const MODE_DEPENDENT = '<div class="window-note">Mode-dependent: the most any mode allows. Each mode\'s limits are under Context window.</div>';
 
 /**
  * The page of one entry. Each quantity is shown as its safe value (`safe` of the summary) with where it comes from: in
@@ -75,6 +92,13 @@ export function entryHtml(view: EntryView): string {
     || (summary.pricing.introductory !== null && !visibleIntroductory(summary.pricing.introductory, at))
     || rules.length !== archivedRules.length || rules.some((rule, index) => rule !== archivedRules[index]);
   const cache = extension.cache;
+  const explicitOnly = extension.request_controls.items.some((control) =>
+    control.id === "cache.retention" && control.options?.some((option) => option.attributes?.explicit_default === true));
+  const hints = explicitOnly ? {
+    ...QUANTITY_HINT,
+    cache_short: "Default for explicit caching. The implicit cache lifetime is unknown.",
+    cache_long: "When a request asks for longer explicit caching",
+  } : QUANTITY_HINT;
   const measuredLimits = extension.limits.measured;
   const safe = summary.safe;
   const api = `/api/v2${entryHref(summary.ref)}`;
@@ -83,6 +107,7 @@ export function entryHtml(view: EntryView): string {
   // The note under the context window: exactly where the API publishes `window_tokens`.
   const window = safe.input_window.window_tokens;
   const note = window === null ? "" : `<div class="window-note" title="${exact(window)} tokens: the window the input shares with the response.">${windowNote(window)}</div>`;
+  const outputNote = modeDependentOutput(safe) ? MODE_DEPENDENT : "";
 
   /** A safe value in a tile: the value, then its warning. */
   const tileValue = (quantity: Exclude<SafeQuantity, "price">): string =>
@@ -116,7 +141,7 @@ export function entryHtml(view: EntryView): string {
   const sourceCell = (quantity: Exclude<SafeQuantity, "price">): string => originCell(originOf(safe[quantity]), otherSources(safe[quantity], today), today);
   /** A safe value in its row: the warning first, so that the column's numbers stay aligned on the right; then its source. */
   const row = (quantity: Exclude<SafeQuantity, "price">, more = ""): string =>
-    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${QUANTITY_HINT[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${blankReason(safe[quantity])}${more}</td>${sourceCell(quantity)}</tr>`;
+    `<tr><th scope="row">${QUANTITY_LABEL[quantity]}<div class="hint">${hints[quantity]}</div></th><td class="num" data-label="Value"><span class="safe-cell">${safeWarning(safe[quantity], quantity, warnId("row", quantity), today)}<span class="safe-value">${safeText(safe[quantity])}</span></span>${blankReason(safe[quantity])}${more}</td>${sourceCell(quantity)}</tr>`;
   const valueTable = (head: string, rows: string): string =>
     `<div class="scroll"><table class="facts safe-facts stack-phone"><thead><tr><th scope="col">${head}</th><th scope="col" class="num">Value</th><th scope="col" class="origin-head">Source</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   /** The value of the price in a line: text input and output per 1M tokens, as the tile has them. */
@@ -145,15 +170,15 @@ export function entryHtml(view: EntryView): string {
 
 <div class="tiles tiles-five mt-6">
   ${tile(QUANTITY_LABEL.input_window, tileValue("input_window"), tileOrigin("input_window") + note + blankReason(safe.input_window))}
-  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), tileOrigin("max_output") + blankReason(safe.max_output))}
+  ${tile(QUANTITY_LABEL.max_output, tileValue("max_output"), tileOrigin("max_output") + outputNote + blankReason(safe.max_output))}
   ${priceTile()}
-  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), tileOrigin("cache_short") + blankReason(safe.cache_short))}
-  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), tileOrigin("cache_long") + blankReason(safe.cache_long))}
+  ${tile(QUANTITY_LABEL.cache_short, tileValue("cache_short"), tileOrigin("cache_short") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_short))}
+  ${tile(QUANTITY_LABEL.cache_long, tileValue("cache_long"), tileOrigin("cache_long") + (explicitOnly ? "<div>Explicit caching only</div>" : "") + blankReason(safe.cache_long))}
 </div>
 
 <section aria-labelledby="limits">
   <h2 id="limits">Limits</h2>
-  ${valueTable("Limit", row("input_window", note) + row("max_output"))}
+  ${valueTable("Limit", row("input_window", note) + row("max_output", outputNote))}
   <h3>Limit evaluations <span class="hint">tokens</span></h3>
   <div class="scroll"><table class="facts stack-tablet"><thead><tr><th scope="col">Date</th><th scope="col">Route and client</th><th scope="col" class="num">Context</th><th scope="col" class="num">Input accepted</th><th scope="col" class="num">Input refused</th><th scope="col" class="num">Output limit</th><th scope="col" class="num">Requested output accepted</th><th scope="col">Evidence</th></tr></thead><tbody>${
     measuredLimits.length > 0 ? measuredLimitRows(measuredLimits, extension.limits.input_window.measurements, safe.input_window, today) : '<tr class="empty-row"><td colspan="8" class="muted">No limit evaluation on this entry.</td></tr>'

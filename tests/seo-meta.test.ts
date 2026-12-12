@@ -217,6 +217,34 @@ describe("titles and descriptions", () => {
     expect(cacheWords(life(0, false, "providers.dev"), life(0, false, "providers.dev"))).toBe("no prompt cache");
   });
 
+  it("says a total context window and a usable input providers.dev withholds on purpose apart, from the entry's data", () => {
+    // An entry whose provider states a 1,000,000-token context and no usable input that holds for every request.
+    const base = variant({});
+    const withholding = { source: "providers.dev", value: null, withheld: true, at_least: false, below: null, scope: null, date: "2026-12-12", evidence_url: "https://example.com/docs", client: null, client_label: null, client_kind: null, evaluation_id: null } as const;
+    const imported = { ...withholding, source: "models.dev", value: 1000000, withheld: false, scope: "window", date: "2026-12-11", evidence_url: null } as const;
+    const withheld: SafeValue = { ...base.safe.input_window, value: null, at_least: false, scope: null, window_tokens: null, source: "providers.dev", date: "2026-12-12", agreement: "differ", sources: [withholding, imported] };
+    const facts = (summary: Summary): string => {
+      const description = entryMeta(summary, [summary], providerLabels([{ id: summary.provider, name: "P" }])).description;
+      checkEntry(summary, { title: entryMeta(summary, [summary], providerLabels([{ id: summary.provider, name: "P" }])).title, description }, "P");
+      return description.slice(description.indexOf(": ") + 2);
+    };
+    const entry = (input: SafeValue, context: number | null): Summary => ({ ...base, context, safe: { ...base.safe, input_window: input } });
+    const said = facts(entry(withheld, 1000000));
+    expect(said.startsWith("total context window 1,000,000 tokens, usable input unknown (not all sources agree), maximum output "), said).toBe(true);
+    expect(said).not.toMatch(/context window unknown|1,000,000 tokens of input|input 1,000,000/);
+    // Withheld with no context stated: the tile's words alone.
+    expect(facts(entry(withheld, null)).startsWith("context window unknown (not all sources agree), ")).toBe(true);
+    // A blank no withholding selects, beside a stated context: unknown, as the tile says it, no total claimed.
+    for (const blank of [{ ...withheld, sources: [{ ...withholding, withheld: false }, imported] }, { ...withheld, source: null, date: null, agreement: "none" as const, sources: [] }, { ...withheld, source: "models.dev" as const }]) {
+      const words = facts(entry(blank, 1000000));
+      expect(words.startsWith("context window unknown"), words).toBe(true);
+      expect(words).not.toContain("total context");
+    }
+    // A known input beside a larger context: the input, as before.
+    const known: SafeValue = { ...withheld, value: 991808, scope: "input", source: "models.dev", date: "2026-12-11", agreement: "single", sources: [{ ...imported, value: 991808, scope: "input" }] };
+    expect(facts(entry(known, 1000000)).startsWith("context window 991,808 tokens, ")).toBe(true);
+  });
+
   it("leaves out an id that is the name written another way, and puts the provider before a long id", () => {
     expect(titleOf(variant({ name: "Kimi K2.6", model: "moonshotai/Kimi-K2.6", canonical_id: "moonshotai/kimi-k2.6" }))).toBe("Kimi K2.6 at P · providers.dev");
     expect(titleOf(variant({ name: "GLM-5.2", model: "fireworks/glm-5.2", canonical_id: "zhipuai/glm-5.2" }))).toBe("GLM-5.2 (fireworks/glm-5.2) at P · providers.dev");
@@ -336,7 +364,12 @@ function checkEntry(summary: Summary, meta: PageMeta, label: string): void {
   const words = summary.price_from ? facts.replace(`(API list price of ${summary.price_from})`, "(API list price of …)") : facts;
   const warned = (safe: typeof window): string => (safe.agreement === "differ" ? " (not all sources agree)" : "");
   const said = (safe: typeof window): string => `${safe.value === null ? "unknown" : `${safe.at_least ? "at least " : ""}${safe.value.toLocaleString("en-US")} tokens`}${warned(safe)},`;
-  expect(facts.startsWith(`context window ${said(window)}`), facts).toBe(true);
+  // providers.dev withholds the usable input on purpose (its statement is the one the safe value is from, withheld, no
+  // number): where the entry states its total context, the two are said apart; else the tile's words.
+  const from = window.sources.find((item) => item.source === window.source);
+  const withheld = window.value === null && window.source === "providers.dev" && from !== undefined && from.withheld && from.value === null;
+  const input = withheld && summary.context !== null ? `total context window ${summary.context.toLocaleString("en-US")} tokens, usable input unknown${warned(window)},` : `context window ${said(window)}`;
+  expect(facts.startsWith(input), facts).toBe(true);
   expect(words).toContain(`maximum output ${said(output)}`);
   if (summary.price_from && summary.price_in !== null && summary.price_out !== null) expect(facts).toContain(`(API list price of ${summary.price_from})`);
   if (summary.price_in === null && summary.price_out === null && summary.pricing.billing === "not_applicable") expect(words).toContain("price: in plan");

@@ -1,6 +1,6 @@
 // The dataset of the reliability proof report, read from the public API's answers (RP-06). The page at /docs/proof/
-// is made like every other page, from what the API serves (src/core/pages.ts), so anyone can ask the same addresses
-// and build the same report. Build only: nothing of the Worker imports this.
+// uses the API for every value. Authored reasons for unknown cache lifetimes come from the same publication's
+// resolved entries, since the v2 cache contract holds no reason. Build only: nothing of the Worker imports this.
 //
 // It asks for no more than `buildProofReport` reads: /api/v2/meta, the header and entries of each provider the scope
 // names, each such entry with its evidence and evaluations, the readings of the providers whose entries the scope
@@ -12,6 +12,7 @@ import { entryHref } from "../format.ts";
 import { Entry, Evaluations, Evidence, Examples, Meta, ProviderDetail, ProviderReadingResponse, type ReadingJSON } from "./contract.ts";
 import { DEFAULT_PROOF_SCOPE, type ExpandedV2Entry, type ProofDataset, type ProofScope, type V2ProviderHeaderJSON } from "./proof-report.ts";
 import { V2_PATHS } from "./routes.ts";
+import type { CacheReasons } from "./proof-report/types.ts";
 
 /** An answer of the API that is neither a success nor "no such resource": the page is not built from half a dataset. */
 export class ProofSourceError extends Error {
@@ -39,7 +40,11 @@ export function scopeProviders(scope: ProofScope): { whole: string[]; pinned: Ma
 }
 
 /** The proof report's dataset from the API of one publication: `api` answers a path as the public API does. */
-export async function proofDataset(api: (path: string) => Promise<Response>, scope: ProofScope = DEFAULT_PROOF_SCOPE): Promise<ProofDataset> {
+export async function proofDataset(
+  api: (path: string) => Promise<Response>,
+  scope: ProofScope = DEFAULT_PROOF_SCOPE,
+  cacheReasons: Readonly<Record<string, CacheReasons>> = {},
+): Promise<ProofDataset> {
   /** The answer at a path, or null where the API has none (404). */
   const ask = async (path: string): Promise<Response | null> => {
     const response = await api(path);
@@ -69,7 +74,10 @@ export async function proofDataset(api: (path: string) => Promise<Response>, sco
       if (!answer) continue;
       const { data: expanded } = await answer.json() as { data: Record<string, unknown> };
       const { evidence, evaluations, ...entry } = expanded;
-      entries.set(ref, { entry: Entry.parse(entry), evidence: Evidence.parse(evidence), evaluations: Evaluations.parse(evaluations) });
+      entries.set(ref, {
+        entry: Entry.parse(entry), evidence: Evidence.parse(evidence), evaluations: Evaluations.parse(evaluations),
+        cache_reasons: cacheReasons[ref],
+      });
     }
     if (whole.includes(provider)) {
       const reading = await ask(`/api/v2/readings/${encodeURIComponent(provider)}`);

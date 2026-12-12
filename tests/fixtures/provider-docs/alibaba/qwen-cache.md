@@ -1,0 +1,2 @@
+`qwen4-max`, `qwen4-35b-a3b`, `kimi-k3.1-pro`, and `kimi-k3` support manual breakpoints, automatic breakpoints, and a configurable TTL (`5m` or `1h`). The examples use `qwen4-max`. Model availability varies by region; see [Supported models](/developer-guides/run-and-scale/context-cache#supported-models). [Billing](#billing) and [cache usage fields](#usage) vary by model.
+Without cache parameters, the [implicit cache](/developer-guides/run-and-scale/context-cache) is used.

@@ -66,6 +66,10 @@ export function applyOverrides(state: ResolveState): void {
         }
         if (rule.cache_retention) retentionDeclarations.set(model, rule.cache_retention);
         if (rule.pricing) pricingDeclarations.set(model, rule.pricing);
+        if (rule.price_reference) {
+          if (state.priceReferences.has(model)) issues.push({ level: "error", code: "invalid-authored", target, message: `Multiple price references for ${target}.` });
+          state.priceReferences.set(model, { ref: rule.price_reference, evidence: rule.evidence });
+        }
         if (rule.price_conditions) {
           const stated = priceConditions.get(model) ?? { texts: [], evidence: [] };
           priceConditions.set(model, { texts: [...stated.texts, ...rule.price_conditions], evidence: [...stated.evidence, ...rule.evidence] });

@@ -30,6 +30,7 @@ export interface ResolveState {
   readonly exclusions: Exclusion[];
   readonly catalog: Catalog;
   readonly retentionDeclarations: Map<PublishedModel, CacheRetention>;
+  readonly priceReferences: Map<PublishedModel, { ref: string; evidence: Evidence[] }>;
   readonly pricingDeclarations: Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>;
   /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
   readonly priceConditions: Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>;
@@ -49,6 +50,7 @@ export function newState(input: ResolveInput): ResolveState {
   const exclusions: Exclusion[] = [];
   const catalog: Catalog = {};
   const retentionDeclarations = new Map<PublishedModel, CacheRetention>();
+  const priceReferences: ResolveState["priceReferences"] = new Map();
   const pricingDeclarations = new Map<PublishedModel, NonNullable<AuthoredModel["pricing"]>>();
   /** What an override states of a price that no rule can say (`price_conditions`), with the rule's evidence. */
   const priceConditions = new Map<PublishedModel, { texts: string[]; evidence: Evidence[] }>();
@@ -64,7 +66,7 @@ export function newState(input: ResolveInput): ResolveState {
   };
   const upstreamChangedDate = (ref: string): string | null => input.upstreamChanged?.entries[ref]?.changed ?? input.upstreamDate ?? null;
 
-  return { input, issues, exclusions, catalog, retentionDeclarations, pricingDeclarations, priceConditions, controlDeclarations, effortStatements, unknownDeclarations, lookup, upstreamChangedDate };
+  return { input, issues, exclusions, catalog, retentionDeclarations, pricingDeclarations, priceReferences, priceConditions, controlDeclarations, effortStatements, unknownDeclarations, lookup, upstreamChangedDate };
 }
 
 export const RESERVED = new Set(["id", "models", NS]);

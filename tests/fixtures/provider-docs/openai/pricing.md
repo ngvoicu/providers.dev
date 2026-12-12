@@ -216,7 +216,7 @@ For GPT‑6.3 Astra, GPT‑6.2 Astra, and GPT‑6.2 Sol, these rates apply only 
   
 
 
-Regional processing (data residency) adds 10% for models released on or after March 5, 2026. FedRAMP adds 10%. For GPT‑6.3 Astra, the total premium is 10% when both apply. Private Inference adds 40% to standard token rates.
+Regional processing (data residency) adds 10% for models released on or after March 5, 2026. FedRAMP adds 10%. For GPT‑6.3 Astra, the total premium is 10% when both apply. [Private Inference](https://openai.com/business/private-intelligence/) (alpha) adds 40% to standard token rates and uses confidential computing to help protect prompts and responses during processing.
 
   
 
@@ -306,6 +306,8 @@ Cached input rates for GPT Image 2 and GPT-Image-2.5 only apply to images genera
 
 
 For image generation cost estimates, use the [calculator in the image generation guide](https://developers.openai.com/api/docs/guides/image-generation.md#calculating-costs).
+
+OpenAI bills image generation API usage separately from your ChatGPT subscription. Check [whether you can claim API credits](https://developers.openai.com/api/docs/guides/chatgpt-api-credits.md#eligibility).
 
 
 
@@ -480,7 +482,9 @@ Standard
 | Legal model configurations | gpt-6.2-astra-law (long context) | $16.00 | $60.00 | $0.80 | $20.00 | $40.00 |
 | Legal model configurations | gpt-6-astra-law (short context) | $10.00 | $50.00 | $1.00 | - | - |
 | Legal model configurations | gpt-6-astra-law (long context) | $20.00 | $75.00 | $2.00 | - | - |
-| <a id="healthcare-model-configurations"></a>Healthcare model configurations | gpt-6.2-astra-healthcare (short context) | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 |
+| <a id="healthcare-model-configurations"></a>Healthcare model configurations | gpt-6.3-astra-healthcare (short context) | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 |
+| Healthcare model configurations | gpt-6.3-astra-healthcare (long context) | $16.00 | $60.00 | $0.80 | $20.00 | $40.00 |
+| Healthcare model configurations | gpt-6.2-astra-healthcare (short context) | $8.00 | $40.00 | $0.40 | $10.00 | $20.00 |
 | Healthcare model configurations | gpt-6.2-astra-healthcare (long context) | $16.00 | $60.00 | $0.80 | $20.00 | $40.00 |
 | Healthcare model configurations | gpt-6.2-sol-healthcare (short context) | $2.00 | $10.00 | $0.10 | $2.50 | $5.00 |
 | Healthcare model configurations | gpt-6.2-sol-healthcare (long context) | $4.00 | $15.00 | $0.20 | $5.00 | $10.00 |
@@ -488,6 +492,10 @@ Standard
 | Healthcare model configurations | gpt-6-astra-healthcare (long context) | $20.00 | $75.00 | $2.00 | - | - |
 | Healthcare model configurations | gpt-6.1-sol-healthcare (short context) | $2.00 | $10.00 | $0.10 | - | - |
 | Healthcare model configurations | gpt-6.1-sol-healthcare (long context) | $4.00 | $15.00 | $0.20 | - | - |
+| Healthcare model configurations | gpt-6.1-terra-healthcare (short context) | $1.00 | $5.00 | $0.05 | $1.25 | $2.50 |
+| Healthcare model configurations | gpt-6.1-terra-healthcare (long context) | $2.00 | $7.50 | $0.10 | $2.50 | $5.00 |
+| Healthcare model configurations | gpt-6-luna-healthcare (short context) | $0.10 | $0.50 | $0.01 | $0.125 | $0.25 |
+| Healthcare model configurations | gpt-6-luna-healthcare (long context) | $0.20 | $0.75 | $0.02 | $0.25 | $0.50 |
 | ChatGPT | chat-latest | $5.00 | $30.00 | $0.50 | - | - |
 | Codex | gpt-5.3-codex | $1.75 | $14.00 | $0.175 | - | - |
 | Search | gpt-5-search-api | $1.25 | $10.00 | $0.125 | - | - |
@@ -496,7 +504,7 @@ Standard
 | Embedding | text-embedding-ada-002 | $0.10 | - | - | - | - |
 | Moderation | omni-moderation-latest | Free | - | - | - | - |
 
-GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, GPT-6.2 Astra Healthcare, GPT-6.2 Sol Healthcare, GPT-6 Astra Healthcare, and GPT-6.1 Sol Healthcare promotional pricing is available at least through December 31, 2026. Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5, 2026. For standalone FedRAMP endpoints, GPT-6 Rosalind rates are 10% above the corresponding global rates.
+For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and the Healthcare model configurations listed here, promotional pricing is available at least through December 31, 2026. Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5, 2026. For standalone FedRAMP endpoints, GPT-6 Rosalind rates are 10% above the corresponding global rates.
 
     
 
@@ -511,6 +519,8 @@ Fast
 
 | Category | Model | Input | Output | Cached input |
 | --- | --- | --- | --- | --- |
+| Healthcare model configurations | gpt-6.3-astra-healthcare (short context) | $16.00 | $80.00 | $0.80 |
+| Healthcare model configurations | gpt-6.3-astra-healthcare (long context) | $32.00 | $120.00 | $1.60 |
 | Healthcare model configurations | gpt-6.2-astra-healthcare (short context) | $16.00 | $80.00 | $0.80 |
 | Healthcare model configurations | gpt-6.2-astra-healthcare (long context) | $32.00 | $120.00 | $1.60 |
 | Healthcare model configurations | gpt-6.2-sol-healthcare (short context) | $4.00 | $20.00 | $0.20 |
@@ -519,6 +529,10 @@ Fast
 | Healthcare model configurations | gpt-6-astra-healthcare (long context) | $40.00 | $150.00 | $4.00 |
 | Healthcare model configurations | gpt-6.1-sol-healthcare (short context) | $4.00 | $20.00 | $0.20 |
 | Healthcare model configurations | gpt-6.1-sol-healthcare (long context) | $8.00 | $30.00 | $0.40 |
+| Healthcare model configurations | gpt-6.1-terra-healthcare (short context) | $2.00 | $10.00 | $0.10 |
+| Healthcare model configurations | gpt-6.1-terra-healthcare (long context) | $4.00 | $15.00 | $0.20 |
+| Healthcare model configurations | gpt-6-luna-healthcare (short context) | $0.20 | $1.00 | $0.02 |
+| Healthcare model configurations | gpt-6-luna-healthcare (long context) | $0.40 | $1.50 | $0.04 |
 | Codex | gpt-5.3-codex | $3.50 | $28.00 | $0.35 |
 
 Regional processing (data residency) endpoints are charged a 10% uplift for models released on or after March 5, 2026.

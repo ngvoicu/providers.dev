@@ -98,7 +98,9 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
   const short_profile = [...kinds].find(([, item]) => item.kind === "short")?.[0] ?? null;
   const long_profile = [...kinds].find(([, item]) => item.kind === "long")?.[0] ?? null;
   const defaultValue = original?.default?.value;
-  const defaultId = typeof defaultValue === "string" ? hintId(defaultValue) : short_profile;
+  // An explicit cache can have a default TTL even when the ordinary implicit cache has none.
+  const explicitDefault = original?.options?.find((option) => option.attributes?.explicit_default === true)?.value;
+  const defaultId = typeof defaultValue === "string" ? hintId(defaultValue) : typeof explicitDefault === "string" ? null : short_profile;
   // The pooled lifetime of each retention kind (src/core/pooled.ts), worked out once over the kind's published runs;
   // each profile takes the pools of its own requests below. `active` = the runs in a pool, for the parity windows.
   const poolsOf = (kind: RetentionProfile): { pooled: Pooled; active: CacheEvaluation[] } => {
@@ -161,7 +163,12 @@ export function cacheOf(provider: string, model: string, x: ModelExtension, apis
   if (!noCache) {
     for (const option of controls.options ?? []) {
       if (!option.profile || !Object.hasOwn(profiles, option.profile)) continue;
-      regimes.push({ when: { ...option.when, ...settingFacts(option.settings), cache_hint: option.value }, value: option.profile });
+      // Qwen's TTL only applies to an active breakpoint, even if a request carries a TTL field.
+      // The omitted TTL follows the same API and activation guards as the chosen TTL.
+      const when: Predicate = { ...option.when, ...settingFacts(option.settings) };
+      if (typeof explicitDefault === "string") when.request_option = "cache:explicit";
+      regimes.push({ when: { ...when, cache_hint: option.value }, value: option.profile });
+      if (option.value === explicitDefault) regimes.push({ when: { ...when, cache_hint: "none" }, value: option.profile });
     }
     // An advisory control: every request no option's regime takes gets the default, whatever lifetime it asks for.
     const advisory = isAdvisory(original) && defaultId !== null && Object.hasOwn(profiles, defaultId);

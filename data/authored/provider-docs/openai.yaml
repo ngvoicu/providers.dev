@@ -5,7 +5,7 @@
 #
 # Rules: every value names its page; a value the page says in a sentence has its `quotes` item, word for word (a link
 # as its text, without bold marks); a value the page prints as "-" or does not state is left out, never 0 or null.
-# Entries named by a hand override in data/authored/overrides/openai.yaml are left untouched by the build (one notice
+# Entries corrected by a hand override in data/authored/overrides/openai.yaml are left untouched by the build (one notice
 # per entry, `provider-docs-not-applied`), while still checked against the live pages here.
 #
 # Multimodal/audio/image/live/realtime/transcription entries are explicitly listed under `unrecorded` (not text-only
@@ -18,7 +18,7 @@ providers: [openai]
 pages:
   pricing:
     url: https://developers.openai.com/api/docs/pricing
-    read: "2026-12-11"
+    read: "2026-12-12"
   prompt-caching:
     url: https://developers.openai.com/api/docs/guides/prompt-caching
     read: "2026-12-07"
@@ -376,7 +376,7 @@ models:
       regional: 1.1
       web_search_per_1000: 10
 
-  # Healthcare model configurations (silenced by hand override `price_conditions` under PDS-03; live-checked against pricing).
+  # Healthcare prices carry the promotion note in overrides/openai.yaml. No model-specific limits stated.
   gpt-6.2-astra-healthcare:
     row: gpt-6.2-astra-healthcare
     price:
@@ -440,6 +440,12 @@ models:
 
 quotes:
   - page: pricing
+    states: price_conditions
+    control: pricing.conditions
+    text: >-
+      For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and the Healthcare model configurations listed
+      here, promotional pricing is available at least through December 31, 2026.
+  - page: pricing
     states: context_tier
     text: "Short context: ≤272K input tokens. Long context: >272K input tokens."
   - page: pricing
@@ -451,7 +457,8 @@ quotes:
     states: regional
     text: >-
       Regional processing (data residency) adds 10% for models released on or after March 5, 2026. FedRAMP adds 10%.
-      For GPT‑6.3 Astra, the total premium is 10% when both apply. Private Inference adds 40% to standard token rates.
+      For GPT‑6.3 Astra, the total premium is 10% when both apply. Private Inference (alpha) adds 40% to standard
+      token rates and uses confidential computing to help protect prompts and responses during processing.
   - page: pricing
     states: web_search_per_1000
     text: "| Web search | Web search (incl. images) | $10.00 / 1k calls + Search content tokens billed at model rates. |"
@@ -516,6 +523,11 @@ quotes:
     text: "`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."
 
 not_taken:
+  - rows:
+      - gpt-6.3-astra-healthcare
+      - gpt-6.1-terra-healthcare
+      - gpt-6-luna-healthcare
+    reason: Healthcare configurations with no entry in the imported models.dev catalog.
   - rows:
       - gpt-5.6-sol
       - gpt-5.6-terra

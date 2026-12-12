@@ -24,7 +24,7 @@ export interface EntryPrice {
 }
 
 export function entryPricing(
-  shared: Pick<ResolveState, "lookup" | "pricingDeclarations" | "priceConditions"> & Pick<EntrySources, "labEntry"> & IntroductoryFolds,
+  shared: Pick<ResolveState, "lookup" | "issues" | "priceReferences" | "pricingDeclarations" | "priceConditions"> & Pick<EntrySources, "labEntry"> & IntroductoryFolds,
   { model, extension, ref, sourcesOf }: { model: PublishedModel; extension: DraftModel; ref: string; sourcesOf: SourcesOf },
 ): EntryPrice {
   const { lookup, pricingDeclarations, priceConditions, labEntry, foldedOf, introductoryCost } = shared;
@@ -32,10 +32,24 @@ export function entryPricing(
   // the named API entry's list price or the lab's API price for its canonical model.
   const declaredPrice = pricingDeclarations.get(model);
   const ownPrice = declaredPrice?.billing === "per_use" || (extension.origin === "added" && model.cost !== undefined);
+  // Pick the API before computing costs, evidence and safe values so every mirror uses its entire policy.
+  const selected = shared.priceReferences.get(model);
+  let invalidReference = false;
+  if (selected) {
+    const api = lookup(selected.ref);
+    const policy = api && pricingDeclarations.get(api);
+    const related = typeof model.canonical_id === "string" && model.canonical_id === (api?.canonical_id ?? selected.ref);
+    if (extension.access !== "subscription" || ownPrice || declaredPrice || !api || api === model || !related ||
+        modelExt(api).access !== "api" || shared.priceReferences.has(api) || policy?.reference_ref ||
+        (policy ? policy.billing !== "per_use" || !policy.rules?.some((r) => r.operation === "set" && r.amount > 0) : !isObject(api.cost) || !listsPrice(api.cost))) {
+      invalidReference = true;
+      shared.issues.push({ level: "error", code: "invalid-authored", target: ref, message: `Invalid price_reference ${selected.ref} for ${ref}. A subscription without its own price must name a paid API for the same canonical model.` });
+    }
+  }
   const named = extension.inherited?.from;
   const namedModel = lookup(named);
   const namedReference = namedModel && modelExt(namedModel).access === "api" && isObject(namedModel.cost) && listsPrice(namedModel.cost) ? named : null;
-  const reference = extension.access !== "subscription" || ownPrice ? null : namedReference ?? labEntry(model);
+  const reference = extension.access !== "subscription" || ownPrice || invalidReference ? null : selected?.ref ?? namedReference ?? labEntry(model);
   const priced = (reference ? lookup(reference) : undefined) ?? model;
   const pricedRef = reference ?? ref;
   if (reference && priced.cost !== undefined) {
@@ -65,6 +79,11 @@ export function entryPricing(
   /** A price with what providers.dev states of it beyond its rules (`price_conditions`), and their evidence. */
   const withConditions = (stated: Pricing, from: Pricing | null = null): Pricing => {
     if (from) stated.introductory = from.introductory;
+    if (selected && reference === selected.ref) {
+      for (const { kind, url, date, note } of selected.evidence) {
+        stated.evidence.push({ kind, url, date, note: note ?? `The API reference for ${ref}.` });
+      }
+    }
     if (!conditions || stated.rules === null) return stated;
     stated.conditions = [...conditions.texts];
     for (const source of conditions.evidence) {

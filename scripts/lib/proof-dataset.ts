@@ -16,6 +16,7 @@ import {
 } from "../../src/core/v2/contract.ts";
 import type { ExpandedV2Entry, ProofDataset, V2EvaluationsJSON, V2EvidenceJSON } from "../../src/core/v2/proof-report.ts";
 import { loadDevinPageCheck } from "./devin-check.ts";
+import { loadCacheReasons } from "./proof-cache.ts";
 
 function readShardedProvider<T>(dir: string, parse: (value: unknown) => T): Map<string, T> {
   const out = new Map<string, T>();
@@ -72,6 +73,7 @@ export function loadProofDataset(
     : availableProviders;
 
   const entries = new Map<string, ExpandedV2Entry>();
+  const cacheReasons = loadCacheReasons(v2Dir);
   const readings = new Map<string, ReadingJSON>();
 
   for (const provider of targetProviders) {
@@ -79,8 +81,10 @@ export function loadProofDataset(
     const evidenceMap = readShardedProvider(join(v2Dir, "evidence", provider), (raw) => Evidence.parse(raw));
     const evalMap = readShardedProvider(join(v2Dir, "evaluations", provider), (raw) => Evaluations.parse(raw));
     for (const [model, entry] of entryMap) {
-      entries.set(`${provider}/${model}`, {
+      const ref = `${provider}/${model}`;
+      entries.set(ref, {
         entry,
+        cache_reasons: cacheReasons[ref],
         evidence: evidenceMap.get(model) ?? emptyEvidence(),
         evaluations: evalMap.get(model) ?? emptyEvaluations(),
       });

@@ -330,9 +330,22 @@ export interface SafeFacts {
   };
   /** The entry's published `limit.context` above 0 that is not a measured value. Null = none. */
   context: number | null;
+  /**
+   * A number quantity providers.dev withholds on purpose where no correction of the entry does, with the evidence of
+   * that decision: today the one usable input of an entry whose provider's documentation states the input cap by mode
+   * only (`docsModeLimits`). Its item is withheld, like a correction's, and no later source fills it. Absent = none.
+   */
+  withheld?: Partial<Record<NumberQuantity, Dated>>;
 }
 
 type NumberQuantity = Exclude<SafeQuantity, "price">;
+
+/**
+ * Whether the safe value of a limit is unknown because providers.dev withholds it on purpose (its chosen item is
+ * withheld). Nothing fills such a blank: no later source, and no provider's model listing in a reading or a row.
+ */
+export const withheldOnPurpose = (safe: Pick<SafeValue, "value" | "source" | "sources">): boolean =>
+  safe.value === null && safe.sources.some((item) => item.withheld && item.source === safe.source);
 
 const sameReading = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -393,6 +406,7 @@ function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceVa
   const imported = read(facts.imported);
   const published = read(facts.published);
   const out: SourceValue[] = [];
+  const decided = facts.withheld?.[quantity];
   if (!sameReading(imported, published)) {
     const own = facts.own[quantity];
     out.push(
@@ -400,6 +414,8 @@ function catalogStatements(facts: SafeFacts, quantity: NumberQuantity): SourceVa
         ? statement("providers.dev", { value: published.value, scope: published.scope, date: own.date, evidence_url: own.evidence_url })
         : statement("providers.dev", { withheld: true, date: own.date, evidence_url: own.evidence_url }),
     );
+  } else if (decided) {
+    out.push(statement("providers.dev", { withheld: true, date: decided.date, evidence_url: decided.evidence_url }));
   }
   const documented = facts.documented ? read(facts.documented) : null;
   if (documented) {

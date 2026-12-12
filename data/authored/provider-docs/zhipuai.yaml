@@ -1,0 +1,36 @@
+id: zhipuai-docs
+name: "Zhipu AI documentation"
+providers: [zhipuai]
+pages:
+  zhipu-models: { url: "https://docs.bigmodel.cn/cn/guide/start/model-overview", read: "2026-12-12" }
+  zhipu-api: { url: "https://docs.bigmodel.cn/api-reference/%E6%A8%A1%E5%9E%8B-api/%E5%AF%B9%E8%AF%9D%E8%A1%A5%E5%85%A8", read: "2026-12-12" }
+  zhipu-cache: { url: "https://docs.bigmodel.cn/cn/guide/capabilities/cache", read: "2026-12-12" }
+  zhipu-pricing: { url: "https://docs.bigmodel.cn/cn/guide/start/pricing", read: "2026-12-12" }
+models:
+  glm-5.4:
+    row: GLM-5.4
+    limits: { page: zhipu-models, context_window: 1000000, max_output: 131072, max_output_page: zhipu-api }
+  glm-5.3-flashx-legal:
+    row: GLM-5.3-FlashX-Legal
+    limits: { page: zhipu-models, context_window: 1000000, max_output: 131072, max_output_page: zhipu-api }
+# Guard native price rows without replacing the imported USD schedule or its wildcard zero write.
+# Free storage does not establish a write rate.
+quotes:
+  - { page: zhipu-cache, states: cache_control, text: "隐式缓存" }
+  - { page: zhipu-pricing, states: price_conditions, text: '| 模型名称 | 上下文 | 输入单价（元/百万 Tokens） | 输出单价（元/百万 Tokens） | 缓存存储（元/百万 Tokens/小时） | 缓存命中（元/百万 Tokens） | 输入模态 |' }
+  - { page: zhipu-pricing, states: price_conditions, text: '| 模型名称 | 上下文 | 输入单价（元/百万 Tokens） | 输出单价（元/百万 Tokens） | 缓存存储（元/百万 Tokens/小时） | 缓存命中（元/百万 Tokens） |' }
+  - { page: zhipu-pricing, states: price_conditions, text: '| GLM-5.4 | 1M | 8 | 28 | 限时免费 | 2 | 图片、视频、文件、文本 |' }
+  - { page: zhipu-pricing, states: price_conditions, text: '| GLM-5.3-FlashX-Legal | 1M | 2 | 7 | 限时免费 | 0.57 |' }
+unrecorded:
+  "glm-4.7-flash": "No verified record for this model yet."
+  "glm-4.7-flashx": "No verified record for this model yet."
+  "glm-5": "No verified record for this model yet."
+  "glm-5-turbo": "No verified record for this model yet."
+  "glm-5.1": "No verified record for this model yet."
+  "glm-5.2": "No verified record for this model yet."
+  "glm-5.3": "No verified record for this model yet."
+  "glm-5.3-flash": "No verified record for this model yet."
+  "glm-5.3-flashx": "No verified record for this model yet."
+  "glm-5v-turbo": "No verified record for this model yet."
+  "glm-image": "No verified record for this model yet."
+  "glm-ocr": "No verified record for this model yet."

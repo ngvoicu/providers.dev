@@ -56,6 +56,9 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
   const n = Number;
   for (let index = 0; index < rows.length; index += 1) {
     const row = rows[index]!;
+    if (price.explicit_cache && (row.cache_read === undefined || !row.cache_write || !Object.keys(row.cache_write).length)) {
+      return { error: "explicit cache prices need a shared cache read rate and lifetime-specific write rates" };
+    }
     const before = rows[index - 1];
     if (index === 0 && row.prompt_over !== undefined) return { error: "the first price row is a row over a size" };
     if (before && (before.prompt_up_to === undefined || row.prompt_over !== before.prompt_up_to)) return { error: `price row ${index + 1} does not follow the row before it (over ${row.prompt_over ?? "no size"}, after up to ${before.prompt_up_to ?? "no size"})` };
@@ -76,7 +79,8 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     if (writes !== undefined) {
       const numeric: JsonObject = {};
       for (const [ttl, amount] of Object.entries(writes)) numeric[ttl] = n(amount);
-      out.write = numeric;
+      if (price.explicit_cache) out.explicit = { read: out.read!, write: numeric };
+      else out.write = numeric;
     }
     return Object.keys(out).length > 0 ? out : undefined;
   };
@@ -112,6 +116,21 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
   const baseCache = cacheObj(base);
   const input: JsonObject = { price: n(base.input), ...(baseCache ? { cache: baseCache } : {}) };
   const output: JsonObject = { price: n(base.output) };
+  const schedule = price.scheduled_cache_write;
+  if (schedule) {
+    if (larger.length || writeMap(base) || base.cache_read === undefined) {
+      return { error: "scheduled cache writes require one input band with a cache read price and no lifetime-specific writes" };
+    }
+    const write = product(n(base.input), n(schedule.input_factor));
+    if (!Number.isSafeInteger(Math.round(write * 1e6)) ||
+        BigInt(Math.round(write * 1e6)) * 1_000_000n !== millionths(base.input) * millionths(schedule.input_factor)) {
+      return { error: "scheduled cache write is not exact in millionths of a dollar" };
+    }
+    input.overrides = [{
+      when: { date: { gte: schedule.from }, not: { batch: { equals: true } } },
+      price: n(base.input), cache: { read: n(base.cache_read), write },
+    }];
+  }
   if (larger.length > 0) {
     input.overrides = larger.map((row) => {
       const rowCache = cacheObj(row);
@@ -170,7 +189,9 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
 export function docsEntry(record: DocsRecord): { entry: JsonObject; error: string | null } {
   const entry: JsonObject = {};
   const limit: JsonObject = {};
-  if (record.limits?.context_window !== undefined) limit.context = record.limits.context_window;
+  // A window read as the input states the most input a request carries. Where the page states the input cap by mode,
+  // no one value holds for every request: the window stays a checked fact and states no input (limits.modes).
+  if (record.limits?.context_window !== undefined && record.limits.modes === undefined) limit.context = record.limits.context_window;
   if (record.limits?.max_input !== undefined) limit.input = record.limits.max_input;
   if (record.limits?.max_output !== undefined) limit.output = record.limits.max_output;
   if (Object.keys(limit).length > 0) entry.limit = limit;

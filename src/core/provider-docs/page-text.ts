@@ -1,4 +1,5 @@
 import { parse as parseYaml } from "yaml";
+import { HttpUrl } from "../http-url.ts";
 import { pageText } from "../provider-docs.ts";
 
 /** Input provided by the fetcher (`scripts/lib/provider-docs-check.ts`) or an offline test fixture. */
@@ -38,7 +39,8 @@ export function canonicalDocUrl(raw: string): string {
     parsed.hash = "";
     let path = parsed.pathname.replace(/\.md$/i, "");
     if (path.length > 1) path = path.replace(/\/+$/, "");
-    parsed.pathname = path;
+    // URL encodes a native path with uppercase hex. Match already-escaped paths without decoding separators.
+    parsed.pathname = path.replace(/%[\da-f]{2}/gi, (escape) => escape.toUpperCase());
     return parsed.toString();
   } catch {
     return raw.replace(/#.*$/, "").replace(/\.md$/i, "").replace(/\/+$/, "");
@@ -178,11 +180,11 @@ export interface ParsedFrontMatter {
 
 /** Parse leading YAML front matter (`--- ... ---`), returning `body` without the front matter block. */
 export function parseFrontMatter(raw: string): ParsedFrontMatter {
-  const text = raw.replace(/\r\n?/g, "\n");
+  const text = raw.replace(/\r\n?/g, "\n").replace(/^\s*---[ \t]*\n/, "---\n");
   if (!text.startsWith("---\n")) return { present: false, url: null, title: null, body: text, error: null };
   const close = text.indexOf("\n---", 4);
   if (close === -1) return { present: true, url: null, title: null, body: text, error: "unclosed markdown front matter" };
-  const afterClose = text.slice(close + 4);
+  const afterClose = text.slice(close + 4).replace(/^[ \t]+/, "");
   if (afterClose.length > 0 && !afterClose.startsWith("\n")) {
     return { present: true, url: null, title: null, body: text, error: "malformed markdown front matter delimiter" };
   }
@@ -199,6 +201,9 @@ export function parseFrontMatter(raw: string): ParsedFrontMatter {
   }
   const record = data as Record<string, unknown>;
   const url = typeof record.url === "string" ? record.url.trim() : null;
+  if (Object.hasOwn(record, "url") && !HttpUrl.safeParse(url).success) {
+    return { present: true, url: null, title: null, body, error: "invalid URL in markdown front matter" };
+  }
   const title = typeof record.title === "string" ? record.title.trim() : null;
   return { present: true, url, title, body, error: null };
 }
