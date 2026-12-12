@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { pageApiParity, pagePricing, type ParityDifference, type ParityOptions, type ParityReport } from "../scripts/lib/page-api-parity.ts";
 import { isPagePublication, readPagePublication, type PagePublication } from "../scripts/lib/page-publication.ts";
+import { renderedPriceDifferences } from "../scripts/lib/price-parity.ts";
 import { summarize, type Summary } from "../src/core/entries.ts";
 import { derivePricing } from "../src/core/policies.ts";
 import type { PricingRuleInput } from "../src/core/policy-contract.ts";
@@ -182,6 +183,20 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     expect(price.figures).toBeGreaterThan(40_000);
   });
 
+  it("checks the same total number of printed figures at every edge of the daily off-peak window", () => {
+    // Keep the publication day fixed so a dated price change cannot affect the count.
+    const times = ["12:59", "13:00", "23:59", "00:00"].map((time) => ({ at: `${data.generated_at.slice(0, 10)}T${time}:00Z`, figures: 0 }));
+    for (const provider of data.readings) {
+      for (const reading of provider.readings) {
+        if (!reading.entry) continue;
+        const summary = data.summaries.get(`${reading.provider}/${reading.model}`)!;
+        const html = data.options.page(summary, reading)!;
+        for (const time of times) renderedPriceDifferences(html, summary, reading, time.at, () => void (time.figures += 1));
+      }
+    }
+    for (const { at, figures } of times) expect(figures, at).toBe(report.price.figures);
+  });
+
   it("labels the listing fallbacks of today's dataset: the two Devin GPT-6.2 entries, whose limits only Devin's own list states", () => {
     // A new fallback is allowed by the rule; this list says which ones there are, so that each is seen and explained.
     expect(report.listing.map((item) => `${item.ref} ${item.quantity}`)).toEqual([
@@ -211,6 +226,31 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
     const reading = (ref: string): Reading => data.readings.find((one) => one.provider === ref.slice(0, ref.indexOf("/")))!.readings.find((one) => one.entry && `${one.provider}/${one.model}` === ref)!;
     const row = (ref: string, when: object): number => reading(ref).pricing.rates.text.findIndex((one) => isRow(one.when, when));
     const batch = { service_tier: "standard", batch: true };
+
+    it.each([
+      {
+        ref: "huawei-maas/glm-5.1", rate: "1.1994", changed: "1.2994", figures: 11,
+        field: 'rendered conditional rate "Context of 32,000 tokens or more" Input',
+        times: ["2026-12-12T12:59:00Z", "2026-12-12T13:00:00Z", "2026-12-12T23:59:00Z", "2026-12-13T00:00:00Z"],
+      },
+      {
+        ref: "nodecode/nodecode-cyber-v1", rate: "0.036", changed: "0.037", figures: 9,
+        field: 'rendered conditional rate "Context above 262,144 tokens" Cache read',
+        times: ["2026-12-10T22:59:00Z", "2026-12-10T23:00:00Z", "2026-12-13T22:59:00Z", "2026-12-13T23:00:00Z"],
+      },
+    ])("detects a changed context rate for $ref inside and outside off-peak hours", ({ ref, rate, changed, figures, field, times }) => {
+      const summary = data.summaries.get(ref)!;
+      const served = reading(ref);
+      const html = data.options.page(summary, served)!;
+      const mutated = html.replace(`$${rate}`, `$${changed}`);
+      for (const at of times) {
+        let count = 0;
+        expect(renderedPriceDifferences(html, summary, served, at, () => void (count += 1)), at).toEqual([]);
+        const found = renderedPriceDifferences(mutated, summary, served, at, () => {});
+        expect(found, at).toEqual([{ field: expect.stringContaining(field), page: changed, api: rate }]);
+        expect(count, at).toBe(figures);
+      }
+    });
 
     it("RRC-01: google/gemini-4-neon's standard batch output served as 15 instead of 7.5 passed the check of source and date, and fails this one, named", () => {
       const at = row(neon, batch);

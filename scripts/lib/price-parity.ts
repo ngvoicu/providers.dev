@@ -586,7 +586,7 @@ function keyOfWords(words: string | null, keys: readonly string[]): string | nul
 /** The first instant from `at` on that no hour window of the tables holds at: a request no time-of-day rate applies to. */
 function outsideWindows(rates: Rates, at: string): string {
   const windows = [...rates.text, ...rates.other.flatMap((meter) => meter.rates)].flatMap((row) => (row.when.utc_window ? [row.when.utc_window] : []));
-  if (windows.length === 0) return at;
+  if (!windows.some((utc_window) => match({ utc_window }, { at }))) return at;
   const start = Date.parse(at);
   const minutes = [...new Set([0, ...windows.flatMap((window) => [window.start, window.end % 1440])])].sort((a, b) => a - b);
   for (let day = 0; day < 8; day += 1) {
@@ -713,7 +713,10 @@ export function renderedPriceDifferences(html: string, page: PricePage, reading:
     const label = between(group, '<th scope="rowgroup">', "</th>")?.replace(/ <span class="chip dated[\s\S]*$/, "");
     const row = label === undefined ? undefined : rows.get(label);
     if (!row) continue;
-    const request = conditionRequest({ ...baseRequest(page, generatedAt), at: listDay }, row.when, generatedAt);
+    const request = conditionRequest(baseRequest(page, listDay), row.when, generatedAt);
+    // A threshold or tier is printed on its own. A simultaneous off-peak multiplier would hide it from the check below.
+    const fields = fieldsRead(row.when);
+    if (!fields.has("utc_hours") && !fields.has("utc_days")) request.at = outsideWindows(rates, request.at);
     // A reference price's region: a subscription's login names none (its reading has no region).
     if (page.pricing.billing === "reference" && request.region !== "global") continue;
     for (const item of (between(group, '<td class="rates-cell span-row">', "</td>") ?? "").split('<span class="rate-charge">').slice(1)) {
