@@ -326,6 +326,99 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       }
     });
 
+    // Test the same bad publication in both formats together and in each alone. A comparison of
+    // Markdown with HTML alone would miss a mistake the converter faithfully preserves.
+    function rejectsPrice(ref: string, field: string, edit: (summary: Summary) => void, replace = (html: string) => html) {
+      const source = data.summaries.get(ref)!;
+      const served = reading(ref);
+      const html = data.options.page(source, served)!;
+      const markdown = data.options.markdown(source, served, html)!;
+      const copy = structuredClone(source);
+      edit(copy);
+      const badHtml = replace(data.options.page(copy, served)!);
+      const badMarkdown = data.options.markdown(copy, served, badHtml)!;
+      expect(badHtml).not.toBe(html);
+      expect(badMarkdown).not.toBe(markdown);
+      for (const [pageBad, mdBad] of [[true, true], [true, false], [false, true]] as const) {
+        const { found, same } = changed(data, ref, () => {}, edit, {
+          ...data.options, page: () => pageBad ? badHtml : html, markdown: () => mdBad ? badMarkdown : markdown,
+        });
+        expect(same.price, JSON.stringify(found)).toBe(0);
+        for (const format of [...(pageBad ? ["rendered"] : []), ...(mdBad ? ["Markdown"] : [])]) {
+          expect(fields(found)).toContainEqual(expect.stringContaining(`${format} ${field}`));
+        }
+      }
+    }
+
+    const huawei = "huawei-maas/glm-5.1";
+    const databricks = "databricks/databricks-gemini-3-1-flash-image";
+    it.each(["quantity", "name", "currency"])("checks the off-peak input %s in each printed format", (part) => {
+      rejectsPrice(huawei, 'conditional rate "From 13:00 UTC"', (summary) => {
+        const rate = summary.pricing.rules!.find(({ period }) => period === "off_peak")!.resulting_rates!.find(({ meter }) => meter === "text.input")!;
+        expect(rate).toMatchObject({ amount: 0.629685, currency: "USD", unit: { name: "token", quantity: 1_000_000 } });
+        if (part === "quantity") rate.unit!.quantity = 1_000;
+        if (part === "name") rate.unit!.name = "image";
+        if (part === "currency") rate.currency = "EUR";
+      });
+    });
+
+    it("checks the shared denominator of a line of rates", () => {
+      rejectsPrice(huawei, 'conditional rate "From 13:00 UTC"', () => {}, (html) =>
+        html.replace(/(From 13:00 UTC.*?class="rate-unit">)\/ 1M tokens/, "$1/ 1,000 tokens"));
+    });
+
+    it("checks the next price at the instant it changes", () => {
+      rejectsPrice(databricks, "next_change", (summary) => {
+        const next = summary.price_at_publication.next_change!;
+        expect(next.at).toBe("2027-02-01T00:00:00.000Z");
+        expect(next.rates[0]).toMatchObject({ meter: "text.input", amount: 0.625 });
+        next.rates[0]!.amount = 9.625;
+      });
+    });
+
+    it("checks the next price of a non-text meter and a missing change", () => {
+      rejectsPrice(databricks, "next_change", (summary) => {
+        summary.price_at_publication.next_change!.rates.find(({ meter }) => meter === "image.output")!.amount = 99;
+      });
+      rejectsPrice(databricks, "next_change", (summary) => void (summary.price_at_publication.next_change = null));
+    });
+
+    it("reads the API at the next change even when both printed prices agree with the entry", () => {
+      const { found } = changed(data, databricks, (copy) => {
+        const row = copy.pricing.rates.text.find(({ when }) => when.region === "global" && when.date_range?.from === "2027-02-01")!;
+        expect(row.value!.input).toBe(0.625);
+        row.value!.input = 9.625;
+      });
+      for (const format of ["rendered", "Markdown"]) {
+        expect(found).toContainEqual({ ref: databricks, quantity: "price", field: format + " next_change at 2027-02-01T00:00:00.000Z Input", page: "0.625", api: "9.625" });
+      }
+    });
+
+    it.each([
+      [neon, "Provenance", 'Price</th><td data-label="Value">$3 / $15'],
+      ["302ai/MiniMax-M2.5", "Used by", '<td data-label="Received">Input $0.30'],
+    ])("checks the %s %s price cell", (ref, field, before) => {
+      rejectsPrice(ref, field, () => {}, (html) => html.replace(before, () => before.slice(0, before.lastIndexOf("$")) + "$99"));
+    });
+
+    it.each(["missing", "duplicate"])("rejects a %s cache write even when all remaining prices are correct", (kind) => {
+      rejectsPrice(claude, "rates table Cache write", (summary) => {
+        const rates = summary.price_at_publication.rates;
+        const hour = rates.findIndex((rate) => rate.meter === "text.cache_write" && rate.lifetime_s === 3600);
+        const short = rates.find((rate) => rate.meter === "text.cache_write" && rate.lifetime_s === 300)!;
+        expect([rates[hour]!.amount, short.amount]).toEqual([8, 5]);
+        if (kind === "missing") rates.splice(hour, 1);
+        else rates[hour] = { ...short };
+      });
+    });
+
+    it("requires all audio write lifetimes on the reference list", () => {
+      rejectsPrice("openai-codex/gpt-6.3-astra", "rates table Audio cache write", (summary) => {
+        const price = summary.price_at_publication;
+        price.rates = price.rates.filter((rate) => rate.meter !== "audio.cache_write" || rate.lifetime_s !== 43200);
+      });
+    });
+
     it("checks the US list price even though the login cannot choose a region", () => {
       const { found } = changed(data, claude, () => {}, (summary) => {
         summary.pricing.rules!.flatMap((rule) => rule.resulting_rates ?? []).find((rate) => rate.meter === "text.input" && rate.amount === 4.4)!.amount = 88;
@@ -386,6 +479,11 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       [image, "$0.028671 / image Image output", "$9999 / image Image output", "price answer"],
       [image, "| Image output | $0.028671", "| Image output | $9999", "rates table"],
       [claude, "| Region us | Input $4.40", "| Region us | Input $88", "conditional rate"],
+      [huawei, "From 13:00 UTC", "From 19:00 UTC", "conditional rate"],
+      [claude, "| Region us |", "| Region eu |", "conditional rate"],
+      [neon, "| Service tier priority |", "| Service tier flex |", "conditional rate"],
+      [huawei, "| Context of 32,000 tokens or more |", "| Context of 33,000 tokens or more |", "conditional rate"],
+      [neon, "| Batch request |", "| Non-batch request |", "conditional rate"],
       [neon, " | 65,536 tokens | ", " | 65,537 tokens | ", "table"],
     ])("reads the Markdown cells for %s even with correct HTML (%s)", (ref, before, after, field) => {
       const { found } = changed(data, ref, () => {}, undefined, {
@@ -412,12 +510,12 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
 
     it.each([
       {
-        ref: "huawei-maas/glm-5.1", rate: "1.1994", changed: "1.2994", figures: 14,
+        ref: "huawei-maas/glm-5.1", rate: "1.1994", changed: "1.2994", figures: 19,
         field: 'rendered conditional rate "Context of 32,000 tokens or more" Input',
         times: ["2026-12-12T12:59:00Z", "2026-12-12T13:00:00Z", "2026-12-12T23:59:00Z", "2026-12-13T00:00:00Z"],
       },
       {
-        ref: "nodecode/nodecode-cyber-v1", rate: "0.036", changed: "0.037", figures: 12,
+        ref: "nodecode/nodecode-cyber-v1", rate: "0.036", changed: "0.037", figures: 17,
         field: 'rendered conditional rate "Context above 262,144 tokens" Cache read',
         times: ["2026-12-10T22:59:00Z", "2026-12-10T23:00:00Z", "2026-12-13T22:59:00Z", "2026-12-13T23:00:00Z"],
       },
