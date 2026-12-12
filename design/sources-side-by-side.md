@@ -34,7 +34,14 @@
 >    reading fills from the provider's model listing, `limit_notes.<field>.source` `"listing"`. No entry is excepted by
 >    name, and nothing about an entry is written into the projection's code: a lifetime, a control or a regime comes
 >    from authored data (`data/authored/overrides/`). `tests/page-api-parity.test.ts` checks every entry of the
->    published dataset in `npm run check` (`scripts/lib/page-api-parity.ts`).
+>    published dataset in `npm run check` (`scripts/lib/page-api-parity.ts`). The price is the same rate by rate, not
+>    only by its source and date (`scripts/lib/price-parity.ts`): the reading's `pricing` is, row for row and in its
+>    order, what the page's own entry compiles to; the page's own rules give at every request (batch or not, each
+>    service tier, region, context threshold, cache read and each cache write lifetime, dated change, billing,
+>    reference) the price the API's tables give, a `null` allowed only where the API labels it (a withheld meter, a
+>    request a subscription's login cannot make, a tier no rule of the charge names, before an introductory list day);
+>    and every figure the rendered entry page prints is the API's at the request it stands for. `npm run
+>    compare:readings -- --built` runs the same over a build.
 >
 > The three differences found on 2026-12-11 and how they closed: X1, `devin/gpt-6-2-astra` and `-sol`, the listing
 > fallback, kept and labelled (rule 6); X2, Vercel's Fable 5.2 hour, once hard-coded in `src/core/v2/cache.ts`, now

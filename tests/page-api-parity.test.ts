@@ -3,36 +3,63 @@
 // over every entry of the published dataset where `npm run data` has run (as it has before `npm run check` in the
 // build). The one difference allowed is labelled in the API itself: a limit the page leaves Unknown that the reading
 // fills from the provider's model listing (`limit_notes.<field>.source` "listing"). No entry is excepted by name.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+//
+// The price is the same rate by rate (scripts/lib/price-parity.ts, RRC-01/02), not only by its source and date: the
+// reading's tables are what the page's own entry compiles to, the page's own rules give the API's price at every
+// request, and the rendered entry page prints the API's figures. A rate changed in the API alone, a row moved, a tier,
+// a region, a threshold, a cache rate or lifetime, a billing, a reference or a withheld meter that is not the page's,
+// and a figure the page prints that is not the API's: each fails it, named (the mutations below).
 import { join } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
-import { readBundle } from "../scripts/lib/bundle-files.ts";
-import { pageApiParity, type ParityReport } from "../scripts/lib/page-api-parity.ts";
-import { fromBundle, summariesOf } from "../src/core/bundle.ts";
-import type { Summary } from "../src/core/entries.ts";
+import { pageApiParity, pagePricing, type ParityDifference, type ParityOptions, type ParityReport } from "../scripts/lib/page-api-parity.ts";
+import { isPagePublication, readPagePublication, type PagePublication } from "../scripts/lib/page-publication.ts";
+import { summarize, type Summary } from "../src/core/entries.ts";
+import { derivePricing } from "../src/core/policies.ts";
+import type { PricingRuleInput } from "../src/core/policy-contract.ts";
+import { NS, type Catalog, type ModelExtension } from "../src/core/schema.ts";
 import type { ReadingJSON } from "../src/core/v2/contract.ts";
+import { structuralKey } from "../src/core/v2/select.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture } from "./pages-fixtures.ts";
 
-/** A publication's summaries, by ref, and its readings, as the page and the API read them. */
-function publication(published: string): { summaries: Map<string, Summary>; readings: ReadingJSON[] } {
-  const summaries = new Map(summariesOf(fromBundle(readBundle(published))).map((summary) => [summary.ref, summary]));
-  const dir = join(published, "v2", "readings");
-  const readings = readdirSync(dir).sort().map((file) => (JSON.parse(readFileSync(join(dir, file), "utf8")) as { data: ReadingJSON }).data);
-  return { summaries, readings };
-}
+type Reading = ReadingJSON["readings"][number];
+type Publication = PagePublication;
 
 /** The report in a few lines, for the log and for a failing assertion's message. */
 const summaryOf = (report: ParityReport): string =>
   `${report.entries} entries; the same on page and API: ${Object.entries(report.same).map(([quantity, count]) => `${quantity} ${count}`).join(", ")}; ` +
-  `listing fallbacks ${report.listing.length} limits on ${new Set(report.listing.map((item) => item.ref)).size} entries (${[...new Set(report.listing.map((item) => item.ref))].join(", ") || "none"}); No cache ${report.no_cache}; differences ${report.differences.length}` +
-  (report.differences.length ? `: ${report.differences.slice(0, 20).map((item) => `${item.ref} ${item.quantity}: page ${item.page}, API ${item.api}`).join(" | ")}` : "");
+  `listing fallbacks ${report.listing.length} limits on ${new Set(report.listing.map((item) => item.ref)).size} entries (${[...new Set(report.listing.map((item) => item.ref))].join(", ") || "none"}); No cache ${report.no_cache}; ` +
+  `price rate by rate: ${Object.entries(report.price).map(([key, count]) => `${key} ${count}`).join(", ")}; differences ${report.differences.length}` +
+  (report.differences.length ? `: ${report.differences.slice(0, 20).map((item) => `${item.ref} ${item.quantity}${item.field ? ` ${item.field}` : ""}: page ${item.page}, API ${item.api}`).join(" | ")}` : "");
+
+/**
+ * The parity of the entries of one provider with the reading of `ref` changed (a copy), and the page's summary of it
+ * changed where `page` is given: the API changed alone, or the page alone. `options` {} is the check of the source
+ * and date alone.
+ */
+function changed(data: Publication, ref: string, api: (reading: Reading) => void, page?: (summary: Summary) => void, options: ParityOptions = data.options): ParityReport & { found: ParityDifference[] } {
+  const summary = data.summaries.get(ref)!;
+  const served = data.readings.find((one) => one.provider === summary.provider)!;
+  const copy = structuredClone(served);
+  api(copy.readings.find((one) => one.entry && one.model === summary.model)!);
+  const summaries = new Map([...data.summaries].filter(([, one]) => one.provider === summary.provider));
+  if (page) {
+    const mine = structuredClone(summary);
+    page(mine);
+    summaries.set(ref, mine);
+  }
+  const report = pageApiParity(summaries, [copy], options);
+  return { ...report, found: report.differences.filter((item) => item.ref === ref) };
+}
+
+const fields = (found: readonly ParityDifference[]): string[] => found.map((item) => item.field ?? item.quantity);
+const isRow = (when: object, expected: object): boolean => structuralKey(when) === structuralKey(expected);
 
 describe("the page and the API on a fixture's publication", () => {
-  let data: ReturnType<typeof publication>;
+  let data: Publication;
   beforeAll(async () => {
     const fixture = await initPagesFixture();
-    data = publication(join(fixture.dataDir, "published"));
+    data = readPagePublication(join(fixture.dataDir, "published"));
   });
 
   it("give every entry the same five values, with the same source and date", () => {
@@ -40,6 +67,50 @@ describe("the page and the API on a fixture's publication", () => {
     expect(report.entries).toBe(data.summaries.size);
     expect(report.differences, summaryOf(report)).toEqual([]);
     for (const quantity of ["price", "cache_short", "cache_long"] as const) expect(report.same[quantity], quantity).toBe(report.entries);
+  });
+
+  it("give every entry the same price rate by rate: its tables, its value at every request, its page's figures", () => {
+    const report = pageApiParity(data.summaries, data.readings, data.options);
+    expect(report.differences, summaryOf(report)).toEqual([]);
+    expect(report.price.tables).toBe(report.entries);
+    expect(report.price.rendered).toBe(report.entries);
+    expect(report.price.requests).toBeGreaterThan(0);
+    expect(report.price.same).toBeGreaterThan(0);
+    expect(report.price.figures).toBeGreaterThan(0);
+  });
+
+  it("RRC-01 on every run: an entry priced as google/gemini-4-neon is, its batch output served as 15 where its page has 7.5, fails by row, request and printed figure", () => {
+    // The fixture's entries have no price: one is priced here as google/gemini-4-neon is, input $3, output $15, cache
+    // read $0.15, times 1.8 at the priority tier, 0.5 at the flex tier, 0.5 in a batch; compiled, read and rendered.
+    const summary = [...data.summaries.values()].find((one) => one.access === "api")!;
+    const ref = summary.ref;
+    const usd = (id: string, meter: string, amount: number): PricingRuleInput => ({ id, when: null, meter, operation: "set", amount, currency: "USD", unit: { name: "token", quantity: 1_000_000 }, applies_to: "all_usage", source_path: null });
+    const times = (id: string, field: string, value: string | boolean, amount: number): PricingRuleInput => ({ id, when: { kind: "predicate", field, op: "eq", value }, meter: "text.*", operation: "multiply", amount, currency: null, unit: null, applies_to: "all_usage", source_path: null });
+    const model = structuredClone(data.catalog[summary.provider]!.models[summary.model]!);
+    (model[NS] as unknown as ModelExtension).pricing = derivePricing({
+      coverage: "partial", billing: "per_use", reference_ref: null, rule_order: "listed", unparsed: [], evidence: [],
+      rules: [usd("in", "text.input", 3), usd("read", "text.cache_read", 0.15), usd("out", "text.output", 15), times("priority", "request.service_tier", "priority", 1.8), times("flex", "request.service_tier", "flex", 0.5), times("batch", "request.batch", true, 0.5)],
+    });
+    const fresh = summarize(summary.provider, model, summary.shard, data.options.generatedAt);
+    const page = { ...summary, pricing: fresh.pricing, price_in: fresh.price_in, price_out: fresh.price_out, price_at_publication: fresh.price_at_publication };
+    const pricing = pagePricing({ [summary.provider]: { models: { [summary.model]: model } } } as unknown as Catalog, data.options.generatedAt, "fixture");
+    const served = data.readings.find((one) => one.provider === summary.provider)!;
+    const reading = { ...served.readings.find((one) => one.entry && one.model === summary.model)!, pricing: pricing.get(ref)! };
+    const at = reading.pricing.rates.text.findIndex((row) => isRow(row.when, { service_tier: "standard", batch: true }));
+    expect(reading.pricing.rates.text[at]!.value!.output).toBe(7.5);
+    const options = { ...data.options, pricing };
+    const parity = (one: Reading, others: ParityOptions) => pageApiParity(new Map([[ref, page]]), [{ ...served, readings: [one] }], others);
+    expect(parity(reading, options).differences, summaryOf(parity(reading, options))).toEqual([]);
+
+    const mutated = structuredClone(reading);
+    mutated.pricing.rates.text[at]!.value!.output = 15;
+    expect(parity(mutated, {}).differences).toEqual([]);
+    const found = parity(mutated, options).differences;
+    expect(found).toEqual(expect.arrayContaining([
+      { ref, quantity: "price", field: `pricing.rates.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" },
+      { ref, quantity: "price", field: 'request {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"} text.output', page: "7.5", api: "15" },
+      { ref, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "7.5", api: "15" },
+    ]));
   });
 
   it("finds a hard-coded lifetime the page does not show, a lifetime from pi.dev, a limit with no label and a price of another source", () => {
@@ -87,9 +158,9 @@ describe("the page and the API on a fixture's publication", () => {
 
 const published = join(ROOT, "data", "published");
 
-describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(join(published, "v2", "readings")))("the page and the API on the published dataset", () => {
-  const data = publication(published);
-  const report = pageApiParity(data.summaries, data.readings);
+describe.skipIf(!isPagePublication(published))("the page and the API on the published dataset", () => {
+  const data = readPagePublication(published);
+  const report = pageApiParity(data.summaries, data.readings, data.options);
 
   it("give every one of the dataset's entries the same five values, with the same source and date: no difference but the labelled listing fallback", () => {
     console.log(`Page-API parity: ${summaryOf(report)}`);
@@ -98,6 +169,17 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(join(publi
     expect(report.differences, summaryOf(report)).toEqual([]);
     for (const quantity of ["price", "cache_short", "cache_long"] as const) expect(report.same[quantity], quantity).toBe(report.entries);
     for (const quantity of ["input_window", "max_output"] as const) expect(report.same[quantity] + report.listing.filter((item) => item.quantity === quantity).length, quantity).toBe(report.entries);
+  });
+
+  it("give every one of the dataset's entries the same price rate by rate: its tables, every request's price, every printed figure", () => {
+    const { price } = report;
+    expect(price.tables, summaryOf(report)).toBe(report.entries);
+    expect(price.rendered).toBe(report.entries);
+    // Every charge at every request is the same, or an allowed null the API labels; none is excepted by name.
+    expect(price.same + price.withheld + price.not_requestable + price.tier_unstated + price.introductory + price.unstated + price.unordered).toBe(price.requests);
+    expect(price.same / price.requests).toBeGreaterThan(0.9);
+    expect(price.requests).toBeGreaterThan(30_000);
+    expect(price.figures).toBeGreaterThan(40_000);
   });
 
   it("labels the listing fallbacks of today's dataset: the two Devin GPT-6.2 entries, whose limits only Devin's own list states", () => {
@@ -122,5 +204,119 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(join(publi
       const reading = copilot.readings.find((one) => one.model === model)!;
       expect([reading.cache.short_profile, reading.cache.long_profile, Object.keys(reading.cache.profiles)], model).toEqual([null, null, []]);
     }
+  });
+
+  describe("fails each price the API changes alone, or the page alone (RRC-01, RRC-02)", () => {
+    const neon = "google/gemini-4-neon";
+    const reading = (ref: string): Reading => data.readings.find((one) => one.provider === ref.slice(0, ref.indexOf("/")))!.readings.find((one) => one.entry && `${one.provider}/${one.model}` === ref)!;
+    const row = (ref: string, when: object): number => reading(ref).pricing.rates.text.findIndex((one) => isRow(one.when, when));
+    const batch = { service_tier: "standard", batch: true };
+
+    it("RRC-01: google/gemini-4-neon's standard batch output served as 15 instead of 7.5 passed the check of source and date, and fails this one, named", () => {
+      const at = row(neon, batch);
+      expect(reading(neon).pricing.rates.text[at]!.value!.output).toBe(7.5);
+      const change = (copy: Reading) => void (copy.pricing.rates.text[at]!.value!.output = 15);
+      // Before (the price's source and date alone): no difference, and the price counted the same.
+      const before = changed(data, neon, change, undefined, {});
+      expect(before.found).toEqual([]);
+      expect(before.same.price).toBe(before.entries);
+      // Now: the row, the request and the page's printed batch rate each name the 7.5 the page has and the 15 the API serves.
+      const { found } = changed(data, neon, change);
+      expect(found).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${at}] {"service_tier":"standard","batch":true} output`, page: "7.5", api: "15" });
+      expect(found).toContainEqual({ ref: neon, quantity: "price", field: 'request {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"} text.output', page: "7.5", api: "15" });
+      expect(found).toContainEqual({ ref: neon, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "7.5", api: "15" });
+      expect(found.every((item) => item.quantity === "price" && (item.page === "7.5" || item.page.startsWith("7.5")) && item.api === "15"), JSON.stringify(found)).toBe(true);
+    });
+
+    it("(a) a rule order changed: the same rows, another order", () => {
+      const at = row(neon, batch);
+      const { found } = changed(data, neon, (copy) => {
+        const rows = copy.pricing.rates.text;
+        [rows[at - 1], rows[at]] = [rows[at]!, rows[at - 1]!];
+      });
+      expect(found.find((item) => item.field === "pricing.rates.text: rule order"), JSON.stringify(found)).toMatchObject({ quantity: "price" });
+    });
+
+    it("(b) a service tier's, a region's and a context threshold's rate", () => {
+      const priority = row(neon, { service_tier: "priority", batch: false });
+      const tier = changed(data, neon, (copy) => void (copy.pricing.rates.text[priority]!.value!.output = 30)).found;
+      expect(tier).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${priority}] {"service_tier":"priority","batch":false} output`, page: "27", api: "30" });
+      expect(fields(tier)).toContain('request {"service_tier":"priority","batch":false,"region":"global","input_tokens":0,"cache_hint":"none"} text.output');
+
+      const regional = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.access === "api" && one.pricing.rates.text.some((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input))!;
+      const ref = `${regional.provider}/${regional.model}`;
+      const at = regional.pricing.rates.text.findIndex((item) => item.when.region !== undefined && item.when.region !== "global" && item.value?.input);
+      const region = changed(data, ref, (copy) => void (copy.pricing.rates.text[at]!.value!.input! *= 3)).found;
+      expect(fields(region)).toContain(`pricing.rates.text[${at}] ${JSON.stringify(regional.pricing.rates.text[at]!.when)} input`);
+      expect(fields(region).some((field) => field.startsWith("request ") && field.includes(`"region":${JSON.stringify(regional.pricing.rates.text[at]!.when.region)}`))).toBe(true);
+
+      const tiered = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.access === "api" && one.pricing.rates.text.some((item) => item.when.context_tokens_gt !== undefined))!;
+      const above = tiered.pricing.rates.text.findIndex((item) => item.when.context_tokens_gt !== undefined);
+      const threshold = tiered.pricing.rates.text[above]!.when.context_tokens_gt!;
+      const moved = changed(data, `${tiered.provider}/${tiered.model}`, (copy) => void (copy.pricing.rates.text[above]!.when.context_tokens_gt = threshold + 100_000)).found;
+      expect(moved).toContainEqual(expect.objectContaining({ field: `pricing.rates.text[${above}] when`, api: expect.stringContaining(`"context_tokens_gt":${threshold + 100_000}`) }));
+      expect(fields(moved).some((field) => field.startsWith("request ") && field.includes(`"input_tokens":${threshold + 1}`))).toBe(true);
+    });
+
+    it("(c) a billing, a reference and a withheld meter", () => {
+      const billing = changed(data, neon, (copy) => void (copy.pricing.billing = [{ when: {}, value: "included" }])).found;
+      expect(billing).toContainEqual({ ref: neon, quantity: "price", field: "pricing.billing", page: "billing per_use", api: '"included"' });
+      expect(fields(billing)).toContain("pricing.billing[0] {} (every request) value");
+
+      const claude = "claude-subscription/claude-opus-5-5";
+      expect(reading(claude).pricing.reference).toMatchObject({ status: "known", ref: "anthropic/claude-opus-5-5" });
+      const reference = changed(data, claude, (copy) => void (copy.pricing.reference = { status: "known", ref: "anthropic/claude-sonnet-5-5" })).found;
+      expect(fields(reference)).toEqual(expect.arrayContaining(["pricing.reference", "rendered reference"]));
+
+      const held = data.readings.flatMap((one) => one.readings).find((one) => one.entry && one.pricing.rates.withheld.length > 0 && one.pricing.rates.other.some((meter) => meter.rates.some((item) => item.value === null)))!;
+      const ref = `${held.provider}/${held.model}`;
+      const dropped = changed(data, ref, (copy) => void (copy.pricing.rates.withheld = [])).found;
+      expect(fields(dropped)).toContain("pricing.rates.withheld");
+      expect(dropped.some((item) => item.field?.startsWith("rule ") && item.api.startsWith("no withheld meter"))).toBe(true);
+      // A figure the page cannot state served as a number: the meter the API withholds, priced.
+      const meter = held.pricing.rates.other.findIndex((item) => item.rates.some((rate) => rate.value === null));
+      const priced = changed(data, ref, (copy) => void copy.pricing.rates.other[meter]!.rates.forEach((rate) => void (rate.value ??= 1))).found;
+      expect(priced.some((item) => item.field?.startsWith("request ") && item.api === "1"), JSON.stringify(priced)).toBe(true);
+    });
+
+    it("(d) a cache read rate, a cache write rate and a cache write lifetime", () => {
+      const standard = row(neon, { service_tier: "standard" });
+      const read = changed(data, neon, (copy) => void (copy.pricing.rates.text[standard]!.value!.cache_read = 0.3)).found;
+      expect(read).toContainEqual({ ref: neon, quantity: "price", field: `pricing.rates.text[${standard}] {"service_tier":"standard"} cache_read`, page: "0.15", api: "0.3" });
+      expect(fields(read)).toEqual(expect.arrayContaining(["rendered rates table Cache read / 1M tokens", 'request {"service_tier":"standard","batch":false,"region":"global","input_tokens":0,"cache_hint":"none"} text.cache_read']));
+
+      const opus = "anthropic/claude-opus-5-5";
+      const rows = reading(opus).pricing.rates.text;
+      const first = rows.findIndex((item) => item.value?.cache_write["1h"] !== undefined && item.value.cache_write["1h"] !== null);
+      const hour = rows[first]!.value!.cache_write["1h"]!;
+      const write = changed(data, opus, (copy) => void (copy.pricing.rates.text[first]!.value!.cache_write["1h"] = hour + 1)).found;
+      expect(write).toContainEqual(expect.objectContaining({ field: `pricing.rates.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, page: String(hour), api: String(hour + 1) }));
+      expect(fields(write).some((field) => field.startsWith("request ") && field.endsWith("text.cache_write (1h)"))).toBe(true);
+      // The lifetime renamed: an hour's write price served as two hours'.
+      const renamed = changed(data, opus, (copy) => void copy.pricing.rates.text.forEach((item) => {
+        if (!item.value || !Object.hasOwn(item.value.cache_write, "1h")) return;
+        item.value.cache_write["2h"] = item.value.cache_write["1h"]!;
+        delete item.value.cache_write["1h"];
+      })).found;
+      expect(fields(renamed)).toEqual(expect.arrayContaining([`pricing.rates.text[${first}] ${JSON.stringify(rows[first]!.when)} cache_write["1h"]`, "rendered rates table Cache write (1 h lifetime) / 1M tokens"]));
+    });
+
+    it("(e) a figure the page prints that is not the API's: the price answer, the table of rates and a conditional rate", () => {
+      const answer = changed(data, neon, () => {}, (summary) => void (summary.price_out = 16));
+      expect(answer.found).toEqual(expect.arrayContaining([
+        { ref: neon, quantity: "price", field: "rendered price tile output", page: "16", api: "15" },
+        { ref: neon, quantity: "price", field: "rendered price answer output", page: "16", api: "15" },
+      ]));
+      expect(changed(data, neon, () => {}, (summary) => void (summary.price_out = 16), {}).found).toEqual([]);
+
+      const table = changed(data, neon, () => {}, (summary) => void (summary.price_at_publication.rates.find((rate) => rate.meter === "text.input")!.amount = 4)).found;
+      expect(table).toContainEqual({ ref: neon, quantity: "price", field: "rendered rates table Input / 1M tokens", page: "4", api: "3" });
+
+      const line = changed(data, neon, () => {}, (summary) => {
+        const rule = summary.pricing.rules!.find((one) => one.id === "cost.multipliers[2].factor.text")!;
+        rule.resulting_rates!.find((rate) => rate.meter === "text.output")!.amount = 15;
+      }).found;
+      expect(line).toContainEqual({ ref: neon, quantity: "price", field: 'rendered conditional rate "Batch request" Output at {"service_tier":"standard","batch":true,"region":"global","input_tokens":0,"cache_hint":"none"}', page: "15", api: "7.5" });
+    });
   });
 });

@@ -3,6 +3,12 @@
 // with the same source and the same date: the context window and the maximum output (`limits`, `limit_notes`), the
 // price (`pricing.stamp`), and the two cache lifetimes (the short and the long profile's `rely_on_s` and `stamp`).
 //
+// The price is the same rate by rate, not only by its source and date (scripts/lib/price-parity.ts, RRC-01/02): given
+// the publication time, the reading's `pricing` is, row for row, what the page's own entry compiles to; the page's own
+// rules give at every request (batch or not, each service tier, region, context threshold, cache write lifetime, dated
+// change) the price the API's tables give; and the figures the rendered entry page prints are the API's at the
+// request each stands for. A source and a date alone are not the same price: a rate of 7.5 served as 15 is a difference.
+//
 // One difference is allowed, by rule, and it is labelled where it is: a limit the page leaves Unknown (no source states
 // one) that the reading fills from the provider's own model listing, its note's source `listing` and the listing's date
 // (src/core/v2/entries.ts). A listing is not a source of a safe value. Nothing else: no entry, provider or source is
@@ -10,21 +16,26 @@
 // says "No cache" (a 0 stated by a source other than a measurement) is a reading with `cache.support` "no", and back.
 //
 // Pure: it reads the summaries and the readings it is given. Run by tests/page-api-parity.test.ts over a fixture's
-// publication and, where `npm run data` has run, over every entry of the published dataset.
+// publication and, where `npm run data` has run, over every entry of the published dataset; and by
+// `npm run compare:readings` over a built publication.
 import type { Summary } from "../../src/core/entries.ts";
 import type { SafeValue } from "../../src/core/safe.ts";
 import type { ReadingJSON } from "../../src/core/v2/contract.ts";
+import { billingDifference, emptyPriceParity, priceValueDifferences, pricingDifferences, renderedPriceDifferences, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
+
+export { pagePricing, type PriceParity, type PricePage, type ReadingPricing } from "./price-parity.ts";
 
 type Reading = ReadingJSON["readings"][number];
 export const PARITY_QUANTITIES = ["input_window", "max_output", "price", "cache_short", "cache_long"] as const;
 export type ParityQuantity = (typeof PARITY_QUANTITIES)[number];
 
-/** One place where the page and the API differ, in words. */
+/** One place where the page and the API differ, in words. `field` names where, for a price: a row, a request, a figure. */
 export interface ParityDifference {
   ref: string;
   quantity: ParityQuantity | "entry";
   page: string;
   api: string;
+  field?: string;
 }
 
 /** A limit the reading fills from the provider's model listing where the page has no safe value: the one difference allowed. */
@@ -44,9 +55,26 @@ export interface ParityReport {
   listing: ListingFallback[];
   /** The entries the page says "No cache" for, each a reading with cache.support "no". */
   no_cache: number;
+  /** The price rate by rate (scripts/lib/price-parity.ts): what was compared, and each allowed null, counted. */
+  price: PriceParity;
   /** Every other difference: none is allowed. */
   differences: ParityDifference[];
 }
+
+/** What the price is compared with beyond its source and date. Left out: its source and date alone. */
+export interface ParityOptions {
+  /** The publication time (`generated_at`): the instant the requests are made at. Without it no rate is compared. */
+  generatedAt?: string;
+  /** Per ref, the `pricing` the page's own entry compiles to (`pagePricing`): the reading's must be it, row for row. */
+  pricing?: ReadonlyMap<string, ReadingPricing>;
+  /** The entry's page as it is rendered (src/core/render/entry.ts), given its reading: its printed figures are read back. */
+  page?: (summary: PageSummary, reading: Reading) => string | null;
+}
+
+/** A summary as the checks read it: the five safe values, and where it has them, the price the page prints. */
+export type PageSummary = Pick<Summary, "ref" | "safe"> & Partial<Omit<PricePage, "ref">>;
+const pricedPage = (summary: PageSummary): summary is PageSummary & PricePage =>
+  summary.pricing !== undefined && summary.access !== undefined && summary.request_controls !== undefined && summary.price_in !== undefined && summary.price_out !== undefined;
 
 const said = (value: number | null, source: string | null, date: string | null): string => `${value === null ? "Unknown" : value} (${source ?? "no source"}, ${date ?? "no date"})`;
 
@@ -57,9 +85,9 @@ const noCacheWords = (safe: SafeValue): boolean => safe.value === 0 && safe.sour
  * Compares every entry reading of `providers` (the `data` of each /api/v2/readings/<provider>) with the summary of the
  * same entry (`summaries`, by ref). An entry with no reading, or a reading with no entry, is a difference.
  */
-export function pageApiParity(summaries: ReadonlyMap<string, Pick<Summary, "ref" | "safe">>, providers: readonly ReadingJSON[]): ParityReport {
-  const report: ParityReport = { entries: 0, same: { input_window: 0, max_output: 0, price: 0, cache_short: 0, cache_long: 0 }, listing: [], no_cache: 0, differences: [] };
-  const differ = (ref: string, quantity: ParityDifference["quantity"], page: string, api: string): void => void report.differences.push({ ref, quantity, page, api });
+export function pageApiParity(summaries: ReadonlyMap<string, PageSummary>, providers: readonly ReadingJSON[], options: ParityOptions = {}): ParityReport {
+  const report: ParityReport = { entries: 0, same: { input_window: 0, max_output: 0, price: 0, cache_short: 0, cache_long: 0 }, listing: [], no_cache: 0, price: emptyPriceParity(), differences: [] };
+  const differ = (ref: string, quantity: ParityDifference["quantity"], page: string, api: string, field?: string): void => void report.differences.push({ ref, quantity, page, api, ...(field ? { field } : {}) });
   const seen = new Set<string>();
   for (const provider of providers) {
     for (const reading of provider.readings) {
@@ -75,8 +103,10 @@ export function pageApiParity(summaries: ReadonlyMap<string, Pick<Summary, "ref"
       compareLimits(report, ref, summary, reading, differ);
       const price = summary.safe.price;
       const stamp = reading.pricing.stamp;
-      if (price.source === stamp.source && price.date === stamp.date) report.same.price += 1;
-      else differ(ref, "price", `${price.source ?? "no source"}, ${price.date ?? "no date"}`, `pricing.stamp ${stamp.source ?? "no source"}, ${stamp.date ?? "no date"}`);
+      const before = report.differences.length;
+      if (price.source !== stamp.source || price.date !== stamp.date) differ(ref, "price", `${price.source ?? "no source"}, ${price.date ?? "no date"}`, `pricing.stamp ${stamp.source ?? "no source"}, ${stamp.date ?? "no date"}`);
+      comparePrice(report, summary, reading, options, differ);
+      if (report.differences.length === before) report.same.price += 1;
       compareLifetimes(report, ref, summary, reading, differ);
     }
   }
@@ -84,7 +114,32 @@ export function pageApiParity(summaries: ReadonlyMap<string, Pick<Summary, "ref"
   return report;
 }
 
-type Differ = (ref: string, quantity: ParityDifference["quantity"], page: string, api: string) => void;
+type Differ = (ref: string, quantity: ParityDifference["quantity"], page: string, api: string, field?: string) => void;
+
+/**
+ * The price rate by rate (scripts/lib/price-parity.ts): the reading's pricing against the page entry's compiled one,
+ * the page's rules against the API's tables at every request, and the rendered page's figures against the API's.
+ */
+function comparePrice(report: ParityReport, summary: PageSummary, reading: Reading, options: ParityOptions, differ: Differ): void {
+  const ref = summary.ref;
+  const expected = options.pricing?.get(ref);
+  if (options.pricing) {
+    if (!expected) differ(ref, "price", "no compiled pricing for the entry", "a reading's pricing", "pricing");
+    else {
+      const found = pricingDifferences(expected, reading.pricing);
+      if (found.length === 0) report.price.tables += 1;
+      for (const item of found) differ(ref, "price", item.page, item.api, item.field);
+    }
+  }
+  if (options.generatedAt === undefined || !pricedPage(summary)) return;
+  const billing = billingDifference(summary, reading);
+  if (billing) differ(ref, "price", billing.page, billing.api, billing.field);
+  for (const item of priceValueDifferences(summary, reading, options.generatedAt, (category) => void (report.price[category] += 1))) differ(ref, "price", item.page, item.api, item.field);
+  const html = options.page?.(summary, reading);
+  if (!html) return;
+  report.price.rendered += 1;
+  for (const item of renderedPriceDifferences(html, summary, reading, options.generatedAt, () => void (report.price.figures += 1))) differ(ref, "price", item.page, item.api, item.field);
+}
 
 function compareLimits(report: ParityReport, ref: string, summary: Pick<Summary, "safe">, reading: Reading, differ: Differ): void {
   for (const quantity of ["input_window", "max_output"] as const) {

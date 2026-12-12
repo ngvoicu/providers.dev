@@ -2,7 +2,13 @@
 // `adds: null` (unknownRewrite) semantics, and optionally a local built `data/published/v2` snapshot.
 // Sends no model request, reads no credentials, uses Cache-Control: no-cache and zero unknown query params.
 //
-//   npm run compare:readings -- [--api <url>] [--dir <v2-dir> | --built] [--against <v2-dir>] [--json <file>]
+// With the entry pages of a built publication (`--built`, a `--dir` inside one, or `--page <published-dir>`), every
+// entry's price is compared with its page rate by rate, not only at the base request (scripts/lib/price-parity.ts):
+// the reading's tables against what the page's own entry compiles to, the page's rules against the API's tables at
+// every request (batch or not, each service tier, region, context threshold, cache write lifetime, dated change), and
+// the figures the rendered entry page prints, with the five safe values and their sources and dates.
+//
+//   npm run compare:readings -- [--api <url>] [--dir <v2-dir> | --built] [--against <v2-dir>] [--page <published-dir>] [--json <file>]
 import { writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { isDeepStrictEqual, parseArgs } from "node:util";
@@ -13,6 +19,8 @@ import { evaluateReading, type ModelReading } from "../src/core/v2/readings.ts";
 import { normalizeFacts } from "../src/core/v2/rules.ts";
 import { observeCacheBody } from "../src/core/v2/wire-facts.ts";
 import { fetchV2Answers, loadV2Published, type V2Answers } from "./lib/clients-check/answers.ts";
+import { pageApiParity, type PriceParity } from "./lib/page-api-parity.ts";
+import { isPagePublication, readPagePublication } from "./lib/page-publication.ts";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
 const { values: args } = parseArgs({
@@ -21,13 +29,14 @@ const { values: args } = parseArgs({
     dir: { type: "string" },
     built: { type: "boolean", default: false },
     against: { type: "string" },
+    page: { type: "string" },
     json: { type: "string" },
   },
 });
 const log = (line: string) => process.stderr.write(`${line}\n`);
 
 interface Difference {
-  scope: "examples" | "entries" | "adds_null" | "against";
+  scope: "examples" | "entries" | "adds_null" | "against" | "page";
   target: string;
   field: string;
   expected: unknown;
@@ -124,7 +133,7 @@ async function main(): Promise<number> {
   );
 
   const differences: Difference[] = [];
-  const counts = { examples: 0, entries: 0, adds_null: 0, against: 0 };
+  const counts = { examples: 0, entries: 0, adds_null: 0, against: 0, page: 0 };
   const push = (diff: Difference) => {
     counts[diff.scope] += 1;
     if (differences.length < 50) differences.push(diff);
@@ -175,6 +184,7 @@ async function main(): Promise<number> {
       ["price.input", summary.price.input, input],
       ["price.output", summary.price.output, output],
       ["price.basis", summary.price.basis, basis],
+      ["price.conditional", summary.price.conditional, [...reading.pricing.billing, ...reading.pricing.rates.text, ...reading.pricing.rates.other.flatMap(({ rates }) => rates)].some(({ when }) => Object.keys(when).length > 0)],
       ["source_conflicts", summary.source_conflicts, reading.source_conflicts],
       ["client_drift", summary.client_drift, reading.client_drift],
     ];
@@ -205,7 +215,22 @@ async function main(): Promise<number> {
     againstProviders = compareAgainst(answers.readings, baseline.readings, push);
   }
 
-  const totalDifferences = counts.examples + counts.entries + counts.adds_null + counts.against;
+  // The entry pages: every entry's price, rate by rate, at every request, and every figure its page prints.
+  const pageDir = args.page ? resolve(args.page) : sourceDir && isPagePublication(dirname(sourceDir)) ? dirname(sourceDir) : undefined;
+  let page: { entries: number; price: PriceParity } | null = null;
+  if (pageDir) {
+    if (!isPagePublication(pageDir)) throw new Error(`${pageDir} is not a built publication with entry pages (bundle, v2, site/data/entries)`);
+    const pages = readPagePublication(pageDir);
+    if (pages.dataset_version !== answers.meta.dataset_version || pages.generated_at !== answers.meta.generated_at) {
+      push({ scope: "page", target: pageDir, field: "dataset", expected: `${pages.dataset_version} of ${pages.generated_at}`, got: `${answers.meta.dataset_version} of ${answers.meta.generated_at}` });
+    } else {
+      const parity = pageApiParity(pages.summaries, answers.readings, pages.options);
+      page = { entries: parity.entries, price: parity.price };
+      for (const item of parity.differences) push({ scope: "page", target: item.ref, field: `${item.quantity}${item.field ? ` ${item.field}` : ""}`, expected: item.page, got: item.api });
+    }
+  }
+
+  const totalDifferences = counts.examples + counts.entries + counts.adds_null + counts.against + counts.page;
   const report = {
     api_version: answers.api_version,
     contract_version: answers.meta.contract_version,
@@ -224,7 +249,9 @@ async function main(): Promise<number> {
       entries: answers.entries.length,
       adds_null: addsNullChecked,
       against_providers: againstProviders,
+      page_entries: page?.entries ?? 0,
     },
+    page: page?.price ?? null,
     differences: totalDifferences,
     by_scope: counts,
     first: differences,
@@ -238,6 +265,10 @@ async function main(): Promise<number> {
   console.log(`  entries:  ${answers.entries.length} summaries vs readings, ${counts.entries} differences`);
   console.log(`  adds:null ${addsNullChecked} retention-controlled entries checked, ${counts.adds_null} differences`);
   if (args.against) console.log(`  against:  ${againstProviders} providers compared, ${counts.against} differences`);
+  if (page) {
+    const { price } = page;
+    console.log(`  page:     ${page.entries} entry pages vs readings, rate by rate: ${price.tables} pricing tables as the page's entry compiles them; ${price.requests} charges at a request (${price.same} the same, allowed nulls: ${price.withheld} withheld, ${price.not_requestable} not requestable on a login, ${price.tier_unstated} tier no rule names, ${price.introductory} before an introductory list day, ${price.unstated} unstated on both, ${price.unordered} unordered); ${price.figures} printed figures on ${price.rendered} rendered pages; ${counts.page} differences`);
+  } else if (pageDir) console.log(`  page:     ${counts.page} differences`);
   console.log(`total differences: ${totalDifferences}`);
   for (const one of differences) {
     console.log(`difference [${one.scope}] ${one.target} · ${one.field}: expected ${JSON.stringify(one.expected)}, got ${JSON.stringify(one.got)}`);
