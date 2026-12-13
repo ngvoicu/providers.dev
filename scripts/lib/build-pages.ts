@@ -28,6 +28,7 @@ import { loadDevinPageCheck } from "./devin-check.ts";
 import { loadCacheReasons } from "./proof-cache.ts";
 import { articleRecords } from "./article-drafts.ts";
 import { publishedData } from "./bundle-files.ts";
+import { deadEntryLinks, linkAddress } from "./entry-links.ts";
 
 /** Public files from data/published/site/ still linked by live pages (licences and working-day benchmark JSON). */
 const PLACED_SITE_DATA = ["data/LICENSE-models.dev.txt", "data/LICENSE-pi.txt", "data/benchmarks"] as const;
@@ -132,11 +133,15 @@ function removeArticlePages(dist: string): void {
 /**
  * The headers of the files, for Cloudflare's file layer: one rule per family, the dataset version on its pages and no
  * publication time. `drafts` are the slugs of the drafts a build made with drafts holds: not to be indexed, should
- * such a build ever be served.
+ * such a build ever be served. `htmlAtMd` are the addresses of the entry pages that end in `.md` (an entry whose id
+ * does): the twin rule matches them, and each gets a rule that gives its page back its own type.
  */
-export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = [], workdayListed: boolean = WORKDAY_LISTED): string {
+export function headersFile(meta: Meta, site: string = SITE, drafts: readonly string[] = [], workdayListed: boolean = WORKDAY_LISTED, htmlAtMd: readonly string[] = []): string {
   // No publication time: a built file, and the headers of its family, change only when the data does.
   const page = ["  Cache-Control: public, max-age=300, stale-while-revalidate=3600", `  X-Dataset-Version: ${meta.dataset_version}`];
+  // A markdown twin says its charset, as RFC 7763 asks of text/markdown: the file layer sends the type alone, and
+  // nosniff stops a reader from guessing. The same line as the feed's, on each twin rule.
+  const twin = "  Content-Type: text/markdown; charset=utf-8";
   return [
     "/*",
     "  X-Content-Type-Options: nosniff",
@@ -146,14 +151,22 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     ...["/entries/*", "/providers/*", "/models/*"].flatMap((family) => [family, ...page]),
     "/entries/*.md",
     `  Link: <${site}/entries/:splat>; rel="canonical"`,
+    twin,
     "/providers/index.html.md",
     `  Link: <${site}/providers/>; rel="canonical"`,
+    twin,
     "/models/index.html.md",
     `  Link: <${site}/models/>; rel="canonical"`,
+    twin,
     "/providers/:id/index.html.md",
     `  Link: <${site}/providers/:id/>; rel="canonical"`,
+    twin,
     "/models/:lab/:model/index.html.md",
     `  Link: <${site}/models/:lab/:model/>; rel="canonical"`,
+    twin,
+    // Cloudflare applies the matching rules in this order: the first to set a header replaces the file's own, a later
+    // one appends to it, and `! name` removes it. A page at a `.md` address removes the twin's type, then sets its own.
+    ...htmlAtMd.flatMap((address) => [address, "  ! Content-Type", "  Content-Type: text/html; charset=utf-8"]),
     // The articles: authored text, the same whatever the dataset. The feed says what it is; a twin names its page.
     "/articles/*",
     "  Cache-Control: public, max-age=300, stale-while-revalidate=3600",
@@ -161,8 +174,10 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     "  Content-Type: application/atom+xml; charset=utf-8",
     "/articles/index.html.md",
     `  Link: <${site}/articles/>; rel="canonical"`,
+    twin,
     "/articles/:slug/index.html.md",
     `  Link: <${site}/articles/:slug/>; rel="canonical"`,
+    twin,
     ...drafts.flatMap((slug) => [`${articleHref(slug)}*`, "  X-Robots-Tag: noindex"]),
     // The working-day benchmark: pages of the data, like the three families. A twin names its page. While the
     // benchmark is not listed (WORKDAY_LISTED), no file under it is to be indexed: the pages and their twins.
@@ -171,10 +186,13 @@ export function headersFile(meta: Meta, site: string = SITE, drafts: readonly st
     ...(workdayListed ? [] : ["  X-Robots-Tag: noindex"]),
     `${WORKDAY}index.html.md`,
     `  Link: <${site}${WORKDAY}>; rel="canonical"`,
+    twin,
     `${WORKDAY_METHOD}index.html.md`,
     `  Link: <${site}${WORKDAY_METHOD}>; rel="canonical"`,
+    twin,
     `${WORKDAY}runs/:run/index.html.md`,
     `  Link: <${site}${WORKDAY}runs/:run/>; rel="canonical"`,
+    twin,
     "",
   ].join("\n");
 }
@@ -262,6 +280,12 @@ export async function buildPages(options: BuildPagesOptions): Promise<BuildPages
   // Without the publication's time, which the Worker writes in when it passes the file through.
   write("llms.txt", withoutPublication(await llms(api, articles, options.workdayListed ?? WORKDAY_LISTED), deps.meta));
   write(ARTICLES_FEED.slice(1), atomFeed(articles, SITE));
-  write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug), options.workdayListed ?? WORKDAY_LISTED));
+  const htmlAtMd = pages.filter((page) => page.address.startsWith("/entries/") && page.address.endsWith(".md")).map((page) => page.address);
+  write("_headers", headersFile(deps.meta, SITE, articles.filter((article) => article.draft).map((article) => article.slug), options.workdayListed ?? WORKDAY_LISTED, htmlAtMd));
+  // No file links an entry page that is not built, an address that answers 404 (scripts/lib/entry-links.ts), but a page
+  // left out because another has its address: the build warns of it, and /api/v1/meta lists it (page-address-taken).
+  const leftOut = new Set(taken.map((item) => item.address));
+  const dead = deadEntryLinks(dist).filter((link) => !leftOut.has(linkAddress(link.href)));
+  if (dead.length > 0) throw new Error(`${dead.length} link${dead.length === 1 ? "" : "s"} to an entry page that is not built: ${dead.slice(0, 10).map((link) => `${link.href} in ${link.file}`).join("; ")}${dead.length > 10 ? "; …" : ""}`);
   return { pages: pages.length, twins, sitemaps: sitemaps.size, taken, seconds: (performance.now() - started) / 1000, peak_mb: process.resourceUsage().maxRSS / 1024 };
 }

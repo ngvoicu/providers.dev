@@ -36,6 +36,12 @@ export interface EntryView {
    * what they read, without this entry's values.
    */
   usedBy?: UsedBy;
+  /**
+   * Where the entry's Inherited from links (src/core/pages.ts): the page of the entry it inherits from, or of that
+   * entry's model, whichever is built. Null or left out: the id as text, no link. A link never names a page that is
+   * not built.
+   */
+  inheritedHref?: string | null;
 }
 
 /** Default explanation under each safe quantity's label. */
@@ -233,7 +239,7 @@ export function entryHtml(view: EntryView): string {
       <tr><th scope="row">Catalog records<div class="hint">The catalogs that list this entry, each with the day its record last changed</div></th><td>${sources}</td></tr>
       <tr><th scope="row">Inherited from</th><td>${
         extension.inherited
-          ? `<a href="${e(entryHref(extension.inherited.from))}"><code>${e(extension.inherited.from)}</code></a><div class="hint">${extension.inherited.fields.map((field) => `<code>${e(field)}</code>`).join(", ")}</div>`
+          ? `${view.inheritedHref ? `<a href="${e(view.inheritedHref)}"><code>${e(extension.inherited.from)}</code></a>` : `<code>${e(extension.inherited.from)}</code>`}<div class="hint">${extension.inherited.fields.map((field) => `<code>${e(field)}</code>`).join(", ")}</div>`
           : muted("Not inherited")
       }</td></tr>
       <tr><th scope="row">Corrections</th><td>${

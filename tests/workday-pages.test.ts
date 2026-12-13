@@ -188,7 +188,8 @@ describe("the working-day benchmark's pages, on run 1", () => {
   it("gives the pages' files the pages' headers", () => {
     const headers = readFileSync(join(root, "_headers"), "utf8");
     expect(headers).toContain("/benchmarks/*\n  Cache-Control: ");
-    expect(headers).toContain(`${WORKDAY}runs/:run/index.html.md\n  Link: <${SITE}${WORKDAY}runs/:run/>; rel="canonical"`);
+    expect(headers).toContain(`${WORKDAY}runs/:run/index.html.md\n  Link: <${SITE}${WORKDAY}runs/:run/>; rel="canonical"\n  Content-Type: text/markdown; charset=utf-8\n`);
+    for (const twin of [WORKDAY, WORKDAY_METHOD]) expect(headers).toContain(`${twin}index.html.md\n  Link: <${SITE}${twin}>; rel="canonical"\n  Content-Type: text/markdown; charset=utf-8\n`);
   });
 
   it("once the benchmark is listed, names the pages in the sitemaps and in llms.txt", async () => {

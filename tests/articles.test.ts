@@ -280,7 +280,11 @@ describe("the section with two articles and, in a build made with drafts, a draf
     expect((await ask("/articles/nothing-here/")).status).toBe(404);
     // The compiled records are the build's, never an address of the site.
     expect((await ask(`${ARTICLES_COMPILED}/a-working-day.json`)).status).toBe(404);
-    expect(readFileSync(join(site, "_headers"), "utf8")).toBe(headersFile(meta, "https://providers.dev", ["not-yet"]));
+    const headers = readFileSync(join(site, "_headers"), "utf8");
+    expect(headers).toBe(headersFile(meta, "https://providers.dev", ["not-yet"]));
+    // Each twin rule says the twin's charset (RFC 7763), as the feed's rule does; a draft's rule sends no type.
+    expect(headers).toContain('/articles/index.html.md\n  Link: <https://providers.dev/articles/>; rel="canonical"\n  Content-Type: text/markdown; charset=utf-8\n');
+    expect(headers).toContain('/articles/:slug/index.html.md\n  Link: <https://providers.dev/articles/:slug/>; rel="canonical"\n  Content-Type: text/markdown; charset=utf-8\n/articles/not-yet/*\n  X-Robots-Tag: noindex\n/');
   });
 
   it("drops the page of an article that is gone when the site is built again, and leaves an article's pictures", async () => {

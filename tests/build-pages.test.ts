@@ -3,17 +3,20 @@
 // each answered at its address with its file; the not-found page, the sitemaps, llms.txt and _headers; a page whose address
 // another has, left out and listed in /api/v1/meta; and two builds of one dataset at two instants, the same page files.
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { beforeAll, describe, expect, it } from "vitest";
 import { headersFile } from "../scripts/lib/build-pages.ts";
+import { deadEntryLinks, linkAddress } from "../scripts/lib/entry-links.ts";
 import { withoutPublication, withPublication } from "../src/core/llms.ts";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
-import { FIXED_PAGES } from "../src/core/crawl.ts";
+import { ARTICLES_FEED } from "../src/core/articles.ts";
+import { FIXED_PAGES, SITE, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import type { Index } from "../src/core/entries.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { pageFiles, sitePages, takenIssues } from "../src/core/site-files.ts";
 import { v2Generation } from "../src/core/v2/routes.ts";
+import { WORKDAY, WORKDAY_METHOD } from "../src/core/workday-view.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, summaryOf, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
 
@@ -49,8 +52,10 @@ let site: string;
 let index: Index;
 let meta: Meta;
 
+let first: string;
+
 beforeAll(async () => {
-  const first = await published(FIRST);
+  first = await published(FIRST);
   site = tempDataDir();
   const report = await buildSite(first, site, { now: () => new Date(FIRST) });
   expect(report.seconds).toBeGreaterThan(0);
@@ -151,10 +156,32 @@ describe("the built site", () => {
     expect(await llms.text()).toBe(withPublication(stored, meta));
     expect(withoutPublication(withPublication(stored, meta), meta)).toBe(stored);
     const headers = readFileSync(join(site, "_headers"), "utf8");
-    expect(headers).toBe(headersFile(meta));
+    // The fixture's entry lab/model-0.md has its page at an address the twin rule matches: a rule gives it back its type.
+    expect(headers).toBe(headersFile(meta, SITE, [], WORKDAY_LISTED, ["/entries/provider-00/lab/model-0.md"]));
     expect(headers).toContain(`/entries/*\n  Cache-Control: public, max-age=300, stale-while-revalidate=3600\n  X-Dataset-Version: ${meta.dataset_version}\n/`);
     expect(headers).not.toContain("X-Dataset-Generated-At");
     expect(headers).toContain('/entries/*.md\n  Link: <https://providers.dev/entries/:splat>; rel="canonical"\n');
+    // Every markdown twin served as a file says its charset (RFC 7763), in the feed's form: each of the ten twin rules
+    // carries the line. The fixture's entry lab/model-0.md has its page at an address the twin rule matches: a rule of its
+    // own, after the twin rule, gives the page back its type. No other rule sends a type but the feed's.
+    const rules = headers.split(/\n(?=\/)/).map((block) => block.split("\n"));
+    const page = "/entries/provider-00/lab/model-0.md";
+    const twins = rules.filter(([path]) => path!.endsWith(".md") && path !== page);
+    expect(twins.map(([path]) => path)).toEqual([
+      "/entries/*.md", "/providers/index.html.md", "/models/index.html.md", "/providers/:id/index.html.md", "/models/:lab/:model/index.html.md",
+      "/articles/index.html.md", "/articles/:slug/index.html.md", `${WORKDAY}index.html.md`, `${WORKDAY_METHOD}index.html.md`, `${WORKDAY}runs/:run/index.html.md`,
+    ]);
+    for (const [path, ...lines] of twins) expect([path, lines.filter((line) => line.startsWith("  Content-Type:"))]).toEqual([path, ["  Content-Type: text/markdown; charset=utf-8"]]);
+    expect(rules.filter(([path]) => path === page)).toEqual([[page, "  ! Content-Type", "  Content-Type: text/html; charset=utf-8"]]);
+    expect(headers.indexOf(`\n${page}\n`)).toBeGreaterThan(headers.indexOf("\n/entries/*.md\n"));
+    expect(rules.filter(([path, ...lines]) => !path!.endsWith(".md") && lines.some((line) => line.startsWith("  Content-Type:"))).map(([path]) => path)).toEqual([ARTICLES_FEED]);
+    // As Cloudflare's file layer applies the rules (tests/edge.ts): the page at a .md address is HTML, a twin markdown.
+    const served = edge(site);
+    for (const [path, type] of [[page, "text/html; charset=utf-8"], [`${page}.md`, "text/markdown; charset=utf-8"], ["/entries/provider-00/lab/model-2.md", "text/markdown; charset=utf-8"]]) {
+      const answer = await served.fetch(new Request(`https://providers.dev${path}`));
+      expect([path, answer.status, answer.headers.get("Content-Type")]).toEqual([path, 200, type]);
+    }
+    expect(headers).toContain('/entries/*.md\n  Link: <https://providers.dev/entries/:splat>; rel="canonical"\n  Content-Type: text/markdown; charset=utf-8\n/providers/index.html.md\n');
     expect(headers.split("\n").filter((line) => line.startsWith("/")).length).toBeLessThanOrEqual(100);
   });
 
@@ -259,3 +286,42 @@ it("keeps every untouched entry, provider, and model page plus twin byte-stable 
   expect(readFileSync(join(firstSite, "index.html")).equals(readFileSync(join(secondSite, "index.html")))).toBe(false);
   expect(readFileSync(join(firstSite, "index.html.md")).equals(readFileSync(join(secondSite, "index.html.md")))).toBe(false);
 }, 120_000);
+
+// The build's check (scripts/lib/entry-links.ts): no file of the built site links an entry page that is not built, an
+// address that answers 404. It reads every page and twin, links in HTML and in markdown, the site's address in full or not.
+describe("the links to entry pages", () => {
+  it("finds each link to an entry no file answers, in a page and in a twin, and passes the built ones", () => {
+    const dist = tempDataDir();
+    const put = (file: string, text: string): void => {
+      mkdirSync(dirname(join(dist, file)), { recursive: true });
+      writeFileSync(join(dist, file), text);
+    };
+    for (const file of ["entries/p/lab/model.html", "entries/p/lab/model.md", "entries/p/it's.html", "entries/p/a (b).html", "models/lab/model/index.html"]) put(file, "");
+    put("index.html", [
+      '<a href="/entries/p/lab/model">built</a>', '<a href="/entries/p/lab/model?format=markdown#price">built</a>',
+      '<link rel="alternate" href="https://providers.dev/entries/p/lab/model.md">', '<a href="/entries/p/it&#39;s">built</a>',
+      '<a href="/models/lab/model/">a model</a>', '<a href="/api/v2/entries/p/gone">the API</a>',
+      '<a href="/entries/p/gone">not built</a>', '<a href="/entries/p/LAB/model">not built: another case</a>', '<a href="/entries/p/gone">twice</a>',
+    ].join(""));
+    put("index.html.md", "[built](https://providers.dev/entries/p/lab/model) [built](<https://providers.dev/entries/p/a%20(b)>) [not built](https://providers.dev/entries/p/gone.md) [not built](</entries/p/c (d)>) `GET /api/v2/entries/p/gone`");
+    put("data/x.json", '{"href":"/entries/p/gone"}');
+    expect(deadEntryLinks(dist)).toEqual([
+      { file: "index.html", href: "/entries/p/gone" },
+      { file: "index.html", href: "/entries/p/LAB/model" },
+      { file: "index.html.md", href: "https://providers.dev/entries/p/gone.md" },
+      { file: "index.html.md", href: "/entries/p/c (d)" },
+    ]);
+  });
+
+  it("passes the built site but for the page left out, and stops a build where a file links any other entry page that is not built", async () => {
+    // model-3's page is left out (Model-3 has its file on a disk that does not keep case): the build warns of it, and
+    // the pages that list the entry still link it. Nothing else.
+    expect(sitePages(index).taken.filter((item) => item.kind === "page").map((item) => item.address)).toEqual(["/entries/provider-00/model-1.html", "/entries/provider-00/model-3"]);
+    expect([...new Set(deadEntryLinks(site).map((link) => linkAddress(link.href)))]).toEqual(["/entries/provider-00/model-3"]);
+    expect(readFileSync(join(site, "entries", "added-login", "lab", "model-2.html"), "utf8")).toContain('<a href="/entries/provider-00/lab/model-2"><code>provider-00/lab/model-2</code></a>');
+    const planted = tempDataDir();
+    mkdirSync(join(planted, "docs", "planted"), { recursive: true });
+    writeFileSync(join(planted, "docs", "planted", "index.html"), '<a href="/entries/provider-00/lab/gone">gone</a>');
+    await expect(buildSite(first, planted, { now: () => new Date(FIRST) })).rejects.toThrow("1 link to an entry page that is not built: /entries/provider-00/lab/gone in docs/planted/index.html");
+  }, 120_000);
+});

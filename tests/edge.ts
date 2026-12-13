@@ -6,7 +6,9 @@
 //   (percent-encoding or duplicate slashes) is a 307 to the plain spelling.
 // - `not_found_handling: "none"`: a missing address returns null / empty 404 from the file layer so the edge invokes
 //   the Worker (`servedPage` fetches `/404` by name).
-// - `_headers`: each rule whose path matches adds its headers, `:name` and `:splat` filled in.
+// - `_headers`: each rule whose path matches, in the file's order, removes the headers it names after `! ` and sets
+//   its headers, `:name` and `:splat` filled in; a header an earlier rule set gets the value appended (miniflare's
+//   attachCustomHeaders, the asset worker of workers-shared).
 // A file's ETag is a hash of its bytes, and a request that holds it gets 304; a method other than GET and HEAD gets 405.
 // Written from Cloudflare's pages on static assets and the file layer of Wrangler 4.161.0 (miniflare), not from a
 // deploy (docs/design/static-at-deploy.md, docs/design/dynamic-markdown-twins.md, section 5).
@@ -30,8 +32,8 @@ const TYPES: Record<string, string> = {
 /** What the file layer gives a file that no rule of _headers gives a lifetime. */
 export const FILE_CACHE = "public, max-age=0, must-revalidate";
 
-interface Rule { path: RegExp; headers: [string, string][] }
-/** The rules of a _headers file: a path (with `*` and `:name`), then its headers, indented. */
+interface Rule { path: RegExp; headers: [string, string][]; unset: string[] }
+/** The rules of a _headers file: a path (with `*` and `:name`), then its headers, indented, and `! name` for one it removes. */
 function headerRules(root: string): Rule[] {
   const file = join(root, "_headers");
   if (!existsSync(file)) return [];
@@ -40,7 +42,9 @@ function headerRules(root: string): Rule[] {
     if (line.trim() === "" || line.trim().startsWith("#")) continue;
     if (!/^\s/.test(line)) {
       const source = line.trim().replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "(?<splat>.*)").replace(/:(\w+)/g, "(?<$1>[^/]+)");
-      rules.push({ path: new RegExp(`^${source}$`), headers: [] });
+      rules.push({ path: new RegExp(`^${source}$`), headers: [], unset: [] });
+    } else if (line.trim().startsWith("! ")) {
+      rules.at(-1)?.unset.push(line.trim().slice(2).trim());
     } else {
       const at = line.indexOf(":");
       rules.at(-1)?.headers.push([line.slice(0, at).trim(), line.slice(at + 1).trim()]);
@@ -125,10 +129,19 @@ export function fileLayer(root: string): (request: Request) => Promise<Response>
     }
     if (found) {
       // Read on every request: a build that writes the folder again is what the next request gets.
+      const set = new Set<string>();
       for (const rule of headerRules(root)) {
         const match = rule.path.exec(url.pathname);
         if (!match) continue;
-        for (const [name, value] of rule.headers) headers.set(name, value.replace(/:(\w+)/g, (all, key: string) => match.groups?.[key] ?? all));
+        for (const name of rule.unset) headers.delete(name);
+        for (const [name, raw] of rule.headers) {
+          const value = raw.replace(/:(\w+)/g, (all, key: string) => match.groups?.[key] ?? all);
+          if (set.has(name.toLowerCase())) headers.append(name, value);
+          else {
+            headers.set(name, value);
+            set.add(name.toLowerCase());
+          }
+        }
       }
     }
     return new Response(request.method === "HEAD" || status === 304 ? null : body, { status, headers });

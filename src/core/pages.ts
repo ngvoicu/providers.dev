@@ -27,7 +27,7 @@ import { fillWorkdaySlots, WORKDAY, WORKDAY_DOCUMENT, WORKDAY_METHOD, workdayInd
 import { isRunId, type WorkdayBenchmark, type WorkdayRun, type WorkdayScenario } from "./workday.ts";
 import { WORKDAY_LISTED } from "./crawl.ts";
 import { DOCUMENTS, type CanonicalModel, type CanonicalModelDetail, type Correction, type CacheEvaluationRecord, type Documentation, type Facets, type LimitEvaluationRecord } from "./resources.ts";
-import type { Meta } from "./schema.ts";
+import { NS, type Meta, type ModelExtension } from "./schema.ts";
 import type { DevinPageCheckSnapshot } from "./devin-check.ts";
 import type { EntryJSON, ReadingJSON } from "./v2/contract.ts";
 import { proofDataset } from "./v2/proof-api.ts";
@@ -140,6 +140,20 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   });
+  /**
+   * Where an entry's Inherited from links: the page of the entry it inherits from, where that page is built; else the
+   * page of that entry's model, where built: the canonical id the entry took from it, or the id itself (a lab's own
+   * entry is its own canonical model, src/core/resolve/baseline.ts); else null, no link. An entry the publication does
+   * not list has no page, and a page whose address another has is not built (page-address-taken in /api/v1/meta).
+   */
+  const inheritedHref = async (inherited: { from: string; fields: string[] }, canonicalId: string | null, meta: Meta): Promise<string | null> => {
+    const built = async (href: string, api: string): Promise<boolean> =>
+      !meta.issues.some((issue) => issue.code === "page-address-taken" && issue.target === href) && (await maybe<unknown>(api)) !== null;
+    const entry = entryHref(inherited.from);
+    if (await built(entry, `/api/v1${entry}`)) return entry;
+    const model = modelHref(inherited.fields.includes("canonical_id") && canonicalId !== null ? canonicalId : inherited.from);
+    return (await built(model, `/api/v1${model.slice(0, -1)}`)) ? model : null;
+  };
   /** The working-day benchmark's pages while it is not listed: each says noindex (WORKDAY_LISTED). */
   const hidden: { unlisted?: true } = deps.workdayListed ?? WORKDAY_LISTED ? {} : { unlisted: true };
   /** The names the benchmark's pages print beside its ids: of the entries the catalog holds, and of every provider. */
@@ -221,7 +235,9 @@ function pageMaker(deps: PageDeps): (pathname: string) => Promise<Made> {
         // What the tools that read providers.dev receive for the entry: its reading in /api/v2/readings/<provider>.
         const readings = priced === null ? null : await entryReadings(deps, summary.provider);
         const usedBy: UsedBy | undefined = readings === null ? undefined : { reading: readings.get(summary.model) ?? null };
-        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator, ...(usedBy ? { usedBy } : {}) }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
+        const inherited = (entry[NS] as unknown as ModelExtension).inherited;
+        const inheritedLink = inherited ? await inheritedHref(inherited, summary.canonical_id, meta) : null;
+        view = { ...about, canonical, ...(taken ? { markdown: null } : {}), html: entryHtml({ summary, provider, model: entry, today, promotionNotes: deps.promotionNotes, cache_ages_s: meta.cache_ages_s, pi: meta.pi, calculator, ...(usedBy ? { usedBy } : {}), inheritedHref: inheritedLink }), ld: catalogPage(absolute(canonical), about, { crumbs: [["Providers", absolute("/providers/")], [provider.name, absolute(providerHref(provider.id))], [summary.name, absolute(canonical)]] }) };
       } else if (path === "/evidence") {
         const [corrections, added, cache, measured] = await Promise.all([
           all<Correction>("/api/v1/corrections"),

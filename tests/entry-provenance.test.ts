@@ -11,12 +11,14 @@ import { readBundle } from "../scripts/lib/bundle-files.ts";
 import { fromBundle, summariesOf } from "../src/core/bundle.ts";
 import { CACHE_AGES_S } from "../src/core/cache.ts";
 import type { ProviderSummary, Summary } from "../src/core/entries.ts";
-import type { Today } from "../src/core/format.ts";
+import { entryHref, modelHref, type Today } from "../src/core/format.ts";
 import type { JsonObject } from "../src/core/merge.ts";
+import { renderPage } from "../src/core/pages.ts";
 import { entryHtml } from "../src/core/render/entry.ts";
 import type { Reading } from "../src/core/render/used-by.ts";
 import { otherPriceSummary, otherSources, shortSourceName, TRUST_OF, TRUST_WORDS } from "../src/core/safe-view.ts";
 import type { PriceStatement, SafeValue, SourceValue } from "../src/core/safe.ts";
+import type { Meta } from "../src/core/schema.ts";
 import type { ReadingJSON } from "../src/core/v2/contract.ts";
 import { ROOT } from "./helpers.ts";
 import { initPagesFixture, type PagesFixture } from "./pages-fixtures.ts";
@@ -162,6 +164,53 @@ describe("an entry page's origins, labels and Used by, on a publication", () => 
     expect([...provenance.matchAll(/<th scope="row">([^<]+)/g)].map((match) => match[1])).toEqual(["Context window", "Maximum output", "Price", "Cache lifetime, short", "Cache lifetime, long", "Catalog records", "Inherited from", "Corrections", "Evidence"]);
     expect(text(provenance)).toMatch(/Context window 500,000 tokens models\.dev · \S+ Imported, not checked Only source/);
     expect(text(provenance)).toContain("Price Unknown —");
+  });
+
+  // An added entry can inherit from an entry the publication does not list, whose address answers 404 (two Devin
+  // entries did): Inherited from links that entry's page where it is built, else its model's page, else prints the id.
+  it("links Inherited from to a built page only: the inherited entry's, else its model's, else none, on the page and its twin", async () => {
+    const path = "/entries/added-login/lab/model-2";
+    const from = "provider-00/lab/model-2";
+    const { summary } = (await (await fixture.api(`/api/v1${path}`)).json() as { data: typeof entry }).data;
+    expect(summary.canonical_id).not.toBeNull();
+    const model = modelHref(summary.canonical_id!);
+    expect((await fixture.api(`/api/v1${model.slice(0, -1)}`)).ok).toBe(true);
+    /** The API with some answers taken away (404), and meta naming `taken` as a page whose address another page has. */
+    const without = (gone: string[], taken: string[] = []) => async (asked: string): Promise<Response> => {
+      if (gone.includes(asked)) return new Response("{}", { status: 404 });
+      const answer = await fixture.api(asked);
+      if (asked !== "/api/v1/meta" || taken.length === 0) return answer;
+      const body = await answer.json() as { data: Meta };
+      body.data.issues.push(...taken.map((target) => ({ level: "warning" as const, code: "page-address-taken" as const, target, message: "Not built." })));
+      return Response.json(body);
+    };
+    const row = async (read?: (asked: string) => Promise<Response>): Promise<{ html: string; markdown: string }> => {
+      const page = await renderPage(path, fixture.pageDeps(read));
+      expect(page.status).toBe(200);
+      const html = sectionOf(page.html, "provenance").split('<th scope="row">Inherited from</th>')[1]!.split("</tr>")[0]!;
+      return { html, markdown: page.markdown.split("\n").find((line) => line.startsWith("| Inherited from |"))! };
+    };
+    const linked = (href: string) => ({
+      html: expect.stringContaining(`<a href="${href}"><code>${from}</code></a>`),
+      markdown: expect.stringContaining(`[\`${from}\`](https://providers.dev${href})`),
+    });
+    // Built: the entry's own page.
+    expect(await row()).toEqual(linked(entryHref(from)));
+    // Not listed, or its page not built (another page has its address): its model's page.
+    expect(await row(without([`/api/v1${entryHref(from)}`]))).toEqual(linked(model));
+    expect(await row(without([], [entryHref(from)]))).toEqual(linked(model));
+    // Neither page built: the id as text, no link.
+    for (const read of [without([`/api/v1${entryHref(from)}`, `/api/v1${model.slice(0, -1)}`]), without([], [entryHref(from), model])]) {
+      const { html, markdown } = await row(read);
+      expect(html).toContain(`<code>${from}</code>`);
+      expect(html).not.toContain("<a ");
+      expect(markdown).toContain(`\`${from}\``);
+      expect(markdown).not.toContain("](");
+    }
+    // Rendered with no address given, the id is text too: never a link to an entry that may not be built.
+    const added = (await (await fixture.api(`/api/v1${path}`)).json() as { data: typeof entry }).data;
+    const alone = entryHtml({ summary: added.summary, provider: added.provider, model: added.entry, today, cache_ages_s: CACHE_AGES_S });
+    expect(sectionOf(alone, "provenance").split('<th scope="row">Inherited from</th>')[1]!.split("</tr>")[0]).not.toContain("<a ");
   });
 });
 
