@@ -743,7 +743,7 @@
    "canonical_id": "nvidia/ising-calibration-1.5-31b",
    "release_date": "2026-07-20",
    "limit": {
-    "context": 262144,
+    "context": 131072,
     "output": 32768
    },
    "capabilities": {
@@ -1123,7 +1123,7 @@
    "canonical_id": "nvidia/nemotron-3.5-content-safety",
    "release_date": "2026-06-02",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 8192
    },
    "capabilities": {

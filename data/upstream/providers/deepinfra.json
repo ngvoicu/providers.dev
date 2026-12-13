@@ -605,6 +605,7 @@
    "type": "decision",
    "family": "clef-flash",
    "canonical_id": "cloudflare/clef-flash",
+   "status": "deprecated",
    "release_date": "2026-10-01",
    "limit": {
     "context": 24576
@@ -2995,156 +2996,6 @@
    "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
-  "Sao10K/L3-8B-Lunaris-v1-Turbo": {
-   "id": "Sao10K/L3-8B-Lunaris-v1-Turbo",
-   "name": "Llama 3 8B Lunaris",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "lunaris",
-   "canonical_id": "sao10k/l3-lunaris-8b",
-   "status": "deprecated",
-   "release_date": "2024-08-13",
-   "limit": {
-    "context": 8192,
-    "output": 7372
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "service_tier": [
-     "flex"
-    ],
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.04
-     },
-     "output": {
-      "price": 0.05
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "flex"
-       }
-      },
-      "factor": 0.8
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-12-31",
-   "last_updated": "2024-08-13",
-   "recommended_api": "chat-completions"
-  },
-  "Sao10K/L3.1-70B-Euryale-v2.2": {
-   "id": "Sao10K/L3.1-70B-Euryale-v2.2",
-   "name": "Llama 3.1 Euryale 70B v2.2",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "euryale",
-   "canonical_id": "sao10k/l3.1-euryale-70b",
-   "status": "deprecated",
-   "release_date": "2024-08-28",
-   "limit": {
-    "context": 131072,
-    "output": 16384
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "service_tier": [
-     "flex"
-    ],
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.85
-     },
-     "output": {
-      "price": 0.85
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "flex"
-       }
-      },
-      "factor": 0.8
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2023-12-31",
-   "last_updated": "2024-08-28",
-   "recommended_api": "chat-completions"
-  },
   "XiaomiMiMo/MiMo-V2.6-Flash": {
    "id": "XiaomiMiMo/MiMo-V2.6-Flash",
    "name": "MiMo-V2.6-Flash",
@@ -5117,81 +4968,6 @@
    "last_updated": "2026-04-02",
    "recommended_api": "chat-completions"
   },
-  "ibm-granite/granite-4.2-8b": {
-   "id": "ibm-granite/granite-4.2-8b",
-   "name": "Granite 4.2 8B",
-   "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
-   "type": "chat",
-   "family": "granite",
-   "canonical_id": "ibm/granite-4.2-8b",
-   "status": "deprecated",
-   "release_date": "2026-08-25",
-   "limit": {
-    "context": 131072,
-    "output": 117964
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "prompt_cache_key": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.015
-      }
-     },
-     "output": {
-      "price": 0.25
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.deepinfra.com/v1/openai",
-     "sdk": {
-      "aisdk": "@ai-sdk/deepinfra",
-      "opencodeai": "@opencode/ai/providers/deepinfra"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-25",
-   "recommended_api": "chat-completions"
-  },
   "inclusionAI/Ling-3.0-flash": {
    "id": "inclusionAI/Ling-3.0-flash",
    "name": "Ling 3.0 Flash",
@@ -5411,7 +5187,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
@@ -5422,6 +5198,7 @@
    "type": "chat",
    "family": "lingsante",
    "canonical_id": "inclusionai/lingsante-3.1-air-vl",
+   "status": "deprecated",
    "release_date": "2026-11-19",
    "limit": {
     "context": 131072,
@@ -6739,6 +6516,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-max",
+   "status": "deprecated",
    "release_date": "2026-10-14",
    "limit": {
     "context": 262144
@@ -6802,6 +6580,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-max-finance",
+   "status": "deprecated",
    "release_date": "2026-11-01",
    "limit": {
     "context": 262144
@@ -6856,6 +6635,69 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-01",
+   "recommended_api": "systemone"
+  },
+  "nace-ai/drex-max-v2": {
+   "id": "nace-ai/drex-max-v2",
+   "name": "Drex Max v2",
+   "description": "27B multimodal System One decision model, fine-tuned from Drex Max v1.2, that returns typed, calibrated probabilities over text, JSON or images without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-max-v2",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.06,
+      "cache": {
+       "read": 0.06
+      }
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://api.deepinfra.com/v1",
+     "path": "/decisions",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-11",
    "recommended_api": "systemone"
   },
   "nace-ai/drex-v1.5": {

@@ -1888,6 +1888,90 @@
     }
    }
   },
+  "databricks-deepseek-v4-1-flash-1017-fast": {
+   "id": "databricks-deepseek-v4-1-flash-1017-fast",
+   "name": "DeepSeek V4.1 Flash 1017 Fast",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 1000000,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.6,
+      "cache": {
+       "read": 0.014
+      }
+     },
+     "output": {
+      "price": 2.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
   "databricks-gemini-3-1-flash-image": {
    "id": "databricks-gemini-3-1-flash-image",
    "name": "Nano Banana 2",
@@ -3739,87 +3823,60 @@
     }
    }
   },
-  "databricks-gpt-5": {
-   "id": "databricks-gpt-5",
-   "name": "GPT-5",
-   "description": "Original GPT-5 workhorse for reasoning, coding, writing, and tool workflows",
+  "databricks-glm-5-4": {
+   "id": "databricks-glm-5-4",
+   "name": "GLM-5.4",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
    "type": "chat",
-   "family": "gpt",
-   "canonical_id": "openai/gpt-5",
-   "status": "deprecated",
-   "release_date": "2025-08-07",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
    "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
+    "context": 1048576,
+    "output": 262144
    },
    "capabilities": {
     "cache": {
      "implicit": true
     },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
-    "store": false,
     "system_updates": false,
     "effort_updates": false,
-    "service_tier": [
-     "priority"
-    ],
     "tools": {
      "supported": true
     },
     "reasoning": {
      "supported": true,
      "effort": [
-      "minimal",
       "low",
-      "medium",
-      "high"
+      "high",
+      "max"
      ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 1.25,
+      "price": 1.4,
       "cache": {
-       "read": 0.125
+       "read": 0.26
       }
      },
      "output": {
-      "price": 10
+      "price": 4.4
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "priority"
-       }
-      },
-      "factor": 2
-     },
-     {
-      "when": {
-       "not": {
-        "region": {
-         "equals": "global"
-        }
-       }
-      },
-      "factor": 1.1
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
      "text",
      "image/jpeg",
      "image/png",
-     "image/gif",
-     "image/webp"
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -3841,35 +3898,11 @@
      "compatibility": {
       "max_tokens_field": "max_tokens"
      }
-    },
-    "responses": {
-     "base_url": "https://${DATABRICKS_HOST}/serving-endpoints",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
     }
    },
    "open_weights": false,
-   "knowledge": "2024-09-30",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions",
-   "experimental": {
-    "modes": {
-     "fast": {
-      "service_tier": "priority",
-      "body": {
-       "service_tier": "priority"
-      }
-     }
-    }
-   }
+   "last_updated": "2026-11-23",
+   "recommended_api": "chat-completions"
   },
   "databricks-gpt-5-1": {
    "id": "databricks-gpt-5-1",
@@ -5385,249 +5418,6 @@
     }
    }
   },
-  "databricks-gpt-5-mini": {
-   "id": "databricks-gpt-5-mini",
-   "name": "GPT-5 Mini",
-   "description": "Small GPT-5 for responsive agents, coding help, and everyday automation",
-   "type": "chat",
-   "family": "gpt-mini",
-   "canonical_id": "openai/gpt-5-mini",
-   "status": "deprecated",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "store": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "service_tier": [
-     "priority"
-    ],
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 2
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "service_tier": {
-        "equals": "priority"
-       }
-      },
-      "factor": 1.8
-     },
-     {
-      "when": {
-       "not": {
-        "region": {
-         "equals": "global"
-        }
-       }
-      },
-      "factor": 1.1
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://${DATABRICKS_HOST}/serving-endpoints",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05-31",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions",
-   "experimental": {
-    "modes": {
-     "fast": {
-      "service_tier": "priority",
-      "body": {
-       "service_tier": "priority"
-      }
-     }
-    }
-   }
-  },
-  "databricks-gpt-5-nano": {
-   "id": "databricks-gpt-5-nano",
-   "name": "GPT-5 Nano",
-   "description": "Tiny GPT-5 lane for routing, extraction, classification, and bulk jobs",
-   "type": "chat",
-   "family": "gpt-nano",
-   "canonical_id": "openai/gpt-5-nano",
-   "status": "deprecated",
-   "release_date": "2025-08-07",
-   "limit": {
-    "context": 400000,
-    "input": 272000,
-    "output": 128000
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "store": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "minimal",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.05,
-      "cache": {
-       "read": 0.005
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "not": {
-        "region": {
-         "equals": "global"
-        }
-       }
-      },
-      "factor": 1.1
-     }
-    ]
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens"
-     }
-    },
-    "responses": {
-     "base_url": "https://${DATABRICKS_HOST}/serving-endpoints",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-05-31",
-   "last_updated": "2025-08-07",
-   "recommended_api": "chat-completions"
-  },
   "databricks-gpt-6-1-sol": {
    "id": "databricks-gpt-6-1-sol",
    "name": "GPT-6.1 Sol",
@@ -7002,6 +6792,103 @@
      },
      "output": {
       "price": 10
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "not": {
+        "region": {
+         "equals": "global"
+        }
+       }
+      },
+      "factor": 1.1
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://${DATABRICKS_HOST}/ai-gateway/mlflow/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
+   "recommended_api": "chat-completions"
+  },
+  "databricks-kimi-k3-1-pro-fast": {
+   "id": "databricks-kimi-k3-1-pro-fast",
+   "name": "Kimi K3.1 Pro Fast",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.4
+      }
+     },
+     "output": {
+      "price": 20
      }
     },
     "multipliers": [

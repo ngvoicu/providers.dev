@@ -26,7 +26,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -61,7 +60,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": null,
     "medium": null,
@@ -96,7 +94,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -132,7 +129,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -178,7 +174,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": null,
@@ -448,7 +443,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": "medium",
@@ -491,7 +485,8 @@
     "supportsStrictMode": true,
     "thinkingFormat": "qwen",
     "supportsStore": false,
-    "supportsReasoningEffort": false
+    "supportsReasoningEffort": false,
+    "thinkingTokenBudgetField": "thinking_budget"
    },
    "inputLimits": {
     "images": {
@@ -528,7 +523,8 @@
     "supportsStrictMode": true,
     "thinkingFormat": "qwen",
     "supportsStore": false,
-    "supportsReasoningEffort": false
+    "supportsReasoningEffort": false,
+    "thinkingTokenBudgetField": "thinking_budget"
    },
    "inputLimits": {
     "images": {
@@ -564,7 +560,8 @@
     "supportsStrictMode": true,
     "thinkingFormat": "qwen",
     "supportsStore": false,
-    "supportsReasoningEffort": false
+    "supportsReasoningEffort": false,
+    "thinkingTokenBudgetField": "thinking_budget"
    },
    "type": "chat"
   },
@@ -591,7 +588,8 @@
     "supportsStrictMode": true,
     "thinkingFormat": "qwen",
     "supportsStore": false,
-    "supportsReasoningEffort": false
+    "supportsReasoningEffort": false,
+    "thinkingTokenBudgetField": "thinking_budget"
    },
    "inputLimits": {
     "images": {
@@ -631,7 +629,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": "medium",
@@ -677,7 +674,6 @@
     "supportsReasoningEffort": true
    },
    "thinkingLevelMap": {
-    "off": null,
     "minimal": null,
     "low": "low",
     "medium": "medium",

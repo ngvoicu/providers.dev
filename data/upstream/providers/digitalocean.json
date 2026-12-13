@@ -9487,6 +9487,151 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
+  "openai-gpt-6.3-astra": {
+   "id": "openai-gpt-6.3-astra",
+   "name": "OpenAI GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8
+        }
+       },
+       {
+        "when": {
+         "service_tier": {
+          "equals": "priority"
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8
+        }
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         },
+         "service_tier": {
+          "equals": "priority"
+         }
+        },
+        "price": 32,
+        "cache": {
+         "read": 1.6
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 40,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 60
+       },
+       {
+        "when": {
+         "service_tier": {
+          "equals": "priority"
+         }
+        },
+        "price": 80
+       },
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         },
+         "service_tier": {
+          "equals": "priority"
+         }
+        },
+        "price": 120
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://inference.do-ai.run/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/digitalocean"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "chat-completions"
+  },
   "openai-gpt-image-1": {
    "id": "openai-gpt-image-1",
    "name": "GPT Image 1",

@@ -158,7 +158,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 1048576,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": null,
     "minimal": null,
@@ -208,7 +208,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": "none",
     "minimal": null,
@@ -258,7 +258,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 1048576,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": "none",
     "minimal": null,
@@ -440,7 +440,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": "none",
     "minimal": null,
@@ -485,7 +485,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": null,
     "minimal": null,
@@ -535,7 +535,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": null,
     "minimal": null,
@@ -635,7 +635,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 131072,
    "thinkingLevelMap": {
     "off": null,
     "minimal": null,

@@ -6840,14 +6840,14 @@
   "mistral/magistral-medium-latest": {
    "id": "mistral/magistral-medium-latest",
    "name": "Magistral Medium (latest)",
-   "description": "Mistral reasoning model for transparent analysis, math, and complex decisions",
+   "description": "Balanced Mistral model for enterprise assistants, multilingual work, and tools",
    "type": "chat",
    "family": "magistral-medium",
    "canonical_id": "mistral/magistral-medium-latest",
-   "release_date": "2025-03-17",
+   "release_date": "2026-04-28",
    "limit": {
-    "context": 128000,
-    "output": 16384
+    "context": 262144,
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -6874,7 +6874,12 @@
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -6894,9 +6899,8 @@
      }
     }
    },
-   "open_weights": false,
-   "knowledge": "2025-06",
-   "last_updated": "2025-03-20",
+   "open_weights": true,
+   "last_updated": "2026-04-28",
    "recommended_api": "chat-completions"
   },
   "mistral/mistral-large-2512": {
@@ -6975,18 +6979,18 @@
   "mistral/mistral-large-latest": {
    "id": "mistral/mistral-large-latest",
    "name": "Mistral Large (latest)",
-   "description": "Flagship Mistral model for advanced reasoning, coding, and multilingual work",
+   "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
    "type": "chat",
    "family": "mistral-large",
    "canonical_id": "mistral/mistral-large-latest",
-   "release_date": "2024-11-01",
+   "release_date": "2026-10-05",
    "limit": {
-    "context": 262144,
+    "context": 1048576,
     "output": 262144
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "system_updates": false,
     "effort_updates": false,
@@ -6994,7 +6998,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true
     }
    },
    "cost": {
@@ -7034,8 +7038,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2024-11",
-   "last_updated": "2025-12-02",
+   "last_updated": "2026-10-05",
    "recommended_api": "chat-completions"
   },
   "mistral/mistral-medium-2505": {
@@ -10975,6 +10978,107 @@
    "open_weights": false,
    "knowledge": "2026-06-01",
    "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
+  "openai/gpt-6.3-astra": {
+   "id": "openai/gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8,
+         "write": 20
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 40,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 60
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api-gateway.merge.dev/v1/ai-sdk",
+     "sdk": {
+      "aisdk": "merge-gateway-ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
    "recommended_api": "chat-completions"
   },
   "openai/gpt-audio": {

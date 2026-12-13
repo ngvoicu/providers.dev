@@ -9154,6 +9154,101 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
+  "gpt-6.3-astra": {
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": {
+      "ttl": [
+       "30m"
+      ]
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      }
+     },
+     "output": {
+      "price": 40
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/webm",
+     "audio/ogg",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "chat-completions"
+  },
   "gpt-live-transcribe": {
    "id": "gpt-live-transcribe",
    "name": "GPT-Live-Transcribe",
@@ -12235,7 +12330,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
@@ -13492,18 +13587,18 @@
   "mistral-large-latest": {
    "id": "mistral-large-latest",
    "name": "Mistral Large (latest)",
-   "description": "Flagship Mistral model for advanced reasoning, coding, and multilingual work",
+   "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
    "type": "chat",
    "family": "mistral-large",
    "canonical_id": "mistral/mistral-large-latest",
-   "release_date": "2024-11-01",
+   "release_date": "2026-10-05",
    "limit": {
     "context": 1000000,
     "output": 128000
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
+    "top_k": false,
     "top_p": true,
     "structured_output": false,
     "system_updates": false,
@@ -13512,7 +13607,12 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
     }
    },
    "cost": {
@@ -13553,8 +13653,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2024-11",
-   "last_updated": "2025-12-02",
+   "last_updated": "2026-10-05",
    "recommended_api": "chat-completions"
   },
   "mistral-medium-3-5": {

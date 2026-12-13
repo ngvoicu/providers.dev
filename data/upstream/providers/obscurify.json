@@ -525,7 +525,7 @@
      "input": {
       "price": 0.1755,
       "cache": {
-       "read": 0.052
+       "read": 0.039
       }
      },
      "output": {
@@ -1128,10 +1128,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0975
+      "price": 0.07605
      },
      "output": {
-      "price": 0.325
+      "price": 0.3055
      }
     }
    },

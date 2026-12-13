@@ -1,9 +1,9 @@
 {
  "schema": 1,
- "checked_at": "2026-12-12T09:38:17.815Z",
+ "checked_at": "2026-12-13T19:00:19.086Z",
  "sets": {
   "anthropic-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "effort": {
      "url": "https://platform.claude.com/docs/en/build-with-claude/effort",
@@ -13,7 +13,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2e036d09b812e55b1c391e08d1fefd58736ebed1c08412ccc008c1e2123702b4",
+     "content_sha256": "9ed9f5e001cc50dedc40a21eef493de158c7b024f15652963761ba73249ecffb",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -106,7 +106,7 @@
    }
   },
   "claude-code-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "llm-gateway-protocol": {
      "url": "https://code.claude.com/docs/en/llm-gateway-protocol",
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -289,7 +289,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2301e924118d49f37bc8260114bde9bef306e20ba1676746f84f9ac4d80bebde",
+     "content_sha256": "f79912a2cb23c034d3f6ed3ee87723c0f779d5df8dc352bf6fc382055ec33040",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 428,
@@ -326,7 +326,7 @@
    }
   },
   "google-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
@@ -513,7 +513,7 @@
    }
   },
   "alibaba-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
@@ -658,7 +658,7 @@
    }
   },
   "meta-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "meta-ember": {
      "url": "https://dev.meta.ai/docs/muse-ember",
@@ -705,7 +705,7 @@
    }
   },
   "zai-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "zai-54": {
      "url": "https://docs.z.ai/guides/llm/glm-5.4",
@@ -794,7 +794,7 @@
    }
   },
   "zhipuai-docs": {
-   "checked_at": "2026-12-12T09:38:17.815Z",
+   "checked_at": "2026-12-13T19:00:19.086Z",
    "pages": {
     "zhipu-models": {
      "url": "https://docs.bigmodel.cn/cn/guide/start/model-overview",

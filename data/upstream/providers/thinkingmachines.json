@@ -2447,6 +2447,130 @@
    "last_updated": "2026-11-20",
    "recommended_api": "messages"
   },
+  "thinkingmachines/Inkling-2-Mini-Base": {
+   "id": "thinkingmachines/Inkling-2-Mini-Base",
+   "name": "Inkling 2 Mini Base",
+   "description": "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training",
+   "type": "chat",
+   "family": "inkling-mini-base",
+   "canonical_id": "thinkingmachines/inkling-2-mini-base",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 524288,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-11",
+   "recommended_api": "messages"
+  },
+  "thinkingmachines/Inkling-2-Mini-Base:peft:262144": {
+   "id": "thinkingmachines/Inkling-2-Mini-Base:peft:262144",
+   "name": "Inkling 2 Mini Base",
+   "description": "Pretrained Inkling 2 Mini base checkpoint for fine-tuning and research, without post-training",
+   "type": "chat",
+   "family": "inkling-mini-base",
+   "canonical_id": "thinkingmachines/inkling-2-mini-base",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 524288,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-11",
+   "recommended_api": "messages"
+  },
   "thinkingmachines/Inkling-2-Mini:peft:262144": {
    "id": "thinkingmachines/Inkling-2-Mini:peft:262144",
    "name": "Inkling 2 Mini",

@@ -1302,13 +1302,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.765,
+      "price": 0.6375,
       "cache": {
-       "read": 0.025628
+       "read": 0.021356
       }
      },
      "output": {
-      "price": 2.385
+      "price": 1.9875
      }
     }
    },
@@ -8080,6 +8080,63 @@
    "last_updated": "2026-10-01",
    "recommended_api": "systemone"
   },
+  "cloudflare/clef-2": {
+   "id": "cloudflare/clef-2",
+   "name": "Clef 2",
+   "description": "Decision model for typed evaluation of shared state",
+   "type": "decision",
+   "family": "clef",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.24
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
+     },
+     "compatibility": {
+      "media_input": "state"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-11",
+   "recommended_api": "systemone"
+  },
   "cloudflare/clef-flash": {
    "id": "cloudflare/clef-flash",
    "name": "Clef Flash",
@@ -10812,13 +10869,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.60347,
+      "price": 0.89,
       "cache": {
-       "read": 0.22
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.5016
+      "price": 1.5069
      }
     }
    },
@@ -11023,7 +11080,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -11049,13 +11106,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.05,
+      "price": 0.14,
       "cache": {
-       "read": 0.018
+       "read": 0.0042
       }
      },
      "output": {
-      "price": 0.48
+      "price": 0.42
      }
     },
     "multipliers": [
@@ -11068,12 +11125,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 1,
+         "price": 0.357143,
          "cache": {
-          "read": 0.2222
+          "read": 0.9524
          }
         },
-        "output": 0.3125
+        "output": 0.357143
        }
       }
      }
@@ -11165,7 +11222,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 393216
    },
    "capabilities": {
     "temperature": true,
@@ -11190,13 +11247,281 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
+      "price": 0.15,
       "cache": {
-       "read": 0.0025
-      }
+       "read": 0.003
+      },
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 0.3,
+        "cache": {
+         "read": 0.006
+        }
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.15,
+        "cache": {
+         "read": 0.003
+        }
+       }
+      ]
      },
      "output": {
-      "price": 0.25
+      "price": 0.6,
+      "overrides": [
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "sat",
+           "sun"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "lt": "01:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "04:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "06:00"
+           }
+          }
+         ]
+        },
+        "price": 0.6
+       },
+       {
+        "when": {
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         },
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        },
+        "price": 1.2
+       },
+       {
+        "when": {
+         "utc_hours": {
+          "gte": "10:00"
+         },
+         "utc_days": {
+          "in": [
+           "mon",
+           "tue",
+           "wed",
+           "thu",
+           "fri"
+          ]
+         }
+        },
+        "price": 0.6
+       }
+      ]
      }
     }
    },
@@ -17943,13 +18268,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.0675,
       "cache": {
-       "read": 0.045
+       "read": 0.03375
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.2025
      }
     }
    },
@@ -20355,7 +20680,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
@@ -20366,6 +20691,7 @@
    "type": "chat",
    "family": "lingsante",
    "canonical_id": "inclusionai/lingsante-3.1-air-vl",
+   "status": "deprecated",
    "release_date": "2026-11-19",
    "limit": {
     "context": 131072,
@@ -28833,13 +29159,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.192,
+      "price": 1.5,
       "cache": {
-       "read": 0.182
+       "read": 0.15
       }
      },
      "output": {
-      "price": 15.9
+      "price": 7.5
      }
     }
    },
@@ -29409,6 +29735,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-max",
+   "status": "deprecated",
    "release_date": "2026-10-14",
    "limit": {
     "context": 262144
@@ -29474,6 +29801,7 @@
    "type": "decision",
    "family": "drex",
    "canonical_id": "nace-ai/drex-max-finance",
+   "status": "deprecated",
    "release_date": "2026-11-01",
    "limit": {
     "context": 262144
@@ -30360,6 +30688,61 @@
    "last_updated": "2026-08",
    "recommended_api": "transcriptions"
   },
+  "nvidia/nemotron-3.5-embed-1b": {
+   "id": "nvidia/nemotron-3.5-embed-1b",
+   "name": "Nemotron 3.5 Embed 1B",
+   "description": "Multimodal multilingual embedding model for text and document-image retrieval",
+   "type": "embedding",
+   "family": "nemotron-embed",
+   "canonical_id": "nvidia/nemotron-3.5-embed-1b",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.015
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "embedding"
+    ]
+   },
+   "api": {
+    "embeddings": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter/embeddings"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-20",
+   "recommended_api": "embeddings"
+  },
   "nvidia/nemotron-3.5-embed-1b:free": {
    "id": "nvidia/nemotron-3.5-embed-1b:free",
    "name": "Nemotron 3.5 Embed 1B (free)",
@@ -30500,13 +30883,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.025,
+      "price": 0.05,
       "cache": {
-       "read": 0.005
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.1
+      "price": 0.16
      }
     }
    },
@@ -30692,6 +31075,60 @@
    "knowledge": "2025-09",
    "last_updated": "2026-08-11",
    "recommended_api": "chat-completions"
+  },
+  "nvidia/nemotron-3.5-rerank-8b": {
+   "id": "nvidia/nemotron-3.5-rerank-8b",
+   "name": "Nemotron 3.5 Rerank 8B",
+   "description": "Multimodal reranking model that scores text or document-image passages against a query",
+   "type": "reranking",
+   "family": "nemotron-rerank",
+   "canonical_id": "nvidia/nemotron-3.5-rerank-8b",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 32768,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.05
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "reranking"
+    ]
+   },
+   "api": {
+    "rerank": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/cohere"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-20",
+   "recommended_api": "rerank"
   },
   "nvidia/nemotron-3.5-rerank-8b:free": {
    "id": "nvidia/nemotron-3.5-rerank-8b:free",
@@ -34518,7 +34955,10 @@
        "text": 0.5
       }
      }
-    ]
+    ],
+    "web_search": {
+     "price": 10
+    }
    },
    "modalities": {
     "input": [
@@ -38677,6 +39117,196 @@
    "open_weights": false,
    "knowledge": "2026-06-01",
    "last_updated": "2026-11-17",
+   "recommended_api": "chat-completions"
+  },
+  "openai/gpt-6.3-astra": {
+   "id": "openai/gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "GPT model for general reasoning, writing, coding, and tool-assisted tasks",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     },
+     "explicit": {
+      "ttl": [
+       "30m"
+      ],
+      "min_tokens": 1024
+     }
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": true,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "batch": true
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8,
+         "write": 20
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 40,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 60
+       }
+      ]
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/webm",
+     "audio/ogg",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@openrouter/ai-sdk-provider",
+      "opencodeai": "@opencode/ai/providers/openrouter"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add",
+        "remove"
+       ],
+       "async": true
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
    "recommended_api": "chat-completions"
   },
   "openai/gpt-audio": {
@@ -44391,7 +45021,7 @@
    "release_date": "2025-09-23",
    "limit": {
     "context": 262144,
-    "output": 32768
+    "output": 16384
    },
    "capabilities": {
     "temperature": true,
@@ -44410,13 +45040,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.21,
+      "price": 0.2,
       "cache": {
-       "read": 0.1
+       "read": 0.11
       }
      },
      "output": {
-      "price": 1.9
+      "price": 0.88
      }
     }
    },
@@ -45217,7 +45847,7 @@
    "release_date": "2026-02-15",
    "limit": {
     "context": 262144,
-    "output": 81920
+    "output": 64000
    },
    "capabilities": {
     "temperature": true,
@@ -45237,13 +45867,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.45,
+      "price": 0.6,
       "cache": {
-       "read": 0.22
+       "read": 0.12
       }
      },
      "output": {
-      "price": 3
+      "price": 3.6
      }
     }
    },
@@ -47051,7 +47681,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1024000,
-    "output": 65536
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -47076,13 +47706,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04,
+      "price": 0.06,
       "cache": {
-       "read": 0.018
+       "read": 0.059
       }
      },
      "output": {
-      "price": 1.35
+      "price": 1.96
      }
     }
    },
@@ -47328,14 +47958,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.113,
+      "price": 0.15,
       "cache": {
-       "read": 0.014,
-       "write": 0.177
+       "read": 0.016,
+       "write": 0.2
       }
      },
      "output": {
-      "price": 0.382
+      "price": 0.47
      }
     }
    },
@@ -47461,7 +48091,8 @@
      "input": {
       "price": 2,
       "cache": {
-       "read": 0.25
+       "read": 0.25,
+       "write": 2.5
       }
      },
      "output": {
@@ -47967,13 +48598,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.039,
+      "price": 0.029,
       "cache": {
-       "read": 0.002925
+       "read": 0.00145
       }
      },
      "output": {
-      "price": 0.29
+      "price": 0.175
      }
     }
    },
@@ -53014,7 +53645,7 @@
    "release_date": "2026-07-15",
    "limit": {
     "context": 1048576,
-    "output": 524288
+    "output": 262144
    },
    "capabilities": {
     "temperature": true,
@@ -53041,13 +53672,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.25,
+      "price": 1.2,
       "cache": {
-       "read": 0.2125
+       "read": 0.27
       }
      },
      "output": {
-      "price": 5.0625
+      "price": 5
      }
     }
    },
@@ -53408,13 +54039,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.3,
       "cache": {
        "read": 0.03
       }
      },
      "output": {
-      "price": 0.5
+      "price": 1
      }
     }
    },
@@ -56844,6 +57475,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-4.7",
+   "status": "deprecated",
    "release_date": "2025-12-22",
    "limit": {
     "context": 202752,
@@ -56867,13 +57499,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.4,
+      "price": 0.6,
       "cache": {
-       "read": 0.08
+       "read": 0.11
       }
      },
      "output": {
-      "price": 1.75
+      "price": 2.2
      }
     }
    },
@@ -57556,13 +58188,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.007,
+      "price": 0.62,
       "cache": {
-       "read": 0.006
+       "read": 0.14
       }
      },
      "output": {
-      "price": 5.8
+      "price": 2.42
      }
     }
    },
@@ -57792,13 +58424,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.105,
+      "price": 0.074,
       "cache": {
        "read": 0.02
       }
      },
      "output": {
-      "price": 0.34
+      "price": 0.24
      }
     },
     "multipliers": [
@@ -57811,12 +58443,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.21905,
+         "price": 0.31081,
          "cache": {
           "read": 0.45
          }
         },
-        "output": 0.2
+        "output": 0.283333
        }
       }
      }
@@ -60646,7 +61278,7 @@
    "release_date": "2026-11-30",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 693000
    },
    "capabilities": {
     "temperature": true,
@@ -60669,13 +61301,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2403,
+      "price": 0.253,
       "cache": {
-       "read": 0.2
+       "read": 0.18
       }
      },
      "output": {
-      "price": 8.1523
+      "price": 8.1
      }
     }
    },
@@ -60829,6 +61461,9 @@
        }
       ]
      }
+    },
+    "web_search": {
+     "price": 10
     }
    },
    "modalities": {
@@ -60838,7 +61473,8 @@
      "image/jpeg",
      "image/webp",
      "image/gif",
-     "text"
+     "text",
+     "audio"
     ],
     "output": [
      "text"
@@ -61879,7 +62515,7 @@
       }
      },
      "output": {
-      "price": 0.0784
+      "price": 0.0815
      }
     }
    },

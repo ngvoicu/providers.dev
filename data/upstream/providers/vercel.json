@@ -1547,7 +1547,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
     ],
     "output": [
      "text"
@@ -3194,7 +3199,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
     ],
     "output": [
      "text"
@@ -3317,7 +3327,12 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/bmp",
+     "image/jpeg",
+     "image/png",
+     "image/tiff",
+     "image/webp",
+     "image/heic"
     ],
     "output": [
      "text"
@@ -4133,6 +4148,9 @@
      "output": {
       "price": 3
      }
+    },
+    "web_search": {
+     "price": 12
     }
    },
    "modalities": {
@@ -7562,6 +7580,57 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-27",
+   "recommended_api": "speech"
+  },
+  "assemblyai/tts-1.1": {
+   "id": "assemblyai/tts-1.1",
+   "name": "TTS-1.1",
+   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "type": "speech",
+   "release_date": "2026-12-09",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-09",
    "recommended_api": "speech"
   },
   "assemblyai/universal-2": {
@@ -11865,7 +11934,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -13108,7 +13180,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/gif"
     ],
     "output": [
      "text"
@@ -13785,7 +13860,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -14253,7 +14332,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -14969,7 +15052,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text",
@@ -16608,7 +16695,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -16748,7 +16839,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -16888,7 +16983,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -17013,7 +17112,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -17121,7 +17224,14 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "image/gif",
+     "image/bmp",
+     "image/tiff",
      "application/pdf"
     ],
     "output": [
@@ -17452,7 +17562,11 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text",
@@ -17516,7 +17630,11 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
      "application/pdf"
     ],
     "output": [
@@ -19824,6 +19942,161 @@
    "last_updated": "2026-04-29",
    "recommended_api": "chat-completions"
   },
+  "inworld/inworld-stt-1": {
+   "id": "inworld/inworld-stt-1",
+   "name": "STT-1",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "release_date": "2026-12-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.0000416666
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-12",
+   "recommended_api": "transcriptions"
+  },
+  "inworld/inworld-tts-2": {
+   "id": "inworld/inworld-tts-2",
+   "name": "TTS-2",
+   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "type": "speech",
+   "family": "inworld-tts",
+   "release_date": "2026-12-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 25,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-12",
+   "recommended_api": "speech"
+  },
+  "inworld/inworld-tts-2-flash": {
+   "id": "inworld/inworld-tts-2-flash",
+   "name": "TTS-2 Flash",
+   "description": "Speech generation model for controllable voice, narration, and audio delivery",
+   "type": "speech",
+   "family": "inworld-tts",
+   "release_date": "2026-12-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-12",
+   "recommended_api": "speech"
+  },
   "klingai/kling-v2.5-turbo-i2v": {
    "id": "klingai/kling-v2.5-turbo-i2v",
    "name": "Kling v2.5 Turbo Image-to-Video",
@@ -21531,7 +21804,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -21653,7 +21929,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -26922,7 +27201,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -27043,7 +27328,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -28771,7 +29062,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -29652,7 +29946,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -29971,7 +30268,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -30141,7 +30441,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -37450,6 +37753,375 @@
    "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
+  "openai/gpt-6.3-astra": {
+   "id": "openai/gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "service_tier": [
+     "priority"
+    ],
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8,
+      "cache": {
+       "read": 0.4,
+       "write": 10
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272001
+         }
+        },
+        "price": 16,
+        "cache": {
+         "read": 0.8,
+         "write": 20
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 40,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272001
+         }
+        },
+        "price": 60
+       }
+      ]
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "service_tier": {
+        "equals": "priority"
+       }
+      },
+      "factor": {
+       "text": {
+        "input": {
+         "price": 2,
+         "cache": {
+          "read": 2
+         }
+        },
+        "output": {
+         "price": 2
+        }
+       }
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "effort_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add"
+       ],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add",
+        "remove"
+       ],
+       "async": true
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "chat-completions"
+  },
+  "openai/gpt-6.3-astra-fast": {
+   "id": "openai/gpt-6.3-astra-fast",
+   "name": "GPT-6.3 Astra (Fast)",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true,
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 16,
+      "cache": {
+       "read": 0.8,
+       "write": 20
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272001
+         }
+        },
+        "price": 32,
+        "cache": {
+         "read": 1.6,
+         "write": 40
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 80,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272001
+         }
+        },
+        "price": 120
+       }
+      ]
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "effort_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add"
+       ],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "updates": [
+        "add",
+        "remove"
+       ],
+       "async": true
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "chat-completions"
+  },
   "openai/gpt-image-2": {
    "id": "openai/gpt-image-2",
    "name": "GPT Image 2",
@@ -39248,7 +39920,10 @@
    "modalities": {
     "input": [
      "text",
-     "image",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
      "application/pdf"
     ],
     "output": [
@@ -39878,36 +40553,15 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.125,
+      "price": 0.07,
       "cache": {
-       "read": 0.015
+       "read": 0.03
       }
      },
      "output": {
       "price": 0.5
      }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "any": [
-        {
-         "utc_hours": {
-          "gte": "09:00"
-         }
-        },
-        {
-         "utc_hours": {
-          "lt": "01:30"
-         }
-        }
-       ]
-      },
-      "factor": {
-       "text": 2
-      }
-     }
-    ]
+    }
    },
    "modalities": {
     "input": [
@@ -44925,7 +45579,10 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
     ],
     "output": [
      "text"
@@ -49844,7 +50501,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "text"

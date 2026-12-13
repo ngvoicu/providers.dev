@@ -4436,7 +4436,7 @@
       }
      },
      "output": {
-      "price": 11
+      "price": 10
      }
     },
     "web_search": {
@@ -6591,6 +6591,114 @@
    "last_updated": "2026-11-17",
    "recommended_api": "responses"
   },
+  "openai/gpt-6.3-astra": {
+   "id": "openai/gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
+   "type": "chat",
+   "family": "gpt-astra",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 1050000,
+    "input": 922000,
+    "output": 128000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 8.4,
+      "cache": {
+       "read": 0.42,
+       "write": 10.5
+      },
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 16.8,
+        "cache": {
+         "read": 0.84,
+         "write": 21
+        }
+       }
+      ]
+     },
+     "output": {
+      "price": 42,
+      "overrides": [
+       {
+        "when": {
+         "context": {
+          "gt": 272000
+         }
+        },
+        "price": 63
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.ofox.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
+   "recommended_api": "responses"
+  },
   "openai/gpt-image-2.6-flare": {
    "id": "openai/gpt-image-2.6-flare",
    "name": "GPT Image 2.6 Flare",
@@ -8202,7 +8310,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-06-23",
+   "last_updated": "2026-11-05",
    "recommended_api": "chat-completions"
   },
   "volcengine/doubao-seedream-5.5": {

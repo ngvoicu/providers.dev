@@ -8666,13 +8666,13 @@
   "qwen3.7-text-embedding": {
    "id": "qwen3.7-text-embedding",
    "name": "Qwen3.7 Text Embedding",
-   "description": "Multilingual Qwen3.7 text embedding model with 256 to 2,560 dimensions and 128K-token inputs",
+   "description": "Multilingual Qwen3.7 text embedding model with 256 to 2,560 dimensions and 131,072-token inputs",
    "type": "embedding",
    "family": "qwen-embedding",
    "canonical_id": "alibaba/qwen3.7-text-embedding",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 0
    },
    "capabilities": {

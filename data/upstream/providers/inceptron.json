@@ -279,12 +279,12 @@
      "input": {
       "price": 0.8,
       "cache": {
-       "read": 0.0903,
+       "read": 0.0926,
        "write": 0
       }
      },
      "output": {
-      "price": 2.47
+      "price": 2.535
      }
     }
    },
@@ -354,7 +354,7 @@
      "input": {
       "price": 0.12,
       "cache": {
-       "read": 0.04,
+       "read": 0.035,
        "write": 0
       }
      },

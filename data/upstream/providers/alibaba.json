@@ -964,7 +964,8 @@
    "canonical_id": "zhipuai/glm-5.1",
    "release_date": "2026-04-07",
    "limit": {
-    "context": 202752,
+    "context": 202745,
+    "input": 202745,
     "output": 131072
    },
    "capabilities": {
@@ -3421,6 +3422,66 @@
    "last_updated": "2026-06",
    "recommended_api": "transcriptions"
   },
+  "qwen-audio-3.0-asr-flash-filetrans": {
+   "id": "qwen-audio-3.0-asr-flash-filetrans",
+   "name": "Qwen-Audio-3.0-ASR Flash Filetrans",
+   "description": "Async speech recognition model for long recordings up to 12 hours, with dialect support, hotwords and speaker diarization",
+   "type": "transcription",
+   "family": "qwen-asr-flash",
+   "canonical_id": "alibaba/qwen-audio-3.0-asr-flash-filetrans",
+   "release_date": "2026-07-30",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "second",
+      "price": 0.000035
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/aac",
+     "audio/amr",
+     "audio/flac",
+     "audio/mp4",
+     "audio/mpeg",
+     "audio/ogg",
+     "audio/opus",
+     "audio/wav",
+     "audio/webm",
+     "audio/x-ms-wma"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/api/v1",
+     "sdk": {}
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07-30",
+   "recommended_api": "transcriptions"
+  },
   "qwen-audio-3.0-tts-flash": {
    "id": "qwen-audio-3.0-tts-flash",
    "name": "Qwen-Audio-3.0-TTS Flash",
@@ -4995,7 +5056,7 @@
   "qwen-plus-character-ja": {
    "id": "qwen-plus-character-ja",
    "name": "Qwen Plus Character (Japanese)",
-   "description": "Qwen instruction model for multilingual chat, reasoning, and tool use",
+   "description": "Qwen role-playing model for Japanese character chat with persona instruction following, topic advancement, and empathetic listening",
    "type": "chat",
    "family": "qwen-plus",
    "release_date": "2024-01",
@@ -8018,13 +8079,13 @@
   "qwen3.7-text-embedding": {
    "id": "qwen3.7-text-embedding",
    "name": "Qwen3.7 Text Embedding",
-   "description": "Multilingual Qwen3.7 text embedding model with 256 to 2,560 dimensions and 128K-token inputs",
+   "description": "Multilingual Qwen3.7 text embedding model with 256 to 2,560 dimensions and 131,072-token inputs",
    "type": "embedding",
    "family": "qwen-embedding",
    "canonical_id": "alibaba/qwen3.7-text-embedding",
    "release_date": "2026-07-15",
    "limit": {
-    "context": 128000,
+    "context": 131072,
     "output": 0
    },
    "capabilities": {

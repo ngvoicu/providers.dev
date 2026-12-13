@@ -967,7 +967,7 @@
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1081,7 +1081,7 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1196,7 +1196,7 @@
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1716,7 +1716,7 @@
    "release_date": "2026-06-16",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -1927,7 +1927,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -2038,7 +2038,7 @@
    "release_date": "2026-08-14",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -2262,7 +2262,7 @@
    "release_date": "2026-11-23",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 131072
    },
    "capabilities": {
     "cache": {

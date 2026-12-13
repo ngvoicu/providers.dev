@@ -268,7 +268,8 @@
       "type": "toggle",
       "value": true
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -282,6 +283,18 @@
       "price": 0.28
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }
@@ -402,7 +415,8 @@
       "type": "toggle",
       "value": true
      }
-    }
+    },
+    "batch": true
    },
    "cost": {
     "text": {
@@ -416,6 +430,18 @@
       "price": 0.87
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "batch": {
+        "equals": true
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
     "web_search": {
      "price": 5
     }

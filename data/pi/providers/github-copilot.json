@@ -1288,6 +1288,68 @@
    },
    "type": "chat"
   },
+  "gpt-6.3-astra": {
+   "id": "gpt-6.3-astra",
+   "name": "GPT-6.3 Astra",
+   "api": "openai-responses",
+   "provider": "github-copilot",
+   "baseUrl": "https://api.individual.githubcopilot.com",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 8,
+    "output": 40,
+    "cacheRead": 0.4,
+    "cacheWrite": 10,
+    "tiers": [
+     {
+      "inputTokensAbove": 272000,
+      "input": 16,
+      "output": 60,
+      "cacheRead": 0.8,
+      "cacheWrite": 20
+     }
+    ]
+   },
+   "contextWindow": 1050000,
+   "maxTokens": 128000,
+   "headers": {
+    "User-Agent": "GitHubCopilotChat/0.35.0",
+    "Editor-Version": "vscode/1.107.0",
+    "Editor-Plugin-Version": "copilot-chat/0.35.0",
+    "Copilot-Integration-Id": "vscode-chat"
+   },
+   "compat": {
+    "supportsStrictMode": true,
+    "supportsMidConvoSystemMessages": true,
+    "supportsAdditionalTools": true,
+    "supportsOpenAIGrammarTools": true,
+    "supportsMidConvoEffort": true
+   },
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": "medium",
+    "high": "high",
+    "xhigh": "xhigh",
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "grok-4.5": {
    "id": "grok-4.5",
    "name": "Grok 4.5",

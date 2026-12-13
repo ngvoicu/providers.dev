@@ -4723,6 +4723,144 @@
    "last_updated": "2026-09-02",
    "recommended_api": "interactions"
   },
+  "gemini-3.8-flash-lite-tts": {
+   "id": "gemini-3.8-flash-lite-tts",
+   "name": "Gemini 3.8 Flash Lite TTS",
+   "description": "Fast, cost-efficient text-to-speech model for high-volume narration and voice agent pipelines",
+   "type": "speech",
+   "family": "gemini-tts-flash-lite",
+   "canonical_id": "google/gemini-3.8-flash-lite-tts",
+   "release_date": "2026-09-22",
+   "limit": {
+    "context": 8192,
+    "output": 16384
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-01-01"
+       }
+      },
+      "factor": 2
+     }
+    ],
+    "audio": {
+     "output": {
+      "price": 6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-22",
+   "recommended_api": "speech"
+  },
+  "gemini-3.8-flash-tts": {
+   "id": "gemini-3.8-flash-tts",
+   "name": "Gemini 3.8 Flash TTS",
+   "description": "Flagship text-to-speech model for expressive, studio-grade voices and long-form multi-speaker audio",
+   "type": "speech",
+   "family": "gemini-tts-flash",
+   "canonical_id": "google/gemini-3.8-flash-tts",
+   "release_date": "2026-09-22",
+   "limit": {
+    "context": 8192,
+    "output": 16384
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-01-01"
+       }
+      },
+      "factor": 2
+     }
+    ],
+    "audio": {
+     "output": {
+      "price": 9
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-09-22",
+   "recommended_api": "speech"
+  },
   "gemini-4-argon": {
    "id": "gemini-4-argon",
    "name": "Gemini 4 Argon",
@@ -5858,6 +5996,79 @@
    "open_weights": false,
    "last_updated": "2026-11-05",
    "recommended_api": "videos"
+  },
+  "gemini-transcribe-1": {
+   "id": "gemini-transcribe-1",
+   "name": "Gemini Transcribe 1",
+   "description": "Speech-to-text model for recordings up to 8 hours with word-level timestamps, speaker diarization, custom vocabulary, and Smart transcription",
+   "type": "transcription",
+   "family": "gemini-transcribe",
+   "canonical_id": "google/gemini-transcribe-1",
+   "release_date": "2026-12-10",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.25
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-10",
+   "recommended_api": "transcriptions"
   },
   "glm-4.6": {
    "id": "glm-4.6",
@@ -12719,6 +12930,61 @@
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
+  "kokoro-82m": {
+   "id": "kokoro-82m",
+   "name": "Kokoro 82M",
+   "description": "Lightweight open text-to-speech model",
+   "type": "speech",
+   "family": "kokoro",
+   "canonical_id": "hexgrad/kokoro-82m",
+   "release_date": "2024-12",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.99,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/speech"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-12",
+   "recommended_api": "speech"
+  },
   "laguna-s-2.1-free": {
    "id": "laguna-s-2.1-free",
    "name": "Laguna S 2.1 Free",
@@ -16436,6 +16702,7 @@
    "name": "Seaglass Alpha Free",
    "description": "Stealth reasoning model, free for a limited time",
    "type": "chat",
+   "status": "deprecated",
    "release_date": "2026-11-26",
    "limit": {
     "context": 1048576,
@@ -16748,6 +17015,61 @@
    "open_weights": false,
    "last_updated": "2026-11-09",
    "recommended_api": "images"
+  },
+  "sonic-3": {
+   "id": "sonic-3",
+   "name": "Sonic 3",
+   "description": "Real-time text-to-speech model in 42 languages with volume, speed and emotion controls",
+   "type": "speech",
+   "family": "sonic",
+   "canonical_id": "cartesia/sonic-3",
+   "release_date": "2025-10-27",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 65,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/wav"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-01-12",
+   "recommended_api": "speech"
   },
   "space-bunny-free": {
    "id": "space-bunny-free",
@@ -17450,6 +17772,180 @@
    "last_updated": "2026-01-01",
    "recommended_api": "videos"
   },
+  "voxtral-mini-transcribe-3": {
+   "id": "voxtral-mini-transcribe-3",
+   "name": "Voxtral Mini Transcribe 3",
+   "description": "Speech-to-text model with transcription, diarization and timestamps at a low price point",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-mini-transcribe-3-0",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0035
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-20",
+   "recommended_api": "transcriptions"
+  },
+  "voxtral-small-transcribe-3": {
+   "id": "voxtral-small-transcribe-3",
+   "name": "Voxtral Small Transcribe 3",
+   "description": "Mistral's flagship speech-to-text model for transcription, diarization and timestamps",
+   "type": "transcription",
+   "family": "voxtral-transcribe",
+   "canonical_id": "mistral/voxtral-small-transcribe-3-0",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.004
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/ogg",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-20",
+   "recommended_api": "transcriptions"
+  },
+  "voxtral-tts-3": {
+   "id": "voxtral-tts-3",
+   "name": "Voxtral TTS 3",
+   "description": "Multilingual text-to-speech model with zero-shot and professional voice cloning and streaming",
+   "type": "speech",
+   "family": "voxtral-tts",
+   "canonical_id": "mistral/voxtral-mini-tts-3-0",
+   "release_date": "2026-10-20",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 13,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/pcm",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/opus"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-20",
+   "recommended_api": "speech"
+  },
   "voyage-4": {
    "id": "voyage-4",
    "name": "voyage-4",
@@ -17561,6 +18057,124 @@
    "open_weights": false,
    "last_updated": "2026-08-13",
    "recommended_api": "embeddings"
+  },
+  "whisper-large-v3": {
+   "id": "whisper-large-v3",
+   "name": "Whisper 3 Large",
+   "description": "Open Whisper checkpoint for robust multilingual transcription and captioning",
+   "type": "transcription",
+   "family": "whisper",
+   "canonical_id": "openai/whisper-large-v3",
+   "release_date": "2023-11-06",
+   "limit": {
+    "context": 448,
+    "output": 448
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.00045
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2023-11-06",
+   "recommended_api": "transcriptions"
+  },
+  "whisper-large-v3-turbo": {
+   "id": "whisper-large-v3-turbo",
+   "name": "Whisper Large v3 Turbo",
+   "description": "Speech transcription model for accurate audio-to-text and captioning workflows",
+   "type": "transcription",
+   "family": "whisper",
+   "canonical_id": "openai/whisper-large-v3-turbo",
+   "release_date": "2024-10-01",
+   "limit": {
+    "context": 448,
+    "output": 448
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "audio": {
+     "input": {
+      "unit": "minute",
+      "price": 0.0002
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/flac",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/ogg",
+     "audio/wav",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://opencode.ai/inference/openai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/opencode/transcriptions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2024-10-01",
+   "recommended_api": "transcriptions"
   },
   "x-preview-f-free": {
    "id": "x-preview-f-free",

@@ -580,7 +580,8 @@
      "text",
      "image/png",
      "image/jpeg",
-     "image/webp"
+     "image/webp",
+     "application/pdf"
     ],
     "output": [
      "text"
@@ -709,16 +710,19 @@
   "@cf/cloudflare/clef-2": {
    "id": "@cf/cloudflare/clef-2",
    "name": "Clef 2",
-   "description": "Multimodal model for analyzing text, images, documents, and rich media",
-   "type": "chat",
+   "description": "Cloudflare's second-generation open-weight decision model that returns probabilities for typed choice, score and yes/no questions about text or images",
+   "type": "decision",
    "family": "clef",
-   "release_date": "2026-12-10",
+   "canonical_id": "cloudflare/clef-2",
+   "release_date": "2026-12-11",
    "limit": {
     "context": 65536,
     "output": 65536
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -742,24 +746,25 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/png",
+     "image/jpeg",
+     "image/webp"
     ],
     "output": [
      "text"
     ]
    },
    "api": {
-    "chat-completions": {
-     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+    "workers-ai-run": {
+     "base_url": "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/ai/run",
      "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai"
+      "opencodeai": "@opencode/ai/providers/cloudflare-workers-ai/decisions"
      }
     }
    },
    "open_weights": true,
-   "last_updated": "2026-12-10",
-   "recommended_api": "chat-completions"
+   "last_updated": "2026-12-11",
+   "recommended_api": "workers-ai-run"
   },
   "@cf/cloudflare/clef-flash": {
    "id": "@cf/cloudflare/clef-flash",

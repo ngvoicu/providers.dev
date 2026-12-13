@@ -1899,6 +1899,24 @@
       "price": 0
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ],
     "image": {
      "input": {
       "price": 0.4
@@ -1964,6 +1982,24 @@
       "price": 0
      }
     },
+    "multipliers": [
+     {
+      "when": {
+       "region": {
+        "equals": "us"
+       }
+      },
+      "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
+     }
+    ],
     "image": {
      "input": {
       "price": 0.4
@@ -2340,14 +2376,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ]
@@ -4775,6 +4818,16 @@
      },
      {
       "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
+      }
+     },
+     {
+      "when": {
        "batch": {
         "equals": true
        }
@@ -5277,6 +5330,16 @@
       "factor": {
        "text": 1.1
       }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
+      }
      }
     ],
     "web_search": {
@@ -5534,6 +5597,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -6029,6 +6102,16 @@
       "factor": {
        "text": 1.1
       }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
+      }
      }
     ],
     "web_search": {
@@ -6335,6 +6418,16 @@
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "apac"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -7175,14 +7268,24 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "apac"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -7375,14 +7478,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -7587,14 +7697,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -7787,14 +7904,24 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "in": [
+         "eu",
+         "apac"
+        ]
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -7974,14 +8101,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ],
@@ -8533,13 +8667,18 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
      }
     ]
    },
@@ -9575,14 +9714,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ]
@@ -9702,14 +9848,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ]
@@ -10064,14 +10217,21 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": {
        "text": 1.1
+      }
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": {
+       "text": 1.2
       }
      }
     ]
@@ -10336,13 +10496,18 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
      }
     ],
     "image": {
@@ -10409,13 +10574,18 @@
      {
       "when": {
        "region": {
-        "in": [
-         "us",
-         "eu"
-        ]
+        "equals": "us"
        }
       },
       "factor": 1.1
+     },
+     {
+      "when": {
+       "region": {
+        "equals": "eu"
+       }
+      },
+      "factor": 1.2
      }
     ],
     "image": {
