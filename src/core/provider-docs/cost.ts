@@ -172,10 +172,14 @@ export function docsCost(price: NonNullable<DocsRecord["price"]>): { cost: JsonO
     multipliers.push({ when: { batch: { equals: true } }, factor: { text: factor } });
   }
   const cost: JsonObject = { text: { input, output } };
-  // Audio input billed as text input: the text input's rates, band for band, and every factor on it too.
-  const audio = price.audio_input === "text";
-  if (multipliers.length > 0) cost.multipliers = audio ? multipliers.map((item) => { const rule = item as JsonObject; return { ...rule, factor: { text: (rule.factor as JsonObject).text!, audio: (rule.factor as JsonObject).text! } }; }) : multipliers;
-  if (audio) cost.audio = { input: structuredClone(input) };
+  // Audio input, with every factor on it too: `text` at the text input's rates, band for band (cache writes
+  // included); `short_context` at the first band's input and cached-input rates only, the two the page prints.
+  const audioInput: JsonObject | undefined =
+    price.audio_input === "text" ? structuredClone(input)
+    : price.audio_input === "short_context" ? { price: n(base.input), ...(base.cache_read !== undefined ? { cache: { read: n(base.cache_read) } } : {}) }
+    : undefined;
+  if (multipliers.length > 0) cost.multipliers = audioInput ? multipliers.map((item) => { const rule = item as JsonObject; return { ...rule, factor: { text: (rule.factor as JsonObject).text!, audio: (rule.factor as JsonObject).text! } }; }) : multipliers;
+  if (audioInput) cost.audio = { input: audioInput };
   if (price.web_search_per_1000 !== undefined) cost.web_search = { price: n(price.web_search_per_1000) };
   return { cost };
 }

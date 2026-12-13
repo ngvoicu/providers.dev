@@ -18,7 +18,7 @@ providers: [openai]
 pages:
   pricing:
     url: https://developers.openai.com/api/docs/pricing
-    read: "2026-12-12"
+    read: "2026-12-13"
   prompt-caching:
     url: https://developers.openai.com/api/docs/guides/prompt-caching
     read: "2026-12-07"
@@ -55,11 +55,12 @@ pages:
 models:
   # GPT-6.3 Astra (released 2026-12-11). The pricing page prints its Standard, Fast and Batch rows and no Ultrafast or
   # Flex row; its model page says "GPT-6.3 Astra supports Fast mode but doesn't support Ultrafast mode", and the
-  # pricing page "These models don't support Flex processing". Audio input is billed as input tokens at the text rates
-  # (the pricing page's Audio understanding row and its sentence, `audio_input`). The model page states no default
-  # reasoning effort ("For a fixed reasoning effort, choose low, medium, high, xhigh, or max. Omit reasoning effort when
-  # you use persistent reasoning."), so no `effort` here; persistent reasoning is a request control in
-  # data/authored/overrides/openai.yaml, and never an effort level.
+  # pricing page "These models don't support Flex processing". Audio input is billed as input tokens: the pricing
+  # page's Audio understanding row prints $8.00 input and $0.40 cached input, "at the Standard rate for short context"
+  # (its sentence, `audio_input`), and no audio cache write and no audio rate above 272K, so the record states those two
+  # rates only (`short_context`). The model page states no default reasoning effort ("For a fixed reasoning effort,
+  # choose low, medium, high, xhigh, or max. Omit reasoning effort when you use persistent reasoning."), so no `effort`
+  # here; persistent reasoning is a request control in data/authored/overrides/openai.yaml, and never an effort level.
   gpt-6.3-astra:
     row: gpt-6.3-astra
     limits:
@@ -82,7 +83,7 @@ models:
         - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
       regional: 1.1
       web_search_per_1000: 10
-      audio_input: text
+      audio_input: short_context
     cache:
       page: prompt-caching
       min_tokens: 1024
@@ -377,6 +378,26 @@ models:
       web_search_per_1000: 10
 
   # Healthcare prices carry the promotion note in overrides/openai.yaml. No model-specific limits stated.
+  # GPT-6.3 Astra, GPT-6.1 Terra and GPT-6 Luna Healthcare (OpenAI's changelog, Dec 11, 2026: "Eligible customers can
+  # now use Healthcare model configurations for GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna in the Responses API"):
+  # the pricing page's Specialized Standard and Fast rows only. No model page (their addresses answer 404), no Batch,
+  # Flex or Ultrafast row, no Fast cache-write column and no audio row: limits, cache lifetimes, effort and audio rates
+  # are not stated, so the records state none of them.
+  gpt-6.3-astra-healthcare:
+    row: gpt-6.3-astra-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 8.00, output: 40.00, cache_read: 0.40, cache_write: { 30m: 10.00, 12h: 20.00 } }
+        - { prompt_over: 272000, input: 16.00, output: 60.00, cache_read: 0.80, cache_write: { 30m: 20.00, 12h: 40.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 16.00, output: 80.00, cache_read: 0.80 }
+            - { prompt_over: 272000, input: 32.00, output: 120.00, cache_read: 1.60 }
+      regional: 1.1
+      web_search_per_1000: 10
+
   gpt-6.2-astra-healthcare:
     row: gpt-6.2-astra-healthcare
     price:
@@ -435,6 +456,36 @@ models:
           rows:
             - { prompt_up_to: 272000, input: 4.00, output: 20.00, cache_read: 0.20 }
             - { prompt_over: 272000, input: 8.00, output: 30.00, cache_read: 0.40 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  gpt-6.1-terra-healthcare:
+    row: gpt-6.1-terra-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 1.00, output: 5.00, cache_read: 0.05, cache_write: { 30m: 1.25, 12h: 2.50 } }
+        - { prompt_over: 272000, input: 2.00, output: 7.50, cache_read: 0.10, cache_write: { 30m: 2.50, 12h: 5.00 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 2.00, output: 10.00, cache_read: 0.10 }
+            - { prompt_over: 272000, input: 4.00, output: 15.00, cache_read: 0.20 }
+      regional: 1.1
+      web_search_per_1000: 10
+
+  gpt-6-luna-healthcare:
+    row: gpt-6-luna-healthcare
+    price:
+      page: pricing
+      rows:
+        - { prompt_up_to: 272000, input: 0.10, output: 0.50, cache_read: 0.01, cache_write: { 30m: 0.125, 12h: 0.25 } }
+        - { prompt_over: 272000, input: 0.20, output: 0.75, cache_read: 0.02, cache_write: { 30m: 0.25, 12h: 0.50 } }
+      service_tiers:
+        - tier: priority
+          rows:
+            - { prompt_up_to: 272000, input: 0.20, output: 1.00, cache_read: 0.02 }
+            - { prompt_over: 272000, input: 0.40, output: 1.50, cache_read: 0.04 }
       regional: 1.1
       web_search_per_1000: 10
 
@@ -523,11 +574,6 @@ quotes:
     text: "`reasoning.effort` supports `none`, `low`, `medium` (default), `high`, `xhigh`, and `max`."
 
 not_taken:
-  - rows:
-      - gpt-6.3-astra-healthcare
-      - gpt-6.1-terra-healthcare
-      - gpt-6-luna-healthcare
-    reason: Healthcare configurations with no entry in the imported models.dev catalog.
   - rows:
       - gpt-5.6-sol
       - gpt-5.6-terra

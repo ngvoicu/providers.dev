@@ -280,7 +280,9 @@ quotes:
 - A value the page says in a sentence (`us_only`, `web_search_per_1000`, `min_tokens`, `max_breakpoints`, `default`,
   `lifetimes`, `audio_input`) needs a `quotes` item on that page, in the page's words: a link as its text, no bold
   marks. `audio_input: text` says the page bills audio input as input tokens at the text rates of each band: the
-  record's `cost` gets the same `audio.input`, and every multiplier holds for it as for text.
+  record's `cost` gets the same `audio.input`, and every multiplier holds for it as for text. `audio_input:
+  short_context` (OpenAI's documentation only) says the page prints two audio rates, the first band's input and cached
+  input: the `audio.input` has those two, no cache write and no larger band, and every multiplier holds for it too.
 - One record per entry of the set's providers. A row of the pages' tables with no entry goes under `not_taken` with
   its reason. A record with no entry, or an entry with no record, is a warning.
 - Write a price as the page prints it, a plain decimal of dollars with at most six places (`0.20`, `1.25`): the build

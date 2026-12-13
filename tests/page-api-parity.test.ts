@@ -440,10 +440,22 @@ describe.skipIf(!isPagePublication(published))("the page and the API on the publ
       });
     });
 
-    it("requires all audio write lifetimes on the reference list", () => {
-      rejectsPrice("openai-codex/gpt-6.3-astra", "rates table Audio cache write", (summary) => {
-        const price = summary.price_at_publication;
-        price.rates = price.rates.filter((rate) => rate.meter !== "audio.cache_write" || rate.lifetime_s !== 43200);
+    // The subject is a published entry that prices audio writes at two lifetimes or more, a reference list first.
+    // On the import of 2026-12-13 that is OpenCode's GPT-6.3 Astra alone (its models.dev entry): OpenAI's own entry
+    // prices audio at its two printed rates only, so no reference list has an audio write. The text writes of a
+    // reference list are the case above. Skipped, and counted as skipped, when no entry prices audio writes at two
+    // lifetimes.
+    it("requires all audio write lifetimes", (ctx) => {
+      const lifetimes = (summary: Summary): number[] => [...new Set(summary.price_at_publication.rates
+        .flatMap((rate) => (rate.meter === "audio.cache_write" && rate.lifetime_s !== null ? [rate.lifetime_s] : [])))]
+        .sort((a, b) => a - b);
+      const subjects = [...data.summaries].filter(([, summary]) => lifetimes(summary).length >= 2);
+      ctx.skip(subjects.length === 0, "no published entry prices audio writes at two lifetimes");
+      const [ref, summary] = subjects.find(([, item]) => item.pricing.billing === "reference") ?? subjects[0]!;
+      const longest = lifetimes(summary).at(-1)!;
+      rejectsPrice(ref, "rates table Audio cache write", (copy) => {
+        const price = copy.price_at_publication;
+        price.rates = price.rates.filter((rate) => rate.meter !== "audio.cache_write" || rate.lifetime_s !== longest);
       });
     });
 

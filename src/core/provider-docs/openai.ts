@@ -877,9 +877,9 @@ function checkOpenAiPage(input: {
         unreadNotes.push(reason);
       }
 
-      // Audio input billed as text input: the page's audio row, where it has one, states the first band's input and
-      // cached input ("Prices are per 1M tokens at the Standard rate for short context").
-      if (price.audio_input === "text") {
+      // Audio input: the page's audio row states the first band's input and cached input ("Prices are per 1M tokens
+      // at the Standard rate for short context"), the two audio rates the record publishes (`short_context`).
+      if (price.audio_input !== undefined) {
         if ("error" in audioUnderstanding) {
           totalFacts += 1;
           parts.push("unreadable");

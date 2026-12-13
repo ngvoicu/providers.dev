@@ -37,12 +37,14 @@ const ttsBySource = {
   // https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-tts
   // https://developers.cloudflare.com/ai/models/google/gemini-3.8-flash-tts/ (8,192, routes to Google AI Studio)
   // https://vercel.com/changelog/gemini-3-8-text-to-speech-models-now-available-on-ai-gateway (Google speech route)
-  flash: ["google/gemini-3.8-flash-tts", "google-vertex/gemini-3.8-flash-tts", "cloudflare-ai-gateway/google/gemini-3.8-flash-tts", "vercel/google/gemini-3.8-flash-tts"],
+  // https://opencode.ai/zen/v1/models (checked 2026-12-13: context 8,192, output 16,384, canonical_id google/…)
+  flash: ["google/gemini-3.8-flash-tts", "google-vertex/gemini-3.8-flash-tts", "cloudflare-ai-gateway/google/gemini-3.8-flash-tts", "vercel/google/gemini-3.8-flash-tts", "opencode/gemini-3.8-flash-tts"],
   // https://aistudio.google.com/docs/models/gemini-3.8-flash-lite-tts
   // https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/gemini/3-8-flash-lite-tts
   // https://developers.cloudflare.com/ai/models/google/gemini-3.8-flash-lite-tts/ (8,192, routes to Google AI Studio)
   // https://vercel.com/changelog/gemini-3-8-text-to-speech-models-now-available-on-ai-gateway (Google speech route)
-  lite: ["google/gemini-3.8-flash-lite-tts", "google-vertex/gemini-3.8-flash-lite-tts", "cloudflare-ai-gateway/google/gemini-3.8-flash-lite-tts", "vercel/google/gemini-3.8-flash-lite-tts"],
+  // https://opencode.ai/zen/v1/models (checked 2026-12-13: context 8,192, output 16,384, canonical_id google/…)
+  lite: ["google/gemini-3.8-flash-lite-tts", "google-vertex/gemini-3.8-flash-lite-tts", "cloudflare-ai-gateway/google/gemini-3.8-flash-lite-tts", "vercel/google/gemini-3.8-flash-lite-tts", "opencode/gemini-3.8-flash-lite-tts"],
 };
 
 // Checked on 2026-12-04. The limits are 131,072 input and 260,640 output for video-capable routes.

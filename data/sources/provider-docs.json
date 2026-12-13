@@ -111,14 +111,14 @@
     },
     "ali-max": {
      "url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max",
+     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-12",
      "confirmed": "2026-12-12",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
-     "final_url": "https://www.alibabacloud.com/help/en/model-studio/qwen4-max.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown;charset=UTF-8",
      "format": "markdown",
@@ -933,14 +933,14 @@
     },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
+     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
+     "final_url": "https://aistudio.google.com/docs/pricing.md",
+     "redirected": false,
      "read": "2026-12-12",
      "checked": "2026-12-12",
      "confirmed": "2026-12-12",
      "status": "confirmed",
      "outcome": "confirmed",
-     "fetch_url": "https://aistudio.google.com/docs/pricing.md",
-     "final_url": "https://aistudio.google.com/docs/pricing.md",
-     "redirected": false,
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
@@ -1438,18 +1438,18 @@
      "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-12",
-     "confirmed": "2026-12-12",
+     "read": "2026-12-13",
+     "checked": "2026-12-13",
+     "confirmed": "2026-12-13",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2301e924118d49f37bc8260114bde9bef306e20ba1676746f84f9ac4d80bebde",
-     "authored_sha256": "c0a254e17325aada00524555d17adac482a2a9aa8a900a5305a7b3491aba6aa9",
-     "matched_facts": 428,
-     "total_facts": 428,
+     "content_sha256": "f79912a2cb23c034d3f6ed3ee87723c0f779d5df8dc352bf6fc382055ec33040",
+     "authored_sha256": "edc890017f3e337ff0ec952efa341fd158fd393154bd2cffb2ceac0736a72429",
+     "matched_facts": 476,
+     "total_facts": 476,
      "differences": [],
      "unreadable": [],
      "warnings": []
@@ -1512,7 +1512,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      }
     },
     "gpt-6-astra": {
@@ -1529,7 +1529,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1556,7 +1556,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      }
     },
     "gpt-6-luna": {
@@ -1573,7 +1573,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1601,6 +1601,13 @@
       "confirmed": "2026-12-08"
      }
     },
+    "gpt-6-luna-healthcare": {
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-13"
+     }
+    },
     "gpt-6-sol": {
      "input_window": {
       "page": "gpt-6-sol",
@@ -1615,7 +1622,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1657,7 +1664,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1689,7 +1696,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      }
     },
     "gpt-6.1-terra": {
@@ -1706,7 +1713,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1734,6 +1741,13 @@
       "confirmed": "2026-12-08"
      }
     },
+    "gpt-6.1-terra-healthcare": {
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-13"
+     }
+    },
     "gpt-6.2-astra": {
      "input_window": {
       "page": "gpt-6-2-astra",
@@ -1748,7 +1762,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1775,7 +1789,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      }
     },
     "gpt-6.2-sol": {
@@ -1792,7 +1806,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1819,7 +1833,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      }
     },
     "gpt-6.3-astra": {
@@ -1836,7 +1850,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-13"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1857,6 +1871,13 @@
       "page": "prompt-caching",
       "status": "confirmed",
       "confirmed": "2026-12-11"
+     }
+    },
+    "gpt-6.3-astra-healthcare": {
+     "price": {
+      "page": "pricing",
+      "status": "confirmed",
+      "confirmed": "2026-12-13"
      }
     }
    }

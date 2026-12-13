@@ -194,3 +194,20 @@ rules:
           Standard prices per million tokens list 30-minute and 12-hour writes at $10 and $20 for GPT-6.2 Astra
           Healthcare and $2.50 and $5 for GPT-6.2 Sol Healthcare. Both columns show dashes for GPT-6 Astra Healthcare
           and GPT-6.1 Sol Healthcare. The table gives no write rate for either model and does not define the dashes as zero.
+  # ---- The healthcare configurations of GPT-6.3 Astra, GPT-6.1 Terra and GPT-6 Luna (released December 11, 2026) are
+  # priced under the same sentence: the price is promotional and OpenAI states none after it.
+  - models: [gpt-6.3-astra-healthcare, gpt-6.1-terra-healthcare, gpt-6-luna-healthcare]
+    price_conditions:
+      - "OpenAI calls this price promotional, available at least through December 31, 2026. It states no price for after that."
+    reason: >-
+      OpenAI's pricing page calls the price of the Healthcare model configurations it lists promotional, available at
+      least through December 31, 2026, and gives no later price: the price is kept, with that said beside it.
+    evidence:
+      - kind: documented
+        url: https://developers.openai.com/api/docs/pricing#healthcare-model-configurations
+        date: "2026-12-13"
+        note: >-
+          Under the Specialized Standard table: "For GPT-6 Astra for Law, GPT-6.2 Astra for Law, GPT-6 Rosalind, and
+          the Healthcare model configurations listed here, promotional pricing is available at least through December
+          31, 2026." The table lists gpt-6.3-astra-healthcare, gpt-6.1-terra-healthcare and gpt-6-luna-healthcare among
+          the Healthcare model configurations, with their Standard and Fast rates and no later price.

@@ -263,7 +263,8 @@ One pure function, `docsCost`, turns a record's price into models.dev's `cost` s
 | `us_only` | a multiplier `{ region: us }` | |
 | `batch` | a multiplier `{ batch: true }` with factor batch input / base input | any batch row or part gives another factor |
 | `web_search_per_1000` | `web_search.price` | |
-| `audio_input: text` | `audio.input`, the text input with its cache and overrides, and an `audio` factor beside each `text` factor | |
+| `audio_input: text` | `audio.input`, the text input with its cache and overrides, and an `audio` factor beside each `text` factor | the set is OpenAI's documentation |
+| `audio_input: short_context` | `audio.input`, the first row's input and cache read only (no write, no override), and an `audio` factor beside each `text` factor | the set is not OpenAI's documentation |
 
 The multipliers are written in the order models.dev uses (fast, region, batch): see F7.
 
