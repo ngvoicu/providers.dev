@@ -8821,6 +8821,77 @@
    "last_updated": "2026-12-11",
    "recommended_api": "chat-completions"
   },
+  "openai/gpt-audio-1.5": {
+   "id": "openai/gpt-audio-1.5",
+   "name": "GPT-Audio-1.5",
+   "description": "Audio model for speech input and output with the Chat Completions API",
+   "type": "chat",
+   "family": "gpt-audio",
+   "canonical_id": "openai/gpt-audio-1.5",
+   "release_date": "2026-02-23",
+   "limit": {
+    "context": 128000,
+    "output": 16384
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "audio/wav",
+     "audio/mpeg"
+    ],
+    "output": [
+     "text",
+     "audio/wav",
+     "audio/aac",
+     "audio/mpeg",
+     "audio/flac",
+     "audio/opus",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.orcarouter.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2024-09-30",
+   "last_updated": "2026-02-23",
+   "recommended_api": "chat-completions"
+  },
   "orcarouter/auto": {
    "id": "orcarouter/auto",
    "name": "OrcaRouter Auto",

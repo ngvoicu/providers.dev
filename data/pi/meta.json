@@ -1,11 +1,11 @@
 {
  "source": "https://pi.dev/api/models",
- "fetched_at": "2026-12-14T10:28:44.074Z",
- "checked_at": "2026-12-14T10:28:44.074Z",
- "etag": "W/\"50981114ff5b115524d5bc2f8551bdf7\"",
- "last_modified": "Mon, 14 Dec 2026 10:00:40 GMT",
- "revision": "sha256-e6eb59ae010916ddd8a7e04b054acd6eb40f632e68d39c89ee3f6606fe4eea0c",
- "sha256": "07bf684dc378a5895c60d4e29fdc23f44f850d31d89a78185062ffb7680d1ab2",
+ "fetched_at": "2026-12-14T13:56:27.088Z",
+ "checked_at": "2026-12-14T13:56:27.088Z",
+ "etag": "W/\"33530a21591257bffa0478f9c38ccb49\"",
+ "last_modified": "Mon, 14 Dec 2026 13:53:32 GMT",
+ "revision": "sha256-bbdd9cfa8572e737105c8d1a625ec8009aa8a2da2b0b667a0694377b9a088f83",
+ "sha256": "85cb641d68a47432c750a0567358daccb8bfab0939127ccd94d0abf81e2c6c66",
  "providers": 44,
- "models": 1689
+ "models": 1690
 }

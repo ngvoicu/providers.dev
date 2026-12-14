@@ -16883,13 +16883,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0675,
+      "price": 0.07,
       "cache": {
-       "read": 0.03375
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.2025
+      "price": 0.24
      }
     }
    },
@@ -21392,64 +21392,6 @@
    "last_updated": "2024-04-15",
    "recommended_api": "chat-completions"
   },
-  "minimax/minimax-01": {
-   "id": "minimax/minimax-01",
-   "name": "MiniMax 01",
-   "description": "MiniMax multimodal coding model for long-context reasoning and agent tasks",
-   "type": "chat",
-   "family": "minimax",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 1000192,
-    "input": 1000192,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1394,
-      "cache": {
-       "read": 0.0697
-      }
-     },
-     "output": {
-      "price": 1.122
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "application/pdf"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-01-15",
-   "recommended_api": "chat-completions"
-  },
   "minimax/minimax-latest": {
    "id": "minimax/minimax-latest",
    "name": "MiniMax Latest",
@@ -22014,6 +21956,77 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
+  "minimax/minimax-m4-highspeed": {
+   "id": "minimax/minimax-m4-highspeed",
+   "name": "MiniMax M4 Highspeed",
+   "description": "MiniMax M4 Highspeed is MiniMax's high-speed reasoning model for fast agentic coding, tool use, and long-horizon tasks. It accepts text and images and produces text, with a 1,000,000-token context window and up to 262,144 output tokens within the remaining context. Thinking is always on, with low, medium, high, xhigh and max effort levels; max is the default. Thinking tokens count toward the output limit.",
+   "type": "chat",
+   "family": "minimax",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.6,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 6.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "mistral-code-agent-latest": {
@@ -23484,13 +23497,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.662,
+      "price": 0.8,
       "cache": {
-       "read": 0.133
+       "read": 0.16
       }
      },
      "output": {
-      "price": 2.786
+      "price": 3.7
      }
     }
    },
@@ -23555,13 +23568,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.662,
+      "price": 0.8,
       "cache": {
-       "read": 0.133
+       "read": 0.16
       }
      },
      "output": {
-      "price": 2.786
+      "price": 3.7
      }
     }
    },
@@ -30458,202 +30471,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-30",
-   "recommended_api": "chat-completions"
-  },
-  "ornith-ai/ornith-1.5-122b": {
-   "id": "ornith-ai/ornith-1.5-122b",
-   "name": "Ornith 1.5 122B",
-   "description": "Ornith 1.5 122B is an MIT-licensed open-weight model for coding, reasoning, tool use and image understanding. It accepts text and images across a shared 262,144-token context, with up to 32,768 output tokens. Reasoning is enabled by default; JSON object output and streaming are supported.",
-   "type": "chat",
-   "family": "ornith",
-   "release_date": "2026-10-20",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.26,
-      "cache": {
-       "read": 0.07
-      }
-     },
-     "output": {
-      "price": 2.08
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-20",
-   "recommended_api": "chat-completions"
-  },
-  "ornith-ai/ornith-1.5-35b-a3b": {
-   "id": "ornith-ai/ornith-1.5-35b-a3b",
-   "name": "Ornith 1.5 35B",
-   "description": "Ornith 1.5 35B A3B is an open-weight mixture-of-experts model for agentic coding, tool use, image understanding, and long-context work. This variant disables thinking for faster direct responses.",
-   "type": "chat",
-   "family": "ornith",
-   "release_date": "2026-07-29",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-20",
-   "recommended_api": "chat-completions"
-  },
-  "ornith-ai/ornith-1.5-35b-a3b:thinking": {
-   "id": "ornith-ai/ornith-1.5-35b-a3b:thinking",
-   "name": "Ornith 1.5 35B Thinking",
-   "description": "Ornith 1.5 35B A3B is an open-weight mixture-of-experts model for agentic coding, reasoning, tool use, image understanding, and long-context work. This variant enables thinking by default.",
-   "type": "chat",
-   "family": "ornith",
-   "release_date": "2026-07-29",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.05
-      }
-     },
-     "output": {
-      "price": 0.4
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-08-20",
    "recommended_api": "chat-completions"
   },
   "paperinstruments/ultramarine-1-flash": {
@@ -40295,154 +40112,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-05-03",
-   "recommended_api": "chat-completions"
-  },
-  "xiaomi/mimo-v2.5": {
-   "id": "xiaomi/mimo-v2.5",
-   "name": "MiMo V2.5",
-   "description": "Open MiMo model for multimodal coding agents and long-context automation",
-   "type": "chat",
-   "family": "mimo",
-   "canonical_id": "xiaomi/mimo-v2.5",
-   "release_date": "2026-04-22",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.422,
-      "cache": {
-       "read": 0.0844,
-       "write": 0
-      }
-     },
-     "output": {
-      "price": 2.11
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-12",
-   "last_updated": "2026-04-22",
-   "recommended_api": "chat-completions"
-  },
-  "xiaomi/mimo-v2.5:thinking": {
-   "id": "xiaomi/mimo-v2.5:thinking",
-   "name": "MiMo V2.5 Thinking",
-   "description": "Open MiMo model for multimodal coding agents and long-context automation",
-   "type": "chat",
-   "family": "mimo",
-   "canonical_id": "xiaomi/mimo-v2.5",
-   "release_date": "2026-04-22",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.422,
-      "cache": {
-       "read": 0.0844,
-       "write": 0
-      }
-     },
-     "output": {
-      "price": 2.11
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-12",
-   "last_updated": "2026-04-22",
    "recommended_api": "chat-completions"
   },
   "xiaomi/mimo-v2.6-flash": {

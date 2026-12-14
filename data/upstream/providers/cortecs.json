@@ -1485,13 +1485,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.102,
+      "price": 0.203,
       "cache": {
        "read": 0.006
       }
      },
      "output": {
-      "price": 0.613
+      "price": 0.609
      }
     }
    },
@@ -5256,7 +5256,7 @@
    "canonical_id": "moonshotai/kimi-k2.6",
    "release_date": "2026-04-20",
    "limit": {
-    "context": 256000,
+    "context": 262144,
     "output": 256000
    },
    "capabilities": {
@@ -5280,13 +5280,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.475,
+      "price": 1.018,
       "cache": {
-       "read": 0.1
+       "read": 0.164
       }
      },
      "output": {
-      "price": 2.97
+      "price": 4.288
      }
     }
    },
@@ -5338,7 +5338,7 @@
    "canonical_id": "moonshotai/kimi-k2.7-code",
    "release_date": "2026-06-12",
    "limit": {
-    "context": 256000,
+    "context": 262144,
     "output": 256000
    },
    "capabilities": {
@@ -5361,13 +5361,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.656,
+      "price": 0.643,
       "cache": {
-       "read": 0.18
+       "read": 0.153
       }
      },
      "output": {
-      "price": 3.3
+      "price": 3.574
      }
     }
    },

@@ -8663,13 +8663,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.285,
+      "price": 0.24,
       "cache": {
-       "read": 0.0285
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.95
+      "price": 0.8
      }
     }
    },
