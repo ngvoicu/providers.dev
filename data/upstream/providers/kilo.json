@@ -4783,7 +4783,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89,
+      "price": 0.888188,
       "cache": {
        "read": 0.2
       }
@@ -4903,7 +4903,7 @@
    "release_date": "2026-09-10",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -4928,13 +4928,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.14,
+      "price": 0.05,
       "cache": {
-       "read": 0.0042
+       "read": 0.018
       }
      },
      "output": {
-      "price": 0.42
+      "price": 0.48
      }
     }
    },
@@ -11343,7 +11343,7 @@
    "release_date": "2026-08-10",
    "limit": {
     "context": 131072,
-    "output": 16384
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -11368,13 +11368,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.13,
       "cache": {
-       "read": 0.03
+       "read": 0.02
       }
      },
      "output": {
-      "price": 1.1
+      "price": 0.9
      }
     }
    },
@@ -12346,13 +12346,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.09,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.6
+      "price": 0.45
      }
     }
    },
@@ -15157,11 +15157,11 @@
      "input": {
       "price": 0.02,
       "cache": {
-       "read": 0.01
+       "read": 0.005
       }
      },
      "output": {
-      "price": 0.096
+      "price": 0.09
      }
     }
    },
@@ -25191,7 +25191,7 @@
    "release_date": "2026-04-22",
    "limit": {
     "context": 262144,
-    "output": 65536
+    "output": 81920
    },
    "capabilities": {
     "temperature": true,
@@ -25910,7 +25910,7 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 262144,
+    "context": 1000000,
     "output": 131072
    },
    "capabilities": {
@@ -28425,13 +28425,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0,
+      "price": 0.1,
       "cache": {
-       "read": 0
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0,
+      "price": 0.5,
       "reasoning": 0
      }
     }
@@ -31744,13 +31744,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9394,
+      "price": 1.4,
       "cache": {
-       "read": 0.17446
+       "read": 0.26
       }
      },
      "output": {
-      "price": 2.9524
+      "price": 4.4
      }
     }
    },

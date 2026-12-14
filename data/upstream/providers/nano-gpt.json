@@ -34787,13 +34787,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.04
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.7
+      "price": 1.4
      }
     }
    },
@@ -35715,13 +35715,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.2,
       "cache": {
-       "read": 0.04
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.7
+      "price": 1.4
      }
     }
    },

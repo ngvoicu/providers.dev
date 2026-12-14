@@ -355,7 +355,7 @@
         "replace"
        ],
        "search": true,
-       "async": false
+       "async": true
       }
      }
     }
@@ -1659,7 +1659,7 @@
         "replace"
        ],
        "search": true,
-       "async": false
+       "async": true
       }
      }
     }

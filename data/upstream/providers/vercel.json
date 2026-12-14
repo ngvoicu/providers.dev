@@ -45811,10 +45811,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0
+      "price": 0.1,
+      "cache": {
+       "read": 0.01
+      }
      },
      "output": {
-      "price": 0
+      "price": 0.5
      }
     }
    },

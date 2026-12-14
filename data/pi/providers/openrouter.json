@@ -2540,8 +2540,8 @@
     "text"
    ],
    "cost": {
-    "input": 0.89,
-    "output": 1.5069,
+    "input": 0.85528,
+    "output": 1.5228,
     "cacheRead": 0.2,
     "cacheWrite": 0
    },
@@ -2611,13 +2611,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.14,
-    "output": 0.42,
-    "cacheRead": 0.0042,
+    "input": 0.05,
+    "output": 0.48,
+    "cacheRead": 0.018,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 393216,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -2657,9 +2657,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.15,
-    "output": 0.6,
-    "cacheRead": 0.003,
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.006,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -4440,9 +4440,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.0675,
-    "output": 0.2025,
-    "cacheRead": 0.03375,
+    "input": 0.09,
+    "output": 0.27,
+    "cacheRead": 0.045,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -5239,13 +5239,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.3,
-    "output": 1.2,
-    "cacheRead": 0.04,
+    "input": 0.13,
+    "output": 0.9,
+    "cacheRead": 0.02,
     "cacheWrite": 0
    },
    "contextWindow": 131072,
-   "maxTokens": 16384,
+   "maxTokens": 117964,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -6632,7 +6632,7 @@
     "image"
    ],
    "cost": {
-    "input": 0.253,
+    "input": 0.21,
     "output": 8.1,
     "cacheRead": 0.18,
     "cacheWrite": 0
@@ -6945,9 +6945,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.05,
-    "output": 0.16,
-    "cacheRead": 0.01,
+    "input": 0.02,
+    "output": 0.09,
+    "cacheRead": 0.005,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -12382,9 +12382,9 @@
     "image"
    ],
    "cost": {
-    "input": 0.082,
-    "output": 0.12,
-    "cacheRead": 0.074,
+    "input": 0.085,
+    "output": 0.125,
+    "cacheRead": 0.0765,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
@@ -12544,13 +12544,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.249,
-    "output": 2.43,
-    "cacheRead": 0.09462,
+    "input": 0.32,
+    "output": 3.2,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
    "contextWindow": 262144,
-   "maxTokens": 65536,
+   "maxTokens": 81920,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -12819,17 +12819,17 @@
     "image"
    ],
    "cost": {
-    "input": 0.2208,
-    "output": 0.8808,
-    "cacheRead": 0.0448,
-    "cacheWrite": 0.2752,
+    "input": 0.32,
+    "output": 1.28,
+    "cacheRead": 0.064,
+    "cacheWrite": 0.4,
     "tiers": [
      {
       "inputTokensAbove": 256000,
-      "input": 0.6608,
-      "output": 2.6408,
-      "cacheRead": 0.1328,
-      "cacheWrite": 0.8256
+      "input": 0.96,
+      "output": 3.84,
+      "cacheRead": 0.192,
+      "cacheWrite": 1.2
      }
     ]
    },
@@ -12943,13 +12943,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.04,
-    "output": 1.35,
-    "cacheRead": 0.018,
+    "input": 0.45,
+    "output": 3,
+    "cacheRead": 0.1,
     "cacheWrite": 0
    },
-   "contextWindow": 262144,
-   "maxTokens": 65536,
+   "contextWindow": 1000000,
+   "maxTokens": 900000,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -13492,13 +13492,13 @@
     "text"
    ],
    "cost": {
-    "input": 0.3,
+    "input": 0.25,
     "output": 1,
-    "cacheRead": 0.04,
+    "cacheRead": 0.05,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 943718,
+   "maxTokens": 131072,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -14027,13 +14027,13 @@
     "image"
    ],
    "cost": {
-    "input": 0.06,
-    "output": 0.24,
-    "cacheRead": 0.012,
+    "input": 0.075,
+    "output": 0.3,
+    "cacheRead": 0.015,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 65536,
+   "maxTokens": 943718,
    "compat": {
     "thinkingFormat": "openrouter",
     "supportsStrictMode": true,
@@ -15094,9 +15094,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.4,
-    "output": 1.75,
-    "cacheRead": 0.08,
+    "input": 0.6,
+    "output": 2.2,
+    "cacheRead": 0.11,
     "cacheWrite": 0
    },
    "contextWindow": 202752,
@@ -15194,9 +15194,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.9394,
-    "output": 2.9524,
-    "cacheRead": 0.17446,
+    "input": 1.4,
+    "output": 4.4,
+    "cacheRead": 0.26,
     "cacheWrite": 0
    },
    "contextWindow": 202752,
@@ -15593,6 +15593,40 @@
     "sendSessionAffinityHeaders": true
    }
   },
+  "z-ai/glm-5.3:free": {
+   "type": "chat",
+   "id": "z-ai/glm-5.3:free",
+   "name": "Z.ai: GLM 5.3 (free)",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 943718,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
+   }
+  },
   "z-ai/glm-5.4": {
    "type": "chat",
    "id": "z-ai/glm-5.4",
@@ -15966,9 +16000,9 @@
     "text"
    ],
    "cost": {
-    "input": 0.54912,
-    "output": 1.64736,
-    "cacheRead": 0.017472,
+    "input": 0.55,
+    "output": 2,
+    "cacheRead": 0.3,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
@@ -16306,7 +16340,7 @@
     "image"
    ],
    "cost": {
-    "input": 0.253,
+    "input": 0.21,
     "output": 8.1,
     "cacheRead": 0.18,
     "cacheWrite": 0
@@ -16695,7 +16729,7 @@
    ],
    "cost": {
     "input": 0.0356,
-    "output": 0.093,
+    "output": 0.0815,
     "cacheRead": 0.03,
     "cacheWrite": 0
    },
@@ -16805,6 +16839,40 @@
       "jpegQuality": 80
      }
     }
+   }
+  },
+  "~z-ai/glm-latest:free": {
+   "type": "chat",
+   "id": "~z-ai/glm-latest:free",
+   "name": "Z.ai: GLM Latest (free)",
+   "api": "openai-completions",
+   "baseUrl": "https://openrouter.ai/api/v1",
+   "provider": "openrouter",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": null,
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text"
+   ],
+   "cost": {
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 943718,
+   "compat": {
+    "thinkingFormat": "openrouter",
+    "supportsStrictMode": true,
+    "sendSessionAffinityHeaders": true
    }
   }
  }

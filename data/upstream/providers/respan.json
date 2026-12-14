@@ -57,10 +57,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9.5
+      "price": 10
      },
      "output": {
-      "price": 47.5
+      "price": 50
      }
     }
    },
@@ -152,10 +152,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.6
+      "price": 8
      },
      "output": {
-      "price": 38
+      "price": 40
      }
     }
    },
@@ -248,10 +248,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.095
+      "price": 0.1
      },
      "output": {
-      "price": 0.475
+      "price": 0.5
      }
     }
    },
@@ -340,10 +340,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.75
+      "price": 5
      },
      "output": {
-      "price": 23.75
+      "price": 25
      }
     }
    },
@@ -431,10 +431,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.8
+      "price": 4
      },
      "output": {
-      "price": 19
+      "price": 20
      }
     }
    },
@@ -527,10 +527,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.9
+      "price": 2
      },
      "output": {
-      "price": 9.5
+      "price": 10
      }
     }
    },
@@ -618,10 +618,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.9
+      "price": 2
      },
      "output": {
-      "price": 9.5
+      "price": 10
      }
     }
    },
@@ -700,7 +700,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.89
+      "price": 0.888188
      },
      "output": {
       "price": 1.5069
@@ -777,10 +777,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06
+      "price": 0.0498
      },
      "output": {
-      "price": 0.24
+      "price": 0.1992
      }
     }
    },
@@ -1095,34 +1095,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.75,
-      "cache": {
-       "read": 0.075
-      }
+      "price": 0.375
      },
      "output": {
-      "price": 3.75
-     }
-    },
-    "multipliers": [
-     {
-      "when": {
-       "date": {
-        "gte": "2027-01-01"
-       }
-      },
-      "factor": {
-       "text": 2,
-       "audio": 2
-      }
-     }
-    ],
-    "audio": {
-     "input": {
-      "price": 0.75,
-      "cache": {
-       "read": 0.075
-      }
+      "price": 1.875
      }
     }
    },
@@ -1455,10 +1431,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 9
+      "price": 10
      },
      "output": {
-      "price": 45
+      "price": 50
      }
     }
    },
@@ -1550,10 +1526,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09
+      "price": 0.1
      },
      "output": {
-      "price": 0.45
+      "price": 0.5
      }
     }
    },
@@ -1645,10 +1621,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8
+      "price": 2
      },
      "output": {
-      "price": 9
+      "price": 10
      }
     }
    },
@@ -1739,10 +1715,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8
+      "price": 2
      },
      "output": {
-      "price": 9
+      "price": 10
      }
     }
    },
@@ -1834,10 +1810,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9
+      "price": 1
      },
      "output": {
-      "price": 4.5
+      "price": 5
      }
     }
    },
@@ -1928,10 +1904,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 7.2
+      "price": 8
      },
      "output": {
-      "price": 36
+      "price": 40
      }
     }
    },
@@ -2022,10 +1998,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.8
+      "price": 2
      },
      "output": {
-      "price": 9
+      "price": 10
      }
     }
    },

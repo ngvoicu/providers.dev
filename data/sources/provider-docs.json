@@ -315,14 +315,14 @@
      "final_url": "https://platform.claude.com/docs/en/build-with-claude/effort.md",
      "redirected": false,
      "read": "2026-12-03",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "97b187fef4549c13ccfe79465e9d70bd0f1820c6107a0bb4dabca4521fea1b5a",
+     "content_sha256": "9ed9f5e001cc50dedc40a21eef493de158c7b024f15652963761ba73249ecffb",
      "authored_sha256": "aea5126099d97bea02ad1120836e2eb1f23e2582946799577586c0dfc5bcde4c",
      "matched_facts": 4,
      "total_facts": 4,
@@ -336,8 +336,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/fable-5-2/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -357,8 +357,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/haiku-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -378,8 +378,8 @@
      "final_url": "https://platform.claude.com/docs/en/models/opus-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -399,14 +399,14 @@
      "final_url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2ec9b952fd042b0036ff7201eda3d6276a5c963cdf828d335824aa65b6d7ee95",
+     "content_sha256": "723e71f57cc9ba6f3c96ea5de4c09f369375e40f4baf46e14013563951db700d",
      "authored_sha256": "1d6ea8a11c83db6901a4a5ecc6a5f5635fcb2b88d4e969c2dd183701eb2f9ff5",
      "matched_facts": 41,
      "total_facts": 41,
@@ -420,14 +420,14 @@
      "final_url": "https://platform.claude.com/docs/en/build-with-claude/prompt-caching.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "5f5b4b7e5d81d6f132860b1a943ac0b5640a2a1f790d06036ca2e337acb115d7",
+     "content_sha256": "ea96e73a1d6ca2e97f5c0bb6be5710efad7e7bb61183a964d141af1efc8dc282",
      "authored_sha256": "354144ebf4b5e073298649aef09e6ca13a1d9e2089d8937c05974639eac8e63b",
      "matched_facts": 4,
      "total_facts": 4,
@@ -441,14 +441,14 @@
      "final_url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
      "redirected": false,
      "read": "2026-12-02",
-     "checked": "2026-12-07",
-     "confirmed": "2026-12-07",
+     "checked": "2026-12-14",
+     "confirmed": "2026-12-14",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8182856aafa2e126527486f10361b54a1b367b6953d23de0900d41df6f442f0a",
+     "content_sha256": "883c289bae2fcc2c81a719930f7b48dfaa7db4e36477b0491909e1c7c1ea4063",
      "authored_sha256": "cec50cbe15427b9255c8b52322549eb634a79e582c34e54ee708836723072c41",
      "matched_facts": 3,
      "total_facts": 3,
@@ -462,168 +462,168 @@
      "input_window": {
       "page": "fable-5-2",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_output": {
       "page": "fable-5-2",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      }
     },
     "claude-haiku-5-5": {
      "input_window": {
       "page": "haiku-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_output": {
       "page": "haiku-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      }
     },
     "claude-opus-5-5": {
      "input_window": {
       "page": "opus-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_output": {
       "page": "opus-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      }
     },
     "claude-sonnet-5-5": {
      "input_window": {
       "page": "sonnet-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_output": {
       "page": "sonnet-5-5",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_short": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "cache_long": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "min_tokens": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "max_breakpoints": {
       "page": "prompt-caching",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      },
      "default_effort": {
       "page": "effort",
       "status": "confirmed",
-      "confirmed": "2026-12-07"
+      "confirmed": "2026-12-14"
      }
     }
    }
