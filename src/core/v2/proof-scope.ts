@@ -1,6 +1,9 @@
 // Typed scope and pending-measurement notes for the reliability proof report (RP-06).
 // Pure build-time configuration: defines ONLY which models/routes are in scope, postponed groups,
-// and scheduled/pending measurement explanations. Holds zero numeric values, prices, limits, or pass labels.
+// and scheduled/pending measurement explanations. No value, price, limit or pass label of the report comes from here.
+// A route note may quote dated runs in words: tests/proof-page.test.ts holds the dates and figures it quotes from
+// data/sources/observed.json against those runs. What a note says of a groundtruth results folder it names is not in
+// that file, and no test holds it.
 // Pending notes are automatically retired whenever the live v2 dataset records any measurement for that (ref, quantity).
 import { z } from "zod";
 import { Day, Provider, Quantity, Ref, S } from "./contract.ts";
@@ -172,6 +175,20 @@ export const DEFAULT_PROOF_SCOPE: ProofScope = ProofScopeSchema.parse({
         { ref: "openai-codex/gpt-6.1-terra", subgroup: "openai-codex", subgroup_label: "OpenAI Codex login" },
         { ref: "openai-codex/gpt-6-luna", subgroup: "openai-codex", subgroup_label: "OpenAI Codex login" },
       ],
+      route_notes: [
+        {
+          route: "openai-codex",
+          route_label: "GPT-6.1 Terra, short cache",
+          status: "explained",
+          note: "As of 15 December 2026 the 30 minutes shown come from one run of the Codex CLI, on 23 November: every check hit through 25 minutes, and 24 of 25 up to 30 minutes. On 7 November the Codex CLI had hit on every check through 30 minutes, and Pi, through CLIProxyAPI (the gateway used before Provimux), through 15 minutes. But groundtruth's own probe, sending plain requests through CLIProxyAPI on 6 and 17 November, already missed at 1 to 5 minutes, and the cause is not established. The proof bar asks for runs from 24 November on, and by 15 December the published data held no such run of this model's cache on the Codex login. groundtruth had measured it again on 29 November (results/parity-2026-11-29), but that measurement was not in the published data, so it does not count here and the lifetime stays unproven.",
+        },
+        {
+          route: "openai-codex",
+          route_label: "Codex CLI limits",
+          status: "explained",
+          note: "Up to 15 December 2026 the input limits on the Codex login had been measured only with groundtruth's own probe, which sends plain requests through a gateway, never with the Codex CLI itself. The figures say how much input the login accepts; whether the CLI takes as much has not been checked. No output limit had been measured on this login.",
+        },
+      ],
     },
     {
       id: "meta",
@@ -201,6 +218,14 @@ export const DEFAULT_PROOF_SCOPE: ProofScope = ProofScopeSchema.parse({
           exclude_statuses: ["deprecated", "retired"],
           exclude_removed_offers: true,
           subgroup_by: "devin_family",
+        },
+      ],
+      route_notes: [
+        {
+          route: "devin",
+          route_label: "SWE-2.1, short cache",
+          status: "explained",
+          note: "By 15 December 2026 the published data held one measurement of this model's cache, made with Pi through Provimux on 27 November. The immediate re-send hit, but at 2.5 minutes only 1 of 3 checks did, at 5 minutes again 1 of 3, and from 10 minutes on none. So no safe lifetime is given: the model may still cache, but no age can be relied on. The run does not meet the proof bar: its prompt was small (3,425 tokens) and its Provimux, 8.1.7-pmx.4, is older than the bar asks for. groundtruth tried the Devin CLI on this model on 2 December (results/parity-2026-12-02-devin), but stopped when both of its control checks missed the cache, so there is no counted Devin CLI run to compare with. The model's own page shows the 27 November run with its notes.",
         },
       ],
     },

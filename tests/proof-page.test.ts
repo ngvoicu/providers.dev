@@ -12,6 +12,7 @@ import { FIXED_PAGES, SITE } from "../src/core/crawl.ts";
 import { entryHref, escapeHtml } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { PROOF, proofHtml } from "../src/core/proof-view.ts";
+import { ObservedFile, type ObservedRun } from "../src/core/schema/observed.ts";
 import { WORKER_PAGES } from "../src/core/served-pages.ts";
 import { proofDataset, scopeProviders } from "../src/core/v2/proof-api.ts";
 import { buildProofReport, CELL_STATUSES, DEFAULT_PROOF_SCOPE, PROOF_QUANTITIES, type CellStatus, type ProofCell, type ProofReport, type ProofRow } from "../src/core/v2/proof-report.ts";
@@ -53,10 +54,17 @@ const dist = join(ROOT, "dist");
 const published = join(ROOT, "data/published");
 const cacheReasons = loadCacheReasons(join(published, "v2"));
 const { whole, pinned } = scopeProviders(DEFAULT_PROOF_SCOPE);
-const report = buildProofReport(loadProofDataset(join(published, "v2"), { providers: [...whole, ...pinned.keys()] }), DEFAULT_PROOF_SCOPE);
+const dataset = loadProofDataset(join(published, "v2"), { providers: [...whole, ...pinned.keys()] });
+const report = buildProofReport(dataset, DEFAULT_PROOF_SCOPE);
 const rows = report.groups.flatMap((group) => group.rows);
 const cellsOf = (row: ProofRow): ProofCell[] => PROOF_QUANTITIES.map((quantity) => row.cells[quantity]);
 const cells = rows.flatMap(cellsOf);
+/** A route note of a group, by its label. */
+const openNote = (group: string, label: string): ProofReport["groups"][number]["route_notes"][number] => {
+  const found = report.groups.find((item) => item.id === group)?.route_notes.find((note) => note.route_label === label);
+  if (!found) throw new Error(`The group "${group}" has no note "${label}".`);
+  return found;
+};
 
 const main = (html: string): string => html.slice(html.indexOf("<main"), html.lastIndexOf("</main>"));
 /** A row of the page, from its `<tr>` to the end of it. */
@@ -271,6 +279,15 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
     for (const cell of warned) expect(page).toContain(escapeHtml(cell.disagreement_note!.replace(/^Sources disagree:\s*/, "").slice(1)));
   });
 
+  it("explains the subscription measurements still open above their group's table, on the page and in its twin", () => {
+    for (const [group, label] of [["openai", "GPT-6.1 Terra, short cache"], ["openai", "Codex CLI limits"], ["devin", "SWE-2.1, short cache"]] as const) {
+      const { route, note } = openNote(group, label);
+      const section = page.slice(page.indexOf(`<section class="proof-group" id="${group}"`));
+      expect(section.slice(0, section.indexOf("<table")), label).toContain(`<li><strong>${label}</strong> <code>${route}</code> ${escapeHtml(note)}</li>`);
+      expect(markdown, label).toContain(`**${label}** \`${route}\` ${note}`);
+    }
+  });
+
   it("shows the checks behind the table from the report: the providers' pages, the clients' command, what is postponed", () => {
     const pages = report.summary.provider_docs_pages;
     expect(page).toContain(`<b>${pages.confirmed}</b> of ${pages.total} ${pages.total === 1 ? "page" : "pages"} confirmed against the live page`);
@@ -353,6 +370,69 @@ describe.skipIf(!existsSync(join(dist, "docs/proof/index.html")))("the page buil
     expect(WORKER_PAGES.has(PROOF)).toBe(true);
     expect(readFileSync(join(dist, "sitemap-pages.xml"), "utf8")).toContain(`<loc>${SITE}${PROOF}</loc>`);
     expect(readFileSync(join(dist, "llms.txt"), "utf8")).toContain(`- [How we know](${SITE}${PROOF}index.html.md): `);
+  });
+});
+
+describe("the notes on the subscription measurements still open", () => {
+  // A note's words are put together here from the runs it quotes, each looked up by its id, so that a date or a figure
+  // that is not the run's fails. Nothing is said of other runs: one registered later must not stop a scheduled Publish.
+  const observed = ObservedFile.parse(JSON.parse(readFileSync(join(ROOT, "data/sources/observed.json"), "utf8")));
+  const runOf = (id: string, sentBy: Pick<ObservedRun, "route" | "client" | "model">): ObservedRun => {
+    const run = observed.cache.find((item) => item.id === id);
+    expect(run, id).toMatchObject(sentBy);
+    return run!;
+  };
+  const day = (date: string): string => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" });
+  const minutes = (seconds: number | null): number => seconds! / 60;
+
+  it("change no row, status or count of the report", () => {
+    const bare = buildProofReport(dataset, { ...DEFAULT_PROOF_SCOPE, groups: DEFAULT_PROOF_SCOPE.groups.map((group) => ({ ...group, route_notes: [] })) });
+    expect(bare.summary).toEqual(report.summary);
+    expect(bare.groups.flatMap((group) => group.rows)).toEqual(rows);
+  });
+
+  it("quote the runs of GPT-6.1 Terra on the Codex login as they are recorded", () => {
+    const { note } = openNote("openai", "GPT-6.1 Terra, short cache");
+    const terra = { route: "codex-subscription", model: "gpt-6.1-terra" };
+    const latest = runOf("own-clients-2026-11-23/CX4", { ...terra, client: "codex-cli" });
+    const within = [latest.control!, ...latest.checks!.filter((check) => check.age_s <= 1800)];
+    const sum = (part: "warm" | "total"): number => within.reduce((total, check) => total + check[part], 0);
+    expect(note).toContain(`one run of the Codex CLI, on ${day(latest.date)}: every check hit through ${minutes(latest.all_warm_through_s)} minutes, and ${sum("warm")} of ${sum("total")} up to 30 minutes.`);
+
+    const earlier = runOf("harness-2026-11-07/H3", { ...terra, client: "codex-cli" });
+    const pi = runOf("harness-2026-11-07/H4", { ...terra, client: "pi+cliproxyapi" });
+    expect(pi.date).toBe(earlier.date);
+    expect(pi.tools).toMatchObject({ cliproxyapi: "8.0.53", provimux: null });
+    expect(note).toContain(`On ${day(earlier.date)} the Codex CLI had hit on every check through ${minutes(earlier.all_warm_through_s)} minutes, and Pi, through CLIProxyAPI (the gateway used before Provimux), through ${minutes(pi.all_warm_through_s)} minutes.`);
+
+    const probe = ["cpa-codex-long-2026-11-06/X2", "cpa-codex-long-2026-11-06/X2b", "logins-2026-11-17/LC2", "logins-long-2026-11-17/CL2"].map((id) => runOf(id, { ...terra, client: "cliproxyapi" }));
+    const days = [...new Set(probe.map((run) => run.date))].sort();
+    const misses = probe.map((run) => minutes(run.first_miss_s));
+    expect(days).toHaveLength(2);
+    expect(note).toContain(`through CLIProxyAPI on ${Number(days[0]!.slice(8))} and ${day(days[1]!)}, already missed at ${Math.min(...misses)} to ${Math.max(...misses)} minutes`);
+
+    const since = latest.proof!.reasons.map((reason) => /^before_(\d{4}-\d{2}-\d{2}):/.exec(reason)?.[1]).find((date) => date !== undefined);
+    expect(note).toContain(`The proof bar asks for runs from ${day(since!)} on`);
+  });
+
+  it("say of the Codex login's limits that the probe alone measured them, and only the input", () => {
+    const { note } = openNote("openai", "Codex CLI limits");
+    const asOf = "2026-12-15";
+    expect(note).toContain(`Up to ${day(asOf)} ${asOf.slice(0, 4)} `);
+    const limits = observed.limits.filter((row) => row.route === "codex-subscription" && (row.date ?? "") <= asOf);
+    expect(limits.length).toBeGreaterThan(0);
+    for (const row of limits) expect([row.client, row.output ?? null, row.output_accepted ?? null], row.model).toEqual(["cliproxyapi", null, null]);
+  });
+
+  it("quote the run of SWE-2.1 on Devin as it is recorded", () => {
+    const { note } = openNote("devin", "SWE-2.1, short cache");
+    const run = runOf("devin-swe-2-1-2026-11-27/W1", { route: "devin", client: "pi+cliproxyapi", model: "swe-2-1" });
+    const [first, second, third, ...older] = run.checks!;
+    expect(run.control).toEqual({ warm: 1, total: 1 });
+    expect([third!, ...older].map((check) => check.warm)).toEqual([0, 0, 0]);
+    expect(note).toContain(`made with Pi through Provimux on ${day(run.date)}. The immediate re-send hit, but at ${minutes(first!.age_s)} minutes only ${first!.warm} of ${first!.total} checks did, at ${minutes(second!.age_s)} minutes again ${second!.warm} of ${second!.total}, and from ${minutes(third!.age_s)} minutes on none.`);
+    expect(note).toContain(`its prompt was small (${run.prompt_tokens!.toLocaleString("en-US")} tokens) and its Provimux, ${run.tools!.provimux}, is older than the bar asks for.`);
+    expect(note).toContain(`shows the ${day(run.date)} run with its notes.`);
   });
 });
 
