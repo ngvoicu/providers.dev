@@ -145,7 +145,7 @@ rules:
   # later change of the alias (Google gives two weeks' notice by email before one). So the alias serves Gemini 3.1 Pro
   # Preview, which is its canonical model here, and takes its price whole: models.dev gives the alias Gemini 3.1 Pro
   # Preview's rates and tiers without its Priority and Flex rates, which are added here. (OpenRouter's own alias
-  # ~google/gemini-pro-latest is another one, which OpenRouter points to Gemini 4 Carbon: overrides/openrouter.yaml.)
+  # ~google/gemini-pro-latest is another one, which OpenRouter points to Gemini 4 Carbon.)
   # Google's models endpoint (v1beta/models/gemini-pro-latest) needs an API key and was not read.
   - models: [gemini-pro-latest]
     set:

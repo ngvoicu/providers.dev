@@ -385,28 +385,6 @@ rules:
           Gemini 3.1 Pro Preview, Standard, Paid Tier: "Context caching price: $0.20, prompts <= 200k tokens; $0.40,
           prompts > 200k; $4.50 / 1,000,000 tokens per hour (storage price)": one storage price at both sizes; five
           minutes of it is $0.375.
-  # ---- Gemini Pro Latest: OpenRouter's alias now points to Gemini 4 Carbon, which its list prices at one rate at
-  # every prompt size. models.dev still gives it a tier above 200,000 tokens (Gemini 3.1 Pro's), with no cache-write
-  # price; the tier is removed. The base rates stay as models.dev has them, which are the list's.
-  - models: ["~google/gemini-pro-latest"]
-    set:
-      cost:
-        text:
-          input: { overrides: "$delete" }
-          output: { overrides: "$delete" }
-    reason: >-
-      OpenRouter's model list states no price above a prompt size for Gemini Pro Latest, an alias of Gemini 4 Carbon,
-      and gives the same base rates models.dev has; models.dev's tier above 200,000 tokens, with no cache-write
-      price, is not OpenRouter's.
-    evidence:
-      - kind: listed
-        url: https://openrouter.ai/api/v1/models
-        date: "2026-11-30"
-        note: >-
-          ~google/gemini-pro-latest: "alias_target": {"name": "Google: Gemini 4 Carbon", "slug":
-          "google/gemini-4-carbon"}; "pricing": {"prompt": "0.000002", "completion": "0.00001", "input_cache_read":
-          "0.0000001", "input_cache_write": "0.0000001875", ...} with no "overrides". google/gemini-4-carbon has the
-          same pricing, also without overrides.
   # ---- List prices. An OpenRouter entry's list price is the price OpenRouter's own model list states
   # (openrouter.ai/api/v1/models). For MiniMax M3.1 Flash, models.dev gives the cheaper time window as the base.
   # For Gemini 3.8 Flash, it gives Google AI Studio's and Vertex's endpoint price. The rest of each price stays as

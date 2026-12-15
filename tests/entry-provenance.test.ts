@@ -60,6 +60,9 @@ describe("the words of a value's origin", () => {
     const pi: PriceStatement = { ...imported, source: "pi.dev", input: 1, output: 6, cache_read: null, cache_write: 3 };
     expect(otherPriceSummary({ source: own.source, sources: [own, imported, pi], differs: ["input", "output", "cache_write", "other"] }, today))
       .toEqual(["Differs from models.dev on Input, Other rates", "Differs from pi.dev on Output, Cache write"]);
+    const tiered: PriceStatement = { ...own, source: "models.dev", tiers: [{ input_tokens_above: 200000, input: 1, output: 3, cache_read: 0.2, cache_write: null, cache_write_lifetimes: [] }] };
+    expect(otherPriceSummary({ source: own.source, sources: [own, tiered, { ...own, source: "pi.dev" }], differs: ["tiers"] }, today))
+      .toEqual(["Differs from models.dev on Tiers by size of request", "pi.dev agrees"]);
   });
 });
 
@@ -227,7 +230,6 @@ describe.skipIf(!existsSync(join(published, "bundle")) || !existsSync(built("ent
   it("reports models.dev price conflicts without assigning the same parts to pi.dev", () => {
     for (const [ref, parts] of [
       ["openrouter/google/gemini-3.8-flash", "Input, Output, Cache read, Other rates"],
-      ["openrouter/~google/gemini-pro-latest", "Tiers by size of request"],
       ["vercel/anthropic/claude-fable-5.2", "Other rates"],
     ] as const) {
       const provenance = text(sectionOf(page(ref), "provenance"));
