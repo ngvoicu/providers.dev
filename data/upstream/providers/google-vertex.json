@@ -2383,6 +2383,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -2461,6 +2464,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },

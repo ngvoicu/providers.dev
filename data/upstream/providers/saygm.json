@@ -3534,13 +3534,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.149865,
       "cache": {
-       "read": 0.03
+       "read": 0.029973
       }
      },
      "output": {
-      "price": 0.5
+      "price": 0.49955
      }
     }
    },
@@ -3617,13 +3617,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.15,
+      "price": 0.146775,
       "cache": {
-       "read": 0.03
+       "read": 0.029355
       }
      },
      "output": {
-      "price": 0.5
+      "price": 0.48925
      }
     }
    },

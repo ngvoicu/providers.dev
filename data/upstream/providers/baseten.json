@@ -412,7 +412,7 @@
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 384000
    },
    "capabilities": {
     "cache": {

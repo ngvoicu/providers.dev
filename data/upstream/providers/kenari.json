@@ -724,14 +724,14 @@
    "last_updated": "2026-09-28",
    "recommended_api": "chat-completions"
   },
-  "deepseek-v4-1-flash": {
-   "id": "deepseek-v4-1-flash",
-   "name": "DeepSeek V4.1 Flash",
-   "description": "DeepSeek V4.1 Flash model for reasoning and agentic coding",
+  "deepseek-v4-1-flash-1017": {
+   "id": "deepseek-v4-1-flash-1017",
+   "name": "DeepSeek V4.1 Flash 1017",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash",
-   "release_date": "2026-09-10",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "release_date": "2026-10-17",
    "limit": {
     "context": 1000000,
     "output": 384000
@@ -798,17 +798,17 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-09-10",
+   "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
-  "deepseek-v4-flash": {
-   "id": "deepseek-v4-flash",
-   "name": "DeepSeek V4 Flash",
-   "description": "Fast DeepSeek V4 lane for economical reasoning, coding, and long-context work",
+  "deepseek-v4-flash-0731": {
+   "id": "deepseek-v4-flash-0731",
+   "name": "DeepSeek V4 Flash 0731",
+   "description": "Official DeepSeek V4 Flash release with enhanced agentic capabilities and integrated DSpark speculative decoding",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4-flash",
-   "release_date": "2026-04-24",
+   "canonical_id": "deepseek/deepseek-v4-flash-0731",
+   "release_date": "2026-07-31",
    "limit": {
     "context": 1000000,
     "output": 384000
@@ -826,6 +826,7 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
       "max"
@@ -870,7 +871,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-04-24",
+   "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
   "deepseek-v4-pro": {
@@ -1684,19 +1685,24 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2857,
+      "price": 0.2778,
       "cache": {
-       "read": 0.0429
+       "read": 0.0417
       }
      },
      "output": {
-      "price": 3.43
+      "price": 3.33
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "image/jpeg",
+     "image/png",
+     "text",
+     "video/mp4",
+     "video/x-matroska",
+     "video/quicktime"
     ],
     "output": [
      "text"
@@ -4322,11 +4328,11 @@
    },
    "modalities": {
     "input": [
-     "text",
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp"
+     "image/webp",
+     "text"
     ],
     "output": [
      "text"
@@ -5763,13 +5769,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0917,
+      "price": 0.1833,
       "cache": {
-       "read": 0.0186
+       "read": 0.0372
       }
      },
      "output": {
-      "price": 0.4722
+      "price": 0.9444
      }
     }
    },
@@ -5882,85 +5888,6 @@
    "open_weights": false,
    "knowledge": "2026-08",
    "last_updated": "2026-12-03",
-   "recommended_api": "chat-completions"
-  },
-  "step-3-7-flash": {
-   "id": "step-3-7-flash",
-   "name": "Step 3.7 Flash",
-   "description": "Newer StepFun flash model for faster agents, coding, and multimodal prompts",
-   "type": "chat",
-   "family": "step-flash",
-   "canonical_id": "stepfun/step-3.7-flash",
-   "release_date": "2026-05-29",
-   "limit": {
-    "context": 256000,
-    "input": 256000,
-    "output": 256000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.2333,
-      "cache": {
-       "read": 0.0467
-      }
-     },
-     "output": {
-      "price": 1.33
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp",
-     "video/mp4",
-     "video/quicktime",
-     "video/x-matroska"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://kenari.id/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-03-01",
-   "last_updated": "2026-05-29",
    "recommended_api": "chat-completions"
   },
   "whisper-large-v3-turbo": {

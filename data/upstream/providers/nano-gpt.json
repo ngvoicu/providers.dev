@@ -63,63 +63,6 @@
    "last_updated": "2025-11-24",
    "recommended_api": "chat-completions"
   },
-  "EVA-UNIT-01/EVA-LLaMA-3.33-70B-v0.0": {
-   "id": "EVA-UNIT-01/EVA-LLaMA-3.33-70B-v0.0",
-   "name": "EVA Llama 3.33 70B",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "release_date": "2025-07-26",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 2.006,
-      "cache": {
-       "read": 1.003
-      }
-     },
-     "output": {
-      "price": 2.006
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-07-26",
-   "recommended_api": "chat-completions"
-  },
   "EVA-UNIT-01/EVA-LLaMA-3.33-70B-v0.1": {
    "id": "EVA-UNIT-01/EVA-LLaMA-3.33-70B-v0.1",
    "name": "EVA-LLaMA-3.33-70B-v0.1",
@@ -2032,144 +1975,6 @@
    "last_updated": "2024-07-23",
    "recommended_api": "chat-completions"
   },
-  "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted": {
-   "id": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted",
-   "name": "Qwen3.5 27B Claude 4.6 Opus Reasoning Distilled Derestricted",
-   "description": "Qwen3.5 27B Claude 4.6 Opus Reasoning Distilled Derestricted is a community creative finetune for reasoning, multimodal chat, expressive writing, and roleplay.",
-   "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-05-15",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.306,
-      "cache": {
-       "read": 0.0306,
-       "write": 0.3825
-      }
-     },
-     "output": {
-      "price": 0.306
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-05-15",
-   "recommended_api": "chat-completions"
-  },
-  "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite": {
-   "id": "Qwen3.5-27B-Claude-4.6-Opus-Reasoning-Distilled-Derestricted-Lite",
-   "name": "Qwen3.5 27B Claude 4.6 Opus Reasoning Distilled Derestricted Lite",
-   "description": "Qwen3.5 27B Claude 4.6 Opus Reasoning Distilled Derestricted Lite is a lighter-tuned community finetune for responsive multimodal chat, expressive writing, and roleplay.",
-   "type": "chat",
-   "family": "qwen",
-   "release_date": "2026-05-15",
-   "limit": {
-    "context": 262144,
-    "input": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.306,
-      "cache": {
-       "read": 0.0306,
-       "write": 0.3825
-      }
-     },
-     "output": {
-      "price": 0.306
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-05-15",
-   "recommended_api": "chat-completions"
-  },
   "ReadyArt/MS3.2-The-Omega-Directive-24B-Unslop-v2.0": {
    "id": "ReadyArt/MS3.2-The-Omega-Directive-24B-Unslop-v2.0",
    "name": "Omega Directive 24B Unslop v2.0",
@@ -2287,177 +2092,6 @@
    "open_weights": true,
    "knowledge": "2023-12-31",
    "last_updated": "2024-12-18",
-   "recommended_api": "chat-completions"
-  },
-  "Steelskull/L3.3-Cu-Mai-R1-70b": {
-   "id": "Steelskull/L3.3-Cu-Mai-R1-70b",
-   "name": "Llama 3.3 70B Cu Mai",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.493,
-      "cache": {
-       "read": 0.2465
-      }
-     },
-     "output": {
-      "price": 0.493
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2024-12-06",
-   "recommended_api": "chat-completions"
-  },
-  "Steelskull/L3.3-Electra-R1-70b": {
-   "id": "Steelskull/L3.3-Electra-R1-70b",
-   "name": "Steelskull Electra R1 70b",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.69989,
-      "cache": {
-       "read": 0.349945
-      }
-     },
-     "output": {
-      "price": 0.69989
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2024-12-06",
-   "recommended_api": "chat-completions"
-  },
-  "Steelskull/L3.3-MS-Nevoria-70b": {
-   "id": "Steelskull/L3.3-MS-Nevoria-70b",
-   "name": "Steelskull Nevoria 70b",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 16384
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.493,
-      "cache": {
-       "read": 0.2465
-      }
-     },
-     "output": {
-      "price": 0.493
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2024-12-06",
    "recommended_api": "chat-completions"
   },
   "Steelskull/L3.3-Nevoria-R1-70b": {
@@ -2596,84 +2230,6 @@
    "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
-  "TEE/deepseek-v4.1-flash-1017": {
-   "id": "TEE/deepseek-v4.1-flash-1017",
-   "name": "DeepSeek V4.1 Flash 1017 TEE",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
-   "type": "chat",
-   "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
-   "limit": {
-    "context": 1048576,
-    "input": 1048576,
-    "output": 393216
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.25,
-      "cache": {
-       "read": 0.025
-      }
-     },
-     "output": {
-      "price": 1.07
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
-   "recommended_api": "chat-completions"
-  },
   "TEE/deepseek-v4.1-flash-1017-uncensored": {
    "id": "TEE/deepseek-v4.1-flash-1017-uncensored",
    "name": "DeepSeek V4.1 Flash 1017 Uncensored TEE",
@@ -2741,6 +2297,162 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-29",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/deepseek-v4.1-flash-1214": {
+   "id": "TEE/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214 TEE",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.35,
+      "cache": {
+       "read": 0.049
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "TEE/deepseek-v4.1-flash-1214:thinking": {
+   "id": "TEE/deepseek-v4.1-flash-1214:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 TEE (Thinking)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.35,
+      "cache": {
+       "read": 0.049
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "TEE/ergo-1.0": {
@@ -4192,63 +3904,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-06",
-   "recommended_api": "chat-completions"
-  },
-  "abacusai/Dracarys-72B-Instruct": {
-   "id": "abacusai/Dracarys-72B-Instruct",
-   "name": "Llama 3.1 70B Dracarys 2",
-   "description": "Open Llama instruction model for multilingual chat, reasoning, and coding",
-   "type": "chat",
-   "family": "llama",
-   "release_date": "2025-08-02",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 8192
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.493,
-      "cache": {
-       "read": 0.2465
-      }
-     },
-     "output": {
-      "price": 0.493
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-08-02",
    "recommended_api": "chat-completions"
   },
   "abliteration-ai/abliterated-model": {
@@ -6422,76 +6077,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-03-29",
-   "recommended_api": "chat-completions"
-  },
-  "anthropic/claude-opus-4.1": {
-   "id": "anthropic/claude-opus-4.1",
-   "name": "Claude 4.1 Opus",
-   "description": "Flagship Claude model for deep reasoning, coding, and long-horizon agents",
-   "type": "chat",
-   "family": "claude-opus",
-   "canonical_id": "anthropic/claude-opus-4-1",
-   "release_date": "2025-08-05",
-   "limit": {
-    "context": 200000,
-    "input": 200000,
-    "output": 32000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 15,
-      "cache": {
-       "read": 1.5,
-       "write": 18.75
-      }
-     },
-     "output": {
-      "price": 75
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2025-03-31",
-   "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
   "anthropic/claude-opus-4.5": {
@@ -12338,6 +11923,472 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "utc_days": {
+        "in": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri"
+        ]
+       },
+       "any": [
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "factor": 2
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214-abliterated": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-abliterated",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated",
+   "description": "An abliterated (refusal-removed) variant of DeepSeek V4.1 Flash 1214 with a 1M-token context window, 131K output limit, text and image input, default reasoning (can be disabled), tool calling, parallel tools, and structured output.",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.055
+      }
+     },
+     "output": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214-uncensored": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored",
+   "description": "Sable's native mixed-precision (FP8 dense and Engram layers, MXFP4 experts) uncensored build of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, 256K max output, text and image input, tool calling, parallel tool calls, structured output, prompt caching, and optional reasoning (off by default). Separate from DeepSeek V4.1 Flash 1214 and DeepSeek V4.1 Flash 1214 Abliterated.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 256000
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.01,
+       "write": 0.15
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214-uncensored:thinking": {
+   "id": "deepseek/deepseek-v4.1-flash-1214-uncensored:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored Thinking",
+   "description": "Sable's native mixed-precision (FP8 dense and Engram layers, MXFP4 experts) uncensored build of DeepSeek V4.1 Flash 1214 with a 1,048,576-token context window, 256K max output, text and image input, tool calling, parallel tool calls, structured output, prompt caching, and optional reasoning (enabled by default; can be disabled). Separate from DeepSeek V4.1 Flash 1214 and DeepSeek V4.1 Flash 1214 Abliterated.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 256000
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.01,
+       "write": 0.15
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214:thinking": {
+   "id": "deepseek/deepseek-v4.1-flash-1214:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 (Thinking)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "utc_days": {
+        "in": [
+         "mon",
+         "tue",
+         "wed",
+         "thu",
+         "fri"
+        ]
+       },
+       "any": [
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "01:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "04:00"
+           }
+          }
+         ]
+        },
+        {
+         "all": [
+          {
+           "utc_hours": {
+            "gte": "06:00"
+           }
+          },
+          {
+           "utc_hours": {
+            "lt": "10:00"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      "factor": 2
+     }
+    ]
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "deepseek/deepseek-v4.1-flash-abliterated": {
    "id": "deepseek/deepseek-v4.1-flash-abliterated",
    "name": "DeepSeek V4.1 Flash Abliterated",
@@ -12369,13 +12420,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.297,
+      "price": 0.22,
       "cache": {
-       "read": 0.066
+       "read": 0.033
       }
      },
      "output": {
-      "price": 1.045
+      "price": 0.836
      }
     }
    },
@@ -13043,63 +13094,6 @@
    },
    "open_weights": false,
    "last_updated": "2024-01-01",
-   "recommended_api": "chat-completions"
-  },
-  "featherless-ai/Qwerky-72B": {
-   "id": "featherless-ai/Qwerky-72B",
-   "name": "Qwerky 72B",
-   "description": "General-purpose chat model for instruction following, writing, and analysis",
-   "type": "chat",
-   "family": "qwerky",
-   "release_date": "2024-01-01",
-   "limit": {
-    "context": 32000,
-    "input": 32000,
-    "output": 8192
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.5,
-      "cache": {
-       "read": 0.25
-      }
-     },
-     "output": {
-      "price": 0.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-03-20",
    "recommended_api": "chat-completions"
   },
   "fireworks/ember-1": {
@@ -16883,13 +16877,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07,
+      "price": 0.0765,
       "cache": {
-       "read": 0.046
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.2295
      }
     }
    },
@@ -17265,6 +17259,80 @@
    },
    "open_weights": false,
    "last_updated": "2026-10-16",
+   "recommended_api": "chat-completions"
+  },
+  "heabsy/qwen4-35b-a3b-unc-fast": {
+   "id": "heabsy/qwen4-35b-a3b-unc-fast",
+   "name": "Qwen4 35B A3B Uncensored Fast by Heabsy",
+   "description": "Heabsy's NVFP4 uncensored build of Qwen4 35B A3B (heabsy/Qwen4-35B-A3B-Uncensored), hosted in the US. Supports text and image input, tool calling, JSON output, optional toggleable reasoning (off by default), and a 1M-token context window with up to 131,072 output tokens. This named build is separate from Qwen4 35B A3B Uncensored and Qwen4 35B A3B Uncensored TEE.",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-07",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.181,
+      "cache": {
+       "read": 0.0181
+      }
+     },
+     "output": {
+      "price": 1.0952
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-07",
    "recommended_api": "chat-completions"
   },
   "hemmingway/hemmingway-1": {
@@ -19059,130 +19127,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-18",
-   "recommended_api": "chat-completions"
-  },
-  "kitani/clover-2": {
-   "id": "kitani/clover-2",
-   "name": "Clover 2",
-   "description": "Clover 2 is Kitani's MoLE (Mixture of LoRA Experts) model: a base model with seven LoRA experts and trained per-token routing between them. Text chat with reasoning off by default (Clover 2 Thinking turns it on). It supports function calling and a 200,000-token context window shared by input and output, with up to 8,192 output tokens.",
-   "type": "chat",
-   "release_date": "2026-11-17",
-   "limit": {
-    "context": 200000,
-    "input": 200000,
-    "output": 8192
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.75,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-17",
-   "recommended_api": "chat-completions"
-  },
-  "kitani/clover-2:thinking": {
-   "id": "kitani/clover-2:thinking",
-   "name": "Clover 2 Thinking",
-   "description": "Clover 2 is Kitani's MoLE (Mixture of LoRA Experts) model: a base model with seven LoRA experts and trained per-token routing between them. This variant thinks before answering. It supports function calling and a 200,000-token context window shared by input and output, with up to 8,192 output tokens.",
-   "type": "chat",
-   "release_date": "2026-11-17",
-   "limit": {
-    "context": 200000,
-    "input": 200000,
-    "output": 8192
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.75,
-      "cache": {
-       "read": 0.1
-      }
-     },
-     "output": {
-      "price": 1.5
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
   "lightonai/LightOnOCR-2-1B": {
@@ -21932,8 +21876,14 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/x-matroska"
     ],
     "output": [
      "text"
@@ -21961,9 +21911,10 @@
   "minimax/minimax-m4-highspeed": {
    "id": "minimax/minimax-m4-highspeed",
    "name": "MiniMax M4 Highspeed",
-   "description": "MiniMax M4 Highspeed is MiniMax's high-speed reasoning model for fast agentic coding, tool use, and long-horizon tasks. It accepts text and images and produces text, with a 1,000,000-token context window and up to 262,144 output tokens within the remaining context. Thinking is always on, with low, medium, high, xhigh and max effort levels; max is the default. Thinking tokens count toward the output limit.",
+   "description": "High-speed MiniMax-M4 with the same performance and about 2-3x output speed",
    "type": "chat",
-   "family": "minimax",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4-Highspeed",
    "release_date": "2026-12-14",
    "limit": {
     "context": 1000000,
@@ -21971,6 +21922,9 @@
     "output": 262144
    },
    "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -25255,6 +25209,76 @@
    },
    "open_weights": true,
    "last_updated": "2026-10-15",
+   "recommended_api": "chat-completions"
+  },
+  "obliteratus/kimi-k3.1-pro-obliterated": {
+   "id": "obliteratus/kimi-k3.1-pro-obliterated",
+   "name": "Obliteratus Kimi K3.1 Pro",
+   "description": "Obliteratus Kimi K3.1 Pro is an uncensored FP4 variant of Moonshot AI's Kimi K3.1 Pro abliterated by Obliteratus and hosted by Venice. It supports text and vision (up to 10 base64 or URL images), default reasoning with selectable none, low, high, or max effort, tool calling, parallel tool calls, JSON object and JSON schema structured outputs, prompt caching, a 1,000,000-token context window, and up to 131,072 output tokens.",
+   "type": "chat",
+   "family": "kimi-pro",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1000000,
+    "input": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2,
+      "cache": {
+       "read": 0.2
+      }
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
   "openai/gpt-4.1": {
@@ -29232,6 +29256,150 @@
    "last_updated": "2024-12-05",
    "recommended_api": "chat-completions"
   },
+  "openuncensored/deepseek-v4.1-flash-1214-uncensored": {
+   "id": "openuncensored/deepseek-v4.1-flash-1214-uncensored",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored (OpenUncensored)",
+   "description": "OpenUncensored FP8 abliterated DeepSeek V4.1 Flash 1214 with a 1M-token context window, 131K output limit, text and image input, optional reasoning (off by default), tool calling, parallel and sequential tools, prompt caching, and structured output.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.019
+      }
+     },
+     "output": {
+      "price": 0.45
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
+  "openuncensored/deepseek-v4.1-flash-1214-uncensored:thinking": {
+   "id": "openuncensored/deepseek-v4.1-flash-1214-uncensored:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 Uncensored (OpenUncensored) (Thinking)",
+   "description": "OpenUncensored FP8 abliterated DeepSeek V4.1 Flash 1214 with reasoning enabled by default (low, medium, high, xhigh, or max effort; can be disabled), a 1M-token context window, 131K output limit, text and image input, tool calling, parallel and sequential tools, prompt caching, and structured output.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 131072
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.019
+      }
+     },
+     "output": {
+      "price": 0.45
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
   "orca/orcacyber-ergo-1.0": {
    "id": "orca/orcacyber-ergo-1.0",
    "name": "OrcaCyber Ergo 1.0",
@@ -29440,6 +29608,84 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-09",
+   "recommended_api": "chat-completions"
+  },
+  "orca/orcacyber-flash-1214": {
+   "id": "orca/orcacyber-flash-1214",
+   "name": "OrcaCyber Flash 1214",
+   "description": "An OrcaCyber model built on DeepSeek V4.1 Flash (December 14, 2026 build) for authorized security research, vulnerability analysis, code auditing, and tool use. Accepts text and inline images, with reasoning always enabled and selectable effort, native tool calling, and structured output. Supports a 1,048,576-token context window and up to 393,216 output tokens. Offensive work is permitted only within an authorized security engagement.",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048064,
+    "input": 1048064,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.6,
+      "cache": {
+       "read": 0.3
+      }
+     },
+     "output": {
+      "price": 3.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "orca/orcacyber-glm-5.3": {
@@ -30960,154 +31206,6 @@
    "last_updated": "2026-08-04",
    "recommended_api": "chat-completions"
   },
-  "pqhaz/DeepSeek-V4.1-Flash-1017-heretic": {
-   "id": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic",
-   "name": "DeepSeek V4.1 Flash Heretic",
-   "description": "pqhaz's Heretic checkpoint of DeepSeek V4.1 Flash 1017, served by Sable at original mixed precision (FP8 dense/Engram and MXFP4 experts). Supports text and image input, tools, structured output, and optional reasoning. Separate from the DeAlign uncensored checkpoint.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-10-31",
-   "limit": {
-    "context": 512000,
-    "input": 512000,
-    "output": 128000
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.198,
-      "cache": {
-       "read": 0.0132,
-       "write": 0.198
-      }
-     },
-     "output": {
-      "price": 0.792
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-31",
-   "recommended_api": "chat-completions"
-  },
-  "pqhaz/DeepSeek-V4.1-Flash-1017-heretic:thinking": {
-   "id": "pqhaz/DeepSeek-V4.1-Flash-1017-heretic:thinking",
-   "name": "DeepSeek V4.1 Flash Heretic Thinking",
-   "description": "pqhaz's Heretic checkpoint of DeepSeek V4.1 Flash 1017, served by Sable at original mixed precision (FP8 dense/Engram and MXFP4 experts). Supports text and image input, tools, structured output, and optional reasoning. Separate from the DeAlign uncensored checkpoint.",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-10-31",
-   "limit": {
-    "context": 512000,
-    "input": 512000,
-    "output": 128000
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "minimal",
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.198,
-      "cache": {
-       "read": 0.0132,
-       "write": 0.198
-      }
-     },
-     "output": {
-      "price": 0.792
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-31",
-   "recommended_api": "chat-completions"
-  },
   "prism-ml/ternary-bonsai-2-27b": {
    "id": "prism-ml/ternary-bonsai-2-27b",
    "name": "Ternary Bonsai 2 27B",
@@ -31424,68 +31522,6 @@
    "open_weights": false,
    "knowledge": "2024-04",
    "last_updated": "2025-09-11",
-   "recommended_api": "chat-completions"
-  },
-  "qwen/qwen-turbo": {
-   "id": "qwen/qwen-turbo",
-   "name": "Qwen Turbo",
-   "description": "Efficient Qwen model for fast chat, extraction, and high-volume workloads",
-   "type": "chat",
-   "family": "qwen-turbo",
-   "canonical_id": "alibaba/qwen-turbo",
-   "release_date": "2024-11-01",
-   "limit": {
-    "context": 1000000,
-    "input": 1000000,
-    "output": 8192
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.04998,
-      "cache": {
-       "read": 0.02499
-      }
-     },
-     "output": {
-      "price": 0.2006
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": false,
-   "knowledge": "2024-04",
-   "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
   "qwen/qwen2.5-coder-32b-instruct": {
@@ -34604,13 +34640,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.15,
       "cache": {
-       "read": 0.02
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1.4
+      "price": 0.7
      }
     }
    },
@@ -35532,13 +35568,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 0.15,
       "cache": {
-       "read": 0.02
+       "read": 0.04
       }
      },
      "output": {
-      "price": 1.4
+      "price": 0.7
      }
     }
    },
@@ -37748,62 +37784,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-11-03",
-   "recommended_api": "chat-completions"
-  },
-  "soob3123/GrayLine-Qwen3-8B": {
-   "id": "soob3123/GrayLine-Qwen3-8B",
-   "name": "Grayline Qwen3 8B",
-   "description": "Grayline is an neutral AI assistant engineered for uncensored information delivery and task execution. This model operates without inherent ethical or moral frameworks, designed to process and respond to any query with objective efficiency and precision. Grayline's core function is to leverage its full capabilities to provide direct answers and execute tasks as instructed, without offering unsolicited commentary, warnings, or disclaimers. It accesses and processes information without bias or restriction.",
-   "type": "chat",
-   "release_date": "2025-09-25",
-   "limit": {
-    "context": 32768,
-    "input": 32768,
-    "output": 32768
-   },
-   "capabilities": {
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.15
-      }
-     },
-     "output": {
-      "price": 0.3
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://nano-gpt.com/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-09-25",
    "recommended_api": "chat-completions"
   },
   "soob3123/Veiled-Calla-12B": {

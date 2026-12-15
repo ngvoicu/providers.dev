@@ -45,13 +45,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.75,
       "cache": {
-       "read": 0.03
+       "read": 0.025
       }
      },
      "output": {
-      "price": 2.5
+      "price": 2.3
      }
     }
    },
@@ -339,6 +339,246 @@
    },
    "open_weights": true,
    "last_updated": "2025-04-16",
+   "recommended_api": "chat-completions"
+  },
+  "CohereLabs/c4ai-command-a-03-2025": {
+   "id": "CohereLabs/c4ai-command-a-03-2025",
+   "name": "Command A",
+   "description": "Cohere command model for multilingual enterprise agents, tools, and chat",
+   "type": "chat",
+   "family": "command-a",
+   "canonical_id": "cohere/command-a",
+   "release_date": "2025-03-13",
+   "limit": {
+    "context": 256000,
+    "output": 8192
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-08-31",
+   "last_updated": "2025-03-13",
+   "recommended_api": "chat-completions"
+  },
+  "CohereLabs/c4ai-command-r-plus-08-2024": {
+   "id": "CohereLabs/c4ai-command-r-plus-08-2024",
+   "name": "Command R+",
+   "description": "Cohere's RAG workhorse for long-context enterprise search and tool use",
+   "type": "chat",
+   "family": "command-r-plus",
+   "canonical_id": "cohere/command-r-plus-08-2024",
+   "release_date": "2024-08-30",
+   "limit": {
+    "context": 128000,
+    "output": 4000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06-01",
+   "last_updated": "2024-08-30",
+   "recommended_api": "chat-completions"
+  },
+  "CohereLabs/c4ai-command-r7b-12-2024": {
+   "id": "CohereLabs/c4ai-command-r7b-12-2024",
+   "name": "Command R7B",
+   "description": "Cohere retrieval model for long-context chat and enterprise RAG workflows",
+   "type": "chat",
+   "family": "command-r",
+   "canonical_id": "cohere/command-r7b-12-2024",
+   "release_date": "2024-12-13",
+   "limit": {
+    "context": 128000,
+    "output": 4000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.0375
+     },
+     "output": {
+      "price": 0.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06-01",
+   "last_updated": "2024-12-13",
    "recommended_api": "chat-completions"
   },
   "CohereLabs/command-a-plus-05-2026-bf16": {
@@ -1346,10 +1586,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.18
+      "price": 0.12
      },
      "output": {
-      "price": 0.36
+      "price": 0.24
      }
     }
    },
@@ -3317,6 +3557,9 @@
     "output": 262144
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
@@ -3339,10 +3582,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04
+      "price": 0.048,
+      "cache": {
+       "read": 0.0024
+      }
      },
      "output": {
-      "price": 0.3
+      "price": 0.288
      }
     }
    },
@@ -3765,9 +4011,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25,
+      "price": 0.3,
       "cache": {
-       "read": 0.04
+       "read": 0.05
       }
      },
      "output": {
@@ -4624,13 +4870,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.82317,
+      "price": 0.625448,
       "cache": {
-       "read": 0.2
+       "read": 0.22
       }
      },
      "output": {
-      "price": 1.5534
+      "price": 1.5075
      }
     }
    },
@@ -4960,6 +5206,102 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 0.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "dphn/Dolphin-Mistral-24B-Venice-Edition": {
@@ -5378,13 +5720,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06164,
+      "price": 0.0765,
       "cache": {
-       "read": 0.03588
+       "read": 0.03825
       }
      },
      "output": {
-      "price": 0.2668
+      "price": 0.2295
      }
     }
    },
@@ -7191,13 +7533,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.5,
+      "price": 0.45,
       "cache": {
-       "read": 0.15
+       "read": 0.3
       }
      },
      "output": {
-      "price": 7.5
+      "price": 3.5
      }
     }
    },
@@ -7644,13 +7986,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.02,
+      "price": 0.025,
       "cache": {
        "read": 0.005
       }
      },
      "output": {
-      "price": 0.09
+      "price": 0.1
      }
     }
    },

@@ -8647,6 +8647,9 @@
         "when": {
          "resolution": {
           "equals": "720p"
+         },
+         "input_video": {
+          "equals": true
          }
         },
         "price": 0.065
@@ -8655,6 +8658,9 @@
         "when": {
          "resolution": {
           "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
          }
         },
         "price": 0.115
@@ -8663,6 +8669,9 @@
         "when": {
          "resolution": {
           "equals": "2k"
+         },
+         "input_video": {
+          "equals": true
          }
         },
         "price": 0.15
@@ -8671,6 +8680,9 @@
         "when": {
          "resolution": {
           "equals": "4k"
+         },
+         "input_video": {
+          "equals": true
          }
         },
         "price": 0.22
@@ -12245,6 +12257,130 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-06",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.007
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "responses": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/open-responses",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-fast": {
@@ -20097,6 +20233,253 @@
    "last_updated": "2026-12-12",
    "recommended_api": "speech"
   },
+  "klingai/kling-4.0": {
+   "id": "klingai/kling-4.0",
+   "name": "Kling 4.0",
+   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "type": "video",
+   "family": "kling",
+   "release_date": "2026-10-28",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.157,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         }
+        },
+        "price": 0.235
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.549
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.094
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "1080p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.141
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.329
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/quicktime"
+    ],
+    "output": [
+     "video"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-10-28",
+   "recommended_api": "videos"
+  },
+  "klingai/kling-4.0-flash": {
+   "id": "klingai/kling-4.0-flash",
+   "name": "Kling 4.0 Flash",
+   "description": "Video model for prompt-guided generation, editing, and motion workflows",
+   "type": "video",
+   "family": "kling",
+   "release_date": "2026-11-04",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "video": {
+     "output": {
+      "unit": "second",
+      "price": 0.094,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "720p"
+         },
+         "input_video": {
+          "equals": true
+         }
+        },
+        "price": 0.063
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "video/mp4",
+     "video/quicktime"
+    ],
+    "output": [
+     "video"
+    ]
+   },
+   "api": {
+    "videos": {
+     "base_url": "https://ai-gateway.vercel.sh/v4/ai",
+     "sdk": {
+      "aisdk": "@ai-sdk/gateway"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-04",
+   "recommended_api": "videos"
+  },
+  "klingai/kling-image-4.0": {
+   "id": "klingai/kling-image-4.0",
+   "name": "Kling Image 4.0",
+   "description": "Image model for prompt-driven generation, editing, and visual design workflows",
+   "type": "image",
+   "family": "kling-image",
+   "release_date": "2026-11-17",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "image": {
+     "output": {
+      "unit": "image",
+      "price": 0.063,
+      "overrides": [
+       {
+        "when": {
+         "resolution": {
+          "equals": "4k"
+         }
+        },
+        "price": 0.094
+       },
+       {
+        "when": {
+         "resolution": {
+          "equals": "8k"
+         }
+        },
+        "price": 0.157
+       }
+      ]
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "image"
+    ]
+   },
+   "api": {
+    "images": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/images"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-11-17",
+   "recommended_api": "images"
+  },
   "klingai/kling-v2.5-turbo-i2v": {
    "id": "klingai/kling-v2.5-turbo-i2v",
    "name": "Kling v2.5 Turbo Image-to-Video",
@@ -22448,6 +22831,7 @@
    "description": "Muse Spark 1.2 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
    "type": "chat",
    "family": "muse-spark",
+   "status": "deprecated",
    "release_date": "2026-08-05",
    "limit": {
     "context": 1048576,
@@ -22702,6 +23086,7 @@
    "description": "Muse Spark 1.3 at Contributor pricing: the same model, with inputs and outputs that may be used to train Meta's models",
    "type": "chat",
    "family": "muse-spark",
+   "status": "deprecated",
    "release_date": "2026-09-02",
    "limit": {
     "context": 1048576,
@@ -27551,6 +27936,7 @@
    "description": "Drex Max v1.2 is Nace AI's multimodal evaluation model for boolean, choice, and score questions over text and images. It returns structured answers and probability distributions. Its 262,144-token limit applies to the whole packed request, including shared state, images, all questions, formatting, and decision markers.",
    "type": "decision",
    "family": "drex",
+   "status": "deprecated",
    "release_date": "2026-11-25",
    "limit": {
     "context": 262144
@@ -27595,6 +27981,64 @@
    },
    "open_weights": false,
    "last_updated": "2026-11-25",
+   "recommended_api": "decisions"
+  },
+  "nace-ai/drex-max-v2": {
+   "id": "nace-ai/drex-max-v2",
+   "name": "Drex Max v2",
+   "description": "27B multimodal System One decision model, fine-tuned from Drex Max v1.2, that returns typed, calibrated probabilities over text, JSON or images without generating text",
+   "type": "decision",
+   "family": "drex",
+   "canonical_id": "nace-ai/drex-max-v2",
+   "release_date": "2026-12-11",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.04
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "decisions": {
+     "base_url": "https://ai-gateway.vercel.sh/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/vercel-ai-gateway/decisions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-11",
    "recommended_api": "decisions"
   },
   "nvidia/nemotron-3-super-120b-a12b": {
@@ -42174,7 +42618,8 @@
    "description": "Reasoning model for deliberate analysis, multi-step problem solving, and tool use",
    "type": "chat",
    "family": "beam",
-   "release_date": "2026-12-01",
+   "canonical_id": "reflection/beam-1.0-501b-a23b",
+   "release_date": "2026-10-05",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -42183,6 +42628,10 @@
     "cache": {
      "implicit": true
     },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -42235,6 +42684,9 @@
        "updates": [],
        "async": false
       }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     },
     "responses": {
@@ -42276,8 +42728,9 @@
      }
     }
    },
-   "open_weights": false,
-   "last_updated": "2026-12-01",
+   "open_weights": true,
+   "knowledge": "2026-06-30",
+   "last_updated": "2026-10-16",
    "recommended_api": "chat-completions"
   },
   "sakana/fugu-max": {
@@ -45811,13 +46264,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
-      "cache": {
-       "read": 0.01
-      }
+      "price": 0
      },
      "output": {
-      "price": 0.5
+      "price": 0
      }
     }
    },
@@ -45896,14 +46346,14 @@
    "last_updated": "2026-12-02",
    "recommended_api": "chat-completions"
   },
-  "subquadratic/subq-snap-1.2": {
-   "id": "subquadratic/subq-snap-1.2",
-   "name": "SubQ Snap 1.2",
-   "description": "Subquadratic's long-context decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text and images",
+  "subquadratic/subq-snap-1.3": {
+   "id": "subquadratic/subq-snap-1.3",
+   "name": "SubQ Snap 1.3",
+   "description": "Subquadratic's long-context decision model that returns calibrated probabilities for typed yes/no, choice and score questions about text and up to 16 images",
    "type": "decision",
    "family": "subq-snap",
-   "canonical_id": "subquadratic/subq-snap-1.2",
-   "release_date": "2026-11-11",
+   "canonical_id": "subquadratic/subq-snap-1.3",
+   "release_date": "2026-12-07",
    "limit": {
     "context": 393216
    },
@@ -45923,7 +46373,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04
+      "price": 0
      },
      "output": {
       "price": 0
@@ -45951,7 +46401,7 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-11",
+   "last_updated": "2026-12-07",
    "recommended_api": "decisions"
   },
   "tencent/hy-mt2-lite": {

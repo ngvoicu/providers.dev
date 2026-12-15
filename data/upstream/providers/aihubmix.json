@@ -2675,6 +2675,69 @@
    "last_updated": "2026-03-18",
    "recommended_api": "chat-completions"
   },
+  "command-a-03-2025": {
+   "id": "command-a-03-2025",
+   "name": "Command A",
+   "description": "Cohere command model for multilingual enterprise agents, tools, and chat",
+   "type": "chat",
+   "family": "command-a",
+   "canonical_id": "cohere/command-a-03-2025",
+   "release_date": "2025-03-13",
+   "limit": {
+    "context": 256000,
+    "output": 8000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 10
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://aihubmix.com",
+     "sdk": {
+      "aisdk": "@aihubmix/ai-sdk-provider"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06-01",
+   "last_updated": "2025-03-13",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4-flash-0731": {
    "id": "deepseek-v4-flash-0731",
    "name": "DeepSeek V4 Flash 0731",

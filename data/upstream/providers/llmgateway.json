@@ -2495,6 +2495,86 @@
    "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
+  "deepseek-v4.1-flash-1214": {
+   "id": "deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1050000,
+    "output": 384000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.003
+      }
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "deepseek-v4.1-flash-abliterated": {
    "id": "deepseek-v4.1-flash-abliterated",
    "name": "DeepSeek V4.1 Flash Abliterated",
@@ -2875,14 +2955,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8245,
+      "price": 0.7566,
       "cache": {
        "read": 0.0291,
        "write": 1.25
       }
      },
      "output": {
-      "price": 2.5705
+      "price": 2.2698
      }
     }
    },
@@ -6055,17 +6135,20 @@
   },
   "glm-5.3-flashx": {
    "id": "glm-5.3-flashx",
-   "name": "GLM-5.3 FlashX",
-   "description": "GLM vision model for visual reasoning, documents, and multimodal agents",
+   "name": "GLM-5.3-FlashX",
+   "description": "High-speed GLM-5.3-Flash serving option for coding and agent workflows",
    "type": "chat",
-   "family": "glm",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flashx",
    "release_date": "2026-09-18",
    "limit": {
     "context": 1048576,
-    "output": 1000000
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -6098,7 +6181,8 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png"
     ],
     "output": [
      "text"
@@ -6119,7 +6203,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-09-18",
    "recommended_api": "chat-completions"
   },
@@ -11826,9 +11910,10 @@
   "kimi-k3.1-pro-highspeed": {
    "id": "kimi-k3.1-pro-highspeed",
    "name": "Kimi K3.1 Pro Highspeed",
-   "description": "Kimi multimodal agent model for visual understanding, coding, and planning",
+   "description": "Faster-serving Kimi K3.1 Pro with a 1M-token context window and always-on reasoning",
    "type": "chat",
    "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro-highspeed",
    "release_date": "2026-10-23",
    "limit": {
     "context": 1048576,
@@ -11836,6 +11921,8 @@
    },
    "capabilities": {
     "temperature": false,
+    "top_k": false,
+    "top_p": false,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -11872,7 +11959,13 @@
    "modalities": {
     "input": [
      "text",
-     "image"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif"
     ],
     "output": [
      "text"
@@ -11893,7 +11986,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
@@ -12112,82 +12205,6 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-23",
-   "recommended_api": "chat-completions"
-  },
-  "ling-3.0-flash-vl": {
-   "id": "ling-3.0-flash-vl",
-   "name": "Ling 3.0 Flash VL",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash-vl",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 131072,
-    "output": 131072
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/jpeg",
-     "image/png",
-     "image/webp",
-     "image/gif"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-10",
    "recommended_api": "chat-completions"
   },
   "ling-3.1-flash": {
@@ -15048,8 +15065,10 @@
   "qwen3-14b": {
    "id": "qwen3-14b",
    "name": "Qwen3 14B",
-   "description": "Tool-capable chat model for instruction following and agentic application workflows",
+   "description": "Dense 14B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
    "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3-14b",
    "release_date": "2025-04-28",
    "limit": {
     "context": 16384,
@@ -15057,6 +15076,8 @@
    },
    "capabilities": {
     "temperature": true,
+    "top_k": true,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -15064,7 +15085,7 @@
      "supported": true
     },
     "reasoning": {
-     "supported": false
+     "supported": true
     }
    },
    "cost": {
@@ -15100,7 +15121,7 @@
      }
     }
    },
-   "open_weights": false,
+   "open_weights": true,
    "last_updated": "2025-04-28",
    "recommended_api": "chat-completions"
   },
@@ -17004,7 +17025,7 @@
      "input": {
       "price": 0.0388,
       "cache": {
-       "read": 0.00485
+       "read": 0.003589
       }
      },
      "output": {

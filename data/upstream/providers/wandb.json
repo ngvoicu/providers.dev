@@ -245,6 +245,7 @@
    "type": "chat",
    "family": "deepseek",
    "canonical_id": "deepseek/deepseek-v3.1",
+   "status": "deprecated",
    "release_date": "2025-08-21",
    "limit": {
     "context": 161000,
@@ -1104,6 +1105,7 @@
    "type": "chat",
    "family": "nemotron-ultra",
    "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
+   "status": "deprecated",
    "release_date": "2026-06-04",
    "limit": {
     "context": 262144,

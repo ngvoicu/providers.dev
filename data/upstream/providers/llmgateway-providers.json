@@ -13736,6 +13736,86 @@
    "last_updated": "2026-10-17",
    "recommended_api": "chat-completions"
   },
+  "cloudflare/deepseek-v4.1-flash-1214": {
+   "id": "cloudflare/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214 (Cloudflare)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 393216
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
+   "recommended_api": "chat-completions"
+  },
   "cloudflare/deepseek-v4.1-flash-latest": {
    "id": "cloudflare/deepseek-v4.1-flash-latest",
    "name": "deepseek-v4.1-flash-latest (Cloudflare)",
@@ -14712,13 +14792,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1425,
+      "price": 0.076,
       "cache": {
-       "read": 0.00285
+       "read": 0.001425
       }
      },
      "output": {
-      "price": 0.57
+      "price": 0.285
      }
     }
    },
@@ -14789,13 +14869,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1425,
+      "price": 0.076,
       "cache": {
-       "read": 0.00285
+       "read": 0.001425
       }
      },
      "output": {
-      "price": 0.57
+      "price": 0.285
      }
     }
    },
@@ -15960,147 +16040,6 @@
    "last_updated": "2026-11-12",
    "recommended_api": "chat-completions"
   },
-  "deepinfra/ling-3.0-flash": {
-   "id": "deepinfra/ling-3.0-flash",
-   "name": "InclusionAI Ling 3.0 Flash (DeepInfra)",
-   "description": "Hybrid-linear MoE reasoning model with 124B total and 5.1B active parameters for efficient agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash",
-   "release_date": "2026-07-23",
-   "limit": {
-    "context": 262144,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-07-23",
-   "recommended_api": "chat-completions"
-  },
-  "deepinfra/ling-3.0-flash-vl": {
-   "id": "deepinfra/ling-3.0-flash-vl",
-   "name": "Ling 3.0 Flash VL (DeepInfra)",
-   "description": "Native multimodal hybrid MoE model for image and video understanding, reasoning, and visual agents",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash-vl",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "medium",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
   "deepinfra/ling-3.2-flash": {
    "id": "deepinfra/ling-3.2-flash",
    "name": "Ling 3.2 Flash (DeepInfra)",
@@ -16953,14 +16892,14 @@
    "last_updated": "2026-04-24",
    "recommended_api": "chat-completions"
   },
-  "deepseek/deepseek-v4.1-flash-1017": {
-   "id": "deepseek/deepseek-v4.1-flash-1017",
-   "name": "DeepSeek V4.1 Flash 1017 (DeepSeek)",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214 (DeepSeek)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1050000,
     "output": 393216
@@ -17027,77 +16966,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
-   "recommended_api": "chat-completions"
-  },
-  "deepseek/deepseek-v4.1-flash-latest": {
-   "id": "deepseek/deepseek-v4.1-flash-latest",
-   "name": "deepseek-v4.1-flash-latest (DeepSeek)",
-   "description": "Fast DeepSeek model for efficient chat, coding help, and agent loops",
-   "type": "chat",
-   "family": "deepseek",
-   "release_date": "2026-10-17",
-   "limit": {
-    "context": 1050000,
-    "output": 393216
-   },
-   "capabilities": {
-    "temperature": true,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "low",
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.15,
-      "cache": {
-       "read": 0.003
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.llmgateway.io/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "entrim/deepseek-v4.1-flash-1017": {
@@ -18847,13 +18716,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8245,
+      "price": 0.7566,
       "cache": {
        "read": 0.0291
       }
      },
      "output": {
-      "price": 2.5705
+      "price": 2.2698
      }
     }
    },
@@ -19075,9 +18944,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.097,
+      "price": 0.07275,
       "cache": {
-       "read": 0.01455
+       "read": 0.010864
       }
      },
      "output": {
@@ -19481,7 +19350,7 @@
      "input": {
       "price": 0.0388,
       "cache": {
-       "read": 0.00485
+       "read": 0.003589
       }
      },
      "output": {
@@ -22755,6 +22624,84 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "inference.net/deepseek-v4.1-flash-1214": {
+   "id": "inference.net/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214 (Inference.net)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1040000,
+    "output": 943718
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.088,
+      "cache": {
+       "read": 0.007
+      }
+     },
+     "output": {
+      "price": 0.698
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.llmgateway.io/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "inference.net/deepseek-v4.1-flash-cyber": {

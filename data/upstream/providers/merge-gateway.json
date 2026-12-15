@@ -6616,10 +6616,7 @@
    "modalities": {
     "input": [
      "text",
-     "image/jpeg",
-     "image/png",
-     "image/gif",
-     "image/webp"
+     "image"
     ],
     "output": [
      "text"

@@ -4783,13 +4783,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.81303,
+      "price": 0.613616,
       "cache": {
-       "read": 0.2
+       "read": 0.22
       }
      },
      "output": {
-      "price": 1.5534
+      "price": 1.5075
      }
     }
    },
@@ -4980,7 +4980,7 @@
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
-    "output": 393216
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -5271,6 +5271,83 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek: DeepSeek V4.1 Flash 1214 (new)",
+   "description": "DeepSeek V4.1 Flash 1214 is DeepSeek’s December 14 update for coding agents and computer use. It can call tools in parallel, so an agent can gather results from independent tasks...",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1048576,
+    "output": 384000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.08,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 0.1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "deepseek/deepseek-v4.1-flash-fast": {
@@ -12440,8 +12517,14 @@
    "modalities": {
     "input": [
      "text",
-     "image",
-     "video"
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/x-matroska"
     ],
     "output": [
      "text"
@@ -15157,11 +15240,11 @@
      "input": {
       "price": 0.02,
       "cache": {
-       "read": 0.005
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.09
+      "price": 0.096
      }
     }
    },
@@ -25910,7 +25993,7 @@
    "canonical_id": "alibaba/qwen3.8-27b",
    "release_date": "2026-08-14",
    "limit": {
-    "context": 1000000,
+    "context": 262144,
     "output": 131072
    },
    "capabilities": {
@@ -28425,13 +28508,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1,
+      "price": 0,
       "cache": {
-       "read": 0.01
+       "read": 0
       }
      },
      "output": {
-      "price": 0.5,
+      "price": 0,
       "reasoning": 0
      }
     }
@@ -29524,7 +29607,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -29577,13 +29660,16 @@
    "description": "Solar Mini 4.5 is Upstage's compact language model, built on a proprietary mixture-of-experts architecture with 35B total and 3B active parameters and a 524K context window. It is a step...",
    "type": "chat",
    "family": "solar-mini",
-   "release_date": "2026-11-24",
+   "canonical_id": "upstage/solar-mini-4-5",
+   "release_date": "2026-12-03",
    "limit": {
     "context": 524288,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
@@ -29640,7 +29726,8 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-24",
+   "knowledge": "2026-08",
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-mini-4-5-free": {
@@ -29649,13 +29736,16 @@
    "description": "Solar Mini 4.5 is Upstage's compact mixture-of-experts language model (34B total, 3B active parameters) with a 524K context window, provided free of charge by Upstage.",
    "type": "chat",
    "family": "solar-mini",
-   "release_date": "2025-08-26",
+   "canonical_id": "upstage/solar-mini-4-5",
+   "release_date": "2026-12-03",
    "limit": {
     "context": 524288,
     "output": 131072
    },
    "capabilities": {
     "temperature": true,
+    "top_k": false,
+    "top_p": true,
     "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
@@ -29711,7 +29801,8 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2025-08-26",
+   "knowledge": "2026-08",
+   "last_updated": "2026-12-03",
    "recommended_api": "chat-completions"
   },
   "upstage/solar-pro-4-contributor": {
@@ -30831,7 +30922,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -33131,7 +33222,7 @@
    "release_date": "2026-09-14",
    "limit": {
     "context": 1048576,
-    "output": 384000
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -33343,7 +33434,7 @@
    "release_date": "2026-08-01",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 384000
    },
    "capabilities": {
     "temperature": true,
@@ -33669,7 +33760,7 @@
    "release_date": "2026-11-30",
    "limit": {
     "context": 1048576,
-    "output": 65536
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,
@@ -34476,7 +34567,7 @@
    "release_date": "2026-08-27",
    "limit": {
     "context": 1048576,
-    "output": 131072
+    "output": 943718
    },
    "capabilities": {
     "temperature": true,

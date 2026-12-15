@@ -7310,8 +7310,7 @@
      "input": {
       "price": 1.25,
       "cache": {
-       "read": 0.125,
-       "write": 1.25
+       "read": 0.125
       }
      },
      "output": {
@@ -7395,8 +7394,7 @@
      "input": {
       "price": 0.25,
       "cache": {
-       "read": 0.025,
-       "write": 0.25
+       "read": 0.025
       }
      },
      "output": {
@@ -7480,8 +7478,7 @@
      "input": {
       "price": 0.05,
       "cache": {
-       "read": 0.005,
-       "write": 0.05
+       "read": 0.005
       }
      },
      "output": {
@@ -12472,13 +12469,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.285,
+      "price": 0.24,
       "cache": {
-       "read": 0.0285
+       "read": 0.024
       }
      },
      "output": {
-      "price": 0.95
+      "price": 0.8
      }
     }
    },
@@ -12819,10 +12816,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.6492
+      "price": 0.64524
      },
      "output": {
-      "price": 3.246001
+      "price": 3.226198
      }
     }
    },
@@ -14539,7 +14536,10 @@
      "image/png",
      "image/gif",
      "image/webp",
-     "video"
+     "video/mp4",
+     "video/x-msvideo",
+     "video/quicktime",
+     "video/x-matroska"
     ],
     "output": [
      "text"
@@ -14562,6 +14562,73 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-03",
+   "recommended_api": "chat-completions"
+  },
+  "minimax-m4-highspeed": {
+   "id": "minimax-m4-highspeed",
+   "name": "MiniMax-M4-Highspeed",
+   "description": "High-speed MiniMax-M4 with the same performance and about 2-3x output speed",
+   "type": "chat",
+   "family": "minimax-m",
+   "canonical_id": "minimax/MiniMax-M4-Highspeed",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.6,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 6.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "ministral-14b": {
@@ -14727,10 +14794,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3246
+      "price": 0.32262
      },
      "output": {
-      "price": 0.4328
+      "price": 0.43016
      }
     }
    },
@@ -16598,13 +16665,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.069,
       "cache": {
-       "read": 0.015
+       "read": 0.01725
       }
      },
      "output": {
-      "price": 0.24
+      "price": 0.276
      }
     }
    },
@@ -16678,13 +16745,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.035,
+      "price": 0.04,
       "cache": {
-       "read": 0.00875
+       "read": 0.01
       }
      },
      "output": {
-      "price": 0.14
+      "price": 0.16
      }
     }
    },
@@ -16745,13 +16812,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.8,
+      "price": 0.92,
       "cache": {
-       "read": 0.2
+       "read": 0.23
       }
      },
      "output": {
-      "price": 3.2
+      "price": 3.68
      }
     }
    },
@@ -17706,10 +17773,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1623
+      "price": 0.16131
      },
      "output": {
-      "price": 0.8656
+      "price": 0.86032
      }
     }
    },
@@ -18542,7 +18609,7 @@
      "input": {
       "price": 0.04,
       "cache": {
-       "read": 0.005
+       "read": 0.0037
       }
      },
      "output": {
@@ -19428,10 +19495,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.12
      },
      "output": {
-      "price": 0.3
+      "price": 0.35
      }
     }
    },
