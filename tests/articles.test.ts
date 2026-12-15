@@ -198,6 +198,10 @@ describe("the section with two articles and, in a build made with drafts, a draf
     expect(html).not.toContain('name="robots"');
     expect(html).toContain('<a href="/articles/" aria-current="page">Articles</a>');
     expect(html).toContain('By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · <time datetime="2026-12-09">9 Dec 2026</time> · updated <time datetime="2026-12-11">11 Dec 2026</time> · 1 min read · <a href="#evidence">checked against one place</a>');
+    // Its contents twice: beside the text on a wide screen; on a narrow one folded under the head, closed, with no script.
+    expect(html).toContain('<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p><a href="#the-day">The day</a><a href="#evidence">The evidence</a></nav></aside>');
+    expect(html).toContain('</header><details class="toc-fold lg:hidden"><summary>On this page</summary><nav aria-label="On this page"><ul><li><a href="#the-day">The day</a></li><li><a href="#evidence">The evidence</a></li></ul></nav></details><div class="article-body">');
+    expect(twin(site, address)).toContain("**On this page**\n\n- [The day](https://providers.dev/articles/a-working-day/#the-day)\n- [The evidence](https://providers.dev/articles/a-working-day/#evidence)\n");
     expect(html).toContain('<h2 id="changes">Changes since publication</h2><ul><li><time datetime="2026-12-11">11 Dec 2026</time> The lunch row gave the wrong total.</li></ul>');
     // Where to read on: the other published article, never the draft.
     const more = html.slice(html.indexOf('<div class="article-more">'));

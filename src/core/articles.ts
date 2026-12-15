@@ -217,7 +217,7 @@ export function articlesHtml(articles: readonly Article[]): string {
 
 /** An article's page: its contents beside it, its head, its text, what changed since, and where to read on. */
 export function articleHtml(article: Article, articles: readonly Article[]): string {
-  const links = article.toc.map((item) => `<a href="#${e(item.id)}">${e(item.label)}</a>`).join("");
+  const links = article.toc.map((item) => `<a href="#${e(item.id)}">${e(item.label)}</a>`);
   const contents = article.toc.length > 1;
   const dates = article.published
     ? `${day(article.published)}${article.updated && article.updated !== article.published ? ` · updated ${day(article.updated)}` : ""}`
@@ -228,8 +228,9 @@ export function articleHtml(article: Article, articles: readonly Article[]): str
     : "";
   const others = publishedArticles(articles).filter((other) => other.slug !== article.slug).slice(0, 3);
   const more = `<div class="article-more">${others.length > 0 ? `<h2 id="more">More articles</h2><ol class="article-list">${others.map((one) => listItem(one, 3)).join("")}</ol>` : ""}<p class="article-all"><a class="button" href="${ARTICLES}">All articles</a> <a class="button" href="${ARTICLES_FEED}">Feed</a></p></div>`;
-  // The contents sit beside the text where there is room, and under the head where there is not, as on a document.
-  return `<div class="article-page grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">${contents ? `<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links}</nav></aside>` : '<div class="hidden lg:block"></div>'}<article class="article min-w-0"><header class="article-head"><p class="crumbs"><a href="${ARTICLES}">Articles</a></p>${draft}<h1>${e(article.title)}</h1><p class="lead">${e(article.lead)}</p><p class="article-meta">By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · ${dates} · ${minutes(article)}${article.sources > 0 ? ` · <a href="#evidence">checked against ${placesText(article.sources)}</a>` : ""}</p></header>${contents ? `<nav class="toc toc-inline lg:hidden" aria-label="On this page"><p>On this page</p>${links}</nav>` : ""}<div class="article-body">${article.body_html}</div>${changes}${more}</article></div>`;
+  // The contents sit beside the text where there is room. Where there is not, they are folded under the head, a tap
+  // away, so that the text starts on the first screen: a details element, which needs no script.
+  return `<div class="article-page grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)]">${contents ? `<aside class="hidden lg:block"><nav class="toc" aria-label="On this page"><p>On this page</p>${links.join("")}</nav></aside>` : '<div class="hidden lg:block"></div>'}<article class="article min-w-0"><header class="article-head"><p class="crumbs"><a href="${ARTICLES}">Articles</a></p>${draft}<h1>${e(article.title)}</h1><p class="lead">${e(article.lead)}</p><p class="article-meta">By <a href="https://ngvoicu.dev/" rel="author">Gabriel Voicu</a> · ${dates} · ${minutes(article)}${article.sources > 0 ? ` · <a href="#evidence">checked against ${placesText(article.sources)}</a>` : ""}</p></header>${contents ? `<details class="toc-fold lg:hidden"><summary>On this page</summary><nav aria-label="On this page"><ul>${links.map((link) => `<li>${link}</li>`).join("")}</ul></nav></details>` : ""}<div class="article-body">${article.body_html}</div>${changes}${more}</article></div>`;
 }
 
 /** What an article's page adds to its head: the feed, and what a link preview reads of an article. */

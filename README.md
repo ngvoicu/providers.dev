@@ -681,10 +681,10 @@ import Ev from "../../../components/articles/Ev.astro";
 
 | Component | For |
 |---|---|
-| `<Ev href kind source date>` | a number with its proof: the number is the link. `kind` is `entry` (a page of providers.dev; the default), `measured` (a measurement, its raw result or its write-up) or `documented` (the provider's own page). The first link to an address names the place (`source`) and the day it was read (`date`); later links to it need neither. `backs` replaces the link's words in the list of evidence |
-| `<KeyFigures>`, `<KeyFigure label>` | the answer in two to four numbers, at the top; each number an `<Ev>` |
+| `<Ev href kind source date>` | a number with its proof: the number is the link. `kind` is `entry` (a page of providers.dev; the default), `measured` (a measurement, its raw result or its write-up) or `documented` (the provider's own page). The first link to an address names the place (`source`) and the day it was read (`date`); later links to it need neither. `backs` replaces the link's words in the list of evidence. A link of several words wraps like the text around it |
+| `<KeyFigures>`, `<KeyFigure label>` | the answer in two to four numbers, at the top; each number an `<Ev>`. Keep a number short: in a narrow card one of several words takes a second line |
 | `<Table caption id wide stack>` | a table with its caption over it; between the tags its `<thead>` and `<tbody>`, a cell of numbers with `class="num"`. `stack` sets each row as a block on a phone (every cell then needs `data-label`) |
-| `<Figure caption id wide scroll src srcDark alt width height>` | a picture, or anything drawn between the tags, with its caption under it |
+| `<Figure caption id wide scroll src srcDark alt width height>` | a picture, or anything drawn between the tags, with its caption under it. A picture is `src` with its `width` and `height` in pixels (the build refuses one without them: the page would jump when it arrives), its words in `alt`, and `srcDark` where it is drawn again for the dark theme, at the same size. It is as wide as the text column, or with `wide` as wide as a table may be |
 | `<Bars head items caption>` | a few amounts side by side, each a row with a bar |
 | `<Timeline series rows>` | a day as a ledger: one row per stretch of work and per break, with what each setup had spent by its end (the comment at the top of `Timeline.astro` says what a row takes) |
 | `<Quote href source date>` | a page's own words, with the page and the day it was read |
@@ -694,11 +694,12 @@ import Ev from "../../../components/articles/Ev.astro";
 A caption that holds a link is the slot `caption` (`<Fragment slot="caption">…</Fragment>`) in place of the prop.
 
 What the layout does itself (`finishArticle`, `src/core/articles.ts`), so that a writer does not keep it in step by
-hand: every `h2` and `h3` gets an id, and the `h2`s are the contents beside the text; figures and tables are numbered
-in order; the reading time is counted; and every place the evidence links lead to is listed at the end, "The evidence",
-with its kind, the day it was read and the numbers that rest on it. The build stops, naming the article, where an
-evidence link has no kind, where no link to an address names the place or the day it was read, where two links to one
-address are of two kinds, where a `<Ref>` names nothing, and where two headings would have one id.
+hand: every `h2` and `h3` gets an id, and the `h2`s are the contents, beside the text on a wide screen and folded
+under the head on a narrow one; figures and tables are numbered in order; the reading time is counted; and every place
+the evidence links lead to is listed at the end, "The evidence", with its kind, the day it was read and the numbers
+that rest on it. The build stops, naming the article, where an evidence link has no kind, where no link to an address
+names the place or the day it was read, where two links to one address are of two kinds, where a `<Ref>` names
+nothing, and where two headings would have one id.
 
 What an article may say: measured, published facts, in plain words, with no marketing, as everywhere on the site. Each
 number that states a fact is an `<Ev>`. An article is authored text: it reads no dataset, its numbers are typed by its
