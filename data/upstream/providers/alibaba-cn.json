@@ -1178,7 +1178,7 @@
     "top_k": false,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1200,7 +1200,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.449149
+      "price": 0.449149,
+      "cache": {
+       "read": 0.044915
+      }
      },
      "output": {
       "price": 1.347447
@@ -1319,7 +1322,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1446,7 +1449,7 @@
     "top_k": false,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1468,7 +1471,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.272
+      "price": 1.272,
+      "cache": {
+       "read": 0.1272
+      }
      },
      "output": {
       "price": 3.816
@@ -1586,7 +1592,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1610,7 +1616,7 @@
      "input": {
       "price": 0.29754,
       "cache": {
-       "read": 0.01488
+       "read": 0.005951
       }
      },
      "output": {
@@ -1729,7 +1735,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1753,7 +1759,7 @@
      "input": {
       "price": 0.283,
       "cache": {
-       "read": 0.0283
+       "read": 0.00566
       }
      },
      "output": {
@@ -2107,6 +2113,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2132,7 +2139,7 @@
    "release_date": "2026-06-16",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 131072
    },
    "capabilities": {
     "cache": {
@@ -2145,7 +2152,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2248,6 +2255,132 @@
    "last_updated": "2026-06-16",
    "recommended_api": "chat-completions"
   },
+  "glm-5.2-fast-preview": {
+   "id": "glm-5.2-fast-preview",
+   "name": "GLM-5.2 Fast Preview",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "status": "beta",
+   "release_date": "2026-06-16",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.2,
+      "cache": {
+       "read": 0.55
+      }
+     },
+     "output": {
+      "price": 7.702
+     }
+    },
+    "web_search": {
+     "price": 0.573411
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/alibaba/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://dashscope.aliyuncs.com/apps/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/alibaba/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-16",
+   "recommended_api": "chat-completions"
+  },
   "glm-5.3": {
    "id": "glm-5.3",
    "name": "GLM-5.3",
@@ -2271,7 +2404,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2394,7 +2527,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2513,7 +2646,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3624,7 +3757,7 @@
     "top_k": false,
     "top_p": false,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3742,7 +3875,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3880,7 +4013,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -4019,7 +4152,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -4703,6 +4836,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5210,7 +5344,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -5535,6 +5669,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5592,7 +5727,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": false
@@ -5653,7 +5788,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": false
@@ -5942,6 +6077,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5995,7 +6131,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6125,7 +6261,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6301,7 +6437,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6530,6 +6666,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6548,6 +6685,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6681,6 +6819,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6699,6 +6838,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6754,7 +6894,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6915,7 +7055,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7100,7 +7240,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7209,7 +7349,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7330,7 +7470,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7571,6 +7711,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7625,7 +7766,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7767,7 +7908,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7954,7 +8095,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8145,7 +8286,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8360,7 +8501,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8509,7 +8650,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8840,7 +8981,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8985,7 +9126,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9146,7 +9287,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9319,7 +9460,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9494,7 +9635,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9805,7 +9946,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9983,7 +10124,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -10156,10 +10297,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.5
+      "price": 0.59686
      },
      "output": {
-      "price": 2.18
+      "price": 2.387441
      }
     }
    },
@@ -10226,10 +10367,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.25
+      "price": 0.29843
      },
      "output": {
-      "price": 1
+      "price": 1.19372
      }
     }
    },
@@ -10297,10 +10438,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.27
+      "price": 0.59686
      },
      "output": {
-      "price": 1
+      "price": 1.790581
      }
     }
    },
@@ -10368,10 +10509,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.27
+      "price": 0.29843
      },
      "output": {
-      "price": 0.42
+      "price": 0.447645
      }
     }
    },
@@ -10897,7 +11038,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.347178
+      "price": 1.347178,
+      "cache": {
+       "read": 0.044906
+      }
      },
      "output": {
       "price": 4.041535

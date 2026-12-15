@@ -6172,7 +6172,21 @@
       "price": 1.5,
       "cache": {
        "read": 0.075
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
      },
      "output": {
       "price": 7.5
@@ -6220,7 +6234,21 @@
       "price": 1.5,
       "cache": {
        "read": 0.075
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 1.5,
+        "cache": {
+         "read": 0.075,
+         "write": 1.875
+        }
+       }
+      ]
      }
     },
     "web_search": {
@@ -6364,7 +6392,21 @@
       "price": 3,
       "cache": {
        "read": 0.15
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 3,
+        "cache": {
+         "read": 0.15,
+         "write": 3.75
+        }
+       }
+      ]
      },
      "output": {
       "price": 15
@@ -6412,7 +6454,21 @@
       "price": 3,
       "cache": {
        "read": 0.15
-      }
+      },
+      "overrides": [
+       {
+        "when": {
+         "date": {
+          "gte": "2027-01-12"
+         }
+        },
+        "price": 3,
+        "cache": {
+         "read": 0.15,
+         "write": 3.75
+        }
+       }
+      ]
      }
     },
     "web_search": {
@@ -7138,6 +7194,233 @@
    "last_updated": "2026-07-30",
    "recommended_api": "generate-content"
   },
+  "gemini-robotics-er-2-streaming-preview": {
+   "id": "gemini-robotics-er-2-streaming-preview",
+   "name": "Gemini Robotics-ER 2 Streaming Preview",
+   "description": "Live API robotics model for low-latency robot agents over continuous audio and video",
+   "type": "realtime",
+   "family": "gemini-robotics-er-live",
+   "canonical_id": "google/gemini-robotics-er-2-streaming-preview",
+   "status": "beta",
+   "release_date": "2026-07-30",
+   "limit": {
+    "context": 131072,
+    "output": 32768
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1
+     },
+     "output": {
+      "price": 5
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "date": {
+        "gte": "2027-01-01"
+       }
+      },
+      "factor": {
+       "text": 2,
+       "audio": 2
+      }
+     }
+    ],
+    "audio": {
+     "input": {
+      "price": 1
+     }
+    },
+    "web_search": {
+     "price": 14
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "video",
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "wss://aiplatform.googleapis.com/ws/google.cloud.aiplatform.v1.LlmBidiService",
+     "path": "/BidiGenerateContent",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-07-30",
+   "recommended_api": "bidi-generate-content"
+  },
+  "gemini-transcribe-1": {
+   "id": "gemini-transcribe-1",
+   "name": "Gemini Transcribe 1",
+   "description": "Speech-to-text model for recordings up to 8 hours with word-level timestamps, speaker diarization, custom vocabulary, and Smart transcription",
+   "type": "transcription",
+   "family": "gemini-transcribe",
+   "canonical_id": "google/gemini-transcribe-1",
+   "release_date": "2026-12-10",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.25
+     },
+     "output": {
+      "price": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.25
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "transcriptions": {
+     "base_url": "https://${GOOGLE_VERTEX_ENDPOINT}/v1beta1/projects/${GOOGLE_VERTEX_PROJECT}/locations/${GOOGLE_VERTEX_LOCATION}/publishers/google",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex",
+      "opencodeai": "@opencode/ai/providers/google-vertex/transcriptions"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-10",
+   "recommended_api": "transcriptions"
+  },
+  "gemini-transcribe-live-1": {
+   "id": "gemini-transcribe-live-1",
+   "name": "Gemini Transcribe Live 1",
+   "description": "Low-latency streaming speech-to-text model for 8 kHz and 16 kHz PCM audio with custom vocabulary and Smart transcription",
+   "type": "transcription",
+   "family": "gemini-transcribe",
+   "canonical_id": "google/gemini-transcribe-live-1",
+   "release_date": "2026-12-10",
+   "limit": {
+    "context": 32768,
+    "output": 8192
+   },
+   "capabilities": {
+    "cache": false,
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.5
+     },
+     "output": {
+      "price": 15
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 2.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "audio/pcm"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "bidi-generate-content": {
+     "base_url": "wss://${GOOGLE_VERTEX_ENDPOINT}/ws/google.cloud.aiplatform.v1.LlmBidiService",
+     "path": "/BidiGenerateContent",
+     "sdk": {
+      "aisdk": "@ai-sdk/google-vertex"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-10",
+   "recommended_api": "bidi-generate-content"
+  },
   "google/gemma-4-26b-a4b-it-maas": {
    "id": "google/gemma-4-26b-a4b-it-maas",
    "name": "Gemma 4 26B A4B IT",
@@ -7807,8 +8090,7 @@
       "low",
       "medium",
       "high",
-      "xhigh",
-      "max"
+      "xhigh"
      ],
      "default": {
       "type": "effort",
@@ -7835,8 +8117,7 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp",
-     "application/pdf"
+     "image/webp"
     ],
     "output": [
      "text"
@@ -7897,13 +8178,8 @@
       "low",
       "medium",
       "high",
-      "xhigh",
-      "max"
-     ],
-     "default": {
-      "type": "effort",
-      "value": "max"
-     }
+      "xhigh"
+     ]
     }
    },
    "cost": {
@@ -7925,8 +8201,7 @@
      "image/jpeg",
      "image/png",
      "image/gif",
-     "image/webp",
-     "application/pdf"
+     "image/webp"
     ],
     "output": [
      "text"

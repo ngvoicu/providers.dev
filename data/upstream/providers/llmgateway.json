@@ -2745,13 +2745,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.04365,
+      "price": 0.15,
       "cache": {
-       "read": 0.00291
+       "read": 0.003
       }
      },
      "output": {
-      "price": 0.2619
+      "price": 0.6
      }
     }
    },
@@ -10307,7 +10307,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -10384,7 +10384,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true

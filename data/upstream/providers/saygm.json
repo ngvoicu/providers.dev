@@ -3708,9 +3708,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.2875,
+      "price": 2.06,
       "cache": {
-       "read": 0.12875
+       "read": 0.206
       },
       "overrides": [
        {
@@ -3719,15 +3719,15 @@
           "gt": 272000
          }
         },
-        "price": 2.575,
+        "price": 4.12,
         "cache": {
-         "read": 0.2575
+         "read": 0.412
         }
        }
       ]
      },
      "output": {
-      "price": 7.725,
+      "price": 12.36,
       "overrides": [
        {
         "when": {
@@ -3735,7 +3735,7 @@
           "gt": 272000
          }
         },
-        "price": 11.5875
+        "price": 18.54
        }
       ]
      }
@@ -4056,9 +4056,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.575,
+      "price": 4.12,
       "cache": {
-       "read": 0.2575
+       "read": 0.412
       },
       "overrides": [
        {
@@ -4067,15 +4067,15 @@
           "gt": 272000
          }
         },
-        "price": 5.15,
+        "price": 8.24,
         "cache": {
-         "read": 0.515
+         "read": 0.824
         }
        }
       ]
      },
      "output": {
-      "price": 15.45,
+      "price": 24.72,
       "overrides": [
        {
         "when": {
@@ -4083,7 +4083,7 @@
           "gt": 272000
          }
         },
-        "price": 23.175
+        "price": 37.08
        }
       ]
      }
@@ -5246,10 +5246,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.515,
+      "price": 0.824,
       "cache": {
-       "read": 0.02575,
-       "write": 0.64375
+       "read": 0.0412,
+       "write": 1.03
       },
       "overrides": [
        {
@@ -5258,16 +5258,16 @@
           "gt": 272000
          }
         },
-        "price": 1.03,
+        "price": 1.648,
         "cache": {
-         "read": 0.0515,
-         "write": 1.2875
+         "read": 0.0824,
+         "write": 2.06
         }
        }
       ]
      },
      "output": {
-      "price": 2.575,
+      "price": 4.12,
       "overrides": [
        {
         "when": {
@@ -5275,7 +5275,7 @@
           "gt": 272000
          }
         },
-        "price": 3.8625
+        "price": 6.18
        }
       ]
      }
@@ -5381,10 +5381,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 4.12,
+      "price": 6.592,
       "cache": {
-       "read": 0.206,
-       "write": 5.15
+       "read": 0.3296,
+       "write": 8.24
       },
       "overrides": [
        {
@@ -5393,16 +5393,16 @@
           "gt": 272000
          }
         },
-        "price": 8.24,
+        "price": 13.184,
         "cache": {
-         "read": 0.412,
-         "write": 10.3
+         "read": 0.6592,
+         "write": 16.48
         }
        }
       ]
      },
      "output": {
-      "price": 20.6,
+      "price": 32.96,
       "overrides": [
        {
         "when": {
@@ -5410,7 +5410,7 @@
           "gt": 272000
          }
         },
-        "price": 30.9
+        "price": 49.44
        }
       ]
      }
@@ -5516,10 +5516,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.03,
+      "price": 1.648,
       "cache": {
-       "read": 0.0515,
-       "write": 1.2875
+       "read": 0.0824,
+       "write": 2.06
       },
       "overrides": [
        {
@@ -5528,16 +5528,16 @@
           "gt": 272000
          }
         },
-        "price": 2.06,
+        "price": 3.296,
         "cache": {
-         "read": 0.103,
-         "write": 2.575
+         "read": 0.1648,
+         "write": 4.12
         }
        }
       ]
      },
      "output": {
-      "price": 5.15,
+      "price": 8.24,
       "overrides": [
        {
         "when": {
@@ -5545,7 +5545,7 @@
           "gt": 272000
          }
         },
-        "price": 7.725
+        "price": 12.36
        }
       ]
      }
@@ -5939,13 +5939,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.781,
+      "price": 2.7501,
       "cache": {
-       "read": 0.2781
+       "read": 0.27501
       }
      },
      "output": {
-      "price": 13.905
+      "price": 13.7505
      }
     }
    },

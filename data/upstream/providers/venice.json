@@ -2497,13 +2497,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.3,
+      "price": 0.22,
       "cache": {
-       "read": 0.0075
+       "read": 0.006
       }
      },
      "output": {
-      "price": 1.2
+      "price": 0.89
      }
     },
     "web_search": {
@@ -6534,13 +6534,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1875,
+      "price": 0.15,
       "cache": {
-       "read": 0.01875
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.75
+      "price": 0.6
      }
     },
     "web_search": {
@@ -7357,13 +7357,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2,
+      "price": 1,
       "cache": {
-       "read": 0.2
+       "read": 0.1
       }
      },
      "output": {
-      "price": 10
+      "price": 5
      }
     },
     "web_search": {

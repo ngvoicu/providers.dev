@@ -4425,13 +4425,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.77585,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5075
+      "price": 1.5652
      }
     }
    },
@@ -7219,12 +7219,12 @@
       "price": 4,
       "cache": {
        "read": 0.2,
-       "write": 0.1875
+       "write": 0.375
       }
      },
      "output": {
       "price": 20,
-      "reasoning": 10
+      "reasoning": 20
      }
     },
     "web_search": {
@@ -9152,14 +9152,14 @@
    "canonical_id": "inclusionai/ling-3.0-flash-vl",
    "release_date": "2026-09-10",
    "limit": {
-    "context": 131072,
-    "output": 32768
+    "context": 256000,
+    "output": 32000
    },
    "capabilities": {
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "structured_output": true,
+    "structured_output": false,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -9176,13 +9176,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.06,
+      "price": 0.075,
       "cache": {
-       "read": 0.012
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.18
+      "price": 0.22,
+      "reasoning": 0
      }
     }
    },
@@ -12065,13 +12066,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.09,
+      "price": 0.15,
       "cache": {
-       "read": 0.0075
+       "read": 0.015
       }
      },
      "output": {
-      "price": 0.45
+      "price": 0.6
      }
     }
    },
@@ -22905,6 +22906,150 @@
    },
    "open_weights": false,
    "last_updated": "2026-09-16",
+   "recommended_api": "chat-completions"
+  },
+  "quiverai/arrow-2.5": {
+   "id": "quiverai/arrow-2.5",
+   "name": "Arrow 2.5",
+   "description": "Preview SVG generation model from QuiverAI that generates, edits, vectorizes and animates SVGs, including icon generation and editing, from text, image or SVG input.",
+   "type": "chat",
+   "family": "arrow",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 131072,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0,
+      "cache": {
+       "read": 0,
+       "write": 0
+      }
+     },
+     "output": {
+      "price": 0,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
+  "quiverai/arrow-2.5-telos": {
+   "id": "quiverai/arrow-2.5-telos",
+   "name": "Arrow 2.5 Telos",
+   "description": "Higher-refinement variant of QuiverAI's preview Arrow 2.5 SVG generation model, generating, editing, vectorizing and animating SVGs, including icon generation and editing, from text, image or SVG input.",
+   "type": "chat",
+   "family": "arrow",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 131072,
+    "output": 125000
+   },
+   "capabilities": {
+    "temperature": true,
+    "structured_output": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 6,
+      "cache": {
+       "read": 0.6,
+       "write": 7.5
+      }
+     },
+     "output": {
+      "price": 30,
+      "reasoning": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.kilo.ai/api/gateway",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
   "qwen/qwen-2.5-72b-instruct": {
@@ -34142,7 +34287,7 @@
    "release_date": "2026-08-27",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,

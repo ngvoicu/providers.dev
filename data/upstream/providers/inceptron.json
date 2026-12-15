@@ -116,7 +116,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.9975,
+      "price": 0.798,
       "cache": {
        "read": 0.16,
        "write": 0

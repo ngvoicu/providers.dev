@@ -2489,7 +2489,7 @@
     "top_p": true,
     "structured_output": true,
     "prompt_cache_key": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "flex",

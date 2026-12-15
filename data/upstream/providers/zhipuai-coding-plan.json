@@ -74,6 +74,7 @@
       "opencodeai": "@opencode/ai/providers/zai-coding-plan/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -199,6 +200,7 @@
       "opencodeai": "@opencode/ai/providers/zai-coding-plan/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -324,6 +326,7 @@
       "opencodeai": "@opencode/ai/providers/zai-coding-plan/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"

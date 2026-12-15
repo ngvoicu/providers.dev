@@ -548,6 +548,7 @@
    "name": "Clairic",
    "description": "Multimodal model for analyzing text, images, documents, and rich media",
    "type": "extraction",
+   "status": "beta",
    "release_date": "2026-10-14",
    "limit": {
     "context": 65536,
@@ -568,7 +569,7 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.1
+      "price": 0.24
      },
      "output": {
       "price": 0
@@ -602,6 +603,7 @@
    "name": "Clairic Flash",
    "description": "Efficient model for low-latency assistance, extraction, and routine automation",
    "type": "chat",
+   "status": "beta",
    "release_date": "2026-10-29",
    "limit": {
     "context": 65536,
@@ -1189,6 +1191,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "status": "deprecated",
    "release_date": "2026-10-17",
    "limit": {
     "context": 1048576,
@@ -1202,7 +1205,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1288,7 +1291,7 @@
     "top_k": true,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true

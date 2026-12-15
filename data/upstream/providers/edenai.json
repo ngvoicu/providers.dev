@@ -14437,13 +14437,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.135,
+      "price": 0.075,
       "cache": {
-       "read": 0.015
+       "read": 0.0075
       }
      },
      "output": {
-      "price": 0.54
+      "price": 0.3
      }
     }
    },
@@ -20053,12 +20053,12 @@
   },
   "~deepseek-flash-latest": {
    "id": "~deepseek-flash-latest",
-   "name": "DeepSeek Flash Latest (DeepSeek V4.1 Flash 1017)",
-   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "name": "DeepSeek Flash Latest (DeepSeek V4.1 Flash 1214)",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
    "type": "chat",
    "family": "deepseek-flash",
-   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
-   "release_date": "2026-10-17",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
    "limit": {
     "context": 1048576,
     "output": 384000
@@ -20086,13 +20086,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.045,
+      "price": 0.098,
       "cache": {
-       "read": 0.003
+       "read": 0.00294
       }
      },
      "output": {
-      "price": 0.27
+      "price": 0.294
      }
     }
    },
@@ -20125,7 +20125,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "~deepseek-pro-latest": {
@@ -20276,6 +20276,116 @@
    "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
+  "~gemini-carbon-latest": {
+   "id": "~gemini-carbon-latest",
+   "name": "Gemini Carbon Latest (Gemini 4 Carbon)",
+   "description": "Google's most capable reasoning model for complex software engineering, deep math and science, high factual accuracy, and long-horizon autonomous agents",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-carbon",
+   "release_date": "2026-11-10",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 4,
+      "cache": {
+       "read": 0.2,
+       "write": 0.375
+      }
+     },
+     "output": {
+      "price": 20,
+      "reasoning": 20
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-10",
+   "recommended_api": "chat-completions"
+  },
   "~gemini-flash-latest": {
    "id": "~gemini-flash-latest",
    "name": "Gemini Flash Latest (Gemini 4 Hydrogen)",
@@ -20382,6 +20492,225 @@
    "open_weights": false,
    "knowledge": "2026-03",
    "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
+  "~gemini-hydrogen-latest": {
+   "id": "~gemini-hydrogen-latest",
+   "name": "Gemini Hydrogen Latest (Gemini 4 Hydrogen)",
+   "description": "Google's Gemini 4 model for everyday coding and agentic workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-hydrogen",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "explicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.5,
+      "cache": {
+       "read": 0.075,
+       "write": 0.083333
+      }
+     },
+     "output": {
+      "price": 7.5,
+      "reasoning": 7.5
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
+  "~gemini-neon-latest": {
+   "id": "~gemini-neon-latest",
+   "name": "Gemini Neon Latest (Gemini 4 Neon)",
+   "description": "Google's Gemini 4 model for fast, frontier-level coding, knowledge work and science workflows, with four thinking levels and a 1M-token context window",
+   "type": "chat",
+   "family": "gemini",
+   "canonical_id": "google/gemini-4-neon",
+   "release_date": "2026-11-18",
+   "limit": {
+    "context": 1048576,
+    "output": 65536
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "medium",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3,
+      "cache": {
+       "read": 0.15,
+       "write": 0.083333
+      }
+     },
+     "output": {
+      "price": 15,
+      "reasoning": 15
+     }
+    },
+    "audio": {
+     "input": {
+      "price": 3
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/webp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp",
+     "audio/wav",
+     "audio/mp3",
+     "audio/aiff",
+     "audio/aac",
+     "audio/ogg",
+     "audio/flac",
+     "audio/mpeg",
+     "audio/m4a",
+     "audio/l16",
+     "audio/opus",
+     "audio/alaw",
+     "audio/mulaw",
+     "audio/webm",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "knowledge": "2026-03",
+   "last_updated": "2026-11-18",
    "recommended_api": "chat-completions"
   },
   "~gemini-pro-latest": {
@@ -20572,12 +20901,12 @@
   },
   "~glm-latest": {
    "id": "~glm-latest",
-   "name": "GLM Latest (GLM-5.3)",
-   "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
+   "name": "GLM Latest (GLM-5.4)",
+   "description": "Multimodal GLM flagship model for coding, agents, and complex project delivery",
    "type": "chat",
    "family": "glm",
-   "canonical_id": "zhipuai/glm-5.3",
-   "release_date": "2026-08-14",
+   "canonical_id": "zhipuai/glm-5.4",
+   "release_date": "2026-11-23",
    "limit": {
     "context": 1048576,
     "output": 131072
@@ -20604,19 +20933,21 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.2,
+      "price": 1.3,
       "cache": {
-       "read": 0.018
+       "read": 0.14
       }
      },
      "output": {
-      "price": 0.64
+      "price": 4
      }
     }
    },
    "modalities": {
     "input": [
-     "text"
+     "text",
+     "image",
+     "video"
     ],
     "output": [
      "text"
@@ -20637,18 +20968,18 @@
      }
     }
    },
-   "open_weights": true,
-   "last_updated": "2026-08-14",
+   "open_weights": false,
+   "last_updated": "2026-11-23",
    "recommended_api": "chat-completions"
   },
   "~gpt-astra-latest": {
    "id": "~gpt-astra-latest",
-   "name": "GPT Astra Latest (GPT-6 Astra)",
-   "description": "GPT-6 Astra is OpenAI's most capable model for complex reasoning, coding, computer use, research, and document creation.",
+   "name": "GPT Astra Latest (GPT-6.3 Astra)",
+   "description": "OpenAI's flagship reasoning model for complex coding, visual design, research and professional work, with native audio understanding.",
    "type": "chat",
    "family": "gpt-astra",
-   "canonical_id": "openai/gpt-6-astra",
-   "release_date": "2026-09-04",
+   "canonical_id": "openai/gpt-6.3-astra",
+   "release_date": "2026-12-11",
    "limit": {
     "context": 1050000,
     "input": 922000,
@@ -20691,10 +21022,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 10,
+      "price": 8,
       "cache": {
-       "read": 1,
-       "write": 12.5
+       "read": 0.4,
+       "write": 10
       },
       "overrides": [
        {
@@ -20703,16 +21034,16 @@
           "gt": 272000
          }
         },
-        "price": 20,
+        "price": 16,
         "cache": {
-         "read": 2,
-         "write": 25
+         "read": 0.8,
+         "write": 20
         }
        }
       ]
      },
      "output": {
-      "price": 50,
+      "price": 40,
       "overrides": [
        {
         "when": {
@@ -20720,7 +21051,7 @@
           "gt": 272000
          }
         },
-        "price": 75
+        "price": 60
        }
       ]
      }
@@ -20733,7 +21064,13 @@
      "image/png",
      "image/gif",
      "image/webp",
-     "application/pdf"
+     "application/pdf",
+     "audio/wav",
+     "audio/mpeg",
+     "audio/mp4",
+     "audio/webm",
+     "audio/ogg",
+     "audio/pcm"
     ],
     "output": [
      "text"
@@ -20755,8 +21092,8 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-04-30",
-   "last_updated": "2026-09-04",
+   "knowledge": "2026-05-18",
+   "last_updated": "2026-12-11",
    "recommended_api": "chat-completions"
   },
   "~gpt-luna-latest": {
@@ -20967,12 +21304,12 @@
   },
   "~gpt-sol-latest": {
    "id": "~gpt-sol-latest",
-   "name": "GPT Sol Latest (GPT-6.1 Sol)",
-   "description": "Near-Astra performance for complex coding, computer use, and professional work at a lower cost.",
+   "name": "GPT Sol Latest (GPT-6.2 Sol)",
+   "description": "An efficient reasoning model for everyday work, multistep agentic workflows, and coding.",
    "type": "chat",
    "family": "gpt-sol",
-   "canonical_id": "openai/gpt-6.1-sol",
-   "release_date": "2026-09-29",
+   "canonical_id": "openai/gpt-6.2-sol",
+   "release_date": "2026-11-17",
    "limit": {
     "context": 1050000,
     "input": 922000,
@@ -21079,8 +21416,8 @@
     }
    },
    "open_weights": false,
-   "knowledge": "2026-04-30",
-   "last_updated": "2026-09-29",
+   "knowledge": "2026-06-01",
+   "last_updated": "2026-11-17",
    "recommended_api": "chat-completions"
   },
   "~gpt-terra-latest": {
@@ -21375,6 +21712,94 @@
    },
    "open_weights": true,
    "last_updated": "2026-07-16",
+   "recommended_api": "chat-completions"
+  },
+  "~kimi-pro-latest": {
+   "id": "~kimi-pro-latest",
+   "name": "Kimi Pro Latest (Kimi K3.1 Pro)",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
+   "type": "chat",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "release_date": "2026-10-23",
+   "limit": {
+    "context": 1048576,
+    "output": 1048576
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1.837,
+      "cache": {
+       "read": 0.184,
+       "write": 1.837
+      }
+     },
+     "output": {
+      "price": 9.611
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp",
+     "image/bmp",
+     "image/heic",
+     "image/heif",
+     "video/mp4",
+     "video/mpeg",
+     "video/mov",
+     "video/avi",
+     "video/x-flv",
+     "video/mpg",
+     "video/webm",
+     "video/wmv",
+     "video/3gpp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.edenai.run/v3",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   }
  }

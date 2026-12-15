@@ -1757,6 +1757,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -2578,6 +2579,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -7857,6 +7859,7 @@
       "opencodeai": "@opencode/ai/providers/fireworks"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

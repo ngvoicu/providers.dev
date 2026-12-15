@@ -25,7 +25,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1436,9 +1436,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     },
+     "implicit": true,
      "explicit": true
     },
     "temperature": true,
@@ -1546,9 +1544,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     },
+     "implicit": true,
      "explicit": true
     },
     "temperature": true,
@@ -1656,9 +1652,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     },
+     "implicit": true,
      "explicit": true
     },
     "temperature": true,
@@ -1766,9 +1760,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     },
+     "implicit": true,
      "explicit": true
     },
     "temperature": true,
@@ -1876,9 +1868,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     },
+     "implicit": true,
      "explicit": true
     },
     "temperature": true,
@@ -1985,15 +1975,13 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": true,
     "top_k": false,
     "top_p": true,
     "structured_output": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "service_tier": [
      "priority"
@@ -2085,7 +2073,6 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2149,15 +2136,13 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": true,
     "top_k": false,
     "top_p": true,
     "structured_output": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2217,7 +2202,6 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2281,15 +2265,13 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2349,7 +2331,6 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -2413,15 +2394,13 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": false,
     "top_k": false,
     "top_p": false,
     "structured_output": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2481,7 +2460,6 @@
       "opencodeai": "@opencode/ai/providers/minimax/messages"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto"

@@ -2944,10 +2944,14 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "prompt_cache_key": true,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3929,7 +3933,6 @@
       "opencodeai": "@opencode/ai/providers/digitalocean"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4099,9 +4102,13 @@
     "output": 1048576
    },
    "capabilities": {
+    "cache": {
+     "implicit": true
+    },
     "temperature": false,
     "top_k": false,
     "top_p": false,
+    "prompt_cache_key": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4149,6 +4156,7 @@
       "opencodeai": "@opencode/ai/providers/digitalocean"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -4402,6 +4410,7 @@
    "description": "MiniMax model for chat, coding, office work, and agentic tasks",
    "type": "chat",
    "family": "minimax-m",
+   "status": "beta",
    "release_date": "2026-02-12",
    "limit": {
     "context": 65536,
@@ -4504,6 +4513,7 @@
    "type": "chat",
    "family": "minimax-m-flash",
    "canonical_id": "minimax/MiniMax-M3.1-Flash",
+   "status": "beta",
    "release_date": "2026-10-19",
    "limit": {
     "context": 1048576,
@@ -4516,6 +4526,7 @@
     "temperature": true,
     "top_k": false,
     "top_p": true,
+    "prompt_cache_key": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -4568,6 +4579,7 @@
       "opencodeai": "@opencode/ai/providers/digitalocean"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

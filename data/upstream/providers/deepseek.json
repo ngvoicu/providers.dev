@@ -162,6 +162,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -181,6 +182,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -348,6 +350,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -367,6 +370,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -534,6 +538,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }
@@ -553,6 +558,7 @@
         "tool"
        ],
        "updates": [],
+       "search": true,
        "async": false
       }
      }

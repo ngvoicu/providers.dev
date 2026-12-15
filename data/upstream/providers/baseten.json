@@ -1370,6 +1370,7 @@
       "opencodeai": "@opencode/ai/providers/baseten"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -1577,6 +1578,7 @@
       "opencodeai": "@opencode/ai/providers/baseten"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false
@@ -2322,6 +2324,7 @@
       "opencodeai": "@opencode/ai/providers/baseten"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "search": true,

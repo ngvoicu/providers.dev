@@ -470,8 +470,11 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
-       "updates": [],
+       "updates": [
+        "add"
+       ],
        "async": false
       }
      },
@@ -714,6 +717,7 @@
       "opencodeai": "@opencode/ai/providers/moonshot/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "updates": [],
        "async": false

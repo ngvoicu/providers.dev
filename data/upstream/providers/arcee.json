@@ -13,7 +13,7 @@
    "type": "chat",
    "family": "deepseek-flash",
    "canonical_id": "deepseek/deepseek-v4-flash-0731",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-07-31",
    "limit": {
     "context": 1048576,
@@ -82,82 +82,6 @@
    "last_updated": "2026-07-31",
    "recommended_api": "chat-completions"
   },
-  "deepseek/deepseek-v4-pro": {
-   "id": "deepseek/deepseek-v4-pro",
-   "name": "DeepSeek V4 Pro",
-   "description": "Open MoE flagship with million-token context for coding and long agent runs",
-   "type": "chat",
-   "family": "deepseek-pro",
-   "canonical_id": "deepseek/deepseek-v4-pro",
-   "status": "deprecated",
-   "release_date": "2026-04-24",
-   "limit": {
-    "context": 512000,
-    "output": 384000
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "high",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.74,
-      "cache": {
-       "read": 0.2
-      }
-     },
-     "output": {
-      "price": 3.48
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://api.arcee.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "max_tokens_field": "max_tokens",
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-05",
-   "last_updated": "2026-04-24",
-   "recommended_api": "chat-completions"
-  },
   "deepseek/deepseek-v4-pro-0813": {
    "id": "deepseek/deepseek-v4-pro-0813",
    "name": "DeepSeek V4 Pro 0813",
@@ -165,7 +89,7 @@
    "type": "chat",
    "family": "deepseek-pro",
    "canonical_id": "deepseek/deepseek-v4-pro-0813",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-08-13",
    "limit": {
     "context": 1048576,
@@ -469,42 +393,48 @@
    "last_updated": "2026-07-16",
    "recommended_api": "chat-completions"
   },
-  "thinkingmachines/inkling-small": {
-   "id": "thinkingmachines/inkling-small",
-   "name": "Inkling Small",
-   "description": "Multimodal MoE reasoning model (276B total, 12B active) for text, image, and audio",
+  "moonshotai/kimi-k3.1-pro": {
+   "id": "moonshotai/kimi-k3.1-pro",
+   "name": "Kimi K3.1 Pro",
+   "description": "Multimodal Kimi model with a 1M-token context window and always-on reasoning, for coding, 3D creation and financial research",
    "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "status": "deprecated",
-   "release_date": "2026-07-30",
+   "family": "kimi-pro",
+   "canonical_id": "moonshotai/kimi-k3.1-pro",
+   "status": "beta",
+   "release_date": "2026-10-23",
    "limit": {
-    "context": 262144,
-    "output": 262144
+    "context": 1048576,
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
-    "top_k": true,
-    "top_p": true,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
      "supported": true
     },
     "reasoning": {
-     "supported": true
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
     }
    },
    "cost": {
     "text": {
      "input": {
-      "price": 0.5,
+      "price": 2,
       "cache": {
-       "read": 0.1
+       "read": 0.2
       }
      },
      "output": {
-      "price": 1.2
+      "price": 10
      }
     }
    },
@@ -536,8 +466,7 @@
     }
    },
    "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
+   "last_updated": "2026-10-23",
    "recommended_api": "chat-completions"
   },
   "trinity-large-thinking": {
@@ -547,7 +476,7 @@
    "type": "chat",
    "family": "trinity-large",
    "canonical_id": "arcee-ai/trinity-large-thinking",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-04-01",
    "limit": {
     "context": 262144,
@@ -617,7 +546,7 @@
    "type": "chat",
    "family": "glm",
    "canonical_id": "zhipuai/glm-5.2",
-   "status": "beta",
+   "status": "deprecated",
    "release_date": "2026-06-16",
    "limit": {
     "context": 262144,

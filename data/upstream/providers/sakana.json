@@ -64,6 +64,162 @@
    "last_updated": "2026-06-15",
    "recommended_api": "responses"
   },
+  "fugu-max": {
+   "id": "fugu-max",
+   "name": "Fugu Max v2",
+   "description": "Orchestrates specialized models to balance quality and cost for coding, reasoning, and tool use",
+   "type": "chat",
+   "family": "fugu-max",
+   "canonical_id": "sakana/fugu-max-v2",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1000000,
+    "output": 1000000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    },
+    "web_search": {
+     "price": 7
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.sakana.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "responses"
+  },
+  "fugu-max-v2.0": {
+   "id": "fugu-max-v2.0",
+   "name": "Fugu Max v2",
+   "description": "Orchestrates specialized models to balance quality and cost for coding, reasoning, and tool use",
+   "type": "chat",
+   "family": "fugu-max",
+   "canonical_id": "sakana/fugu-max-v2",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1000000,
+    "output": 1000000
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 1,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 4.5
+     }
+    },
+    "web_search": {
+     "price": 7
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image",
+     "application/pdf"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "responses": {
+     "base_url": "https://api.sakana.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
+   "recommended_api": "responses"
+  },
   "fugu-ultra": {
    "id": "fugu-ultra",
    "name": "Fugu Ultra",

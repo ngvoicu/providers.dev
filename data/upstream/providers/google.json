@@ -15,6 +15,7 @@
    "type": "chat",
    "family": "gemini-deep-research-max",
    "canonical_id": "google/deep-research-max-preview-04-2026",
+   "status": "beta",
    "release_date": "2026-04-21",
    "limit": {
     "context": 1048576,
@@ -136,6 +137,7 @@
    "type": "chat",
    "family": "gemini-deep-research",
    "canonical_id": "google/deep-research-preview-04-2026",
+   "status": "beta",
    "release_date": "2026-04-21",
    "limit": {
     "context": 1048576,
@@ -1298,6 +1300,7 @@
    "description": "New Gemini flash lane bringing frontier-style multimodal reasoning to cheaper runs",
    "type": "chat",
    "family": "gemini-flash",
+   "status": "beta",
    "release_date": "2025-12-17",
    "limit": {
     "context": 1048576,
@@ -2060,6 +2063,7 @@
    "type": "realtime",
    "family": "gemini-live",
    "canonical_id": "google/gemini-3.1-flash-live-preview",
+   "status": "beta",
    "release_date": "2026-03-26",
    "limit": {
     "context": 131072,
@@ -2237,6 +2241,7 @@
    "description": "Reasoning-first Gemini preview for agentic coding and complex problem solving",
    "type": "chat",
    "family": "gemini-pro",
+   "status": "beta",
    "release_date": "2026-02-19",
    "limit": {
     "context": 1048576,
@@ -2469,6 +2474,7 @@
    "description": "Advanced Gemini model for complex reasoning, coding, and multimodal analysis",
    "type": "chat",
    "family": "gemini-pro",
+   "status": "beta",
    "release_date": "2026-02-19",
    "limit": {
     "context": 1048576,
@@ -3114,6 +3120,7 @@
    "type": "realtime",
    "family": "gemini-live-translate",
    "canonical_id": "google/gemini-3.5-live-translate-preview",
+   "status": "beta",
    "release_date": "2026-06-09",
    "limit": {
     "context": 16384,
@@ -7809,6 +7816,7 @@
    "type": "audio",
    "family": "lyria-clip",
    "canonical_id": "google/lyria-3-clip-preview",
+   "status": "beta",
    "release_date": "2026-03-25",
    "limit": {
     "context": 131072,
@@ -7869,6 +7877,7 @@
    "type": "audio",
    "family": "lyria-pro",
    "canonical_id": "google/lyria-3-pro-preview",
+   "status": "beta",
    "release_date": "2026-03-25",
    "limit": {
     "context": 131072,
@@ -7982,52 +7991,6 @@
    "open_weights": false,
    "last_updated": "2026-09-03",
    "recommended_api": "generate-content"
-  },
-  "lyria-realtime-exp": {
-   "id": "lyria-realtime-exp",
-   "name": "Lyria Realtime Experimental",
-   "description": "Experimental streaming music generation model steered in real time by weighted text prompts",
-   "type": "realtime",
-   "family": "lyria-realtime",
-   "canonical_id": "google/lyria-realtime-exp",
-   "status": "deprecated",
-   "release_date": "2025-05-20",
-   "limit": {
-    "context": 1048576,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": false,
-    "temperature": true,
-    "top_k": true,
-    "top_p": false,
-    "structured_output": false,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "audio/pcm"
-    ]
-   },
-   "api": {
-    "bidi-generate-music": {
-     "base_url": "https://generativelanguage.googleapis.com/v1beta",
-     "sdk": {}
-    }
-   },
-   "open_weights": false,
-   "last_updated": "2025-05-20",
-   "recommended_api": "bidi-generate-music"
   }
  }
 }

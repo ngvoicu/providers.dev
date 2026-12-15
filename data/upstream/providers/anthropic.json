@@ -204,7 +204,11 @@
       "high",
       "xhigh",
       "max"
-     ]
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
     },
     "batch": true
    },

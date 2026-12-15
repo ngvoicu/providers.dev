@@ -9903,9 +9903,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": true,
     "top_k": false,
@@ -9974,9 +9972,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": true,
     "top_k": false,
@@ -10074,9 +10070,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": true,
     "top_k": false,
@@ -10157,9 +10151,7 @@
    },
    "capabilities": {
     "cache": {
-     "implicit": {
-      "min_tokens": 512
-     }
+     "implicit": true
     },
     "temperature": false,
     "top_k": false,

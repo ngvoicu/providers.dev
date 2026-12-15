@@ -25,7 +25,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -100,7 +100,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -175,7 +175,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -250,7 +250,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -325,7 +325,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -400,7 +400,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -475,7 +475,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -550,7 +550,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -630,7 +630,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -814,7 +814,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -894,7 +894,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1078,7 +1078,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1264,7 +1264,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1345,7 +1345,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1421,7 +1421,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1497,7 +1497,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1573,7 +1573,7 @@
     "temperature": false,
     "top_k": false,
     "top_p": false,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1648,7 +1648,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1724,7 +1724,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1800,7 +1800,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1876,7 +1876,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1952,7 +1952,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2027,7 +2027,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2102,7 +2102,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2178,7 +2178,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2254,7 +2254,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2341,7 +2341,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": false
@@ -2403,7 +2403,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": false
@@ -2465,7 +2465,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2663,7 +2663,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2750,7 +2750,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2948,7 +2948,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3033,7 +3033,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3099,92 +3099,6 @@
    "last_updated": "2026-07-30",
    "recommended_api": "messages"
   },
-  "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4": {
-   "id": "thinkingmachines/Inkling-Small:peft:262144:sampling-nvfp4",
-   "name": "Inkling Small",
-   "description": "Multimodal MoE reasoning model (276B total, 12B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling-small",
-   "canonical_id": "thinkingmachines/inkling-small",
-   "status": "deprecated",
-   "release_date": "2026-07-30",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 1.2
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-30",
-   "recommended_api": "messages"
-  },
   "zai-org/GLM-5.3-Flash:peft:262144": {
    "id": "zai-org/GLM-5.3-Flash:peft:262144",
    "name": "GLM-5.3-Flash",
@@ -3204,7 +3118,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -3386,7 +3300,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true

@@ -10811,13 +10811,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.888188,
+      "price": 0.77585,
       "cache": {
        "read": 0.2
       }
      },
      "output": {
-      "price": 1.5075
+      "price": 1.5863
      }
     }
    },
@@ -12958,6 +12958,61 @@
    },
    "open_weights": false,
    "last_updated": "2026-06-23",
+   "recommended_api": "speech"
+  },
+  "fish-audio/s3-pro": {
+   "id": "fish-audio/s3-pro",
+   "name": "S3 Pro",
+   "description": "Multilingual text-to-speech model with bracket directions, scoped tags, and multi-speaker dialogue",
+   "type": "speech",
+   "family": "fish-s-pro",
+   "canonical_id": "fish-audio/s3-pro",
+   "release_date": "2026-12-02",
+   "limit": {
+    "context": 0,
+    "output": 0
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 15,
+      "unit": "character"
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "audio/mpeg",
+     "audio/pcm"
+    ]
+   },
+   "api": {
+    "speech": {
+     "base_url": "https://openrouter.ai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/speech"
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-02",
    "recommended_api": "speech"
   },
   "fish-audio/s3-pro:free": {
@@ -20324,120 +20379,6 @@
    "last_updated": "2026-07-23",
    "recommended_api": "chat-completions"
   },
-  "inclusionai/ling-3.0-flash-vl": {
-   "id": "inclusionai/ling-3.0-flash-vl",
-   "name": "Ling 3.0 Flash VL",
-   "description": "Multimodal reasoning model for visual analysis, planning, and tool use",
-   "type": "chat",
-   "family": "ling-flash",
-   "canonical_id": "inclusionai/ling-3.0-flash-vl",
-   "status": "deprecated",
-   "release_date": "2026-09-10",
-   "limit": {
-    "context": 131072,
-    "output": 32768
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06,
-      "cache": {
-       "read": 0.012
-      }
-     },
-     "output": {
-      "price": 0.18
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image",
-     "video"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@openrouter/ai-sdk-provider",
-      "opencodeai": "@opencode/ai/providers/openrouter"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "responses": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai",
-      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    },
-    "messages": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "none",
-        "required",
-        "tool"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-10",
-   "recommended_api": "chat-completions"
-  },
   "inclusionai/ling-3.1-flash": {
    "id": "inclusionai/ling-3.1-flash",
    "name": "Ling 3.1 Flash",
@@ -21953,6 +21894,7 @@
       "opencodeai": "@opencode/ai/providers/openrouter"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -22060,6 +22002,7 @@
       "opencodeai": "@opencode/ai/providers/openrouter"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -30066,120 +30009,6 @@
    },
    "open_weights": false,
    "last_updated": "2026-12-11",
-   "recommended_api": "systemone"
-  },
-  "nace-ai/drex-v1.5": {
-   "id": "nace-ai/drex-v1.5",
-   "name": "Drex 1.5",
-   "description": "System One decision model for typed, calibrated probabilistic answers over text or structured state",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-v1.5",
-   "status": "deprecated",
-   "release_date": "2026-09-28",
-   "limit": {
-    "context": 131072
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.04
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-09-28",
-   "recommended_api": "systemone"
-  },
-  "nace-ai/drex-v2.0": {
-   "id": "nace-ai/drex-v2.0",
-   "name": "Drex 2.0",
-   "description": "35B mixture-of-experts System One decision model with 3B active parameters, returning typed, calibrated probabilities over text or structured state without generating text",
-   "type": "decision",
-   "family": "drex",
-   "canonical_id": "nace-ai/drex-v2.0",
-   "status": "deprecated",
-   "release_date": "2026-10-06",
-   "limit": {
-    "context": 131072
-   },
-   "capabilities": {
-    "temperature": false,
-    "top_k": false,
-    "top_p": false,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.06
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "decision"
-    ]
-   },
-   "api": {
-    "systemone": {
-     "base_url": "https://openrouter.ai/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/typesafe-ai",
-      "opencodeai": "@opencode/ai/providers/openrouter/decisions"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-12",
    "recommended_api": "systemone"
   },
   "nousresearch/hermes-4-405b": {
@@ -38437,7 +38266,7 @@
     "top_k": false,
     "top_p": true,
     "structured_output": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -41588,6 +41417,7 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "pplx-decider-flash",
+   "status": "deprecated",
    "release_date": "2026-10-16",
    "limit": {
     "context": 262144
@@ -46954,13 +46784,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.12,
+      "price": 0.111,
       "cache": {
-       "read": 0.108
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.9
+      "price": 0.835
      }
     }
    },
@@ -58712,13 +58542,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042,
+      "price": 0.074,
       "cache": {
-       "read": 0.041
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.184
+      "price": 0.24
      }
     },
     "multipliers": [
@@ -58731,12 +58561,12 @@
       "factor": {
        "text": {
         "input": {
-         "price": 0.54762,
+         "price": 0.31081,
          "cache": {
-          "read": 0.2195
+          "read": 0.45
          }
         },
-        "output": 0.369565
+        "output": 0.283333
        }
       }
      }
@@ -62817,6 +62647,7 @@
    "description": "Decision model for typed evaluation of shared state",
    "type": "decision",
    "family": "pplx-decider-flash",
+   "status": "deprecated",
    "release_date": "2026-10-16",
    "limit": {
     "context": 262144
@@ -63149,7 +62980,7 @@
    "release_date": "2026-08-27",
    "limit": {
     "context": 1048576,
-    "output": 943718
+    "output": 131072
    },
    "capabilities": {
     "temperature": true,
@@ -63171,13 +63002,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.042,
+      "price": 0.074,
       "cache": {
-       "read": 0.041
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.184
+      "price": 0.24
      }
     }
    },

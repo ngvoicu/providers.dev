@@ -296,7 +296,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -390,7 +390,7 @@
    },
    "capabilities": {
     "temperature": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -493,7 +493,7 @@
     "temperature": true,
     "top_k": true,
     "top_p": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true

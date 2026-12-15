@@ -266,7 +266,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -329,7 +329,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -411,7 +410,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -461,7 +460,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -542,7 +540,7 @@
     "top_k": false,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -605,7 +603,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -685,7 +682,7 @@
     "top_k": false,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -747,7 +744,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -829,7 +825,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -858,6 +854,154 @@
      },
      "output": {
       "price": 1.131
+     }
+    },
+    "multipliers": [
+     {
+      "when": {
+       "utc_hours": {
+        "gte": "14:00"
+       }
+      },
+      "factor": {
+       "text": 0.5
+      }
+     }
+    ],
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/alibaba/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/alibaba/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none",
+        "required",
+        "tool"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "chat-completions"
+  },
+  "deepseek-v4.1-flash-1214": {
+   "id": "deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 1000000,
+    "output": 393216
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.006
+      }
+     },
+     "output": {
+      "price": 1.2
      }
     },
     "multipliers": [
@@ -952,7 +1096,7 @@
    },
    "open_weights": true,
    "knowledge": "2025-05",
-   "last_updated": "2026-10-17",
+   "last_updated": "2026-12-14",
    "recommended_api": "chat-completions"
   },
   "glm-5.1": {
@@ -1043,6 +1187,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/messages"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1081,7 +1226,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1132,7 +1277,132 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    },
+    "responses": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/alibaba/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "messages": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/apps/anthropic/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/alibaba/messages"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-06-16",
+   "recommended_api": "chat-completions"
+  },
+  "glm-5.2-fast-preview": {
+   "id": "glm-5.2-fast-preview",
+   "name": "GLM-5.2 Fast Preview",
+   "description": "Open flagship GLM for long-horizon coding agents and million-token context work",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.2",
+   "status": "beta",
+   "release_date": "2026-06-16",
+   "limit": {
+    "context": 1000000,
+    "output": 131072
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "min_tokens": 1024
+     }
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "stream_usage": true,
+    "system_updates": true,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "high",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 2.8,
+      "cache": {
+       "read": 0.56
+      }
+     },
+     "output": {
+      "price": 8.8
+     }
+    },
+    "web_search": {
+     "price": 10
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/alibaba/chat"
+     },
+     "capabilities": {
       "tools": {
        "choice": [
         "auto",
@@ -1207,7 +1477,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1254,7 +1524,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1329,7 +1598,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1376,7 +1645,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -1452,7 +1720,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -1501,7 +1769,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2287,7 +2554,7 @@
     "top_k": false,
     "top_p": false,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2342,7 +2609,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2402,7 +2668,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2460,7 +2726,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2543,7 +2808,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2602,7 +2867,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -2685,7 +2949,7 @@
     "top_p": false,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -2744,7 +3008,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4044,6 +4307,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4541,7 +4805,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -4592,7 +4856,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -4949,6 +5212,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5413,6 +5677,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5466,7 +5731,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -5533,7 +5798,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5636,7 +5900,7 @@
     "top_k": true,
     "top_p": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -5684,7 +5948,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5754,7 +6017,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -5864,7 +6127,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -5919,7 +6181,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -5975,7 +6237,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6123,6 +6384,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6252,6 +6514,7 @@
       "opencodeai": "@opencode/ai/providers/alibaba/responses"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6306,7 +6569,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6362,7 +6625,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6448,7 +6710,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6512,7 +6774,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -6817,7 +7078,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -6906,7 +7167,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7088,7 +7348,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7144,7 +7404,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7228,7 +7487,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7316,7 +7575,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7400,7 +7658,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7488,7 +7746,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7577,7 +7834,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7692,7 +7949,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7782,7 +8038,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -7833,7 +8089,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -7916,7 +8171,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8019,7 +8274,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8167,7 +8421,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8225,7 +8479,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8313,7 +8566,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8384,7 +8637,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8475,7 +8727,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8544,7 +8796,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8635,7 +8886,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8720,7 +8971,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -8811,7 +9061,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -8883,7 +9133,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9123,7 +9372,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9197,7 +9446,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",
@@ -9289,7 +9537,7 @@
     "top_p": true,
     "structured_output": true,
     "stream_usage": true,
-    "system_updates": false,
+    "system_updates": true,
     "effort_updates": false,
     "tools": {
      "supported": true
@@ -9364,7 +9612,6 @@
       "opencodeai": "@opencode/ai/providers/alibaba/chat"
      },
      "capabilities": {
-      "system_updates": true,
       "tools": {
        "choice": [
         "auto",

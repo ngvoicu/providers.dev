@@ -4711,13 +4711,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0417,
+      "price": 0.0833,
       "cache": {
-       "read": 0.0014
+       "read": 0.0028
       }
      },
      "output": {
-      "price": 0.1528
+      "price": 0.3056
      }
     }
    },

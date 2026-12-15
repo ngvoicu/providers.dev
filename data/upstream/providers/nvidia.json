@@ -467,79 +467,6 @@
    "last_updated": "2026-10-19",
    "recommended_api": "chat-completions"
   },
-  "mistralai/mistral-large-4-1t-a52b": {
-   "id": "mistralai/mistral-large-4-1t-a52b",
-   "name": "Mistral Large 4",
-   "description": "Mistral's 1T-parameter multimodal MoE for reasoning, coding, and agentic work",
-   "type": "chat",
-   "family": "mistral-large",
-   "canonical_id": "mistral/mistral-large-4",
-   "release_date": "2026-10-05",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "temperature": true,
-    "top_k": false,
-    "top_p": true,
-    "structured_output": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "effort": [
-      "none",
-      "high"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0
-     },
-     "output": {
-      "price": 0
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg",
-     "image/webp"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "chat-completions": {
-     "base_url": "https://integrate.api.nvidia.com/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/openai-compatible",
-      "opencodeai": "@opencode/ai/providers/openai-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "updates": [],
-       "async": false
-      }
-     },
-     "compatibility": {
-      "reasoning_field": "reasoning_content"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-10-05",
-   "recommended_api": "chat-completions"
-  },
   "moonshotai/kimi-k3.1-pro": {
    "id": "moonshotai/kimi-k3.1-pro",
    "name": "Kimi K3.1 Pro",
@@ -1475,6 +1402,7 @@
    "type": "chat",
    "family": "nemotron-super",
    "canonical_id": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "status": "beta",
    "release_date": "2026-10-15",
    "limit": {
     "context": 1048576,
@@ -2101,7 +2029,7 @@
    "release_date": "2026-12-04",
    "limit": {
     "context": 1048576,
-    "output": 262144
+    "output": 1048576
    },
    "capabilities": {
     "temperature": true,
@@ -2168,6 +2096,7 @@
    "type": "chat",
    "family": "step",
    "canonical_id": "stepfun/step-5-preview",
+   "status": "beta",
    "release_date": "2026-09-16",
    "limit": {
     "context": 1048576,

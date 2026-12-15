@@ -92,6 +92,100 @@
    "last_updated": "2025-08-05",
    "recommended_api": "chat-completions"
   },
+  "inkling-2-small": {
+   "id": "inkling-2-small",
+   "name": "Inkling 2 Small",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "status": "beta",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 40960
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": {
+      "ttl": [
+       "5m"
+      ],
+      "min_tokens": 128
+     }
+    },
+    "temperature": true,
+    "top_k": false,
+    "top_p": true,
+    "structured_output": true,
+    "prompt_cache_key": true,
+    "stream_usage": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "minimal",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "default": {
+      "type": "effort",
+      "value": "high"
+     }
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.19,
+      "cache": {
+       "read": 0.19
+      }
+     },
+     "output": {
+      "price": 1.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://api.cerebras.ai/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/cerebras",
+      "opencodeai": "@opencode/ai/providers/cerebras"
+     },
+     "capabilities": {
+      "tools": {
+       "strict": true,
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
+   "recommended_api": "chat-completions"
+  },
   "qwen-3.8-27b": {
    "id": "qwen-3.8-27b",
    "name": "Qwen3.8 27B",

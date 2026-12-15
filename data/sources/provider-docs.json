@@ -933,24 +933,26 @@
     },
     "pricing": {
      "url": "https://aistudio.google.com/docs/pricing",
+     "read": "2026-12-12",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
+     "status": "confirmed",
+     "outcome": "confirmed",
      "fetch_url": "https://aistudio.google.com/docs/pricing.md",
      "final_url": "https://aistudio.google.com/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-12",
-     "checked": "2026-12-12",
-     "confirmed": "2026-12-12",
-     "status": "confirmed",
-     "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "67972ed3c51956a349d29d6b90467f875a23e776657930753cd12a8b93bf6602",
+     "content_sha256": "0d666647804545f54d6d19aabd4fba7fb0ce3a44200cecb7d1f54fd225e95658",
      "authored_sha256": "c80a623794dcc6b106eded4a229850a740506ba966385ebc4d8ad2b3283efaf9",
      "matched_facts": 57,
      "total_facts": 57,
      "differences": [],
      "unreadable": [],
-     "warnings": []
+     "warnings": [
+      "new on the page: Lyria 4"
+     ]
     },
     "thinking": {
      "url": "https://aistudio.google.com/docs/thinking",
@@ -984,7 +986,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      },
      "default_effort": {
       "page": "thinking",
@@ -1006,7 +1008,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      },
      "default_effort": {
       "page": "thinking",
@@ -1052,7 +1054,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      },
      "default_effort": {
       "page": "thinking",
@@ -1069,7 +1071,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      }
     },
     "gemini-nano-banana-3": {
@@ -1115,7 +1117,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      }
     },
     "gemini-transcribe-live-1": {
@@ -1132,7 +1134,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-12"
+      "confirmed": "2026-12-15"
      }
     }
    }

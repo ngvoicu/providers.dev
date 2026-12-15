@@ -186,6 +186,12 @@
      },
      "capabilities": {
       "tools": {
+       "freeform": [
+        "text",
+        "lark",
+        "regex"
+       ],
+       "strict": true,
        "updates": [],
        "async": false
       }
