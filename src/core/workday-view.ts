@@ -555,7 +555,7 @@ function provimuxSection(run: WorkdayRun, scenario: WorkdayScenario | null, draw
     <div class="wd-holds ${check.holds ? "wd-pass" : "wd-fail"}">
       <p class="wd-word">${check.holds ? "Holds" : "Does not hold"}</p>
       <ol>
-        ${row(check.within_margin, "The total", `${chip(check.arm)}${total(check.arm)} against ${chip(check.against)}${total(check.against)}: ${signed(check.usd, money(Math.abs(check.usd)))}, ${percent(check.pct)}. ${check.within_margin ? "Inside" : "Outside"} the margin of ${share(run.noise.margin_pct)}.`)}
+        ${row(check.within_margin, "The total", `${chip(check.arm)}${total(check.arm)} against ${chip(check.against)}${total(check.against)}: ${signed(check.usd, money(Math.abs(check.usd)))}, ${percent(check.pct)}. Passes if the cost through Provimux is at most ${share(run.noise.margin_pct)} above the direct cost.`)}
         ${row(check.colder_breaks.length === 0, "The breaks", check.colder_breaks.length === 0 ? "No break after which the gateway setup came back cold and the direct one warm." : `Cold through the gateway, warm directly, after ${plural(colder.length, "break")}: ${colder.join("; ")}.`)}
         ${row(check.unexplained_misses === 0, "The misses", check.unexplained_misses === 0 ? "No unexplained miss through the gateway." : `${exact(check.unexplained_misses)} unexplained ${check.unexplained_misses === 1 ? "miss" : "misses"} through the gateway: a miss inside the cache lifetime.`)}
       </ol>

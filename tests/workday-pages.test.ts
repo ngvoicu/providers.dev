@@ -13,8 +13,9 @@ import { sync } from "../scripts/lib/sync.ts";
 import { markdownHref } from "../src/core/agents.ts";
 import { BENCHMARKS_SITEMAP, FIXED_PAGES, listedFixedPages, sitemapFiles, WORKDAY_LISTED } from "../src/core/crawl.ts";
 import { escapeHtml } from "../src/core/format.ts";
+import { htmlToMarkdown } from "../src/core/markdown.ts";
 import { FILES_FIRST } from "../src/core/served-pages.ts";
-import { WORKDAY, WORKDAY_METHOD, workdayRunHref } from "../src/core/workday-view.ts";
+import { WORKDAY, WORKDAY_METHOD, workdayRunHref, workdayRunHtml } from "../src/core/workday-view.ts";
 import type { WorkdayBenchmark, WorkdayRun, WorkdayScenario } from "../src/core/workday.ts";
 import { edge } from "./edge.ts";
 import { buildSite, fetchReturning, fixtureUpstream, ROOT, tempDataDir, writeAuthored } from "./helpers.ts";
@@ -173,6 +174,25 @@ describe("the working-day benchmark's pages, on run 1", () => {
     expect(html).toContain('href="/data/benchmarks/working-day/scenarios/1.0.json"');
     expect(html).toContain(run.scenario.sha256);
     for (const entry of run.prices.entries) expect(html, entry.ref).toContain(entry.ref);
+  });
+
+  it.each([
+    { what: "less than direct", usd: -3.62, pct: -18.11, margin_pct: 10, passes: true, difference: "−$3.62, −18.11%" },
+    { what: "exactly the margin above direct", usd: 2, pct: 10, margin_pct: 10, passes: true, difference: "+$2.00, +10%" },
+    { what: "just over the margin", usd: 2.01, pct: 10.01, margin_pct: 10, passes: false, difference: "+$2.01, +10.01%" },
+    { what: "over the margin", usd: 2.4, pct: 12, margin_pct: 10, passes: false, difference: "+$2.40, +12%" },
+    { what: "under a wider margin", usd: 2.4, pct: 12, margin_pct: 15, passes: true, difference: "+$2.40, +12%" },
+  ])("says what the Provimux total must meet, with the run's own margin: $what ($pct%, margin $margin_pct%)", ({ usd, pct, margin_pct, passes, difference }) => {
+    const check = { ...run.through_provimux!, usd, pct, within_margin: passes };
+    const html = workdayRunHtml({ ...run, through_provimux: check, noise: { ...run.noise, margin_pct } }, scenario, { models: new Map(), providers: new Map() });
+    const item = html.match(/<li class="wd-(?:pass|fail)">.*?<\/li>/g)!.find((check) => check.includes("<strong>The total</strong>"))!;
+    const words = `${difference}. Passes if the cost through Provimux is at most ${margin_pct}% above the direct cost.`;
+    expect(item).toContain(`<li class="${passes ? "wd-pass" : "wd-fail"}"><span class="wd-check">${passes ? "Passes" : "Fails"}</span>`);
+    expect(item).toContain(`: ${words}</p>`);
+    expect(item).not.toContain("the margin");
+    const markdown = htmlToMarkdown(`<ol>${item}</ol>`, { base: SITE });
+    expect(markdown).toContain(`1. ${passes ? "Passes" : "Fails"}\n`);
+    expect(markdown).toContain(words);
   });
 
   it("sets the API's margin and each scenario into the methodology's text", async () => {
