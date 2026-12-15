@@ -137,6 +137,7 @@ export function markdownText(markdown: string): PageText {
     .replace(/\\([\\`*_[\]<>#|+\-.)])/g, "$1"));
   const out: PageText = { text: "", tables: [] };
   let rows: string[][] | null = null;
+  let inCode = false;
   for (const line of body.split("\n")) {
     if (line.startsWith("| ") || line === "|") {
       if (/^\|( --- \|)+$/.test(line)) continue;
@@ -145,7 +146,10 @@ export function markdownText(markdown: string): PageText {
       continue;
     }
     if (rows) { out.tables.push(rows); rows = null; }
-    if (/^`{3,}\w*$/.test(line) || line === "---") continue;
+    if (/^`{3,}\w*$/.test(line)) { inCode = !inCode; continue; }
+    // A line of code is the page's own, its dash too (a YAML list).
+    if (inCode) { out.text += plain(line); continue; }
+    if (line === "---") continue;
     // A list's mark, a heading's: the markdown's, not the page's words.
     out.text += plain(line.replace(/^\s*(?:[-]|\d+\.)\s/, "").replace(/^#{1,6}\s/, ""));
   }
