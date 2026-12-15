@@ -118,10 +118,11 @@ describe("Gemini non-Batch cache write schedules", () => {
     return body.replace(from, edit(from));
   };
   const paid = (edit: (text: string) => string) => replaced("* Paid cache writes: " + rule, edit);
-  const callout = (edit: (text: string) => string) => (body: string) => {
-    expect(body.indexOf("  " + warning)).toBe(body.indexOf('{% callout type="warning" %}\n') + 29);
-    return replaced("  " + warning, (line) => "  " + edit(line.trim()))(body);
-  };
+  const opening = "> **Warning:**\n>\n> ";
+  const callout = (edit: (text: string) => string) => replaced(opening + warning, () => opening + edit(warning));
+  // The end of the warning callout, and the note callout after it.
+  const note = "\n\n> **Note:**\n>\n> All Gemini 4 models";
+  const ending = "pricing-changes)." + note;
 
   it.each<[string, Edit]>([
     ["reversed", (body) => body.replace("Batch jobs are not part", "Batch jobs are part")],
@@ -136,7 +137,8 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["continued by a nested contradicting bullet", after("\n  * These jobs pay the 1.25x write rate starting January 12, 2027.")],
     ["continued by a deeper nested contradicting bullet", after("\n    - These jobs pay the 1.25x write rate too.")],
     ["continued by an indented paragraph after a blank line", after("\n\n  These jobs pay the 1.25x write rate too.")],
-    ["contradicted inside a one-line callout", after('\n\n{% callout type="note" %}Batch jobs pay the 1.25x write rate too.{% /callout %}')],
+    ["contradicted inside a callout", after("\n\n> **Note:**\n>\n> Batch jobs pay the 1.25x write rate too.")],
+    ["contradicted inside a quote", after("\n> Batch jobs pay the 1.25x write rate too.")],
     ["contradicted by a paragraph in another subsection", (body) => body.replace("### Billing impact by workload",
       "### Billing impact by workload\n\nBatch workloads also pay the 1.25x write rate.\n")],
     ["listed under what changes", (body) => without(body).replace("* Paid cache writes:", exemption + "* Paid cache writes:")],
@@ -199,8 +201,7 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["beside a storage fee sentence replaced by an exclusion", replaced("You pay no storage fees.", () => "Interactions API requests are excluded.")],
     ["beside free cache writes in the callout's opt-out slot", replaced("You can opt out of cache writes ahead of time.",
       () => "Cache writes stay free until further notice.")],
-    ["beside a model exclusion right after the callout", replaced('{% /callout %}\n\n{% callout type="note" %}\n  All Gemini 4 models',
-      (text) => text.replace("\n\n", "\n\nThis does not apply to Gemini 4 Neon.\n\n"))],
+    ["beside a model exclusion right after the callout", replaced(note, (text) => "\n\nThis does not apply to Gemini 4 Neon." + text)],
     ["beside a nested exemption under the first changes bullet", replaced("such as agent loops.",
       (text) => text + "\n  * Interactions API requests are not affected.")],
     ["beside free cache writes after the control sentence", replaced("You can add `cache_control` to your requests ahead of time.",
@@ -222,16 +223,25 @@ describe("Gemini non-Batch cache write schedules", () => {
       (text) => text.replace("\n\n", "\n\nInteractions API requests are excluded.\n\n"))],
     ["beside two paragraphs after the implicit caching paragraph", replaced("pricing-changes)).\n\n| Model |",
       (text) => text.replace("\n\n", "\n\nRead on.\n\nInteractions API requests are excluded.\n\n"))],
-    ["beside an exclusion at the end of the callout", replaced("pricing-changes).\n\n{% /callout %}",
+    ["beside an exclusion at the end of the callout", replaced(ending,
       (text) => text.replace(").", "). Interactions API requests are excluded."))],
-    ["beside an exclusion on the callout's next line", replaced("pricing-changes).\n\n{% /callout %}",
-      (text) => text.replace(").", ").\n  Interactions API requests are excluded."))],
-    ["beside an exclusion paragraph inside the callout", replaced("pricing-changes).\n\n{% /callout %}",
-      (text) => text.replace("\n\n", "\n\n  Interactions API requests are excluded.\n\n"))],
-    ["beside an exclusion paragraph between the callouts", replaced('{% /callout %}\n\n{% callout type="note" %}\n  All Gemini 4 models',
-      (text) => text.replace("\n\n", "\n\nInteractions API requests are excluded.\n\n"))],
-    ["beside two paragraphs between the callouts", replaced('{% /callout %}\n\n{% callout type="note" %}\n  All Gemini 4 models',
-      (text) => text.replace("\n\n", "\n\nRead on.\n\nThis does not apply to Gemini 4 Neon.\n\n"))],
+    ["beside an exclusion on the callout's next line", replaced(ending,
+      (text) => text.replace(").", ").\n> Interactions API requests are excluded."))],
+    ["beside an exclusion on a line that continues the callout without its mark", replaced(ending,
+      (text) => text.replace(").", ").\nInteractions API requests are excluded."))],
+    ["beside an exclusion paragraph inside the callout", replaced(ending,
+      (text) => text.replace(").", ").\n>\n> Interactions API requests are excluded."))],
+    ["beside an exclusion in a quote that is not a callout", replaced(note, (text) => "\n\n> Interactions API requests are excluded." + text)],
+    ["beside an exclusion paragraph between the callouts", replaced(note, (text) => "\n\nInteractions API requests are excluded." + text)],
+    ["beside two paragraphs between the callouts", replaced(note,
+      (text) => "\n\nRead on.\n\nThis does not apply to Gemini 4 Neon." + text)],
+    // The changes section holds nothing but supported statements, the names of its code tabs and the code under them.
+    ["beside an exemption in a callout under the opt-out heading", replaced("For workloads that do not benefit from caching,",
+      (text) => "> **Note:**\n>\n> Interactions API requests are not part of this change.\n\n" + text)],
+    ["beside an exemption after code left open in a quote", replaced(next,
+      (text) => "> ~~~\n> client.interactions.create()\n\nInteractions API requests are not part of this change.\n\n~~~\n\n" + text)],
+    ["beside a limit in the name of a code tab", inChanges(replaced("\n\nJavaScript\n\n```", (text) => text.replace("JavaScript", "JavaScript only")))],
+    ["beside the name of a code tab without its code", inChanges(replaced("\n\nJavaScript\n\n```", (text) => "\n\nREST" + text))],
     // A heading that states a billing rule is read like prose, whatever its id.
     ["beside a subsection heading stating another write rate", replaced("### What stays the same", () => "### Cache writes cost 1.50x the base input rate")],
     ["beside a subsection heading stating the base output rate", replaced("### What stays the same", () => "### Cache writes cost 1.25x the base output rate")],
@@ -379,7 +389,13 @@ describe("Gemini non-Batch cache write schedules", () => {
     ["ISO start dates in the callout and the section", (body) => replaced(intro, (text) => text.replace("January 12, 2027", "2027-01-12"))(
       callout((text) => text.replace("January 12, 2027", "2027-01-12"))(body))],
     ["another label on an unrelated bullet", (body) => body.replace("More predictable cache discounts", "Predictable read discounts")],
-    ["the warning callout removed", (body) => body.replace(/{% callout type="warning" %}[\s\S]*?{% \/callout %}\n/, "")],
+    ["the warning callout removed", (body) => body.replace(/^> \*\*Warning:\*\*\n(?:>.*\n)+\n/m, "")],
+    ["the space Google leaves on an empty line of a callout", (body) => body.replace(/^>$/gm, "> ")],
+    ["a wrapped callout", callout((text) => text.replace("cost 1.25x", "cost\n> 1.25x"))],
+    ["a callout continued without its mark", callout((text) => text.replace("cost 1.25x", "cost\n1.25x"))],
+    ["a supported paragraph in a callout", replaced("You can add `cache_control`", (text) => "> **Note:**\n>\n> " + text)],
+    ["a quoted heading, which starts no section", replaced("### Billing impact by workload", (text) => "> ## Caching costs by workload\n\n" + text)],
+    ["the model table in HTML", (body) => body.replace(/^\| Model \|.*\n(?:\|.*\n)+/m, "<table>\n<thead>\n<tr>\n<th>\n\nModel\n\n</th>\n</tr>\n</thead>\n</table>\n")],
     ["an unrelated dated note elsewhere on the page", (body) => body.replace("## Limitations", "Updated March 3, 2027.\n\n## Limitations")],
     ["another availability sentence beside a restatement", (body) => body.replace("all Gemini 2.5 and newer models", "all Gemini 3 and newer models")],
     ["an equivalent opt-out reminder in the callout", (body) => body.replace("You can opt out of cache writes ahead of time.", "You can turn off cache writes before then.")],

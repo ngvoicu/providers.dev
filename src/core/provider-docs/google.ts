@@ -1,10 +1,12 @@
-// Gemini Developer API Markdoc. Read only the paid token columns in the named model and tier.
+// Gemini Developer API Markdown with HTML tables. Read only the paid token columns in the named model and tier.
 // The checker can withdraw an authored quantity, never supply a replacement value from the network.
 import { millionths, type DocsRecord, type ProviderDocsFile, type ProviderDocsSetCheck } from "../provider-docs.ts";
 import { cleanText, parseTokenSize } from "./page-text.ts";
 import { checkMarkdownSet, unique, words, type Compare, type MarkdownInput } from "./markdown.ts";
 
 interface Section { title: string; id: string; body: string }
+// A heading's text and its id, where it has one.
+const HEADING = /^(.*?)(?:\s+{#([^{}\s]+)})?\s*$/;
 type Schedule = NonNullable<NonNullable<DocsRecord["price"]>["scheduled_cache_write"]>;
 
 // The caching page corroborates the non-Batch write schedule in one section and two of its subsections. Elsewhere on
@@ -120,45 +122,67 @@ const DATE_LIKE = new RegExp("\\b(?:January|February|March|April|May|June|July|A
 // A dated statement on caching that names the scheduled family dates the change.
 const FAMILY = /\bGemini 4(?![.\d])/;
 
-// `fresh` marks a statement that starts a block: after a heading, code, or an opening Markdoc tag.
+// A callout is a quote whose first line names its kind. That line opens the callout and states nothing.
+const CALLOUT = /^\*\*(?:Caution|Important|Info|Note|Warning):\*\*$/;
+// A code tab is its language alone in the paragraph above the code.
+const CODE_TAB = /^(?:Python|JavaScript|REST)$/;
+
+// `fresh` marks a statement that starts a block: after a heading, code, or the line that opens a callout.
 interface Statement { section: string; under: string; text: string; item: boolean; heading?: boolean; fresh?: boolean }
 
 // A page's statements outside code: headings, paragraphs, and list items in any marker or indentation, each with its
 // `##` section and `###` subsection. A list item keeps its lazy continuation lines, its deeper lines, and indented
-// lines after a blank line.
+// lines after a blank line. A quote is read like the rest of the page, as blocks of its own: it ends at a blank line
+// outside it, with any code open in it, and its headings start no section.
 function statements(body: string): Statement[] {
   const found: Statement[] = [];
   let section = "";
   let under = "";
   let open: { indent: number; item: boolean; lines: string[]; fresh: boolean } | undefined;
-  let fence: string | undefined;
+  let fence: { mark: string; quoted: boolean } | undefined;
+  let quoted = false;
   let blank = false;
   let fresh = true;
-  const opening = /{%(?!\s*\/)/;
   const close = () => {
     if (open) found.push({ section, under, text: words(open.lines.join("\n")), item: open.item, fresh: open.fresh });
     open = undefined;
   };
-  for (const line of body.split(/\r?\n/)) {
-    if (fence) {
-      if (line.trim().startsWith(fence)) fence = undefined;
+  for (const raw of body.split(/\r?\n/)) {
+    const quote = /^(?: {0,3}>)+ ?/.exec(raw)?.[0] ?? "";
+    const line = raw.slice(quote.length);
+    if (fence && (quote || !fence.quoted)) {
+      if ((fence.quoted ? line : raw).trim().startsWith(fence.mark)) fence = undefined;
+      continue;
+    }
+    fence = undefined;
+    const opens: boolean = !!quote && !quoted;
+    if (opens || quoted && !raw.trim()) {
+      close();
+      blank = false;
+      quoted = opens;
+    }
+    if (opens && CALLOUT.test(line.trim())) {
+      fresh = true;
       continue;
     }
     const indent = line.length - line.trimStart().length;
     const code = /^\s*(`{3,}|~{3,})/.exec(line);
     const heading = /^\s{0,3}(#{1,6})\s+(.*)$/.exec(line);
     const bullet = /^\s*(?:[*+-]|\d{1,9}[.)])\s+(.*)$/.exec(line);
-    // A line of Markdoc tags only is a boundary. A tag around prose keeps the prose.
-    if (code || heading || (line.includes("{%") && !line.replace(/{%.*?%}/g, "").trim())) {
+    if (code || heading) {
       close();
       blank = false;
-      if (code || heading || opening.test(line)) fresh = true;
-      if (code) fence = code[1];
+      fresh = true;
+      if (code) {
+        fence = { mark: code[1]!, quoted: !!quote };
+        const tab = found.at(-1);
+        if (tab && !tab.heading && !tab.item && CODE_TAB.test(tab.text)) found.pop();
+      }
       if (heading) {
-        const id = /{% id="([^"]+)" %}/.exec(heading[2]!)?.[1] ?? words(heading[2]!);
-        if (heading[1] === "##") [section, under] = [id, ""];
-        if (heading[1] === "###") under = id;
-        found.push({ section, under, text: words(heading[2]!.replace(/{%.*?%}/g, "")), item: false, heading: true });
+        const [, title, id = words(title!)] = HEADING.exec(heading[2]!)!;
+        if (heading[1] === "##" && !quote) [section, under] = [id, ""];
+        if (heading[1] === "###" && !quote) under = id;
+        found.push({ section, under, text: words(title!), item: false, heading: true });
       }
     } else if (!line.trim()) {
       blank = true;
@@ -168,7 +192,7 @@ function statements(body: string): Statement[] {
       if (continues) open!.lines.push(line);
       else {
         close();
-        open = { indent, item: !!bullet, lines: [bullet ? bullet[1]! : line], fresh: fresh || /^\s*{%(?!\s*\/)/.test(line) };
+        open = { indent, item: !!bullet, lines: [bullet ? bullet[1]! : line], fresh };
         fresh = false;
       }
       blank = false;
@@ -224,32 +248,54 @@ function unsupported(
 
 function sections(body: string): Section[] {
   return body.split(/^## /m).slice(1).flatMap((section) => {
-    const heading = /^(.+?)\s+{% id="([^"]+)" %}\s*$/m.exec(section.split("\n")[0]!);
-    return heading ? [{ title: words(heading[1]!).replace(/ 🍌$/, ""), id: heading[2]!, body: section.slice(heading[0].length) }] : [];
+    const line = section.split("\n")[0]!;
+    const [, title, id] = HEADING.exec(line)!;
+    return id ? [{ title: words(title!).replace(/ 🍌$/, ""), id, body: section.slice(line.length) }] : [];
   });
 }
 
-// The two-space bullets are cells. Deeper bullets (for example, Versions) are lists within a cell.
-function table(text: string, header: readonly string[], model = false): string[][] {
-  const pattern = model ? /{% table variant="model" %}([\s\S]*?){% \/table %}/g : /{% table %}([\s\S]*?){% \/table %}/g;
-  const raw = unique([...text.matchAll(pattern)])?.[1];
-  if (!raw) return [];
-  const [first, ...rows] = raw.split(/^[ \t]*---[ \t]*$/m).map((row) =>
-    row.split(/^ {2}\*[ \t]+/m).slice(1).map((cell) => cell.trim()));
-  if (first?.length !== header.length || first.some((cell, index) => cell !== header[index])) return [];
-  return rows.every((row) => row.length === header.length) ? rows : [];
+const TABLE_TAG = /(<\/?(?:table|thead|tbody|tr|th|td)\b[^>]*>)/i;
+
+// The rows under the header of the one table in the text. Google serves one shape: tags without attributes, a header
+// row, and body rows of as many filled cells. It puts the first body row in header cells too. Any other table tag in
+// the text, or text between the cells, leaves the table unread.
+function table(text: string, header: readonly string[]): string[][] {
+  const parts = text.split(TABLE_TAG).slice(1, -1).map((part) => part.trim());
+  const shape = parts.map((part, index) => index % 2 && part ? "*" : part).join("");
+  const row = (cell: string) => `<tr>(?:<${cell}>\\*</${cell}>){${header.length}}</tr>`;
+  const served = new RegExp(`^<table><thead>${row("th")}</thead><tbody>(?:${row("th")}|${row("td")})(?:${row("td")})*</tbody></table>$`);
+  if (!served.test(shape)) return [];
+  const cells = parts.filter((part, index) => index % 2 && part);
+  const rows = Array.from({ length: cells.length / header.length }, (_, index) => cells.slice(index * header.length, (index + 1) * header.length));
+  return rows[0]!.every((cell, index) => cell === header[index]) ? rows.slice(1) : [];
+}
+
+// A section's price tabs. A tab is its name, one word alone in a paragraph, directly above its table. Only the
+// Contributor tab has a callout between them. A table without a name, a name without a table, or a table in another
+// shape leaves every tab unread.
+function priceTabs(text: string): { name: string; body: string }[] {
+  const parts = text.split(/^(<table>\n[\s\S]*?\n<\/table>)$/m);
+  const prose = parts.filter((_, index) => index % 2 === 0);
+  const names = prose.flatMap((part) => part.match(/(?<=\n\n)[A-Z][a-z]+(?=\n\n)/g) ?? []);
+  const tabs = prose.slice(0, -1).flatMap((part, index) => {
+    const name = /\n\n([A-Z][a-z]+)\n\n(?:(?<=\nContributor\n\n)(?:>.*\n)+\n)?$/.exec(part)?.[1];
+    return name ? [{ name: name.toLowerCase(), body: parts[index * 2 + 1]! }] : [];
+  });
+  return tabs.length === prose.length - 1 && tabs.length === names.length && !prose.some((part) => TABLE_TAG.test(part)) ? tabs : [];
 }
 
 function limitsOf(page: Section[], id: string): { input?: string; output?: string } {
   const model = unique(page.filter((s) => s.title === id && s.id === id));
-  const rows = table(model?.body ?? "", ["Property", "Description"], true);
-  const code = unique(rows.filter(([label]) => label!.includes("Model code")))?.[1];
+  // The model's properties stand above any subsection. Gemini Omni Flash has its price table in one.
+  const rows = table(model?.body.split(/^### /m)[0] ?? "", ["Property", "Description"]);
+  const code = unique(rows.filter(([label]) => label === "Model code"))?.[1];
   if (!code || words(code).replace(/^Gemini API /, "") !== "`" + id + "`") return {};
-  const raw = unique(rows.filter(([label]) => /%}(?:Token (?:and (?:session|audio) )?limits|Limits)(?:{%|$)/m.test(label!)))?.[1];
+  const raw = unique(rows.filter(([label]) => /^(?:Token (?:and (?:session|audio) )?limits|Limits)(?:\[\[\*\]\]\(\/docs\/tokens\))?$/.test(label!)))?.[1];
   if (!raw) return {};
-  const lines = raw.split("\n").map(words);
+  // Each limit is a paragraph: its name, and its size on the next line.
+  const limits = raw.split(/\n\s*\n/).map(words);
   const size = (label: RegExp): string | undefined => {
-    const line = unique(lines.filter((text) => label.test(text)));
+    const line = unique(limits.filter((text) => label.test(text)));
     if (!line) return undefined;
     const tokens = line.replace(label, "").replace(/ tokens$/, "").replace(/ \(default synchronous\) \/ up to [\d,]+ \(with long decode\)$/, "");
     return parseTokenSize(tokens + " tokens")?.toString();
@@ -266,7 +312,7 @@ function checkPrice(
   const price = record.price!;
   const section = unique(page.filter((item) => item.title === record.row));
   const text = section?.body ?? "";
-  const tabs = [...text.matchAll(/{% tab title="([^"]+)" %}([\s\S]*?){% \/tab %}/g)];
+  const tabs = priceTabs(text);
   const transcription = id === "gemini-transcribe-1" || id === "gemini-transcribe-live-1";
   const decision = id === "gemini-decision-1";
   const headingMatches = section?.id === (decision ? "gemini-decision" : id) && text.includes("[`" + id + "`]");
@@ -283,13 +329,13 @@ function checkPrice(
     return;
   }
   // Contributor pricing requires a separate data-sharing agreement and is not an API service tier.
-  const available = tabs.map((tab) => tab[1]!.toLowerCase()).filter((name) => name !== "contributor");
+  const available = tabs.map((tab) => tab.name).filter((name) => name !== "contributor");
   if (!headingMatches || available.sort().join(",") !== tiers.map(({ name }) => name).sort().join(",")) {
     compare("model and service tiers", record.row, undefined);
     return;
   }
   for (const { name, rows } of tiers) {
-    const body = unique(tabs.filter((tab) => tab[1]!.toLowerCase() === name))?.[2];
+    const body = unique(tabs.filter((tab) => tab.name === name))?.body;
     const cells = table(body ?? "", ["Feature", "Free Tier", "Paid Tier, per 1M tokens in USD"]);
     const paid = (label: RegExp): string | undefined => {
       const row = unique(cells.filter(([key]) => label.test(key!)));
@@ -298,7 +344,7 @@ function checkPrice(
     const rate = (cell: string | undefined, modality?: string): string | undefined => {
       if (!cell) return undefined;
       if (transcription) {
-        const match = /^\$(\d+(?:\.\d{1,6})?) or \$\d+(?:\.\d+)?\/min{% sup %}\*{% \/sup %} \((audio|text)\)$/.exec(cell);
+        const match = /^\$(\d+(?:\.\d{1,6})?) or \$\d+(?:\.\d+)?\/min\* \((audio|text)\)$/.exec(cell);
         return match && match[2] === modality ? match[1] : undefined;
       }
       return /^\$(\d+(?:\.\d{1,6})?)$/.exec(cell)?.[1];
@@ -320,7 +366,7 @@ function checkPrice(
       compare(name + ".cache_read", "no cache price", undefined);
     }
     if (price.web_search_per_1000 && (name === "standard" || name === "priority")) {
-      const search = paid(/^Grounding with Google Search{% sup %}\*{% \/sup %}$/);
+      const search = paid(/^Grounding with Google Search\*$/);
       const cost = /then \$(\d+(?:\.\d{1,6})?) per 1,000 requests\b/.exec(search ?? "")?.[1];
       compare(name + ".web_search_per_1000", price.web_search_per_1000, cost, true);
     }
@@ -344,7 +390,7 @@ export function checkGoogleDocsSet(input: MarkdownInput): ProviderDocsSetCheck {
     const all = pageId === "caching" ? statements(body) : [];
     const said = unique(parts.filter((s) => s.id === CHANGES)) && all.filter((s) => s.section === CHANGES);
     // Select pricing statements once for both scope and validation across all scheduled models. A rate restatement
-    // outside the section also keeps the prose after it up to a heading, code, an opening Markdoc tag or a table.
+    // outside the section also keeps the prose after it up to a heading, code, another callout or a table.
     const pricing = new Set<Statement>();
     for (const [index, restatement] of all.entries()) {
       const { text } = restatement;
@@ -352,7 +398,7 @@ export function checkGoogleDocsSet(input: MarkdownInput): ProviderDocsSetCheck {
       if (rate || CACHE_WRITES.test(text) || sentences(text).some(charged)) pricing.add(restatement);
       if (restatement.section === CHANGES || restatement.heading || !rate) continue;
       for (const next of all.slice(index + 1)) {
-        if (next.heading || next.fresh || next.text.startsWith("|")) break;
+        if (next.heading || next.fresh || /^(?:\||<table>)/.test(next.text)) break;
         pricing.add(next);
       }
     }

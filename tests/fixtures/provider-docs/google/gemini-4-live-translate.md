@@ -19,285 +19,308 @@ voice across long sessions. Voices created via the Voices API
 (`POST /v1beta/voices`) are not supported. Improved speaker echo handling also
 helps the model ignore its own translated audio on speakers and wearables.
 
-{% callout type="important" %}
-  **Live API (WebSocket) and audio-only input:** `gemini-4-live-translate` is only
-  available through the [Live API](/docs/live-api) (`BidiGenerateContent` /
-  `BidiGenerateContentConstrained` over WebSockets) and accepts **audio input
-  only**. Unary `generateContent`, `streamGenerateContent`, and the Interactions
-  API are **not supported** and return `400`.
+> **Important:**
+>
+> **Live API (WebSocket) and audio-only input:** `gemini-4-live-translate` is only
+> available through the [Live API](/docs/live-api) (`BidiGenerateContent` /
+> `BidiGenerateContentConstrained` over WebSockets) and accepts **audio input
+> only**. Unary `generateContent`, `streamGenerateContent`, and the Interactions
+> API are **not supported** and return `400`.
 
-{% /callout %}
+[Try in Google AI Studio](https://aistudio.google.com/live?model=gemini-4-live-translate)
 
-{% button href="https://aistudio.google.com/live?model=gemini-4-live-translate" variant="ais" %}
-  Try in Google AI Studio
-
-{% /button %}
-
-## Documentation  {% id="documentation" %}
+## Documentation {#documentation}
 
 Read the [Live translation](/docs/live-api/live-translate) guide for setup,
 voice selection, and configuration details.
 
-## gemini-4-live-translate  {% id="gemini-4-live-translate" %}
+## gemini-4-live-translate {#gemini-4-live-translate}
 
-{% table variant="model" %}
-  * Property
-  * Description
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Property
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model code
+</th>
+<th>
 
-    {% /section %}
+Description
 
-  * `gemini-4-live-translate`
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Model code
 
-  *     {% section class="model-property" %}
-  {% icon name="save" /%}Supported data types
+</th>
+<th>
 
-    {% /section %}
+`gemini-4-live-translate`
 
-  *     **Inputs** Audio (speech)
+</th>
+</tr>
+<tr>
+<td>
 
-    **Output** Audio (translated speech) and Text (transcript)
+Supported data types
 
+</td>
+<td>
 
-  ---
+**Inputs**
+Audio (speech)
 
-  *     {% section class="model-property" %}
-  {% icon name="token_auto" /%}Token and session limits{% sup %}[[*]](/docs/tokens){% /sup %}
+**Output**
+Audio (translated speech) and Text (transcript)
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     **Input token limit** 16,384
+Token and session limits[[*]](/docs/tokens)
 
-    **Output token limit** 32,768
+</td>
+<td>
 
-    **Maximum session duration** 60 minutes (sends [`GoAway`](/docs/live-api/session-management#goaway-message) ~50 seconds before disconnect)
+**Input token limit**
+16,384
 
-    **Client inactivity timeout** 120 seconds (closes with WebSocket `1008` / HTTP `409 ABORTED`, no `GoAway`; see [Session lifecycle](/docs/live-api/live-translate#session-lifecycle))
+**Output token limit**
+32,768
 
+**Maximum session duration**
+60 minutes (sends [`GoAway`](/docs/live-api/session-management#goaway-message) ~50 seconds before disconnect)
 
-  ---
+**Client inactivity timeout**
+120 seconds (closes with WebSocket `1008` / HTTP `409 ABORTED`, no `GoAway`; see [Session lifecycle](/docs/live-api/live-translate#session-lifecycle))
 
-  *     {% section class="model-property" %}
-  {% icon name="handyman" /%}Capabilities
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Capabilities
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Audio generation**](/docs/speech-generation)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+[**Audio generation**](/docs/speech-generation)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**Code execution**](/docs/code-execution)
+[**Code execution**](/docs/code-execution)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Context caching**](/docs/caching)
 
-  {% section %}
-  [**Context caching**](/docs/caching)
+not-supported
 
-  {% badge type="not-supported" /%}
+[**File search**](/docs/file-search)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**File search**](/docs/file-search)
+[**Function calling**](/docs/function-calling)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**`generateContent`**](/api-reference/generate-content)
 
-  {% section %}
-  [**Function calling**](/docs/function-calling)
+not-supported
 
-  {% badge type="not-supported" /%}
+[**Grounding with Google Maps**](/docs/maps-grounding)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**`generateContent`**](/api-reference/generate-content)
+[**Grounding with Google Search**](/docs/google-search)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Image generation**](/docs/image-generation)
 
-  {% section %}
-  [**Grounding with Google Maps**](/docs/maps-grounding)
+not-supported
 
-  {% badge type="not-supported" /%}
+[**Interactions API**](/docs/interactions-overview)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Grounding with Google Search**](/docs/google-search)
+[**Live API**](/docs/live-api)
 
-  {% badge type="not-supported" /%}
+supported
 
-  {% /section %}
+[**Live translation**](/docs/live-api/live-translate)
 
-  {% section %}
-  [**Image generation**](/docs/image-generation)
+supported
 
-  {% badge type="not-supported" /%}
+[**Structured outputs**](/docs/structured-output)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Interactions API**](/docs/interactions-overview)
+[**Thinking**](/docs/thinking)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**URL context**](/docs/url-context)
 
-  {% section %}
-  [**Live API**](/docs/live-api)
+not-supported
 
-  {% badge type="supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Consumption options
 
-  {% section %}
-  [**Live translation**](/docs/live-api/live-translate)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+[**Batch API**](/docs/batch-api)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Structured outputs**](/docs/structured-output)
+[**Flex inference**](/docs/flex-inference)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Priority inference**](/docs/priority-inference)
 
-  {% section %}
-  [**Thinking**](/docs/thinking)
+not-supported
 
-  {% badge type="not-supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Versions
 
-  {% section %}
-  [**URL context**](/docs/url-context)
+</td>
+<td>
 
-  {% badge type="not-supported" /%}
+Read the [model version patterns](/docs/models#model-versions) for more
+details.
 
-  {% /section %}
+*   Stable: `gemini-4-live-translate`
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
+Latest update
 
-  ---
+</td>
+<td>
 
-  *     {% section class="model-property" %}
-  {% icon name="speed" /%}Consumption options
+December 2026
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Batch API**](/docs/batch-api)
+Pricing
 
-  {% badge type="not-supported" /%}
+</td>
+<td>
 
-  {% /section %}
+See [Pricing](/docs/models/gemini-4-live-translate#pricing) below and
+[Rate limits](/docs/rate-limits#gemini-4-live-translate).
 
-  {% section %}
-  [**Flex inference**](/docs/flex-inference)
+</td>
+</tr>
+</tbody>
+</table>
 
-  {% badge type="not-supported" /%}
+## Pricing {#pricing}
 
-  {% /section %}
+Standard
 
-  {% section %}
-  [**Priority inference**](/docs/priority-inference)
+<table>
+<thead>
+<tr>
+<th>
 
-  {% badge type="not-supported" /%}
+Feature
 
-  {% /section %}
+</th>
+<th>
 
-    {% /section %}
+Free Tier
 
+</th>
+<th>
 
-  ---
+Paid Tier, per 1M tokens in USD
 
-  *     {% section class="model-property" %}
-  {% icon name="123" /%}Versions
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-    {% /section %}
+Input price
 
-  *     Read the [model version patterns](/docs/models#model-versions) for more details.
+</th>
+<th>
 
-    *   Stable: `gemini-4-live-translate`
+Free of charge
 
+</th>
+<th>
 
-  ---
+$3.50 or $0.0053/min* (audio)
 
-  *     {% section class="model-property" %}
-  {% icon name="calendar_month" /%}Latest update
+</th>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Output price
 
-  * December 2026
+</td>
+<td>
 
-  ---
+Free of charge
 
-  *     {% section class="model-property" %}
-  {% icon name="paid" /%}Pricing
+</td>
+<td>
 
-    {% /section %}
+$21.00 or $0.0315/min* (audio)
 
-  * See [Pricing](/docs/models/gemini-4-live-translate#pricing) below and
-    [Rate limits](/docs/rate-limits#gemini-4-live-translate).
-{% /table %}
+</td>
+</tr>
+<tr>
+<td>
 
-## Pricing  {% id="pricing" %}
+Used to improve our products
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+</td>
+<td>
 
-  ---
+[Yes](/docs/terms)
 
-  * Input price
-  * Free of charge
-  * $3.50 or $0.0053/min{% sup %}*{% /sup %} (audio)
+</td>
+<td>
 
-  ---
+[No](/docs/terms)
 
-  * Output price
-  * Free of charge
-  * $21.00 or $0.0315/min{% sup %}*{% /sup %} (audio)
+</td>
+</tr>
+</tbody>
+</table>
 
-  ---
-
-  * Used to improve our products
-  * [Yes](/docs/terms)
-  * [No](/docs/terms)
-  {% /table %}
-
-  {% /tab %}
-
-{% /tabs %}
-
-{% sup %}*{% /sup %} Billing is based on total input and output audio token
+* Billing is based on total input and output audio token
 consumption, calculated at a rate of 25 tokens per second of audio, equating to
 an effective price of approximately $0.0368 per minute.
 
-## Migrating from Gemini 3.5 Live Translate  {% id="migrating" %}
+## Migrating from Gemini 3.5 Live Translate {#migrating}
 
 Gemini 4 Live Translate is a drop-in upgrade from
 [`gemini-3.5-live-translate-preview`](/docs/models/gemini-3.5-live-translate-preview).

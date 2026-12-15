@@ -1,5 +1,5 @@
 # Google's Gemini Developer API. Model pages give the token limits, the pricing page gives the paid USD
-# rates, and the caching page confirms the Batch exemption. The AI Studio URLs serve Markdoc at <url>.md.
+# rates, and the caching page confirms the Batch exemption. The AI Studio URLs serve Markdown at <url>.md.
 # Only complete prices are published. Multimodal prices with separate output meters stay with models.dev.
 id: google-docs
 name: Google's documentation

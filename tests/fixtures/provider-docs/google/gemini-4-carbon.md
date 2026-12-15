@@ -8,431 +8,693 @@
 
 Gemini 4 Carbon (`gemini-4-carbon`) is our most capable reasoning model, built for complex software engineering, mathematical and scientific problem solving, high factual accuracy, autonomous multi-step agents, and long decode up to 1M tokens.
 
-{% button href="https://aistudio.google.com/prompts/new_chat?model=gemini-4-carbon" variant="ais" %}Try in Google AI Studio{% /button %}
+[Try in Google AI Studio](https://aistudio.google.com/prompts/new_chat?model=gemini-4-carbon)
 
-{% callout type="info" %}
-  Use your coding agent to migrate to Gemini 4 Carbon:
+> **Info:**
+>
+> Use your coding agent to migrate to Gemini 4 Carbon:
+>
+> ```prompt
+> Migrate this project to gemini-4-carbon using https://aistudio.google.com/docs/models/gemini-4-carbon.md and https://raw.githubusercontent.com/google-gemini/gemini-skills/main/skills/gemini-api-dev/SKILL.md. Ask me to confirm which files or directories to edit first.
+> ```
 
-  ```prompt
-  Migrate this project to gemini-4-carbon using https://aistudio.google.com/docs/models/gemini-4-carbon.md and https://raw.githubusercontent.com/google-gemini/gemini-skills/main/skills/gemini-api-dev/SKILL.md. Ask me to confirm which files or directories to edit first.
-  ```
-
-{% /callout %}
-
-## Documentation  {% id="documentation" %}
+## Documentation {#documentation}
 
 Visit the [What's new in Gemini 4 Carbon](/docs/whats-new-gemini-4-carbon) page
 for full coverage of features, API changes, and migration guidance, or read [Choosing a model](/docs/choosing-a-model) to compare Carbon against Neon, Hydrogen, and Flash-Lite.
 
-## gemini-4-carbon  {% id="gemini-4-carbon" %}
+## gemini-4-carbon {#gemini-4-carbon}
 
-{% table variant="model" %}
-  * Property
-  * Description
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Property
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model code
+</th>
+<th>
 
-    {% /section %}
+Description
 
-  * `gemini-4-carbon`
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Model code
 
-  *     {% section class="model-property" %}
-  {% icon name="save" /%}Supported data types
+</th>
+<th>
 
-    {% /section %}
+`gemini-4-carbon`
 
-  *     **Inputs** Text, Image, Video, Audio, and [Documents](/docs/document-processing) (PDF, Office, OpenDocument)
+</th>
+</tr>
+<tr>
+<td>
 
-    **Output** Text
+Supported data types
 
+</td>
+<td>
 
-  ---
+**Inputs**
+Text, Image, Video, Audio, and [Documents](/docs/document-processing) (PDF, Office, OpenDocument)
 
-  *     {% section class="model-property" %}
-  {% icon name="token_auto" /%}Token limits{% sup %}[[*]](/docs/tokens){% /sup %}
+**Output**
+Text
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     **Context window (unified input and output token limit)** 1,048,576
+Token limits[[*]](/docs/tokens)
 
-    **Max output** 65,536 (default synchronous) / up to 1,048,576 (with [long decode](/docs/long-decode))
+</td>
+<td>
 
+**Context window (unified input and output token limit)**
+1,048,576
 
-  ---
+**Max output**
+65,536 (default synchronous) / up to 1,048,576 (with [long decode](/docs/long-decode))
 
-  *     {% section class="model-property" %}
-  {% icon name="handyman" /%}Capabilities
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Capabilities
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Agentic video understanding**](/docs/video-understanding#agentic-video-understanding)
+</td>
+<td>
 
-  {% badge label=Supported (defaults to static) type="supported" /%}
+[**Agentic video understanding**](/docs/video-understanding#agentic-video-understanding)
 
-  {% /section %}
+Supported (defaults to static)
 
-  {% section %}
-  [**Audio generation**](/docs/speech-generation)
+[**Audio generation**](/docs/speech-generation)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Code execution**](/docs/code-execution)
 
-  {% section %}
-  [**Code execution**](/docs/code-execution)
+supported
 
-  {% badge type="supported" /%}
+[**Computer use**](/docs/computer-use)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**Computer use**](/docs/computer-use)
+[**Context caching**](/docs/caching)
 
-  {% badge type="supported" /%}
+Supported (Implicit only)
 
-  {% /section %}
+Note: Explicit caching is not supported.
 
-  {% section %}
-  [**Context caching**](/docs/caching)
+[**File search**](/docs/file-search)
 
-  {% badge label=Supported (Implicit only) type="supported" /%}
+supported
 
-  Note: Explicit caching is not supported.
+[**Function calling**](/docs/function-calling)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**File search**](/docs/file-search)
+[**Grounding with Google Maps**](/docs/maps-grounding)
 
-  {% badge type="supported" /%}
+supported
 
-  {% /section %}
+[**Grounding with Google Search**](/docs/google-search)
 
-  {% section %}
-  [**Function calling**](/docs/function-calling)
+supported
 
-  {% badge type="supported" /%}
+[**Image generation**](/docs/image-generation)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Grounding with Google Maps**](/docs/maps-grounding)
+[**Live API**](/docs/live-api)
 
-  {% badge type="supported" /%}
+not-supported
 
-  {% /section %}
+[**Structured outputs**](/docs/structured-output)
 
-  {% section %}
-  [**Grounding with Google Search**](/docs/google-search)
+supported
 
-  {% badge type="supported" /%}
+[**Thinking**](/docs/thinking)
 
-  {% /section %}
+Supported (low, medium, high)
 
-  {% section %}
-  [**Image generation**](/docs/image-generation)
+[**Tool retrieval**](/docs/tool-retrieval)
 
-  {% badge type="not-supported" /%}
+Supported (Preview)
 
-  {% /section %}
+[**URL context**](/docs/url-context)
 
-  {% section %}
-  [**Live API**](/docs/live-api)
+supported
 
-  {% badge type="not-supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Consumption options
 
-  {% section %}
-  [**Structured outputs**](/docs/structured-output)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+[**Batch API**](/docs/batch-api)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**Thinking**](/docs/thinking)
+[**Flex inference**](/docs/flex-inference)
 
-  {% badge label=Supported (low, medium, high) type="supported" /%}
+supported
 
-  {% /section %}
+[**Priority inference**](/docs/priority-inference)
 
-  {% section %}
-  [**Tool retrieval**](/docs/tool-retrieval)
+supported
 
-  {% badge label=Supported (Preview) type="supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Versions
 
-  {% section %}
-  [**URL context**](/docs/url-context)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+Read the [model version patterns](/docs/models#model-versions) for more details.
 
-  {% /section %}
+*   Stable: `gemini-4-carbon`
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
+Latest update
 
-  ---
+</td>
+<td>
 
-  *     {% section class="model-property" %}
-  {% icon name="speed" /%}Consumption options
+November 2026
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Batch API**](/docs/batch-api)
+Model card
 
-  {% badge type="supported" /%}
+</td>
+<td>
 
-  {% /section %}
+[Model card](https://deepmind.google/models/model-cards/gemini-4-carbon/)
 
-  {% section %}
-  [**Flex inference**](/docs/flex-inference)
+</td>
+</tr>
+<tr>
+<td>
 
-  {% badge type="supported" /%}
+Pricing
 
-  {% /section %}
+</td>
+<td>
 
-  {% section %}
-  [**Priority inference**](/docs/priority-inference)
+See [Pricing](/docs/models/gemini-4-carbon#pricing) below.
 
-  {% badge type="supported" /%}
+</td>
+</tr>
+</tbody>
+</table>
 
-  {% /section %}
+## Pricing {#pricing}
 
-    {% /section %}
+> **Note:**
+>
+> Gemini 4 Carbon is not available on the Free tier. Every token the model processes is counted and billed, including thinking tokens and internal tool system instructions and function declarations when using grounding.
 
+Standard
 
-  ---
+<table>
+<thead>
+<tr>
+<th>
 
-  *     {% section class="model-property" %}
-  {% icon name="123" /%}Versions
+Feature
 
-    {% /section %}
+</th>
+<th>
 
-  *     Read the [model version patterns](/docs/models#model-versions) for more details.
+Free Tier
 
-    *   Stable: `gemini-4-carbon`
+</th>
+<th>
 
+Paid Tier, per 1M tokens in USD
 
-  ---
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  *     {% section class="model-property" %}
-  {% icon name="calendar_month" /%}Latest update
+Input price
 
-    {% /section %}
+</th>
+<th>
 
-  * November 2026
+Not available
 
-  ---
+</th>
+<th>
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model card
+$4.00
 
-    {% /section %}
+</th>
+</tr>
+<tr>
+<td>
 
-  * [Model card](https://deepmind.google/models/model-cards/gemini-4-carbon/)
+Output price (including thinking tokens)
 
-  ---
+</td>
+<td>
 
-  *     {% section class="model-property" %}
-  {% icon name="paid" /%}Pricing
+Not available
 
-    {% /section %}
+</td>
+<td>
 
-  * See [Pricing](/docs/models/gemini-4-carbon#pricing) below.
-{% /table %}
+$20.00
 
-## Pricing  {% id="pricing" %}
+</td>
+</tr>
+<tr>
+<td>
 
-{% callout type="note" %}
-  Gemini 4 Carbon is not available on the Free tier. Every token the model processes is counted and billed, including thinking tokens and internal tool system instructions and function declarations when using grounding.
+Context caching price
 
-{% /callout %}
+</td>
+<td>
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+Not available
 
-  ---
+</td>
+<td>
 
-  * Input price
-  * Not available
-  * $4.00
+$0.20
+Implicit caching only (explicit caching is not supported).
 
-  ---
+</td>
+</tr>
+<tr>
+<td>
 
-  * Output price (including thinking tokens)
-  * Not available
-  * $20.00
+Grounding with Google Search*
 
-  ---
+</td>
+<td>
 
-  * Context caching price
-  * Not available
-  * $0.20
-  Implicit caching only (explicit caching is not supported).
+Not available
 
-  ---
+</td>
+<td>
 
-  * Grounding with Google Search{% sup %}*{% /sup %}
-  * Not available
-  * 5,000 free search requests per month (shared across all Gemini 3 and newer models),
-  then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+5,000 free search requests per month (shared across all Gemini 3 and newer models),
+then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
 
-  ---
+</td>
+</tr>
+<tr>
+<td>
 
-  * Grounding with Google Maps
-  * Not available
-  * 5,000 requests per month (free, shared across all Gemini 3 and newer models), then $14 / 1,000
-  search queries.
+Grounding with Google Maps
 
-  ---
+</td>
+<td>
 
-  * Used to improve our products
-  * Not available
-  * [No](/docs/terms)
-  {% /table %}
+Not available
 
-  {% sup %}*{% /sup %} A customer-submitted request to Gemini may result in one or
-    more queries to Google Search. You will be charged for each individual search
-    query performed.
+</td>
+<td>
 
+5,000 requests per month (free, shared across all Gemini 3 and newer models), then $14 / 1,000
+search queries.
 
-  {% /tab %}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% tab title="Batch" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+Used to improve our products
 
-  ---
+</td>
+<td>
 
-  * Input price
-  * Not available
-  * $2.00
+Not available
 
-  ---
+</td>
+<td>
 
-  * Output price (including thinking tokens)
-  * Not available
-  * $10.00
+[No](/docs/terms)
 
-  ---
+</td>
+</tr>
+</tbody>
+</table>
 
-  * Context caching price
-  * Not available
-  * $0.10
-  Implicit caching only (explicit caching is not supported).
+* A customer-submitted request to Gemini may result in one or
+more queries to Google Search. You will be charged for each individual search
+query performed.
 
-  ---
 
-  * Used to improve our products
-  * Not available
-  * [No](/docs/terms)
-  {% /table %}
+Batch
 
-  {% /tab %}
+<table>
+<thead>
+<tr>
+<th>
 
-  {% tab title="Flex" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+Feature
 
-  ---
+</th>
+<th>
 
-  * Input price
-  * Not available
-  * $2.00
+Free Tier
 
-  ---
+</th>
+<th>
 
-  * Output price (including thinking tokens)
-  * Not available
-  * $10.00
+Paid Tier, per 1M tokens in USD
 
-  ---
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  * Context caching price
-  * Not available
-  * $0.10
-  Implicit caching only (explicit caching is not supported).
+Input price
 
-  ---
+</th>
+<th>
 
-  * Used to improve our products
-  * Not available
-  * [No](/docs/terms)
-  {% /table %}
+Not available
 
-  {% /tab %}
+</th>
+<th>
 
-  {% tab title="Priority" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+$2.00
 
-  ---
+</th>
+</tr>
+<tr>
+<td>
 
-  * Input price
-  * Not available
-  * $7.20
+Output price (including thinking tokens)
 
-  ---
+</td>
+<td>
 
-  * Output price (including thinking tokens)
-  * Not available
-  * $36.00
+Not available
 
-  ---
+</td>
+<td>
 
-  * Context caching price
-  * Not available
-  * $0.36
-  Implicit caching only (explicit caching is not supported).
+$10.00
 
-  ---
+</td>
+</tr>
+<tr>
+<td>
 
-  * Grounding with Google Search{% sup %}*{% /sup %}
-  * Not available
-  * 5,000 free search requests per month (shared across all Gemini 3 and newer models),
-  then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+Context caching price
 
-  ---
+</td>
+<td>
 
-  * Grounding with Google Maps
-  * Not available
-  * 5,000 requests per month (free, shared across all Gemini 3 and newer models), then $14 / 1,000
-  search queries.
+Not available
 
-  ---
+</td>
+<td>
 
-  * Used to improve our products
-  * Not available
-  * [No](/docs/terms)
-  {% /table %}
+$0.10
+Implicit caching only (explicit caching is not supported).
 
-  {% sup %}*{% /sup %} A customer-submitted request to Gemini may result in one or
-    more queries to Google Search. You will be charged for each individual search
-    query performed.
+</td>
+</tr>
+<tr>
+<td>
 
+Used to improve our products
 
-  {% /tab %}
+</td>
+<td>
 
-{% /tabs %}
+Not available
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>
+
+Flex
+
+<table>
+<thead>
+<tr>
+<th>
+
+Feature
+
+</th>
+<th>
+
+Free Tier
+
+</th>
+<th>
+
+Paid Tier, per 1M tokens in USD
+
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
+
+Input price
+
+</th>
+<th>
+
+Not available
+
+</th>
+<th>
+
+$2.00
+
+</th>
+</tr>
+<tr>
+<td>
+
+Output price (including thinking tokens)
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+$10.00
+
+</td>
+</tr>
+<tr>
+<td>
+
+Context caching price
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+$0.10
+Implicit caching only (explicit caching is not supported).
+
+</td>
+</tr>
+<tr>
+<td>
+
+Used to improve our products
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>
+
+Priority
+
+<table>
+<thead>
+<tr>
+<th>
+
+Feature
+
+</th>
+<th>
+
+Free Tier
+
+</th>
+<th>
+
+Paid Tier, per 1M tokens in USD
+
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
+
+Input price
+
+</th>
+<th>
+
+Not available
+
+</th>
+<th>
+
+$7.20
+
+</th>
+</tr>
+<tr>
+<td>
+
+Output price (including thinking tokens)
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+$36.00
+
+</td>
+</tr>
+<tr>
+<td>
+
+Context caching price
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+$0.36
+Implicit caching only (explicit caching is not supported).
+
+</td>
+</tr>
+<tr>
+<td>
+
+Grounding with Google Search*
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+5,000 free search requests per month (shared across all Gemini 3 and newer models),
+then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+
+</td>
+</tr>
+<tr>
+<td>
+
+Grounding with Google Maps
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+5,000 requests per month (free, shared across all Gemini 3 and newer models), then $14 / 1,000
+search queries.
+
+</td>
+</tr>
+<tr>
+<td>
+
+Used to improve our products
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>
+
+* A customer-submitted request to Gemini may result in one or
+more queries to Google Search. You will be charged for each individual search
+query performed.

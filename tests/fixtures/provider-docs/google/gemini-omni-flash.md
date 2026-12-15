@@ -12,131 +12,211 @@ lets you refine and edit generated videos through natural language
 conversations using the Interactions API, and supports video extension,
 up to 4K output resolution, and advanced interpolation.
 
-{% button href="https://aistudio.google.com?model=gemini-omni-1.2-flash" variant="ais" %}Try in Google AI Studio{% /button %}
+[Try in Google AI Studio](https://aistudio.google.com?model=gemini-omni-1.2-flash)
 
-{% callout type="info" %}
-  Use your coding agent to migrate to Gemini Omni 1.2 Flash:
+> **Info:**
+>
+> Use your coding agent to migrate to Gemini Omni 1.2 Flash:
+>
+> ```prompt
+> Migrate this project's video generation code to gemini-omni-1.2-flash using https://aistudio.google.com/docs/models/gemini-omni-flash.md and https://raw.githubusercontent.com/google-gemini/gemini-skills/main/skills/gemini-omni-flash-api/SKILL.md. Ask me to confirm which files or directories to edit first.
+> ```
 
-  ```prompt
-  Migrate this project's video generation code to gemini-omni-1.2-flash using https://aistudio.google.com/docs/models/gemini-omni-flash.md and https://raw.githubusercontent.com/google-gemini/gemini-skills/main/skills/gemini-omni-flash-api/SKILL.md. Ask me to confirm which files or directories to edit first.
-  ```
-
-{% /callout %}
-
-## Documentation  {% id="documentation" %}
+## Documentation {#documentation}
 
 Visit the [Gemini Omni Flash](/docs/omni)
 page for full coverage of features and capabilities.
 
-## gemini-omni-1.2-flash  {% id="gemini-omni-1.2-flash" %}
+## gemini-omni-1.2-flash {#gemini-omni-1.2-flash}
 
-{% table variant="model" %}
-  * Property
-  * Description
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Property
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model code
+</th>
+<th>
 
-    {% /section %}
+Description
 
-  * **Gemini API**
-    `gemini-omni-1.2-flash`
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Model code
 
-  *     {% section class="model-property" %}
-  {% icon name="save" /%}Supported data types
+</th>
+<th>
 
-    {% /section %}
+**Gemini API**
+`gemini-omni-1.2-flash`
 
-  *     **Input** Text, Image, Video (up to 15s for editing and 10s lookback for extension)
+</th>
+</tr>
+<tr>
+<td>
 
-    **Output** Video with native Audio, Text
+Supported data types
 
+</td>
+<td>
 
-  ---
+**Input**
+Text, Image, Video (up to 15s for editing and 10s lookback for extension)
 
-  *     {% section class="model-property" %}
-  {% icon name="token_auto" /%}Limits
+**Output**
+Video with native Audio, Text
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     **Input token limit** 131,072 tokens
+Limits
 
-    **Output token limit** 65,536 tokens
+</td>
+<td>
 
-    **Output video** 3s-15s (360p/720p/1080p/4K, 24 FPS; 3s-10s for first and last frame interpolation and per-turn video extension up to 30s total)
+**Input token limit**
+131,072 tokens
 
+**Output token limit**
+65,536 tokens
 
-  ---
+**Output video**
+3s-15s (360p/720p/1080p/4K, 24 FPS; 3s-10s for first and last frame interpolation and per-turn video extension up to 30s total)
 
-  *     {% section class="model-property" %}
-  {% icon name="123" /%}Versions
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Versions
 
-  *     Read the [model version patterns](/docs/models#model-versions) for more details.
+</td>
+<td>
 
-    *   Stable: `gemini-omni-1.2-flash`
-    *   Deprecated: `gemini-omni-1.1-flash` (routes to `gemini-omni-1.2-flash`)
-    *   Shut down: `gemini-omni-flash-preview`
+Read the [model version patterns](/docs/models#model-versions) for more details.
 
+*   Stable: `gemini-omni-1.2-flash`
+*   Deprecated: `gemini-omni-1.1-flash` (routes to `gemini-omni-1.2-flash`)
+*   Shut down: `gemini-omni-flash-preview`
 
-  ---
+</td>
+</tr>
+<tr>
+<td>
 
-  *     {% section class="model-property" %}
-  {% icon name="calendar_month" /%}Latest update
+Latest update
 
-    {% /section %}
+</td>
+<td>
 
-  * November 2026
+November 2026
 
-  ---
+</td>
+</tr>
+<tr>
+<td>
 
-  *     {% section class="model-property" %}
-  {% icon name="paid" /%}Pricing
+Pricing
 
-    {% /section %}
+</td>
+<td>
 
-  * See [Pricing](/docs/models/gemini-omni-flash#pricing-gemini-omni-1.2-flash) below.
-{% /table %}
+See [Pricing](/docs/models/gemini-omni-flash#pricing-gemini-omni-1.2-flash) below.
 
-### Pricing  {% id="pricing-gemini-omni-1.2-flash" %}
+</td>
+</tr>
+</tbody>
+</table>
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+### Pricing {#pricing-gemini-omni-1.2-flash}
 
-  ---
+Standard
 
-  * Input price
-  * Not available
-  * $1.50 (text / image / video)
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Feature
 
-  * Output price (including thinking tokens)
-  * Not available
-  * $9.00 (text)
-  $12.00 (video){% sup %}*{% /sup %}
+</th>
+<th>
 
-  ---
+Free Tier
 
-  * Used to improve our products
-  * [Yes](/docs/terms)
-  * [No](/docs/terms)
-  {% /table %}
+</th>
+<th>
 
-  {% /tab %}
+Paid Tier, per 1M tokens in USD
 
-{% /tabs %}
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-{% sup %}*{% /sup %} Billing is based on total output token consumption,
+Input price
+
+</th>
+<th>
+
+Not available
+
+</th>
+<th>
+
+$1.50 (text / image / video)
+
+</th>
+</tr>
+<tr>
+<td>
+
+Output price (including thinking tokens)
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+$9.00 (text)
+$12.00 (video)*
+
+</td>
+</tr>
+<tr>
+<td>
+
+Used to improve our products
+
+</td>
+<td>
+
+[Yes](/docs/terms)
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>
+
+* Billing is based on total output token consumption,
 calculated at a rate of 5,792 tokens per second of 720p video. Under Standard
 pricing ($12.00 per 1M tokens), this equates to an effective price of
 approximately $0.07 per second (~$0.70 for a 10s clip, ~$1.04 for a 15s clip;

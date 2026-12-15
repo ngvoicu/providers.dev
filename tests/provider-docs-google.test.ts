@@ -89,17 +89,17 @@ describe("Gemini Developer API documentation", () => {
   });
 
   it("withdraws only a contradicted output or effort and checks the right model's table", () => {
-    const output = check(neon, "**Max output** 65,536", "**Max output** 32,768");
+    const output = check(neon, "**Max output**\n65,536", "**Max output**\n32,768");
     expect(output.values[neon]).toMatchObject({ input_window: { status: "confirmed" }, max_output: { status: "differs" } });
     expect(applyDocsCheck(file, neon, file.models[neon]!, output).record.limits).toEqual({ page: neon, context_window: 1048576 });
     const effort = check("thinking", "gemini-4-hydrogen | On (high)", "gemini-4-hydrogen | On (low)");
     expect(effort.values[hydrogen]!.default_effort!.status).toBe("differs");
     expect(effort.values[neon]!.default_effort!.status).toBe("confirmed");
-    expect(check(neon, "  * `gemini-4-neon`", "  * `gemini-4-carbon`").pages[neon]!.status).toBe("unreadable");
+    expect(check(neon, "<th>\n\n`gemini-4-neon`", "<th>\n\n`gemini-4-carbon`").pages[neon]!.status).toBe("unreadable");
   });
 
   it("never confirms an ambiguous table, a changed control quote, a challenge, or an unfetched page", () => {
-    for (const [from, to] of [["$4.00", "$4.00 or more"], ["Paid Tier, per 1M", "Paid Tier, per 1K"], ["title=\"Batch\"", "title=\"Flex\""]] as const) {
+    for (const [from, to] of [["$4.00", "$4.00 or more"], ["Paid Tier, per 1M", "Paid Tier, per 1K"], ["\n\nBatch\n\n", "\n\nFlex\n\n"]] as const) {
       const result = check("pricing", from, to);
       expect(result.values[carbon]!.price!.status).toBe("unreadable");
       expect(applyDocsCheck(file, carbon, file.models[carbon]!, result).withdrawn).toEqual([]);
@@ -108,6 +108,81 @@ describe("Gemini Developer API documentation", () => {
     expect(check("caching", "Batch jobs are not part", "Batch jobs are part").pages.caching!.status).toBe("unreadable");
     expect(check(carbon, "65,536 (default synchronous)", "65,536 (streaming only)").pages[carbon]!.unreadable[0]!.control).toBe("limit.output");
     expect(check(neon, "# Gemini 4 Neon", "<title>Just a moment...</title>").pages[neon]!.outcome).toBe("fetch_failed");
+  });
+
+  // Each edit breaks the layout of one price section and leaves its amounts. Nothing may be read from it, so the price
+  // stays as authored, and the other sections still confirm.
+  const table = "<table>\n<thead>\n<tr>\n<th>\n\nFeature\n\n</th>";
+  const note = "> **Note:**\n>\n> Preview prices.\n\n";
+  it.each<[string, string, string, string?]>([
+    ["a tab named twice", "\n\nBatch\n\n", "\n\nStandard\n\n"],
+    ["a tab with another name", "\n\nBatch\n\n", "\n\nBulk\n\n"],
+    ["a table without a name", "\n\nBatch\n\n", "\n\n"],
+    ["a table above the first tab", "\n\nStandard\n\n", "\n\n" + table + "\n</tr>\n</thead>\n</table>\n\nStandard\n\n"],
+    ["a tab without a table", "\n\nBatch\n\n", "\n\nScale\n\nBatch\n\n"],
+    ["a tab name inside a paragraph", "\n\nBatch\n\n", "\n\nBatch\nwithin 24 hours\n\n"],
+    ["a tab name in a sentence", "\n\nBatch\n\n", "\n\nBatch prices.\n\n"],
+    ["a paragraph between a tab and its table", "\n\nBatch\n\n", "\n\nBatch\n\nResults within 24 hours.\n\n"],
+    ["a callout between a tab and its table", "\n\nStandard\n\n", "\n\nStandard\n\n" + note],
+    ["a table tag with an attribute", table, table.replace("<table>", '<table class="prices">')],
+    ["a table in another shape between two tabs", "\n\nBatch\n\n", '\n\n<table class="eu">\n<tr>\n<td>\n\nInput price\n\n</td>\n</tr>\n</table>\n\nBatch\n\n'],
+    ["a second table under the Contributor tab", "\n\nContributor\n\n", "\n\nContributor\n\n" + note + table + "\n</tr>\n</thead>\n</table>\n\n", hydrogen],
+  ])("reads no price from a section with %s", (_name, from, to, id = carbon) => {
+    const inSection = (body: string) => {
+      const start = body.indexOf("{#" + id + "}"), end = body.indexOf("\n## ", start);
+      const section = body.slice(start, end);
+      expect(section).toContain(from);
+      return body.slice(0, start) + section.replace(from, to) + body.slice(end);
+    };
+    const pricing = fixtures.pricing!;
+    const result = checkGoogleDocsSet({ file, today, fetched: { pricing: { ...pricing, body: inSection(pricing.body) } } });
+    expect(result.pages.pricing).toMatchObject({
+      differences: [], unreadable: [{ target: id + "#price", reason: "missing or ambiguous " + id + " model and service tiers" }],
+    });
+    expect(applyDocsCheck(file, id, file.models[id]!, result).withdrawn).toEqual([]);
+    expect(result.values["gemini-transcribe-1"]!.price!.status).toBe("confirmed");
+  });
+
+  const inputRow = "<tr>\n<th>\n\nInput price\n\n</th>\n<th>\n\nNot available\n\n</th>\n<th>\n\n$4.00\n\n</th>\n</tr>\n";
+  const standard = ["input", "output", "cache_read", "web_search_per_1000"];
+  it.each<[string, string, string, string[]?]>([
+    ["a cell spanning columns", inputRow, inputRow.replace("<th>\n\nNot", '<th colspan="2">\n\nNot')],
+    ["a row short of a cell", inputRow, inputRow.replace("<th>\n\nNot available\n\n</th>\n", "")],
+    ["a row with a cell too many", inputRow, inputRow.replace("</tr>", "<th>\n\n$5.00\n\n</th>\n</tr>")],
+    ["an empty cell", inputRow, inputRow.replace("Not available", "")],
+    ["a cell left open", inputRow, inputRow.replace("$4.00\n\n</th>", "$4.00\n")],
+    ["text between two rows", inputRow, inputRow + "Until January 12, 2027:\n"],
+    ["a header row among the prices", inputRow, inputRow + inputRow.replace("Input price", "Prompts over 200k tokens")],
+    ["a table inside a cell", inputRow, inputRow.replace("$4.00", "<table>\n<tr>\n<td>\n\n$4.00\n\n</td>\n</tr>")],
+    ["its columns in another order", "Free Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD", "Paid Tier, per 1M tokens in USD\n\n</th>\n<th>\n\nFree Tier"],
+    ["no header", "<thead>\n<tr>\n<th>\n\nFeature\n\n</th>\n<th>\n\nFree Tier\n\n</th>\n<th>\n\nPaid Tier, per 1M tokens in USD\n\n</th>\n</tr>\n</thead>\n", ""],
+    ["two input prices", inputRow, inputRow + inputRow.replaceAll("th>", "td>"), ["input"]],
+    ["two amounts in a cell", "$4.00", "~~$5.00~~ $4.00", ["input"]],
+  ])("reads nothing it would have to guess from a price table with %s", (_name, from, to, fields = standard) => {
+    const result = check("pricing", from, to);
+    expect(result.pages.pricing).toMatchObject({
+      differences: [], unreadable: fields.map((field) => ({ target: carbon + "#price", reason: "missing or ambiguous " + carbon + " standard." + field })),
+    });
+    expect(applyDocsCheck(file, carbon, file.models[carbon]!, result).withdrawn).toEqual([]);
+    expect(result.values[neon]!.price!.status).not.toBe("differs");
+    expect(result.values["gemini-transcribe-1"]!.price!.status).toBe("confirmed");
+  });
+
+  const limits = "**Context window (unified input and output token limit)**\n1,048,576\n\n**Max output**\n65,536";
+  it.each<[string, string, string, string[]?]>([
+    ["no section id", "## gemini-4-neon {#gemini-4-neon}", "## gemini-4-neon"],
+    ["the id in Markdoc", "{#gemini-4-neon}", '{% id="gemini-4-neon" %}'],
+    ["a second table", "## Pricing {#pricing}", "<table>\n</table>\n\n## Pricing {#pricing}"],
+    ["an attribute on its table", "<table>", '<table class="model">'],
+    ["two rows of limits", "<tr>\n<td>\n\nCapabilities\n\n</td>", "<tr>\n<td>\n\nLimits\n\n</td>\n<td>\n\n" + limits + "\n\n</td>\n</tr>\n<tr>\n<td>\n\nCapabilities\n\n</td>"],
+    ["a limit apart from its size", "**Max output**\n65,536", "**Max output**\n\n65,536", ["max_output"]],
+    ["two sizes under one limit", "**Max output**\n65,536", "**Max output**\n65,536\n131,072", ["max_output"]],
+    ["a limit named twice", "**Max output**\n65,536", "**Max output**\n65,536\n\n**Max output**\n131,072", ["max_output"]],
+  ])("reads no limit from a model page with %s", (_name, from, to, fields = ["input_window", "max_output"]) => {
+    const result = check(neon, from, to);
+    expect(result.pages[neon]).toMatchObject({
+      differences: [], unreadable: fields.map((field) => ({ target: neon + "#" + field, reason: "missing or ambiguous " + neon + " " + field })),
+    });
   });
 });
 

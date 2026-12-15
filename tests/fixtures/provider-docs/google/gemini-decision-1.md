@@ -24,120 +24,114 @@ classification over live media streams. A single request can evaluate up to
     probability-weighted expected score, per-level probabilities, and
     confidence.
 
-{% button href="/docs/decisions-api" variant="primary" %}View documentation{% /button %}
+[View documentation](/docs/decisions-api)
 
-## Quickstart  {% id="quickstart" %}
+## Quickstart {#quickstart}
 
 Evaluate a yes/no question and a routing choice over the same customer message
 in one call:
 
-{% tabs %}
-  {% tab filename="decisions.py" label="Python" %}
-  ```python
-  from google import genai
+Python
 
-  client = genai.Client(http_options={"api_version": "v1beta"})
+```python
+from google import genai
 
-  result = client.decisions.create(
-      model="gemini-decision-1",
-      input="The blue mug I ordered on Monday arrived cracked on Wednesday.",
-      questions={
-          "is_damaged": {
-              "type": "noul",
-              "instructions": "Did the item arrive damaged?",
-          },
-          "queue": {
-              "type": "choice",
-              "instructions": "Which support queue should handle this message?",
-              "criteria": {
-                  "billing": "Payment, invoice, or refund questions.",
-                  "replacements": "Damaged, missing, or wrong items.",
-                  "general": "Product questions and account updates.",
-              },
-          },
-      },
-  )
+client = genai.Client(http_options={"api_version": "v1beta"})
 
-  damaged = result.answers["is_damaged"]
-  queue = result.answers["queue"]
-  print(f"P(damaged)={damaged.noul:.2f} queue={queue.choice}")
-  ```
-
-  {% /tab %}
-
-  {% tab filename="decisions.mjs" label="JavaScript" %}
-  ```javascript
-  import { GoogleGenAI } from "@google/genai";
-
-  const ai = new GoogleGenAI({ apiVersion: "v1beta" });
-
-  const result = await ai.decisions.create({
-    model: "gemini-decision-1",
-    input: "The blue mug I ordered on Monday arrived cracked on Wednesday.",
-    questions: {
-      is_damaged: {
-        type: "noul",
-        instructions: "Did the item arrive damaged?",
-      },
-      queue: {
-        type: "choice",
-        instructions: "Which support queue should handle this message?",
-        criteria: {
-          billing: "Payment, invoice, or refund questions.",
-          replacements: "Damaged, missing, or wrong items.",
-          general: "Product questions and account updates.",
-        },
-      },
-    },
-  });
-
-  const damaged = result.answers?.is_damaged;
-  const queue = result.answers?.queue;
-  if (damaged?.type === "noul" && queue?.type === "choice") {
-    console.log(`P(damaged)=${damaged.noul} queue=${queue.choice}`);
-  }
-  ```
-
-  {% /tab %}
-
-  {% tab filename="decisions.sh" label="REST" %}
-  ```bash
-  curl -X POST "https://generativelanguage.googleapis.com/v1beta/decisions" \
-    -H "x-goog-api-key: $GEMINI_API_KEY" \
-    -H "Content-Type: application/json" \
-    -d '{
-      "model": "gemini-decision-1",
-      "input": "The blue mug I ordered on Monday arrived cracked on Wednesday.",
-      "questions": {
+result = client.decisions.create(
+    model="gemini-decision-1",
+    input="The blue mug I ordered on Monday arrived cracked on Wednesday.",
+    questions={
         "is_damaged": {
-          "type": "noul",
-          "instructions": "Did the item arrive damaged?"
+            "type": "noul",
+            "instructions": "Did the item arrive damaged?",
         },
         "queue": {
-          "type": "choice",
-          "instructions": "Which support queue should handle this message?",
-          "criteria": {
-            "billing": "Payment, invoice, or refund questions.",
-            "replacements": "Damaged, missing, or wrong items.",
-            "general": "Product questions and account updates."
-          }
+            "type": "choice",
+            "instructions": "Which support queue should handle this message?",
+            "criteria": {
+                "billing": "Payment, invoice, or refund questions.",
+                "replacements": "Damaged, missing, or wrong items.",
+                "general": "Product questions and account updates.",
+            },
+        },
+    },
+)
+
+damaged = result.answers["is_damaged"]
+queue = result.answers["queue"]
+print(f"P(damaged)={damaged.noul:.2f} queue={queue.choice}")
+```
+
+JavaScript
+
+```javascript
+import { GoogleGenAI } from "@google/genai";
+
+const ai = new GoogleGenAI({ apiVersion: "v1beta" });
+
+const result = await ai.decisions.create({
+  model: "gemini-decision-1",
+  input: "The blue mug I ordered on Monday arrived cracked on Wednesday.",
+  questions: {
+    is_damaged: {
+      type: "noul",
+      instructions: "Did the item arrive damaged?",
+    },
+    queue: {
+      type: "choice",
+      instructions: "Which support queue should handle this message?",
+      criteria: {
+        billing: "Payment, invoice, or refund questions.",
+        replacements: "Damaged, missing, or wrong items.",
+        general: "Product questions and account updates.",
+      },
+    },
+  },
+});
+
+const damaged = result.answers?.is_damaged;
+const queue = result.answers?.queue;
+if (damaged?.type === "noul" && queue?.type === "choice") {
+  console.log(`P(damaged)=${damaged.noul} queue=${queue.choice}`);
+}
+```
+
+REST
+
+```bash
+curl -X POST "https://generativelanguage.googleapis.com/v1beta/decisions" \
+  -H "x-goog-api-key: $GEMINI_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "gemini-decision-1",
+    "input": "The blue mug I ordered on Monday arrived cracked on Wednesday.",
+    "questions": {
+      "is_damaged": {
+        "type": "noul",
+        "instructions": "Did the item arrive damaged?"
+      },
+      "queue": {
+        "type": "choice",
+        "instructions": "Which support queue should handle this message?",
+        "criteria": {
+          "billing": "Payment, invoice, or refund questions.",
+          "replacements": "Damaged, missing, or wrong items.",
+          "general": "Product questions and account updates."
         }
       }
-    }'
-  ```
+    }
+  }'
+```
 
-  {% /tab %}
-
-{% /tabs %}
-
-## Documentation  {% id="documentation" %}
+## Documentation {#documentation}
 
 Visit the [Decisions API](/docs/decisions-api) guide for request schemas,
 criteria design, multimodal inputs, and calibration details. See
 [Pricing](/docs/models/gemini-decision-1#pricing) and
 [Rate limits](/docs/rate-limits#gemini-decision) for billing and quota tiers.
 
-## Sample apps  {% id="sample-apps" %}
+## Sample apps {#sample-apps}
 
 Explore interactive sample apps in Google AI Studio built with Gemini Decision 1:
 
@@ -150,260 +144,299 @@ Explore interactive sample apps in Google AI Studio built with Gemini Decision 1
 *   [Find the Zookeeper](https://aistudio.google.com/apps/b86d2f3b-c1d4-4d44-9198-5303a0cb65c1?fullscreenApplet=true):
     Evaluate visual attributes across scene candidates in a single pass.
 
-## gemini-decision-1  {% id="gemini-decision-1" %}
+## gemini-decision-1 {#gemini-decision-1}
 
-{% table variant="model" %}
-  * Property
-  * Description
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Property
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model code
+</th>
+<th>
 
-    {% /section %}
+Description
 
-  * `gemini-decision-1`
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Model code
 
-  *     {% section class="model-property" %}
-  {% icon name="save" /%}Supported data types
+</th>
+<th>
 
-    {% /section %}
+`gemini-decision-1`
 
-  *     **Inputs** Text, Image, Video, Audio, and PDF
+</th>
+</tr>
+<tr>
+<td>
 
-    **Output** Calibrated probabilities (yes/no, choice, and score, with 0 output tokens)
+Supported data types
 
+</td>
+<td>
 
-  ---
+**Inputs**
+Text, Image, Video, Audio, and PDF
 
-  *     {% section class="model-property" %}
-  {% icon name="token_auto" /%}Token limits{% sup %}[[*]](/docs/tokens){% /sup %}
+**Output**
+Calibrated probabilities (yes/no, choice, and score, with 0 output tokens)
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     **Input token limit** 262,144
+Token limits[[*]](/docs/tokens)
 
-    **Output token limit** 0 (up to 1,000 questions per request)
+</td>
+<td>
 
+**Input token limit**
+262,144
 
-  ---
+**Output token limit**
+0 (up to 1,000 questions per request)
 
-  *     {% section class="model-property" %}
-  {% icon name="handyman" /%}Capabilities
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Capabilities
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Calibrated decisions**](/docs/decisions-api)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+[**Calibrated decisions**](/docs/decisions-api)
 
-  {% /section %}
+supported
 
-  {% section %}
-  **Audio generation**
+**Audio generation**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**Batch API**
 
-  {% section %}
-  **Batch API**
+not-supported
 
-  {% badge type="not-supported" /%}
+**Caching**
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  **Caching**
+**Code execution**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**Computer use**
 
-  {% section %}
-  **Code execution**
+not-supported
 
-  {% badge type="not-supported" /%}
+**File search**
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  **Computer use**
+**Flex inference**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**Function calling**
 
-  {% section %}
-  **File search**
+not-supported
 
-  {% badge type="not-supported" /%}
+**Grounding with Google Maps**
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  **Flex inference**
+**Image generation**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**Live API**
 
-  {% section %}
-  **Function calling**
+not-supported
 
-  {% badge type="not-supported" /%}
+**Priority inference**
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  **Grounding with Google Maps**
+**Search grounding**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**Structured outputs**
 
-  {% section %}
-  **Image generation**
+not-supported
 
-  {% badge type="not-supported" /%}
+**Text generation**
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  **Live API**
+**Thinking**
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+**URL context**
 
-  {% section %}
-  **Priority inference**
+not-supported
 
-  {% badge type="not-supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Versions
 
-  {% section %}
-  **Search grounding**
+</td>
+<td>
 
-  {% badge type="not-supported" /%}
+Read the [model version patterns](/docs/models#model-versions) for more details.
 
-  {% /section %}
+*   `gemini-decision-1`
 
-  {% section %}
-  **Structured outputs**
+</td>
+</tr>
+<tr>
+<td>
 
-  {% badge type="not-supported" /%}
+Latest update
 
-  {% /section %}
+</td>
+<td>
 
-  {% section %}
-  **Text generation**
+November 2026
 
-  {% badge type="not-supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Rate limits
 
-  {% section %}
-  **Thinking**
+</td>
+<td>
 
-  {% badge type="not-supported" /%}
+[Rate limits](/docs/rate-limits#gemini-decision)
 
-  {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% section %}
-  **URL context**
+Pricing
 
-  {% badge type="not-supported" /%}
+</td>
+<td>
 
-  {% /section %}
+See [Pricing](/docs/models/gemini-decision-1#pricing) below.
 
-    {% /section %}
+</td>
+</tr>
+</tbody>
+</table>
 
-
-  ---
-
-  *     {% section class="model-property" %}
-  {% icon name="123" /%}Versions
-
-    {% /section %}
-
-  *     Read the [model version patterns](/docs/models#model-versions) for more details.
-
-    *   `gemini-decision-1`
-
-
-  ---
-
-  *     {% section class="model-property" %}
-  {% icon name="calendar_month" /%}Latest update
-
-    {% /section %}
-
-  * November 2026
-
-  ---
-
-  *     {% section class="model-property" %}
-  {% icon name="speed" /%}Rate limits
-
-    {% /section %}
-
-  * [Rate limits](/docs/rate-limits#gemini-decision)
-
-  ---
-
-  *     {% section class="model-property" %}
-  {% icon name="paid" /%}Pricing
-
-    {% /section %}
-
-  * See [Pricing](/docs/models/gemini-decision-1#pricing) below.
-{% /table %}
-
-## Pricing  {% id="pricing" %}
+## Pricing {#pricing}
 
 Each request bills shared input tokens once, regardless of question count. Each
 question adds tokens for its own instructions, criteria, and formatting, and
 generates zero output tokens. [Batch API](/docs/batch-api) isn't supported.
 
-{% tabs %}
-  {% tab title="Standard" %}
-  {% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+Standard
 
-  ---
+<table>
+<thead>
+<tr>
+<th>
 
-  * Input price (text, image, video, audio, PDF)
-  * Free of charge
-  * $0.10
+Feature
 
-  ---
+</th>
+<th>
 
-  * Output price
-  * Not applicable (0 output tokens)
-  * Not applicable (0 output tokens)
+Free Tier
 
-  ---
+</th>
+<th>
 
-  * Context caching price
-  * Not available
-  * Not available
+Paid Tier, per 1M tokens in USD
 
-  ---
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  * Used to improve our products
-  * [Yes](/docs/terms)
-  * [No](/docs/terms)
-  {% /table %}
+Input price (text, image, video, audio, PDF)
 
-  {% /tab %}
+</th>
+<th>
 
-{% /tabs %}
+Free of charge
+
+</th>
+<th>
+
+$0.10
+
+</th>
+</tr>
+<tr>
+<td>
+
+Output price
+
+</td>
+<td>
+
+Not applicable (0 output tokens)
+
+</td>
+<td>
+
+Not applicable (0 output tokens)
+
+</td>
+</tr>
+<tr>
+<td>
+
+Context caching price
+
+</td>
+<td>
+
+Not available
+
+</td>
+<td>
+
+Not available
+
+</td>
+</tr>
+<tr>
+<td>
+
+Used to improve our products
+
+</td>
+<td>
+
+[Yes](/docs/terms)
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>

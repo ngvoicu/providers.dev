@@ -26,254 +26,303 @@ custom [voice replication](/docs/voice-replication) for
 instruction and tool updates (`send_context_update`), and upgraded telephony
 Voice Activity Detection (VAD). Designed voices are not supported.
 
-{% button href="https://aistudio.google.com/live?model=gemini-4-live" variant="ais" %} Try in Google AI Studio {% /button %}
+[Try in Google AI Studio](https://aistudio.google.com/live?model=gemini-4-live)
 
-## Documentation  {% id="documentation" %}
+## Documentation {#documentation}
 
 Read the [Live API](/docs/live-api),
 [Live API capabilities](/docs/live-api/capabilities), and
 [Thinking in the Live API](/docs/live-api/thinking) guides for streaming setup,
 voice selection, Proactive Video, and tool use.
 
-## gemini-4-live  {% id="gemini-4-live" %}
+## gemini-4-live {#gemini-4-live}
 
-{% table variant="model" %}
-  * Property
-  * Description
+<table>
+<thead>
+<tr>
+<th>
 
-  ---
+Property
 
-  *     {% section class="model-property" %}
-  {% icon name="id_card" /%}Model code
+</th>
+<th>
 
-    {% /section %}
+Description
 
-  * `gemini-4-live`
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-  ---
+Model code
 
-  *     {% section class="model-property" %}
-  {% icon name="save" /%}Supported data types
+</th>
+<th>
 
-    {% /section %}
+`gemini-4-live`
 
-  *     **Inputs** Text, images, audio, video
+</th>
+</tr>
+<tr>
+<td>
 
-    **Output** Text and audio
+Supported data types
 
+</td>
+<td>
 
-  ---
+**Inputs**
+Text, images, audio, video
 
-  *     {% section class="model-property" %}
-  {% icon name="token_auto" /%}Token limits{% sup %}[[*]](/docs/tokens){% /sup %}
+**Output**
+Text and audio
 
-    {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  *     **Input token limit** 131,072
+Token limits[[*]](/docs/tokens)
 
-    **Output token limit** 65,536
+</td>
+<td>
 
+**Input token limit**
+131,072
 
-  ---
+**Output token limit**
+65,536
 
-  *     {% section class="model-property" %}
-  {% icon name="handyman" /%}Capabilities
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Capabilities
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Audio generation**](/docs/speech-generation)
+</td>
+<td>
 
-  {% badge type="supported" /%}
+[**Audio generation**](/docs/speech-generation)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**Code execution**](/docs/code-execution)
+[**Code execution**](/docs/code-execution)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Context caching**](/docs/caching)
 
-  {% section %}
-  [**Context caching**](/docs/caching)
+not-supported
 
-  {% badge type="not-supported" /%}
+[**File search**](/docs/file-search)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**File search**](/docs/file-search)
+[**Function calling**](/docs/function-calling)
 
-  {% badge type="not-supported" /%}
+supported
 
-  {% /section %}
+[**Grounding with Google Maps**](/docs/maps-grounding)
 
-  {% section %}
-  [**Function calling**](/docs/function-calling)
+not-supported
 
-  {% badge type="supported" /%}
+[**Grounding with Google Search**](/docs/google-search)
 
-  {% /section %}
+supported
 
-  {% section %}
-  [**Grounding with Google Maps**](/docs/maps-grounding)
+[**Image generation**](/docs/image-generation)
 
-  {% badge type="not-supported" /%}
+not-supported
 
-  {% /section %}
+[**Live API**](/docs/live-api)
 
-  {% section %}
-  [**Grounding with Google Search**](/docs/google-search)
+supported
 
-  {% badge type="supported" /%}
+[**Structured outputs**](/docs/structured-output)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Image generation**](/docs/image-generation)
+[**Thinking**](/docs/live-api/thinking)
 
-  {% badge type="not-supported" /%}
+Supported (configurable)
 
-  {% /section %}
+[**URL context**](/docs/url-context)
 
-  {% section %}
-  [**Live API**](/docs/live-api)
+not-supported
 
-  {% badge type="supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Consumption options
 
-  {% section %}
-  [**Structured outputs**](/docs/structured-output)
+</td>
+<td>
 
-  {% badge type="not-supported" /%}
+[**Batch API**](/docs/batch-api)
 
-  {% /section %}
+not-supported
 
-  {% section %}
-  [**Thinking**](/docs/live-api/thinking)
+[**Flex inference**](/docs/flex-inference)
 
-  {% badge label=Supported (configurable) type="supported" /%}
+not-supported
 
-  {% /section %}
+[**Priority inference**](/docs/priority-inference)
 
-  {% section %}
-  [**URL context**](/docs/url-context)
+not-supported
 
-  {% badge type="not-supported" /%}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% /section %}
+Versions
 
-    {% /section %}
+</td>
+<td>
 
+Read the [model version patterns](/docs/models#model-versions) for more
+details.
 
-  ---
+*     Stable: `gemini-4-live`
 
-  *     {% section class="model-property" %}
-  {% icon name="speed" /%}Consumption options
+</td>
+</tr>
+<tr>
+<td>
 
-    {% /section %}
+Latest update
 
-  *     {% section class="three-column-grid" %}
-  {% section %}
-  [**Batch API**](/docs/batch-api)
+</td>
+<td>
 
-  {% badge type="not-supported" /%}
+December 2026
 
-  {% /section %}
+</td>
+</tr>
+<tr>
+<td>
 
-  {% section %}
-  [**Flex inference**](/docs/flex-inference)
+Pricing
 
-  {% badge type="not-supported" /%}
+</td>
+<td>
 
-  {% /section %}
+See [Pricing](/docs/models/gemini-4-live#pricing) below and
+[Rate limits](/docs/rate-limits#gemini-4-live).
 
-  {% section %}
-  [**Priority inference**](/docs/priority-inference)
+</td>
+</tr>
+</tbody>
+</table>
 
-  {% badge type="not-supported" /%}
+## Pricing {#pricing}
 
-  {% /section %}
+<table>
+<thead>
+<tr>
+<th>
 
-    {% /section %}
+Feature
 
+</th>
+<th>
 
-  ---
+Free Tier
 
-  *     {% section class="model-property" %}
-  {% icon name="123" /%}Versions
+</th>
+<th>
 
-    {% /section %}
+Paid Tier, per 1M tokens in USD
 
-  *     Read the [model version patterns](/docs/models#model-versions) for more details.
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>
 
-    *     Stable: `gemini-4-live`
+Input price
 
+</th>
+<th>
 
-  ---
+Free of charge
 
-  *     {% section class="model-property" %}
-  {% icon name="calendar_month" /%}Latest update
+</th>
+<th>
 
-    {% /section %}
+$0.75 (text)
+$3.00 or $0.005/min (audio)
+$1.00 or $0.002/min (image/video)
 
-  * December 2026
+</th>
+</tr>
+<tr>
+<td>
 
-  ---
+Output price (including thinking tokens)
 
-  *     {% section class="model-property" %}
-  {% icon name="paid" /%}Pricing
+</td>
+<td>
 
-    {% /section %}
+Free of charge
 
-  * See [Pricing](/docs/models/gemini-4-live#pricing) below and
-    [Rate limits](/docs/rate-limits#gemini-4-live).
-{% /table %}
+</td>
+<td>
 
-## Pricing  {% id="pricing" %}
+$4.50 (text)
+$12.00 or $0.018/min (audio)
 
-{% table %}
-  * Feature
-  * Free Tier
-  * Paid Tier, per 1M tokens in USD
+</td>
+</tr>
+<tr>
+<td>
 
-  ---
+Grounding with Google Search*
 
-  * Input price
-  * Free of charge
-  * $0.75 (text)
-    $3.00 or $0.005/min (audio)
-    $1.00 or $0.002/min (image/video)
+</td>
+<td>
 
-  ---
+Supported
 
-  * Output price (including thinking tokens)
-  * Free of charge
-  * $4.50 (text)
-    $12.00 or $0.018/min (audio)
+</td>
+<td>
 
-  ---
+5,000 free search requests per month (shared across all Gemini 3 and newer models),
+then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
 
-  * Grounding with Google Search{% sup %}*{% /sup %}
-  * Supported
-  * 5,000 free search requests per month (shared across all Gemini 3 and newer models),
-    then $14 per 1,000 requests (subject to a [daily cap](/docs/pricing#pricing-for-tools) of 1,500 requests per day).
+</td>
+</tr>
+<tr>
+<td>
 
-  ---
+Used to improve our products
 
-  * Used to improve our products
-  * [Yes](/docs/terms)
-  * [No](/docs/terms)
-{% /table %}
+</td>
+<td>
 
-{% sup %}*{% /sup %} A customer-submitted request to Gemini may result in one or
+[Yes](/docs/terms)
+
+</td>
+<td>
+
+[No](/docs/terms)
+
+</td>
+</tr>
+</tbody>
+</table>
+
+* A customer-submitted request to Gemini may result in one or
 more queries to Google Search. You will be charged for each individual search
 query performed.
 
-## Migrating from Gemini 3.8 Live  {% id="migrating" %}
+## Migrating from Gemini 3.8 Live {#migrating}
 
 Gemini 4 Live replaces both [Gemini 3.8 Live](/docs/models/gemini-3.8-live) and
 [Gemini 3.8 Live Extended Thinking](/docs/models/gemini-3.8-live-extended-thinking)
