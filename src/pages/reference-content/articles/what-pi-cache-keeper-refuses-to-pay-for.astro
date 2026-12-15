@@ -1,229 +1,181 @@
 ---
-// What pi-cache-keeper refuses to pay for: when a refresh of the prompt cache, or a cached summary, can cost more than
-// it saves, and what the extension does instead. Every place below was read on the day of publication; the links to
+// When is it worth keeping Pi's cache warm: what a refresh of the prompt cache costs and saves, when pi-cache-keeper
+// declines to pay for one, and what an imported lifetime is. The address is the article's first one, from when it was
+// called "What pi-cache-keeper refuses to pay for". Every place below was read on the day in READ; the links to
 // pi-cache-keeper lead to its release 0.13.5, as tagged on GitHub.
 import Article from "../../../layouts/Article.astro";
 import Ev from "../../../components/articles/Ev.astro";
-import KeyFigure from "../../../components/articles/KeyFigure.astro";
-import KeyFigures from "../../../components/articles/KeyFigures.astro";
-import Table from "../../../components/articles/Table.astro";
+import Figure from "../../../components/articles/Figure.astro";
+import Fold from "../../../components/articles/Fold.astro";
 
 /** The day every place below was read. */
-const READ = "2026-12-12";
+const READ = "2026-12-15";
 /** pi-cache-keeper as released: 0.13.5, its tag on GitHub. */
 const KEEPER = "https://github.com/ngvoicu/pi-cache-keeper/blob/v0.13.5";
 const keeper = (path: string, source: string) => ({ href: `${KEEPER}/${path}`, kind: "documented" as const, source: `pi-cache-keeper 0.13.5, ${source}`, date: READ });
 const site = (href: string, source: string) => ({ href, kind: "entry" as const, source, date: READ });
+const PICTURES = "/articles/what-pi-cache-keeper-refuses-to-pay-for";
 
 /** The places this article's numbers and statements rest on, each named with the day it was read. */
 const P = {
-  importedTest: keeper("tests/imported-lifetime.test.ts#L77-L109", "tests/imported-lifetime.test.ts, lines 77 to 109"),
-  meta: site("/api/v2/meta", "providers.dev API: the directory of readings"),
-  budget: keeper("docs/keep-warm.md#budget-timing-and-limits", "docs/keep-warm.md: Budget, timing, and limits"),
-  origins: keeper("README.md#origins--credit", "README: Origins & credit"),
   quickStart: keeper("README.md#install--quick-start", "README: Install & quick start"),
-  changes0135: keeper("CHANGELOG.md#0135---2026-12-11", "CHANGELOG: 0.13.5"),
-  neonCache: site("/entries/openrouter/~google/gemini-neon-latest#cache", "Gemini Neon Latest at OpenRouter, its entry: cache"),
-  footer: keeper("README.md#footer", "README: Footer"),
-  profileEvidence: keeper("readings/profile-evidence.ts#L33-L42", "readings/profile-evidence.ts, lines 33 to 42"),
-  included: keeper("tests/imported-lifetime.test.ts#L191-L225", "tests/imported-lifetime.test.ts, lines 191 to 225"),
-  cachedSummary: keeper("tests/imported-lifetime.test.ts#L101-L109", "tests/imported-lifetime.test.ts, lines 101 to 109"),
-  guide: site("/api/v2/docs/api", "providers.dev API guide"),
-  openrouterReadings: site("/api/v2/readings/openrouter", "providers.dev API: OpenRouter's readings"),
-  opusRouterCache: site("/entries/openrouter/anthropic/claude-opus-5.5#cache", "Claude Opus 5.5 at OpenRouter, its entry: cache"),
-  opusRouterPrice: site("/entries/openrouter/anthropic/claude-opus-5.5#price", "Claude Opus 5.5 at OpenRouter, its entry: price"),
-  evaluate: keeper("readings/evaluate.ts#L79-L104", "readings/evaluate.ts, lines 79 to 104"),
-  noSource: keeper("tests/imported-lifetime.test.ts#L111-L122", "tests/imported-lifetime.test.ts, lines 111 to 122"),
-  reportedHour: keeper("tests/imported-lifetime.test.ts#L227-L247", "tests/imported-lifetime.test.ts, lines 227 to 247"),
-  changes0120: keeper("CHANGELOG.md#0120---2026-12-01", "CHANGELOG: 0.12.0"),
-  changes0122: keeper("CHANGELOG.md#0122---2026-12-02", "CHANGELOG: 0.12.2"),
-  methodologyPi: site("/docs/methodology/#pi", "providers.dev methodology: Pi's catalog"),
-  coalescing: keeper("README.md#model-data-apiv2readingsprovider--coalescing", "README: Model data & coalescing"),
-  neonUsedBy: site("/entries/openrouter/~google/gemini-neon-latest#used-by", "Gemini Neon Latest at OpenRouter, its entry: used by"),
-  kimiCache: site("/entries/openrouter/moonshotai/kimi-k3.1-pro#cache", "Kimi K3.1 Pro at OpenRouter, its entry: cache"),
-  pooled: site("/docs/methodology/#pooled-lifetime", "providers.dev methodology: the pooled lifetime"),
-  kimiPrice: site("/entries/openrouter/moonshotai/kimi-k3.1-pro#price", "Kimi K3.1 Pro at OpenRouter, its entry: price"),
-  checks: keeper("dispatch.ts#L286-L345", "dispatch.ts, lines 286 to 345"),
-  changes0115: keeper("CHANGELOG.md#0115---2026-12-01", "CHANGELOG: 0.11.5"),
-  missingPrice: keeper("tests/one-gate.test.ts#L221-L225", "tests/one-gate.test.ts, lines 221 to 225"),
-  cancels: keeper("compact.ts#L112-L138", "compact.ts, lines 112 to 138"),
-  opusPrice: site("/entries/anthropic/claude-opus-5-5#price", "Claude Opus 5.5 at Anthropic, its entry: price"),
+  settings: keeper("README.md#settings", "README: Settings"),
+  origins: keeper("README.md#origins--credit", "README: Origins & credit"),
+  pin: keeper("README.md#guarded-claude-messages-warming-keeper-pin", "README: Guarded Claude Messages warming"),
   oneWarmer: keeper("docs/keep-warm.md#one-warmer-per-idle-period", "docs/keep-warm.md: One warmer per idle period"),
-  estimate: keeper("dispatch.ts#L346-L386", "dispatch.ts, lines 346 to 386"),
-  room: keeper("tests/one-gate.test.ts#L453-L466", "tests/one-gate.test.ts, lines 453 to 466"),
-  limitSet: keeper("warm-ownership.ts#L222-L242", "warm-ownership.ts, lines 222 to 242"),
-  fromAnswer: keeper("warm-settle.ts#L181-L238", "warm-settle.ts, lines 181 to 238"),
-  subscriptionPrice: site("/entries/claude-subscription/claude-opus-5-5#price", "Claude Opus 5.5 with a Claude subscription, its entry: price"),
-  subscriptionCache: site("/entries/claude-subscription/claude-opus-5-5#cache", "Claude Opus 5.5 with a Claude subscription, its entry: cache"),
-  subscriptionReadings: site("/api/v2/readings/claude-subscription", "providers.dev API: the Claude subscription's readings"),
-  select: keeper("readings/select.ts#L114-L140", "readings/select.ts, lines 114 to 140"),
-  astraPrice: site("/entries/openai/gpt-6.3-astra#price", "GPT-6.3 Astra at OpenAI, its entry: price"),
-  margins: keeper("dispatch.ts#L82-L83", "dispatch.ts, lines 82 to 83"),
-  refreshBand: keeper("tests/one-gate.test.ts#L260-L270", "tests/one-gate.test.ts, lines 260 to 270"),
-  estimatedSize: keeper("compact.ts#L125-L136", "compact.ts, lines 125 to 136"),
-  summaryBand: keeper("tests/one-gate.test.ts#L281-L289", "tests/one-gate.test.ts, lines 281 to 289"),
-  tierCheck: keeper("dispatch.ts#L331-L345", "dispatch.ts, lines 331 to 345"),
-  tierStop: keeper("warm-settle.ts#L222-L246", "warm-settle.ts, lines 222 to 246"),
-  pin: keeper("README.md#guarded-claude-messages-warming-keeper-pin", "README: Guarded Claude Messages warming (keeper-pin)"),
-  requirements: keeper("README.md#requirements", "README: Requirements"),
-  product: { href: "https://pi-cache-keeper.providers.dev/#what", kind: "documented" as const, source: "pi-cache-keeper's own page: paid requests through Provimux", date: READ },
+  budget: keeper("docs/keep-warm.md#budget-timing-and-limits", "docs/keep-warm.md: Budget, timing, and limits"),
   responses: keeper("docs/keep-warm.md#provimux-guarded-warming--responses-warming", "docs/keep-warm.md: Provimux guarded warming & Responses warming"),
   transcript: keeper("docs/keep-warm.md#transcript-lines--notices", "docs/keep-warm.md: Transcript lines & notices"),
+  footer: keeper("docs/reference.md#footer-readout", "docs/reference.md: Footer readout"),
+  compaction: keeper("docs/reference.md#compaction", "docs/reference.md: Compaction"),
+  piWarmer: { href: "https://github.com/earendil-works/pi/blob/v1.9.0/packages/coding-agent/docs/settings.md#model-and-thinking", kind: "documented" as const, source: "Pi 1.9.0, its settings: cacheWarming", date: READ },
+  caching: { href: "https://platform.claude.com/docs/en/build-with-claude/prompt-caching", kind: "documented" as const, source: "Anthropic, Prompt caching", date: READ },
+  sources: site("/docs/methodology/#kinds", "providers.dev methodology: where values come from"),
+  opusPrice: site("/entries/anthropic/claude-opus-5-5#price", "Claude Opus 5.5 at Anthropic, its entry: price"),
+  opusCache: site("/entries/anthropic/claude-opus-5-5#cache", "Claude Opus 5.5 at Anthropic, its entry: cache"),
+  routerCache: site("/entries/openrouter/anthropic/claude-opus-5.5#cache", "Claude Opus 5.5 at OpenRouter, its entry: cache"),
 };
 ---
 
 <Article
   published="2026-12-12"
-  title="What pi-cache-keeper refuses to pay for"
-  description="When can a refresh cost as much as writing the whole prompt again? How pi-cache-keeper decides when to refresh, summarize or leave it to Pi."
-  lead="You leave Pi open while you read a diff. If you’ve turned on keep-warm, my extension can send a request to refresh the prompt cache while you’re away. If it arrives too late, the very request meant to save you a cache write can pay for a new one."
+  updated="2026-12-15"
+  changes={[{ date: "2026-12-15", text: "Rewritten around one question, with a new title (it was “What pi-cache-keeper refuses to pay for”) and an illustration. Every place it links to was read again." }]}
+  title="When is it worth keeping Pi’s cache warm?"
+  description="A small request while you’re away can save you from paying for a long chat all over again, or be wasted. How to tell, and when pi-cache-keeper won’t send one."
+  lead="A small request while you’re away can save you from paying for the whole chat again. It can also be wasted."
 >
-  <KeyFigures>
-    <KeyFigure label="what the wide footer can show when the extension declines a paid refresh"><Ev {...P.importedTest}><code>cache 5m (imported)</code></Ev></KeyFigure>
-    <KeyFigure label="short and long lifetimes above zero in the 12 December 2026 readings came from models.dev"><Ev {...P.meta}>460 of 594</Ev></KeyFigure>
-    <KeyFigure label="fit the estimated cost of a single miss in the Claude example below"><Ev {...P.budget}>23 refreshes</Ev></KeyFigure>
-  </KeyFigures>
-
   <p>
-    I built <Ev {...P.origins}>pi-cache-keeper</Ev> on Nico Bailon’s pi-cached-compaction. Pi makes room in a long chat by summarizing older messages. It calls that <em>compaction</em>.
-    My extension <Ev {...P.quickStart}>checks that the start of the conversation still matches</Ev> and sends it back with a request for the summary. That gives the provider a
-    chance to read it from cache.
+    You ask Pi to review a patch. It flags a line that looks fine to you. You open the file to check. While you’re reading, should my extension spend money to keep the chat
+    ready?
   </p>
   <p>
-    <Ev {...P.quickStart}>Cached compaction is on by default</Ev>. It can run just before a large idle chat’s cache expires. Keeping the cache warm during a break is a separate
-    setting, off by default. With <Ev {...P.changes0135}>version 0.13.5</Ev>, I made a distinction between showing a lifetime and spending money on it.
+    Back in eight minutes? If you already have an hour of cache, leave keep-warm off. On Anthropic, my extension, pi-cache-keeper,{" "}
+    <Ev {...P.quickStart} backs="asks for an hour of cache in interactive use">asks for that hour</Ev> by default when you use Pi interactively. On a five-minute cache, Pi{" "}
+    <Ev {...P.piWarmer} backs="Pi’s own refresher">may already be refreshing</Ev> it for you.
+  </p>
+  <p>
+    Keep-warm is the extension’s own refresher, for longer breaks. It’s <Ev {...P.quickStart} backs="keep-warm is off by default">off by default</Ev>. It estimates how much time
+    the cache has left and what a refresh would cost. Only the provider’s response shows how much was really reused, and only you know when you’ll be back.
   </p>
 
-  <h2>A countdown can come from a catalog</h2>
+  <Figure
+    wide
+    src={`${PICTURES}/pi-cache-timeline-light.webp`}
+    srcDark={`${PICTURES}/pi-cache-timeline-dark.webp`}
+    width={1344}
+    height={756}
+    alt="Two timelines of a 200,000-token prompt on a cache that lasts five minutes. In the first, a refresh goes out before the five minutes are up, and the prompt costs 4¢ to read. In the second, the cache expires at five minutes, and the prompt costs $1 to write again."
+  >
+    <Fragment slot="caption">Claude Opus 5.5 on Anthropic, with a five-minute cache. If a refresh hits the cache in time, the prompt costs <Ev {...P.opusPrice}>4¢ to read</Ev>. If the cache expires first, it costs <Ev {...P.opusPrice}>$1 to write again</Ev>. Both amounts are for the prompt alone. The refresh costs about 4¢ more, and your next message and the answer are extra.</Fragment>
+  </Figure>
+
+  <h2>What the provider can reuse</h2>
   <p>
-    Take <Ev {...P.neonCache}>Gemini Neon Latest on OpenRouter</Ev>. The <Ev {...P.neonCache}>5-minute lifetime</Ev> comes from models.dev. The <Ev {...P.footer}>full-width footer</Ev>{" "}
-    marks that lifetime as imported. In a narrow window the label can disappear. The <code>/cache-keeper</code> command still tells you where the number came from.
+    On Anthropic’s API, Pi sends the whole chat with every message: its instructions, the files it has read, everything the two of you have said. If the start of that prompt is
+    exactly the same as last time, the provider can reuse the work it already did on it. That’s the prompt cache.
   </p>
   <p>
-    When the data names <Ev {...P.profileEvidence}>models.dev or Pi’s catalog</Ev> as the source of a lifetime, the extension declines to refresh the cache unless the usage is{" "}
-    <Ev {...P.included}>included in a subscription</Ev>. Uncertain billing counts as paid for this check. <Ev {...P.quickStart}>Pi’s own warmer can still run</Ev>. The countdown
-    stays, and the extension can still write a <Ev {...P.cachedSummary}>cached summary</Ev> if the other checks pass.
-  </p>
-  <p>
-    How often does a lifetime come from a catalog? I counted the short and long profiles separately in the <Ev {...P.guide}>published readings</Ev> for every provider in the{" "}
-    <Ev {...P.meta}>directory</Ev>. I included only lifetimes above zero (<code>rely_on_s</code>). The <Ev {...P.openrouterReadings}>source field, <code>stamp.source</code></Ev>,
-    named models.dev for <Ev {...P.meta}>460 of those 594 lifetimes</Ev>.
-  </p>
-  <p>
-    On OpenRouter, <Ev {...P.opusRouterCache}>Claude Opus 5.5</Ev> has an imported <Ev {...P.opusRouterCache}>5-minute</Ev> lifetime. Ask for{" "}
-    <Ev {...P.opusRouterCache}>an hour</Ev> and providers.dev gives you <Ev {...P.opusRouterCache}>30 minutes</Ev> to rely on, measured on a direct request. The long option passes
-    the source check even though the <Ev {...P.opusRouterPrice}>prices are imported</Ev>. The extension <Ev {...P.evaluate}>uses published rates</Ev> without applying the
-    lifetime’s source test to them.
-  </p>
-  <p>
-    For compatibility, even a lifetime with <Ev {...P.noSource}>no readable source</Ev> can pass this check. If a provider reports that the entire write went into its{" "}
-    <Ev {...P.reportedHour}>one-hour cache</Ev>, the extension can use that hour when the long option exists but has no published lifetime. The{" "}
-    <Ev {...P.changes0120}>write price still has to be known</Ev>, and the report doesn’t override an imported lifetime.
-  </p>
-  <p>
-    Even the name of the cache can be misleading. On <Ev {...P.changes0122}>Claude Fable 5.2 through Provimux</Ev>, the gateway asked for an hour, but the measured lifetime was{" "}
-    <Ev {...P.changes0122}>3,300 seconds</Ev>. The extension used to refresh at <Ev {...P.changes0122}>3,420 seconds</Ev>, already too late.{" "}
-    <Ev {...P.changes0122}>The fix moved it to 3,135 seconds</Ev>.
+    Reading from it is cheap, but it doesn’t last. Anthropic keeps it for <Ev {...P.caching}>five minutes</Ev> by default, and each use starts the five minutes again. After
+    that, your next message pays to write the whole prompt to a new cache. In a chat of 200,000 tokens with Claude Opus 5.5, that’s the difference between 4¢ and $1.
   </p>
 
-  <h2>A measured lifetime can still leave the price unknown</h2>
+  <h2>When a refresh pays for itself</h2>
   <p>
-    <Ev {...P.methodologyPi}>Pi itself doesn’t read providers.dev</Ev>. The extension looks up limits, prices and lifetimes by provider and can{" "}
-    <Ev {...P.coalescing}>share that lookup with pi-provimux</Ev>. On an entry page, <Ev {...P.neonUsedBy}>Used by</Ev> shows which values reach the tools.
+    A refresh is one more request with the same prompt. It asks for <Ev {...P.oneWarmer} backs="a refresh asks for one token">one token</Ev> back, so here it costs about 4¢, nearly all of it for reading the
+    prompt. The extension sends it <Ev {...P.budget} backs="when a refresh goes out">shortly before</Ev> the five minutes are up, at about 4:35. If it hits the cache and you’re back at minute
+    eight, you pay about 4¢ for the refresh and 4¢ to read the prompt. If nothing refreshes the cache and it expires, writing the prompt again costs $1. That difference isn’t what
+    you save by turning keep-warm on: on a break this short, Pi’s own refresher may have done the same.
   </p>
   <p>
-    For <Ev {...P.kimiCache}>Kimi K3.1 Pro on OpenRouter</Ev>, <Ev {...P.kimiCache}>18 of 22 checks up to 25 minutes</Ev> hit the cache. That’s a{" "}
-    <Ev {...P.pooled}>best-effort lifetime</Ev>, the kind marked with a <Ev {...P.footer}><code>~</code> in Pi</Ev>. But the <Ev {...P.kimiPrice}>cache-write price is unknown</Ev>.
-    I can tell you when I’d try a refresh. I can’t price the miss.
+    Now say you went to lunch. Every few minutes another 4¢ goes out. After <Ev {...P.budget}>23 refreshes</Ev>, a little under two hours, they’ve cost nearly as much as the
+    rewrite they’re meant to avoid, so the extension stops. It stops sooner if the time limit you set runs out first. The cache still lasts about five minutes after the last refresh.
+    Come back later than that and you pay for the refreshes and for the new write. Don’t come back to that chat at all, and you’ve kept it ready for nobody.
   </p>
   <p>
-    The extension <Ev {...P.checks}>checks both refreshes and summaries</Ev> as it prepares them and <Ev {...P.quickStart}>again at send time</Ev>. It needs model data turned
-    on, a single matching entry, the context and output limits, and rates for input, output, cache reads and writes. It also checks the write price for each retention option the
-    entry offers.
+    The <Ev {...P.settings} backs="the setting for the one-hour cache">one-hour cache</Ev> is simpler for short breaks. Writing this prompt to it costs{" "}
+    <Ev {...P.opusPrice}>$1.60</Ev> instead of $1, and then a few minutes with a file need no refresh at all.
   </p>
-  <p>
-    On <Ev {...P.quickStart}>the Codex adapters and pi-claude-bridge</Ev>, the extension leaves this work to Pi because it can’t check the request at send time.
-  </p>
-  <p>
-    An earlier version treated a missing read price as a free read. On a Groq model, that mistake allowed a budget of <Ev {...P.changes0115}>26 refreshes in two hours</Ev>. In
-    this release, a <Ev {...P.missingPrice}>missing read or write price</Ev> rules out both a refresh and a cached summary.
-  </p>
-  <p>
-    What happens to the chat then? If Pi asked for compaction, Pi can write its own summary. If the extension started the compaction, <Ev {...P.cancels}>it cancels that attempt</Ev>.
-  </p>
+  <Fold summary="The arithmetic for this chat">
+    <ul>
+      <li>
+        Anthropic’s standard global rates for Claude Opus 5.5, per million tokens: <Ev {...P.opusPrice}>$0.20</Ev> to read from the cache, <Ev {...P.opusPrice}>$5</Ev> to write
+        to the five-minute one, <Ev {...P.opusPrice}>$8</Ev> to the one-hour one, and <Ev {...P.opusPrice}>$20</Ev> for output.
+      </li>
+      <li>For 200,000 tokens, a read is $0.04 and a five-minute write is $1.00. A miss costs the difference, $0.96.</li>
+      <li>A refresh is one read and one output token: $0.04002. That fits into $0.96 23 times, not quite 24.</li>
+      <li>On the five-minute cache, a refresh goes out every <Ev {...P.budget}>4 min 35 s</Ev>.</li>
+      <li>
+        Warming also ends when a refresh misses the cache, or when the refreshes together have written <Ev {...P.budget} backs="10% of the chat">10%</Ev> of the chat to it.
+      </li>
+    </ul>
+  </Fold>
 
-  <h2>What a break can cost</h2>
+  <h2>When the extension won’t spend your money</h2>
   <p>
-    Take <Ev {...P.opusPrice}>Anthropic’s standard global API rates for Claude Opus 5.5</Ev> and a prompt of <Ev {...P.budget}>200,000 tokens on the 5-minute cache</Ev>.
-    Here’s what that prompt costs to write and to read.
-  </p>
-  <Table caption="The 200,000-token prompt, written again or read from the cache.">
-    <thead>
-      <tr><th>For the same prompt</th><th class="num">Price per million tokens</th><th class="num">Cost for the prompt</th></tr>
-    </thead>
-    <tbody>
-      <tr><th>Write it all again</th><td class="num"><Ev {...P.opusPrice}>$5</Ev></td><td class="num"><Ev {...P.opusPrice}>$1.00</Ev></td></tr>
-      <tr><th>Read it all from cache</th><td class="num"><Ev {...P.opusPrice}>$0.20</Ev></td><td class="num"><Ev {...P.opusPrice}>$0.04</Ev></td></tr>
-    </tbody>
-  </Table>
-  <p>
-    The extra cost of a miss is <Ev {...P.changes0120}>$0.96</Ev>. A refresh also asks for <Ev {...P.oneWarmer}>one output token</Ev>, at <Ev {...P.opusPrice}>$20 per million</Ev>.
-    That brings the <Ev {...P.estimate}>estimate per refresh to $0.04002</Ev>. Divide the cost of the miss by that estimate and round down. There’s room for{" "}
-    <Ev {...P.room}>23 refreshes, just short of a 24th</Ev>.
-  </p>
-  <p>
-    The <Ev {...P.limitSet}>limit is set when the break starts</Ev>. <Ev {...P.oneWarmer}>A miss or the time limit</Ev> can end warming earlier. Warming also stops once the
-    refreshes have written <Ev {...P.budget}>10% of the context</Ev> between them. The extension learns how much a request wrote <Ev {...P.fromAnswer}>from the answer</Ev>. A miss
-    can still cost you the full write.
-  </p>
-
-  <h2>Which price applies?</h2>
-  <p>
-    On a <Ev {...P.subscriptionPrice}>Claude subscription</Ev>, the API rates are a reference while usage is included. Once you draw on usage credits, you pay per token. Even
-    the default lifetime for Claude Code’s main conversation changes, from <Ev {...P.subscriptionCache}>an hour to five minutes</Ev>. An explicit lifetime in the request can
-    override <Ev {...P.subscriptionReadings}>the plan default</Ev>.
-  </p>
-  <p>
-    Rates can also depend on <Ev {...P.opusPrice}>the region and service tier</Ev>. If an unknown region <Ev {...P.select}>could change the rate</Ev>, the extension can’t price
-    the request.
-  </p>
-  <p>
-    Then there’s the size of the prompt. At OpenAI’s standard global rates for <Ev {...P.astraPrice}>GPT-6.3 Astra</Ev>, the input price goes from{" "}
-    <Ev {...P.astraPrice}>$8 to $16 per million</Ev> for the whole request once it passes <Ev {...P.astraPrice}>272,000 tokens</Ev>. A small change in the prompt could take it
-    over the line.
+    Before a refresh you’d pay for, it <Ev {...P.budget} backs="the estimates before a refresh">estimates</Ev> the time left and the cost. It won’t send one when:
   </p>
   <ul>
-    <li>
-      For a refresh, the extension leaves a <Ev {...P.margins}>1% margin</Ev> below the boundary. It refuses <Ev {...P.refreshBand}>269,281 through 272,000 tokens</Ev>, inclusive.
-    </li>
-    <li>
-      For a summary, the <Ev {...P.estimatedSize}>size of the input is an estimate</Ev>. The extension refuses if a boundary falls between{" "}
-      <Ev {...P.margins}>0.8 and 1.25 times that estimate</Ev>, including the endpoints. Here that rules out estimates from{" "}
-      <Ev {...P.summaryBand}>217,600 through 340,000 tokens</Ev>.
-    </li>
+    <li><strong>It’s too late.</strong> Once the cache has expired, a refresh would pay for the very write it was meant to save.</li>
+    <li><strong>A price is missing.</strong> Without it, there’s no telling whether a refresh saves anything.</li>
+    <li><strong>The price is about to jump.</strong> Some models charge more above a certain prompt size. Just under that line, <Ev {...P.budget}>within 1%</Ev>, it doesn’t risk it.</li>
+    <li><strong>Refreshes keep missing.</strong> After <Ev {...P.budget} backs="two misses in a row">two misses</Ev> in a row, it stops trying on that model until you restart Pi or tell it to resume.</li>
+    <li><strong>The cache’s lifetime is imported.</strong> Nobody has checked how long that cache lasts. There’s more on this below.</li>
   </ul>
   <p>
-    Even outside those <Ev {...P.tierCheck}>margins</Ev>, a refresh can land in a different price tier. If it does, <Ev {...P.tierStop}>warming stops</Ev> after that request.
+    None of this means that Pi is broken, or that nothing is being refreshed. Pi has <Ev {...P.piWarmer} backs="Pi’s own refresher">its own refresher</Ev>, on by default, which can keep a cache warm for
+    up to 30 minutes between messages. Those requests can cost you money too. When pi-cache-keeper turns a break down from the start, it leaves it to Pi, and the footer
+    says why. If it has already started refreshing and then stops, it <Ev {...P.oneWarmer} backs="holds back Pi’s refresher">holds back</Ev> Pi’s refresher too, until your next message.
+  </p>
+  <Fold summary="If your chat goes through Provimux">
+    <p>
+      A gateway can have several accounts behind one model, each with its own cache. The one that answered you last has your latest prompt. Another may hold an older copy, or
+      none. On Claude routes that lead to a single model, the extension ties each refresh to <Ev {...P.pin} backs="each refresh tied to one account">the account</Ev> that answered. If the gateway
+      refuses, it doesn’t try another way.
+    </p>
+    <p>
+      OpenAI’s Responses routes have no such tie. If the gateway changes accounts at the wrong moment, one refresh can <Ev {...P.responses} backs="a refresh that pays for a write">pay for a write</Ev> on the other one.
+    </p>
+  </Fold>
+
+  <h2>What “imported” means</h2>
+  <p>
+    All of this depends on knowing how long the cache lasts. The extension gets that from providers.dev, together with <Ev {...P.sources} backs="the sources of a lifetime">its source</Ev>. If that
+    says <code>measured</code>, a test cached a prompt, waited, and checked whether it was still there. <code>provider-docs</code> and <code>providers.dev</code> mean that it rests
+    on the provider’s own pages.
+  </p>
+  <p>
+    The rest are copied from the catalogs of <code>models.dev</code> or <code>pi.dev</code>. Those are the imported ones. They may well be right, but nobody has checked them.
+  </p>
+  <p>
+    Claude Opus 5.5 has both kinds. Its five minutes on Anthropic’s API <Ev {...P.opusCache} backs="five minutes, measured">were measured</Ev>. Its five minutes on OpenRouter{" "}
+    come from <Ev {...P.routerCache} backs="five minutes, from models.dev">models.dev</Ev>. If you pay by the token, the extension can refresh the first and <Ev {...P.budget} backs="no refresh on an imported lifetime">won’t refresh</Ev> the second. If the real
+    lifetime were shorter than the copied one, every refresh would arrive too late and pay for a full write. When a subscription includes your usage, a refresh isn’t billed, so an
+    imported lifetime doesn’t stop it.
+  </p>
+  <p>
+    To see which kind you have, type <code>/cache-keeper</code>. An imported lifetime <Ev {...P.footer} backs="how an imported lifetime is shown">looks like this</Ev>: <code>cache 5 min (imported from models.dev, not checked)</code>.
+    The footer marks it as imported too, but only when your window is wide enough.
   </p>
 
-  <h2>Which account will answer?</h2>
+  <h2>Summaries are a separate question</h2>
   <p>
-    Suppose Provimux can send your chat to either of your Claude logins, with a paid API key as a fallback. You want the refresh to go back to the login that answered you.
+    pi-cache-keeper does one more thing with the cache, and that one is <Ev {...P.quickStart} backs="cached summaries are on by default">on by default</Ev>. When a chat gets long, Pi makes room by summarizing the older
+    messages. It calls this compaction. The extension asks for that summary with the start of the chat unchanged, so the provider can read it from the cache. It can also do so
+    just before a large idle chat goes cold. This part is <Ev {...P.origins}>Nico Bailon’s work</Ev>: my extension started as a fork of pi-cached-compaction.
   </p>
   <p>
-    On eligible <Ev {...P.pin}>Claude Messages routes</Ev>, <code>keeper-pin</code> does that automatically for refreshes and cached summaries. The route must point to a single
-    model, and the last ordinary answer must identify the account and entry. If the gateway refuses the pin, the extension won’t retry without it. A missing or mismatched final
-    receipt stops further paid requests for that period.
+    A summary uses the cache that’s there now and doesn’t need it to last, so <Ev {...P.compaction} backs="cached summaries on an imported lifetime">an imported lifetime</Ev> doesn’t rule it out. A missing price still does. In that
+    case, Pi writes its own summary if you or Pi asked for one. A summary the extension had started by itself is cancelled.
+  </p>
+
+  <h2>So, is it worth it?</h2>
+  <p>
+    Yes, if you have a long chat, pay by the token, and take breaks that outlast the cache but do end. If you’re always back before it expires, or Pi’s own
+    refresher covers your breaks, you don’t need it. Once you’ve stopped for the day, it’s money wasted. You can turn it on in <code>/cache-keeper-settings</code>, with a time limit that fits your breaks.
   </p>
   <p>
-    The release README lists <Ev {...P.requirements}>Provimux 8.1.15-pmx.2</Ev> for the pin itself. For paid requests through the gateway, the product page calls for{" "}
-    <Ev {...P.product}>pi-provimux 105.1.2 or later and Provimux 8.1.17-pmx.1 or later</Ev>.
-  </p>
-  <p>
-    The pin is specific to Claude Messages. On <Ev {...P.responses}>unpinned HTTP Responses routes</Ev>, a fallback key can still take a refresh and charge for a write.
-  </p>
-  <p>
-    When you finish reading that diff, look for <Ev {...P.transcript}>the refresh record in the chat</Ev>. The countdown is an estimate. When the provider reports usage, that line
-    tells you how much of the prompt actually came from the cache.
+    Then check that it works. After each refresh, the extension <Ev {...P.transcript} backs="the line after each refresh">leaves a line</Ev> in the chat that says how much of the prompt came from the cache. The
+    countdown in the footer is an estimate. That line is what the provider reported.
   </p>
 </Article>

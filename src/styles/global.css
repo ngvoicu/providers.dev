@@ -2981,15 +2981,14 @@
     color: var(--warn);
     font-size: 0.86rem;
   }
-  /* The contents where there is no room beside the text: one line under the head, which opens into the list */
-  details.toc-fold {
+  /* One line that opens: the contents where there is no room beside the text, and a detail kept out of the text's way */
+  details:is(.toc-fold, .art-fold) {
     max-width: var(--measure);
-    margin-top: 1.4rem;
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--bg-subtle);
   }
-  details.toc-fold > summary {
+  details:is(.toc-fold, .art-fold) > summary {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3002,10 +3001,10 @@
     font-weight: 560;
     list-style: none;
   }
-  details.toc-fold > summary::-webkit-details-marker {
+  details:is(.toc-fold, .art-fold) > summary::-webkit-details-marker {
     display: none;
   }
-  details.toc-fold > summary::after {
+  details:is(.toc-fold, .art-fold) > summary::after {
     content: "";
     flex: none;
     width: 0.5rem;
@@ -3014,8 +3013,11 @@
     border-bottom: 1.5px solid var(--muted);
     transform: translateY(-0.13rem) rotate(45deg);
   }
-  details.toc-fold[open] > summary::after {
+  details:is(.toc-fold, .art-fold)[open] > summary::after {
     transform: translateY(0.13rem) rotate(-135deg);
+  }
+  details.toc-fold {
+    margin-top: 1.4rem;
   }
   details.toc-fold ul {
     margin-inline: 1rem;
@@ -3109,6 +3111,22 @@
   .article-body blockquote {
     padding-left: 1.1rem;
     border-left: 2px solid var(--line-strong);
+  }
+  .article-body details.art-fold {
+    margin-block: 1.8rem;
+  }
+  .art-fold-body {
+    margin-inline: 1rem;
+    padding-block: 0.8rem 1rem;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-beside);
+    line-height: 1.6;
+  }
+  .art-fold-body > * + * {
+    margin-top: 0.9em;
+  }
+  .art-fold-body pre {
+    background: var(--bg);
   }
   .article-body .note {
     margin-block: 1.8rem;

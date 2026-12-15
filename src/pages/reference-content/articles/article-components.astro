@@ -5,6 +5,7 @@ import Article from "../../../layouts/Article.astro";
 import Bars from "../../../components/articles/Bars.astro";
 import Ev from "../../../components/articles/Ev.astro";
 import Figure from "../../../components/articles/Figure.astro";
+import Fold from "../../../components/articles/Fold.astro";
 import KeyFigure from "../../../components/articles/KeyFigure.astro";
 import KeyFigures from "../../../components/articles/KeyFigures.astro";
 import Note from "../../../components/articles/Note.astro";
@@ -77,6 +78,9 @@ const day = { href: DAY, kind: "measured", source: "pi-cache-keeper, a measured 
     <p>ttl: optional "5m" or "1h". The time-to-live for the cache control breakpoint. […] Defaults to 5m.</p>
   </Quote>
   <Note title="A note">holds what stands beside the argument: a limit of the measurement, a definition, what is not known.</Note>
+  <Fold summary="A fold, for a detail most readers can do without">
+    <p>A calculation, a config or the names of fields, for the reader who wants them. The text around it must hold without it.</p>
+  </Fold>
 
   <h2 id="proof">A number and its proof</h2>
   <p>The number is the link. Its underline says what kind of place it leads to:</p>

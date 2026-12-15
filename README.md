@@ -689,6 +689,7 @@ import Ev from "../../../components/articles/Ev.astro";
 | `<Timeline series rows>` | a day as a ledger: one row per stretch of work and per break, with what each setup had spent by its end (the comment at the top of `Timeline.astro` says what a row takes) |
 | `<Quote href source date>` | a page's own words, with the page and the day it was read |
 | `<Note title>` | a remark beside the argument |
+| `<Fold summary>` | a detail most readers can do without (a calculation, a config, the names of fields), folded behind the one line `summary`. No heading inside it |
 | `<Ref to="id" />` | a figure or a table by its `id`, written with its number ("Figure 2") |
 
 A caption that holds a link is the slot `caption` (`<Fragment slot="caption">…</Fragment>`) in place of the prop.

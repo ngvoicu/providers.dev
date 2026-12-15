@@ -420,7 +420,7 @@ describe("the articles of the build in dist/", () => {
     const draft = drafts.find((article) => article.slug === "article-components");
     expect(draft?.draft).toBe(true);
     const html = draft!.body_html;
-    for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-figure art-table"', 'class="art-figure art-bars"', 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
+    for (const part of ['class="key-figures"', 'class="art-quote"', 'class="note art-note"', 'class="art-fold"', 'class="art-figure art-table"', 'class="art-figure art-bars"', 'class="art-figure art-wide art-day"', '<table class="day day-of-2">', 'class="ev ev-entry"', 'class="ev ev-measured"', 'class="ev ev-documented"', '<section class="art-evidence">', "<b>Figure 3.</b>", "<b>Table 2.</b>", "<pre>", "<ol>", "<ul>"]) expect([part, html.includes(part)]).toEqual([part, true]);
     // No words run together where a component ends: a number, then the next word.
     expect(/<\/a>[A-Za-z]/.test(html)).toBe(false);
     // Its page as a build made with drafts writes it, whatever this build holds.

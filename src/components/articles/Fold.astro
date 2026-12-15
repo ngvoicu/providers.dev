@@ -1,0 +1,7 @@
+---
+// A detail most readers can do without (a calculation, a config, the names of fields), folded behind one line that
+// opens it: a details element, which needs no script. No heading inside it: the contents would list a heading that
+// stands in a closed fold.
+interface Props { summary: string }
+---
+<details class="art-fold"><summary>{Astro.props.summary}</summary><div class="art-fold-body"><slot /></div></details>
