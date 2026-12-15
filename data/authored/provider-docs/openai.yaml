@@ -18,7 +18,7 @@ providers: [openai]
 pages:
   pricing:
     url: https://developers.openai.com/api/docs/pricing
-    read: "2026-12-13"
+    read: "2026-12-15"
   prompt-caching:
     url: https://developers.openai.com/api/docs/guides/prompt-caching
     read: "2026-12-07"
@@ -498,7 +498,9 @@ quotes:
       here, promotional pricing is available at least through December 31, 2026.
   - page: pricing
     states: context_tier
-    text: "Short context: ≤272K input tokens. Long context: >272K input tokens."
+    text: >-
+      Use Short for up to 272,000 input tokens. Above that, use Long where available. For GPT‑6.3 Astra, Long rates
+      apply to the entire request.
   - page: pricing
     states: tier_schedule
     text: >-

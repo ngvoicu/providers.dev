@@ -1438,16 +1438,16 @@
      "fetch_url": "https://developers.openai.com/api/docs/pricing.md",
      "final_url": "https://developers.openai.com/api/docs/pricing.md",
      "redirected": false,
-     "read": "2026-12-13",
-     "checked": "2026-12-13",
-     "confirmed": "2026-12-13",
+     "read": "2026-12-15",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f79912a2cb23c034d3f6ed3ee87723c0f779d5df8dc352bf6fc382055ec33040",
-     "authored_sha256": "edc890017f3e337ff0ec952efa341fd158fd393154bd2cffb2ceac0736a72429",
+     "content_sha256": "90cf651d892771946e30bc821237c81e91666e1103491abe80000e2b36e5051d",
+     "authored_sha256": "bb09c780c9f1d3977bbe6ed74bba30c9cd2eb3681882536a900530969186c382",
      "matched_facts": 476,
      "total_facts": 476,
      "differences": [],
@@ -1512,7 +1512,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6-astra": {
@@ -1529,7 +1529,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1556,7 +1556,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6-luna": {
@@ -1573,7 +1573,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1605,7 +1605,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6-sol": {
@@ -1622,7 +1622,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1664,7 +1664,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1696,7 +1696,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.1-terra": {
@@ -1713,7 +1713,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1745,7 +1745,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.2-astra": {
@@ -1762,7 +1762,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1789,7 +1789,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.2-sol": {
@@ -1806,7 +1806,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1833,7 +1833,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.3-astra": {
@@ -1850,7 +1850,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      },
      "cache_short": {
       "page": "prompt-caching",
@@ -1877,7 +1877,7 @@
      "price": {
       "page": "pricing",
       "status": "confirmed",
-      "confirmed": "2026-12-13"
+      "confirmed": "2026-12-15"
      }
     }
    }

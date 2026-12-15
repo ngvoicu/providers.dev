@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "checked_at": "2026-12-15T16:18:28.646Z",
+ "checked_at": "2026-12-15T20:06:51.098Z",
  "sets": {
   "anthropic-docs": {
    "checked_at": "2026-12-15T16:18:28.646Z",
@@ -153,7 +153,7 @@
    }
   },
   "openai-docs": {
-   "checked_at": "2026-12-15T16:18:28.646Z",
+   "checked_at": "2026-12-15T20:06:51.098Z",
    "pages": {
     "chat-latest": {
      "url": "https://developers.openai.com/api/docs/models/chat-latest",
@@ -163,7 +163,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "7a14385fcf8bf6111712b6691cda80640155f2302b904658dd49a33e8a6d81c3",
+     "content_sha256": "0b16a60474e6f9492273fec445de93e696f40ec960c963c38b8f9032c7de6d2e",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -177,7 +177,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "6d7606249f40167c5692170d470adbbf3d25642413bdeaff50377a960ed74d73",
+     "content_sha256": "f09f4188438a5ba7582864cde598f8c07528733953d769a2e733a4ed473ee208",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -191,7 +191,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1f355ba824a3d16854629bd22ddf1e2550073754127bb126adbc5bcdea4a550a",
+     "content_sha256": "cebf6ec32655ca7cf9c106c0df2e9930ba1a19246c57d5ffb44c683b69b1799e",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -247,7 +247,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "31d55873985379d2b4e129fd41f974e8511b9de1a5105dc4e0692b53b504a8cb",
+     "content_sha256": "00c07e9d1ef80bde685b2da51fc76ff829f70d6c09cf5af39803fffef46a0f93",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 4,
@@ -261,7 +261,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "1d7c38089bc23937df0393a39c23b5d4a0a0d3005d414faca6387246d6b1bd38",
+     "content_sha256": "f7b8deac43fce821ff756ba9d0b2f8b0d1bf728cd24fbfd5cb11daea0b9f2d91",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -275,7 +275,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "8e3cd3378f0686313dd489ed37347d481d24d4b791e7bd28b1538c4df7762fc4",
+     "content_sha256": "4d85dc7bb0e043852453a80f1be9007fde88816169749739f003cf7f6f12946a",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 5,
@@ -289,7 +289,7 @@
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "e55094005385f349124b9e7d8d930944c8b96965fbb436b98a51e55678ad18cb",
+     "content_sha256": "90cf651d892771946e30bc821237c81e91666e1103491abe80000e2b36e5051d",
      "status": "confirmed",
      "outcome": "confirmed",
      "matched_facts": 476,
