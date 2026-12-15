@@ -6,145 +6,6 @@
   "TINKER_API_KEY"
  ],
  "models": {
-  "Qwen/Qwen3-8B": {
-   "id": "Qwen/Qwen3-8B",
-   "name": "Qwen3 8B",
-   "description": "Dense 8B Qwen3 model with switchable thinking for chat, reasoning, and tool use",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3-8b",
-   "status": "deprecated",
-   "release_date": "2025-04-29",
-   "limit": {
-    "context": 32768,
-    "output": 32768
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.195,
-      "cache": {
-       "read": 0.039
-      }
-     },
-     "output": {
-      "price": 0.6
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2025-04-29",
-   "recommended_api": "messages"
-  },
-  "Qwen/Qwen3.5-35B-A3B-Base": {
-   "id": "Qwen/Qwen3.5-35B-A3B-Base",
-   "name": "Qwen3.5 35B-A3B Base",
-   "description": "Pre-trained Qwen3.5 base checkpoint for fine-tuning and research, without instruction tuning",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.5-35b-a3b-base",
-   "status": "deprecated",
-   "release_date": "2026-02-24",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.54,
-      "cache": {
-       "read": 0.108
-      }
-     },
-     "output": {
-      "price": 1.335
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-02-24",
-   "recommended_api": "messages"
-  },
   "Qwen/Qwen3.5-397B-A17B": {
    "id": "Qwen/Qwen3.5-397B-A17B",
    "name": "Qwen3.5 397B-A17B",
@@ -520,69 +381,6 @@
    "last_updated": "2026-02-23",
    "recommended_api": "messages"
   },
-  "Qwen/Qwen3.5-9B-Base": {
-   "id": "Qwen/Qwen3.5-9B-Base",
-   "name": "Qwen3.5 9B Base",
-   "description": "Pre-trained Qwen3.5 base checkpoint for fine-tuning and research, without instruction tuning",
-   "type": "chat",
-   "family": "qwen",
-   "canonical_id": "alibaba/qwen3.5-9b-base",
-   "status": "deprecated",
-   "release_date": "2026-02-26",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": false
-    },
-    "reasoning": {
-     "supported": false
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.3,
-      "cache": {
-       "read": 0.06
-      }
-     },
-     "output": {
-      "price": 0.807
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     }
-    }
-   },
-   "open_weights": true,
-   "last_updated": "2026-02-26",
-   "recommended_api": "messages"
-  },
   "Qwen/Qwen3.6-35B-A3B": {
    "id": "Qwen/Qwen3.6-35B-A3B",
    "name": "Qwen3.6 35B-A3B",
@@ -893,6 +691,110 @@
    "last_updated": "2026-08-14",
    "recommended_api": "messages"
   },
+  "Qwen/Qwen3.8-27B:peft:262144:serving": {
+   "id": "Qwen/Qwen3.8-27B:peft:262144:serving",
+   "name": "Qwen3.8 27B",
+   "description": "Dense 27B vision-language model for coding, agent tasks, and image and video understanding",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen3.8-27b",
+   "status": "beta",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "medium",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.5,
+      "cache": {
+       "read": 0.1
+      }
+     },
+     "output": {
+      "price": 3.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "messages"
+  },
   "Qwen/Qwen4-35B-A3B": {
    "id": "Qwen/Qwen4-35B-A3B",
    "name": "Qwen4 35B-A3B",
@@ -1053,6 +955,110 @@
    "last_updated": "2026-12-04",
    "recommended_api": "messages"
   },
+  "Qwen/Qwen4-35B-A3B:peft:262144:serving": {
+   "id": "Qwen/Qwen4-35B-A3B:peft:262144:serving",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "status": "beta",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "xhigh"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.12,
+      "cache": {
+       "read": 0.012
+      }
+     },
+     "output": {
+      "price": 0.96
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
+   "recommended_api": "messages"
+  },
   "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144": {
    "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144",
    "name": "DeepSeek V4.1 Flash 1017",
@@ -1132,6 +1138,192 @@
    "open_weights": true,
    "knowledge": "2025-05",
    "last_updated": "2026-10-17",
+   "recommended_api": "messages"
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1017:peft:262144:serving",
+   "name": "DeepSeek V4.1 Flash 1017",
+   "description": "October 17 update of DeepSeek V4.1 Flash with improved reasoning, coding, agentic tasks, and visual understanding",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1017",
+   "status": "beta",
+   "release_date": "2026-10-17",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.35,
+      "cache": {
+       "read": 0.035
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-10-17",
+   "recommended_api": "messages"
+  },
+  "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144": {
+   "id": "deepseek-ai/DeepSeek-V4.1-Flash-1214:peft:262144",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "description": "December 14 update of DeepSeek V4.1 Flash with improved long-horizon agentic tasks, computer use, and project building",
+   "type": "chat",
+   "family": "deepseek-flash",
+   "canonical_id": "deepseek/deepseek-v4.1-flash-1214",
+   "release_date": "2026-12-14",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.35,
+      "cache": {
+       "read": 0.035
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2025-05",
+   "last_updated": "2026-12-14",
    "recommended_api": "messages"
   },
   "deepseek-ai/DeepSeek-V4.1-Flash:peft:262144": {
@@ -1589,160 +1781,6 @@
    "last_updated": "2026-03-11",
    "recommended_api": "messages"
   },
-  "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16": {
-   "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16",
-   "name": "Nemotron 3 Ultra 550B A55B",
-   "description": "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy",
-   "type": "chat",
-   "family": "nemotron-ultra",
-   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
-   "status": "deprecated",
-   "release_date": "2026-06-04",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.8,
-      "cache": {
-       "read": 0.36
-      }
-     },
-     "output": {
-      "price": 6.225
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-06-04",
-   "recommended_api": "messages"
-  },
-  "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:peft:262144": {
-   "id": "nvidia/NVIDIA-Nemotron-3-Ultra-550B-A55B-BF16:peft:262144",
-   "name": "Nemotron 3 Ultra 550B A55B",
-   "description": "Largest Nemotron 3 model for maximum open-weight reasoning and agent accuracy",
-   "type": "chat",
-   "family": "nemotron-ultra",
-   "canonical_id": "nvidia/nemotron-3-ultra-550b-a55b",
-   "status": "deprecated",
-   "release_date": "2026-06-04",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.8,
-      "cache": {
-       "read": 0.36
-      }
-     },
-     "output": {
-      "price": 6.225
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2025-09",
-   "last_updated": "2026-06-04",
-   "recommended_api": "messages"
-  },
   "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16": {
    "id": "nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16",
    "name": "Nemotron 3.5 Lightning 30B A3B",
@@ -2197,169 +2235,6 @@
    "last_updated": "2025-08-05",
    "recommended_api": "messages"
   },
-  "openai/gpt-oss-20b": {
-   "id": "openai/gpt-oss-20b",
-   "name": "GPT OSS 20B",
-   "description": "Open GPT reasoning model for self-hosted agents and controllable deployments",
-   "type": "chat",
-   "family": "gpt-oss",
-   "canonical_id": "openai/gpt-oss-20b",
-   "status": "deprecated",
-   "release_date": "2025-08-05",
-   "limit": {
-    "context": 32768,
-    "output": 32768
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 0.18,
-      "cache": {
-       "read": 0.036
-      }
-     },
-     "output": {
-      "price": 0.45
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2024-06",
-   "last_updated": "2025-08-05",
-   "recommended_api": "messages"
-  },
-  "thinkingmachines/Inkling": {
-   "id": "thinkingmachines/Inkling",
-   "name": "Inkling",
-   "description": "Multimodal MoE reasoning model (975B total, 41B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling",
-   "canonical_id": "thinkingmachines/inkling",
-   "status": "deprecated",
-   "release_date": "2026-07-15",
-   "limit": {
-    "context": 65536,
-    "output": 65536
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.87,
-      "cache": {
-       "read": 0.374
-      }
-     },
-     "output": {
-      "price": 4.68
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-15",
-   "recommended_api": "messages"
-  },
   "thinkingmachines/Inkling-2-Mini": {
    "id": "thinkingmachines/Inkling-2-Mini",
    "name": "Inkling 2 Mini",
@@ -2658,6 +2533,117 @@
    "last_updated": "2026-11-20",
    "recommended_api": "messages"
   },
+  "thinkingmachines/Inkling-2-Mini:peft:262144:serving": {
+   "id": "thinkingmachines/Inkling-2-Mini:peft:262144:serving",
+   "name": "Inkling 2 Mini",
+   "description": "Looped MoE reasoning model (26.4B total, 5.4B active with looping) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-mini",
+   "canonical_id": "thinkingmachines/inkling-2-mini",
+   "status": "beta",
+   "release_date": "2026-11-20",
+   "limit": {
+    "context": 262144,
+    "output": 65536
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15,
+      "cache": {
+       "read": 0.015
+      }
+     },
+     "output": {
+      "price": 0.5
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-20",
+   "recommended_api": "messages"
+  },
   "thinkingmachines/Inkling-2-Small": {
    "id": "thinkingmachines/Inkling-2-Small",
    "name": "Inkling 2 Small",
@@ -2824,6 +2810,117 @@
        "updates": [],
        "async": false
       }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2026-09",
+   "last_updated": "2026-11-12",
+   "recommended_api": "messages"
+  },
+  "thinkingmachines/Inkling-2-Small:peft:262144:serving": {
+   "id": "thinkingmachines/Inkling-2-Small:peft:262144:serving",
+   "name": "Inkling 2 Small",
+   "description": "Multimodal MoE reasoning model (594B total, 17B active) for agentic coding, vision, and knowledge work",
+   "type": "chat",
+   "family": "inkling-small",
+   "canonical_id": "thinkingmachines/inkling-2-small",
+   "status": "beta",
+   "release_date": "2026-11-05",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.03
+      }
+     },
+     "output": {
+      "price": 1
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/png",
+     "image/jpeg",
+     "image/gif",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },
@@ -3088,178 +3185,6 @@
    "last_updated": "2026-07-30",
    "recommended_api": "messages"
   },
-  "thinkingmachines/Inkling:peft:262144": {
-   "id": "thinkingmachines/Inkling:peft:262144",
-   "name": "Inkling (256K)",
-   "description": "Multimodal MoE reasoning model (975B total, 41B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling",
-   "canonical_id": "thinkingmachines/inkling",
-   "status": "deprecated",
-   "release_date": "2026-07-15",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1.87,
-      "cache": {
-       "read": 0.374
-      }
-     },
-     "output": {
-      "price": 4.68
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-15",
-   "recommended_api": "messages"
-  },
-  "thinkingmachines/Inkling:peft:262144:sampling-nvfp4": {
-   "id": "thinkingmachines/Inkling:peft:262144:sampling-nvfp4",
-   "name": "Inkling",
-   "description": "Multimodal MoE reasoning model (975B total, 41B active) for text, image, and audio",
-   "type": "chat",
-   "family": "inkling",
-   "canonical_id": "thinkingmachines/inkling",
-   "status": "deprecated",
-   "release_date": "2026-07-15",
-   "limit": {
-    "context": 262144,
-    "output": 262144
-   },
-   "capabilities": {
-    "cache": {
-     "implicit": true
-    },
-    "temperature": true,
-    "top_k": true,
-    "top_p": true,
-    "system_updates": false,
-    "effort_updates": false,
-    "tools": {
-     "supported": true
-    },
-    "reasoning": {
-     "supported": true,
-     "toggle": true,
-     "effort": [
-      "low",
-      "medium",
-      "high",
-      "xhigh",
-      "max"
-     ]
-    }
-   },
-   "cost": {
-    "text": {
-     "input": {
-      "price": 1,
-      "cache": {
-       "read": 0.17
-      }
-     },
-     "output": {
-      "price": 4.05
-     }
-    }
-   },
-   "modalities": {
-    "input": [
-     "text",
-     "image/png",
-     "image/jpeg"
-    ],
-    "output": [
-     "text"
-    ]
-   },
-   "api": {
-    "messages": {
-     "base_url": "https://tinker.thinkingmachines.dev/services/tinker-prod/anthropic/api/v1",
-     "sdk": {
-      "aisdk": "@ai-sdk/anthropic",
-      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
-     },
-     "capabilities": {
-      "tools": {
-       "choice": [
-        "auto",
-        "required",
-        "tool",
-        "none"
-       ],
-       "updates": [],
-       "async": false
-      }
-     }
-    }
-   },
-   "open_weights": true,
-   "knowledge": "2026-04",
-   "last_updated": "2026-07-15",
-   "recommended_api": "messages"
-  },
   "zai-org/GLM-5.3-Flash:peft:262144": {
    "id": "zai-org/GLM-5.3-Flash:peft:262144",
    "name": "GLM-5.3-Flash",
@@ -3339,6 +3264,109 @@
    "last_updated": "2026-08-26",
    "recommended_api": "messages"
   },
+  "zai-org/GLM-5.3-Flash:peft:262144:serving": {
+   "id": "zai-org/GLM-5.3-Flash:peft:262144:serving",
+   "name": "GLM-5.3-Flash",
+   "description": "Native multimodal GLM model for efficient coding and long-horizon agent tasks",
+   "type": "chat",
+   "family": "glm-flash",
+   "canonical_id": "zhipuai/glm-5.3-flash",
+   "status": "beta",
+   "release_date": "2026-08-26",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.6,
+      "cache": {
+       "read": 0.12
+      }
+     },
+     "output": {
+      "price": 1.4
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-26",
+   "recommended_api": "messages"
+  },
   "zai-org/GLM-5.3:peft:262144": {
    "id": "zai-org/GLM-5.3:peft:262144",
    "name": "GLM-5.3",
@@ -3411,6 +3439,109 @@
        "updates": [],
        "async": false
       }
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-08-14",
+   "recommended_api": "messages"
+  },
+  "zai-org/GLM-5.3:peft:262144:serving": {
+   "id": "zai-org/GLM-5.3:peft:262144:serving",
+   "name": "GLM-5.3",
+   "description": "Flagship GLM model for long-horizon coding, agents, and complex project delivery",
+   "type": "chat",
+   "family": "glm",
+   "canonical_id": "zhipuai/glm-5.3",
+   "status": "beta",
+   "release_date": "2026-08-14",
+   "limit": {
+    "context": 262144,
+    "output": 262144
+   },
+   "capabilities": {
+    "cache": {
+     "implicit": true
+    },
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "low",
+      "high",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 3.78,
+      "cache": {
+       "read": 0.756
+      }
+     },
+     "output": {
+      "price": 12.15
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "messages": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/anthropic/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/anthropic",
+      "opencodeai": "@opencode/ai/providers/anthropic-compatible"
+     },
+     "capabilities": {
+      "system_updates": true,
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     }
+    },
+    "chat-completions": {
+     "base_url": "https://serving.thinkingmachines.dev/prod/oai/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "choice": [
+        "auto",
+        "required",
+        "tool",
+        "none"
+       ],
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
      }
     }
    },

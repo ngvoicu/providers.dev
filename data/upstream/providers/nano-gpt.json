@@ -16877,13 +16877,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.07,
       "cache": {
-       "read": 0.03825
+       "read": 0.046
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.24
      }
     }
    },
@@ -19461,20 +19461,20 @@
    "last_updated": "2026-06-30",
    "recommended_api": "chat-completions"
   },
-  "lyber/deepseek-v4.1-flash-1017-abliterated": {
-   "id": "lyber/deepseek-v4.1-flash-1017-abliterated",
-   "name": "DeepSeek V4.1 Flash 1017 Abliterated (Lyber)",
-   "description": "DeepSeek V4.1 Flash 1017 Abliterated served by Lyber.ai.",
+  "lyber/deepseek-v4.1-flash-1214-abliterated": {
+   "id": "lyber/deepseek-v4.1-flash-1214-abliterated",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated (Dealign)",
+   "description": "Dealign’s abliterated DeepSeek V4.1 Flash 1214 checkpoint accepts text and images, calls tools, and returns structured JSON. Reasoning is off by default.",
    "type": "chat",
    "family": "deepseek",
-   "release_date": "2026-11-16",
+   "release_date": "2026-12-15",
    "limit": {
     "context": 1048576,
     "input": 1048576,
-    "output": 126976
+    "output": 262144
    },
    "capabilities": {
-    "structured_output": false,
+    "structured_output": true,
     "system_updates": false,
     "effort_updates": false,
     "tools": {
@@ -19483,8 +19483,10 @@
     "reasoning": {
      "supported": true,
      "effort": [
+      "none",
       "low",
       "high",
+      "xhigh",
       "max"
      ]
     }
@@ -19492,13 +19494,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.29,
+      "price": 0.3,
       "cache": {
-       "read": 0.029
+       "read": 0.02
       }
      },
      "output": {
-      "price": 0.99
+      "price": 1.2
      }
     }
    },
@@ -19527,7 +19529,78 @@
     }
    },
    "open_weights": false,
-   "last_updated": "2026-11-16",
+   "last_updated": "2026-12-15",
+   "recommended_api": "chat-completions"
+  },
+  "lyber/deepseek-v4.1-flash-1214-abliterated:thinking": {
+   "id": "lyber/deepseek-v4.1-flash-1214-abliterated:thinking",
+   "name": "DeepSeek V4.1 Flash 1214 Abliterated (Dealign) Thinking",
+   "description": "Dealign’s abliterated DeepSeek V4.1 Flash 1214 checkpoint accepts text and images, calls tools, and returns structured JSON. Reasoning is on by default.",
+   "type": "chat",
+   "family": "deepseek",
+   "release_date": "2026-12-15",
+   "limit": {
+    "context": 1048576,
+    "input": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "effort": [
+      "none",
+      "low",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.3,
+      "cache": {
+       "read": 0.02
+      }
+     },
+     "output": {
+      "price": 1.2
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://nano-gpt.com/api/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": false,
+   "last_updated": "2026-12-15",
    "recommended_api": "chat-completions"
   },
   "lyber/ergo-abliterated": {

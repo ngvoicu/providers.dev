@@ -2690,6 +2690,40 @@
    },
    "type": "chat"
   },
+  "deepseek/deepseek-v4.1-flash-1214": {
+   "id": "deepseek/deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "api": "anthropic-messages",
+   "baseUrl": "https://ai-gateway.vercel.sh",
+   "provider": "vercel-ai-gateway",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "compat": {
+    "allowEmptySignature": true
+   },
+   "cost": {
+    "input": 0.3,
+    "output": 1.2,
+    "cacheRead": 0.007,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 262144,
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "deepseek/deepseek-v4.1-flash-fast": {
    "id": "deepseek/deepseek-v4.1-flash-fast",
    "name": "DeepSeek V4.1 Flash Fast",
@@ -9602,9 +9636,9 @@
     "allowEmptySignature": true
    },
    "cost": {
-    "input": 0.1,
-    "output": 0.5,
-    "cacheRead": 0.01,
+    "input": 0,
+    "output": 0,
+    "cacheRead": 0,
     "cacheWrite": 0
    },
    "contextWindow": 4194304,

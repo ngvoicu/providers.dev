@@ -559,6 +559,56 @@
     }
    }
   },
+  "deepseek-v4.1-flash-1214": {
+   "id": "deepseek-v4.1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "reasoning": true,
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "input": [
+    "text",
+    "image"
+   ],
+   "contextWindow": 1048576,
+   "maxTokens": 393216,
+   "type": "chat",
+   "lab": "DeepSeek",
+   "cost": {
+    "input": 0.15,
+    "output": 0.6,
+    "cacheRead": 0.003,
+    "cacheWrite": 0
+   },
+   "enabled": true,
+   "providers": [
+    {
+     "id": "openrouter",
+     "name": "OpenRouter",
+     "credential": "radius",
+     "source": "radius"
+    }
+   ],
+   "api": "pi-messages",
+   "provider": "radius",
+   "baseUrl": "https://radius.pi.dev/v1",
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   }
+  },
   "gemini-3.8-flash": {
    "id": "gemini-3.8-flash",
    "name": "Gemini 3.8 Flash",

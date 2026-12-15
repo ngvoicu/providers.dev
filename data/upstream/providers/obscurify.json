@@ -127,14 +127,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.34,
+      "price": 2.6,
       "cache": {
-       "read": 0.117,
-       "write": 2.925
+       "read": 0.13,
+       "write": 3.25
       }
      },
      "output": {
-      "price": 11.7
+      "price": 13
      }
     }
    },
@@ -1128,10 +1128,10 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.07605
+      "price": 0.0845
      },
      "output": {
-      "price": 0.3055
+      "price": 0.312
      }
     }
    },

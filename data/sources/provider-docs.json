@@ -1250,14 +1250,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/chat-latest.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "bbe28f816e28a5cc4542f393e6128ec9338b6c9b4bf580790285467e20ef5a0e",
+     "content_sha256": "7a14385fcf8bf6111712b6691cda80640155f2302b904658dd49a33e8a6d81c3",
      "authored_sha256": "02574f6edcd43e647ac77f9bcb7ece2dc285fc4a8e556a59bf5e447859f10076",
      "matched_facts": 4,
      "total_facts": 4,
@@ -1271,14 +1271,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "02dff9ef937bbc97fb24ba7c936269a549563cfb8a49b91a6ba1c1575d2b77c0",
+     "content_sha256": "6d7606249f40167c5692170d470adbbf3d25642413bdeaff50377a960ed74d73",
      "authored_sha256": "c984091fee323ac0d41134ec4fdbe61133874eada54fd274292884303de76da3",
      "matched_facts": 5,
      "total_facts": 5,
@@ -1292,14 +1292,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "a45d279e6b3cd7855f777030f80f093c9131671a36d682f132fdfff6363c4566",
+     "content_sha256": "1f355ba824a3d16854629bd22ddf1e2550073754127bb126adbc5bcdea4a550a",
      "authored_sha256": "725d94a5235b735d8f638422736f2642e0d3e6bdf4dcc01c57d152d0ef322f3a",
      "matched_facts": 5,
      "total_facts": 5,
@@ -1313,14 +1313,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "f0f582c96eabcf9a61e25972ef45651ef16eb4b117902436f0ea49fc559fdf8b",
+     "content_sha256": "3b79c233f90e68c83f233c9c0ea2f3f5f7cbabcdcdb0142ad1622ab44850ac27",
      "authored_sha256": "c85b20ba6ee987c3f3546fa7a891a784a0c5978a7ca0836cad964bba56783518",
      "matched_facts": 4,
      "total_facts": 4,
@@ -1334,14 +1334,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "c23c02dfce6462202760f8438813fccac22171a9cfa22ea9eeaf5238dbebd5a0",
+     "content_sha256": "87b8bcf6b6101aa7ecfec07198d26ddb70dd7d238fe95ca31e36e3de51fccdd0",
      "authored_sha256": "cf129f7e345e0f593d3d1640599fbdc7849b3695b6bd8d9ad57524da6292db89",
      "matched_facts": 4,
      "total_facts": 4,
@@ -1376,8 +1376,8 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -1397,14 +1397,14 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "b8ae32391b54f60c1c14026959908bcf7ec0776b53d2f9cf6b1cdcb01da85df8",
+     "content_sha256": "1d7c38089bc23937df0393a39c23b5d4a0a0d3005d414faca6387246d6b1bd38",
      "authored_sha256": "edb8d14716238c1f2d51792b04c0099b6a3a808b29977cbaca1e5d184bb49fd4",
      "matched_facts": 5,
      "total_facts": 5,
@@ -1418,8 +1418,8 @@
      "final_url": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
@@ -1481,14 +1481,14 @@
      "final_url": "https://developers.openai.com/api/docs/guides/reasoning.md",
      "redirected": false,
      "read": "2026-12-07",
-     "checked": "2026-12-08",
-     "confirmed": "2026-12-08",
+     "checked": "2026-12-15",
+     "confirmed": "2026-12-15",
      "status": "confirmed",
      "outcome": "confirmed",
      "http_status": 200,
      "content_type": "text/markdown; charset=utf-8",
      "format": "markdown",
-     "content_sha256": "2b8039fe4e89b51fc3c50b411ee50c47855b63940f761cc53f353a28e256d72e",
+     "content_sha256": "7fad8098f3fc94f5238471e7e8bca9059619117647c4efcb01d4edea46c710d6",
      "authored_sha256": "f6aaa612521fb9f11b7fdee68332da71abda505c7d4ed4901a29e929ae0cdf37",
      "matched_facts": 1,
      "total_facts": 1,
@@ -1502,12 +1502,12 @@
      "input_window": {
       "page": "chat-latest",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "chat-latest",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1519,12 +1519,12 @@
      "input_window": {
       "page": "gpt-6-astra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-astra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1563,12 +1563,12 @@
      "input_window": {
       "page": "gpt-6-luna",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-luna",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1598,7 +1598,7 @@
      "default_effort": {
       "page": "gpt-6-luna",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6-luna-healthcare": {
@@ -1612,12 +1612,12 @@
      "input_window": {
       "page": "gpt-6-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1647,19 +1647,19 @@
      "default_effort": {
       "page": "gpt-6-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.1-sol": {
      "input_window": {
       "page": "gpt-6-1-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-1-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1689,7 +1689,7 @@
      "default_effort": {
       "page": "gpt-6-1-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.1-sol-healthcare": {
@@ -1703,12 +1703,12 @@
      "input_window": {
       "page": "gpt-6-1-terra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-1-terra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1738,7 +1738,7 @@
      "default_effort": {
       "page": "gpt-6-1-terra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      }
     },
     "gpt-6.1-terra-healthcare": {
@@ -1752,12 +1752,12 @@
      "input_window": {
       "page": "gpt-6-2-astra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-2-astra",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",
@@ -1796,12 +1796,12 @@
      "input_window": {
       "page": "gpt-6-2-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "max_output": {
       "page": "gpt-6-2-sol",
       "status": "confirmed",
-      "confirmed": "2026-12-08"
+      "confirmed": "2026-12-15"
      },
      "price": {
       "page": "pricing",

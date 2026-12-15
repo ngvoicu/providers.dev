@@ -18,7 +18,7 @@
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
-   "maxTokens": 262144,
+   "maxTokens": 384000,
    "thinkingLevelMap": {
     "off": "none",
     "minimal": null,

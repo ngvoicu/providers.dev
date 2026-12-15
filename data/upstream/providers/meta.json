@@ -131,6 +131,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -264,6 +265,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -455,6 +457,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -587,6 +590,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -720,6 +724,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -853,6 +858,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -986,6 +992,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"
@@ -1120,6 +1127,7 @@
       "opencodeai": "@opencode/ai/providers/meta/chat"
      },
      "capabilities": {
+      "system_updates": true,
       "tools": {
        "choice": [
         "auto"

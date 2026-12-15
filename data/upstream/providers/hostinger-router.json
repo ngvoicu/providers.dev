@@ -43,17 +43,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 13.2,
+      "price": 12,
       "cache": {
-       "read": 1.32,
+       "read": 1.2,
        "write": {
-        "5m": 16.5,
-        "1h": 26.4
+        "5m": 15,
+        "1h": 24
        }
       }
      },
      "output": {
-      "price": 66
+      "price": 60
      }
     }
    },
@@ -127,17 +127,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 1.32,
+      "price": 1.2,
       "cache": {
-       "read": 0.132,
+       "read": 0.12,
        "write": {
-        "5m": 1.65,
-        "1h": 2.64
+        "5m": 1.5,
+        "1h": 2.4
        }
       }
      },
      "output": {
-      "price": 6.6
+      "price": 6
      }
     }
    },
@@ -218,17 +218,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 6.6,
+      "price": 6,
       "cache": {
-       "read": 0.66,
+       "read": 0.6,
        "write": {
-        "5m": 8.25,
-        "1h": 13.2
+        "5m": 7.5,
+        "1h": 12
        }
       }
      },
      "output": {
-      "price": 33
+      "price": 30
      }
     }
    },
@@ -274,7 +274,7 @@
    "release_date": "2026-02-17",
    "limit": {
     "context": 1000000,
-    "output": 128000
+    "output": 64000
    },
    "capabilities": {
     "cache": {
@@ -392,17 +392,17 @@
    "cost": {
     "text": {
      "input": {
-      "price": 2.64,
+      "price": 2.4,
       "cache": {
-       "read": 0.264,
+       "read": 0.24,
        "write": {
-        "5m": 3.3,
-        "1h": 5.28
+        "5m": 3,
+        "1h": 4.8
        }
       }
      },
      "output": {
-      "price": 13.2
+      "price": 12
      }
     }
    },
@@ -447,7 +447,7 @@
    "canonical_id": "deepseek/deepseek-v4.1-flash",
    "release_date": "2026-09-10",
    "limit": {
-    "context": 1048576,
+    "context": 1000000,
     "output": 393216
    },
    "capabilities": {
@@ -527,7 +527,7 @@
    "release_date": "2026-07-16",
    "limit": {
     "context": 1048576,
-    "output": 1048576
+    "output": 128000
    },
    "capabilities": {
     "cache": {
@@ -554,14 +554,14 @@
    "cost": {
     "text": {
      "input": {
-      "price": 3.96,
+      "price": 3.6,
       "cache": {
-       "read": 0.9,
-       "write": 4.95
+       "read": 0.36,
+       "write": 4.5
       }
      },
      "output": {
-      "price": 19.8
+      "price": 18
      }
     }
    },

@@ -421,6 +421,86 @@
    "last_updated": "2025-03-13",
    "recommended_api": "chat-completions"
   },
+  "CohereLabs/c4ai-command-r-08-2024": {
+   "id": "CohereLabs/c4ai-command-r-08-2024",
+   "name": "Command R",
+   "description": "Cohere retrieval model for long-context chat and enterprise RAG workflows",
+   "type": "chat",
+   "family": "command-r",
+   "canonical_id": "cohere/command-r-08-2024",
+   "release_date": "2024-08-30",
+   "limit": {
+    "context": 128000,
+    "output": 4000
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0.15
+     },
+     "output": {
+      "price": 0.6
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "max_tokens_field": "max_tokens"
+     }
+    },
+    "responses": {
+     "base_url": "https://router.huggingface.co/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai",
+      "opencodeai": "@opencode/ai/providers/openai-compatible/responses"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     }
+    }
+   },
+   "open_weights": true,
+   "knowledge": "2024-06-01",
+   "last_updated": "2024-08-30",
+   "recommended_api": "chat-completions"
+  },
   "CohereLabs/c4ai-command-r-plus-08-2024": {
    "id": "CohereLabs/c4ai-command-r-plus-08-2024",
    "name": "Command R+",
@@ -3025,13 +3105,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.085,
+      "price": 0.076,
       "cache": {
-       "read": 0.0765
+       "read": 0.069
       }
      },
      "output": {
-      "price": 0.125
+      "price": 0.112
      }
     }
    },
@@ -4478,7 +4558,7 @@
    "canonical_id": "deepseek/deepseek-v3.2",
    "release_date": "2025-12-01",
    "limit": {
-    "context": 163840,
+    "context": 131072,
     "output": 65536
    },
    "capabilities": {
@@ -4500,13 +4580,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.26,
+      "price": 0.9,
       "cache": {
-       "read": 0.13
+       "read": 0.1
       }
      },
      "output": {
-      "price": 0.38
+      "price": 1.6
      }
     }
    },
@@ -4870,9 +4950,9 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.625448,
+      "price": 0.888188,
       "cache": {
-       "read": 0.22
+       "read": 0.2
       }
      },
      "output": {
@@ -5720,13 +5800,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0765,
+      "price": 0.06,
       "cache": {
-       "read": 0.03825
+       "read": 0.03
       }
      },
      "output": {
-      "price": 0.2295
+      "price": 0.26
      }
     }
    },
@@ -9674,13 +9754,13 @@
    "cost": {
     "text": {
      "input": {
-      "price": 0.0356,
+      "price": 0.042,
       "cache": {
-       "read": 0.03
+       "read": 0.041
       }
      },
      "output": {
-      "price": 0.0815
+      "price": 0.184
      }
     }
    },

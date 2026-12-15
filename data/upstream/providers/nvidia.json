@@ -1862,6 +1862,62 @@
    "last_updated": "2023-11-06",
    "recommended_api": "chat-completions"
   },
+  "perplexity-ai/pplx-decider-v1.3": {
+   "id": "perplexity-ai/pplx-decider-v1.3",
+   "name": "pplx-decider-v1.3",
+   "description": "Perplexity's open-weight decision model on Qwen3.8-27B that returns probabilities for typed yes/no, choice, score and locate questions about text or images",
+   "type": "decision",
+   "family": "pplx-decider",
+   "canonical_id": "perplexity/pplx-decider-v1.3",
+   "status": "beta",
+   "release_date": "2026-11-12",
+   "limit": {
+    "context": 262144
+   },
+   "capabilities": {
+    "temperature": false,
+    "top_k": false,
+    "top_p": false,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": false
+    },
+    "reasoning": {
+     "supported": false
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text"
+    ],
+    "output": [
+     "decision"
+    ]
+   },
+   "api": {
+    "systemone": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/typesafe-ai",
+      "opencodeai": "@opencode/ai/providers/typesafe-ai/decisions"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-11-12",
+   "recommended_api": "systemone"
+  },
   "poolside/laguna-xs-2.1": {
    "id": "poolside/laguna-xs-2.1",
    "name": "Laguna XS 2.1",
@@ -2033,6 +2089,76 @@
    },
    "open_weights": false,
    "last_updated": "2025-08-19",
+   "recommended_api": "chat-completions"
+  },
+  "qwen/qwen4-35b-a3b": {
+   "id": "qwen/qwen4-35b-a3b",
+   "name": "Qwen4 35B-A3B",
+   "description": "Qwen 4 small MoE (35B total, 3B active) with vision, tool calling and reasoning",
+   "type": "chat",
+   "family": "qwen",
+   "canonical_id": "alibaba/qwen4-35b-a3b",
+   "release_date": "2026-12-04",
+   "limit": {
+    "context": 1048576,
+    "output": 262144
+   },
+   "capabilities": {
+    "temperature": true,
+    "top_k": true,
+    "top_p": true,
+    "structured_output": true,
+    "system_updates": false,
+    "effort_updates": false,
+    "tools": {
+     "supported": true
+    },
+    "reasoning": {
+     "supported": true,
+     "toggle": true
+    }
+   },
+   "cost": {
+    "text": {
+     "input": {
+      "price": 0
+     },
+     "output": {
+      "price": 0
+     }
+    }
+   },
+   "modalities": {
+    "input": [
+     "text",
+     "image/jpeg",
+     "image/png",
+     "image/webp"
+    ],
+    "output": [
+     "text"
+    ]
+   },
+   "api": {
+    "chat-completions": {
+     "base_url": "https://integrate.api.nvidia.com/v1",
+     "sdk": {
+      "aisdk": "@ai-sdk/openai-compatible",
+      "opencodeai": "@opencode/ai/providers/openai-compatible"
+     },
+     "capabilities": {
+      "tools": {
+       "updates": [],
+       "async": false
+      }
+     },
+     "compatibility": {
+      "reasoning_field": "reasoning_content"
+     }
+    }
+   },
+   "open_weights": true,
+   "last_updated": "2026-12-04",
    "recommended_api": "chat-completions"
   },
   "stepfun-ai/step-5-preview": {

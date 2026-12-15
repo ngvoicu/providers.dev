@@ -1,7 +1,7 @@
 {
  "source": "https://raw.githubusercontent.com/ngvoicu/groundtruth/main/listed.json",
- "fetched_at": "2026-12-14T10:28:20.492Z",
- "checked_at": "2026-12-14T13:56:00.397Z",
- "etag": "W/\"7a5fd6a93d83509ecdf4f8408de52492b515b8d2e0e8bef0595001aae845fa47\"",
- "sha256": "4d3f813c083733da53ef96bd601064d09728598510f1f24cabb4c1d697ed014e"
+ "fetched_at": "2026-12-15T16:18:28.159Z",
+ "checked_at": "2026-12-15T16:18:28.159Z",
+ "etag": "W/\"577c3ef96bab9429f8f2bf83a33ce08277a963f1f6a6a4988f247c8ce1cc6e8c\"",
+ "sha256": "52ae97c2f2f4de4b7d1a3341c5d230a706c71c4b0b7e84242c1a98a3aee62977"
 }

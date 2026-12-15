@@ -97,6 +97,54 @@
    },
    "type": "chat"
   },
+  "accounts/fireworks/models/deepseek-v4p1-flash-1214": {
+   "id": "accounts/fireworks/models/deepseek-v4p1-flash-1214",
+   "name": "DeepSeek V4.1 Flash 1214",
+   "api": "anthropic-messages",
+   "provider": "fireworks",
+   "baseUrl": "https://api.fireworks.ai/inference",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.15,
+    "output": 0.6,
+    "cacheRead": 0.003,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 384000,
+   "compat": {
+    "allowEmptySignature": true,
+    "sendSessionAffinityHeaders": true,
+    "supportsEagerToolInputStreaming": false,
+    "supportsCacheControlOnTools": false,
+    "supportsLongCacheRetention": false,
+    "forceAdaptiveThinking": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
   "accounts/fireworks/models/ember-1": {
    "id": "accounts/fireworks/models/ember-1",
    "name": "Ember-1",
@@ -1151,6 +1199,102 @@
     "input": 0.225,
     "output": 0.9,
     "cacheRead": 0.0045,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 384000,
+   "compat": {
+    "allowEmptySignature": true,
+    "sendSessionAffinityHeaders": true,
+    "supportsEagerToolInputStreaming": false,
+    "supportsCacheControlOnTools": false,
+    "supportsLongCacheRetention": false,
+    "forceAdaptiveThinking": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast": {
+   "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-ultrafast",
+   "name": "DeepSeek V4.1 Flash 1214 Ultra-fast",
+   "api": "anthropic-messages",
+   "provider": "fireworks",
+   "baseUrl": "https://api.fireworks.ai/inference",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.375,
+    "output": 1.5,
+    "cacheRead": 0.0075,
+    "cacheWrite": 0
+   },
+   "contextWindow": 1048576,
+   "maxTokens": 384000,
+   "compat": {
+    "allowEmptySignature": true,
+    "sendSessionAffinityHeaders": true,
+    "supportsEagerToolInputStreaming": false,
+    "supportsCacheControlOnTools": false,
+    "supportsLongCacheRetention": false,
+    "forceAdaptiveThinking": true
+   },
+   "thinkingLevelMap": {
+    "off": "none",
+    "minimal": null,
+    "low": "low",
+    "medium": null,
+    "high": "high",
+    "xhigh": null,
+    "max": "max"
+   },
+   "inputLimits": {
+    "images": {
+     "resize": {
+      "maxWidth": 2000,
+      "maxHeight": 2000,
+      "maxBytes": 4718592,
+      "jpegQuality": 80
+     }
+    }
+   },
+   "type": "chat"
+  },
+  "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us": {
+   "id": "accounts/fireworks/routers/deepseek-v4p1-flash-1214-us",
+   "name": "DeepSeek V4.1 Flash 1214 (US)",
+   "api": "anthropic-messages",
+   "provider": "fireworks",
+   "baseUrl": "https://api.fireworks.ai/inference",
+   "reasoning": true,
+   "input": [
+    "text",
+    "image"
+   ],
+   "cost": {
+    "input": 0.1875,
+    "output": 0.75,
+    "cacheRead": 0.00375,
     "cacheWrite": 0
    },
    "contextWindow": 1048576,
