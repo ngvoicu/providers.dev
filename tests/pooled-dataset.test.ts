@@ -40,6 +40,13 @@ const rows: Row[] = readdirSync(join(published, "v2/entries")).sort().flatMap((p
   return Object.entries(entries).map(([model, entry]) => ({ ref: `${provider}/${model}`, entry, x: ext(catalog[provider]!.models[model]!), evaluations: evaluations[model] }));
 });
 
+/**
+ * The measured profiles of that file's entries: 133 on the import of 2026-12-11, one fewer for each entry named here
+ * (each had one) whose measurements the dataset reports as left out because models.dev has removed the entry.
+ */
+const REMOVED_SINCE = ["openrouter/inclusionai/ling-3.0-flash-vl"]; // models.dev be02bba, 2026-12-15
+const measuredProfiles = 133 - meta.issues.filter((issue) => issue.code === "orphan-observation" && REMOVED_SINCE.includes(issue.target ?? "")).length;
+
 const hintId = (hint: string): string => {
   const seconds = durationSeconds(hint);
   return seconds === undefined ? hint : durationId(seconds);
@@ -89,7 +96,7 @@ describe("the published dataset agrees with the pooled lifetime", () => {
       }
     }
     expect(checked).toBeGreaterThan(0);
-    if (verifiable) expect(checked).toBe(133);
+    if (verifiable) expect(checked).toBe(measuredProfiles);
   });
 
   it("2. gives hit_rate_inside 1 to every profile whose lifetime proofs are all met", () => {
@@ -143,7 +150,7 @@ describe("the published dataset agrees with the pooled lifetime", () => {
     }
     expect(measured).toBeGreaterThan(0);
     // On the measurements of 2026-12-11, no window proves a client lower (0 of 46 arm tests).
-    if (verifiable) expect({ measured, named }).toEqual({ measured: 133, named: 0 });
+    if (verifiable) expect({ measured, named }).toEqual({ measured: measuredProfiles, named: 0 });
   });
 
   // Blueprint 1.4: [entry, profile, rely_on_s, hit_rate_inside].
