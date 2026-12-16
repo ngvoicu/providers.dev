@@ -1,6 +1,7 @@
 // Enhance the server-rendered table. Interactive queries fetch the internal same-origin `/_catalog/entries`
 // endpoint (which shares the exact v3 query index and row order of `/api/v3/entries` while hydrating rich Summary rows);
 // the visible JSON link and copy button always point to public `/api/v3/entries`.
+import { lifetimeChoice, lifetimeLabel } from "../core/catalog-filters.ts";
 import type { CatalogRow } from "../core/catalog-row.ts";
 import type { Envelope } from "../core/catalog-view.ts";
 import { exact, type Today } from "../core/format.ts";
@@ -29,7 +30,9 @@ const today: Today = {
   docs: table.dataset.docs ? (JSON.parse(table.dataset.docs) as Today["docs"]) : [],
 };
 
-const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "disagree"] as const;
+const FIELDS = ["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "min_input_window", "min_output", "max_age_months", "evaluated", "disagree"] as const;
+/** The options this script added to a list, for a value of a shared link that the list does not offer. */
+const fromLink = new WeakSet<HTMLOptionElement>();
 
 const providerNames = Object.fromEntries([...document.querySelectorAll<HTMLOptionElement>("#provider-ids option")].map((option) => [option.value, option.textContent ?? option.value]));
 let active: AbortController | undefined;
@@ -71,15 +74,27 @@ function control(name: string): HTMLInputElement | HTMLSelectElement | null {
   return form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement | null;
 }
 
+/** What a control shows for the query's value. Both lifetime bases, in either order, are the one "Has data" choice. */
+function fieldText(name: (typeof FIELDS)[number]): string {
+  if (name === "lifetime_basis") return lifetimeChoice(query.lifetime_basis);
+  const value = query[name];
+  return value === undefined ? "" : Array.isArray(value) ? value.join(",") : String(value);
+}
+
 function fillForm(): void {
   for (const name of FIELDS) {
     const element = control(name);
     if (!element) continue;
-    const value = query[name];
-    const text = value === undefined ? "" : Array.isArray(value) ? value.join(",") : String(value);
-    // A shared link may carry a number of months the list does not offer: it gets its own option.
-    if (element instanceof HTMLSelectElement && text && ![...element.options].some((option) => option.value === text)) {
-      element.add(new Option(name === "max_age_months" ? `Last ${text} months` : text, text));
+    const text = fieldText(name);
+    if (element instanceof HTMLSelectElement) {
+      // An option a shared link brought leaves with its value: after "Clear filters" the list is the page's own again.
+      for (const option of [...element.options]) if (fromLink.has(option) && option.value !== text) option.remove();
+      // A shared link may carry a value the list does not offer (a number of months, one lifetime basis): it gets its own option.
+      if (text && ![...element.options].some((option) => option.value === text)) {
+        const option = new Option(name === "max_age_months" ? `Last ${text} months` : name === "lifetime_basis" ? lifetimeLabel(text) : text, text);
+        fromLink.add(option);
+        element.add(option);
+      }
     }
     element.value = text;
   }

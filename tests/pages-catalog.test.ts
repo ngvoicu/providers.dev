@@ -4,11 +4,15 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { publish } from "../scripts/lib/publish.ts";
 import { sync } from "../scripts/lib/sync.ts";
 import { handleApi } from "../src/core/api.ts";
+import { LIFETIME_KNOWN, lifetimeChoice, lifetimeOptions } from "../src/core/catalog-filters.ts";
+import { catalogHtml, type Envelope } from "../src/core/catalog-view.ts";
 import { CorrectionSchema, DocumentationSchema, FacetsSchema, one, pageOf } from "../src/core/contract.ts";
+import type { Summary } from "../src/core/entries.ts";
 import { escapeHtml, modelHref, providerHref } from "../src/core/format.ts";
 import { renderPage } from "../src/core/pages.ts";
 import { fillShell, MARK } from "../src/core/page-shell.ts";
-import { SITE_DEFAULT } from "../src/core/query.ts";
+import { DEFAULT_LIMIT, parseQuery, serializeQuery, SITE_DEFAULT } from "../src/core/query.ts";
+import { INTERNAL_CATALOG_ENTRIES } from "../src/core/v3/routes.ts";
 import { edge, fileLayer } from "./edge.ts";
 import type { Meta } from "../src/core/schema.ts";
 import { TEAM_OFFER } from "../src/core/owner.ts";
@@ -225,7 +229,67 @@ describe("API response boundary", () => {
   it("has a control in the catalog's form for each filter a visitor sets, and carries the site's order", async () => {
     const html = (await (await page("/")).text()).match(/<form id="filters"[\s\S]*?<\/form>/)?.[0] ?? "";
     const names = [...html.matchAll(/<(?:input|select)\b[^>]*\bname="([^"]+)"/g)].map((match) => match[1]);
-    expect(names).toEqual(["q", "provider", "access", "type", "cache", "cache_mode", "origin", "evaluated", "min_input_window", "min_output", "max_age_months", "disagree", "sort", "order", "limit"]);
+    expect(names).toEqual(["q", "provider", "access", "type", "cache", "cache_mode", "lifetime_basis", "origin", "evaluated", "min_input_window", "min_output", "max_age_months", "disagree", "sort", "order", "limit"]);
+  });
+
+  // The page a build writes is the site's own view; a view with a filter is the same function over that query.
+  const catalog = async (search: string): Promise<{ html: string; api: string; total: number }> => {
+    const parsed = parseQuery(new URLSearchParams(search));
+    if (!parsed.ok) throw new Error(`not a valid query: ${search}`);
+    const result = await (await api(`${INTERNAL_CATALOG_ENTRIES}?${serializeQuery(parsed.query)}`)).json() as Envelope<Summary>;
+    const facets = one(FacetsSchema).parse(await (await api("/api/v1/facets")).json()).data;
+    const { data: meta } = (await (await api("/api/v1/meta")).json()) as { data: Meta };
+    const html = catalogHtml(result, parsed.query, facets, meta, new URL(`/?${search}`, "https://providers.dev"), { date: now(), generated_at: meta.generated_at, stale_after_days: meta.stale_after_days, docs: meta.provider_docs });
+    return { html, api: `/api/v3/entries?${serializeQuery(parsed.query)}`, total: result.total };
+  };
+  const lifetimeList = (html: string): string => html.match(/<select name="lifetime_basis">[\s\S]*?<\/select>/)?.[0] ?? "";
+
+  it("offers Cache lifetime as Any or Has data, and Has data is both bases of lifetime_basis in either order", async () => {
+    expect(LIFETIME_KNOWN).toBe("measured,documented");
+    expect([lifetimeChoice(undefined), lifetimeChoice([]), lifetimeChoice(["measured", "documented"]), lifetimeChoice(["documented", "measured"]), lifetimeChoice(["measured"]), lifetimeChoice(["documented"])])
+      .toEqual(["", "", LIFETIME_KNOWN, LIFETIME_KNOWN, "measured", "documented"]);
+    expect(lifetimeOptions("")).toEqual([[LIFETIME_KNOWN, "Has data"]]);
+    expect(lifetimeOptions(LIFETIME_KNOWN)).toEqual([[LIFETIME_KNOWN, "Has data"]]);
+
+    const plain = (await catalog(SITE_DEFAULT)).html;
+    expect(plain).toContain(`Cache lifetime<select name="lifetime_basis"><option value="">Any</option><option value="measured,documented">Has data</option></select>`);
+    // Between the two other cache filters and the source, beside Evaluated: a control of its own.
+    expect(plain.indexOf('name="cache_mode"')).toBeLessThan(plain.indexOf('name="lifetime_basis"'));
+    expect(plain.indexOf('name="lifetime_basis"')).toBeLessThan(plain.indexOf('name="origin"'));
+
+    const both = await catalog("lifetime_basis=measured,documented");
+    const reversed = await catalog("lifetime_basis=documented,measured");
+    for (const view of [both, reversed]) {
+      expect(lifetimeList(view.html)).toBe('<select name="lifetime_basis"><option value="">Any</option><option value="measured,documented" selected>Has data</option></select>');
+      // One control carries the parameter: no hidden input repeats it.
+      expect(view.html.split('name="lifetime_basis"')).toHaveLength(2);
+      expect(view.html).toContain(`<a id="api-link" class="min-w-0 break-all sm:truncate" href="${escapeHtml(view.api)}"><code>${escapeHtml(view.api)}</code></a><button type="button" id="api-copy" class="copy" data-copy="${escapeHtml(view.api)}">Copy</button>`);
+    }
+    // The address keeps the order it came in; the rows are the same either way.
+    expect(both.api).toBe("/api/v3/entries?lifetime_basis=measured%2Cdocumented");
+    expect(reversed.api).toBe("/api/v3/entries?lifetime_basis=documented%2Cmeasured");
+    expect(reversed.total).toBe(both.total);
+    expect(both.total).toBeGreaterThan(0);
+    expect(both.total).toBeLessThan((await catalog(SITE_DEFAULT)).total);
+  });
+
+  it("shows a shared link's one lifetime basis as its own option, and keeps it in the JSON link and the pages", async () => {
+    for (const [basis, label] of [["measured", "Measured"], ["documented", "Documented"]] as const) {
+      expect(lifetimeOptions(basis), basis).toEqual([[LIFETIME_KNOWN, "Has data"], [basis, label]]);
+      const view = await catalog(`lifetime_basis=${basis}&limit=1`);
+      expect(lifetimeList(view.html), basis).toBe(`<select name="lifetime_basis"><option value="">Any</option><option value="measured,documented">Has data</option><option value="${basis}" selected>${label}</option></select>`);
+      expect(view.html.split('name="lifetime_basis"'), basis).toHaveLength(2);
+      expect(view.api, basis).toBe(`/api/v3/entries?lifetime_basis=${basis}&limit=1`);
+      expect(view.html, basis).toContain(`href="${escapeHtml(view.api)}"><code>${escapeHtml(view.api)}</code></a><button type="button" id="api-copy" class="copy" data-copy="${escapeHtml(view.api)}">Copy</button>`);
+      // The next page asks for the same basis; a view of one page has no link to follow.
+      expect(view.html, basis).toContain(view.total > 1 ? `<a id="next" class="button" href="/?lifetime_basis=${basis}&amp;limit=1&amp;offset=1">Next</a>` : '<a id="next" class="button" aria-disabled="true">Next</a>');
+    }
+    // The fixture has documented lifetimes on more than one entry, so the link above was one to follow.
+    const second = await catalog("lifetime_basis=documented&limit=1&offset=1");
+    expect(second.total).toBeGreaterThan(1);
+    expect(second.html).toContain('<a id="prev" class="button" href="/?lifetime_basis=documented&amp;limit=1&amp;offset=0">Previous</a>');
+    // The form never carries the page: a new filter starts at the first one.
+    expect(second.html).not.toContain('name="offset"');
   });
 
 
@@ -442,41 +506,123 @@ describe("the lists, whole", () => {
 
 // The home page's script (src/client/explorer.ts), run over a stand-in for the page: the built page is page one of the
 // catalog in the site's order, so an address that asks for another view is shown from the API when the page opens.
+// The stand-in's form is the one the page wrote, with the few things of a browser's form that the script uses.
 describe("the home page's script", () => {
+  type Listener = (event: { preventDefault: () => void }) => void;
   /** An element of the stand-in page: what the script reads and writes, and nothing more. */
   const element = () => {
     const attributes = new Map<string, string>();
+    const listeners = new Map<string, Listener[]>();
     return {
-      dataset: {} as Record<string, string>, hidden: false, innerHTML: "", textContent: "", href: "", value: "",
-      elements: { namedItem: () => null },
+      dataset: {} as Record<string, string>, hidden: false, innerHTML: "", textContent: "", value: "",
+      elements: { namedItem: (_name: string): unknown => null },
+      // A link's address is its href attribute, as in a browser.
+      get href(): string { return attributes.get("href") ?? ""; },
+      set href(to: string) { attributes.set("href", to); },
       setAttribute: (name: string, value: string) => void attributes.set(name, value),
       removeAttribute: (name: string) => void attributes.delete(name),
       hasAttribute: (name: string) => attributes.has(name),
-      addEventListener: () => undefined, querySelector: () => null, focus: () => undefined, scrollIntoView: () => undefined,
+      addEventListener: (type: string, listener: Listener) => void listeners.set(type, [...(listeners.get(type) ?? []), listener]),
+      fire: (type: string) => { for (const listener of listeners.get(type) ?? []) listener({ preventDefault: () => undefined }); },
+      reset: () => undefined,
+      querySelector: () => null, focus: () => undefined, scrollIntoView: () => undefined,
     };
   };
-  const open = async (search: string): Promise<{ fetched: string[]; rows: string; count: string; address: string; apiHref: string; apiText: string; apiCopy: string }> => {
+  /** An option of a list of the stand-in form. */
+  class Choice {
+    list: List | null = null;
+    readonly text: string;
+    readonly value: string;
+    constructor(text: string, value: string) { this.text = text; this.value = value; }
+    remove(): void { if (this.list) this.list.options = this.list.options.filter((option) => option !== this); }
+  }
+  /** A list of the stand-in form. It shows only what it offers, as a browser's does. */
+  class List {
+    options: Choice[] = [];
+    #value = "";
+    get value(): string { return this.#value; }
+    set value(to: string) { this.#value = this.options.some((option) => option.value === to) ? to : ""; }
+    add(option: Choice): void { option.list = this; this.options.push(option); }
+    setAttribute(): void {}
+    removeAttribute(): void {}
+    focus(): void {}
+  }
+  type Field = List | { value: string; setAttribute: () => void; removeAttribute: () => void; focus: () => void };
+  /** The controls of the page's form by name, each with the value the page gave it. */
+  const controlsOf = (html: string): Map<string, { field: Field; initial: string }> => {
+    const controls = new Map<string, { field: Field; initial: string }>();
+    const nameOf = (attributes: string): string => /\bname="([^"]+)"/.exec(attributes)![1]!;
+    for (const [, attributes] of html.matchAll(/<input\b([^>]*)>/g)) {
+      const initial = /\bvalue="([^"]*)"/.exec(attributes!)?.[1] ?? "";
+      controls.set(nameOf(attributes!), { field: { value: initial, setAttribute: () => undefined, removeAttribute: () => undefined, focus: () => undefined }, initial });
+    }
+    for (const [, attributes, body] of html.matchAll(/<select\b([^>]*)>([\s\S]*?)<\/select>/g)) {
+      const list = new List();
+      let initial = "";
+      for (const [, value, selected, text] of body!.matchAll(/<option value="([^"]*)"( selected)?>([^<]*)<\/option>/g)) {
+        list.add(new Choice(text!, value!));
+        if (selected) initial = value!;
+      }
+      list.value = initial;
+      controls.set(nameOf(attributes!), { field: list, initial });
+    }
+    return controls;
+  };
+  /** The page while the script runs: what a visitor does to it, and what it shows then. */
+  interface Stage {
+    /** Chooses a value in a control of the form, as a visitor does. */
+    choose: (name: string, value: string) => Promise<void>;
+    /** Clicks the element of that id. */
+    click: (id: string) => Promise<void>;
+    /** Presses the form's "Clear filters". */
+    clear: () => Promise<void>;
+    view: () => View;
+  }
+  /** What the page shows at one moment; `values` and `options` are the form's, by the name of a control. */
+  interface View { fetched: string[]; rows: string; count: string; address: string; apiHref: string; apiText: string; apiCopy: string; next: string; prev: string; empty: boolean; values: Record<string, string>; options: Record<string, [string, string][]> }
+  const open = async (search: string, act?: (stage: Stage) => Promise<void>): Promise<View> => {
     const elements = new Map<string, ReturnType<typeof element>>();
     const byId = (id: string) => elements.get(id) ?? elements.set(id, element()).get(id)!;
     Object.assign(byId("entries").dataset, { now: "2026-11-14", staleAfterDays: "90", version: deps.meta.dataset_version, publication: deps.meta.generated_at, pi: JSON.stringify(deps.meta.pi), docs: JSON.stringify(deps.meta.provider_docs.map((set) => ({ name: set.name, pages: set.pages.map((p) => ({ url: p.url })) }))) });
+    const controls = controlsOf((await (await page("/")).text()).match(/<form id="filters"[\s\S]*?<\/form>/)![0]);
+    const form = byId("filters");
+    form.elements.namedItem = (name) => controls.get(name)?.field ?? null;
+    // A browser tells the form of a reset, then gives each control the value the page wrote.
+    form.reset = () => { form.fire("reset"); for (const { field, initial } of controls.values()) field.value = initial; };
     const fetched: string[] = [];
     let address = `/${search}`;
+    const settle = async (): Promise<void> => { for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 0)); };
+    const view = (): View => ({
+      fetched: [...fetched], rows: byId("rows").innerHTML, count: byId("count").textContent, address, apiHref: byId("api-link").href, apiText: byId("api-link").textContent, apiCopy: byId("api-copy").dataset.copy ?? "",
+      next: byId("next").href, prev: byId("prev").href, empty: !byId("empty").hidden,
+      values: Object.fromEntries([...controls].map(([name, { field }]) => [name, field.value])),
+      options: Object.fromEntries([...controls].flatMap(([name, { field }]) => (field instanceof List ? [[name, field.options.map((option): [string, string] => [option.value, option.text])]] : []))),
+    });
     const globals = {
       document: { getElementById: byId, querySelectorAll: () => [], addEventListener: () => undefined },
-      window: { addEventListener: () => undefined, setTimeout },
+      // The script waits a moment after a keystroke; the stand-in does not.
+      window: { addEventListener: () => undefined, setTimeout: (run: () => void) => setTimeout(run, 0) },
       location: { search, pathname: "/", reload: () => { throw new Error("reloaded"); } },
       history: { replaceState: (_: unknown, __: string, to: string) => { address = to; } },
       fetch: async (path: string) => { fetched.push(path); return api(path); },
+      HTMLSelectElement: List,
+      Option: Choice,
     };
     for (const [name, value] of Object.entries(globals)) vi.stubGlobal(name, value);
     vi.resetModules();
     try {
       await import("../src/client/explorer.ts");
-      for (let i = 0; i < 20; i++) await new Promise((done) => setTimeout(done, 0));
+      await settle();
+      await act?.({
+        choose: async (name, value) => { controls.get(name)!.field.value = value; form.fire("input"); await settle(); },
+        click: async (id) => { byId(id).fire("click"); await settle(); },
+        clear: async () => { form.reset(); await settle(); },
+        view,
+      });
     } finally {
       vi.unstubAllGlobals();
     }
-    return { fetched, rows: byId("rows").innerHTML, count: byId("count").textContent, address, apiHref: byId("api-link").href, apiText: byId("api-link").textContent, apiCopy: byId("api-copy").dataset.copy ?? "" };
+    return view();
   };
 
   it("asks /_catalog/entries for rich rows while pointing JSON links to the matching /api/v3/entries query", async () => {
@@ -495,7 +641,7 @@ describe("the home page's script", () => {
   });
 
   it("keeps the JSON link and copy button aligned with the exact same v3 query parameters fetched from /_catalog/entries", async () => {
-    for (const search of ["?disagree=true", "?disagree=false", "?evaluated=true", "?sort=price_in", "?sort=price_out"]) {
+    for (const search of ["?disagree=true", "?disagree=false", "?evaluated=true", "?sort=price_in", "?sort=price_out", "?lifetime_basis=measured,documented", "?lifetime_basis=documented"]) {
       const view = await open(search);
       expect(view.fetched, search).toHaveLength(1);
       const target = view.fetched[0]!;
@@ -509,5 +655,125 @@ describe("the home page's script", () => {
 
   it("asks nothing at the plain address, nor where the address carries only what is not a filter", async () => {
     for (const search of ["", "?utm_source=chatgpt.com"]) expect((await open(search)).fetched, search).toEqual([]);
+  });
+
+  const HAS_DATA: [string, string][] = [["", "Any"], [LIFETIME_KNOWN, "Has data"]];
+  const SITE = "sort=verified&order=desc";
+
+  it("filters the whole catalog by Cache lifetime through lifetime_basis, on its own and with Caching and Evaluated", async () => {
+    let chosen: View, narrowed: View, widened: View;
+    const view = await open("", async (stage) => {
+      expect(stage.view().options.lifetime_basis).toEqual(HAS_DATA);
+      await stage.choose("lifetime_basis", LIFETIME_KNOWN);
+      chosen = stage.view();
+      await stage.choose("cache", "yes");
+      await stage.choose("evaluated", "false");
+      narrowed = stage.view();
+      // Back to Any: the two other filters stay as they are.
+      await stage.choose("lifetime_basis", "");
+      widened = stage.view();
+    });
+    expect(chosen!.fetched).toEqual([`/_catalog/entries?lifetime_basis=measured%2Cdocumented&${SITE}`]);
+    expect(chosen!.address).toBe("?lifetime_basis=measured%2Cdocumented");
+    for (const link of [chosen!.apiHref, chosen!.apiText, chosen!.apiCopy]) expect(link).toBe(`/api/v3/entries?lifetime_basis=measured%2Cdocumented&${SITE}`);
+    expect(narrowed!.fetched.at(-1)).toBe(`/_catalog/entries?cache=yes&lifetime_basis=measured%2Cdocumented&evaluated=false&${SITE}`);
+    expect(narrowed!.address).toBe("?cache=yes&lifetime_basis=measured%2Cdocumented&evaluated=false");
+    expect(narrowed!.apiCopy).toBe(`/api/v3/entries?cache=yes&lifetime_basis=measured%2Cdocumented&evaluated=false&${SITE}`);
+    expect([narrowed!.values.cache, narrowed!.values.lifetime_basis, narrowed!.values.evaluated]).toEqual(["yes", LIFETIME_KNOWN, "false"]);
+    expect(widened!.fetched.at(-1)).toBe(`/_catalog/entries?cache=yes&evaluated=false&${SITE}`);
+    expect(widened!.address).toBe("?cache=yes&evaluated=false");
+    expect([view.values.cache, view.values.lifetime_basis, view.values.evaluated]).toEqual(["yes", "", "false"]);
+    // The count is the full catalog's, as the API counts it for the same query: no page of rows is filtered here.
+    const total = async (path: string): Promise<number> => ((await (await api(path)).json()) as { total: number }).total;
+    const known = await total(`/api/v3/entries?lifetime_basis=${LIFETIME_KNOWN}`);
+    expect(chosen!.rows.split('aria-label="Copy entry id"')).toHaveLength(DEFAULT_LIMIT + 1);
+    expect(known).toBeGreaterThan(DEFAULT_LIMIT);
+    expect(known).toBeLessThan(await total("/api/v3/entries"));
+    expect(chosen!.count).toBe(`${known} entries`);
+    expect(narrowed!.count).toBe(`${await total(`/api/v3/entries?cache=yes&evaluated=false&lifetime_basis=${LIFETIME_KNOWN}`)} entries`);
+  });
+
+  it("opens a link with both lifetime bases, in either order, on Has data and adds no option for it", async () => {
+    for (const given of ["measured,documented", "documented,measured"]) {
+      const sent = given.replace(",", "%2C");
+      let later: View;
+      const view = await open(`?lifetime_basis=${given}&limit=2`, async (stage) => {
+        expect(stage.view().values.lifetime_basis, given).toBe(LIFETIME_KNOWN);
+        expect(stage.view().options.lifetime_basis, given).toEqual(HAS_DATA);
+        // The link's own order goes to the API, to the address and to the next page.
+        expect(stage.view().fetched, given).toEqual([`/_catalog/entries?lifetime_basis=${sent}&${SITE}&limit=2`]);
+        expect(stage.view().address, given).toBe(`?lifetime_basis=${sent}&limit=2`);
+        expect(stage.view().apiCopy, given).toBe(`/api/v3/entries?lifetime_basis=${sent}&${SITE}&limit=2`);
+        expect(stage.view().next, given).toBe(`?lifetime_basis=${sent}&${SITE}&limit=2&offset=2`);
+        await stage.click("next");
+        later = stage.view();
+        // Another filter reads the form: Has data is still chosen, now in the list's own order.
+        await stage.choose("cache", "yes");
+      });
+      expect(later!.fetched.at(-1), given).toBe(`/_catalog/entries?lifetime_basis=${sent}&${SITE}&limit=2&offset=2`);
+      expect(later!.address, given).toBe(`?lifetime_basis=${sent}&limit=2&offset=2`);
+      expect(later!.prev, given).toBe(`?lifetime_basis=${sent}&${SITE}&limit=2`);
+      expect(view.fetched.at(-1), given).toBe(`/_catalog/entries?cache=yes&lifetime_basis=measured%2Cdocumented&${SITE}&limit=2`);
+      expect(view.values.lifetime_basis, given).toBe(LIFETIME_KNOWN);
+      expect(view.options.lifetime_basis, given).toEqual(HAS_DATA);
+    }
+  });
+
+  it("keeps a link's one lifetime basis through a filter, a sort order and a page, under its own option, until Clear filters", async () => {
+    for (const [basis, label] of [["documented", "Documented"], ["measured", "Measured"]] as const) {
+      const offered: [string, string][] = [...HAS_DATA, [basis, label]];
+      const { total } = (await (await api(`/api/v3/entries?lifetime_basis=${basis}`)).json()) as { total: number };
+      let opened: View, paged: View, filtered: View;
+      const view = await open(`?lifetime_basis=${basis}&sort=model&limit=1`, async (stage) => {
+        opened = stage.view();
+        if (total > 1) await stage.click("next");
+        paged = stage.view();
+        await stage.choose("access", "api");
+        filtered = stage.view();
+        // The one basis leaves with "Clear filters": by the form's button where there are rows, by the empty view's where there are none.
+        await (stage.view().empty ? stage.click("empty-reset") : stage.clear());
+      });
+      expect(opened!.values.lifetime_basis, basis).toBe(basis);
+      expect(opened!.options.lifetime_basis, basis).toEqual(offered);
+      expect(opened!.fetched, basis).toEqual([`/_catalog/entries?lifetime_basis=${basis}&sort=model&limit=1`]);
+      expect(opened!.address, basis).toBe(`?lifetime_basis=${basis}&sort=model&limit=1`);
+      expect(opened!.apiCopy, basis).toBe(`/api/v3/entries?lifetime_basis=${basis}&sort=model&limit=1`);
+      expect(opened!.count, basis).toBe(`${total} ${total === 1 ? "entry" : "entries"}`);
+      expect(opened!.empty, basis).toBe(total === 0);
+      expect(opened!.next, basis).toBe(total > 1 ? `?lifetime_basis=${basis}&sort=model&limit=1&offset=1` : "");
+      if (total > 1) {
+        expect(paged!.fetched.at(-1), basis).toBe(`/_catalog/entries?lifetime_basis=${basis}&sort=model&limit=1&offset=1`);
+        expect(paged!.address, basis).toBe(`?lifetime_basis=${basis}&sort=model&limit=1&offset=1`);
+        expect(paged!.prev, basis).toBe(`?lifetime_basis=${basis}&sort=model&limit=1`);
+      }
+      expect(filtered!.fetched.at(-1), basis).toBe(`/_catalog/entries?access=api&lifetime_basis=${basis}&sort=model&limit=1`);
+      expect(filtered!.values.lifetime_basis, basis).toBe(basis);
+      expect(filtered!.options.lifetime_basis, basis).toEqual(offered);
+      // Cleared: Any, the page's own two options, the site's own view at the plain address.
+      expect(view.values.lifetime_basis, basis).toBe("");
+      expect(view.options.lifetime_basis, basis).toEqual(HAS_DATA);
+      expect(view.values.access, basis).toBe("");
+      expect(view.fetched.at(-1), basis).toBe(`/_catalog/entries?${SITE}`);
+      expect(view.address, basis).toBe("/");
+      expect(view.apiCopy, basis).toBe(`/api/v3/entries?${SITE}`);
+    }
+    // Both ways of clearing were taken: the fixture has documented lifetimes and no measured one.
+    const totals = await Promise.all(["documented", "measured"].map(async (basis) => ((await (await api(`/api/v3/entries?lifetime_basis=${basis}`)).json()) as { total: number }).total));
+    expect(totals[0]).toBeGreaterThan(1);
+    expect(totals[1]).toBe(0);
+  });
+
+  it("gives a link's own number of months its option the same way, and takes it away with Clear filters", async () => {
+    let opened: View;
+    const view = await open("?max_age_months=7", async (stage) => {
+      opened = stage.view();
+      await stage.clear();
+    });
+    const offered = opened!.options.max_age_months!;
+    expect(opened!.values.max_age_months).toBe("7");
+    expect(offered.at(-1)).toEqual(["7", "Last 7 months"]);
+    expect(view.values.max_age_months).toBe("");
+    expect(view.options.max_age_months).toEqual(offered.slice(0, -1));
+    expect(view.address).toBe("/");
   });
 });

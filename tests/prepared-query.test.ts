@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { ENTRY_QUERIES } from "../scripts/lib/api-ledger.ts";
 import { bundleData } from "../scripts/lib/bundle-files.ts";
 import { rankMatches, searchPaths } from "../src/core/calc-url.ts";
+import { LIFETIME_KNOWN } from "../src/core/catalog-filters.ts";
 import { prepare, runPrepared } from "../src/core/prepared-query.ts";
 import { parseQuery, runQuery, SORT_KEYS, type Query, type QueryRow, type SortOrder } from "../src/core/query.ts";
 import { readingDirectory } from "../src/core/v3/api.ts";
@@ -129,6 +130,43 @@ describe("prepare and runPrepared", () => {
       if (rand() < 0.25) q.disagree = rand() < 0.5;
       assertSameResult(rows, prepared, q, today, `fuzz#${i} ${JSON.stringify(q)}`);
     }
+  });
+
+  it("keeps, for the catalog's \"Has data\", a row with a safe lifetime in either profile, 0 included, and hides one with neither", () => {
+    type Profile = QueryRow["cache_lifetime"]["short"];
+    const none: Profile = { basis: "none", safe_s: null };
+    const row = (model: string, short: Profile, long: Profile, over: Partial<QueryRow> = {}): QueryRow => makeRow({ provider: "p", model, cache_lifetime: { short, long }, ...over });
+    const rows = [
+      row("both-profiles", { basis: "measured", safe_s: 280 }, { basis: "documented", safe_s: 3600 }, { evaluation_count: 2, cache: "yes" }),
+      row("short-only", { basis: "documented", safe_s: 300 }, none, { cache: "yes" }),
+      row("long-only", none, { basis: "measured", safe_s: 86_400 }, { evaluation_count: 1, cache: "yes" }),
+      // 0 is a result: measured it reads "No safe lifetime", stated by a source "No cache".
+      row("no-safe-lifetime", { basis: "measured", safe_s: 0 }, none, { evaluation_count: 1, cache: "yes" }),
+      row("no-cache", { basis: "documented", safe_s: 0 }, { basis: "documented", safe_s: 0 }, { cache: "no" }),
+      // Unknown in both profiles, whatever else is known of the entry.
+      row("unknown-evaluated", none, none, { evaluation_count: 3, cache: "yes" }),
+      row("unknown", none, none),
+    ];
+    const prepared = prepare(rows);
+    const models = (search: string): string[] => {
+      const parsed = parseQuery(new URLSearchParams(search));
+      if (!parsed.ok) throw new Error(`not a valid query: ${search}`);
+      assertSameResult(rows, prepared, parsed.query, today, search);
+      return runPrepared(prepared, parsed.query, today).data.map(({ model }) => model);
+    };
+    const known = ["both-profiles", "long-only", "no-cache", "no-safe-lifetime", "short-only"];
+    expect(models(`lifetime_basis=${LIFETIME_KNOWN}`)).toEqual(known);
+    expect(models("lifetime_basis=documented,measured")).toEqual(known);
+    // One basis, as a shared link may ask: the profile that has it is enough.
+    expect(models("lifetime_basis=measured")).toEqual(["both-profiles", "long-only", "no-safe-lifetime"]);
+    expect(models("lifetime_basis=documented")).toEqual(["both-profiles", "no-cache", "short-only"]);
+    // Evaluated and Caching are their own filters: each keeps what it keeps alone, of the rows with a lifetime.
+    expect(models("evaluated=true")).toEqual(["both-profiles", "long-only", "no-safe-lifetime", "unknown-evaluated"]);
+    expect(models("cache=yes")).toEqual(["both-profiles", "long-only", "no-safe-lifetime", "short-only", "unknown-evaluated"]);
+    for (const other of ["evaluated=true", "evaluated=false", "cache=yes", "cache=no", "cache=unknown", "evaluated=true&cache=yes", "evaluated=false&cache=yes"]) {
+      expect(models(`${other}&lifetime_basis=${LIFETIME_KNOWN}`), other).toEqual(models(other).filter((model) => known.includes(model)));
+    }
+    expect(models(`evaluated=false&cache=yes&lifetime_basis=${LIFETIME_KNOWN}`)).toEqual(["short-only"]);
   });
 
   const livePublished = join(ROOT, "data", "published");

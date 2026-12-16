@@ -1,3 +1,4 @@
+import { lifetimeChoice, lifetimeOptions } from "./catalog-filters.ts";
 import type { ProviderSummary, Summary } from "./entries.ts";
 import { escapeHtml as e, exact, modelHref, plural, type Today } from "./format.ts";
 import type { Query } from "./query.ts";
@@ -41,8 +42,16 @@ export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Fac
     name: keyof Query,
     label: string,
     options: [string, string][],
-    extra?: { className?: string; title?: string; hint?: string },
-  ): string => `<label class="field${extra?.className ? ` ${extra.className}` : ""}"${extra?.title ? ` title="${e(extra.title)}"` : ""}>${label}<select ${named(name)}><option value="">Any</option>${options.map(([id, text]) => `<option value="${e(id)}"${value(name) === e(id) ? " selected" : ""}>${e(text)}</option>`).join("")}</select>${extra?.hint ? `<span class="hint">${e(extra.hint)}</span>` : ""}</label>`;
+    extra?: { className?: string; title?: string; hint?: string; selected?: string },
+  ): string => {
+    // The option that is selected: the query's own value, or the one a control makes of it (`selected`).
+    const chosen = extra?.selected === undefined ? value(name) : e(extra.selected);
+    return `<label class="field${extra?.className ? ` ${extra.className}` : ""}"${extra?.title ? ` title="${e(extra.title)}"` : ""}>${label}<select ${named(name)}><option value="">Any</option>${options.map(([id, text]) => `<option value="${e(id)}"${chosen === e(id) ? " selected" : ""}>${e(text)}</option>`).join("")}</select>${extra?.hint ? `<span class="hint">${e(extra.hint)}</span>` : ""}</label>`;
+  };
+  const lifetime = lifetimeChoice(query.lifetime_basis);
+  // The form's two buttons share its last cell: side by side on a phone; from the tablet width up one under the other,
+  // the first on the line of its row's controls (the empty line stands where the other cells have their label).
+  const actions = `<div class="field col-span-2 grid grid-cols-2 gap-3 sm:col-span-1 sm:flex sm:gap-1"><span class="hidden sm:block" aria-hidden="true">&nbsp;</span><button type="reset" class="button">Clear filters</button><button class="button sm:mt-1" type="submit">Apply filters</button></div>`;
   const search = serializeQuery(query);
   const api = `/api/v3/entries${search ? `?${search}` : ""}`;
   const providerNames = Object.fromEntries(facets.providers.map((provider) => [provider.id, provider.name]));
@@ -58,14 +67,14 @@ export function catalogHtml(result: Envelope<Summary>, query: Query, facets: Fac
         ${select("type", "Type", facets.types.map((type) => [type, type]))}
         ${select("cache", "Caching", [["yes", "Supported"], ["no", "Not supported"], ["unknown", "Unknown"]])}
         ${select("cache_mode", "Cache mode", [["implicit", "Automatic"], ["explicit", "Manual"]])}
+        ${select("lifetime_basis", "Cache lifetime", lifetimeOptions(lifetime), { selected: lifetime, title: "Has data: entries with a known short or long cache lifetime, which may be a duration, No safe lifetime or No cache. Entries with neither are left out (matches /api/v3/entries?lifetime_basis=measured,documented)." })}
         ${select("origin", "Source", [["modified,added", "With providers.dev evidence"], ["added", "providers.dev only"], ["upstream", "models.dev only"]])}
         ${select("evaluated", "Evaluated", [["true", "Yes"], ["false", "No"]], { title: "Entries with providers.dev cache or limit evaluations (matches /api/v3/entries?evaluated=true)." })}
-        <div class="field justify-end"><button type="reset" class="button">Clear filters</button></div>
         <label class="field col-span-2">Minimum context window (tokens)<input ${named("min_input_window")} value="${value("min_input_window")}" inputmode="numeric" placeholder="200000"><span class="hint">Entries with an unknown window are excluded.</span></label>
         <label class="field col-span-2">Minimum maximum output (tokens)<input ${named("min_output")} value="${value("min_output")}" inputmode="numeric" placeholder="64000"><span class="hint">The largest single response, not a default.</span></label>
-        ${select("max_age_months", "Released", [...new Set([1, 3, 6, 12, 24, ...(query.max_age_months ? [query.max_age_months] : [])])].map((months) => [String(months), `Last ${months} months`]))}
+        ${select("max_age_months", "Released", [...new Set([1, 3, 6, 12, 24, ...(query.max_age_months ? [query.max_age_months] : [])])].map((months) => [String(months), `Last ${months} months`]), { className: "col-span-2 sm:col-span-1" })}
         ${select("disagree", "Sources disagree", [["true", "Primary sources disagree"], ["false", "No primary conflict"]], { className: "col-span-2", title: "Filters primary-source conflicts (source_conflicts in /api/v3/entries). Row warning icons also flag Pi catalog drift and withheld overrides.", hint: "Primary conflicts only; row icons also flag Pi drift and withheld overrides." })}
-        <div class="field justify-end"><button class="button" type="submit">Apply filters</button></div>
+        ${actions}
       </div></details>
       ${PARAMS.map(({ name }) => name).filter((name) => !controls.has(name) && !NOT_CARRIED.includes(name) && value(name) !== "").map((name) => `<input type="hidden" name="${name}" value="${value(name)}">`).join("")}
       <datalist id="provider-ids">${facets.providers.map((provider) => `<option value="${e(provider.id)}">${e(provider.name)}</option>`).join("")}</datalist>

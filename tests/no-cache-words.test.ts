@@ -8,8 +8,10 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readBundle } from "../scripts/lib/bundle-files.ts";
 import { fromBundle, summariesOf } from "../src/core/bundle.ts";
+import { LIFETIME_KNOWN } from "../src/core/catalog-filters.ts";
 import type { Today } from "../src/core/format.ts";
 import { cacheWords } from "../src/core/page-meta.ts";
+import { MAX_LIMIT, parseQuery, runQuery } from "../src/core/query.ts";
 import { rowHtml } from "../src/core/render/row.ts";
 import type { SafeValue, SourceValue, ValueSource } from "../src/core/safe.ts";
 import { lifetimeWords, safeCompact, safeText, safeTitle, zeroLifetimeWords } from "../src/core/safe-view.ts";
@@ -104,6 +106,25 @@ describe.skipIf(!existsSync(join(published, "bundle")))("the published dataset's
     expect(checked).toBeGreaterThan(0);
     expect(seen["No cache"]).toBeGreaterThan(0);
     expect(seen["No safe lifetime"]).toBeGreaterThan(0);
+  });
+
+  it("the catalog's \"Has data\" filter keeps a row exactly where its cell says more than Unknown or Not supported", () => {
+    const parsed = parseQuery(new URLSearchParams(`lifetime_basis=${LIFETIME_KNOWN}`));
+    if (!parsed.ok) throw new Error("not a valid query");
+    const all = [...summaries.values()];
+    const kept = new Set<string>();
+    // The whole answer, page by page: the API's pages have a largest size.
+    for (let offset = 0; offset < all.length; offset += MAX_LIMIT) {
+      for (const { ref } of runQuery(all, { ...parsed.query, limit: MAX_LIMIT, offset }).data) kept.add(ref);
+    }
+    for (const { ref } of all) {
+      const said = /^Short (.*?) Long (.*)$/.exec(row(ref))?.slice(1) ?? [];
+      expect(said, ref).toHaveLength(2);
+      // A duration, "No safe lifetime" and "No cache" are results; a row is hidden only where both profiles have none.
+      expect(kept.has(ref), `${ref}: ${said.join(" / ")}`).toBe(said.some((text) => !/^(Unknown|Not supported)\b/.test(text)));
+    }
+    expect(kept.size).toBeGreaterThan(0);
+    expect(kept.size).toBeLessThan(all.length);
   });
 });
 
